@@ -115,14 +115,17 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
     'rising|increasing|growing|climbing|improving|recover|recovered|recovering|rebound|rebounded',
   ],
   'trend down if change': ['falling|dropping|decreasing|declining|shrinking|worsening'],
+  // Whether more is better depends on the measure. For flaring, it is worse.
+  'trend up if state': ['getting better|higher|bigger'],
+  'trend down if state': ['getting worse|lower|smaller'],
   'trend if state': ['stable|steady|flat'],
   'trend chart': [
     'trend|line|bar? chart|graph',
     'draw a|the? line|bar? chart|graph',
     'charts|graphs',
   ],
-  'trend chart if plot': ['plot'],
-  'trend if plot': ['direction of'],
+  'trend chart if plot': ['plot|visualise|visualize'],
+  'trend if plot': ['trending? direction of'],
 
   mean: ['on? average', 'averages|averaged'],
   'mean if mean': ['mean'],
@@ -146,6 +149,8 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'compare up if against': ['pass'],
   'comparative up if comparative': ['higher|more|greater|larger|bigger|better'],
   'comparative down if comparative': ['lower|less|fewer|smaller|worse|cheaper'],
+  'comparative up if average': ['above|over'],
+  'comparative down if average': ['below|under'],
 
   'limit above': [
     'exceed|exceeds|exceeded|exceeding|pass|passed|cross|crossed|topped',

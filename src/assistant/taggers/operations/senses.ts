@@ -117,8 +117,13 @@ const tests = {
   /** "What percentage", but not "a 0.5% levy". */
   percentage: (s, at) => s.number(at - 1) === undefined,
 
-  /** "June against May", but not "protect a plant against fire". */
-  against: (s, _, end) => (s.is(end, 'the|last|that') ? s.isAboutFigures() : s.isTime(end)),
+  /** "June against May", "H1 against H2", but not "protect a plant against fire". */
+  against: (s, _, end) =>
+    s.isTime(end) ||
+    (s.isAboutFigures() &&
+      (s.is(end, 'the|last|that') ||
+        (s.is(end - 1, 'against') &&
+          (s.isMeasured(end) || /^(h[12]|q[1-4]|20\d\d)$/.test(s.word(end)))))),
 
   /** "Is production stable", but not "a flat fee". */
   state: (s, _, end) => s.isAboutFigures() && s.isClosed(end),
@@ -138,6 +143,9 @@ const tests = {
     );
   },
 
+  /** "How far below the 2025 average". Right before "average", it is a limit. */
+  average: (s, at, end) => s.is(at - 1, 'far|much') && s.find('average', end) !== undefined,
+
   /** "The range of production", but not "a wide range of cylinders". */
   interval: (s, at, end) =>
     s.is(end, 'of')
@@ -150,7 +158,10 @@ const tests = {
     if (s.is(end, 'ago|earlier|later|back')) return false;
     if (s.is(end, 'figure|figures|numbers|data|values')) return !s.has('licence|fee|fees');
     return (
-      s.is(end, `change|changes|average|trend|total|totals|${rise}|${fall}`) ||
+      s.is(
+        end + Number(s.is(end, 'percent|percentage')),
+        `change|changes|average|trend|total|totals|${rise}|${fall}`,
+      ) ||
       // "Monthly 2024 oil"
       (end === at + 1 && s.startsFigure(end + Number(s.number(end) !== undefined))) ||
       (s.isAboutFigures() && s.isClosed(end))
