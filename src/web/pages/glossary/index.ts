@@ -4,7 +4,7 @@ import { citedSource, listedSource } from '../../lib/cites.ts';
 import { NotFound, type PageModule, type PageRequest } from '../../lib/page.ts';
 import { readQuery } from '../../lib/query.ts';
 import type { Site } from '../../lib/site.ts';
-import type { UnitId } from './conversion.ts';
+import { unitNamed, units, type UnitId } from './conversion.ts';
 import { GlossaryPage, type GlossaryProps } from './glossary.tsx';
 import { categories, conversion, filters } from './parameters.ts';
 import { TermPage, type TermProps } from './term.tsx';
@@ -25,11 +25,10 @@ function loadList({ site, query, find }: PageRequest): GlossaryProps {
   const inCategory = ({ category: own }: Site['glossary'][number]) => !category || own === category;
 
   // The site search ranks the terms and forgives small mistakes in the spelling.
-  const { entries, readAs } = q ? find(q) : {};
-  const matching = entries
-    ? entries.filter((entry) => entry.kind === kind).map(({ to }) => termOf(site, to))
-    : byName(site);
+  const { entries, readAs } = q ? find(q, { kind }) : {};
+  const matching = entries ? entries.map(({ to }) => termOf(site, to)) : byName(site);
   const found = matching.filter(inCategory);
+  const named = unitNamed(q);
   return {
     q,
     category,
@@ -37,6 +36,7 @@ function loadList({ site, query, find }: PageRequest): GlossaryProps {
     readAs: found.length ? readAs : undefined,
     total: site.glossary.length,
     elsewhere: matching.length - found.length,
+    inConverter: named && units[named].many,
     terms: found.map(({ id, term, definition }) => ({
       id,
       term,
@@ -86,7 +86,7 @@ function loadTerm(site: Site, id: string): TermProps | NotFound {
 export default {
   id: 'glossary',
   paths: ['/glossary', '/glossary/:id'],
-  nav: { label: 'Glossary', order: 80, place: 'menu' },
+  nav: { order: 80, place: 'menu' },
   load(request) {
     const { site, params } = request;
     if (!params['id']) return { page: 'list', ...loadList(request) };
@@ -120,6 +120,12 @@ export default {
   },
   component: (props) => (props.page === 'term' ? TermPage(props) : GlossaryPage(props)),
   addresses: (site) => ['/glossary', ...site.glossary.map(({ id }) => `/glossary/${id}`)],
+  examples: () => [
+    '/glossary?category=gas',
+    '/glossary?q=production',
+    '/glossary?q=condensete+volume&category=units',
+    '/glossary?amount=250&unit=mmscf',
+  ],
   search: (site) =>
     site.glossary.map(({ id, term, aliases, definition }) => ({
       kind,

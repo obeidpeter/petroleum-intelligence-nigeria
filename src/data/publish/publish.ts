@@ -4,6 +4,10 @@ import { checkTerms } from '../checks/sources.ts';
 import publications from './index.gen.ts';
 import { publishedAt, TermsError, type JsonFile, type Publication } from './publication.ts';
 
+/** What a publication may make. Each has its Content-Type in scripts/lib/static-files.ts. */
+export const publishedTypes = ['csv', 'geojson', 'ics', 'json', 'xml'] as const;
+const fileName = new RegExp(`^([a-z0-9-]+/)*[a-z0-9-]+\\.(${publishedTypes.join('|')})$`);
+
 /** The files to serve, by their path on the site. */
 export function publishFiles(
   data: SiteData,
@@ -17,11 +21,13 @@ export function publishFiles(
   const files = new Map<string, string>();
   for (const [name, publication] of Object.entries(all))
     for (const [path, content] of Object.entries(publication(data))) {
-      if (!/^([a-z0-9-]+\/)*[a-z0-9-]+\.(json|csv|xml)$/.test(path))
-        throw new Error(`The publication "${name}" makes "${path}", which is not a file name`);
+      if (!fileName.test(path))
+        throw new Error(
+          `The publication "${name}" makes "${path}", which is not a file name in small letters that ends in .${publishedTypes.join(', .')}`,
+        );
       if (files.has(publishedAt + path))
         throw new Error(`Two publications make "${path}"; one of them is "${name}"`);
-      if (path.endsWith('.json') === (typeof content === 'string'))
+      if (/\.(geo)?json$/.test(path) === (typeof content === 'string'))
         throw new Error(`The publication "${name}" makes "${path}" from the wrong kind of content`);
       if (typeof content !== 'string' && !isCredited(content))
         throw new TermsError(

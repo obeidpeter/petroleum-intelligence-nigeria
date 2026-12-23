@@ -8,8 +8,11 @@ export interface PageModule<Props> {
   id: string;
   /** Address patterns, such as "/glossary" and "/glossary/:id". A part with a colon is an id. */
   paths: readonly string[];
-  /** Its place in the header and the menu. Left out for a page that is reached in another way. */
-  nav?: { label: string; order: number; place: 'bar' | 'menu' };
+  /**
+   * Its place in the header and the menu, under the short name in labels.ts. Left out for a page
+   * that is reached in another way.
+   */
+  nav?: { order: number; place: 'bar' | 'menu' };
   /**
    * Works out what the page shows, and nothing more: the props of an island are sent to the
    * browser. It reads no clock and gives the same result for the same request.
@@ -20,6 +23,11 @@ export interface PageModule<Props> {
   component: ComponentType<Props>;
   /** Every address of this type. The tests open all of them. */
   addresses(site: Site): readonly string[];
+  /**
+   * Addresses with a query, for a page that reads one: each parameter at least once, with a value
+   * that changes the page. The tests open them like the others and measure their time and size.
+   */
+  examples?(site: Site): readonly string[];
   /** What the site search finds on these pages. */
   search?(site: Site): readonly SearchEntry[];
   /** Only for a page that also answers a form sent with POST. */
@@ -38,6 +46,8 @@ export interface PageRequest {
   today: string;
   /** The site search, for the page with its results. */
   find: Search;
+  /** The size in bytes of a file that this site serves, such as "/data/v1/series/gas.csv". */
+  fileSize: (path: string) => number;
 }
 
 export interface SearchEntry {

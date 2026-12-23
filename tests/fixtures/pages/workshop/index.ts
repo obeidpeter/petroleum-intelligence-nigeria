@@ -25,17 +25,21 @@ const parameters = {
 export default {
   id: 'workshop',
   paths: ['/workshop', '/workshop/:id'],
-  load({ params, query, form, today }) {
+  load({ site, params, query, form, today, fileSize }) {
     if (params['id'] === 'moved') return new Redirect('about');
     if (params['id'] === 'broken') throw new Error('A page that cannot be made');
-    if (params['id']) return new NotFound();
+    // Only the types stand in the way of this.
+    if (params['id'] === 'careless') (site.states as unknown[]).sort();
+    if (params['id'] && params['id'] !== 'machines') return new NotFound();
     const { values, notices } = readQuery(query, parameters);
+    if (params['id']) values.group = 'machine';
     return {
       today,
       notices,
       ...values,
       note: form?.get('note') ?? undefined,
       total: tools.length,
+      catalogueSize: fileSize('/data/v1/index.json'),
       found: tools.filter(
         ({ name, group }) =>
           name.toLowerCase().includes(values.q.toLowerCase()) &&
@@ -45,10 +49,11 @@ export default {
   },
   head: ({ found }) => ({
     title: `Workshop for tests: ${found.length} tools`,
-    description: 'A page that only test builds have, with one of everything.',
+    description: `A page that only test builds have, with ${found.length} tools and one of everything.`,
   }),
   component: WorkshopPage,
-  addresses: () => ['/workshop'],
+  addresses: () => ['/workshop', '/workshop/machines'],
+  examples: () => ['/workshop?q=saw', '/workshop?group=hand'],
   search: () =>
     tools.map(({ name }) => ({
       kind: 'Tool',

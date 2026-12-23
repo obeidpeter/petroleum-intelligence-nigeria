@@ -85,6 +85,21 @@ test('what differs between the worker and the browser is refused where a page is
   assert.deepEqual(await refusals('src/web/client/parts/a.ts', 'export const a = new Date();'), []);
 });
 
+test('a page formats no number and reads no address by itself', async () => {
+  for (const code of [
+    'export const a = value.toFixed(2);',
+    "export const a = query.get('q');",
+    "export const a = request.query.getAll('q');",
+    "export const a = url.searchParams.has('q');",
+  ]) {
+    assert.deepEqual(await refusals('src/web/pages/sources/index.ts', code), syntax, code);
+    assert.deepEqual(await refusals('src/web/pages/map/map.island.tsx', code), syntax, code);
+    assert.deepEqual(await refusals('src/web/lib/a.ts', code), [], code);
+  }
+  const code = 'export const a = readQuery(query, filters); export const b = records.get(id);';
+  assert.deepEqual(await refusals('src/web/pages/sources/index.ts', code), []);
+});
+
 test('functions that the oldest supported browsers lack are refused', async () => {
   for (const file of ['src/web/lib/a.ts', 'src/web/client/a.ts', 'src/shared/links.ts']) {
     const refused = await refusals(file, 'URL.canParse(text); structuredClone(value);');

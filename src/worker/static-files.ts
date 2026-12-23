@@ -4,6 +4,8 @@ export interface StaticFile {
   type: string;
   /** SHA-256 of the content, for conditional requests. */
   hash: string;
+  /** The size of the content in bytes. */
+  size: number;
   body: string | Uint8Array<ArrayBuffer>;
   /** Set by the build when the path contains a hash of the content, so it can never change. */
   hashedPath?: true;

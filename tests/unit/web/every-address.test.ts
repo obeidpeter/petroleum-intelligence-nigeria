@@ -1,14 +1,48 @@
 // Opens every address of every page and checks what holds for all of them.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import test from 'node:test';
 import type { ChildNode, ParentNode } from 'domhandler';
+import { listStyles, root } from '../../../scripts/lib/bundle.ts';
 import { linkAddress, parseSiteLink } from '../../../src/shared/links.ts';
+import { oncePer } from '../../../src/shared/once.ts';
+import { placesOf } from './places.ts';
 import { openSite, origin, textOf, type Element, type Page, type Site } from './site.ts';
 
-const site = await openSite({ extraPages: 'tests/fixtures/pages' });
-const addresses = site.pages.listPages(site.data).flatMap((page) => page.addresses);
+const extraPages = 'tests/fixtures/pages';
+const site = await openSite({ extraPages });
+const styles = await Promise.all(
+  (await listStyles(extraPages)).map((path) => readFile(join(root, path), 'utf8')),
+);
+const styled = new Set(
+  [...styles.join('\n').matchAll(/\.([a-z][\w-]*)/g)].map(([, name = '']) => name),
+);
+const pages = site.pages.listPages(site.data);
+const addresses = pages.flatMap((page) => page.addresses);
 const opened = new Map<string, Page>();
-for (const address of addresses) opened.set(address, await site.open(address));
+/** The parameters that each page asks for, by the name of its folder. */
+const parameters = new Map<string, Set<string>>();
+for (const { id, addresses: own, examples } of pages) {
+  const names = new Set<string>();
+  parameters.set(id, names);
+  for (const address of [...own, ...examples])
+    await noteParameters(names, async () => opened.set(address, await site.open(address)));
+}
+
+/** Adds the names that a page looks up in its query while a task runs. */
+async function noteParameters(names: Set<string>, task: () => Promise<unknown>) {
+  const { getAll } = URLSearchParams.prototype;
+  URLSearchParams.prototype.getAll = function (name) {
+    names.add(name);
+    return getAll.call(this, name);
+  };
+  try {
+    await task();
+  } finally {
+    URLSearchParams.prototype.getAll = getAll;
+  }
+}
 
 /** Runs a check on each page and names the addresses that fail it, a few at most. */
 function onEveryPage(name: string, check: (page: Page, address: string) => void) {
@@ -27,19 +61,79 @@ function onEveryPage(name: string, check: (page: Page, address: string) => void)
 
 test('every page lists its addresses, once and in their one spelling', () => {
   assert.equal(new Set(addresses).size, addresses.length);
-  for (const { id, paths, addresses: own } of site.pages.listPages(site.data)) {
-    assert.ok(own.length, id);
-    for (const address of own) {
-      const pattern = site.pages.findPage(address)?.pattern;
-      assert.ok(pattern && paths.includes(pattern), `${address} is no address of ${id}`);
+  for (const { id, paths, addresses: own, examples } of pages) {
+    const found = new Set(own.map((address) => site.pages.findPage(address)?.pattern));
+    assert.deepEqual([...found].sort(), [...paths].sort(), `the paths and the addresses of ${id}`);
+    for (const address of examples) {
+      const [path = '', query] = address.split('?');
+      assert.ok(own.includes(path) && query, `${address} is no example of ${id}`);
     }
   }
 });
+
+test('an id that no record has gives the page for that', async () => {
+  for (const { paths } of pages)
+    for (const path of paths.filter((pattern) => pattern.includes(':'))) {
+      const address = path.replace(/:[^/]+/g, 'no-such-record');
+      assert.equal((await site.fetch(address)).status, 404, address);
+    }
+});
+
+test('every parameter is in an example, has one name, and a wrong value gets a notice', async () => {
+  for (const { id, addresses: own, examples } of pages) {
+    const names = parameters.get(id) ?? new Set();
+    const used = examples.flatMap((address) => [...new URL(address, origin).searchParams.keys()]);
+    assert.deepEqual([...new Set(used)].sort(), [...names].sort(), `the examples of ${id}`);
+    for (const name of names) {
+      // Too long for words, and no value of any other kind.
+      const address = `${own[0]}?${name}=${'x'.repeat(300)}`;
+      const notices = (await site.open(address)).all(`[data-notice-about="${name}"]`);
+      assert.equal(notices.length, 1, `${address} has no AddressNotice`);
+    }
+  }
+});
+
+onEveryPage(
+  'each field of a filter is a parameter of the page that it leads to',
+  (page, address) => {
+    // The gallery has fields without a page behind them.
+    if (address === '/gallery') return;
+    for (const form of page.all('form:not([method="post"])')) {
+      const path = new URL(form.attribs['action'] ?? '', origin + address).pathname;
+      const target = pages.find(({ paths }) =>
+        paths.includes(site.pages.findPage(path)?.pattern ?? ''),
+      );
+      if (!target) continue; // The test of the links says so when it is no page.
+      for (const { attribs } of page.all('[name]', form))
+        assert.ok(
+          parameters.get(target.id)?.has(attribs['name'] ?? ''),
+          `${path} does not read "${attribs['name']}"`,
+        );
+    }
+  },
+);
+
+/** The words that the site itself says, and not the title of a document or the text of a record. */
+const ownWords = 'h1, legend, label, th, dt, summary, button, caption, nav a, .page-top-place a';
+
+onEveryPage('the content rules hold for the headings and labels of the page', (page) => {
+  const recorded = textsOf(site.data);
+  for (const element of [...page.all('h1, h2, h3'), ...page.all(ownWords)]) {
+    const text = textOf(element);
+    // No em dash, no exclamation mark, no hyphen in place of a minus.
+    const found = /\u2014|!|(^|\s)-\d/.exec(text);
+    assert.ok(!found || recorded.includes(text), `"${found?.[0]}" in "${text}"`);
+  }
+});
+
+/** Every text in the records, one after the other. */
+const textsOf = oncePer((data: object) => JSON.stringify(data));
 
 test('no two pages share a title or a description', () => {
   for (const selector of ['title', 'meta[name="description"]']) {
     const known = new Map<string, string>();
     for (const [address, page] of opened) {
+      if (address.includes('?')) continue; // The same page, or a part of it.
       const element = page.one(selector);
       const text = element.attribs['content'] ?? textOf(element);
       assert.equal(known.get(text), undefined, `${address} has the ${selector} "${text}" too`);
@@ -68,6 +162,11 @@ onEveryPage('there is one h1, and no level of heading is left out', (page, addre
     assert.ok(level <= last + 1, `h${level} "${textOf(heading)}" follows h${last}`);
     last = level;
   }
+});
+
+onEveryPage('every class has a style', (page) => {
+  const used = page.all('[class]').flatMap(({ attribs }) => attribs['class']?.split(/\s+/) ?? []);
+  assert.deepEqual([...new Set(used.filter((name) => name && !styled.has(name)))], []);
 });
 
 /** Attributes that name other elements by their id. */
@@ -209,6 +308,7 @@ function target(address: string) {
 }
 
 test('every link inside the site leads to a page, a file or a place that exists', async () => {
+  const leadsToRecord = placesOf(site.data);
   const problems = new Set<string>();
   const checked = new Set<string>();
   for (const [address, page] of opened)
@@ -220,6 +320,9 @@ test('every link inside the site leads to a page, a file or a place that exists'
       const id = decodeURIComponent(url.hash.slice(1));
       const missing = awaitedPage(url.pathname);
       if (missing) awaited.add(missing);
+      // Without the page, the record that it is to show can be looked for all the same.
+      if (missing && !leadsToRecord(url)) problems.add(`${address}: ${url.href} names no record`);
+      else if (missing) continue;
       else if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
       // "#main" leads to the part of the page after the header.
       else if (id && !ids.has(id)) problems.add(`${address}: ${url.href} has no such place`);

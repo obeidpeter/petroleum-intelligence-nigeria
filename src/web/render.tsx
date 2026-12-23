@@ -36,13 +36,26 @@ export const listEntries = (data: SiteData): SearchEntry[] =>
   pages.flatMap((page) => page.search?.(siteOf(data)) ?? []);
 const searchOf = oncePer((data: SiteData) => makeSearch(listEntries(data)));
 
-/** Every address of each type of page, for the tests. */
+/**
+ * Works out what every page needs, such as the words of the search. The worker does it when it
+ * starts, because the time for one answer is much shorter.
+ */
+export function prepare(data: SiteData): void {
+  searchOf(data);
+}
+
+/** Every address of each type of page, and some with a query, for the tests. */
 export const listPages = (data: SiteData) =>
-  pages.map(({ id, paths, addresses }) => ({ id, paths, addresses: addresses(siteOf(data)) }));
+  pages.map(({ id, paths, addresses, examples }) => ({
+    id,
+    paths,
+    addresses: addresses(siteOf(data)),
+    examples: examples?.(siteOf(data)) ?? [],
+  }));
 
 /** What the site search finds, the best first. */
 export const findEntries = (data: SiteData, words: string, most?: number): Findings<SearchEntry> =>
-  searchOf(data)(words, most);
+  searchOf(data)(words, { most });
 
 // ---------- Addresses ----------
 
@@ -114,7 +127,7 @@ export function renderPage(
   url: URL,
   data: SiteData,
   now: Date,
-  { files, form }: PageOptions,
+  { files, form, sizeOf }: PageOptions,
 ): PageResult {
   const visit = { url, data, now, files };
   const place = findPlace(url.pathname);
@@ -129,6 +142,11 @@ export function renderPage(
     ...(form ? { form } : {}),
     today: dateInLagos(now),
     find: searchOf(data),
+    fileSize(file) {
+      const size = sizeOf?.(file);
+      if (size === undefined) throw new RangeError(`This site has no file ${file}`);
+      return size;
+    },
   });
   if (props instanceof NotFound) return { kind: 'not-found' };
   if (props instanceof Redirect)

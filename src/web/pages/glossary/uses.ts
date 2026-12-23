@@ -7,16 +7,8 @@ import type { RecordOf, Site } from '../../lib/site.ts';
 type Term = RecordOf<'glossary'>;
 
 /** Where a term is used, in the order in which the page shows them. */
-export const places = {
-  guide: 'Guide',
-  routes: 'Business routes',
-  fees: 'Official fees',
-  calendar: 'Calendar of dates',
-  series: 'Monthly figures',
-  tables: 'Yearly tables',
-  assets: 'Facilities on the map',
-};
-type Place = keyof typeof places;
+const places = ['guide', 'routes', 'fees', 'calendar', 'series', 'tables', 'assets'] as const;
+type Place = (typeof places)[number];
 
 interface Passage {
   place: Place;
@@ -75,8 +67,8 @@ const passagesOf = oncePer((site: Site): readonly Passage[] => {
       authority,
       ...rows.flatMap(({ group, item, note }) => [group, item, note]),
     ]);
-  for (const { title, text, rule, appliesTo } of site.calendar)
-    add('calendar', title, 'calendar', [title, text, rule, appliesTo]);
+  for (const { id, title, text, rule, appliesTo } of site.calendar)
+    add('calendar', title, `calendar/${id}`, [title, text, rule, appliesTo]);
   for (const { id, name, description, method } of site.series)
     add('series', name, `catalogue/${id}`, [name, description, method]);
   for (const { id, title, description, method, notes, columns } of site.tables)
@@ -131,7 +123,7 @@ export function usesOf(site: Site, term: Term): { place: Place; uses: Use[] }[] 
       links.includes(link) ||
       words.some(({ word, asWritten, longer }) => hasWord(asWritten ? text : small, word, longer)),
   );
-  return (Object.keys(places) as Place[]).flatMap((place) => {
+  return places.flatMap((place) => {
     const uses = found
       .filter((passage) => passage.place === place)
       .map(({ label, to }) => ({ label, to }));

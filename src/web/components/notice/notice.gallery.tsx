@@ -22,9 +22,16 @@ export default {
       content: (
         <AddressNotice
           notices={[
-            'The link asked for January 2030. The records end in November 2026, so the chart starts in January 2024.',
-            'The link asked for “prices”, which is not a measure on record. The other measures are shown.',
+            {
+              name: 'from',
+              text: 'The link asks for January 2030 as the first month. The figures run from January 2024 to November 2026. The page uses November 2026.',
+            },
+            {
+              name: 'tank',
+              text: 'The link gives “big” as the tank size. It has to be a whole number from 1 to 500. The page uses 50.',
+            },
           ]}
+          jumps={{ tank: { to: 'main', label: 'Go to the calculator' } }}
         />
       ),
     },

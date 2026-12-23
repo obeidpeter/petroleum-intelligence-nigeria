@@ -9,7 +9,11 @@ function addKeys(menu: HTMLDetailsElement) {
   const button = menu.querySelector('summary');
   if (!button) return;
 
-  menu.addEventListener('toggle', () => {
+  // A press of Enter or the space bar is a click as well. The browser would open the menu a moment
+  // after it, and a key that the reader presses in between would find the focus on the button.
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    menu.open = !menu.open;
     // Without preventScroll a phone would jump, although the menu is at the top.
     if (menu.open) menu.querySelector<HTMLElement>('a[href]')?.focus({ preventScroll: true });
   });

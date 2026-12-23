@@ -71,12 +71,10 @@ test('each series and table has a JSON and a CSV file, and the index lists them'
     tables: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
   };
   assert.deepEqual([checkedOn, credit, rule], ['2025-04-02', 'Test publisher', 'aggregates']);
+  // Other publications, such as the dates for a calendar program, have files of their own.
   assert.deepEqual(
-    [...files.keys()].toSorted(),
-    [
-      '/data/v1/index.json',
-      ...[...series, ...tables].flatMap((item) => Object.values(item.files)),
-    ].toSorted(),
+    [...files.keys()].filter((path) => /^\/data\/v1\/(series|tables)\//.test(path)).toSorted(),
+    [...series, ...tables].flatMap((item) => Object.values(item.files)).toSorted(),
   );
   assert.deepEqual(
     series.map(({ id }) => id),
@@ -347,6 +345,9 @@ test('a JSON file has a credit and a rule, or says that it holds no figures', ()
     assert.throws(() => publish(content), /TermsError: .*"own" makes "x\.json" without a credit/);
   assert.throws(() => publish('[1]'), /"x\.json" from the wrong kind of content/);
   assert.throws(() => publish({ credit: null }, 'x.csv'), /"x\.csv" from the wrong kind/);
+  assert.equal(publish({ credit: null, type: 'FeatureCollection' }, 'x.geojson'), 1);
+  assert.throws(() => publish('BEGIN:VCALENDAR', 'x.geojson'), /"x\.geojson" from the wrong kind/);
+  assert.equal(publish('BEGIN:VCALENDAR', 'x.ics'), 1);
 });
 
 test('the name of a file is safe and used once', () => {

@@ -70,13 +70,15 @@
 .button-said {
   font-size: var(--t-note);
 }
+@media (max-width: 44.999em), (pointer: coarse) {
+  .button-text {
+    min-height: 2.75rem;
+  }
+}
 @media (max-width: 44.999em) {
   .button {
     padding-block: 6px;
     white-space: normal;
-  }
-  .button-text {
-    min-height: 2.75rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

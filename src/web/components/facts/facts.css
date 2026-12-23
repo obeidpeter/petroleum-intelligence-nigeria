@@ -28,6 +28,17 @@
 .facts-not-stated {
   color: var(--ink-2);
 }
+.facts dd > a:only-child {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .facts dd > a:only-child {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
 @media (max-width: 62.499em) {
   .side .facts {
     display: grid;

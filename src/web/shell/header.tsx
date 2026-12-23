@@ -1,6 +1,5 @@
-import { linkAddress } from '../../shared/links.ts';
 import { SiteLink } from '../components/link/site-link.tsx';
-import { searchLabel } from '../components/search-form/search-form.tsx';
+import { FindBox } from './find-box.tsx';
 import type { NavigationItem } from './navigation.ts';
 
 interface Props {
@@ -34,25 +33,7 @@ export const Header = ({ navigation, canSearch }: Props) => (
       <div class="header-tools">
         {canSearch && (
           <>
-            <form
-              class="header-find"
-              role="search"
-              aria-label="Find from any page"
-              action={linkAddress('search')}
-              data-find
-            >
-              <label class="sr" for="header-find">
-                {searchLabel}
-              </label>
-              <input
-                class="field-input"
-                id="header-find"
-                name="q"
-                type="search"
-                placeholder="Figure, place or permit"
-                autocomplete="off"
-              />
-            </form>
+            <FindBox id="header-find" />
             <SiteLink class="button header-find-link" to="search">
               Find
             </SiteLink>

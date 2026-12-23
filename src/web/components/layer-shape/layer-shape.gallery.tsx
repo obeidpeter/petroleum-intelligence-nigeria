@@ -124,9 +124,9 @@ export default {
               current
             />
             <RecordEntry
-              name="A field with a very long name of two parts, whose position is an area"
-              to="map/long-name"
-              layer={{ shape: 'circle', group: 'production', singular: 'Oil or gas field' }}
+              name="Butane Energy LPG plant, Katsina"
+              to="map/butane-energy-lpg-plant-katsina"
+              layer={{ shape: 'triangle-down', group: 'fuels', singular: 'Fuel depot' }}
               status="not-stated"
               approximate
             />

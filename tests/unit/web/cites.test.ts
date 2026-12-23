@@ -12,6 +12,7 @@ const site = makeSite(siteData(await loadData(join(root, 'data'))));
 test('a source beside a sentence has its short name and the place in the document', () => {
   const { shortLabel, url, link } = site.get('sources', 'pia-2021');
   assert.deepEqual(citedSource(site, { source: 'pia-2021', locator: 'Section 318' }), {
+    id: 'pia-2021',
     name: shortLabel,
     url,
     link: link.status,

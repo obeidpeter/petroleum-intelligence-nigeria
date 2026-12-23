@@ -1,6 +1,7 @@
 import type { GalleryEntry } from '../../gallery/entry.ts';
 import { SelectField, TextField } from '../field/field.tsx';
 import { FilterItem } from '../filter-bar/filter-bar.tsx';
+import { quote } from '../../lib/query.ts';
 import { LiveForm } from './live-form.tsx';
 
 const Example = ({ id, count, words }: { id: string; count: string; words: string }) => (
@@ -10,7 +11,7 @@ const Example = ({ id, count, words }: { id: string; count: string; words: strin
       action="/gallery"
       label={`Filter the ${id} list`}
       count={count}
-      filtered={words !== ''}
+      chosen={[words && quote(words)]}
     >
       <FilterItem size="wide">
         <TextField id={`${id}-words`} name="q" label="Term" type="search" value={words} />

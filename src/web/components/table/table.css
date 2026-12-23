@@ -13,6 +13,14 @@
   /* on one line with the larger text beside it */
   line-height: calc(1.5 * var(--t-body));
 }
+.table tbody .table-plain {
+  font-weight: 400;
+}
+.table-below {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+}
 .table tr[aria-current] {
   background: var(--here-wash);
 }
@@ -29,6 +37,11 @@
   font-weight: 400;
 }
 
+@media (min-width: 45em) {
+  .table-one-line {
+    white-space: nowrap;
+  }
+}
 @media (max-width: 44.999em) {
   /* The columns move sideways anyway, so text keeps a width that can be read. */
   .table-scroll .table {
@@ -83,7 +96,6 @@
     grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
     gap: var(--s3);
     margin-top: 3px;
-    overflow-wrap: anywhere;
   }
   .table-stack td::before {
     content: attr(data-label);
@@ -97,7 +109,7 @@
   .table-stack th > a {
     display: block;
     padding-block: 11px;
-    margin-block: -6px -4px;
+    margin-block: -11px;
   }
   .table-stack td > span > a {
     display: inline-block;
@@ -119,15 +131,37 @@
     border-top: 1px solid var(--ink);
     border-bottom: 3px double var(--ink);
   }
+  .table-stack .table-below {
+    grid-column: 2;
+    margin-top: calc(-1 * var(--s2));
+  }
+  .table-stack th .table-below {
+    margin-top: 2px;
+  }
+  .table-brief tr {
+    display: block;
+  }
   .table-brief tbody td {
     display: block;
     margin-top: 2px;
+  }
+  /* Short words, such as a kind and a status, share a line. */
+  .table-brief tbody .table-small {
+    display: inline-block;
+    margin-right: var(--s4);
   }
   .table-brief td::before {
     content: none;
   }
   .table-brief tbody .table-absent {
     display: none;
+  }
+}
+/* With large text the name of a value stands above it, so that a figure keeps its line. */
+@media (max-width: 22.499em) {
+  .table-stack tbody td {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }
 @media print {

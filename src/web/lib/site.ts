@@ -1,15 +1,30 @@
-import type { SiteData } from '../../shared/types.ts';
+import type { DeepReadonly, SiteData } from '../../shared/types.ts';
 
 /** The lists of records in SiteData, by their name: "sources", "assets" and so on. */
 export type Kind = {
   [Name in keyof SiteData]: SiteData[Name] extends readonly { id: string }[] ? Name : never;
 }[keyof SiteData];
-export type RecordOf<Name extends Kind> = SiteData[Name][number];
+export type RecordOf<Name extends Kind> = DeepReadonly<SiteData[Name][number]>;
+
+/** The kinds of records that name their sources, and "boundary" for the shapes of the states. */
+type CitingKind =
+  | Extract<
+      Kind,
+      | 'series'
+      | 'tables'
+      | 'assets'
+      | 'routes'
+      | 'fees'
+      | 'guide'
+      | 'glossary'
+      | 'calendar'
+      | 'blocks'
+    >
+  | 'boundary';
 
 /** A record that relies on a source. */
 export interface Citation {
-  /** The kind of the record, or "boundary" for the shapes of the states. */
-  kind: Kind | 'boundary';
+  kind: CitingKind;
   name: string;
   /** A site link to the page with the record. */
   to: string;
@@ -17,8 +32,11 @@ export interface Citation {
   locator?: string;
 }
 
-/** Every record, with the look-ups that several pages need. They are made once. */
-export interface Site extends SiteData {
+/**
+ * Every record, with the look-ups that several pages need. They are made once and serve every
+ * request, so nothing in them can be changed: copy a list before you sort it.
+ */
+export interface Site extends DeepReadonly<SiteData> {
   /** The record that an address names, or undefined when there is none. */
   find<Name extends Kind>(kind: Name, id: string | undefined): RecordOf<Name> | undefined;
   /** The record that another record names. It exists, because the build checks every reference. */
@@ -122,8 +140,9 @@ function listCitations(data: SiteData): Map<string, Citation[]> {
       paragraphs.flatMap(({ cites }) => cites),
     );
   for (const { term, id, cites } of data.glossary) add('glossary', term, `glossary/${id}`, cites);
-  for (const { title, cites } of data.calendar) add('calendar', title, 'calendar', cites);
-  for (const { name, source } of data.blocks) add('blocks', name, 'licensing', [{ source }]);
+  for (const { id, title, cites } of data.calendar) add('calendar', title, `calendar/${id}`, cites);
+  for (const { id, name, source } of data.blocks)
+    add('blocks', name, `licensing/${id}`, [{ source }]);
   add('boundary', data.boundary.name, 'map', [{ source: data.boundary.source }]);
   return groupBy(pairs);
 }

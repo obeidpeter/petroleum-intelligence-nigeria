@@ -2,8 +2,16 @@
 // do not matter. The entries come from the page modules and are prepared once.
 import type { Findings } from '../../shared/rendering.ts';
 import type { SearchEntry } from './page.ts';
+import { firstCharacters } from './text.ts';
 
-export type Search = (words: string, most?: number) => Findings<SearchEntry>;
+interface Options {
+  /** Only entries of this kind. The spelling is then compared with their words alone. */
+  kind?: string | undefined;
+  /** How many entries there is room for. */
+  most?: number | undefined;
+}
+
+export type Search = (words: string, options?: Options) => Findings<SearchEntry>;
 
 interface Prepared {
   entry: SearchEntry;
@@ -32,10 +40,13 @@ export function makeSearch(entries: readonly SearchEntry[]): Search {
     const names = ` ${[name, ...aliases].join(' ')} `;
     return { entry, name, aliases, names, all: `${names}${simplify(entry.text)} ` };
   });
-  const vocabulary = new Set(prepared.flatMap(({ all }) => all.split(' ')));
+  const kinds = new Map<string | undefined, Index>([[undefined, toIndex(prepared)]]);
+  for (const kind of new Set(entries.map((entry) => entry.kind)))
+    kinds.set(kind, toIndex(prepared.filter(({ entry }) => entry.kind === kind)));
 
-  return (words, count = Infinity) => {
-    const phrase = simplify([...words].slice(0, most.letters).join(''));
+  return (words, { kind, most: count = Infinity } = {}) => {
+    const { items, vocabulary } = kinds.get(kind) ?? toIndex([]);
+    const phrase = simplify(firstCharacters(words, most.letters));
     if (!phrase) return { entries: [] };
     const written = phrase.split(' ').slice(0, most.words);
     const telling = written.filter((word) => !fillers.has(word));
@@ -43,7 +54,7 @@ export function makeSearch(entries: readonly SearchEntry[]): Search {
     const wanted = (telling.length ? telling : written).map((word) => read.get(word) ?? word);
     const whole = written.map((word) => read.get(word) ?? word).join(' ');
 
-    const found = prepared.flatMap((item, place) => {
+    const found = items.flatMap((item, place) => {
       const rank = rankOf(item, whole, wanted);
       return rank === undefined ? [] : [{ item, place, rank }];
     });
@@ -56,6 +67,16 @@ export function makeSearch(entries: readonly SearchEntry[]): Search {
     };
   };
 }
+
+/** Entries that are searched together, and every word that they have. */
+interface Index {
+  items: readonly Prepared[];
+  vocabulary: ReadonlySet<string>;
+}
+const toIndex = (items: readonly Prepared[]): Index => ({
+  items,
+  vocabulary: new Set(items.flatMap(({ all }) => all.split(' '))),
+});
 
 /** The same name, the start of a name, an alias, words of the name, words of the text: 0 is best. */
 function rankOf(

@@ -2,6 +2,7 @@
 // background, and its results take the place of the ones on this page. The worker does all the
 // filtering, so a page has no code for it. See components/live-form/live-form.tsx.
 import { startIslands, stopIslands } from '../islands.ts';
+import { replaceNotices, showAddress } from '../../lib/shown-address.ts';
 
 /** How long to wait for the next letter. */
 const pause = 200;
@@ -13,12 +14,18 @@ export default function startLiveForms(): void {
     startForm(form);
 }
 
-const keptNames = (form: HTMLFormElement) =>
-  new Set([...form.querySelectorAll<HTMLInputElement>('[data-live-kept]')].map(({ name }) => name));
+/** What belongs to another part of the page, as the worker read it from the address. */
+const keptValues = (form: HTMLFormElement) =>
+  new Map(
+    [...form.querySelectorAll<HTMLInputElement>('[data-live-kept]')].map(({ name, value }) => [
+      name,
+      value,
+    ]),
+  );
 
 /** The address that the form leads to, without the fields that are empty. */
 function addressOf(form: HTMLFormElement): string {
-  const kept = keptNames(form);
+  const kept = keptValues(form);
   const query = new URLSearchParams();
   for (const [name, value] of new FormData(form))
     if (typeof value === 'string' && value.trim() && !kept.has(name))
@@ -26,12 +33,19 @@ function addressOf(form: HTMLFormElement): string {
   return new URL(form.action).pathname + toText(query);
 }
 
-/** The same address with what other parts of the page have put into it. */
-function withKept(address: string, form: HTMLFormElement): string {
-  const kept = keptNames(form);
+/**
+ * The same address with what other parts of the page have put into it. A value that the worker had
+ * to replace is still there from the first address, `opened`. What the page shows takes its place.
+ */
+function withKept(address: string, form: HTMLFormElement, opened: URLSearchParams): string {
   const { pathname, searchParams } = new URL(address, location.origin);
-  for (const [name, value] of new URLSearchParams(location.search))
-    if (kept.has(name)) searchParams.append(name, value);
+  const current = new URLSearchParams(location.search);
+  for (const [name, read] of keptValues(form)) {
+    const value = current.get(name);
+    if (value === null) continue;
+    const shown = value === opened.get(name) ? read : value;
+    if (shown) searchParams.append(name, shown);
+  }
   return pathname + toText(searchParams);
 }
 
@@ -51,6 +65,7 @@ function startForm(form: HTMLFormElement) {
   const written = form.cloneNode(true) as HTMLFormElement;
   written.reset();
   let shown = addressOf(written);
+  const opened = new URLSearchParams(location.search);
   let count = part('count')?.textContent ?? '';
   let request: AbortController | undefined;
   let timer: number | undefined;
@@ -75,7 +90,11 @@ function startForm(form: HTMLFormElement) {
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (!replaceResults(page)) throw new Error('The answer has no results');
       shown = wanted;
-      history.replaceState(history.state, '', withKept(wanted, form));
+      const names = [
+        ...form.querySelectorAll<HTMLInputElement>('[name]:not([data-live-kept])'),
+      ].map(({ name }) => name);
+      showAddress(withKept(wanted, form, opened), names);
+      replaceNotices(names, page);
       document.title = page.title;
       settle();
     } catch (error) {

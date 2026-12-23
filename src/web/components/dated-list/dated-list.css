@@ -17,11 +17,21 @@
 .dated-list-time {
   display: block;
 }
+.dated-list-entry {
+  max-width: var(--measure);
+}
+/* where a text follows, the title has to stand out from it */
+.dated-list-name {
+  font-weight: 600;
+}
 .dated-list-away,
+.dated-list-who,
+.dated-list-rule,
 .dated-list-about {
   font-size: var(--t-note);
   line-height: 1.45;
 }
+.dated-list-rule,
 .dated-list-about {
   color: var(--ink-2);
 }
@@ -53,6 +63,12 @@
 .side .dated-list-when {
   font-weight: 600;
 }
+@media (max-width: 44.999em), (pointer: coarse) {
+  .dated-list-about a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
 @media (max-width: 44.999em) {
   .dated-list > li {
     grid-template-columns: minmax(0, 1fr);
@@ -65,10 +81,6 @@
   }
   .dated-list-time::before {
     content: ', ';
-  }
-  .dated-list-about a {
-    padding-block: 12px;
-    margin-block: -12px;
   }
 }
 @media print {

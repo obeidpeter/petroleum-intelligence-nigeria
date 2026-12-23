@@ -5,13 +5,14 @@
 //   const page = await open('/glossary?q=gas');
 //   page.text('h1');  page.all('tbody tr');  page.one('main a[href="/sources"]');
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { selectAll } from 'css-select';
 import type { Document, Element, ParentNode } from 'domhandler';
 import { textContent } from 'domutils';
 import { parse } from 'parse5';
 import { adapter } from 'parse5-htmlparser2-tree-adapter';
 import { importModule, root } from '../../../scripts/lib/bundle.ts';
+import { contentTypes } from '../../../scripts/lib/static-files.ts';
 import { publicDataset, siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import type { ClientFiles } from '../../../src/shared/rendering.ts';
@@ -41,7 +42,7 @@ export interface SiteOptions {
 
 export async function openSite({ data, today, extraPages }: SiteOptions = {}) {
   const files = await loadData(join(root, 'data'));
-  const records = data ?? siteData(files);
+  const records = freeze(data ?? siteData(files));
   const day = today ?? records.site.checkedOn;
   const pages = await importModule<typeof import('../../fixtures/web-parts.ts')>(
     'tests/fixtures/web-parts.ts',
@@ -73,13 +74,30 @@ export async function openSite({ data, today, extraPages }: SiteOptions = {}) {
 
 export type Site = Awaited<ReturnType<typeof openSite>>;
 
+/** Makes a page fail that changes the records, because the pages after it would show the change. */
+function freeze<Value>(value: Value): Value {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(freeze);
+  }
+  return value;
+}
+
 /** The files at /data/v1/, which pages link to and islands fetch. */
 async function publishedFiles(data: SiteData): Promise<StaticFiles> {
   const { publishFiles } = await importModule<
     typeof import('../../../src/data/publish/publish.ts')
   >('src/data/publish/publish.ts');
   return Object.fromEntries(
-    [...publishFiles(data)].map(([path, body]) => [path, { type: 'text/plain', hash: path, body }]),
+    [...publishFiles(data)].map(([path, body]) => [
+      path,
+      {
+        type: contentTypes[extname(path)] ?? '',
+        hash: path,
+        size: Buffer.byteLength(body),
+        body,
+      },
+    ]),
   );
 }
 

@@ -54,6 +54,10 @@ A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule 
 
 `"ended": true` says that no newer issue will come under this record: the publisher has stopped, or the next one has a record of its own, such as the annual report of the next year. `npm run due` then stops asking for a newer version of the tables from it.
 
+Only a statement with the status `stated` is in the worker. The build leaves out the others, so no page can show them.
+
+`link.status` says what the last check of the address found: `ok`, `dead` or `unreachable`. It is `by-hand` where the publisher asks automated tools to stay out, and `checkedOn` is then the day on which a person last opened the address. A test compares these sources with the list in `scripts/check-links.config.ts`.
+
 ## Figures and where they come from
 
 Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.
@@ -93,7 +97,7 @@ Every month with a figure for the total and for all parts is checked. An excepti
 
 ## Links between pages
 
-A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing`, `calendar`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.
+A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing/<block>`, `calendar/<event>`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.
 
 ## Costs and fees
 

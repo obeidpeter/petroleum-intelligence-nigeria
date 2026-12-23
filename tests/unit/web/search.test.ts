@@ -24,7 +24,8 @@ const search = makeSearch([
   entry('Rice'),
   entry('Licences'),
 ]);
-const names = (words: string, most?: number) => search(words, most).entries.map(({ name }) => name);
+const names = (words: string, most?: number) =>
+  search(words, { most }).entries.map(({ name }) => name);
 
 test('the same name comes first, then the start, an alias, a word and the text', () => {
   assert.deepEqual(names('bonny'), [
@@ -76,6 +77,18 @@ test('a whole question finds the entries that fit it', () => {
 test('nothing is found for no words, and signs are no words', () => {
   for (const words of ['', '   ', '?!', '<script>', '.*'])
     assert.ok(search(words).entries.length === 0, words);
+});
+
+test('the words of one kind of entries are corrected with their own words alone', () => {
+  const entries = [
+    { ...entry('Lease'), kind: 'Term' },
+    { ...entry('Lekki terminal', [], 'A lesse of the port.'), kind: 'Facility' },
+  ];
+  const find = makeSearch(entries);
+  // Another kind has the misspelt word, so a search of everything leaves it as it is.
+  assert.deepEqual(find('lesse').readAs, undefined);
+  assert.deepEqual(find('lesse', { kind: 'Term' }), { entries: [entries[0]], readAs: 'lease' });
+  assert.deepEqual(find('lease', { kind: 'Permit' }), { entries: [] });
 });
 
 test('a very long text is cut and answered quickly', () => {

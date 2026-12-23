@@ -11,10 +11,11 @@ const maxFormBytes = 8000;
 
 /** Answers the address of a page with its HTML. */
 export const page: Handler = async (context) => {
-  const { request, url, data, pages, client, version, now } = context;
+  const { request, url, data, pages, client, files, version, now } = context;
   const form = request.method === 'POST' ? await readForm(request, maxFormBytes) : undefined;
   const moment = now();
-  const result = pages.renderPage(url, data, moment, { files: client, form });
+  const sizeOf = (path: string) => (Object.hasOwn(files, path) ? files[path]?.size : undefined);
+  const result = pages.renderPage(url, data, moment, { files: client, form, sizeOf });
 
   if (result.kind === 'redirect')
     return new Response(null, {
@@ -29,6 +30,6 @@ export const page: Handler = async (context) => {
   const tag = `${version}-${dateInLagos(moment)}-${await hashOf(url.href)}`;
   const headers = { ETag: `"${tag}"`, 'Cache-Control': cacheControl.page };
   if (hasCurrentCopy(request, tag)) return new Response(null, { status: 304, headers });
-  // The answer to HEAD has no content, so none is written.
-  return html(request.method === 'HEAD' ? '' : result.html(), 200, headers);
+  // Written for HEAD as well: only then does a check with HEAD see that a page fails.
+  return html(result.html(), 200, headers);
 };

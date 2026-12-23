@@ -1,6 +1,7 @@
 // What the frame does for every page, with the pages that only test builds have.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { formatFileSize } from '../../../src/shared/format.ts';
 import { openSite, Page } from './site.ts';
 
 const site = await openSite({ extraPages: 'tests/fixtures/pages', today: '2026-02-03' });
@@ -22,6 +23,12 @@ test('a page knows its request: the day, the query and the form', async () => {
   });
   assert.equal(sent.text('#note'), 'You wrote: <b>₦ & "quotes"</b>');
   assert.equal(sent.all('#note b').length, 0);
+});
+
+test('a page knows the size of a file that it offers', async () => {
+  const content = await (await site.fetch('/data/v1/index.json')).arrayBuffer();
+  const page = await site.open('/workshop');
+  assert.equal(page.text('.downloads-format'), `JSON, ${formatFileSize(content.byteLength)}`);
 });
 
 test('one address has one spelling, and never leads to another site', async () => {
@@ -63,6 +70,11 @@ test('a page can send the reader on, or say that there is no such record', async
   assert.equal((await site.fetch('/workshop/nope')).status, 404);
 });
 
+test('a page that changes the records fails in the tests', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  assert.equal((await site.fetch('/workshop/careless')).status, 500);
+});
+
 test('an address that does not exist gives a page with a way out', async () => {
   for (const path of ['/nope', '/workshop/nope', '/workshop/%3Cscript%3E']) {
     const response = await site.fetch(path, asPerson);
@@ -70,7 +82,7 @@ test('an address that does not exist gives a page with a way out', async () => {
     const page = new Page(await response.text());
     assert.equal(page.text('h1'), 'There is no page at this address');
     assert.equal(page.text('title'), 'Page not found');
-    assert.equal(page.text('main aside a[href="/"]'), 'Newest national figures');
+    assert.equal(page.text('main aside a[href="/"]'), 'Start page');
     assert.equal(page.text('main aside a[href="/glossary"]'), 'Glossary');
     // The search form appears with the search page.
     const canSearch = site.pages.findPage('/search') !== undefined;
@@ -123,7 +135,7 @@ test('the JSON beside an island cannot end its element', async () => {
 
 test('a notice from the address is text and no HTML', async () => {
   const page = await site.open('/workshop?group=%3Cimg%20src%3Dx%3E');
-  assert.match(page.text('h1 + p'), /asks for the group “<img src=x>”/);
+  assert.match(page.text('h1 + .notice-address'), /asks for the group “<img src=x>”/);
   assert.equal(page.all('main img').length, 0);
 });
 
@@ -135,6 +147,7 @@ test('a filtered list says so and offers the way back', async () => {
   assert.equal(some.text('.live-form [role="status"]'), '3 of 6 tools');
   assert.equal(some.one('.live-form a').attribs['href'], '/workshop');
   assert.equal(some.one('option[selected]').attribs['value'], 'hand');
+  assert.match(some.text('.live-form .print-only'), /^Only: hand\.$/);
 });
 
 test('the search joins what every page offers', async () => {

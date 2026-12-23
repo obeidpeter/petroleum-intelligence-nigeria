@@ -6,6 +6,12 @@ export interface Column<Row> {
   head: string;
   /** What the cell shows. Null or undefined when nothing is on record. */
   cell: (row: Row) => ComponentChildren;
+  /** A smaller second line, such as the publisher below a title. */
+  below?: (row: Row) => ComponentChildren;
+  /** For names that are titles or sentences: they get the weight of other text. */
+  plain?: boolean;
+  /** Keeps the words of each cell on one line, where there is room for the columns. */
+  oneLine?: boolean;
   /** Numbers stand on the right, so that their digits line up. */
   number?: boolean;
   /** Small text, for a source or a status. */
@@ -61,18 +67,27 @@ export function Table<Row>({
   ];
 
   const toCell = (row: Row, column: Column<Row>, isName: boolean) => {
-    const { head, cell, number, small, absent } = column;
+    const { head, cell, below, plain, oneLine, number, small, absent } = column;
     const value = cell(row);
     const isAbsent = value === null || value === undefined;
-    const look = [number && 'num', small && 'table-small', isAbsent && 'table-absent'];
+    const look = [
+      number && 'num',
+      small && 'table-small',
+      plain && 'table-plain',
+      oneLine && 'table-one-line',
+      isAbsent && 'table-absent',
+    ];
     const content = isAbsent ? <NotStated>{absent}</NotStated> : value;
+    const second = below?.(row);
     return isName ? (
       <th scope="row" role={role('rowheader')} class={join(look)} key={head}>
         {content}
+        {second && <small class="table-below">{second}</small>}
       </th>
     ) : (
       <td role={role('cell')} class={join(look)} data-label={stacks ? head : undefined} key={head}>
         {stacks ? <span>{content}</span> : content}
+        {second && <small class="table-below">{second}</small>}
       </td>
     );
   };

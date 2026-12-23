@@ -70,21 +70,25 @@ test('any other value gives way to one that the page has, and a sentence says so
     ['size=-5', {}, /“-5”/],
     ['size=99999999999999999999', {}, /tank size/],
     ['q=words+that+go+on', { q: 'words that' }, /too long.*first 10 characters/],
+    ['q=oil&q=gas', { q: 'oil' }, /more than one text to look for.*first, “oil”/],
+    ['from=2024-03&from=2024-04', { from: '2024-03' }, /more than one first month.*“March 2024”/],
+    ['size=5&size=6', { size: 5 }, /more than one tank size.*first, “5”/],
   ];
   for (const [query, values, notice] of cases) {
     const { values: found, notices } = read(query);
     assert.deepEqual(found, { ...usual, ...values }, query);
     assert.equal(notices.length, 1, query);
-    assert.match(notices[0] ?? '', notice);
+    assert.equal(notices[0]?.name, query.split('=')[0], query);
+    assert.match(notices[0]?.text ?? '', notice);
   }
   assert.equal(read('kind=coal&s=coal&from=x').notices.length, 3);
 });
 
 test('a notice stays short and readable whatever the address says', () => {
-  const [notice = ''] = read(`kind=${'x'.repeat(5000)}`).notices;
-  assert.ok(notice.length < 200);
+  const [notice] = read(`kind=${'x'.repeat(5000)}`).notices;
+  assert.ok(notice && notice.text.length < 200);
   // Signs that turn the direction of the text, and line breaks.
-  assert.match(read('kind=%E2%80%AEcoal%0A%00peat').notices[0] ?? '', /“coal peat”/);
+  assert.match(read('kind=%E2%80%AEcoal%0A%00peat').notices[0]?.text ?? '', /“coal peat”/);
 });
 
 test('a query for a link leaves out what is usual', () => {

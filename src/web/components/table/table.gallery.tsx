@@ -4,6 +4,7 @@ import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { YearCoverage } from '../average/average.tsx';
 import { SourceLink } from '../source/source.tsx';
+import { sourceKinds, sourceUses } from '../../lib/labels.ts';
 import { StatusWord } from '../status/status.tsx';
 import { SiteLink } from '../link/site-link.tsx';
 import { Table } from './table.tsx';
@@ -32,8 +33,30 @@ const facilities = [
     operator: 'Star Deep Water Petroleum',
     capacity: undefined,
   },
-  { id: 'none', name: 'A record with nothing else', operator: undefined, capacity: undefined },
+  {
+    id: 'utorogu-gas-plant',
+    name: 'Utorogu gas plant',
+    operator: undefined,
+    capacity: undefined,
+  },
 ];
+
+const titles = [
+  {
+    id: 'pia-2021',
+    title: 'Petroleum Industry Act, 2021 (Act No. 6 of 2021)',
+    publisher: 'Nigerian Upstream Petroleum Regulatory Commission',
+    kind: 'legal',
+    use: 'link',
+  },
+  {
+    id: 'nmdpra-monthly-factsheet',
+    title: 'NMDPRA midstream and downstream petroleum statistics, monthly factsheet',
+    publisher: 'Nigerian Midstream and Downstream Petroleum Regulatory Authority',
+    kind: 'statistics',
+    use: 'aggregates',
+  },
+] as const;
 
 /** From the NMDPRA fees of 2024. */
 const costs = [
@@ -91,7 +114,12 @@ export default {
           rows={[
             { id: 'oil', name: 'Oil', source: nuprcOil, status: 'provisional' as const },
             { id: 'gas', name: 'Gas', source: nuprcGas, status: 'revised' as const },
-            { id: 'fuel', name: 'Fuel supply', source: factsheet, status: null },
+            {
+              id: 'nmdpra-monthly-factsheet',
+              name: 'Fuel supply',
+              source: factsheet,
+              status: null,
+            },
           ]}
           rowId={({ id }) => id}
           chosen="gas"
@@ -124,6 +152,27 @@ export default {
             },
             { head: 'Operator', cell: ({ operator }) => operator },
             { head: 'Capacity', number: true, cell: ({ capacity }) => capacity },
+          ]}
+        />
+      ),
+    },
+    {
+      name: 'Titles with their publishers',
+      content: (
+        <Table
+          caption="Sources"
+          phones="brief"
+          rows={titles}
+          rowId={({ id }) => id}
+          columns={[
+            {
+              head: 'Title',
+              plain: true,
+              cell: ({ id, title }) => <SiteLink to={`sources/${id}`}>{title}</SiteLink>,
+              below: ({ publisher }) => publisher,
+            },
+            { head: 'Kind', small: true, oneLine: true, cell: ({ kind }) => sourceKinds[kind] },
+            { head: 'Use', small: true, oneLine: true, cell: ({ use }) => sourceUses[use].label },
           ]}
         />
       ),

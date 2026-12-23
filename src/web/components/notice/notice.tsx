@@ -1,4 +1,6 @@
 import type { ComponentChildren } from 'preact';
+import type { QueryNotice } from '../../lib/query.ts';
+import { JumpLink } from '../link/site-link.tsx';
 
 interface Props {
   /** True when the notice appears after something that the reader did. It is read out then. */
@@ -13,15 +15,33 @@ export const Notice = ({ live = false, children }: Props) => (
   </div>
 );
 
+interface AddressNoticeProps {
+  notices: readonly QueryNotice[];
+  /** Where a field stands when the reader cannot see it from here, by the name of the parameter. */
+  jumps?: Readonly<Record<string, { to: string; label: string }>>;
+}
+
 /**
  * What a link asked for that is not on record, and what the page shows instead. The sentences come
- * from readQuery() in src/web/lib/query.ts. Without any, nothing is shown.
+ * from readQuery() in src/web/lib/query.ts. Without any, the element is there for later and nothing
+ * is shown. A sentence goes when the reader changes what it is about: src/web/lib/shown-address.ts
+ * takes it away.
  */
-export const AddressNotice = ({ notices }: { notices: readonly string[] }) =>
-  notices.length ? (
-    <div class="notice notice-address" role="status">
-      {notices.map((text) => (
-        <p key={text}>{text}</p>
-      ))}
-    </div>
-  ) : null;
+export const AddressNotice = ({ notices, jumps = {} }: AddressNoticeProps) => (
+  <div class="notice notice-address" role="status" data-notices>
+    {notices.map(({ name, text }) => {
+      const jump = Object.hasOwn(jumps, name) ? jumps[name] : undefined;
+      return (
+        <p data-notice-about={name} key={name}>
+          {text}
+          {jump && (
+            <>
+              {' '}
+              <JumpLink to={jump.to}>{jump.label}</JumpLink>
+            </>
+          )}
+        </p>
+      );
+    })}
+  </div>
+);

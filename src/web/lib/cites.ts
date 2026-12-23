@@ -11,7 +11,13 @@ export interface Cite {
 /** For a line: the short name, the address and the place in the document. */
 export function citedSource(site: Site, { source, locator }: Cite): CitedSource {
   const { shortLabel, url, link } = site.get('sources', source);
-  return { name: shortLabel, url, link: link.status, ...(locator ? { locator } : {}) };
+  return {
+    id: source,
+    name: shortLabel,
+    url,
+    link: link.status,
+    ...(locator ? { locator } : {}),
+  };
 }
 
 /** For a list of documents: the full title, and who published it and when. */

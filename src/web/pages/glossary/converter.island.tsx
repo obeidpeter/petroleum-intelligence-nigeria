@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatAnySize } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { Button } from '../../components/button/button.tsx';
@@ -10,14 +10,15 @@ import {
   barrelsInTonne,
   convert,
   cubicFeetInBarrel,
-  mostAmount,
+  mainResults,
   readAmount,
   units,
   unitsFor,
+  type Converted,
   type Kind,
   type UnitId,
 } from './conversion.ts';
-import { conversion } from './parameters.ts';
+import { amountRule, conversion } from './parameters.ts';
 
 export interface ConverterProps {
   /** As the reader typed it. Empty for the usual amount. */
@@ -41,12 +42,25 @@ const options = [
  * address, so it also works as a plain form.
  */
 export default function Converter({ sources, filters, ...start }: ConverterProps) {
+  const [typed, setTyped] = useState(start.amount);
+  // What the results are for, and what is wrong with it. While the reader is in the middle of a
+  // number, such as "1,7", the results of the last whole number stay.
   const [amount, setAmount] = useState(start.amount);
   const [unit, setUnit] = useState(start.unit);
   useAddress({ amount, unit }, conversion);
+  useEffect(() => {
+    const timer = setTimeout(() => setAmount(typed), pause);
+    return () => clearTimeout(timer);
+  }, [typed]);
 
-  const number = amount.trim() ? readAmount(amount) : 1;
+  const number = numberIn(amount);
   const { kind, one, many } = units[unit];
+  const subject = `${formatAnySize(number ?? 0)} ${number === 1 ? one : many}`;
+  const heard = useAnnouncement(
+    number === undefined
+      ? amountRule
+      : `${subject}: ${mainResults(number, unit).map(inWords).join(', or ')}.`,
+  );
   return (
     <form
       class="glossary-converter"
@@ -63,15 +77,16 @@ export default function Converter({ sources, filters, ...start }: ConverterProps
         id="converter-amount"
         name="amount"
         label="Amount"
-        value={amount}
+        value={typed}
         placeholder="1"
         number
-        onType={setAmount}
-        problem={
-          number === undefined
-            ? `Type a number from 0 to ${formatAnySize(mostAmount)}, such as 1,716.74.`
-            : undefined
-        }
+        longest={conversion.amount.longest}
+        onType={(text) => {
+          setTyped(text);
+          if (numberIn(text) !== undefined) setAmount(text);
+        }}
+        onLeave={() => setAmount(typed)}
+        problem={number === undefined ? amountRule : undefined}
       />
       <SelectField
         id="converter-unit"
@@ -85,32 +100,55 @@ export default function Converter({ sources, filters, ...start }: ConverterProps
         Convert
       </Button>
 
-      <p class="glossary-converted" role="status">
-        {number !== undefined && (
-          <>
-            <b>
-              {formatAnySize(number)} {number === 1 ? one : many}
-            </b>{' '}
-            in other units:
-          </>
-        )}
+      <p class="sr" role="status">
+        {heard}
       </p>
       {number !== undefined && (
-        <dl class="glossary-results">
-          {convert(number, unit).map(({ unit: id, value, exact }) => (
-            <div key={id}>
-              <dt>{units[id].many}</dt>
-              <dd>
-                {!exact && value > 0 && 'about '}
-                {formatAnySize(value)}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <div class="glossary-converted">
+          <p>
+            <b>{subject}</b> in other units:
+          </p>
+          <dl class="glossary-results">
+            {convert(number, unit).map((result) => (
+              <div key={result.unit}>
+                <dt>{units[result.unit].many}</dt>
+                <dd>{amountOf(result)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
       {kind === 'liquid' ? <LiquidNotes {...sources} /> : <GasNotes {...sources} />}
     </form>
   );
+}
+
+/** How long the reader has to stop before a problem is shown, or a result is read out. */
+const pause = 1000;
+
+/** The number that is written, or 1 for an empty field. */
+const numberIn = (text: string) => (text.trim() ? readAmount(text) : 1);
+
+const amountOf = ({ value, exact }: Converted) =>
+  `${!exact && value > 0 ? 'about ' : ''}${formatAnySize(value)}`;
+const inWords = (result: Converted) => {
+  const { one, many } = units[result.unit];
+  return `${amountOf(result)} ${result.value === 1 ? one : many}`;
+};
+
+/** A text for screen readers, which hear it when it has changed and then stayed the same. */
+function useAnnouncement(text: string): string {
+  const [heard, setHeard] = useState('');
+  const last = useRef(text);
+  useEffect(() => {
+    if (text === last.current) return;
+    const timer = setTimeout(() => {
+      last.current = text;
+      setHeard(text);
+    }, pause);
+    return () => clearTimeout(timer);
+  }, [text]);
+  return heard;
 }
 
 type Sources = ConverterProps['sources'];

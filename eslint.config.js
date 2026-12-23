@@ -54,6 +54,17 @@ const samePages = [
     ['MemberExpression[object.name="Intl"]', formatMessage],
   ]),
 ];
+/** For the pages alone. Components and lib/ hold the few places that do this for all of them. */
+const pageRules = refuse([
+  [
+    'MemberExpression[property.name="toFixed"]',
+    'Numbers for readers come from src/shared/format.ts. Round the place of a shape with Math.round().',
+  ],
+  [
+    ':matches(MemberExpression[object.name=/^(query|searchParams)$/], MemberExpression[object.property.name=/^(query|searchParams)$/])[property.name=/^(get|getAll|has)$/]',
+    'Read the address with readQuery() from src/web/lib/query.ts. It gives a notice for a wrong value.',
+  ],
+]);
 const clocks = [
   ['Date', 'now'],
   ['performance', 'now'],
@@ -130,6 +141,19 @@ export default defineConfig(
     files: ['src/web/**'],
     rules: {
       'no-restricted-syntax': ['error', importCalls, ...htmlStrings, ...bareLinks, ...samePages],
+    },
+  },
+  {
+    files: ['src/web/pages/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        importCalls,
+        ...htmlStrings,
+        ...bareLinks,
+        ...samePages,
+        ...pageRules,
+      ],
     },
   },
   {

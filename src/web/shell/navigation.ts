@@ -1,4 +1,5 @@
-import { linkAddress } from '../../shared/links.ts';
+import { isPageName, linkAddress } from '../../shared/links.ts';
+import { pageLabels } from '../lib/labels.ts';
 import type { PageModule } from '../lib/page.ts';
 
 export interface NavigationItem {
@@ -19,8 +20,8 @@ export function navigationFor(
   return pages
     .flatMap(({ id, nav, paths: [start = '/'] }) => (nav ? { ...nav, id, start } : []))
     .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1))
-    .map(({ label, id, place, start }) => ({
-      label,
+    .map(({ id, place, start }) => ({
+      label: shortLabel(id),
       to: id,
       place,
       ...(path === start
@@ -31,6 +32,11 @@ export function navigationFor(
     }));
 }
 
+function shortLabel(id: string): string {
+  if (!isPageName(id)) throw new RangeError(`src/web/lib/labels.ts has no name for the page ${id}`);
+  return pageLabels[id].short;
+}
+
 export interface FooterLink {
   label: string;
   /** A site link, such as "sources". */
@@ -38,9 +44,9 @@ export interface FooterLink {
 }
 
 const footerLinks: readonly FooterLink[] = [
-  { label: 'About and method', to: 'about' },
-  { label: 'Data and sources', to: 'sources' },
-  { label: 'What changed', to: 'changes' },
+  { label: pageLabels.about.full, to: 'about' },
+  { label: pageLabels.sources.full, to: 'sources' },
+  { label: pageLabels.changes.full, to: 'changes' },
   { label: 'Corrections', to: 'guide/about-corrections' },
 ];
 

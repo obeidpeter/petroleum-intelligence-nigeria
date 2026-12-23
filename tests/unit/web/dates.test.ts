@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import test from 'node:test';
+import { root } from '../../../scripts/lib/bundle.ts';
+import { siteData } from '../../../src/data/dataset.ts';
+import { loadData } from '../../../src/data/load.ts';
+import type { Entity } from '../../../src/shared/types.ts';
+import { datedItem, datedItems } from '../../../src/web/lib/dates.ts';
+import { makeSite, type RecordOf } from '../../../src/web/lib/site.ts';
+
+const site = makeSite(siteData(await loadData(join(root, 'data'))));
+const [{ cites }] = site.calendar as [RecordOf<'calendar'>];
+const event = (changes: Partial<Entity.Event>): RecordOf<'calendar'> => ({
+  id: 'x',
+  title: 'Something is due',
+  kind: 'filing',
+  deadline: 'by',
+  certainty: 'confirmed',
+  text: 'What to do.',
+  cites,
+  reviewedOn: '2026-12-23',
+  ...changes,
+});
+
+test('an entry says who acts, how the day is set, what kind of date it is and where that is written', () => {
+  for (const item of site.calendar) {
+    const day = { date: '2027-01-15', lastSafeDay: '2027-01-15' };
+    const entry = datedItem(site, item, day);
+    assert.equal(entry.id, item.id);
+    assert.deepEqual(entry.when, day);
+    assert.deepEqual([entry.who, entry.rule, entry.note], [item.appliesTo, item.rule, item.text]);
+    assert.ok(entry.kind);
+    assert.deepEqual(
+      entry.sources.map(({ id }) => id),
+      item.cites.map(({ source }) => source),
+    );
+  }
+  // Without a day the rule stands in its place, and not a second time below it.
+  const rule = 'Within 60 days after the end of the year';
+  const { when, rule: again } = datedItem(site, event({ rule }));
+  assert.deepEqual([when, again], [rule, undefined]);
+});
+
+test('the next date comes first, and each entry has an id of its own', () => {
+  const events = [
+    event({ id: 'return', monthly: { day: 31 } }),
+    event({ id: 'report', yearly: '03-31' }),
+    event({ id: 'round', date: '2026-12-01', endDate: '2027-01-29' }),
+    event({ id: 'over', date: '2026-12-22' }),
+    event({ id: 'rule', rule: 'After each sale' }),
+  ];
+  const items = datedItems(site, events, { from: '2026-12-23' });
+  const days = items.map(({ id, when }) => [id, typeof when === 'string' ? when : when.date]);
+  assert.deepEqual(days.slice(0, 6), [
+    ['round', '2026-12-01'],
+    ['return', '2026-12-31'],
+    ['return-2027-01-31', '2027-01-31'],
+    ['return-2027-02-28', '2027-02-28'],
+    ['report', '2027-03-31'],
+    ['return-2027-03-31', '2027-03-31'],
+  ]);
+  // Twelve returns, one report and the round. The next 31 December but one is a year away.
+  assert.equal(items.length, 14);
+  assert.equal(new Set(items.map(({ id }) => id)).size, 14);
+  assert.equal(datedItems(site, events, { from: '2026-12-23', most: 5 }).length, 5);
+  assert.equal(datedItems(site, events, { from: '2026-12-23', to: '2026-12-31' }).length, 2);
+});
+
+test('a year from today has a yearly event once', () => {
+  const yearly = [event({ yearly: '12-23' })];
+  for (const from of ['2026-12-23', '2026-12-24', '2028-02-29', '2027-01-01', '2026-12-31'])
+    assert.equal(datedItems(site, yearly, { from }).length, 1, from);
+});

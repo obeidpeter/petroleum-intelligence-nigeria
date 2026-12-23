@@ -6,8 +6,13 @@ import { makeWorker, pages } from '../../fixtures/worker.ts';
 const image = new Uint8Array([0, 255, 128]);
 const worker = makeWorker({
   files: {
-    '/data/public.json': { type: 'application/json; charset=UTF-8', hash: 'd', body: '{}' },
-    '/image.png': { type: 'image/png', hash: 'b', body: image },
+    '/data/public.json': {
+      type: 'application/json; charset=UTF-8',
+      hash: 'd',
+      size: 2,
+      body: '{}',
+    },
+    '/image.png': { type: 'image/png', hash: 'b', size: image.length, body: image },
   },
 });
 const asPerson = { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' };
@@ -77,25 +82,29 @@ test('a form in another form, or one that is too long, is refused with a page', 
   assert.match(await response.text(), /Problem/);
 });
 
-test('HEAD writes no page', async () => {
-  const never = () => assert.fail('A page was written');
+test('HEAD says that a page fails', async (t) => {
+  t.mock.method(console, 'error', () => {});
   const { fetch } = makeWorker({
-    pages: {
-      ...pages,
-      renderNotFound: never,
-      renderPage: (url) =>
-        url.pathname === '/' ? { kind: 'page', html: never } : { kind: 'not-found' },
-    },
+    pages: { ...pages, renderPage: () => ({ kind: 'page', html: () => assert.fail('No page') }) },
   });
-  for (const [path, status] of [
-    ['/', 200],
-    ['/term/nope', 404],
-    ['/nope', 404],
-  ] as const)
-    assert.equal(
-      (await fetch(new Request(`https://site.example${path}`, { method: 'HEAD' }))).status,
-      status,
-    );
+  for (const method of ['GET', 'HEAD'])
+    assert.equal((await fetch(new Request('https://site.example/', { method }))).status, 500);
+});
+
+test('an address that is too long is refused before anything reads it', async () => {
+  const never = () => assert.fail('The address was read');
+  const { fetch } = makeWorker({
+    pages: { ...pages, findPage: never, renderPage: never, findEntries: never },
+  });
+  const words = '&category=gas'.repeat(100_000);
+  for (const path of ['/?', '/term/', '/api/find?q=', '/data/public.json?']) {
+    const url = `https://site.example${path}${words}`;
+    const page = await fetch(new Request(url, { headers: asPerson }));
+    assert.equal(page.status, 414, path);
+    assert.ok((await page.text()).length < 1000, path);
+  }
+  // The longest one that a reader can make: every letter of a long question written as nine signs.
+  assert.equal((await send(`/?q=${encodeURIComponent('\u20a6'.repeat(300))}`)).status, 200);
 });
 
 test('text and binary files are served unchanged', async () => {

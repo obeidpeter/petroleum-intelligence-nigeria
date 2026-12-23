@@ -14,7 +14,7 @@ const sections = readAll<Section>('guide')
 test('a reader finds a section from the list at the top', async ({ page }) => {
   await page.goto('/');
   // The one in the header stands in a closed menu on a phone.
-  await page.getByRole('contentinfo').getByRole('link', { name: 'About and method' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'About this site' }).click();
   await expect(page).toHaveURL('/about');
   const list = page.getByRole('navigation', { name: 'On this page' });
   await expect(list.getByRole('link')).toHaveText(sections.map(({ title }) => title));

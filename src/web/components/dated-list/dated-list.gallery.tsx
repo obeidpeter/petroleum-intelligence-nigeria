@@ -1,6 +1,5 @@
 import type { GalleryEntry } from '../../gallery/entry.ts';
 import { factsheet, nuprcOil } from '../../gallery/examples.ts';
-import { Sources } from '../source/source.tsx';
 import { DatedList, type DatedItem } from './dated-list.tsx';
 
 const guidelines = {
@@ -13,9 +12,10 @@ const items: DatedItem[] = [
     id: 'release',
     when: { date: '2027-01-11', endDate: '2027-01-13', lastSafeDay: '2027-01-13' },
     title: 'NUPRC may publish oil production for December',
-    note: 'From the dates of its releases for June to October 2026.',
+    rule: 'From the dates of its releases for June to October 2026',
+    kind: 'Publication or decision',
     certainty: 'expected',
-    sources: <Sources sources={[nuprcOil]} />,
+    sources: [nuprcOil],
   },
   {
     id: 'registration',
@@ -23,29 +23,33 @@ const items: DatedItem[] = [
     time: '4.30 pm',
     title: 'Registration closes for the 2026 licensing round',
     certainty: 'confirmed',
-    sources: <Sources sources={[guidelines]} />,
+    sources: [guidelines],
     important: true,
   },
   {
     id: 'before',
     when: { date: '2027-01-31', lastSafeDay: '2027-01-30' },
     title: 'A date that has to be met before the day itself',
+    who: 'Licensees, lessees, gas producers and flare gas permit holders',
+    note: 'What has to be done, in one or two sentences. The text is as wide as any other text, so that a long one can be read with ease on a wide screen as well.',
+    rule: 'Before the last day of each month',
+    kind: 'Report or return',
     certainty: 'confirmed',
-    sources: <Sources sources={[guidelines]} />,
+    sources: [guidelines],
   },
   {
     id: 'open',
     when: { date: '2026-12-01', endDate: '2027-01-29', lastSafeDay: '2027-01-29' },
     title: 'An event that has begun',
     certainty: 'confirmed',
-    sources: <Sources sources={[guidelines]} />,
+    sources: [guidelines],
   },
   {
     id: 'rule',
     when: 'Within 60 days after the end of the year',
     title: 'An event that has only a rule',
     certainty: 'confirmed',
-    sources: <Sources sources={[guidelines]} />,
+    sources: [guidelines],
   },
 ];
 
@@ -65,13 +69,14 @@ export default {
                 id: 'oil-added',
                 when: '2026-12-11',
                 title: 'Oil production for November added',
-                sources: <Sources sources={[nuprcOil]} />,
+                sources: [nuprcOil],
               },
               {
                 id: 'fuel-added',
                 when: '2026-12-02',
                 title: 'Fuel supply for November added',
-                sources: <Sources sources={[factsheet]} />,
+                sources: [factsheet],
+                links: [{ to: 'catalogue', label: 'Data catalogue' }],
               },
             ]}
           />

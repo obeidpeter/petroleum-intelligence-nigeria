@@ -71,18 +71,22 @@ export const petrolStock = row(
 );
 
 export const nuprcOil = {
+  id: 'oil',
   name: 'NUPRC, national oil production',
   url: 'https://www.nuprc.gov.ng/reports/oil-production-report',
 };
 export const nuprcGas = {
+  id: 'gas',
   name: 'NUPRC, gas production status',
   url: 'https://www.nuprc.gov.ng/reports/gas-production-status-report',
 };
 export const nuprcRigs = {
+  id: 'nuprc-rig-disposition',
   name: 'NUPRC, rig disposition',
   url: 'https://www.nuprc.gov.ng/reports/rig-disposition-report',
 };
 export const factsheet = {
+  id: 'nmdpra-monthly-factsheet',
   name: 'NMDPRA, monthly factsheet',
   url: 'https://www.nmdpra.gov.ng/OilGasData',
 };

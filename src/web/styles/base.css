@@ -196,6 +196,16 @@ td > a {
   padding-block: 4px;
   margin-block: -4px;
 }
+@media (max-width: 44.999em), (pointer: coarse) {
+  th > a,
+  td > a,
+  td > span:not(.source) > a {
+    display: inline-block;
+    min-width: 24px;
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
 
 /*
  * An element with data-needs-script does something only when scripts run: a button that copies, or a
@@ -209,8 +219,8 @@ html:not([data-script]) [data-needs-script],
 html[data-script] [data-island]:not([data-ready]) [data-needs-script] {
   visibility: hidden;
 }
-/* the other way round: what the script does without being asked */
-html[data-script] [data-without-script] {
+/* The other way round: the button of a form that the script answers without being asked. */
+html[data-script] [data-without-script]:not([data-failed] *) {
   display: none;
 }
 /* the results of a live form stay where they are while newer ones are on their way */

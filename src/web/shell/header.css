@@ -84,7 +84,7 @@
   min-height: 2.5rem;
   padding: 9px 12px;
   border-bottom: 1px solid var(--rule);
-  cursor: pointer;
+  text-decoration: none;
 }
 .header-hits [role='option']:last-child {
   border-bottom: 0;

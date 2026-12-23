@@ -89,7 +89,7 @@
   padding-block: 5px;
   margin-block: -5px;
 }
-@media (max-width: 44.999em) {
+@media (max-width: 44.999em), (pointer: coarse) {
   .layer-shape-counts li {
     padding-block: 10px;
   }

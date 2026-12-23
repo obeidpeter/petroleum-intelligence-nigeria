@@ -365,7 +365,7 @@ const faults: Fault[] = [
   ],
   [
     'an id on a page that shows no records',
-    withSection({ related: ['licensing/alpha'] }),
+    withSection({ related: ['changes/alpha'] }),
     /related\[0\]: is not a page of this site/,
   ],
 

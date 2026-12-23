@@ -230,7 +230,11 @@ export const sourceSchema = z.strictObject({
     decidedOn: date,
   }),
   link: z.strictObject({
-    status: z.enum(['ok', 'dead', 'unreachable']),
+    /**
+     * by-hand: the publisher asks automated tools to stay out, so only a person can say whether the
+     * address works. checkedOn is then the day on which it was last opened.
+     */
+    status: z.enum(['ok', 'dead', 'unreachable', 'by-hand']),
     checkedOn: date,
     note: optional(text),
   }),

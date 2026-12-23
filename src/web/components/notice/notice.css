@@ -9,6 +9,9 @@
 .notice-address {
   margin-block: var(--s4);
 }
+.notice-address:empty {
+  display: none;
+}
 @media print {
   .notice {
     break-inside: avoid;

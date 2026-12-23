@@ -8,7 +8,8 @@ export const publishedAt = '/data/v1/';
 
 /**
  * Makes files by their path under /data/v1/, such as "series/gas.csv". The path sets the type: a
- * text for .csv and .xml, and for .json an object with the credit and the rule of its figures.
+ * text for .csv, .ics and .xml, and for .json and .geojson an object with the credit and the rule of
+ * its figures.
  */
 export type Publication = (data: SiteData) => Record<string, string | JsonFile>;
 

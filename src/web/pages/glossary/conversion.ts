@@ -66,6 +66,25 @@ const ids = Object.keys(table) as UnitId[];
 /** The units of a kind, in the order in which they are shown. */
 export const unitsFor = (kind: Kind): UnitId[] => ids.filter((id) => units[id].kind === kind);
 
+/** The units that most readers know, in the order in which they are read out. */
+const known: Record<Kind, readonly UnitId[]> = {
+  liquid: ['barrels', 'litres', 'cubic-metres'],
+  gas: ['gas-cubic-metres', 'scf', 'mmscf'],
+};
+
+/** The unit that these words name, such as "tonne" or "cubic metres". */
+export function unitNamed(words: string): UnitId | undefined {
+  const asked = words.trim().toLowerCase();
+  // The whole words at the start of a name, or an abbreviation in brackets.
+  const isNamedBy = (name: string) =>
+    asked !== '' && name.startsWith(asked) && !/[a-z]/.test(name.charAt(asked.length));
+  return ids.find((id) =>
+    [units[id].one, units[id].many]
+      .flatMap((name) => name.toLowerCase().split('('))
+      .some(isNamedBy),
+  );
+}
+
 export interface Converted {
   unit: UnitId;
   value: number;
@@ -85,6 +104,14 @@ export function convert(amount: number, from: UnitId): Converted[] {
       return { unit: id, value: exact ? value : Number(value.toPrecision(3)), exact };
     });
 }
+
+/** The two results that say most about an amount. */
+export const mainResults = (amount: number, from: UnitId): Converted[] => {
+  const results = convert(amount, from);
+  return known[units[from].kind]
+    .flatMap((id) => results.filter(({ unit }) => unit === id))
+    .slice(0, 2);
+};
 
 /** The largest amount that the converter takes. */
 export const mostAmount = 1e12;

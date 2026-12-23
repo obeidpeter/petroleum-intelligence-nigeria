@@ -18,7 +18,7 @@
     max-width: 46rem;
   }
 }
-@media (max-width: 44.999em) {
+@media (max-width: 44.999em), (pointer: coarse) {
   .about-contents a {
     padding-block: 10px;
   }

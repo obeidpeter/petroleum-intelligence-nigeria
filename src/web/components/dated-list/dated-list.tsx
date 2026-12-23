@@ -1,9 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import type { EventDate } from '../../../shared/calendar.ts';
 import { formatDate, formatDateRange, formatDaysAway } from '../../../shared/format.ts';
+import { SiteLink } from '../link/site-link.tsx';
+import { Sources, type CitedSource } from '../source/source.tsx';
 import { CertaintyWord } from '../status/status.tsx';
 
 export interface DatedItem {
+  /** Links lead to the entry by it: "calendar/annual-return" leads to #annual-return. */
   id: string;
   /**
    * One day (YYYY-MM-DD), a date of the calendar, or words for an event that has only a rule:
@@ -13,12 +16,19 @@ export interface DatedItem {
   /** The time of the day, when a document names one: "4.30 pm". */
   time?: string;
   title: ComponentChildren;
-  /** What to know about it, such as who has to act. */
+  /** Who has to act: "Licensees and lessees". */
+  who?: string;
+  /** What to know about it. */
   note?: ComponentChildren;
+  /** How the day is set, when there is a day as well: "Within 21 days of the end of each month". */
+  rule?: string;
+  /** What kind of date it is, for a list with several kinds: "Report or return". */
+  kind?: string;
   /** Left out for something that has already happened. */
   certainty?: 'confirmed' | 'expected';
-  /** An entry without a source is not listed. */
-  sources: ComponentChildren;
+  /** Every entry has a source, or links to pages of this site that name theirs. */
+  sources: readonly CitedSource[];
+  links?: readonly { to: string; label: string }[];
   /** For the one or two entries that many readers must not miss. */
   important?: boolean;
 }
@@ -29,31 +39,51 @@ interface Props {
   today?: string;
 }
 
-/** Next dates, or what changed: the date, what happens, and the source. */
+/**
+ * Next dates, or what changed: the date, what happens, and the source. datedItems() in
+ * src/web/lib/dates.ts makes the entries from events of the calendar.
+ */
 export const DatedList = ({ items, today }: Props) => (
   <ol class="dated-list" role="list">
-    {items.map(({ id, when, time, title, note, certainty, sources, important }) => (
-      <li class={important ? 'dated-list-important' : undefined} key={id}>
-        <p class="dated-list-when">
-          {describeWhen(when)}
-          {time && <span class="dated-list-time">{time}</span>}
-        </p>
-        <div>
-          <p class="dated-list-title">{title}</p>
-          {note && <p>{note}</p>}
-          {today && typeof when !== 'string' && <DaysAway when={when} today={today} />}
-          <p class="dated-list-about">
-            {certainty && (
-              <>
-                <CertaintyWord certainty={certainty} />.{' '}
-              </>
-            )}
-            {sources}
+    {items.map((item) => {
+      const { id, when, time, title, who, note, rule, important } = item;
+      return (
+        <li id={id} class={important ? 'dated-list-important' : undefined} key={id}>
+          <p class="dated-list-when">
+            {describeWhen(when)}
+            {time && <span class="dated-list-time">{time}</span>}
           </p>
-        </div>
-      </li>
-    ))}
+          <div class="dated-list-entry">
+            <p class={note ? 'dated-list-title dated-list-name' : 'dated-list-title'}>{title}</p>
+            {today && typeof when !== 'string' && <DaysAway when={when} today={today} />}
+            {who && <p class="dated-list-who">For: {who}</p>}
+            {note && <p>{note}</p>}
+            {rule && <p class="dated-list-rule">How the day is set: {rule}</p>}
+            <About {...item} />
+          </div>
+        </li>
+      );
+    })}
   </ol>
+);
+
+/** The kind, how certain it is, and where that is written. */
+const About = ({ kind, certainty, sources, links = [] }: DatedItem) => (
+  <p class="dated-list-about">
+    {kind && `${kind}. `}
+    {certainty && (
+      <>
+        <CertaintyWord certainty={certainty} />.{' '}
+      </>
+    )}
+    <Sources sources={sources} />
+    {links.map(({ to, label }, index) => (
+      <span key={to}>
+        {(index > 0 || sources.length > 0) && '; '}
+        <SiteLink to={to}>{label}</SiteLink>
+      </span>
+    ))}
+  </p>
 );
 
 const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text);

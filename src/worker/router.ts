@@ -55,15 +55,27 @@ const routes = new Map<string, Methods>([
   ['/healthz', { GET: health }],
 ]);
 
+/**
+ * The longest address that is read. A page prints its address and writes it into links, so a longer
+ * one costs time and room for each time that it is there. The longest link of this site has a few
+ * hundred characters.
+ */
+const longestAddress = 4000;
+
 /** Builds the worker from its content, so tests can pass their own. */
 export function createWorker(content: Content) {
   return {
     async fetch(request: Request, env?: Env | null): Promise<Response> {
-      const context: Context = { ...content, request, env, url: new URL(request.url) };
+      const isTooLong = request.url.length > longestAddress;
+      const url = isTooLong
+        ? new URL('/', request.url.slice(0, longestAddress))
+        : new URL(request.url);
+      const context: Context = { ...content, request, env, url };
       // Named in the log instead of the address, which a visitor can fill with anything.
       let name = 'none';
       let response: Response;
       try {
+        if (isTooLong) throw new Refusal('This address is too long.', 414);
         const route = findRoute(context);
         if (route) name = route.name;
         response = await respond(route?.methods, context);

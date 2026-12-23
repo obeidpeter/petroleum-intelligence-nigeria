@@ -4,12 +4,12 @@ import { footerLinksFor, navigationFor } from '../../../src/web/shell/navigation
 
 const pages = [
   { id: 'home', paths: ['/'] },
-  { id: 'about', paths: ['/about'], nav: { label: 'About', order: 90, place: 'menu' as const } },
-  { id: 'map', paths: ['/map'], nav: { label: 'Map', order: 20, place: 'bar' as const } },
+  { id: 'about', paths: ['/about'], nav: { order: 90, place: 'menu' as const } },
+  { id: 'map', paths: ['/map'], nav: { order: 20, place: 'bar' as const } },
   {
     id: 'business',
     paths: ['/business', '/business/:id'],
-    nav: { label: 'Business', order: 30, place: 'bar' as const },
+    nav: { order: 30, place: 'bar' as const },
   },
 ];
 const current = (path: string) =>
@@ -29,6 +29,11 @@ test('the page itself and the page above it are marked', () => {
   assert.deepEqual(current('/business/lpg-distribution'), ['business true']);
   assert.deepEqual(current('/businesses'), []);
   assert.deepEqual(current('/'), []);
+});
+
+test('a page in the navigation has its name in the list of labels', () => {
+  const page = { id: 'nowhere', paths: ['/nowhere'], nav: { order: 1, place: 'menu' as const } };
+  assert.throws(() => navigationFor([page], '/'), /labels\.ts has no name for the page nowhere/);
 });
 
 test('the footer leads only to pages that exist', () => {
