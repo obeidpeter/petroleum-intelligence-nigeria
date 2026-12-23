@@ -65,14 +65,14 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
 
   /** The words "by how much", "how far" or "how many" that belong to a change. */
   function amountAsked({ start, end }: Item): number[] {
-    const how = s
-      .indexes()
-      .findLast(
-        (at) =>
-          free(at, 'how') !== undefined &&
-          s.is(at + 1, 'much|far|many') &&
-          (at < start ? !s.isSplit(at, start) : s.is(at - 1, 'by') && at <= end + 1),
-      );
+    const how = s.indexes().findLast(
+      (at) =>
+        free(at, 'how') !== undefined &&
+        s.is(at + 1, 'much|far|many|big|large|wide') &&
+        // "How many months did it fall" counts months.
+        !s.is(at + 2, 'month|months|times') &&
+        (at < start ? !s.isSplit(at, start) : s.is(at - 1, 'by') && at <= end + 1),
+    );
     if (how === undefined) return [];
     return range(how - Number(s.is(how - 1, 'by')), how + 2);
   }
@@ -103,7 +103,7 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       const first = items[index - 1];
       if (first?.kind !== second.kind || first.value.direction === second.value.direction) continue;
       const [from, to] = [first.end, second.tokens[0] as number];
-      if (s.find('or', from, to) && s.hasOnly('or|is|has|have|it|did', from, to))
+      if (s.find('or|abi', from, to) && s.hasOnly('or|abi|is|has|have|it|e|did', from, to))
         join(first, [second], range(from, to), { value: {} });
     }
   }
@@ -196,11 +196,12 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       );
       // "The average of the top three months" needs two steps, which no answer makes.
       const from = extreme.tokens[0] as number;
+      const over = from - (s.is(from - 1, 'the|our') ? 2 : 1);
       const whole = of('mean', 'sum').find(
-        (item) => item.end < from && s.hasOnly('of|for|in|the|our', item.end, from),
+        ({ end }) => end <= over && s.find('and|or', end, over) === undefined,
       );
-      if (count && whole)
-        join(whole, [extreme], [free(whole.end, 'of|for|in')], { kind: 'unsupported' });
+      if (count && whole && s.is(over, 'of|for|in|over'))
+        join(whole, [extreme], [free(over, 'of|for|in|over')], { kind: 'unsupported' });
     }
   }
 
@@ -219,10 +220,9 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
           end <= change.start &&
           s.hasOnly('percentage|percent', end, change.start),
       );
-      // "In percent" and "what percentage", but not "as a percentage of".
+      // "In percent" and "as a percentage", but not "as a percentage of".
       const percent = of('share').filter(
-        ({ start, end }) =>
-          s.is(end - 1, 'percent|percentage') && !s.is(start, 'as') && !s.is(end, 'of'),
+        ({ end }) => s.is(end - 1, 'percent|percentage') && !s.is(end, 'of'),
       );
       const [against] = of('against');
       const by = before?.value.by;
@@ -252,7 +252,10 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       else
         join(
           limit,
-          lists(({ start }) => s.is(start, 'each|every')),
+          [
+            ...lists(({ start }) => s.is(start, 'each|every')),
+            of('ratio').find(({ start }) => s.is(start, 'how')),
+          ],
           words,
         );
     }

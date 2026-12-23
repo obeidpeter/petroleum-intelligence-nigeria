@@ -4,9 +4,6 @@ import type { Token } from '../contract.ts';
 const cardinals = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const ordinals = 'first second third fourth fifth sixth seventh eighth ninth tenth'.split(' ');
 
-export const numberWords: ReadonlySet<string> = new Set(cardinals);
-export const ordinalWords: readonly string[] = ordinals;
-
 /** 3 for "3" and "three". */
 export function numberIn(token: Pick<Token, 'text' | 'number'> | undefined): number | undefined {
   if (token?.number !== undefined) return token.number;

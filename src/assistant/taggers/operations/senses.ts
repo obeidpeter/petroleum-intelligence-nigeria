@@ -5,6 +5,7 @@ import { isActivity } from '../../lexicon/roots.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
 import type { Sentence } from '../sentence.ts';
+import { fall, rise } from './words.ts';
 
 /** `at` is the first word of the phrase, and `end` the index after its last. */
 type Test = (s: Sentence, at: number, end: number) => boolean;
@@ -33,9 +34,12 @@ const change: Test = (s, at, end) => {
   if (s.is(at, 'fall|falls') && s.is(end, 'under|within|into|due|outside|through')) return false;
   let next = end;
   while (s.is(next, 'of|in|to|the|a|an|for')) next++;
-  return !s.is(
-    next,
-    'ownership|owner|name|address|location|licence|permit|law|policy|rule|rules|company|mind|phone|password|account|document|documents',
+  return (
+    !s.isOther(next) &&
+    !s.is(
+      next,
+      'ownership|owner|name|address|location|law|policy|rule|rules|mind|phone|password|account|document|documents',
+    )
   );
 };
 
@@ -49,10 +53,7 @@ const tests = {
     const isAsked = s.is(at - 1, 'the') || isActivity(s.word(at - 1));
     return (
       (isAsked && (isEnd || (!s.is(end, 'of') && s.startsFigure(end)))) ||
-      (isEnd &&
-        s.has(
-          'rise|rose|grow|grew|increase|increased|fall|fell|drop|dropped|decline|declined|change|changed',
-        ))
+      (isEnd && s.has(`change|changed|${rise}|${fall}`))
     );
   },
 
@@ -83,6 +84,11 @@ const tests = {
   /** "The delta between June and July", but not the Delta where the oil is. */
   delta: (s, at, end) =>
     s.is(at - 1, 'the|a|what') && !s.is(at - 2, 'in') && s.is(end, 'between|in|of|from'),
+
+  /** "July minus June", "subtract June from July". Without a second month, one is left out. */
+  subtracted: (s, at, end) =>
+    s.isTime(end + Number(s.is(end, 'in|the'))) &&
+    s.indexes().some((index) => s.isTime(index) && (index < at || s.is(index - 1, 'from'))),
 
   /** An average, and not "I mean" or "what does it mean". */
   mean: (s, at, end) =>
@@ -117,7 +123,7 @@ const tests = {
   /** "Is production stable", but not "a flat fee". */
   state: (s, _, end) => s.isAboutFigures() && s.isClosed(end),
 
-  /** Not the plot of land that a filling station needs. */
+  /** Not the plot of land that a filling station needs, nor the direction of a flare stack. */
   plot: (s, _, end) => s.startsFigure(end),
 
   /** "Higher than", "how much more", "which is lower", but not "tell me more". */
@@ -141,9 +147,10 @@ const tests = {
   /** "Monthly production", "how much do we produce a month", but not "once a year". */
   each: (s, at, end) => {
     if (s.is(at, 'a') && s.is(at - 1, 'once|twice|times|half|in|for')) return false;
+    if (s.is(end, 'ago|earlier|later|back')) return false;
     if (s.is(end, 'figure|figures|numbers|data|values')) return !s.has('licence|fee|fees');
     return (
-      s.is(end, 'change|changes|growth|increase|decrease|decline|rise|fall|drop|average|trend') ||
+      s.is(end, `change|changes|average|trend|total|totals|${rise}|${fall}`) ||
       // "Monthly 2024 oil"
       (end === at + 1 && s.startsFigure(end + Number(s.number(end) !== undefined))) ||
       (s.isAboutFigures() && s.isClosed(end))

@@ -199,6 +199,12 @@ export function readAmount(question: Question, at: number): Amount | undefined {
   return scale ? { value: value * scaleSize(scale), end: next + 1 } : { value, end: next };
 }
 
+/** An amount that a figure of the site can have, and no year: "1.7 million", but not "$80". */
+export const isFigure = ({ value, unit }: Amount): boolean =>
+  unit
+    ? readUnit(unit)?.dimension === 'volume'
+    : !(Number.isInteger(value) && value >= 1900 && value < 2100);
+
 const scaleSize = (scale: string) =>
   (({ thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 }) as Record<string, number>)[
     scale

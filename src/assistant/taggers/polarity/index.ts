@@ -90,8 +90,14 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
       return undefined;
   }
   // In "everything but gas" the phrase begins before the word that leaves something out.
-  const phrase = negations.find(question, at, ({ end, meaning }) =>
-    end > sentence.end ? false : meaning !== 'before-item' || isItem(sentence, at, end),
+  const phrase = negations.find(
+    question,
+    at,
+    ({ end, meaning }) =>
+      end <= sentence.end &&
+      (meaning !== 'before-item' || isItem(sentence, at, end)) &&
+      // "July minus June" is a difference, which the operations tagger reads.
+      !(/^(minus|less)$/.test(word(at)) && kindOf(sentence, end) === 'time'),
   );
   if (!phrase) return undefined;
   return {

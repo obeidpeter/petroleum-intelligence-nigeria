@@ -41,9 +41,9 @@ export interface Core {
   when?: Sense;
 }
 
-const rise =
-  'rise|rises|rose|risen|increase|increases|increased|grow|grows|grew|grown|growth|climb|climbed|jump|jumped|surge|surged|improve|improved|gain|gained';
-const fall =
+export const rise =
+  'rise|rises|rose|risen|increase|increases|increased|grow|grows|grew|grown|growth|climb|climbed|jump|jumped|surge|surged|spike|spiked|improve|improved|gain|gained';
+export const fall =
   'fall|falls|fell|fallen|drop|drops|dropped|decrease|decreases|decreased|decline|declines|declined|reduce|reduced|reduction|shrink|shrank|shrunk|dip|dipped|slump|slumped|crash|crashed|plunged';
 const go = 'go|goes|went|gone|come|comes|came|move|moved';
 const stay = 'stay|stayed|remain|remained';
@@ -92,6 +92,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'difference down if position': ['down on?'],
   difference: [`${go} up or|and down`, 'up or|and down', 'difference|differences|differ|gap'],
   'difference if delta': ['delta'],
+  'difference if subtracted': ['minus|less|subtract'],
   'difference if change': ['change|changes|changed|vary|varied'],
   'difference up percent': ['growth rate', 'rate of growth|increase'],
   'difference down percent': ['rate of decline|decrease|fall'],
@@ -111,9 +112,9 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'trend up': ['going|coming|moving|trending up|higher', 'is go|come up'],
   'trend down': ['going|coming|moving|trending down|lower', 'is go|come down'],
   'trend up if change': [
-    'rising|increasing|growing|climbing|recover|recovered|recovering|rebound|rebounded',
+    'rising|increasing|growing|climbing|improving|recover|recovered|recovering|rebound|rebounded',
   ],
-  'trend down if change': ['falling|dropping|decreasing|declining|shrinking'],
+  'trend down if change': ['falling|dropping|decreasing|declining|shrinking|worsening'],
   'trend if state': ['stable|steady|flat'],
   'trend chart': [
     'trend|line|bar? chart|graph',
@@ -121,6 +122,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
     'charts|graphs',
   ],
   'trend chart if plot': ['plot'],
+  'trend if plot': ['direction of'],
 
   mean: ['on? average', 'averages|averaged'],
   'mean if mean': ['mean'],
@@ -179,20 +181,19 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'list quarter if each': ['per|a|each|every quarter', 'quarterly'],
   'list year': ['by year|years', 'year by year'],
   'list year if sought': ['which|what? year|years'],
-  'list year if each': ['per|a|each|every year', 'yearly|annual|annually'],
+  'list year if each': ['per|a|each|every year|annum', 'yearly|annual|annually'],
   'list if request': ['list|table'],
 
   // What the site does not offer. It is marked, so that no answer passes over it.
   unsupported: [
     // The average of a change, not of a figure
-    'average monthly|annual|yearly|percentage? change|changes|growth|increase|decrease|decline|rise|fall',
-    'average month|year on|over month|year change|growth|increase|decrease',
+    `average monthly|annual|yearly|percentage? change|changes|${rise}|${fall}`,
+    `average month|year on|over month|year change|${rise}|${fall}`,
     'median|medians|variance|variation|variability|volatility|volatile',
     'standard? deviation|deviations',
     'correlation|correlate|correlates|correlated|regression',
     'percentile|percentiles|quartile|quartiles',
-    'moving|rolling|weighted|trailing average|averages|mean',
-    'geometric mean',
+    'moving|rolling|weighted|trailing|geometric average|averages|mean',
     'compound|compounded annual? growth rate?',
     'cagr|annualised|annualized|extrapolate|extrapolated|extrapolation',
     'forecast|forecasts|forecasted|predict|predicted|prediction|predictions',

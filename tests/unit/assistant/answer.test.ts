@@ -33,6 +33,7 @@ from highest to lowest | month-on-month | yoy | less than May | higher | is it h
 in litres | in cubic metres | in million barrels | in Bscf | per barrel | in naira | in millions
 how come | what caused it | what does it mean | defined | not counted | excluding June | not in June
 except May and June | neither | no June | ignoring June | w/o June | leaving out June | but not June
+minus May | less May | plus July | per annum | times 30 | sans June | how far below target
 `
   .split(/[|\n]/)
   .map((item) => item.trim())

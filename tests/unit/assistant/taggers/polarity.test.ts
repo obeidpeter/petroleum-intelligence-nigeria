@@ -125,6 +125,10 @@ test('a month that was ruled out is never the answer', () => {
     // The latest month is October.
     'latest crude oil production excluding October 2026',
     'crude oil production in June 2026, not in June',
+    // A difference, and not July alone.
+    'crude oil production July 2026 minus June 2026',
+    'crude oil production in July less June',
+    'crude oil production 2026-07 minus 2026-06',
   ])
     assert.equal(ask(text).kind, 'not_covered', text);
   assert.deepEqual(ask('crude oil production not in July and August, in June').query.periods, [

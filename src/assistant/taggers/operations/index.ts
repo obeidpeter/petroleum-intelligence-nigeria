@@ -11,7 +11,11 @@ import { scan } from './scan.ts';
 import { cores } from './words.ts';
 
 const operations: Tagger = {
-  words: [...operationWords, ...cores.words.filter((word) => word.length > 3)],
+  // "Highst" is "highest", and not "highs".
+  words: [
+    ...operationWords,
+    ...cores.words.filter((word) => word.length > 3 && !/^(highs|lows)$/.test(word)),
+  ],
 
   tag: (question, context) =>
     sentencesOf(question, context).flatMap((sentence) =>

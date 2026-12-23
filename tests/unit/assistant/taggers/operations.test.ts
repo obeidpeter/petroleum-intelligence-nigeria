@@ -455,3 +455,37 @@ test('a calculation that the site does not offer is marked as such', () => {
     what is the mode of payment for the licence fee => -
   `);
 });
+
+test('a second list, written after the tagger', () => {
+  check(`
+    by how many percent did oil production rise in March => difference up percent <by how many percent rise>
+    how big was the drop in crude production in June => difference down <how big drop>
+    how large is the gap between crude oil and condensate => difference <how large gap>
+    July crude production minus June crude production => difference <minus>
+    crude oil production July 2026 less June 2026 => difference <less>
+    subtract June crude production from July crude production => difference <subtract>
+    crude oil production in 2026 minus June => -
+    the difference in crude production between June and July as a percentage => difference percent <difference as percentage>
+    which months did oil production fall => difference down <fall>
+    how many months did oil production fall => difference down <fall>
+    how many times did crude production drop below 1.6 million barrels => threshold below 1.6 million barrels <how many times drop below 1.6 million barrels>
+    how is gas production trending => trend <how trending>
+    what's the direction of oil production => trend <direction of>
+    which direction is the crescent flare going => -
+    is oil production improving => trend up <improving>
+    gas production spike in March => difference up <spike>
+    oil production compared with a year ago => compare <compared with>
+    quarterly totals of gas production => list by quarter <quarterly>; sum <totals>
+    highst oil production month => max <highst month>
+    wetin be the highest oil production for 2026 => max <highest>
+    which month e low pass for crude production => min <which month low pass>
+    crude production don dey go down => trend down <don dey go down>
+    gas production dey rise abi e dey fall => difference <rise abi e dey fall>
+    how much gas do we produce per annum => list by year <per annum>
+    how much crude production take increase => difference up <how much take increase>
+    has crude production ever hit 2 million barrels a day => threshold above or equal 2 million barrels a day <hit 2 million barrels a day>
+    the worst five months for oil production => rank 5 lowest <worst five months>
+    order the months from best to worst for gas production => rank highest <order months from best to worst>
+    average crude production over the 3 highest months => unsupported <average over 3 highest months>
+  `);
+});

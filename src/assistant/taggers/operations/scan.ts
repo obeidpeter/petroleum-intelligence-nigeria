@@ -1,9 +1,8 @@
 // Finds the words of a calculation in one sentence, each for itself.
-import { readUnit } from '../../../shared/conversion.ts';
 import type { OperationValue } from '../../contract.ts';
 import type { Sentence } from '../sentence.ts';
 import { range } from '../span.ts';
-import { readAmount } from '../units/read.ts';
+import { isFigure, readAmount } from '../units/read.ts';
 import tests from './senses.ts';
 import { cores, type Core, type Kind } from './words.ts';
 
@@ -65,18 +64,15 @@ function readLimit(s: Sentence, from: number): Limit | undefined {
   while (s.is(at, 'the|a|an|our|its|monthly|about|around|roughly|exactly')) at++;
   if (s.is(at, 'average|mean')) return { limit: 'average', tokens: [at], end: at + 1 };
   const amount = s.isAboutFigures() && s.word(at) ? readAmount(s.question, at) : undefined;
-  if (!amount) return undefined;
-  const { value, unit, end } = amount;
-  const isYear = Number.isInteger(value) && value >= 1900 && value < 2100;
-  return (unit ? readUnit(unit)?.dimension === 'volume' : !isYear && s.isClosed(end))
-    ? { limit: { value, ...(unit ? { unit } : {}) }, tokens: range(at, end), end }
-    : undefined;
+  if (!amount || !isFigure(amount) || !(amount.unit || s.isClosed(amount.end))) return undefined;
+  const { end, ...limit } = amount;
+  return { limit, tokens: range(at, end), end };
 }
 
 /** "How is oil production doing", "how has it moved". */
 function readDoing(s: Sentence, at: number): Item | undefined {
   if (!s.is(at, 'how') || !s.is(at + 1, 'is|are|was|has|have|did')) return undefined;
-  const verb = s.find('doing|performing|performed|moved|moving|fared|faring', at);
+  const verb = s.find('doing|performing|performed|moved|moving|trending|fared|faring', at);
   return verb && s.isClosed(verb + 1) && s.isAboutFigures()
     ? { kind: 'trend', value: {}, tokens: [at, verb], start: verb, end: verb + 1 }
     : undefined;
