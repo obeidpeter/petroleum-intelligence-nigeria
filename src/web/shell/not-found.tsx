@@ -21,19 +21,20 @@ export function NotFoundPage({ navigation, canSearch }: Props) {
               Find a figure, place, permit or term
             </label>
             <input
+              class="field-input"
               id="not-found-words"
               name="q"
               type="search"
               placeholder="Find a figure, place, permit or term"
             />
-            <button class="btn first" type="submit">
+            <button class="button button-main" type="submit">
               Search
             </button>
           </form>
         )}
       </div>
       <aside class="side" aria-label="Pages of this site">
-        <ul class="entry">
+        <ul class="not-found-links">
           <li>
             <SiteLink to="home">Start page</SiteLink>
           </li>

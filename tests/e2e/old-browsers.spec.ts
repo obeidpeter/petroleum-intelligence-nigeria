@@ -41,7 +41,9 @@ test('the styles use nothing that the oldest supported browsers lack', async ({
 }) => {
   await page.goto('/');
   const path = await page.locator('link[rel="stylesheet"]').getAttribute('href');
-  const styles = await (await request.get(path ?? '')).text();
+  const all = await (await request.get(path ?? '')).text();
+  // What stands in @supports is read only by browsers that have it.
+  const styles = all.replace(/@supports[^{]*\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}/g, '');
   expect(styles.length).toBeGreaterThan(500);
   // One unknown selector in a list makes such a browser drop the whole rule.
   const found =

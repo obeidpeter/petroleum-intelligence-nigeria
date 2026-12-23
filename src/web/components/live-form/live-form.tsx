@@ -38,7 +38,7 @@ export function LiveForm({ results, action, label, count, filtered, children }: 
         <p class="live-form-count" role="status" data-live-part="count">
           {count}
         </p>
-        <button type="submit" class="btn" data-without-script>
+        <button type="submit" class="button" data-without-script>
           Show the results
         </button>
         <span data-live-part="clear">
@@ -48,7 +48,7 @@ export function LiveForm({ results, action, label, count, filtered, children }: 
       </div>
       <p class="live-form-problem" role="alert" data-live-problem hidden>
         The list could not be updated, so it does not fit the filters yet.{' '}
-        <button type="submit" class="btn" data-live-retry>
+        <button type="submit" class="button" data-live-retry>
           Try again
         </button>
       </p>

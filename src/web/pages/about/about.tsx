@@ -60,7 +60,7 @@ export function AboutPage({ sections, citation, reviewedOn, contact }: AboutProp
               <p id="about-citation">{citation}</p>
               <button
                 type="button"
-                class="btn"
+                class="button"
                 data-copy="#about-citation"
                 data-with-address
                 data-needs-script

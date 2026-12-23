@@ -106,7 +106,7 @@ function fail(host: HTMLElement, error: unknown) {
   note.className = 'island-problem';
   const again = document.createElement('button');
   again.type = 'button';
-  again.className = 'btn';
+  again.className = 'button';
   again.textContent = 'Load the page again';
   again.addEventListener('click', () => location.reload());
   note.append('The controls of this part did not load. What it shows is still correct. ', again);
