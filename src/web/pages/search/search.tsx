@@ -90,7 +90,7 @@ function Results({ q, ...found }: { q: string } & Found) {
           {total > 0 && partly && ' No page has all of these words. These have some of them.'}
           {kind && (
             <>
-              {` Only ${kind.toLowerCase()} are shown. `}
+              {` Only the ones under “${kind}” are shown. `}
               <SiteLink to="search" query={{ q }}>
                 Show every kind
               </SiteLink>
@@ -141,7 +141,7 @@ const Suggestions = ({ similar }: Pick<Found, 'similar'>) => (
     <NextSteps
       steps={[
         { to: 'guide/about-coverage', label: 'What this site covers and what it does not' },
-        { to: 'glossary', label: 'Glossary', note: 'Every word and abbreviation of the industry' },
+        { to: 'glossary', label: 'Glossary', note: 'Words and abbreviations of the industry' },
         { to: 'assets', label: 'List of facilities', note: 'By layer, state, operator and status' },
       ]}
     />

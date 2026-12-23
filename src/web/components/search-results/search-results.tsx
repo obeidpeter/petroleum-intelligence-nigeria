@@ -116,10 +116,10 @@ export interface NotCoveredProps extends Pick<NamedThingProps, 'id' | 'pages'> {
   reason: string;
 }
 
-/** A subject that readers look for and that the site does not have, with the closest it has. */
+/** A subject that readers look for and that the site does not have, with the closest there is. */
 export const NotCovered = ({ id, subject, reason, pages }: NotCoveredProps) => (
   <Section id={id} title={`Not on this site: ${subject}`} intro={reason}>
-    <h3 class="search-results-nearest">The closest this site has</h3>
+    <h3 class="search-results-nearest">The closest there is</h3>
     <PageButtons pages={pages} />
   </Section>
 );

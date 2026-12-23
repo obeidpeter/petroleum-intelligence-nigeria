@@ -102,7 +102,7 @@ export default {
     return {
       title: toTitle(
         `“${shorten(q, 40)}”`,
-        kind ? `: ${kind.toLowerCase()} found` : ': search results',
+        kind ? `: search results, ${kind.toLowerCase()}` : ': search results',
       ),
       description: toDescription(
         thing
