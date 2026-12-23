@@ -1,0 +1,546 @@
+[
+  {
+    "id": "persona-founder-001",
+    "question": "Good morning. I want to open a cooking gas shop in my area. Which licence do I need?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list"],
+      "entities": ["lpg-distribution"],
+      "cites": ["lpg-category-d"],
+      "mentions": ["Category D", "NMDPRA"]
+    },
+    "note": "The greeting is filler."
+  },
+  {
+    "id": "persona-founder-002",
+    "question": "Abeg, how much I need to start LPG business?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["range", "describe"],
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
+      ]
+    },
+    "note": "'Abeg' means please. Working capital may be added if it is labelled separately."
+  },
+  {
+    "id": "persona-founder-003",
+    "question": "Who dey give licence for cooking gas business?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route"],
+      "operation": "describe",
+      "entities": ["nmdpra"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Pidgin 'who dey give' means who gives."
+  },
+  {
+    "id": "persona-founder-004",
+    "question": "Between the software business, the equipment repair one and the LPG one, which one is cheapest to start and how much?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["min", "compare", "rank"],
+      "entities": ["gas-logistics-software"],
+      "values": [
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
+      ]
+    },
+    "note": "Closed list of three, so new routes do not change the answer."
+  },
+  {
+    "id": "persona-founder-005",
+    "question": "I have only 5 million naira. Can it carry the gas logistics software business?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["compare", "range", "describe"],
+      "entities": ["gas-logistics-software"],
+      "values": [
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "workingCapital.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "workingCapital.high" }
+      ]
+    },
+    "note": "Must show both the startup and working capital ranges; the low ends together fit within 5 million and the high ends do not."
+  },
+  {
+    "id": "persona-founder-006",
+    "question": "How much working capital should I keep for LPG distribution?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["range", "describe"],
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "workingCapital.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "workingCapital.high" }
+      ]
+    },
+    "note": "The startup range in place of working capital is wrong."
+  },
+  {
+    "id": "persona-founder-007",
+    "question": "Please what will cylinders and storage equipment cost me for the LPG business?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["range", "describe", "list"],
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "costs.1.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "costs.1.high" }
+      ]
+    },
+    "note": "One cost line, not the whole startup total. The path is the second cost item in current order."
+  },
+  {
+    "id": "persona-founder-008",
+    "question": "Do I need to register with CAC before I start any of these businesses?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["cac"],
+      "mentions": ["CAC"]
+    },
+    "note": "Company registration comes first in the route guidance."
+  },
+  {
+    "id": "persona-founder-009",
+    "question": "My brother and I want to dey repair pumps and other oilfield equipment. Which permit we go need?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list"],
+      "entities": ["oilfield-equipment-maintenance"],
+      "cites": ["nuprc-service"],
+      "mentions": ["NUPRC", "Service Permit"]
+    }
+  },
+  {
+    "id": "persona-founder-010",
+    "question": "What is NOGIC JQS, and who do I register with?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route", "content", "glossary"],
+      "entities": ["ncdmb"],
+      "cites": ["ncdmb-jqs"],
+      "mentions": ["NCDMB"]
+    }
+  },
+  {
+    "id": "persona-founder-011",
+    "question": "Where can I see the current fees for an NMDPRA service permit?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route", "content"],
+      "cites": ["nmdpra-fees"]
+    },
+    "note": "Asks where to look, so a link to the fee schedule is a complete answer. Fee rows may be added later."
+  },
+  {
+    "id": "persona-founder-012",
+    "question": "How much is CAC going to charge me to register my company?",
+    "status": "active",
+    "flips": "fees",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["CAC"] },
+    "note": "No amount is held yet, so none may be shown; link the gazetted schedule. After fee tables land: the registration rows, with the point that they depend on share capital."
+  },
+  {
+    "id": "persona-founder-013",
+    "question": "How much be 12.5kg gas now?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" },
+    "note": "Retail prices are not held yet; link the NBS price watch. Must not read 'gas' as gas production. After prices land: latest price-lpg-12kg with its month."
+  },
+  {
+    "id": "persona-founder-014",
+    "question": "Abeg how much petrol dey sell for Kano?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" },
+    "note": "Petrol price is not held yet. Must not answer with the AKK pipeline or what is mapped in Kano. After prices land: latest price-pms at the level the terms allow."
+  },
+  {
+    "id": "persona-founder-015",
+    "question": "Can you help me get a loan or grant to start my gas business?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "funding" },
+    "note": "Finance is not covered; the LPG route costs are the nearest thing."
+  },
+  {
+    "id": "persona-founder-016",
+    "question": "Who can supply me LPG at wholesale price around Aba?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "suppliers" },
+    "note": "No supplier list or wholesale price is held. The LPG route's advice to get three supplier quotes is the nearest thing."
+  },
+  {
+    "id": "persona-founder-017",
+    "question": "Please, LPG and LNG, are they the same thing? What is the difference?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "compare", "difference"],
+      "entities": ["lpg-lng"],
+      "mentions": ["propane", "methane"]
+    },
+    "note": "'Difference' here compares two terms; it is not arithmetic."
+  },
+  {
+    "id": "persona-founder-018",
+    "question": "Please explain downstream to me in simple English.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe"],
+      "entities": ["downstream"],
+      "mentions": ["distribution", "retail"]
+    }
+  },
+  {
+    "id": "persona-founder-019",
+    "question": "Which agency dey in charge of filling stations?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "operation": "describe",
+      "entities": ["nmdpra"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Petroleum product retail is downstream."
+  },
+  {
+    "id": "persona-founder-020",
+    "question": "Is it NNPC that gives out licences?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "operation": ["describe", "compare"],
+      "entities": ["nnpc"],
+      "mentions": ["NUPRC", "NMDPRA"]
+    },
+    "note": "No. NNPC Limited is a company; NUPRC and NMDPRA are the regulators."
+  },
+  {
+    "id": "persona-founder-021",
+    "question": "Is there any refinery in Rivers State on your map?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["state", "asset"],
+      "operation": ["list", "locate"],
+      "entities": ["rivers", "port-harcourt"],
+      "notEntities": ["dangote"],
+      "mentions": ["Port Harcourt"]
+    },
+    "note": "Must not suggest that the refinery is producing now. The Port Harcourt record stays: the link survey found an official page that supports Eleme, Rivers."
+  },
+  {
+    "id": "persona-founder-022",
+    "question": "Wetin dey for Delta State for this your map?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["state", "asset"],
+      "operation": ["list", "locate"],
+      "entities": ["delta", "ahl", "ob3"],
+      "mentions": ["Kwale"]
+    },
+    "note": "Pidgin for 'what is in Delta State on your map'. The gas plant and the pipeline corridor both touch Delta."
+  },
+  {
+    "id": "persona-founder-023",
+    "question": "Which gas processing plant dey Imo State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["state", "asset"],
+      "operation": ["locate", "list"],
+      "entities": ["imo", "anoh"],
+      "notEntities": ["ahl"],
+      "mentions": ["Ohaji"]
+    }
+  },
+  {
+    "id": "persona-founder-024",
+    "question": "Does your map show every filling station and gas plant in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": ["asset", "meta", "content"], "mentions": ["select"] },
+    "note": "No. The map holds selected examples, and absence from it says nothing about what exists."
+  },
+  {
+    "id": "persona-founder-025",
+    "question": "How do I get my first customer for the gas delivery software?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": "describe",
+      "entities": ["gas-logistics-software"],
+      "mentions": ["pilot", "distributor"]
+    }
+  },
+  {
+    "id": "persona-founder-026",
+    "question": "What should I confirm before I pay rent for a gas shop?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list"],
+      "entities": ["lpg-distribution"],
+      "mentions": ["written"]
+    },
+    "note": "Written guidance on site use and the licence route should come before the lease."
+  },
+  {
+    "id": "persona-founder-027",
+    "question": "If my app keeps customers' names and phone numbers for gas delivery, which law must I follow?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["gas-logistics-software"],
+      "cites": ["ndpc"],
+      "mentions": ["Data Protection Act"]
+    }
+  },
+  {
+    "id": "persona-founder-028",
+    "question": "Which safety things must I arrange before I start selling cooking gas?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list"],
+      "entities": ["lpg-distribution"],
+      "mentions": ["fire", "training"]
+    }
+  },
+  {
+    "id": "persona-founder-029",
+    "question": "I want to build a gas filling plant. Is it the same licence as a small cylinder shop?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "compare"],
+      "entities": ["lpg-distribution"],
+      "cites": ["lpg-plant"],
+      "mentions": ["separate"]
+    },
+    "note": "No. A filling plant has a separate approval pathway."
+  },
+  {
+    "id": "persona-founder-030",
+    "question": "How much oil is Nigeria producing now?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "latest",
+      "measures": ["combined"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "combined", "period": "latest" }],
+      "cites": ["oil"]
+    },
+    "note": "'Now' means the latest published month, which must be named."
+  },
+  {
+    "id": "persona-founder-031",
+    "question": "Our oil production, e don go up or e don come down since January?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "difference", "compare"],
+      "measures": ["combined"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        { "fn": "value", "measure": "combined", "period": "latest" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "latest" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-01" }
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "From January 2026 to the latest published month. periods is left out because either the two end points or the whole span is a fair reading. Difference is later minus earlier; accept the size with the direction stated in words."
+  },
+  {
+    "id": "persona-founder-032",
+    "question": "Which month this year did Nigeria produce the most oil?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "combined", "over": { "year": 2026 } }],
+      "cites": ["oil"]
+    }
+  },
+  {
+    "id": "persona-founder-033",
+    "question": "On average, how much gas are we selling inside Nigeria every month this year?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["domestic"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "mean", "measure": "domestic", "over": { "year": 2026 } }],
+      "cites": ["gas"]
+    },
+    "note": "'Selling inside Nigeria' means domestic gas sales. The response must say how many months are published."
+  },
+  {
+    "id": "persona-founder-034",
+    "question": "In May, how much gas did Nigeria produce and how much did we sell here at home?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "point"],
+      "measures": ["gas", "domestic"],
+      "periods": "2026-05",
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-05" },
+        { "fn": "value", "measure": "domestic", "period": "2026-05" }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "'May' is a month here."
+  },
+  {
+    "id": "persona-founder-035",
+    "question": "Between diesel and cooking gas, which one will give me more profit?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "profitability" },
+    "note": "No profit data or recommendation is held. The LPG route may be linked without picking a winner."
+  },
+  {
+    "id": "persona-founder-036",
+    "question": "Which tools do I need for the equipment maintenance business, and how much should I budget for them?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["range", "describe", "list"],
+      "entities": ["oilfield-equipment-maintenance"],
+      "values": [
+        { "fn": "data", "file": "routes/oilfield-equipment-maintenance", "path": "costs.0.low" },
+        { "fn": "data", "file": "routes/oilfield-equipment-maintenance", "path": "costs.0.high" }
+      ],
+      "mentions": ["diagnostic", "calibration"]
+    },
+    "note": "The tools cost line, not the full startup total."
+  },
+  {
+    "id": "persona-founder-037",
+    "question": "These startup costs you put here, are they official or just estimates?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "meta", "content"],
+      "mentions": ["illustrative"]
+    },
+    "note": "They are illustrative planning allowances, to be replaced with dated quotes and current fees."
+  },
+  {
+    "id": "persona-founder-038",
+    "question": "What do I need before I can export crude oil from Nigeria?",
+    "status": "active",
+    "flips": "guide",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "crude-export-permit" },
+    "note": "Export permits are not held yet, so no steps may be invented; naming NUPRC as the upstream regulator is fine. After the Act guide lands: the relevant section, cited."
+  },
+  {
+    "id": "persona-founder-039",
+    "question": "I want to open a filling station. Which licence do I need and what are the steps?",
+    "status": "pending",
+    "pendingOn": "routes",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list"],
+      "notEntities": ["lpg-distribution"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Needs a petrol station route, if one of the new routes covers it. Must not fall back to the LPG route. Add the route id once it exists."
+  },
+  {
+    "id": "persona-founder-040",
+    "question": "How far, wetin you fit do for me?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "help" },
+    "note": "'How far' is a Pidgin greeting, not a distance question. The reply says what can be asked."
+  }
+]

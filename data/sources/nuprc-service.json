@@ -6,14 +6,14 @@
   "publisherId": "nuprc",
   "kind": "guidance",
   "url": "https://ogisp.nuprc.gov.ng/Content/ApplicationGuideLines/OGISPGUIDELINE2024.pdf",
-  "published": "2024",
+  "published": "2023",
   "gaps": "Different maintenance scopes have different categories and credentials.",
   "coverage": "Oil and Gas Industry Service Permit, Nigerian upstream",
   "checkedOn": "2026-12-23",
   "terms": {
-    "policy": "link",
-    "status": "not-found",
-    "statement": "Linked only. No reuse terms are recorded for this page.",
+    "policy": "publish",
+    "status": "stated",
+    "statement": "The use of any part of this document as a quote or in any publication shall be acknowledged and/or referenced.",
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },

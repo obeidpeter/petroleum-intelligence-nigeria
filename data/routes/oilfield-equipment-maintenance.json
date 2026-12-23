@@ -8,37 +8,37 @@
   "atlasTarget": "terminal",
   "startup": { "low": 5000000, "high": 15000000 },
   "workingCapital": { "low": 3000000, "high": 9000000 },
+  "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m per month for technicians, transport, consumables and receivables buffer. Assumes shared workshop, outsourced specialist tests and no offshore mobilisation or owned test plant.",
   "costs": [
     {
       "id": "tools-and-ppe",
       "label": "Hand tools, diagnostic tools, calibration and PPE",
+      "basis": "assumption",
       "low": 1800000,
-      "high": 5500000,
-      "basis": "assumption"
+      "high": 5500000
     },
     {
       "id": "workshop-access",
       "label": "Shared workshop access, benches and power",
+      "basis": "assumption",
       "low": 900000,
-      "high": 2500000,
-      "basis": "assumption"
+      "high": 2500000
     },
     {
       "id": "training-and-compliance",
       "label": "Training, insurance, mobilisation and compliance allowance",
+      "basis": "assumption",
       "low": 1000000,
-      "high": 3000000,
-      "basis": "assumption"
+      "high": 3000000
     },
     {
       "id": "spares-and-contingency",
       "label": "Initial spares, outsourced checks and contingency",
+      "basis": "assumption",
       "low": 1300000,
-      "high": 4000000,
-      "basis": "assumption"
+      "high": 4000000
     }
   ],
-  "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m per month for technicians, transport, consumables and receivables buffer. Assumes shared workshop, outsourced specialist tests and no offshore mobilisation or owned test plant.",
   "costNote": "Use the NUPRC or NMDPRA schedule for the applicable permit category. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
   "steps": [
     {
@@ -88,21 +88,24 @@
       "title": "Oil and Gas Industry Service Permit, upstream",
       "authority": "NUPRC",
       "text": "Confirm the NUPRC Oil and Gas Industry Service Permit category for the written upstream scope.",
-      "source": "nuprc-service"
+      "order": 1,
+      "cites": [{ "source": "nuprc-service" }]
     },
     {
       "id": "downstream-service-permit",
       "title": "MDOGISP service permit, downstream",
       "authority": "NMDPRA",
       "text": "Confirm NMDPRA MDOGISP for downstream work.",
-      "source": "nmdpra-service"
+      "order": 2,
+      "cites": [{ "source": "nmdpra-service" }]
     },
     {
       "id": "nogic-jqs",
       "title": "NOGIC JQS prequalification and Nigerian content",
       "authority": "NCDMB",
       "text": "Confirm bid-specific professional credentials, NOGIC JQS prequalification and Nigerian content documentation with the prime contractor and NCDMB.",
-      "source": "ncdmb-jqs"
+      "order": 3,
+      "cites": [{ "source": "ncdmb-jqs" }]
     }
   ],
   "sources": [

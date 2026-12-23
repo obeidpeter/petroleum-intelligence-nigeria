@@ -3,5 +3,5 @@
   "label": "Petroleum imports",
   "aliases": ["imports", "fuel imports", "petrol imports"],
   "reason": "The site holds national production and domestic gas sales, not imports.",
-  "nearest": [{ "label": "Reported national production", "href": "#overview" }]
+  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
 }

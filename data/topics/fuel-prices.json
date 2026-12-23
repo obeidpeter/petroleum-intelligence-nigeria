@@ -14,7 +14,7 @@
   "nearest": [
     {
       "label": "NBS LPG Price Watch",
-      "href": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160"
+      "to": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160"
     }
   ]
 }

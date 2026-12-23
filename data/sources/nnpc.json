@@ -17,8 +17,9 @@
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
-    "status": "not-found",
-    "statement": "Link to public company disclosure.",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
     "attribution": "NNPC Limited",
     "decidedOn": "2026-12-23"
   },

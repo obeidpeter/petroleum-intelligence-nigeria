@@ -1,0 +1,498 @@
+[
+  {
+    "id": "points-001",
+    "question": "What was oil production in June 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "cites": ["oil"],
+      "mentions": ["condensate"]
+    },
+    "note": "Unqualified \"oil production\" is combined, and the text says condensate is included."
+  },
+  {
+    "id": "points-002",
+    "question": "What is the latest oil production figure?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "point"],
+      "measures": ["combined"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "combined", "period": "latest" }],
+      "cites": ["oil"],
+      "mentions": ["condensate"]
+    }
+  },
+  {
+    "id": "points-003",
+    "question": "What was oil production in December 2026?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["combined"],
+      "mentions": ["December 2026", "November 2026"]
+    },
+    "note": "December 2026 has no published value for this measure. Say so and offer the latest month (November 2026); never substitute it silently. Changes when the month is published. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "points-004",
+    "question": "What was gas production in May 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-05",
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-05" }],
+      "cites": ["gas"]
+    }
+  },
+  {
+    "id": "points-005",
+    "question": "wetin be oil production for June?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["condensate"]
+    },
+    "note": "Pidgin question words. A bare month is the most recent one that has begun."
+  },
+  {
+    "id": "points-006",
+    "question": "how much oil naija produce for november",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "mentions": ["condensate"]
+    }
+  },
+  {
+    "id": "points-007",
+    "question": "crude oil outpt in Sept",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-09",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-09" }],
+      "cites": ["oil"]
+    },
+    "note": "\"outpt\" is one edit from \"output\"; \"Sept\" is a normal abbreviation."
+  },
+  {
+    "id": "points-008",
+    "question": "oil",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "measures": ["combined"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "combined", "period": "latest" }]
+    },
+    "note": "One word. Either the latest combined figure with the reading stated, or complete questions to choose from. Two kinds are right for a single word."
+  },
+  {
+    "id": "points-009",
+    "question": "What was Nigeria oil production in November 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "mentions": ["condensate"]
+    },
+    "note": "Nigeria is the national series, not a state filter."
+  },
+  {
+    "id": "points-010",
+    "question": "Is the November oil figure provisional?",
+    "status": "active",
+    "flips": "revision",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["series", "meta"],
+      "operation": ["point", "describe"],
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "mentions": ["provisional"]
+    },
+    "note": "The row status in data is provisional today. Changes if the regulator finalises the month."
+  },
+  {
+    "id": "points-011",
+    "question": "What was production in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "clarify", "options": true },
+    "note": "Oil or gas is not stated. The slot is missing, so ask, with complete questions."
+  },
+  {
+    "id": "points-012",
+    "question": "gas in August",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "measures": ["gas"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-08" }]
+    },
+    "note": "May clarify, or answer with gross gas and say so. If it answers, the gross gas figure for August 2026 is the right one. Two kinds are right, as the meaning rules say."
+  },
+  {
+    "id": "points-013",
+    "question": "oil production in march",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-03",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-03" }],
+      "mentions": ["condensate"]
+    }
+  },
+  {
+    "id": "points-014",
+    "question": "ọ̀rọ̀ oil June",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }]
+    },
+    "note": "An unknown word with combining marks must not break parsing. It may be listed as not used."
+  },
+  {
+    "id": "points-015",
+    "question": "OIL PRODUCTION JUNE 2026!!!",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["condensate"]
+    },
+    "note": "Deliberate variant of points-001: capitals and repeated punctuation."
+  },
+  {
+    "id": "points-016",
+    "question": "What was crude oil and condensate production in November 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "cites": ["oil"]
+    },
+    "note": "The regulator's own phrase for the combined series. The old assistant returned crude only."
+  },
+  {
+    "id": "points-017",
+    "question": "What was domestic gas production in August?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-08" }],
+      "mentions": ["domestic", "sales"]
+    },
+    "note": "Ambiguous. Answer gross gas and say domestic sales are a different measure, or clarify. Never give domestic sales as if they were production. Two kinds are right, as the meaning rules say."
+  },
+  {
+    "id": "points-018",
+    "question": "Briefly, what was oil production in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["condensate"]
+    },
+    "note": "\"Briefly\" is not a request for a briefing. Deliberate variant of points-001."
+  },
+  {
+    "id": "points-019",
+    "question": "From memory, what was oil output in June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["condensate"]
+    }
+  },
+  {
+    "id": "points-020",
+    "question": "What was oil production in Sept 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-09",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-09" }],
+      "mentions": ["condensate"]
+    }
+  },
+  {
+    "id": "points-021",
+    "question": "oil production not in November, in June",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["condensate"]
+    },
+    "note": "Negation excludes November."
+  },
+  {
+    "id": "points-023",
+    "question": "oil june",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["condensate"]
+    }
+  },
+  {
+    "id": "points-024",
+    "question": "and in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": { "kind": ["clarify", "help"] },
+    "note": "No measure and no earlier question in the request, so it must not guess one. Two kinds are right: clarify asking for the measure, or help."
+  },
+  {
+    "id": "points-025",
+    "question": "What were domestic gas sales in November 2026?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["domestic"],
+      "mentions": ["November 2026", "August 2026"]
+    },
+    "note": "November 2026 has no published value for this measure. Say so and offer the latest month (August 2026); never substitute it silently. Changes when the month is published. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "points-026",
+    "question": "Draft a briefing on crude oil in November 2026",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["crude"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-11" }],
+      "cites": ["oil"]
+    },
+    "note": "A briefing still has to carry the right measure and month."
+  },
+  {
+    "id": "points-027",
+    "question": "How much gas did Nigeria sell locally in May 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["domestic"],
+      "periods": "2026-05",
+      "values": [{ "fn": "value", "measure": "domestic", "period": "2026-05" }],
+      "cites": ["gas"]
+    },
+    "note": "\"sold locally\" is domestic gas sales."
+  },
+  {
+    "id": "points-028",
+    "question": "Domestic gas supply for April 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["domestic"],
+      "periods": "2026-04",
+      "values": [{ "fn": "value", "measure": "domestic", "period": "2026-04" }]
+    }
+  },
+  {
+    "id": "points-029",
+    "question": "Total liquids production in July 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-07",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-07" }]
+    },
+    "note": "\"liquids\" is combined. \"Total\" here names the combined product, not a sum over months, because one month is given."
+  },
+  {
+    "id": "points-030",
+    "question": "Crude oil only, excluding condensate, for February 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-02",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-02" }]
+    },
+    "note": "Condensate is excluded, so this is crude, not combined."
+  },
+  {
+    "id": "points-031",
+    "question": "What is the most recent gas production figure?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "point"],
+      "measures": ["gas"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "gas", "period": "latest" }],
+      "cites": ["gas"]
+    },
+    "note": "Latest means the latest published month, which for gas is earlier than for oil."
+  },
+  {
+    "id": "points-032",
+    "question": "How much oil does Nigeria produce per day?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "point"],
+      "measures": ["combined"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "combined", "period": "latest" }],
+      "mentions": ["condensate"]
+    },
+    "note": "No period, so the latest published month, and say so."
+  },
+  {
+    "id": "points-033",
+    "question": "What are current domestic gas sales?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "point"],
+      "measures": ["domestic"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "domestic", "period": "latest" }]
+    }
+  },
+  {
+    "id": "points-034",
+    "question": "abeg how much crude we produce for August",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-08" }]
+    }
+  },
+  {
+    "id": "points-035",
+    "question": "gross gas, January 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-01",
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-01" }]
+    }
+  }
+]

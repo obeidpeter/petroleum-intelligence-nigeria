@@ -1,0 +1,569 @@
+[
+  {
+    "id": "aggregates-001",
+    "question": "Which month had the highest oil production in 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "combined", "over": { "year": 2026 } }],
+      "cites": ["oil"],
+      "mentions": ["condensate"]
+    },
+    "note": "Must also name the month that holds the maximum."
+  },
+  {
+    "id": "aggregates-002",
+    "question": "What was the lowest oil production month this year?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "min",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "min", "measure": "combined", "over": { "year": 2026 } }]
+    },
+    "note": "This year is 2026, from now."
+  },
+  {
+    "id": "aggregates-003",
+    "question": "What is the average oil production in 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "mean", "measure": "combined", "over": { "year": 2026 } }]
+    },
+    "note": "Simple mean of the published monthly averages, with the number of months stated. Settled: weighting by days gives a slightly different figure and is not accepted, because the reply must say it is a simple mean."
+  },
+  {
+    "id": "aggregates-004",
+    "question": "What was peak crude oil output?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["crude"],
+      "periods": { "lastN": 999 },
+      "values": [{ "fn": "max", "measure": "crude", "over": { "lastN": 999 } }]
+    },
+    "note": "No period, so every published month of the measure. The interpretation states the span. The rule widens by itself when earlier years are added."
+  },
+  {
+    "id": "aggregates-005",
+    "question": "Total oil produced in 2026 so far",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "operation": "sum",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [
+        {
+          "fn": "diff",
+          "a": {
+            "fn": "diff",
+            "a": {
+              "fn": "scale",
+              "of": { "fn": "sum", "measure": "combined", "over": { "year": 2026 } },
+              "by": 0.031
+            },
+            "b": {
+              "fn": "scale",
+              "of": {
+                "fn": "sum",
+                "measure": "combined",
+                "over": ["2026-04", "2026-06", "2026-09", "2026-11"]
+              },
+              "by": 0.001
+            }
+          },
+          "b": {
+            "fn": "scale",
+            "of": { "fn": "value", "measure": "combined", "period": "2026-02" },
+            "by": 0.003
+          }
+        }
+      ]
+    },
+    "note": "kb/d is a daily rate. Either convert each month by its days and give a volume in million barrels, or explain why daily rates are not added. A sum of the kb/d values is always wrong. The value rule takes 31 days for every month, then removes the extra days of February, April, June, September and November. Two kinds are right: an answer with a converted volume, or not_covered with the reason that daily rates do not add up."
+  },
+  {
+    "id": "aggregates-006",
+    "question": "Which month had the highest gas production?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["gas"],
+      "periods": { "lastN": 999 },
+      "values": [{ "fn": "max", "measure": "gas", "over": { "lastN": 999 } }],
+      "cites": ["gas"]
+    },
+    "note": "No period, so every published month of the measure. The interpretation states the span. The rule widens by itself when earlier years are added."
+  },
+  {
+    "id": "aggregates-007",
+    "question": "What is the lowest domestic gas sales month?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "min",
+      "measures": ["domestic"],
+      "periods": { "lastN": 999 },
+      "values": [{ "fn": "min", "measure": "domestic", "over": { "lastN": 999 } }]
+    },
+    "note": "No period, so every published month of the measure. The interpretation states the span. The rule widens by itself when earlier years are added."
+  },
+  {
+    "id": "aggregates-008",
+    "question": "second highest month for crude",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["rank", "max"],
+      "measures": ["crude"],
+      "periods": { "lastN": 999 },
+      "values": [
+        { "fn": "nth", "n": 2, "order": "desc", "measure": "crude", "over": { "lastN": 999 } }
+      ]
+    },
+    "note": "No period, so every published month of the measure. The interpretation states the span. The rule widens by itself when earlier years are added."
+  },
+  {
+    "id": "aggregates-009",
+    "question": "Average gas production January to August 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["gas"],
+      "periods": { "from": "2026-01", "to": "2026-08" },
+      "values": [{ "fn": "mean", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } }]
+    }
+  },
+  {
+    "id": "aggregates-010",
+    "question": "Sum of domestic gas sales Jan-Aug",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["domestic"],
+      "periods": { "from": "2026-01", "to": "2026-08" },
+      "values": [
+        { "fn": "sum", "measure": "domestic", "over": { "from": "2026-01", "to": "2026-08" } }
+      ]
+    },
+    "note": "Monthly volumes can be added."
+  },
+  {
+    "id": "aggregates-011",
+    "question": "What is the annual oil production?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "operation": ["mean", "sum", "range"],
+      "measures": ["combined"]
+    },
+    "note": "A yearly figure for a daily rate is an average or a converted volume, over the months published. Must not return one month. Refusing is acceptable only with that reason. Two kinds are right: a labelled average or converted volume, or not_covered with the reason that a year is not complete."
+  },
+  {
+    "id": "aggregates-012",
+    "question": "Annual gas production in 2026",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["gas"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "sum", "measure": "gas", "over": { "year": 2026 } }],
+      "mentions": ["August 2026"]
+    },
+    "note": "Sum of the published months, labelled as January to August and not a full year. The old test expected a refusal; the approved plan reverses that."
+  },
+  {
+    "id": "aggregates-013",
+    "question": "Minimum crude oil production in 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "min",
+      "measures": ["crude"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "min", "measure": "crude", "over": { "year": 2026 } }]
+    }
+  },
+  {
+    "id": "aggregates-014",
+    "question": "Best month for domestic gas sales in 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["domestic"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "domestic", "over": { "year": 2026 } }]
+    },
+    "note": "\"best\" is the highest."
+  },
+  {
+    "id": "aggregates-015",
+    "question": "Worst month for gas production this year",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "min",
+      "measures": ["gas"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "min", "measure": "gas", "over": { "year": 2026 } }]
+    },
+    "note": "\"worst\" is the lowest."
+  },
+  {
+    "id": "aggregates-016",
+    "question": "Top three months for oil production in 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["rank", "max", "list"],
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "nth", "n": 1, "order": "desc", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "nth", "n": 2, "order": "desc", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "nth", "n": 3, "order": "desc", "measure": "combined", "over": { "year": 2026 } }
+      ]
+    }
+  },
+  {
+    "id": "aggregates-017",
+    "question": "Which two months had the lowest gas production in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["rank", "min", "list"],
+      "measures": ["gas"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "nth", "n": 1, "order": "asc", "measure": "gas", "over": { "year": 2026 } },
+        { "fn": "nth", "n": 2, "order": "asc", "measure": "gas", "over": { "year": 2026 } }
+      ]
+    }
+  },
+  {
+    "id": "aggregates-018",
+    "question": "third lowest crude oil month in 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["rank", "min"],
+      "measures": ["crude"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "nth", "n": 3, "order": "asc", "measure": "crude", "over": { "year": 2026 } }
+      ]
+    }
+  },
+  {
+    "id": "aggregates-019",
+    "question": "What was average crude oil production in the first half of 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["crude"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [
+        { "fn": "mean", "measure": "crude", "over": { "from": "2026-01", "to": "2026-06" } }
+      ]
+    }
+  },
+  {
+    "id": "aggregates-020",
+    "question": "Mean domestic gas sales in Q2 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["domestic"],
+      "periods": { "quarter": "2026-Q2" },
+      "values": [{ "fn": "mean", "measure": "domestic", "over": { "quarter": "2026-Q2" } }]
+    }
+  },
+  {
+    "id": "aggregates-021",
+    "question": "How much gas has Nigeria produced in total this year?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["gas"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "sum", "measure": "gas", "over": { "year": 2026 } }],
+      "mentions": ["August 2026"]
+    },
+    "note": "State that only months to August are published."
+  },
+  {
+    "id": "aggregates-022",
+    "question": "Total gas production from March to May 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["gas"],
+      "periods": { "from": "2026-03", "to": "2026-05" },
+      "values": [{ "fn": "sum", "measure": "gas", "over": { "from": "2026-03", "to": "2026-05" } }]
+    }
+  },
+  {
+    "id": "aggregates-023",
+    "question": "What was the highest oil production between July and October 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["combined"],
+      "periods": { "from": "2026-07", "to": "2026-10" },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "from": "2026-07", "to": "2026-10" } }
+      ]
+    },
+    "note": "The maximum inside the span, not over the whole year."
+  },
+  {
+    "id": "aggregates-024",
+    "question": "What is the gap between the highest and lowest oil production months in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["difference", "max", "min"],
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "combined", "over": { "year": 2026 } },
+        {
+          "fn": "diff",
+          "a": { "fn": "max", "measure": "combined", "over": { "year": 2026 } },
+          "b": { "fn": "min", "measure": "combined", "over": { "year": 2026 } }
+        }
+      ]
+    }
+  },
+  {
+    "id": "aggregates-025",
+    "question": "How many barrels of crude oil did Nigeria produce in total in Q1 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "operation": "sum",
+      "measures": ["crude"],
+      "periods": { "quarter": "2026-Q1" },
+      "values": [
+        {
+          "fn": "diff",
+          "a": {
+            "fn": "diff",
+            "a": {
+              "fn": "scale",
+              "of": { "fn": "value", "measure": "crude", "period": "2026-01" },
+              "by": 0.031
+            },
+            "b": {
+              "fn": "scale",
+              "of": {
+                "fn": "scale",
+                "of": { "fn": "value", "measure": "crude", "period": "2026-02" },
+                "by": 0.028
+              },
+              "by": -1
+            }
+          },
+          "b": {
+            "fn": "scale",
+            "of": {
+              "fn": "scale",
+              "of": { "fn": "value", "measure": "crude", "period": "2026-03" },
+              "by": 0.031
+            },
+            "by": -1
+          }
+        }
+      ]
+    },
+    "note": "kb/d is a daily rate. Either convert each month by its days and give a volume, or explain why daily rates are not added. A sum of the kb/d values is always wrong. If answered, the volume is each month times its days (31, 28, 31), in million barrels. Two kinds are right: an answer with a converted volume, or not_covered with the reason that daily rates do not add up."
+  },
+  {
+    "id": "aggregates-026",
+    "question": "Add up oil production for April, May and June 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "operation": "sum",
+      "measures": ["combined"],
+      "periods": { "quarter": "2026-Q2" },
+      "values": [
+        {
+          "fn": "diff",
+          "a": {
+            "fn": "diff",
+            "a": {
+              "fn": "scale",
+              "of": { "fn": "value", "measure": "combined", "period": "2026-04" },
+              "by": 0.03
+            },
+            "b": {
+              "fn": "scale",
+              "of": {
+                "fn": "scale",
+                "of": { "fn": "value", "measure": "combined", "period": "2026-05" },
+                "by": 0.031
+              },
+              "by": -1
+            }
+          },
+          "b": {
+            "fn": "scale",
+            "of": {
+              "fn": "scale",
+              "of": { "fn": "value", "measure": "combined", "period": "2026-06" },
+              "by": 0.03
+            },
+            "by": -1
+          }
+        }
+      ]
+    },
+    "note": "kb/d is a daily rate. Either convert each month by its days and give a volume, or explain why daily rates are not added. A sum of the kb/d values is always wrong. If answered, days are 30, 31, 30, in million barrels. Two kinds are right: an answer with a converted volume, or not_covered with the reason that daily rates do not add up."
+  },
+  {
+    "id": "aggregates-027",
+    "question": "What was the median oil production from January to November 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify", "not_covered"],
+      "measures": ["combined"],
+      "periods": { "from": "2026-01", "to": "2026-11" },
+      "values": [
+        {
+          "fn": "nth",
+          "n": 6,
+          "order": "desc",
+          "measure": "combined",
+          "over": { "from": "2026-01", "to": "2026-11" }
+        }
+      ]
+    },
+    "note": "Eleven months, so the median is the sixth. An assistant without a median may say so; it may not give the mean or one month instead. Three kinds are right, because a median is not a listed operation: the correct median, not_covered naming the operation, or clarify offering the average."
+  },
+  {
+    "id": "aggregates-028",
+    "question": "What is the standard deviation of oil production in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": ["clarify", "not_covered"] },
+    "note": "An operation the assistant does not support must not produce a figure. Two kinds are right: not_covered naming the operation, or clarify offering operations that are supported."
+  },
+  {
+    "id": "aggregates-029",
+    "question": "What was the highest oil production month in 2025?",
+    "status": "pending",
+    "pendingOn": "history",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["combined"],
+      "periods": { "year": 2025 },
+      "values": [{ "fn": "max", "measure": "combined", "over": { "year": 2025 } }]
+    }
+  },
+  {
+    "id": "aggregates-030",
+    "question": "Average oil production in 2025",
+    "status": "pending",
+    "pendingOn": "history",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["combined"],
+      "periods": { "year": 2025 },
+      "values": [{ "fn": "mean", "measure": "combined", "over": { "year": 2025 } }]
+    }
+  },
+  {
+    "id": "aggregates-031",
+    "question": "Total gas produced in 2025",
+    "status": "pending",
+    "pendingOn": "history",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["gas"],
+      "periods": { "year": 2025 },
+      "values": [{ "fn": "sum", "measure": "gas", "over": { "year": 2025 } }]
+    }
+  }
+]
