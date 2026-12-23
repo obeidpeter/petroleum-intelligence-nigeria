@@ -158,22 +158,26 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 
 ### Helpers
 
-| Helper                                                                        | What it is for                                                                                |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `spansOf()` in `taggers/span.ts`                                              | The spans of one type                                                                         |
-| `namedRecords()` in `intents/named.ts`                                        | The records that a question names, each with the kind that is meant                           |
-| `monthsAskedFor()`, `describeAbsence()` in `engine/`                          | From a time to months, and why a month has no figure                                          |
-| `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts` | A figure in another unit, or the reason why not                                               |
-| `inDisplayUnit()` in `respond/blocks.ts`                                      | A result in the unit that is usual for it                                                     |
-| `readAmount()`, `readUnitAt()`, `readPer()` in `taggers/units/read.ts`        | "12.5 kg", "a 10 tonne plant", "$80 per barrel" at a token. No span has these                 |
-| `numberIn()`, `placeIn()` in `taggers/numbers.ts`                             | 3 for "three", 2 for "second"                                                                 |
-| `sentencesOf()` in `taggers/sentence.ts`                                      | Questions about the words around one: `isAboutFigures()`, `startsFigure()`, `isMonthSought()` |
-| `readLimit()` in `taggers/units/limit.ts`                                     | The figure and unit after "above", which `threshold` already holds                            |
-| `phraseList()` in `taggers/phrases.ts`                                        | Finds phrases that are written as data: `'how\|what do\|does it cost'`                        |
-| `namesQuantity()`, `isActivity()`, `rootOf()` in `lexicon/roots.ts`           | Whether a word says what is measured, and what "sold" and "sales" have in common              |
-| `isPartOfWhole()` in `taggers/requests.ts`                                    | Tells "a share of" from "please share"                                                        |
-| `context.lexicon.find()`, `.entries()`                                        | Names of any kind in the question, and all names of a kind                                    |
-| `townsOf()` in `lexicon/towns.ts`                                             | The towns of the records with their states                                                    |
+| Helper                                                                                   | What it is for                                                                                |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `spansOf()` in `taggers/span.ts`                                                         | The spans of one type                                                                         |
+| `namedRecords()` in `intents/named.ts`                                                   | The records that a question names, each with the kind that is meant                           |
+| `monthsAskedFor()`, `describeAbsence()` in `engine/`                                     | From a time to months, and why a month has no figure                                          |
+| `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts`            | A figure in another unit, or the reason why not                                               |
+| `overall()`, `steps()` in `engine/`                                                      | Several months as one figure, and the change of every month on the one before it              |
+| `spanName()`, `wholeSpans()` in `src/shared/periods.ts`                                  | "H1 2026" for six months, and the whole quarters or years that months lie in                  |
+| `isYesNo()`, `unitAskedFor()`, `wordBefore()`, `directionMeant()` in `intents/claims.ts` | What a question says beside its figure: "did it", "in Bscf", "than in", "worse"               |
+| `askWhichOf()`, `offeredFor()` in `intents/which.ts`                                     | The question back when it is not clear which figure is meant                                  |
+| `inDisplayUnit()` in `respond/blocks.ts`                                                 | A result in the unit that is usual for it                                                     |
+| `readAmount()`, `readUnitAt()`, `readPer()` in `taggers/units/read.ts`                   | "12.5 kg", "a 10 tonne plant", "$80 per barrel" at a token. No span has these                 |
+| `numberIn()`, `placeIn()` in `taggers/numbers.ts`                                        | 3 for "three", 2 for "second"                                                                 |
+| `sentencesOf()` in `taggers/sentence.ts`                                                 | Questions about the words around one: `isAboutFigures()`, `startsFigure()`, `isMonthSought()` |
+| `readLimit()` in `taggers/units/limit.ts`                                                | The figure and unit after "above", which `threshold` already holds                            |
+| `phraseList()` in `taggers/phrases.ts`                                                   | Finds phrases that are written as data: `'how\|what do\|does it cost'`                        |
+| `namesQuantity()`, `isActivity()`, `rootOf()` in `lexicon/roots.ts`                      | Whether a word says what is measured, and what "sold" and "sales" have in common              |
+| `isPartOfWhole()` in `taggers/requests.ts`                                               | Tells "a share of" from "please share"                                                        |
+| `context.lexicon.find()`, `.entries()`                                                   | Names of any kind in the question, and all names of a kind                                    |
+| `townsOf()` in `lexicon/towns.ts`                                                        | The towns of the records with their states                                                    |
 
 ## Names of things
 
@@ -320,11 +324,37 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
 | `sayResult(compare(may, june), changeText)`                                   | up 24.87 kb/d (1.63%)                                               |
 | The same for a month without a figure                                         | There is no published figure for the months asked for.              |
+| `changeQuestionFor(crude, '2026-06')`                                         | How did crude oil change in June 2026?                              |
 | `questionFor(crude, '2026-06')`                                               | What is the figure for crude oil in June 2026?                      |
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. `statsOf()` and `workingsOf()` do the same for several months. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+
+`respond/changes.ts` has what goes with figures that are set against each other. None of it needs a question, so any intent can use it.
+
+| Helper                          | What it gives                                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `fromTo()`, `monthBeside()`     | "June to July 2026", and "June" beside a month of the same year                                |
+| `differenceText()`              | "24.87 kb/d (1.63%) higher". `changeText()` says "up" and "down"                               |
+| `judged()`                      | "yes" or "no" before an answer, and "not up" behind one, when the question has a direction     |
+| `changeBlocks()`                | A change as a figure, with the percentage before it when that was asked for                    |
+| `dailyChange()`, `lengthNote()` | The change per day where two volumes are of different length, and a sentence for more than two |
+| `timesTable()`, `stepsTable()`  | A row for each time, with the change on the row before                                         |
+| `overTime()`                    | The figures by month, and by year for more than 24 months                                      |
+| `movement()`                    | The highest and the lowest month, how often it rose and fell, and the table                    |
+
+### Change, comparison and trend
+
+`intents/change/` answers for one measure. `read.ts` makes a plan from the question, `sides.ts` and `trend.ts` make the reply.
+
+- **The direction in a question is only a claim.** "How much did it fall" and "did it fall" get what the figures did. "Why" is for another intent. A question for a yes or a no gets one, and any other question that is wrong about the direction gets "up 24.87 kb/d (1.63%), not down".
+- **A year that is not over is set against the same months** of the other year, and the first line has the months. A total without every month is shown in a table and never called the lowest.
+- **Volumes of whole years and quarters are added up** when both have equally many months. Everything else is an average.
+- **A percentage changes by percentage points.**
+- **A daily rate stays one.** "By how many barrels did it rise" gets barrels a day, because a longer month has more barrels at the same pace. Volumes of whole months get the change per day beside theirs.
+- **A trend is told in figures**: first, last, highest and lowest month, and how often it rose. It says nothing about the reasons, and only the notes on a month pass on what the source gives as a reason.
+- **There is no chart.** The reply has the figures and leads to the page of the measure.
 
 ## Add a synonym
 
