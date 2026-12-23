@@ -91,3 +91,17 @@ npm run validate -- --with drafts --only drafts
 `--with` checks `data/` together with a folder, and can be given several times. A draft takes the place of the file of the same name in `data/`, and two drafts of the same file must be equal. A draft of `states.json` or `layers.json` is the whole file. Sources and fee rows that nothing uses are warnings.
 
 `--only` shows the problems and warnings of the files whose path contains the text. The command then fails for those problems only.
+
+## Add a kind of record
+
+A new folder, such as `data/depots/`, needs these steps. If one of the first four is left out, `npm run typecheck` or a unit test says which.
+
+1. `src/data/schema.ts`: write the schema and list it in `folders`, or in `lists` when all records are in one file. Loading, `npm run validate` and `SiteData` know it from there.
+2. `src/data/checks/references.ts`: say in `words` what one is called in an error message.
+3. `src/shared/kinds.ts`: add an entry to `namedKinds`, with the names of a record, its longer texts, whether the names are ordinary words, and its page. From this entry come the check for names used twice, the names that the assistant recognises, and the links to the records. A kind without names of its own goes into `withoutNames`.
+4. `tests/fixtures/large.ts`: add some made-up records, as many as are expected. The tests of the assistant ask for each kind by name.
+5. `src/shared/links.ts`: when a page can show one record, add the kind to that page.
+6. `src/data/checks/`: add a check for what the schema cannot see, such as a date that depends on another file.
+7. Add a row to the table at the top of this page.
+
+The assistant then finds the names and links the records. For a question about them to get an answer, an intent has to use them; see [assistant.md](assistant.md).

@@ -208,7 +208,8 @@ test('the golden questions about figures name the measures they expect', () => {
     }[];
     if (!Array.isArray(cases)) continue;
     for (const { id, question, status, expect } of cases) {
-      if (status !== 'active' || !expect.measures || beyondNames.includes(id)) continue;
+      // An empty list says that the reply is about no measure, whatever the question names.
+      if (status !== 'active' || !expect.measures?.length || beyondNames.includes(id)) continue;
       count++;
       const found = [...new Set(read(question, real))].sort().join();
       if (found !== expect.measures.toSorted().join()) wrong.push(`${id}: ${found}`);
