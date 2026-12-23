@@ -12,6 +12,7 @@
     "validate": "node scripts/validate.ts",
     "import": "node scripts/import.ts",
     "ingest": "node scripts/generate.ts && node scripts/ingest.ts",
+    "due": "node scripts/due.ts",
     "check:links": "node scripts/check-links.ts",
     "smoke": "node scripts/smoke.ts",
     "format": "prettier --write .",
