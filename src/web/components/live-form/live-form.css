@@ -52,10 +52,11 @@
     row-gap: var(--s2);
   }
 }
-/* on paper only the count is left: "4 of 169 terms" */
+/* on paper the count is left, with what the list is limited to: "4 of 169 terms. Only: Gas." */
 @media print {
   .live-form-fields,
-  .live-form-foot > :not([data-live-part='count']) {
+  .live-form-foot a,
+  .live-form-foot .button {
     display: none;
   }
 }

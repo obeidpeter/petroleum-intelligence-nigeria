@@ -135,7 +135,7 @@ test('the JSON beside an island cannot end its element', async () => {
 
 test('a notice from the address is text and no HTML', async () => {
   const page = await site.open('/workshop?group=%3Cimg%20src%3Dx%3E');
-  assert.match(page.text('h1 + p'), /asks for the group “<img src=x>”/);
+  assert.match(page.text('h1 + .notice-address'), /asks for the group “<img src=x>”/);
   assert.equal(page.all('main img').length, 0);
 });
 
@@ -147,6 +147,7 @@ test('a filtered list says so and offers the way back', async () => {
   assert.equal(some.text('.live-form [role="status"]'), '3 of 6 tools');
   assert.equal(some.one('.live-form a').attribs['href'], '/workshop');
   assert.equal(some.one('option[selected]').attribs['value'], 'hand');
+  assert.match(some.text('.live-form .print-only'), /^Only: hand\.$/);
 });
 
 test('the search joins what every page offers', async () => {

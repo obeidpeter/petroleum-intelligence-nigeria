@@ -44,12 +44,16 @@ interface TextFieldProps extends Common {
   type?: 'text' | 'search';
   value?: string | undefined;
   placeholder?: string;
+  /** How many characters the page reads, such as `longest` of a words() parameter. */
+  longest?: number | undefined;
   /** For a number. Phones show digits, and the number stands on the right. */
   number?: boolean;
   /** What stands before a number, such as "₦". */
   sign?: string;
   /** For an island. A plain form needs none. */
   onType?: (value: string) => void;
+  /** Once the reader goes to another field. */
+  onLeave?: () => void;
 }
 
 /** One line of text, or a number. */
@@ -57,9 +61,11 @@ export function TextField({
   type = 'text',
   value,
   placeholder,
+  longest,
   sign,
   number = sign !== undefined,
   onType,
+  onLeave,
   ...field
 }: TextFieldProps) {
   const attributes = {
@@ -68,6 +74,7 @@ export function TextField({
     name: field.name,
     value,
     placeholder,
+    maxlength: longest,
     autocomplete: 'off',
     'aria-invalid': field.problem ? true : undefined,
     'aria-describedby': describedBy(field),
@@ -77,6 +84,7 @@ export function TextField({
             onType(currentTarget.value),
         }
       : {}),
+    ...(onLeave ? { onBlur: onLeave } : {}),
   };
   const input =
     type === 'search' ? (

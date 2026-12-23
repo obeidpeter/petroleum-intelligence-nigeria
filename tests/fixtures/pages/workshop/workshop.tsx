@@ -1,12 +1,15 @@
 import { Downloads } from '../../../../src/web/components/downloads/downloads.tsx';
 import { LiveForm } from '../../../../src/web/components/live-form/live-form.tsx';
+import { AddressNotice } from '../../../../src/web/components/notice/notice.tsx';
+import type { QueryNotice } from '../../../../src/web/lib/query.ts';
+import { FindBox } from '../../../../src/web/shell/find-box.tsx';
 import { Island } from '../island.tsx';
 
 export interface WorkshopProps {
   today: string;
   q: string;
   group: string;
-  notices: string[];
+  notices: readonly QueryNotice[];
   found: { name: string; group: string }[];
   total: number;
   /** The bytes of a published file. */
@@ -27,9 +30,7 @@ export const WorkshopPage = ({
 }: WorkshopProps) => (
   <>
     <h1>Workshop on {today}</h1>
-    {notices.map((notice) => (
-      <p key={notice}>{notice}</p>
-    ))}
+    <AddressNotice notices={notices} />
     {note !== undefined && <p id="note">You wrote: {note}</p>}
 
     <LiveForm
@@ -37,7 +38,7 @@ export const WorkshopPage = ({
       action="/workshop"
       label="Filter the tools"
       count={`${found.length} of ${total} tools`}
-      filtered={q !== '' || group !== ''}
+      chosen={[q, group]}
     >
       <label for="tool-words">Words</label>
       <input id="tool-words" name="q" type="search" value={q} />
@@ -79,6 +80,10 @@ export const WorkshopPage = ({
         { name: 'Catalogue', format: 'JSON', href: '/data/v1/index.json', bytes: catalogueSize },
       ]}
     />
+
+    <h2>Finding</h2>
+    {/* The header has it as soon as there is a search page. */}
+    <FindBox id="workshop-find" />
 
     <h2>Copying</h2>
     <p id="citation">Words to copy.</p>

@@ -13,6 +13,10 @@ export function firstSentence(text: string): string {
   return text;
 }
 
+/** The first characters of a text. An emoji is one, and the rest of a long text costs no time. */
+export const firstCharacters = (text: string, most: number): string =>
+  [...text.slice(0, most * 2)].slice(0, most).join('');
+
 /** The text itself when it is short enough. Otherwise it ends after a whole word, with "…". */
 export function shorten(text: string, most: number): string {
   if (text.length <= most) return text;

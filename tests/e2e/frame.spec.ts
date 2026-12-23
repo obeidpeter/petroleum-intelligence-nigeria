@@ -1,6 +1,7 @@
 // What the frame gives to every page: islands, live forms, copying, old addresses, the way back.
 // The pages in tests/fixtures/pages have one of each, so nothing here depends on a real page.
 import { readAll, today } from './site-data.ts';
+import { AxeBuilder } from '@axe-core/playwright';
 import { expect, islandsAreReady, test } from './fixtures.ts';
 import type { Locator, Page, Route } from '@playwright/test';
 
@@ -84,7 +85,7 @@ test.describe('islands', () => {
     await expect(broken).toHaveAttribute('data-failed');
     await expect(broken).toContainText('Written by the worker');
     await expect(broken.getByRole('button', { name: 'Never shown' })).toBeHidden();
-    await expect(broken).toContainText('What it shows is still correct');
+    await expect(broken).toContainText('does not follow what you change here');
     // The others work.
     await island(page, 'healthy').getByRole('button', { name: 'Add one' }).click();
     await expect(island(page, 'healthy').locator('output')).toHaveText('2');
@@ -127,6 +128,30 @@ test.describe('islands', () => {
     await expect(page).toHaveURL(/q=saw/);
     await expect(tools(page)).toHaveText(['Handsaw', 'Band saw']);
     expect(pageErrors.splice(0).length).toBeGreaterThan(0);
+  });
+
+  test('a script that arrives and cannot run is as good as none', async ({ page, pageErrors }) => {
+    await page.route(/\/assets\/app-/, (route) =>
+      route.fulfill({ contentType: 'text/javascript', body: 'throw new Error("Too old")' }),
+    );
+    await page.goto('/workshop');
+    await expect(page.getByRole('button', { name: 'Show the results' })).toBeVisible();
+    await expect(page.locator('[data-needs-script]:visible')).toHaveCount(0);
+    expect(pageErrors.splice(0).join()).toContain('Too old');
+  });
+
+  test('a script that takes too long is not waited for, and may still come', async ({ page }) => {
+    await page.clock.install();
+    const release = await holdBack(page, /\/assets\/app-/);
+    await page.goto('/workshop', { waitUntil: 'commit' });
+    await expect(tools(page)).toHaveCount(6);
+    const send = page.getByRole('button', { name: 'Show the results' });
+    await expect(send).toBeHidden();
+    await page.clock.runFor(5000);
+    await expect(send).toBeVisible();
+    await release();
+    await expect(send).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Copy the words' })).toBeVisible();
   });
 });
 
@@ -235,6 +260,41 @@ test.describe('live forms', () => {
     await page.waitForTimeout(400);
     await expect(page.getByText('asks for the group “glue”')).toBeVisible();
     await expect(page).toHaveURL('/workshop?group=glue');
+    // After that it is about an address that is gone.
+    await words(page).fill('saw');
+    await expect(tools(page)).toHaveText(['Handsaw', 'Band saw']);
+    await expect(page.getByText('asks for the group “glue”')).toHaveCount(0);
+    await expect(page).toHaveURL('/workshop?q=saw');
+  });
+
+  test('a newer answer brings its own notice', async ({ page }) => {
+    await page.goto('/workshop?group=glue');
+    await islandsAreReady(page);
+    await words(page).fill('x'.repeat(30));
+    await expect(page.getByText('The words in the link are too long')).toBeVisible();
+    await expect(page.getByText('asks for the group “glue”')).toHaveCount(0);
+  });
+
+  test('the Back button after a jump on the page shows what its address says', async ({ page }) => {
+    await page.goto('/workshop');
+    await islandsAreReady(page);
+    const group = page.getByLabel('Group');
+    await group.selectOption('hand');
+    await expect(tools(page)).toHaveCount(3);
+    // A link to a place on the page adds a step to the history, and a filter does not.
+    await page.getByRole('link', { name: 'Skip to the page' }).press('Enter');
+    await expect(page).toHaveURL('/workshop?group=hand#main');
+    await group.selectOption('');
+    await words(page).fill('lathe');
+    await expect(page).toHaveURL('/workshop?q=lathe');
+    await page.goBack();
+    await expect(page).toHaveURL('/workshop?group=hand');
+    await expect(tools(page)).toHaveText(['Hammer', 'Handsaw', 'Chisel']);
+    await expect(group).toHaveValue('hand');
+    await expect(words(page)).toHaveValue('');
+    await page.goForward();
+    await expect(tools(page)).toHaveText(['Lathe']);
+    await expect(words(page)).toHaveValue('lathe');
   });
 
   test('when no answer comes the reader can try again', async ({ page, pageErrors }) => {
@@ -305,6 +365,75 @@ test.describe('copying', () => {
     const button = page.getByRole('button', { name: 'Copy the words' });
     await button.click();
     await expect(status(button)).toContainText('Select the text instead');
+  });
+});
+
+test.describe('the find box', () => {
+  const field = (page: Page) => page.locator('#workshop-find');
+  // The page has other fields with options.
+  const list = (page: Page) => page.getByRole('listbox', { name: 'Suggestions' });
+  const hits = (page: Page) => list(page).getByRole('option');
+
+  test('the keyboard goes through the names that fit and opens one', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/workshop');
+    await field(page).pressSequentially('hamm');
+    await expect(hits(page).filter({ hasText: 'Hammer Tool' })).toHaveCount(1);
+    await expect(field(page)).toHaveAttribute('aria-expanded', 'true');
+    const marked = list(page).getByRole('option', { selected: true });
+    await expect(marked).toHaveCount(0);
+    // Other pages of the site can have names that fit too.
+    const names = await hits(page).allTextContents();
+    for (const name of names) {
+      await page.keyboard.press('ArrowDown');
+      await expect(marked).toHaveText(name);
+      const id = await marked.getAttribute('id');
+      await expect(field(page)).toHaveAttribute('aria-activedescendant', id ?? '?');
+    }
+    const { violations } = await new AxeBuilder({ page }).include('[data-find]').analyze();
+    expect(violations).toEqual([]);
+    // Past the end nothing is marked, and Enter would search.
+    await page.keyboard.press('ArrowDown');
+    await expect(marked).toHaveCount(0);
+    await expect(field(page)).not.toHaveAttribute('aria-activedescendant');
+    await page.keyboard.press('ArrowUp');
+    await expect(marked).toHaveText(names.at(-1) ?? '?');
+    await expect(field(page)).toBeFocused();
+    const address = await marked.getAttribute('href');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(address ?? '?');
+  });
+
+  test('Escape closes the list, and so does leaving the field', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/workshop');
+    await field(page).fill('drill');
+    await expect(list(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(list(page)).toBeHidden();
+    await expect(field(page)).toHaveValue('drill');
+    await expect(field(page)).toHaveAttribute('aria-expanded', 'false');
+    await field(page).fill('lathe');
+    await expect(list(page)).toBeVisible();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(list(page)).toBeHidden();
+    await field(page).fill('hammer');
+    await hits(page).filter({ hasText: 'Hammer Tool' }).click();
+    await expect(page).toHaveURL('/about');
+  });
+
+  test('without an answer it is still a form', async ({ page, pageErrors }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.route('**/api/find**', (route) => route.abort());
+    await page.goto('/workshop');
+    const asked = page.waitForEvent('requestfailed');
+    await field(page).fill('saw');
+    await asked;
+    await expect(hits(page)).toHaveCount(0);
+    await field(page).press('Enter');
+    await expect(page).toHaveURL('/search?q=saw');
+    // The browser reports the request, and the search page may not be built yet.
+    pageErrors.splice(0);
   });
 });
 
@@ -384,6 +513,37 @@ test('a page that comes back on another day is loaded again, once', async ({
   await context.close();
 });
 
+test('a tab that stays open over midnight gets the new day', async ({ page }) => {
+  const now = Date.parse(`${today}T11:00:00Z`);
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
+  /** What the browser does when the reader comes back to the tab. */
+  const comeBack = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  const offer = page.getByText('A new day has begun');
+  await page.goto('/workshop');
+  await islandsAreReady(page);
+  await page.evaluate(() => Object.assign(window, { isOld: true }));
+  const isOld = () => page.evaluate(() => 'isOld' in window);
+  await comeBack();
+  expect(await isOld()).toBe(true);
+
+  // What was typed is not thrown away.
+  await page.getByLabel('Note').fill('Half a sentence');
+  await page.clock.setSystemTime(now + 24 * 60 * 60 * 1000);
+  await comeBack();
+  await expect(offer).toBeVisible();
+  await expect(page.getByLabel('Note')).toHaveValue('Half a sentence');
+  await page.getByLabel('Note').fill('');
+  await Promise.all([page.waitForEvent('load'), comeBack()]);
+  await expect.poll(isOld).toBe(false);
+  await expect(offer).toBeHidden();
+  // The worker of these tests stays on the old day. That is no reason to load again.
+  await page.evaluate(() => Object.assign(window, { isOld: true }));
+  await comeBack();
+  await page.waitForTimeout(300);
+  expect(await isOld()).toBe(true);
+});
+
 test('a page on a slow connection can be read before its scripts arrive', async ({ page }) => {
   const release = await holdBack(page, /\/assets\/(app|draw|chunk|counter)/);
   await page.goto('/workshop', { waitUntil: 'commit' });
@@ -430,7 +590,11 @@ test('a printed page names its address, filters included', async ({ page }) => {
   await words(page).fill('saw');
   await expect(tools(page)).toHaveCount(2);
   await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await page.emulateMedia({ media: 'print' });
   await expect(page.locator('[data-print-address]')).toHaveText(page.url());
+  // The list itself says what it is limited to. A reader of paper has no fields to look at.
+  await expect(page.getByText('Only: saw.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Clear the filters' })).toHaveCount(0);
 });
 
 test('an unknown address shows a page that leads back', async ({ page, pageErrors }) => {

@@ -30,8 +30,9 @@ export default {
     if (params['id'] === 'broken') throw new Error('A page that cannot be made');
     // Only the types stand in the way of this.
     if (params['id'] === 'careless') (site.states as unknown[]).sort();
-    if (params['id']) return new NotFound();
+    if (params['id'] && params['id'] !== 'machines') return new NotFound();
     const { values, notices } = readQuery(query, parameters);
+    if (params['id']) values.group = 'machine';
     return {
       today,
       notices,
@@ -48,10 +49,11 @@ export default {
   },
   head: ({ found }) => ({
     title: `Workshop for tests: ${found.length} tools`,
-    description: 'A page that only test builds have, with one of everything.',
+    description: `A page that only test builds have, with ${found.length} tools and one of everything.`,
   }),
   component: WorkshopPage,
-  addresses: () => ['/workshop'],
+  addresses: () => ['/workshop', '/workshop/machines'],
+  examples: () => ['/workshop?q=saw', '/workshop?group=hand'],
   search: () =>
     tools.map(({ name }) => ({
       kind: 'Tool',

@@ -9,8 +9,9 @@ import { Empty } from '../../components/message/message.tsx';
 import { AddressNotice } from '../../components/notice/notice.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { Section } from '../../components/section/section.tsx';
+import { quote, type QueryNotice } from '../../lib/query.ts';
 import type { ConverterProps } from './converter.island.tsx';
-import { categories } from './parameters.ts';
+import { categories, filters } from './parameters.ts';
 
 interface ListedTerm {
   id: string;
@@ -22,7 +23,7 @@ interface ListedTerm {
 export interface GlossaryProps {
   q: string;
   category: '' | keyof typeof categories;
-  notices: string[];
+  notices: readonly QueryNotice[];
   /** The words that were looked for, when a spelling mistake was corrected. */
   readAs: string | undefined;
   /** By name, or the best first when there are words to look for. */
@@ -30,8 +31,12 @@ export interface GlossaryProps {
   total: number;
   /** How many more terms match in other subjects. */
   elsewhere: number;
+  /** The unit of the converter that the words name, when they name one. */
+  inConverter: string | undefined;
   converter: ConverterProps;
 }
+
+const toConverter = { to: 'converter', label: 'Go to the converter' };
 
 const countOf = (count: number) => `${count} ${count === 1 ? 'term' : 'terms'}`;
 
@@ -47,7 +52,7 @@ export function GlossaryPage(props: GlossaryProps) {
         <p class="glossary-to-converter">
           <JumpLink to="converter">Convert units</JumpLink>
         </p>
-        <AddressNotice notices={notices} />
+        <AddressNotice notices={notices} jumps={{ amount: toConverter, unit: toConverter }} />
       </PageTop>
       <Section
         id="list"
@@ -66,7 +71,7 @@ export function GlossaryPage(props: GlossaryProps) {
           action={linkAddress('glossary')}
           label="Filter the glossary"
           count={filtered ? `${terms.length} of ${countOf(total)}` : countOf(total)}
-          filtered={filtered}
+          chosen={[q && quote(q), category && categories[category]]}
           keep={{ amount: converter.amount, unit: converter.unit }}
         >
           <FilterItem size="wide">
@@ -76,6 +81,7 @@ export function GlossaryPage(props: GlossaryProps) {
               type="search"
               label="Term or abbreviation"
               value={q}
+              longest={filters.q.longest}
             />
           </FilterItem>
           <FilterItem size="fit">
@@ -99,18 +105,22 @@ export function GlossaryPage(props: GlossaryProps) {
   );
 }
 
+/** From here on the list is so long that the letters above it save the reader time. */
+const manyTerms = 40;
+
 /** What the filters change. */
-function Terms({ q, category, terms, readAs, elsewhere }: GlossaryProps) {
-  if (!terms.length) return <NothingFound q={q} category={category} elsewhere={elsewhere} />;
+function Terms({ q, category, terms, readAs, elsewhere, inConverter }: GlossaryProps) {
+  if (!terms.length) return <NothingFound {...{ q, category, elsewhere, inConverter }} />;
   // The best matches stand first, so the letters would not be in order.
   if (q)
     return (
       <>
         {readAs && (
-          <p class="glossary-read-as">
+          <p class="glossary-hint">
             No term has “{q}”. These are for “{readAs}”.
           </p>
         )}
+        {inConverter && <InConverter unit={inConverter} />}
         <List terms={terms} />
       </>
     );
@@ -122,18 +132,12 @@ function Terms({ q, category, terms, readAs, elsewhere }: GlossaryProps) {
   }
   return (
     <>
-      {groups.size > 3 && (
+      {terms.length >= manyTerms && (
         <nav aria-label="Letters">
           <ul class="glossary-letters" role="list">
-            {[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => (
+            {[...groups.keys()].map((letter) => (
               <li key={letter}>
-                {groups.has(letter) ? (
-                  <JumpLink class="plain" to={`letter-${letter.toLowerCase()}`}>
-                    {letter}
-                  </JumpLink>
-                ) : (
-                  <span aria-hidden="true">{letter}</span>
-                )}
+                <JumpLink to={`letter-${letter.toLowerCase()}`}>{letter}</JumpLink>
               </li>
             ))}
           </ul>
@@ -155,6 +159,12 @@ function Terms({ q, category, terms, readAs, elsewhere }: GlossaryProps) {
   );
 }
 
+const InConverter = ({ unit }: { unit: string }) => (
+  <p class="glossary-hint">
+    The converter on this page has {unit}. <JumpLink to="converter">Convert units</JumpLink>
+  </p>
+);
+
 const List = ({ terms }: { terms: readonly ListedTerm[] }) => (
   <dl class="glossary-terms">
     {terms.map(({ id, term, meaning }) => (
@@ -172,7 +182,8 @@ const NothingFound = ({
   q,
   category,
   elsewhere,
-}: Pick<GlossaryProps, 'q' | 'category' | 'elsewhere'>) => (
+  inConverter,
+}: Pick<GlossaryProps, 'q' | 'category' | 'elsewhere' | 'inConverter'>) => (
   <Empty
     title={
       category ? `No term about “${categories[category]}” matches “${q}”` : `No term matches “${q}”`
@@ -189,6 +200,7 @@ const NothingFound = ({
       )
     }
   >
+    {inConverter && <InConverter unit={inConverter} />}
     {elsewhere ? (
       <p>
         {countOf(elsewhere)} in other subjects {elsewhere === 1 ? 'does' : 'do'}.

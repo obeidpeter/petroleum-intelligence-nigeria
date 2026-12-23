@@ -3,6 +3,7 @@
 // so nothing here throws.
 import { formatPeriod, isPeriod } from '../../shared/periods.ts';
 import type { Query } from '../../shared/links.ts';
+import { firstCharacters } from './text.ts';
 
 export interface Parameter<Value> {
   /** What the page shows when the address does not say. */
@@ -28,10 +29,17 @@ export type Values<List extends Parameters> = {
   [Name in keyof List]: List[Name]['usual'];
 };
 
+/** A sentence for the reader: what the link asked for, what is shown instead, and why. */
+export interface QueryNotice {
+  /** The name of the parameter. The notice goes when the reader changes it. */
+  name: string;
+  text: string;
+}
+
 export interface ReadQuery<List extends Parameters> {
   values: Values<List>;
-  /** Sentences for the reader: what the link asked for, what is shown instead, and why. */
-  notices: string[];
+  /** For AddressNotice. */
+  notices: QueryNotice[];
 }
 
 /** Reads the parameters of a page. Others are ignored, because links often carry some. */
@@ -39,7 +47,7 @@ export function readQuery<List extends Parameters>(
   query: URLSearchParams,
   parameters: List,
 ): ReadQuery<List> {
-  const notices: string[] = [];
+  const notices: QueryNotice[] = [];
   const values = Object.entries(parameters).map(([name, parameter]) => {
     const words = query
       .getAll(name)
@@ -54,7 +62,7 @@ export function readQuery<List extends Parameters>(
     // An empty field of a form is the same as none.
     if (!words.length) return [name, parameter.usual];
     const { value, notice } = parameter.read(words);
-    if (notice) notices.push(notice);
+    if (notice) notices.push({ name, text: notice });
     return [name, value];
   });
   return { values: Object.fromEntries(values) as Values<List>, notices };
@@ -77,15 +85,32 @@ export function writeQuery<List extends Parameters>(
 
 // ---------- Kinds of parameters ----------
 
-/** Words that the reader typed. */
-export function words({ longest = 80 } = {}): Parameter<string> {
+/** The value for `text`, and a notice when the link asks for more than one. */
+export const onlyOne = <Value>(
+  asked: readonly string[],
+  what: string,
+  value: Value,
+  text: string,
+): { value: Value; notice?: string } => ({
+  value,
+  ...(new Set(asked).size > 1
+    ? {
+        notice: `The link gives more than one ${what}. The page uses the first, ${quote(text)}.`,
+      }
+    : {}),
+});
+
+/** Words that the reader typed. `longest` belongs into the field as well. */
+export function words({ longest = 80 } = {}): Parameter<string> & { longest: number } {
   return {
     usual: '',
-    read([word = '']) {
-      const letters = [...word];
-      if (letters.length <= longest) return { value: word };
+    longest,
+    read(asked) {
+      const [word = ''] = asked;
+      const value = firstCharacters(word, longest);
+      if (value === word) return onlyOne(asked, 'text to look for', value, value);
       return {
-        value: letters.slice(0, longest).join('').trim(),
+        value: value.trim(),
         notice: `The words in the link are too long. The page uses the first ${longest} characters.`,
       };
     },
@@ -183,16 +208,18 @@ export function month({
 }): Parameter<string> {
   return {
     usual,
-    read([word = '']) {
-      if (isPeriod(word) && word >= first && word <= last) return { value: word };
+    read(asked) {
+      const [word = ''] = asked;
+      if (isPeriod(word) && word >= first && word <= last)
+        return onlyOne(asked, what, word, formatPeriod(word));
       const value = !isPeriod(word) ? usual : word < first ? first : last;
-      const asked = isPeriod(word) ? formatPeriod(word) : quote(word);
+      const month = isPeriod(word) ? formatPeriod(word) : quote(word);
       const why = isPeriod(word)
         ? `The figures run from ${formatPeriod(first)} to ${formatPeriod(last)}.`
         : 'That is not a month.';
       return {
         value,
-        notice: `The link asks for ${asked} as the ${what}. ${why} The page uses ${formatPeriod(value)}.`,
+        notice: `The link asks for ${month} as the ${what}. ${why} The page uses ${formatPeriod(value)}.`,
       };
     },
     write: (value) => value,
@@ -213,9 +240,10 @@ export function wholeNumber({
 }): Parameter<number> {
   return {
     usual,
-    read([word = '']) {
+    read(asked) {
+      const [word = ''] = asked;
       const number = /^\d{1,15}$/.test(word) ? Number(word) : NaN;
-      if (number >= least && number <= most) return { value: number };
+      if (number >= least && number <= most) return onlyOne(asked, what, number, String(number));
       return {
         value: usual,
         notice: `The link gives ${quote(word)} as the ${what}. It has to be a whole number from ${least} to ${most}. The page uses ${usual}.`,
@@ -226,7 +254,7 @@ export function wholeNumber({
 }
 
 /** Words from an address, shortened, in quotation marks. */
-function quote(text: string): string {
-  const letters = [...text];
-  return `“${letters.length > 30 ? `${letters.slice(0, 30).join('')}…` : text}”`;
+export function quote(text: string): string {
+  const start = firstCharacters(text, 30);
+  return `“${start}${start === text ? '' : '…'}”`;
 }

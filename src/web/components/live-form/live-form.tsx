@@ -11,8 +11,11 @@ interface Props {
   label: string;
   /** How many results there are now: "12 of 169 terms". It is read out after each change. */
   count: string;
-  /** True when a filter is set. Then a link leads back to the whole list. */
-  filtered: boolean;
+  /**
+   * What is chosen, in words: [q && quote(q), category && categories[category]]. It is printed with
+   * the list, and a link leads back to the whole list. What is empty is left out.
+   */
+  chosen: readonly (string | false | undefined)[];
   /**
    * Values in the address that belong to another part of the page, such as a calculator. They stay
    * there when a filter changes.
@@ -31,15 +34,7 @@ interface Props {
  * for the same address while the reader types and puts the new results in place, so a page needs no
  * filter code of its own.
  */
-export const LiveForm = ({
-  results,
-  action,
-  label,
-  count,
-  filtered,
-  keep = {},
-  children,
-}: Props) => (
+export const LiveForm = ({ results, action, label, count, chosen, keep = {}, children }: Props) => (
   <form
     class="live-form"
     method="get"
@@ -60,8 +55,7 @@ export const LiveForm = ({
         {count}
       </p>
       <span data-live-part="clear">
-        {/* eslint-disable-next-line no-restricted-syntax -- the address is from linkAddress() */}
-        {filtered && <a href={action}>Clear the filters</a>}
+        <Chosen words={chosen.flatMap((words) => words || [])} action={action} />
       </span>
     </div>
     <div class="live-form-problem" role="alert" data-live-problem hidden>
@@ -72,3 +66,12 @@ export const LiveForm = ({
     </div>
   </form>
 );
+
+const Chosen = ({ words, action }: { words: readonly string[]; action: string }) =>
+  words.length ? (
+    <>
+      <span class="print-only">Only: {words.join(', ')}.</span>
+      {/* eslint-disable-next-line no-restricted-syntax -- the address is from linkAddress() */}
+      <a href={action}>Clear the filters</a>
+    </>
+  ) : null;

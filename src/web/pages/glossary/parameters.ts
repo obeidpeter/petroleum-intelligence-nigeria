@@ -1,5 +1,6 @@
-import { oneOf, words } from '../../lib/query.ts';
-import { units, type UnitId } from './conversion.ts';
+import { formatAnySize } from '../../../shared/format.ts';
+import { oneOf, onlyOne, quote, words, type Parameter } from '../../lib/query.ts';
+import { mostAmount, readAmount, units, type UnitId } from './conversion.ts';
 
 /** The subjects of the terms, in the order of the field. */
 export const categories = {
@@ -25,9 +26,27 @@ export const filters = {
   }),
 };
 
-/** The converter. It checks the amount itself and says what is wrong beside the field. */
+export const amountRule = `It has to be a number from 0 to ${formatAnySize(mostAmount)}, such as 1,716.74.`;
+
+/** The amount as it was written, so that the converter can say beside the field what is wrong. */
+const amount: Parameter<string> & { longest: number } = {
+  usual: '',
+  longest: 24,
+  read(asked) {
+    const [word = ''] = asked;
+    // The start of a long number is another number, so it is not cut.
+    const value = word.length <= amount.longest ? word : '';
+    if (value && readAmount(value) !== undefined) return onlyOne(asked, 'amount', value, value);
+    return {
+      value,
+      notice: `The link gives ${quote(word)} as the amount to convert. ${amountRule}`,
+    };
+  },
+  write: (value) => value,
+};
+
 export const conversion = {
-  amount: words({ longest: 24 }),
+  amount,
   unit: oneOf({
     what: 'unit',
     options: Object.fromEntries(

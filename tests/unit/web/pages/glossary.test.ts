@@ -27,14 +27,13 @@ test('the list has every term once, by letter, with the first sentence of its de
       assert.equal(page.text(name)[0]?.toUpperCase(), page.text(page.one('h3', section)));
 });
 
-test('the letters at the top lead to the terms, and a letter without terms leads nowhere', async () => {
+test('the letters at the top lead to the terms, and a letter without terms is not there', async () => {
   const page = await site.open('/glossary');
   const [nav] = page.all('nav[aria-label="Letters"]');
   assert.ok(nav);
   const first = new Set(terms.map(({ term }) => term[0]?.toUpperCase()));
   const linked = page.all('a', nav).map((link) => page.text(link));
   assert.deepEqual(linked, [...first].sort());
-  assert.equal(page.all('li', nav).length, 26);
 });
 
 test('words find the terms whose name fits best', async () => {
@@ -86,6 +85,57 @@ test('a link with a value that the page does not have gets the usual one, and a 
   assert.equal(notices.length, 2);
   assert.match(notices[0] ?? '', /asks for the subject “prices”.*shows “All subjects” instead/);
   assert.match(notices[1] ?? '', /asks for the unit “gallons”.*shows “barrels” instead/);
+});
+
+test('a problem with the converter is named where the page opens, with a way to it', async () => {
+  const written = async (amount: string) => {
+    const page = await site.open(`/glossary?amount=${amount}`);
+    const [notice] = page.all('.notice-address p');
+    return {
+      notice: notice && page.text(notice),
+      jump: page.all('.notice-address a').map(({ attribs }) => attribs['href']),
+      field: page.one('#converter-amount').attribs['value'],
+    };
+  };
+  const rule = 'It has to be a number from 0 to 1 trillion, such as 1,716.74.';
+  const jump = ['#converter'];
+  assert.deepEqual(await written('1716,74'), {
+    notice: `The link gives “1716,74” as the amount to convert. ${rule} Go to the converter`,
+    jump,
+    field: '1716,74',
+  });
+  // The start of a number that is too long is another number.
+  assert.deepEqual(await written('1'.repeat(40)), {
+    notice: `The link gives “${'1'.repeat(30)}…” as the amount to convert. ${rule} Go to the converter`,
+    jump,
+    field: '',
+  });
+  assert.deepEqual(await written('1,716.74'), { notice: undefined, jump: [], field: '1,716.74' });
+});
+
+test('the name of a unit that is no term leads to the converter', async () => {
+  for (const [words, unit] of [
+    ['tonne', 'tonnes of crude oil'],
+    ['Litres', 'litres'],
+    ['kb', 'thousand barrels \\(kb\\)'],
+  ]) {
+    const page = await site.open(`/glossary?q=${words}`);
+    assert.match(page.text('#terms'), new RegExp(`The converter on this page has ${unit}\\.`));
+    assert.ok(page.one('#terms a[href="#converter"]'), words);
+  }
+  for (const words of ['zzzz', 'gas', 'lit', 'oil', 'ton'])
+    assert.doesNotMatch(
+      (await site.open(`/glossary?q=${words}`)).text('#terms'),
+      /The converter/,
+      words,
+    );
+});
+
+test('letters stand above a long list only, and each leads to terms', async () => {
+  const letters = async (query: string) =>
+    (await site.open(`/glossary${query}`)).all('.glossary-letters a').length;
+  assert.equal(await letters(''), new Set(terms.map(({ term }) => term[0]?.toUpperCase())).size);
+  assert.equal(await letters('?category=units'), 0);
 });
 
 // ---------- The page of a term ----------
@@ -184,7 +234,7 @@ test('an amount that is no number gets a sentence beside the field and no result
   assert.equal(field.attribs['aria-invalid'], 'true');
   assert.equal(
     page.text(`#${field.attribs['aria-describedby']}`),
-    'Type a number from 0 to 1 trillion, such as 1,716.74.',
+    'It has to be a number from 0 to 1 trillion, such as 1,716.74.',
   );
   assert.equal(page.all('#converter dl').length, 0);
 });
