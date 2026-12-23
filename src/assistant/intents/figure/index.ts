@@ -13,12 +13,13 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { latest, point, sumVolume } from '../../engine/index.ts';
-import { isActivity, namesQuantity } from '../../lexicon/roots.ts';
+import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
-import { calcOf, inDisplayUnit, statOf, workingOf } from '../../respond/blocks.ts';
+import { calcOf, inDisplayUnit, latestMonth, statOf, workingOf } from '../../respond/blocks.ts';
 import { headline, listOf, nameInText, questionFor, resultText } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf } from '../../taggers/span.ts';
+import { countWords, unitWords } from '../claims.ts';
 import { confidence } from '../confidence.ts';
 
 /** The parts of a question that this intent understands. */
@@ -120,43 +121,6 @@ const isDefinition = ({ tokens }: TaggedQuestion): boolean =>
     ({ index, text }) => text === 'what' && /^(is|are)$/.test(tokens[index + 1]?.text ?? ''),
   );
 
-/** "How many" right before something that is counted: "how many active rigs". */
-const countWords = (
-  question: TaggedQuestion,
-  uses: readonly Span[],
-  { measure }: SeriesView,
-): Span[] =>
-  ['count', 'days'].includes(measure.quantity)
-    ? spansOf(question, 'question').filter(
-        (span) =>
-          span.value.word === 'how-many' &&
-          uses.some((used) => used.type === 'measure' && used.start === span.end),
-      )
-    : [];
-
-/** Words that say what the figure is anyway: "per day" and "rate" for a daily rate. */
-function unitWords(
-  { tokens }: TaggedQuestion,
-  measure: Span<'measure'>,
-  { measure: { quantity } }: SeriesView,
-): number[] {
-  const word = (index: number) => tokens[index]?.text ?? '';
-  // "The crude oil rate" may be a price. "The rate of crude oil production" is not.
-  const isRate = measure.tokens.some((index) => isActivity(word(index)));
-  return tokens.flatMap(({ index, text }) => {
-    if (text === 'value') {
-      // "The value of gas exports" would be money. "What value" and "the latest value" are not.
-      const isAmount = quantity === 'rate' || quantity === 'volume';
-      const isFigure = /^(what|latest|exact)$/.test(word(index - 1)) && word(index + 1) !== 'of';
-      return !isAmount || isFigure ? [index] : [];
-    }
-    if (quantity !== 'rate') return [];
-    if (text === 'daily') return [index];
-    if (text === 'rate') return isRate || word(index - 1) === 'daily' ? [index] : [];
-    return text === 'day' && /^(per|a|each|every)$/.test(word(index - 1)) ? [index - 1, index] : [];
-  });
-}
-
 /**
  * Words about how final the figure is, where the reply answers to them. "Is the figure for June
  * final?" is answered by the status that every reply shows. "The revised figure for June" is
@@ -244,15 +208,7 @@ function unpublished(
     title: `${measure.name}: no figure${month ? ` for ${formatPeriod(month)}` : ''}`,
     reading: `${headline(measure.name, month ? formatPeriod(month) : '')}.`,
     query,
-    blocks: [
-      view.latest
-        ? {
-            type: 'text',
-            label: 'Latest published month',
-            text: `${formatPeriod(view.latest)}: ${resultText(latest(view))}.`,
-          }
-        : { type: 'text', label: 'Why', text: 'No month of this measure is published yet.' },
-    ],
+    blocks: [latestMonth(view)],
     results: [result],
   };
 }
