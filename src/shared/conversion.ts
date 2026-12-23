@@ -194,6 +194,30 @@ function obstacleBetween(
   return a.per === b.per || (isRate(a) && isRate(b)) ? undefined : 'different';
 }
 
+const singular: Record<string, string> = {
+  barrels: 'barrel',
+  gallons: 'gallon',
+  litres: 'litre',
+  'cubic metres': 'cubic metre',
+  'cubic feet': 'cubic foot',
+  tonnes: 'tonne',
+  kilograms: 'kilogram',
+};
+
+/**
+ * The factor between two units that are not only of another scale: "One barrel is 158.987 litres."
+ * Undefined for all others.
+ */
+export function factorText(from: string, to: string): string | undefined {
+  const [a, b] = [from, to].map((unit) => {
+    const meaning = readUnit(unit);
+    return meaning && baseOf(meaning);
+  });
+  const [one, factor] = [singular[a ?? ''], a && b ? convert(1, a, b) : undefined];
+  if (a === b || !one || !b || factor === undefined) return undefined;
+  return `One ${one} is ${Number(factor.toPrecision(6))} ${b}.`;
+}
+
 /** Why a figure cannot be converted, as a sentence. Undefined when it can. */
 export function whyNotConverted(from: string, to: string, days?: number): string | undefined {
   const [a, b] = [readUnit(from), readUnit(fullUnit(from, to))];

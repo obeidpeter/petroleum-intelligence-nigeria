@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Block, Draft, SeriesView } from '../../../src/assistant/contract.ts';
-import { compare, latest, mean, point, trend } from '../../../src/assistant/engine/index.ts';
+import {
+  compare,
+  latest,
+  mean,
+  point,
+  trend,
+  viewIn,
+} from '../../../src/assistant/engine/index.ts';
 import { contextFor } from '../../../src/assistant/pipeline.ts';
 import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
@@ -10,6 +17,7 @@ import {
   inDisplayUnit,
   monthsTable,
   statOf,
+  viewsTable,
   workingOf,
 } from '../../../src/assistant/respond/blocks.ts';
 import {
@@ -414,6 +422,28 @@ test('a table of months has a column for each measure, and gaps stay empty', () 
       ['2026-11', null, null],
     ],
   });
+});
+
+test('a table of months can show a measure in another unit next to the published one', () => {
+  const converted = viewIn(crude, 'barrels a day') as SeriesView;
+  const table = viewsTable('By month', [converted, crude], ['2026-06', '2026-06', '2026-05']);
+  assert.ok(table.type === 'table');
+  assert.deepEqual(
+    table.columns.map((column) => column.unit),
+    [undefined, 'barrels a day', 'kb/d'],
+  );
+  const [may, only] = ['2026-05', '2026-06'].map((month) => crude.points.get(month)?.value ?? 0);
+  assert.deepEqual(
+    table.rows.map(([month, barrels, published]) => [
+      month,
+      Math.round(Number(barrels)),
+      published,
+    ]),
+    [
+      ['2026-05', Math.round((may as number) * 1000), may],
+      ['2026-06', Math.round((only as number) * 1000), only],
+    ],
+  );
 });
 
 test('every kind of record that has a page can be linked to by its name', () => {

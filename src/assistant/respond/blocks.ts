@@ -2,7 +2,7 @@
 import { formatPeriod } from '../../shared/periods.ts';
 import { dailyAverage } from '../../shared/units.ts';
 import type { Measure } from '../../shared/measures.ts';
-import type { Block, Calculation, Cell, Context, Point } from '../contract.ts';
+import type { Block, Calculation, Cell, Context, Point, SeriesView } from '../contract.ts';
 import { figure, nameInText } from './words.ts';
 
 /** The large figure of an answer: one published month. */
@@ -60,28 +60,39 @@ export function monthsTable(
   results: readonly Calculation[],
   { measures }: Context,
 ): Block {
-  const months = [...new Set(results.flatMap((result) => result.asked))].sort();
-  const views = [...new Set(results.flatMap((result) => result.measures))].flatMap(
-    (id) => measures.get(id) ?? [],
-  );
-  return {
-    type: 'table',
+  const months = results.flatMap((result) => result.asked);
+  const ids = [...new Set(results.flatMap((result) => result.measures))];
+  return viewsTable(
     label,
-    columns: [
-      { label: 'Month', kind: 'month' },
-      ...views.map(({ measure: { shortName, unit, digits } }) => ({
-        label: shortName,
-        kind: 'number' as const,
-        unit,
-        digits,
-      })),
-    ],
-    rows: months.map((month): Cell[] => [
+    ids.flatMap((id) => measures.get(id) ?? []),
+    months,
+  );
+}
+
+/** The same for views that are not in the context, such as one from viewIn(). */
+export const viewsTable = (
+  label: string,
+  views: readonly SeriesView[],
+  months: readonly string[],
+): Block => ({
+  type: 'table',
+  label,
+  columns: [
+    { label: 'Month', kind: 'month' },
+    ...views.map(({ measure: { shortName, unit, digits } }) => ({
+      label: shortName,
+      kind: 'number' as const,
+      unit,
+      digits,
+    })),
+  ],
+  rows: [...new Set(months)]
+    .sort()
+    .map((month): Cell[] => [
       month,
       ...views.map(({ points }) => points.get(month)?.value ?? null),
     ]),
-  };
-}
+});
 
 /** How a derived measure came about, with the two figures behind it. Nothing for a stored one. */
 export function workingOf(
