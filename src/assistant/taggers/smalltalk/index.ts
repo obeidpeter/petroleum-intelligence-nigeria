@@ -142,6 +142,7 @@ const smalltalk: Tagger = {
   tag(question) {
     const { tokens } = question;
     const spans = [];
+    const complete = new Map<number, boolean>();
     let isStart = true;
     for (let at = 0; at < tokens.length;) {
       isStart ||= breaks(tokens[at]?.gap ?? '');
@@ -149,7 +150,7 @@ const smalltalk: Tagger = {
         // "Thank you" may follow a question without a comma, and "good morning" may not.
         if (!isStart && !(isClear && act !== 'greeting')) return false;
         if (act === 'capabilities') return isLast(question, end);
-        return isClear || isComplete(question, end);
+        return isClear || isComplete(question, end, complete);
       });
       if (!phrase) {
         const { text } = tokens[at] ?? { text: '' };
@@ -174,14 +175,18 @@ const smalltalk: Tagger = {
 export default smalltalk;
 
 /** The message or its part ends here, or goes on with "sir" or with the question itself. */
-function isComplete(question: Question, from: number): boolean {
+function isComplete(question: Question, from: number, known: Map<number, boolean>): boolean {
   const { tokens } = question;
   let at = from;
   const isEnd = () => at >= tokens.length || breaks(tokens[at]?.gap ?? '');
   while (!isEnd() && address.test(tokens[at]?.text ?? '')) at++;
   if (isEnd() || opening.test(tokens[at]?.text ?? '')) return true;
   // "Ok no wahala", "how far how body".
-  return talk.find(question, at, ({ end }) => isComplete(question, end)) !== undefined;
+  const next =
+    known.get(at) ??
+    talk.find(question, at, ({ end }) => isComplete(question, end, known)) !== undefined;
+  known.set(at, next);
+  return next;
 }
 
 /** Nothing but an address follows: "what can you do for me, sir". */

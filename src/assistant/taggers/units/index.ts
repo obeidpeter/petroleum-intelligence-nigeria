@@ -97,10 +97,16 @@ function joinDays(found: readonly Found[]): Found[] {
   return found.filter((item) => item !== day).map((item) => (item === own ? joined : item));
 }
 
-const unitsOfFigures = oncePer(({ measures }: Context) => [
-  ...new Set([...measures.values()].map(({ measure }) => measure.unit)),
-]);
+/** Whether any figure of the site can be shown in a unit, for every unit that was asked for. */
+const reachable = oncePer((): Map<string, boolean> => new Map());
 
-/** Whether any figure of the site can be shown in this unit. */
-const isReachable = (unit: string, context: Context): boolean =>
-  unitsOfFigures(context).some((own) => convert(1, own, unit, 30) !== undefined);
+function isReachable(unit: string, context: Context): boolean {
+  const known = reachable(context);
+  let found = known.get(unit);
+  if (found === undefined) {
+    const own = new Set([...context.measures.values()].map(({ measure }) => measure.unit));
+    found = [...own].some((from) => convert(1, from, unit, 30) !== undefined);
+    known.set(unit, found);
+  }
+  return found;
+}

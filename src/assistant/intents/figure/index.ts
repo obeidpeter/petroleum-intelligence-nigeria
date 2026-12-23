@@ -76,18 +76,17 @@ function read(question: TaggedQuestion): Request | undefined {
   // "Everything but gas" asks for the others.
   if (measure && !isAsked(measure)) return undefined;
   if (period && !['latest', 'month'].includes(period.value.form)) return undefined;
-  // "Not in November" is understood only next to the month that is meant instead.
+  // "Not in November" is understood only next to another month that is meant instead. "The latest,
+  // not November" may be October.
   const others = periods.filter((span) => span !== period);
-  if (others.length && !period) return undefined;
-  // "June, excluding June" contradicts itself, and "the latest, not November" may be October.
-  const asked = period?.value.form === 'month' ? period.value.month : undefined;
+  const asked = period?.value.form === 'month' && period.value.month;
   if (others.some(({ value }) => !asked || (value.form === 'month' && value.month === asked)))
     return undefined;
   const negations = polarity.filter((span) =>
     others.some((other) => other.tokens.some((token) => span.value.negates.includes(token))),
   );
   const total =
-    measure && period?.value.form === 'month'
+    measure && asked
       ? spansOf(question, 'operation').find(
           (span) => span.value.name === 'sum' && span.end === measure.start,
         )
