@@ -2,8 +2,9 @@ import type { ComponentChildren } from 'preact';
 import { formatDate } from '../../shared/format.ts';
 import type { ClientFiles } from '../../shared/rendering.ts';
 import { JumpLink } from '../components/link/site-link.tsx';
+import { Footer } from './footer.tsx';
+import { Header } from './header.tsx';
 import type { FooterLink, NavigationItem } from './navigation.ts';
-import { Footer, Header } from './placeholder.tsx';
 
 export const siteName = 'Petroleum Intelligence Nigeria';
 

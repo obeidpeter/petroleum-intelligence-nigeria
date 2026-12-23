@@ -40,8 +40,12 @@ export function formatPeriod(period: string, style: 'long' | 'short' = 'long'): 
 /**
  * Several months as one phrase: "June 2026", "July and August 2026", "January to November 2026",
  * "November 2025 to February 2026" or "January, March to May and August 2026". They must be sorted.
+ * The short style gives "Jan to Nov 2026".
  */
-export function formatPeriods(periods: readonly string[]): string {
+export function formatPeriods(
+  periods: readonly string[],
+  style: 'long' | 'short' = 'long',
+): string {
   const runs: [first: string, last: string][] = [];
   for (const period of periods) {
     const run = runs.at(-1);
@@ -62,7 +66,7 @@ export function formatPeriods(periods: readonly string[]): string {
     part
       .map((period) => {
         const next = flat[++position];
-        const name = formatPeriod(period);
+        const name = formatPeriod(period, style);
         return next?.slice(0, 4) === period.slice(0, 4) ? name.slice(0, -5) : name;
       })
       .join(' to '),
@@ -70,6 +74,13 @@ export function formatPeriods(periods: readonly string[]): string {
   const end = texts.pop() ?? '';
   return texts.length ? `${texts.join(', ')} and ${end}` : end;
 }
+
+/** Every month from the first to the last: "January 2024 to November 2026", or one month. */
+export const formatPeriodSpan = (
+  from: string,
+  to: string,
+  style: 'long' | 'short' = 'long',
+): string => formatPeriods(periodRange(from, to), style);
 
 const monthNumber = (period: string) => {
   const { year, month } = parsePeriod(period);

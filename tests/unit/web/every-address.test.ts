@@ -58,8 +58,9 @@ onEveryPage('titles and descriptions fit where they are shown', (page) => {
   );
 });
 
-onEveryPage('there is one h1, and no level of heading is left out', (page) => {
-  assert.ok(textOf(page.one('h1')));
+onEveryPage('there is one h1, and no level of heading is left out', (page, address) => {
+  // The gallery shows the tops of other pages.
+  if (address !== '/gallery') assert.ok(textOf(page.one('h1')));
   let last = 0;
   for (const heading of page.all('h1, h2, h3, h4, h5, h6')) {
     const level = Number(heading.name[1]);
@@ -87,6 +88,8 @@ onEveryPage('ids are there once, and every reference finds its element', (page) 
     for (const element of page.all(`[${name}]`))
       for (const id of (element.attribs[name] ?? '').split(' '))
         assert.ok(ids.includes(id), `${name}="${id}" names nothing`);
+  for (const { attribs } of page.all('[data-copy^="#"]'))
+    assert.ok(ids.includes(attribs['data-copy']?.slice(1) ?? ''), 'a button copies nothing');
   for (const form of page.all('[data-live-form]'))
     assert.ok(ids.includes(form.attribs['data-live-form'] ?? ''), 'a live form has no results');
 });

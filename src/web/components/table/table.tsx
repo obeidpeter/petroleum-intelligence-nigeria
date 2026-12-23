@@ -1,0 +1,121 @@
+import type { ComponentChildren } from 'preact';
+import { NotStated } from '../facts/facts.tsx';
+
+export interface Column<Row> {
+  /** Also names the value when a phone shows each row as a block. */
+  head: string;
+  /** What the cell shows. Null or undefined when nothing is on record. */
+  cell: (row: Row) => ComponentChildren;
+  /** Numbers stand on the right, so that their digits line up. */
+  number?: boolean;
+  /** Small text, for a source or a status. */
+  small?: boolean;
+  /** What stands in a cell without a value. "Not stated" when left out. */
+  absent?: string;
+}
+
+interface Props<Row> {
+  /** What the table holds. It is always there for screen readers. */
+  caption: string;
+  showCaption?: boolean;
+  /** The first one names the row. */
+  columns: readonly [Column<Row>, ...Column<Row>[]];
+  rows: readonly Row[];
+  /** A text that no other row has. */
+  rowId: (row: Row) => string;
+  /**
+   * What a phone does with it. "scroll" keeps the columns and lets the reader push them sideways:
+   * for numbers that are compared. "stack" makes a block of each row, with the name of each value
+   * beside it. "brief" does the same without names and without absent values, for a long register.
+   */
+  phones?: 'scroll' | 'stack' | 'brief';
+  /** Less room between the rows, for many numbers. */
+  tight?: boolean;
+  /** The row that is chosen now, by its id. */
+  chosen?: string;
+  /** A last row with the sum of the others. */
+  sum?: Row;
+}
+
+/** Every table of the site, except the key figures of the start page. */
+export function Table<Row>({
+  caption,
+  showCaption,
+  columns,
+  rows,
+  rowId,
+  phones = 'scroll',
+  tight,
+  chosen,
+  sum,
+}: Props<Row>) {
+  const stacks = phones !== 'scroll';
+  // A block has no role of a table row, so the roles are written out where rows can become blocks.
+  const role = (name: 'table' | 'rowgroup' | 'row' | 'columnheader' | 'rowheader' | 'cell') =>
+    stacks ? name : undefined;
+  const classes = [
+    'table',
+    stacks && 'table-stack',
+    phones === 'brief' && 'table-brief',
+    tight && 'table-tight',
+  ];
+
+  const toCell = (row: Row, column: Column<Row>, isName: boolean) => {
+    const { head, cell, number, small, absent } = column;
+    const value = cell(row);
+    const isAbsent = value === null || value === undefined;
+    const look = [number && 'num', small && 'table-small', isAbsent && 'table-absent'];
+    const content = isAbsent ? <NotStated>{absent}</NotStated> : value;
+    return isName ? (
+      <th scope="row" role={role('rowheader')} class={join(look)} key={head}>
+        {content}
+      </th>
+    ) : (
+      <td role={role('cell')} class={join(look)} data-label={stacks ? head : undefined} key={head}>
+        {stacks ? <span>{content}</span> : content}
+      </td>
+    );
+  };
+  const toRow = (row: Row, isSum = false) => {
+    const id = isSum ? 'sum' : rowId(row);
+    return (
+      <tr
+        role={role('row')}
+        class={isSum ? 'table-sum' : undefined}
+        aria-current={!isSum && id === chosen ? 'true' : undefined}
+        key={id}
+      >
+        {columns.map((column, index) => toCell(row, column, index === 0))}
+      </tr>
+    );
+  };
+
+  const table = (
+    <table class={join(classes)} role={role('table')}>
+      <caption class={showCaption ? undefined : 'sr'}>{caption}</caption>
+      <thead role={role('rowgroup')}>
+        <tr role={role('row')}>
+          {columns.map(({ head, number }) => (
+            <th scope="col" role={role('columnheader')} class={join([number && 'num'])} key={head}>
+              {head}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody role={role('rowgroup')}>
+        {rows.map((row) => toRow(row))}
+        {sum !== undefined && toRow(sum, true)}
+      </tbody>
+    </table>
+  );
+  if (stacks) return table;
+  return (
+    // It takes the focus, so that a keyboard can push it sideways.
+    <div class="table-scroll" tabindex={0} role="region" aria-label={caption}>
+      {table}
+    </div>
+  );
+}
+
+const join = (classes: readonly (string | false | undefined)[]) =>
+  classes.filter(Boolean).join(' ') || undefined;

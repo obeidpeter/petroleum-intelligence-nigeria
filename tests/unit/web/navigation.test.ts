@@ -34,7 +34,7 @@ test('the page itself and the page above it are marked', () => {
 test('the footer leads only to pages that exist', () => {
   const links = (...paths: string[]) => footerLinksFor((path) => paths.includes(path));
   assert.deepEqual(links(), []);
-  // Mistakes are reported in a section of the page about the site.
+  // How mistakes are corrected is a section of the page about the site.
   assert.deepEqual(
     links('/about').map(({ to }) => to),
     ['about', 'guide/about-corrections'],

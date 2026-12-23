@@ -1,0 +1,10 @@
+.search-form {
+  display: flex;
+  gap: var(--s2);
+  max-width: 40rem;
+}
+@media print {
+  .search-form {
+    display: none;
+  }
+}

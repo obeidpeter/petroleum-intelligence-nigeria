@@ -1,0 +1,108 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--control);
+  padding: 4px 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.button:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--wash);
+}
+.button:active:not(:disabled) {
+  background: var(--rule);
+}
+.button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--wash);
+  box-shadow: inset 0 -3px 0 var(--here);
+}
+.button:disabled {
+  color: var(--ink-2);
+  border-style: dashed;
+  background: none;
+}
+.button-main {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+.button-main:hover:not(:disabled),
+.button-main:active:not(:disabled) {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+.button-main:disabled {
+  border-color: var(--edge);
+  color: var(--ink-2);
+  background: none;
+}
+.button-text {
+  min-height: 1.5rem;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.button-text:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.button-copy {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s2);
+}
+.button-said {
+  font-size: var(--t-note);
+}
+@media (max-width: 44.999em) {
+  .button {
+    padding-block: 6px;
+    white-space: normal;
+  }
+  .button-text {
+    min-height: 2.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: background-color 120ms;
+  }
+}
+@media print {
+  .button,
+  .button-text,
+  .button-row,
+  .button-copy {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  /* A browser puts its own ground behind text, which would hide text in the colour of the page. */
+  .button-main:not(:disabled) {
+    forced-color-adjust: none;
+  }
+  .button:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+}

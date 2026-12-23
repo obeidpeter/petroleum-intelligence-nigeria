@@ -70,8 +70,7 @@ test('an address that does not exist gives a page with a way out', async () => {
     const page = new Page(await response.text());
     assert.equal(page.text('h1'), 'There is no page at this address');
     assert.equal(page.text('title'), 'Page not found');
-    assert.ok(page.all('main a[href="/"]').length);
-    assert.ok(page.all('main a[href="/about"]').length);
+    assert.equal(page.text('main aside a[href="/"]'), 'Newest national figures');
     // The search form appears with the search page.
     const canSearch = site.pages.findPage('/search') !== undefined;
     assert.equal(page.all('main form[role="search"]').length, canSearch ? 1 : 0);

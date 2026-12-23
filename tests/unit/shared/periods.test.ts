@@ -6,6 +6,7 @@ import {
   daysInMonth,
   formatPeriod,
   formatPeriods,
+  formatPeriodSpan,
   isPeriod,
   monthNames,
   monthsBetween,
@@ -132,4 +133,12 @@ test('several months become one phrase', () => {
     [['2025-06', '2026-06'], 'June 2025 and June 2026'],
   ];
   for (const [months, expected] of phrases) assert.equal(formatPeriods(months), expected);
+});
+
+test('the short style and the span name months in the same way', () => {
+  assert.equal(formatPeriods(['2026-01', '2026-02', '2026-03'], 'short'), 'Jan to Mar 2026');
+  assert.equal(formatPeriods(['2026-07', '2026-08'], 'short'), 'Jul and Aug 2026');
+  assert.equal(formatPeriodSpan('2024-01', '2026-11'), 'January 2024 to November 2026');
+  assert.equal(formatPeriodSpan('2026-11', '2026-11'), 'November 2026');
+  assert.throws(() => formatPeriodSpan('2026-11', '2026-10'), RangeError);
 });

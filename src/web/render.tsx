@@ -150,9 +150,7 @@ export function renderNotFound(
     title: 'Page not found',
     description: 'There is no page of this site at this address.',
   };
-  const navigation = navigationFor(pages, '');
-  const content = <NotFoundPage navigation={navigation} canSearch={canSearch()} />;
-  return write({ url, data, now, files }, head, content);
+  return write({ url, data, now, files }, head, <NotFoundPage exists={exists} />);
 }
 
 /** The page for a request that failed, or that was refused for a reason the reader may see. */

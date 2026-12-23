@@ -28,7 +28,7 @@ test('every page works without functions that the oldest supported browsers lack
   for (const { examples } of await pageTypes(request))
     for (const address of examples) {
       await page.goto(address);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       await islandsAreReady(page);
       await expect(page.locator('[data-failed]')).toHaveCount(0);
     }

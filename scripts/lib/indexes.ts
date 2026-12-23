@@ -14,6 +14,9 @@ export const featureFolders = [
 
 const pages = 'src/web/pages';
 const parts = 'src/web/client/parts';
+const components = 'src/web/components';
+/** The examples of the components. Only the page /gallery of test builds reads this list. */
+const gallery = 'src/web/gallery';
 /** What the worker draws, and what the browser loads when it needs it. */
 const islandLists = {
   worker: 'src/web/islands.gen.ts',
@@ -40,6 +43,7 @@ export async function makeIndexes(root: string, extraPages?: string): Promise<Ma
     lists.set(`${folder}/index.gen.ts`, writeList(folder, found.flat()));
   }
   lists.set(`${parts}/index.gen.ts`, writeList(parts, await listParts(root)));
+  lists.set(`${gallery}/index.gen.ts`, writeList(gallery, await listExamples(root)));
   const islands = await listIslands(root, extraPages);
   lists.set(islandLists.worker, writeList(dirname(islandLists.worker), islands));
   lists.set(islandLists.browser, writeLoaders(dirname(islandLists.browser), islands));
@@ -80,11 +84,22 @@ async function listParts(root: string): Promise<Entry[]> {
     .map((entry) => ({ name: entry.name.slice(0, -3), file: `${parts}/${entry.name}` }));
 }
 
+/** "button" for components/button/button.gallery.tsx. */
+async function listExamples(root: string): Promise<Entry[]> {
+  const suffix = '.gallery.tsx';
+  const paths = await readdir(join(root, components), { recursive: true }).catch(noFolder);
+  return paths
+    .map((path) => path.replaceAll('\\', '/'))
+    .filter((path) => path.endsWith(suffix))
+    .sort()
+    .map((path) => ({ name: posix.basename(path, suffix), file: `${components}/${path}` }));
+}
+
 /** "explore/explorer" for explore/explorer.island.tsx, in any depth below the feature folder. */
 export async function listIslands(root: string, extraPages?: string): Promise<Entry[]> {
   const suffix = '.island.tsx';
   const islands: Entry[] = [];
-  const folders = ['src/web/components', pages, ...(extraPages ? [extraPages] : [])];
+  const folders = [components, pages, ...(extraPages ? [extraPages] : [])];
   for (const folder of folders)
     for (const feature of await readFolder(join(root, folder))) {
       if (!feature.isDirectory()) continue;
@@ -104,13 +119,13 @@ export async function listIslands(root: string, extraPages?: string): Promise<En
   return islands;
 }
 
+const noFolder = (error: NodeJS.ErrnoException) => {
+  if (error.code === 'ENOENT') return [];
+  throw error;
+};
+
 const readFolder = async (path: string) => {
-  const entries = await readdir(path, { withFileTypes: true }).catch(
-    (error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') return [];
-      throw error;
-    },
-  );
+  const entries = await readdir(path, { withFileTypes: true }).catch(noFolder);
   return entries.toSorted((a, b) => (a.name < b.name ? -1 : 1));
 };
 

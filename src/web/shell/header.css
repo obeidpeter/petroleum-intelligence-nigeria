@@ -1,0 +1,303 @@
+.header {
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper);
+}
+.header-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--s5);
+  min-height: 3.5rem;
+}
+.header-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  min-height: 2.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.header-name:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.header-name svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* it wraps when the reader has made the text larger */
+.header-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.header-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 3px 10px 0;
+  border-bottom: 3px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.header-nav a:hover {
+  border-bottom-color: var(--edge);
+}
+.header-nav a[aria-current] {
+  border-bottom-color: var(--here);
+  font-weight: 600;
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.header-find {
+  position: relative;
+  width: 14rem;
+}
+.header-find-link {
+  display: none;
+}
+/* what the find box suggests while the reader types; a script writes it */
+.header-hits {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 25;
+  width: 24rem;
+  max-width: calc(100vw - 2 * var(--gutter));
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.header-hits [role='option'] {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 2.5rem;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.header-hits [role='option']:last-child {
+  border-bottom: 0;
+}
+.header-hits [role='option']:hover,
+.header-hits [aria-selected='true'] {
+  background: var(--wash);
+  box-shadow: inset 4px 0 0 var(--here);
+}
+.header-hits small {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.header-to-light {
+  display: none;
+}
+:root[data-theme='dark'] .header-to-dark {
+  display: none;
+}
+:root[data-theme='dark'] .header-to-light {
+  display: inline;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .header-to-dark {
+    display: none;
+  }
+  :root:not([data-theme='light']) .header-to-light {
+    display: inline;
+  }
+}
+
+.header-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.header-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.header-menu[open] > summary {
+  border-color: var(--ink);
+  background: var(--wash);
+}
+.header-drawer {
+  position: absolute;
+  top: 100%;
+  right: var(--gutter);
+  z-index: 25;
+  width: 22rem;
+  padding: var(--s2) var(--s4) var(--s4);
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.header-drawer a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+.header-drawer a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.header-drawer a[aria-current] {
+  padding-left: 12px;
+  box-shadow: inset 4px 0 0 var(--here);
+  font-weight: 600;
+}
+/* only where the header itself has no room for the button */
+.header-drawer .header-theme {
+  display: none;
+  width: 100%;
+  margin-top: var(--s4);
+}
+
+@media (min-width: 90em) {
+  .header-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .header-menu {
+    display: none;
+  }
+}
+@media (max-width: 89.999em) {
+  .header-more {
+    display: none;
+  }
+}
+
+@media (max-width: 79.999em) {
+  .header-row {
+    column-gap: var(--s4);
+  }
+  .header-find {
+    width: 12.75rem;
+  }
+}
+
+/* two rows: name and Find, then the pages and Menu */
+@media (max-width: 62.499em) {
+  .header-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0;
+  }
+  .header-row::before {
+    content: '';
+    grid-row: 2;
+    grid-column: 1 / -1;
+    align-self: start;
+    margin-inline: calc(-1 * var(--gutter));
+    border-top: 1px solid var(--rule);
+  }
+  .header-nav {
+    grid-row: 2;
+    grid-column: 1;
+    margin-left: calc(-1 * var(--gutter));
+  }
+  .header-nav ul {
+    gap: 0;
+  }
+  .header-nav li {
+    flex: 1 0 auto;
+  }
+  .header-nav a {
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: 4px;
+  }
+  .header-find,
+  .header-tools .header-theme {
+    display: none;
+  }
+  .header-tools {
+    justify-content: flex-end;
+  }
+  .header-drawer .header-theme {
+    display: inline-flex;
+  }
+  .header-find-link,
+  .header-menu > summary {
+    display: inline-flex;
+    min-height: 2.75rem;
+    margin-right: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    border: 0;
+    background: none;
+  }
+  .header-menu {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+  }
+  .header-menu[open] > summary {
+    box-shadow: inset 0 -3px 0 var(--here);
+    font-weight: 600;
+  }
+  .header-drawer {
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: calc(100vh - 6.25rem);
+    padding-inline: var(--gutter);
+    border-width: 0 0 2px;
+    overflow: auto;
+  }
+  .header-drawer ul {
+    columns: 2;
+    column-gap: var(--s4);
+  }
+  .header-drawer li {
+    break-inside: avoid;
+  }
+}
+/* the height without the bars of a phone browser, where it is known */
+@supports (height: 100dvh) {
+  @media (max-width: 62.499em) {
+    .header-drawer {
+      max-height: calc(100dvh - 6.25rem);
+    }
+  }
+}
+@media (max-width: 22.499em) {
+  .header-name span {
+    font-size: 0.875rem;
+  }
+}
+
+@media print {
+  .header {
+    border-bottom: 2px solid var(--ink);
+  }
+  .header-nav,
+  .header-tools,
+  .header-menu {
+    display: none;
+  }
+  .header-row {
+    display: block;
+    min-height: 0;
+    padding-bottom: 3mm;
+  }
+}
+@media (forced-colors: active) {
+  .header-nav a {
+    border-bottom-color: Canvas;
+  }
+  .header-nav a[aria-current] {
+    border-bottom-color: Highlight;
+  }
+  .header-drawer a[aria-current],
+  .header-hits [aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

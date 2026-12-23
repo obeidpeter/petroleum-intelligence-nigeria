@@ -1,0 +1,78 @@
+.dated-list {
+  border-top: 1px solid var(--ink);
+}
+.dated-list > li {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0 var(--s4);
+  padding-block: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.dated-list > li:last-child {
+  border-bottom-color: var(--ink);
+}
+.dated-list-when {
+  font-variant-numeric: tabular-nums;
+}
+.dated-list-time {
+  display: block;
+}
+.dated-list-away,
+.dated-list-about {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+.dated-list-about {
+  color: var(--ink-2);
+}
+/* The rule above belongs to the entry before, so this one lies over it. */
+.dated-list > .dated-list-important {
+  position: relative;
+  margin-top: -1px;
+  border-block: 2px solid var(--ink);
+}
+.dated-list-important .dated-list-when,
+.dated-list-important .dated-list-title {
+  font-weight: 600;
+}
+.dated-list-about a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+
+/* in the margin the date stands above the entry */
+.side .dated-list {
+  margin-top: var(--s2);
+  border-top: 0;
+}
+.side .dated-list > li {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 8px;
+}
+.side .dated-list-when {
+  font-weight: 600;
+}
+@media (max-width: 44.999em) {
+  .dated-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dated-list-when {
+    font-weight: 600;
+  }
+  .dated-list-time {
+    display: inline;
+  }
+  .dated-list-time::before {
+    content: ', ';
+  }
+  .dated-list-about a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
+@media print {
+  .dated-list-about a {
+    display: inline;
+  }
+}

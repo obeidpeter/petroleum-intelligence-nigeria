@@ -1,50 +1,32 @@
 import { linkAddress } from '../../shared/links.ts';
-import { SiteLink } from '../components/link/site-link.tsx';
-import type { NavigationItem } from './navigation.ts';
+import { NextSteps } from '../components/link-list/link-list.tsx';
+import { PageTop } from '../components/page-top/page-top.tsx';
+import { SearchForm } from '../components/search-form/search-form.tsx';
+
+/** Where most readers want to go, in the words of the thing that they look for. */
+const mainPages = [
+  { to: 'home', label: 'Newest national figures' },
+  { to: 'map', label: 'Map of facilities' },
+  { to: 'business', label: 'Business routes and permits' },
+  { to: 'glossary', label: 'Glossary' },
+  { to: 'ask', label: 'Ask' },
+];
 
 interface Props {
-  navigation: readonly NavigationItem[];
-  /** False while the site has no search page. */
-  canSearch: boolean;
+  /** Tells whether this site has a page at an address. */
+  exists: (path: string) => boolean;
 }
 
 /** The page for an address that does not exist. */
-export function NotFoundPage({ navigation, canSearch }: Props) {
-  return (
-    <div class="row top">
-      <div class="body flow">
-        <h1>There is no page at this address</h1>
-        <p class="lede">The address may have changed or been typed wrongly.</p>
-        {canSearch && (
-          <form class="search-form" role="search" action={linkAddress('search')}>
-            <label class="sr" for="not-found-words">
-              Find a figure, place, permit or term
-            </label>
-            <input
-              class="field-input"
-              id="not-found-words"
-              name="q"
-              type="search"
-              placeholder="Find a figure, place, permit or term"
-            />
-            <button class="button button-main" type="submit">
-              Search
-            </button>
-          </form>
-        )}
-      </div>
-      <aside class="side" aria-label="Pages of this site">
-        <ul class="not-found-links">
-          <li>
-            <SiteLink to="home">Start page</SiteLink>
-          </li>
-          {navigation.map(({ to, label }) => (
-            <li key={to}>
-              <SiteLink to={to}>{label}</SiteLink>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    </div>
-  );
-}
+export const NotFoundPage = ({ exists }: Props) => (
+  <PageTop
+    title="There is no page at this address"
+    lede="The address may have changed or been typed wrongly."
+    side={{
+      label: 'Main pages',
+      content: <NextSteps steps={mainPages.filter(({ to }) => exists(linkAddress(to)))} />,
+    }}
+  >
+    {exists(linkAddress('search')) && <SearchForm id="not-found-words" />}
+  </PageTop>
+);

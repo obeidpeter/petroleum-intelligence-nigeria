@@ -148,7 +148,7 @@ test.describe('without JavaScript', () => {
     const scripted = await context.newPage();
     await onEachType(request, async (address) => {
       await page.goto(address);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
       await expect(page.locator('[data-needs-script]:visible')).toHaveCount(0);
       await expect(page.locator('[data-without-script]:not(:visible)')).toHaveCount(0);
       await scripted.goto(address);

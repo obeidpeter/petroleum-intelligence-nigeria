@@ -1,0 +1,33 @@
+.downloads {
+  border-top: 1px solid var(--ink);
+}
+.downloads li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--s4);
+  padding-block: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.downloads li:last-child {
+  border-bottom-color: var(--ink);
+}
+.downloads a {
+  justify-self: start;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.downloads-format {
+  font-size: var(--t-note);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.downloads small {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+}
+@media (max-width: 44.999em) {
+  .downloads a {
+    padding-block: 11px;
+    margin-block: -9px;
+  }
+}

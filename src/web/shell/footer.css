@@ -1,0 +1,26 @@
+.footer {
+  margin-top: var(--s5);
+}
+.footer .body > p {
+  max-width: 54rem;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  margin-top: var(--s2);
+}
+.footer-links a,
+.footer-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+}
+@media print {
+  .footer {
+    break-inside: avoid;
+  }
+  .footer-links {
+    display: none;
+  }
+}

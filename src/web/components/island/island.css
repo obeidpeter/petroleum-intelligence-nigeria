@@ -1,25 +1,8 @@
-/*
- * An element with data-needs-script does something only when scripts run: a button that copies, or a
- * control of an island. It is not there without scripts or after a failure, and keeps its place
- * while the script of its island is on its way.
- */
-html:not([data-script]) [data-needs-script],
-[data-island][data-failed] [data-needs-script] {
-  display: none;
-}
-html[data-script] [data-island]:not([data-ready]) [data-needs-script] {
-  visibility: hidden;
-}
-/* The other way round: what the script does without being asked. */
-html[data-script] [data-without-script] {
-  display: none;
-}
 .island-problem {
-  margin: 12px 0 0;
+  margin-top: var(--s3);
 }
 @media print {
-  .island-problem,
-  [data-needs-script] {
+  .island-problem {
     display: none;
   }
 }

@@ -205,7 +205,15 @@ async function bundleClient(
   const styles = await bundle({
     ...options,
     entryPoints: { styles: 'virtual:styles' },
-    plugins: [generated({ 'virtual:styles': await styleSheet(extraPages) })],
+    plugins: [
+      generated({
+        'virtual:styles': {
+          contents: (await listStyles(extraPages)).map((path) => `@import "./${path}";`).join('\n'),
+          loader: 'css',
+          resolveDir: root,
+        },
+      }),
+    ],
   });
 
   const outputOf = (source: string) => {
@@ -249,10 +257,10 @@ async function bundleClient(
 const unique = (paths: Iterable<string>) => [...new Set(paths)].map((path) => `/${path}`);
 
 /**
- * All styles in one file. A component does not import its styles: the order follows from the
- * folders, and every class starts with the name of its component.
+ * Every file of styles, in the order of the finished sheet. A component does not import its styles:
+ * the order follows from the folders, and every class starts with the name of its file.
  */
-async function styleSheet(extraPages: string | undefined): Promise<esbuild.OnLoadResult> {
+export async function listStyles(extraPages?: string): Promise<string[]> {
   const files = ['src/web/styles/tokens.css', 'src/web/styles/base.css'];
   for (const folder of [
     'src/web/components',
@@ -266,11 +274,7 @@ async function styleSheet(extraPages: string | undefined): Promise<esbuild.OnLoa
       .filter((path) => /\.css$/.test(path));
     files.push(...styles.sort().map((path) => `${folder}/${path}`));
   }
-  return {
-    contents: files.map((path) => `@import "./${path}";`).join('\n'),
-    loader: 'css',
-    resolveDir: root,
-  };
+  return files;
 }
 
 /**

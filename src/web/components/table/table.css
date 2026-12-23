@@ -1,0 +1,150 @@
+.table-scroll {
+  overflow-x: auto;
+}
+.table-scroll:focus-visible {
+  outline-offset: 0;
+}
+.table-tight th,
+.table-tight td {
+  padding-block: 7px;
+}
+.table tbody .table-small {
+  font-size: var(--t-note);
+  /* on one line with the larger text beside it */
+  line-height: calc(1.5 * var(--t-body));
+}
+.table tr[aria-current] {
+  background: var(--here-wash);
+}
+.table tr[aria-current] > :first-child {
+  padding-left: 14px;
+  box-shadow: inset 4px 0 0 var(--here);
+}
+.table .table-sum > * {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+  font-weight: 600;
+}
+.table .table-sum > .table-small {
+  font-weight: 400;
+}
+
+@media (max-width: 44.999em) {
+  /* The columns move sideways anyway, so text keeps a width that can be read. */
+  .table-scroll .table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .table-scroll th,
+  .table-scroll td {
+    max-width: 14rem;
+  }
+  .table-scroll tbody th {
+    max-width: 8.5rem;
+  }
+  /* The caption may be wider than what is seen of the columns. */
+  .table-scroll caption {
+    max-width: calc(100vw - 2 * var(--gutter));
+  }
+  .table-stack,
+  .table-stack tbody {
+    display: block;
+  }
+  .table-stack caption {
+    display: block;
+  }
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table-stack tbody {
+    border-top: 1px solid var(--ink);
+  }
+  .table-stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .table-stack tr:last-child {
+    border-bottom-color: var(--ink);
+  }
+  .table-stack tbody tr > * {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .table-stack tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    gap: var(--s3);
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+  }
+  .table-stack td::before {
+    content: attr(data-label);
+    font-size: var(--t-note);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  .table-stack .status {
+    white-space: normal;
+  }
+  .table-stack th > a {
+    display: block;
+    padding-block: 11px;
+    margin-block: -6px -4px;
+  }
+  .table-stack td > span > a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .table-stack tr[aria-current] {
+    padding-left: 14px;
+    box-shadow: inset 4px 0 0 var(--here);
+  }
+  .table-stack tr[aria-current] > :first-child {
+    padding-left: 0;
+    box-shadow: none;
+  }
+  .table-stack .table-sum > * {
+    border: 0;
+  }
+  .table-stack .table-sum {
+    border-top: 1px solid var(--ink);
+    border-bottom: 3px double var(--ink);
+  }
+  .table-brief tbody td {
+    display: block;
+    margin-top: 2px;
+  }
+  .table-brief td::before {
+    content: none;
+  }
+  .table-brief tbody .table-absent {
+    display: none;
+  }
+}
+@media print {
+  .table-scroll {
+    overflow: visible;
+  }
+  .table-scroll .table {
+    width: 100%;
+  }
+  .table-scroll th,
+  .table-scroll td {
+    max-width: none;
+  }
+}
+@media (forced-colors: active) {
+  .table tr[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

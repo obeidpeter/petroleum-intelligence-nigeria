@@ -444,13 +444,13 @@ test('an unknown address shows a page that leads back', async ({ page, pageError
     // The browser itself reports the status of the page, and nothing else may be wrong.
     expect(pageErrors.splice(0)).toEqual([expect.stringMatching(/status of 404/)]);
   }
-  await page.getByRole('main').getByRole('link', { name: 'Start page' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Newest national figures' }).click();
   await expect(page).toHaveURL('/');
 });
 
 test('a page that cannot be made says so with an id', async ({ page, pageErrors }) => {
   const response = await page.goto('/workshop/broken');
   expect(response?.status()).toBe(500);
-  await expect(page.getByRole('main')).toContainText(/Request id: [0-9a-f-]{36}/);
+  await expect(page.getByRole('main')).toContainText(/Request id\s*[0-9a-f-]{36}/);
   expect(pageErrors.splice(0)).toEqual([expect.stringMatching(/status of 500/)]);
 });

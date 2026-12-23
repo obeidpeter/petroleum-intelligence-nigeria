@@ -5,7 +5,7 @@ export interface NavigationItem {
   label: string;
   /** A site link, such as "glossary". */
   to: string;
-  /** "bar" stands in the header where there is room. All of them stand in the menu. */
+  /** "bar" always stands in the header. "menu" joins it on wide screens, and all are in the menu. */
   place: 'bar' | 'menu';
   /** "page" on the page itself, "true" on a page below it. */
   current?: 'page' | 'true';
@@ -41,7 +41,7 @@ const footerLinks: readonly FooterLink[] = [
   { label: 'About and method', to: 'about' },
   { label: 'Data and sources', to: 'sources' },
   { label: 'What changed', to: 'changes' },
-  { label: 'Report an error', to: 'guide/about-corrections' },
+  { label: 'Corrections', to: 'guide/about-corrections' },
 ];
 
 /** The links at the end of every page, to the pages that exist. */

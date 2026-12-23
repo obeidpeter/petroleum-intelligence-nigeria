@@ -1,0 +1,32 @@
+.page-top-large {
+  font-size: var(--t-lead);
+}
+.page-top-place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s2);
+  font-size: var(--t-note);
+}
+.page-top-place li {
+  max-width: 100%;
+}
+.page-top-place li + li::before {
+  content: '/';
+  margin-right: var(--s2);
+  color: var(--ink-2);
+}
+.page-top-place a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.page-top-place [aria-current] {
+  font-weight: 600;
+}
+@media (max-width: 44.999em) {
+  .page-top-place a {
+    padding-block: 13px;
+    margin-block: -9px;
+  }
+}

@@ -41,7 +41,7 @@
   border-left: 1px solid var(--edge);
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 80em) {
   .about-paragraph {
     grid-template-columns: minmax(0, 1fr) 12rem;
   }
@@ -51,7 +51,7 @@
   }
 }
 
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .about-contents {
     columns: 1;
   }

@@ -1,0 +1,17 @@
+.two-figures-mark svg {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 4px;
+  overflow: visible;
+  vertical-align: -0.04em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+}
+.two-figures-other {
+  display: block;
+}
+.two-figures li b {
+  margin-right: var(--s2);
+}
