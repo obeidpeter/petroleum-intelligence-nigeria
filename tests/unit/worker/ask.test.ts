@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createWorker } from '../../../src/worker/router.ts';
 import { makeDataset } from '../../fixtures/data.ts';
 
-const worker = createWorker({ dataset: makeDataset(), files: {} });
+const worker = createWorker({ dataset: makeDataset(), files: {}, version: 'test' });
 const send = (body: BodyInit | null, headers: Record<string, string> = {}) =>
   worker.fetch(
     new Request('https://site.example/api/ask', {

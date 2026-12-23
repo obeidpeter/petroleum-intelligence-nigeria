@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,6 +55,7 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
     // Takes no space in the worker until something imports it.
     'virtual:site-data': { contents: JSON.stringify(siteData(data)), loader: 'json' },
     'virtual:static-files': { contents: files.toModule(), loader: 'js' },
+    'virtual:version': { contents: `export default "${versionPlaceholder}"`, loader: 'js' },
   });
 
   const write = async (path: string, content: string | Uint8Array) => {
@@ -159,6 +161,20 @@ async function fillTemplate(name: string, values: Record<string, string>): Promi
   return Buffer.from(page);
 }
 
+/** Stands in for the version until the rest of the worker is known. It has the same length. */
+const versionPlaceholder = '@@@version@@';
+
+/**
+ * Puts a short hash of the worker into the worker. It covers the code, the page and the data, and
+ * no date or commit, so building the same files again gives the same version.
+ */
+function stampVersion(worker: Buffer): Buffer {
+  const parts = worker.toString('utf8').split(versionPlaceholder);
+  if (parts.length !== 2) throw new Error('The worker must contain the version placeholder once');
+  const version = createHash('sha256').update(worker).digest('hex').slice(0, 12);
+  return Buffer.from(parts.join(version));
+}
+
 async function bundleWorker(modules: Record<string, esbuild.OnLoadResult>) {
   const { outputs, maps, files } = await bundle({
     entryPoints: { index: 'src/worker/index.ts' },
@@ -186,5 +202,5 @@ async function bundleWorker(modules: Record<string, esbuild.OnLoadResult>) {
   const imports = Object.values(outputs).flatMap((output) => output.imports);
   if (imports.length)
     throw new Error(`The worker still imports ${imports.map((item) => item.path).join(', ')}`);
-  return { code: code.content, map };
+  return { code: stampVersion(code.content), map };
 }

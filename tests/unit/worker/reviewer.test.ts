@@ -52,7 +52,7 @@ test('the id must match exactly', () => {
     assert.equal(isReviewer(request(identity), env), false, identity);
 });
 
-const worker = createWorker({ dataset: makeDataset(), files: {} });
+const worker = createWorker({ dataset: makeDataset(), files: {}, version: 'test' });
 
 test('the reviewer record and role are for a reviewer only', async () => {
   const env: Env = { REVIEWER_USER_IDS: 'ada' };

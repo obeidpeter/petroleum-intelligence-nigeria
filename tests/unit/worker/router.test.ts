@@ -6,6 +6,7 @@ import { makeDataset } from '../../fixtures/data.ts';
 const image = new Uint8Array([0, 255, 128]);
 const worker = createWorker({
   dataset: makeDataset(),
+  version: 'test',
   files: {
     '/': { type: 'text/html; charset=UTF-8', hash: 'a', body: '<p>₦</p>' },
     '/data/public.json': { type: 'application/json; charset=UTF-8', hash: 'd', body: '{}' },
@@ -42,6 +43,7 @@ test('a known address refuses other methods and lists the ones it has', async ()
     '/image.png': 'GET, HEAD, OPTIONS',
     '/data/public.json': 'GET, HEAD, OPTIONS',
     '/api/permissions': 'GET, HEAD, OPTIONS',
+    '/healthz': 'GET, HEAD, OPTIONS',
     '/api/ask': 'POST, OPTIONS',
   };
   for (const [path, allow] of Object.entries(allowed)) {
@@ -106,11 +108,22 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
   }
 });
 
+test('the health check names the build and the day the data was checked', async () => {
+  const response = await send('/healthz');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await response.json(), {
+    status: 'ok',
+    version: 'test',
+    dataCheckedOn: makeDataset().checkedOn,
+  });
+});
+
 test('a failure gives an id to the visitor and one log line without the question', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
   const secret = 'secret oil production';
   const broken = createWorker({
     files: {},
+    version: 'test',
     dataset: new Proxy(makeDataset(), {
       get() {
         throw new TypeError(`Cannot read ${secret}\n    at ${secret} (secret:1:1)`);
@@ -156,6 +169,7 @@ test('a value that is not an error is reported too', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
   const broken = createWorker({
     dataset: makeDataset(),
+    version: 'test',
     files: {
       get '/'(): never {
         throw 'secret';

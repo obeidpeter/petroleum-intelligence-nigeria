@@ -6,6 +6,7 @@ import { makeDataset } from '../../fixtures/data.ts';
 const text = (type: string, hash: string) => ({ type: `${type}; charset=UTF-8`, hash, body: hash });
 const worker = createWorker({
   dataset: makeDataset(),
+  version: 'test',
   files: {
     '/': text('text/html', 'page-hash'),
     '/404.html': text('text/html', 'missing-hash'),

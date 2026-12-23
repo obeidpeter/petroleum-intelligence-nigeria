@@ -1,5 +1,6 @@
 import type { Dataset } from '../shared/types.ts';
 import { ask } from './handlers/ask.ts';
+import { health } from './handlers/health.ts';
 import { notFound } from './handlers/not-found.ts';
 import { permissions } from './handlers/permissions.ts';
 import { restrictedCheck } from './handlers/restricted-check.ts';
@@ -18,6 +19,8 @@ export interface Env {
 export interface Content {
   dataset: Dataset;
   files: StaticFiles;
+  /** A short hash of the built worker. */
+  version: string;
 }
 
 export interface Context extends Content {
@@ -35,6 +38,7 @@ const routes: Record<string, Methods> = {
   '/api/permissions': { GET: permissions },
   '/api/restricted-check': { GET: restrictedCheck },
   '/api/ask': { POST: ask },
+  '/healthz': { GET: health },
 };
 
 /** Builds the worker from its content, so tests can pass their own. */
