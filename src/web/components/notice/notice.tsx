@@ -23,9 +23,9 @@ interface AddressNoticeProps {
 
 /**
  * What a link asked for that is not on record, and what the page shows instead. The sentences come
- * from readQuery() in src/web/lib/query.ts. Without any, the element is there for later and
- * nothing is shown. A sentence goes when the
- * reader changes what it is about: src/web/lib/shown-address.ts takes it away.
+ * from readQuery() in src/web/lib/query.ts. Without any, the element is there for later and nothing
+ * is shown. A sentence goes when the reader changes what it is about: src/web/lib/shown-address.ts
+ * takes it away.
  */
 export const AddressNotice = ({ notices, jumps = {} }: AddressNoticeProps) => (
   <div class="notice notice-address" role="status" data-notices>

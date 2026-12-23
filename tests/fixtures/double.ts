@@ -1,6 +1,6 @@
 // The real records twice, for the limits on sizes and times: as many again of everything that grows,
 // with names and texts as long as the real ones, and figures for twice as many months.
-import { addMonths } from '../../src/shared/periods.ts';
+import { addMonths, periodRange } from '../../src/shared/periods.ts';
 import type { Entity, SiteData } from '../../src/shared/types.ts';
 
 /** The country has as many states as it has, and the map no more layers than shapes. */
@@ -24,12 +24,17 @@ function again(item: Item): Item {
   return copy;
 }
 
+/** Months before it are no months for src/shared/periods.ts. */
+const firstMonth = '2000-01';
+
 const withEarlierMonths = (series: Entity.Series): Entity.Series => {
   const { observations } = series;
-  const earlier = observations.map((item) => ({
-    ...item,
-    period: addMonths(item.period, -observations.length),
-  }));
+  const begin = observations[0]?.period ?? firstMonth;
+  // A series that goes back very far has no room for as many again.
+  const count = Math.min(observations.length, periodRange(firstMonth, begin).length - 1);
+  const earlier = observations
+    .slice(0, count)
+    .map((item, index) => ({ ...item, period: addMonths(begin, index - count) }));
   return { ...series, observations: [...earlier, ...observations] };
 };
 
