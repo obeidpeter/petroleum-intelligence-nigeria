@@ -1,14 +1,20 @@
 import { readFile, writeFile, rename } from 'node:fs/promises';
+import type { Dataset, Observation, Source } from '../src/shared/types.ts';
+
+interface Update {
+  checkedOn: string;
+  observations: (Observation & { metric: string; source: string })[];
+}
 
 const updatePath = process.argv[2];
-if (!updatePath) throw Error('Usage: node scripts/import-series.mjs reviewed-observations.json');
+if (!updatePath) throw Error('Usage: node scripts/import-series.ts reviewed-observations.json');
 const base = new URL('../data/series.json', import.meta.url);
 const sourcesPath = new URL('../data/sources.json', import.meta.url);
-const load = async (path) => JSON.parse(await readFile(path, 'utf8'));
+const load = async <T>(path: string | URL) => JSON.parse(await readFile(path, 'utf8')) as T;
 const [data, sources, update] = await Promise.all([
-  load(base),
-  load(sourcesPath),
-  load(updatePath),
+  load<Dataset>(base),
+  load<Record<string, Source>>(sourcesPath),
+  load<Update>(updatePath),
 ]);
 const date = new Date(update.checkedOn);
 const validDate =
@@ -37,7 +43,7 @@ for (const record of update.observations) {
     throw Error('Invalid series, period, source or duplicate record.');
   if (
     !['reported', 'provisional', 'revised', 'missing'].includes(status) ||
-    (status === 'missing' ? value !== null : !Number.isFinite(value) || value < 0)
+    (status === 'missing' ? value !== null : !Number.isFinite(value) || Number(value) < 0)
   )
     throw Error('Invalid value or status for ' + id + ' ' + period + '.');
   unique.add(id + period);
@@ -45,9 +51,9 @@ for (const record of update.observations) {
   const changed = old && old.value !== null && old.value !== value;
   if (changed && (typeof record.revisionNote !== 'string' || !record.revisionNote.trim()))
     throw Error('Record the reason for replacing ' + id + ' ' + period + '.');
-  const next = { period, value, status, source };
+  const next: Observation = { period, value, status, source };
   if (changed) {
-    next.revisionNote = record.revisionNote;
+    next.revisionNote = record.revisionNote as string;
     changes.push({ id, period, previous: old.value, current: value, reason: record.revisionNote });
   } else if (old?.revisionNote) next.revisionNote = old.revisionNote;
   metric.rows = [...metric.rows.filter((row) => row.period !== period), next].sort(
@@ -57,9 +63,9 @@ for (const record of update.observations) {
 for (const [part, whole] of [
   ['crude', 'combined'],
   ['domestic', 'gas'],
-]) {
-  const totals = new Map(data.metrics[whole].rows.map((row) => [row.period, row.value]));
-  for (const row of data.metrics[part].rows) {
+] as const) {
+  const totals = new Map(data.metrics[whole]?.rows.map((row) => [row.period, row.value]));
+  for (const row of data.metrics[part]?.rows ?? []) {
     const total = totals.get(row.period);
     if (row.value !== null && total != null && row.value > total)
       throw Error(part + ' exceeds ' + whole + ' in ' + row.period + '.');
