@@ -317,6 +317,8 @@ test('words for lists, figures and periods', () => {
   );
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
+  assert.equal(figure(87.9, 'US$/barrel', 2), 'US$87.90 a barrel');
+  assert.equal(figure(-1234.5, 'US$', 2), '-US$1,234.50');
   assert.equal(headline('crude oil', 'June 2026'), 'Crude oil, June 2026');
   assert.throws(() => resultText(point(crude, '1999-12')), RangeError);
   assert.equal(
