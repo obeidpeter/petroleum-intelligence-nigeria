@@ -52,8 +52,10 @@
     row-gap: var(--s2);
   }
 }
+/* on paper only the count is left: "4 of 169 terms" */
 @media print {
-  .live-form {
+  .live-form-fields,
+  .live-form-foot > :not([data-live-part='count']) {
     display: none;
   }
 }
