@@ -1,0 +1,154 @@
+[
+  {
+    "id": "guide-upstream-001",
+    "question": "When did the PIA start?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["pia-2021"],
+      "mentions": ["16 August 2021"]
+    },
+    "note": "The commencement date on the Act. The guide section or the glossary term may answer."
+  },
+  {
+    "id": "guide-upstream-002",
+    "question": "What is the work of NUPRC?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator", "glossary"],
+      "mentions": ["upstream"]
+    },
+    "note": "The regulator record, the glossary term or the section on the Commission answers this."
+  },
+  {
+    "id": "guide-upstream-003",
+    "question": "how long does petroleum mining lease last",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["pia-2021"],
+      "mentions": ["20 years", "renew"]
+    },
+    "note": "Up to 20 years, renewable. The guide section or the glossary term may answer."
+  },
+  {
+    "id": "guide-upstream-004",
+    "question": "can the minister give oil block to any company he likes",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "cites": ["pia-2021"],
+      "mentions": ["recommend"]
+    },
+    "note": "Only to an applicant the Commission recommends, and normally after bidding."
+  },
+  {
+    "id": "guide-upstream-005",
+    "question": "I have an old OML, can I still convert it under PIA?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "entities": ["pia-conversion"],
+      "cites": ["pia-2021"],
+      "mentions": ["16 February 2023", "keep their earlier terms"]
+    },
+    "note": "The last date was 16 February 2023. It must not suggest that conversion is still open."
+  },
+  {
+    "id": "guide-upstream-006",
+    "question": "What is a marginal feild and can government declare new ones",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["pia-2021"],
+      "mentions": ["No new marginal fields"]
+    },
+    "note": "A misspelt \"field\". The Act bars new marginal fields. The guide section or the glossary term may answer."
+  },
+  {
+    "id": "guide-upstream-007",
+    "question": "Do I need approval to buy a stake in an oil block?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["pia-2021"],
+      "mentions": ["consent", "Minister"]
+    },
+    "note": "Written consent of the Minister, on the recommendation of the Commission. The guide section or the glossary term may answer."
+  },
+  {
+    "id": "guide-upstream-008",
+    "question": "penalty for not supplying domestic gas",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["pia-2021"],
+      "mentions": ["US$3.50"]
+    },
+    "note": "US$3.50 per MMBtu under section 110(8). It is a different penalty from the one for flaring. The guide section or the glossary term may answer."
+  },
+  {
+    "id": "guide-upstream-009",
+    "question": "is company allowed to flare gas if there is emergency",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["pia-2021"],
+      "mentions": ["emergency", "exemption"],
+      "avoids": ["3.50", "US$2", "$2.00"]
+    },
+    "note": "Section 104(1): an emergency, an exemption or an accepted safety practice. No flaring rate is given, and the domestic gas penalty must not appear."
+  },
+  {
+    "id": "guide-upstream-010",
+    "question": "What is the oil royalty rate in Nigeria under the PIA",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "cites": ["nigeria-tax-act-2025"],
+      "mentions": ["Nigeria Tax Act", "15%", "12.5%", "7.5%"]
+    },
+    "note": "The rates moved to the Nigeria Tax Act on 1 January 2026, and the reply must say so. The guide section or the glossary term may answer."
+  },
+  {
+    "id": "guide-upstream-011",
+    "question": "Which oil companies have had their licence revoked this year?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered"
+    },
+    "note": "The site names no company against a licence. It may link to the section on how a licence is lost."
+  },
+  {
+    "id": "guide-upstream-012",
+    "question": "How many companies paid gas flaring penalty in 2025 and how much did they pay",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["US$", "₦"]
+    },
+    "note": "No record of penalties paid is held. A gas volume must not be offered as money."
+  }
+]

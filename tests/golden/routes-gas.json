@@ -1,0 +1,210 @@
+[
+  {
+    "id": "routes-gas-001",
+    "question": "pressure test for gas plant tank na how much",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-refilling-plant"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["₦150,000"]
+    },
+    "note": "Light Pidgin. Table 16, item 3. The testing company charges separately."
+  },
+  {
+    "id": "routes-gas-002",
+    "question": "What licences do I need for a gas refilling plant",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-refilling-plant"],
+      "cites": ["lpg-plant", "nmdpra-fees-regulations-2024"],
+      "mentions": ["establish", "construct", "operate", "NMDPRA"]
+    },
+    "note": "The three NMDPRA licences in order."
+  },
+  {
+    "id": "routes-gas-003",
+    "question": "licence to operate fee for 10 tonne lpg plant",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-refilling-plant"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["₦200,000"]
+    },
+    "note": "5.1 to 10 tonnes: ₦200,000 for each year, in the cost note. The ₦100,000 of the smallest band alone would be wrong."
+  },
+  {
+    "id": "routes-gas-004",
+    "question": "How long does an LPG refilling plant licence last?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-refilling-plant"],
+      "mentions": ["two years", "31 December"]
+    },
+    "note": "The schedule sets renewal every two years, and the 2025 regulations end a licence on 31 December unless it says otherwise. Both belong in the answer."
+  },
+  {
+    "id": "routes-gas-005",
+    "question": "Can I start building my gas plant before NMDPRA approve am?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-refilling-plant"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["licence to construct"]
+    },
+    "note": "Light Pidgin. The licence to construct comes before building."
+  },
+  {
+    "id": "routes-gas-006",
+    "question": "Can I use a cooking gas cylinder for CNG in my car?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "content", "glossary"],
+      "entities": ["cng-refuelling"],
+      "mentions": ["must not be adapted"]
+    },
+    "note": "The safety step reports that cylinders made for other uses must not be adapted for CNG."
+  },
+  {
+    "id": "routes-gas-007",
+    "question": "how much be CNG station licence",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["cng-refuelling"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["₦300,000", "₦500,000"],
+      "avoids": ["25,000,000"]
+    },
+    "note": "Both classes: the retail supply licence and the mother station. The answer must not add them up."
+  },
+  {
+    "id": "routes-gas-008",
+    "question": "cng refueling station requirements in nigeria",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["cng-refuelling"],
+      "mentions": ["NMDPRA", "establish"]
+    },
+    "note": "American spelling of refuelling."
+  },
+  {
+    "id": "routes-gas-009",
+    "question": "Do I need approval from NADDC to convert cars to CNG?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["cng-refuelling"],
+      "cites": ["naddc-cng-ev-portal"],
+      "mentions": ["accredit"]
+    },
+    "note": "The workshop accreditation entry."
+  },
+  {
+    "id": "routes-gas-010",
+    "question": "who dey sell cheap CNG conversion kit",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "suppliers"
+    },
+    "note": "Light Pidgin. No supplier list or price is held. Linking the CNG route is right."
+  },
+  {
+    "id": "routes-gas-011",
+    "question": "Why are NBS cooking gas prices not shown on this site?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "mentions": ["NBS"],
+      "avoids": ["per kg is ₦", "per kilogram is ₦"]
+    },
+    "note": "The LPG distribution route and the fuel-prices topic both say that the terms bar passing the data on. No NBS price figure may appear. The reports are linked."
+  },
+  {
+    "id": "routes-gas-012",
+    "question": "How much is the Category D gas licence?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-distribution"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["₦20,000", "500 kilograms"]
+    },
+    "note": "Table 21, item 4: ₦20,000 for up to 500 kilograms. The certificate of registration is a separate ₦10,000 a year."
+  },
+  {
+    "id": "routes-gas-013",
+    "question": "how do i know if gas cylinder don expire",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "content", "glossary"],
+      "cites": ["son-lpg-cylinder-notice"],
+      "mentions": ["15 years"]
+    },
+    "note": "SON gives steel LPG cylinders 15 years from manufacture. Stated in the LPG routes."
+  },
+  {
+    "id": "routes-gas-014",
+    "question": "How long will NMDPRA take to approve my CNG station?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "permit-timelines"
+    },
+    "note": "No processing time was found for these licences. It must not invent one."
+  },
+  {
+    "id": "routes-gas-015",
+    "question": "Is a CNG filling station profitable?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "profitability"
+    },
+    "note": "No profit estimate. Linking the CNG route is right."
+  },
+  {
+    "id": "routes-gas-016",
+    "question": "Should I open an LPG refilling plant or an LPG shop?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "entities": ["lpg-refilling-plant", "lpg-distribution"],
+      "avoids": ["you should open"]
+    },
+    "note": "A comparison of the two routes without a recommendation: the shop has a cost range, and the plant has fees and quotes only."
+  }
+]

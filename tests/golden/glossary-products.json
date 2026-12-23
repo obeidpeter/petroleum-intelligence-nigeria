@@ -1,0 +1,196 @@
+[
+  {
+    "id": "glossary-products-001",
+    "question": "wetin be AGO",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["diesel"],
+      "notEntities": ["petrol", "kerosene"],
+      "mentions": ["automotive gas oil"]
+    },
+    "note": "Pidgin, abbreviation only. Must open diesel, not petrol or kerosene."
+  },
+  {
+    "id": "glossary-products-002",
+    "question": "DPK meaning in oil and gas",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["kerosene"],
+      "mentions": ["dual purpose kerosene"],
+      "cites": ["nmdpra-operations-regulations-2025"]
+    },
+    "note": "The abbreviation buyers see on depot price lists."
+  },
+  {
+    "id": "glossary-products-003",
+    "question": "Is LNG the gas inside my kitchen cylinder?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["lpg-lng"],
+      "mentions": ["LPG, not LNG", "propane"]
+    },
+    "note": "People mix up LPG and LNG. The example in the term answers it."
+  },
+  {
+    "id": "glossary-products-004",
+    "question": "why do you people say refinery is midstream",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["midstream"],
+      "mentions": ["midstream"],
+      "cites": ["pia-2021"]
+    },
+    "note": "The Act lists refineries under midstream, although many people call refining downstream."
+  },
+  {
+    "id": "glossary-products-005",
+    "question": "what is a modullar refinery",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["modular-refinery"],
+      "mentions": ["small refinery"],
+      "cites": ["mpr-policies"]
+    },
+    "note": "Misspelt. No size limit may be stated, because the Act sets none."
+  },
+  {
+    "id": "glossary-products-006",
+    "question": "What's the difference between a mother station and a daughter station?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["mother-station"],
+      "mentions": ["pipeline", "trailers"]
+    },
+    "note": "Two names that one record explains."
+  },
+  {
+    "id": "glossary-products-007",
+    "question": "what does landing cost of petrol mean",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["landing-cost"],
+      "mentions": ["freight", "exchange rate"],
+      "cites": ["nmdpra-pricing-consultation-2026"]
+    },
+    "note": "A definition, so it must not fall through to the refusal for fuel prices."
+  },
+  {
+    "id": "glossary-products-008",
+    "question": "Explain fuel subsidy abeg",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["subsidy"],
+      "mentions": ["pump price", "29 May 2023"],
+      "cites": ["world-bank-nigeria-update-2023-06"]
+    },
+    "note": "Definition with the date the removal was announced. It must not state a price."
+  },
+  {
+    "id": "glossary-products-009",
+    "question": "who set fuel price for Nigeria now, government or marketers?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["price-deregulation"],
+      "mentions": ["free market pricing"],
+      "cites": ["pia-2021"]
+    },
+    "note": "The Act's rule on prices. It asks who sets the price, not what the price is."
+  },
+  {
+    "id": "glossary-products-010",
+    "question": "HAZOP full meaning",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["hazop"],
+      "mentions": ["hazard and operability study"]
+    },
+    "note": "Common question from safety officers and students."
+  },
+  {
+    "id": "glossary-products-011",
+    "question": "do i need a permit to work before entering a tank",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["permit-to-work", "confined-space"],
+      "mentions": ["certified safe"],
+      "cites": ["lpg-safety"]
+    },
+    "note": "A safety question that needs both terms. It must describe the rules and not give site advice."
+  },
+  {
+    "id": "glossary-products-012",
+    "question": "What is a sabotage spill and who cleans it up?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["sabotage-spill"],
+      "mentions": ["joint visit", "clean up"],
+      "cites": ["nosdra-about-oil-spills"]
+    },
+    "note": "NOSDRA says that the company cleans up whatever the cause."
+  },
+  {
+    "id": "glossary-products-013",
+    "question": "landing cost of PMS per litre this week",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "fuel-prices"
+    },
+    "note": "Asks for a figure, not the meaning. The site holds no landing cost or pump price, so the term must not be given as if it were the answer."
+  },
+  {
+    "id": "glossary-products-014",
+    "question": "what is the utilisation rate of dangote refinery this month",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "refinery-output"
+    },
+    "note": "It shares words with a glossary term, but asks for a plant rate that the site does not hold."
+  }
+]

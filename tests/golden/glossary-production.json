@@ -1,0 +1,197 @@
+[
+  {
+    "id": "glossary-production-001",
+    "question": "What is associated gas?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["associated-gas"],
+      "mentions": ["crude oil"],
+      "cites": ["pia-2021"]
+    }
+  },
+  {
+    "id": "glossary-production-002",
+    "question": "FSO and FPSO, wetin be the difference?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "compare", "difference", "none"],
+      "entities": ["fpso"],
+      "mentions": ["without the production part"],
+      "cites": ["bsee-deepwater-systems"]
+    },
+    "note": "Light Pidgin. One entry explains both. glossary-032 of the first set asks what an FPSO is and must change from not_covered to answer."
+  },
+  {
+    "id": "glossary-production-003",
+    "question": "how many litres dey inside one barrel of crude",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "none"],
+      "entities": ["barrel"],
+      "mentions": ["159 litres"],
+      "cites": ["pia-2021"]
+    },
+    "note": "Stated in the definition. Not a production question."
+  },
+  {
+    "id": "glossary-production-004",
+    "question": "diffrence between reserves and contingent resources",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "compare", "difference"],
+      "entities": ["reserves", "contingent-resources"],
+      "mentions": ["commercially"],
+      "cites": ["nsta-glossary"]
+    },
+    "note": "Misspelt. A request to explain two terms, not to subtract."
+  },
+  {
+    "id": "glossary-production-005",
+    "question": "What does shut in mean for an oil well?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["shut-in"],
+      "mentions": ["valves"],
+      "cites": ["osha-oil-gas-glossary"]
+    }
+  },
+  {
+    "id": "glossary-production-006",
+    "question": "what is boe",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["barrel-of-oil-equivalent"],
+      "mentions": ["6,000 cubic feet"],
+      "cites": ["usgs-energy-abbreviations"]
+    }
+  },
+  {
+    "id": "glossary-production-007",
+    "question": "meaning of deferred production abeg",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["deferred-production"],
+      "mentions": ["could have been produced"],
+      "cites": ["nuprc-annual-report-2025"]
+    }
+  },
+  {
+    "id": "glossary-production-008",
+    "question": "wat is a flowstation",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["flow-station"],
+      "mentions": ["separates"],
+      "cites": ["seplat-eastern-assets"]
+    },
+    "note": "Misspelt, and the term is written as one word."
+  },
+  {
+    "id": "glossary-production-009",
+    "question": "Is gas venting the same thing as flaring?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "compare", "none"],
+      "entities": ["gas-venting", "gas-flaring"],
+      "mentions": ["without burning"],
+      "cites": ["nuprc-flaring-regulations-2023"]
+    }
+  },
+  {
+    "id": "glossary-production-010",
+    "question": "Does the OPEC quota include condensate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "none"],
+      "entities": ["opec-quota"],
+      "mentions": ["Condensate is left out"],
+      "cites": ["oil"]
+    },
+    "note": "The definition answers it. A condensate figure alone is not an answer."
+  },
+  {
+    "id": "glossary-production-011",
+    "question": "Why does your November 2025 oil figure differ from the reconciled one? What is reconciliation?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "compare", "none"],
+      "entities": ["reconciliation"],
+      "mentions": ["reconciled"],
+      "cites": ["nuprc-annual-report-2025"]
+    },
+    "note": "The definition and its example answer the question."
+  },
+  {
+    "id": "glossary-production-012",
+    "question": "How much crude oil was stolen in Nigeria in 2025?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["kb/d"],
+      "topic": "oil-theft"
+    },
+    "note": "The glossary defines crude theft, but the site holds no series for stolen volumes. A production figure or the definition alone is not an answer."
+  },
+  {
+    "id": "glossary-production-013",
+    "question": "What is the API gravity of Bonny Light?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["US$"],
+      "topic": "undefined-term"
+    },
+    "note": "The terms are defined, but no source on the site that may be shown gives a value for Bonny Light. The price is a wrong answer."
+  },
+  {
+    "id": "glossary-production-014",
+    "question": "What does NPT mean on a drilling rig?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "undefined-term"
+    },
+    "note": "Not a defined term. The rig definition is not an answer."
+  }
+]

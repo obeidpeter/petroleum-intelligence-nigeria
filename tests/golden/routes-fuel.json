@@ -1,0 +1,194 @@
+[
+  {
+    "id": "routes-fuel-001",
+    "question": "how to start filling station business in nigeria",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["filling-station"],
+      "notEntities": ["lpg-distribution", "cng-refuelling"],
+      "mentions": ["NMDPRA", "licence to establish"]
+    },
+    "note": "The filling station route. Must not fall back to cooking gas or CNG."
+  },
+  {
+    "id": "routes-fuel-002",
+    "question": "Abeg which licence I go need before I open petrol station?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["filling-station"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["NMDPRA", "licence to establish", "licence to construct", "licence to operate"]
+    },
+    "note": "'Abeg' means please. The three licences in order."
+  },
+  {
+    "id": "routes-fuel-003",
+    "question": "how much is LTE and LTC for filling station",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["filling-station"],
+      "values": [
+        {
+          "fn": "literal",
+          "value": 100000
+        },
+        {
+          "fn": "literal",
+          "value": 200000
+        }
+      ],
+      "cites": ["nmdpra-fees-regulations-2024"]
+    },
+    "note": "Second Schedule, Table 13 of the 2024 Fees Regulations. Literals, because the fee table keeps only the rows in use and row numbers can move."
+  },
+  {
+    "id": "routes-fuel-004",
+    "question": "I want to buy a plot for a fuel station. What should I check first?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["filling-station"],
+      "mentions": ["in writing"]
+    },
+    "note": "The advice before a purchase: written acceptance of the site by NMDPRA, a clear title and a conditional agreement."
+  },
+  {
+    "id": "routes-fuel-005",
+    "question": "What is the minimum distance between two filling stations?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["400"]
+    },
+    "note": "No official document that states a distance was opened. An answer sends the visitor to the NMDPRA field office and gives no figure."
+  },
+  {
+    "id": "routes-fuel-006",
+    "question": "My station go carry 60,000 litres tank. How much be licence to operate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["filling-station"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["200,000"]
+    },
+    "note": "₦100,000 for the first 20,000 litres and ₦50,000 for each of two further steps. The cost line of the route gives the rule and this example in words, so the amount is checked in the text."
+  },
+  {
+    "id": "routes-fuel-007",
+    "question": "what happens if my pump is under dispensing",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["filling-station"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["250,000"]
+    },
+    "note": "Schedule of the 2025 Operations Regulations, item 123: a penalty for each nozzle, and the pump stays out of use until corrected. The amount stands in the permit text, so it is checked in the text."
+  },
+  {
+    "id": "routes-fuel-008",
+    "question": "Is a filling station profitable in Lagos?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "profitability"
+    },
+    "note": "The site gives no profit figures. The route page can be offered as the closest content."
+  },
+  {
+    "id": "routes-fuel-009",
+    "question": "How much is diesel per litre at the pump now?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "fuel-prices"
+    },
+    "note": "NBS price reports are linked only, so no price may appear."
+  },
+  {
+    "id": "routes-fuel-010",
+    "question": "i want to buy tanker and be carrying fuel, wetin i need",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["petroleum-haulage"],
+      "notEntities": ["gas-logistics-software"],
+      "mentions": ["NMDPRA", "FRSC"]
+    },
+    "note": "The haulage route in light Pidgin. Must not read \"tanker\" as a ship or a depot."
+  },
+  {
+    "id": "routes-fuel-011",
+    "question": "NMDPRA permit for petroleum haulage",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "entities": ["petroleum-haulage"],
+      "cites": ["nmdpra-service"],
+      "mentions": ["MDOGISP", "Major"]
+    },
+    "note": "The service permit, with the note that the guide also lists bulk haulage as Specialised."
+  },
+  {
+    "id": "routes-fuel-012",
+    "question": "Can I still load a 60,000 litre tanker at the depot?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "content", "regulator"],
+      "entities": ["petroleum-haulage"],
+      "cites": ["nan-tanker-limits-2025"],
+      "mentions": ["in writing"]
+    },
+    "note": "A news report of February 2025 describes the limit. The site has not confirmed what is enforced now, so the answer sends the visitor to NMDPRA and does not promise either way."
+  },
+  {
+    "id": "routes-fuel-013",
+    "question": "which class of driver licence for petrol tanker",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "content", "regulator"],
+      "entities": ["petroleum-haulage"],
+      "cites": ["nan-safe-to-load-2026"],
+      "mentions": ["Class G"]
+    },
+    "note": "From a news report of an FRSC statement, which names a valid Class G licence among the Safe-to-Load items."
+  },
+  {
+    "id": "routes-fuel-014",
+    "question": "how much be haulage rate from Lagos to Kano per litre",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["₦0.50 per litre"]
+    },
+    "note": "No transport rates are held. The route says to ask station owners and depots. The distribution licence fee per litre is not a haulage rate."
+  }
+]
