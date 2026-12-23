@@ -3,7 +3,8 @@ import { formatPeriod } from '../../shared/periods.ts';
 import { dailyAverage } from '../../shared/units.ts';
 import type { Measure } from '../../shared/measures.ts';
 import type { Block, Calculation, Cell, Context, Point, SeriesView } from '../contract.ts';
-import { figure, nameInText } from './words.ts';
+import { latest } from '../engine/index.ts';
+import { figure, nameInText, resultText } from './words.ts';
 
 /** The large figure of an answer: one published month. */
 export const statOf = (
@@ -29,6 +30,17 @@ export function calcOf(label: string, text: string, result: Calculation): Block 
       ? {}
       : { value: result.value, unit: result.unit, digits: result.digits }),
   };
+}
+
+/** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
+export function latestMonth(view: SeriesView): Block {
+  return view.latest
+    ? {
+        type: 'text',
+        label: 'Latest published month',
+        text: `${formatPeriod(view.latest)}: ${resultText(latest(view))}.`,
+      }
+    : { type: 'text', label: 'Why', text: 'No month of this measure is published yet.' };
 }
 
 /** A month in the unit of the headline figures: "1,687.71 kb/d is 1.688 m b/d." */
