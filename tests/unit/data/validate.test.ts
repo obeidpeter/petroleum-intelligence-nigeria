@@ -131,6 +131,26 @@ const withTable =
     files['releases/oil-2025.json'] ??= release;
     withRecord('tables', table)(edit)(files);
   };
+/** The table with a release for each row. The other release has the months before. */
+const withRowReleases =
+  (
+    rowReleases: string[],
+    edit: Partial<Entity.Release> = {},
+    covers: Entity.Release['covers'] = { from: '2024-01', to: '2025-01' },
+  ) =>
+  (files: DataFiles) => {
+    withTable((item) => {
+      delete item.asOf;
+      Object.assign(item, { covers, rowReleases });
+    })(files);
+    files['releases/oil-2024.json'] = {
+      ...release,
+      id: 'oil-2024',
+      sha256: 'b'.repeat(64),
+      covers: { from: '2024-01', to: '2024-12' },
+      ...edit,
+    };
+  };
 /** The fee table, with terms that allow it and a permit that refers to its row. */
 const withFees =
   (edit: Partial<Entity.FeeTable> | ((item: Entity.FeeTable) => unknown) = {}) =>
@@ -796,6 +816,31 @@ const faults: Fault[] = [
       item.covers = { from: '2024-12', to: '2025-01' };
     }),
     /covers: is outside the months that "oil-2025" covers/,
+  ],
+  [
+    'fewer releases than rows',
+    withRowReleases([release.id]),
+    /rowReleases: names 1 releases for 2 rows/,
+  ],
+  [
+    'rows that name another release than the table',
+    withRowReleases(['oil-2024', 'oil-2024']),
+    /rowReleases: does not name "oil-2025", the release of the table/,
+  ],
+  [
+    'a row with an unknown release',
+    withRowReleases(['nothing', release.id]),
+    /rowReleases\[0\]: unknown release "nothing"/,
+  ],
+  [
+    'a row with the release of another source',
+    withRowReleases(['oil-2024', release.id], { source: 'gas' }),
+    /rowReleases: "oil-2024" is a file of "gas", not of "oil"/,
+  ],
+  [
+    'months before those of all its releases',
+    withRowReleases(['oil-2024', release.id], {}, { from: '2023-12', to: '2025-01' }),
+    /covers: is outside the months that "oil-2024" and "oil-2025" cover \(2024-01 to 2025-01\)/,
   ],
 
   // Releases

@@ -15,15 +15,29 @@ export function checkTables({ tables, fees, releases }: Parsed, report: Report) 
   for (const table of tables) {
     const tell = (field: string, message: string) =>
       report(fileOf('tables', table), field, message);
-    const release = releases.find(({ id }) => id === table.release);
-    if (release && release.source !== table.source)
-      tell('release', `"${release.id}" is a file of "${release.source}", not of "${table.source}"`);
+    const { rowReleases } = table;
+    if (rowReleases && rowReleases.length !== table.rows.length)
+      tell('rowReleases', `names ${rowReleases.length} releases for ${table.rows.length} rows`);
+    if (rowReleases && !rowReleases.includes(table.release))
+      tell('rowReleases', `does not name "${table.release}", the release of the table`);
+    const own = releases.filter(({ id }) => id === table.release || rowReleases?.includes(id));
+    for (const { id, source } of own)
+      if (source !== table.source)
+        tell(
+          id === table.release ? 'release' : 'rowReleases',
+          `"${id}" is a file of "${source}", not of "${table.source}"`,
+        );
     const day = table.asOf?.slice(0, 7) ?? '';
     const { from, to } = table.covers ?? { from: day, to: day };
-    if (release && (from < release.covers.from || to > release.covers.to))
+    const [first] = own.map(({ covers }) => covers.from).toSorted();
+    const last = own
+      .map(({ covers }) => covers.to)
+      .toSorted()
+      .at(-1);
+    if (first && last && (from < first || to > last))
       tell(
         table.covers ? 'covers' : 'asOf',
-        `is outside the months that "${release.id}" covers (${release.covers.from} to ${release.covers.to})`,
+        `is outside the months that ${own.map(({ id }) => `"${id}"`).join(' and ')} ${own.length > 1 ? 'cover' : 'covers'} (${first} to ${last})`,
       );
     checkUnique(
       table.columns.map((column) => column.id),

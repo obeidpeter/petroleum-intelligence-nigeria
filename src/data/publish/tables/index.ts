@@ -12,15 +12,21 @@ export default ((data) =>
   Object.fromEntries(
     data.tables.flatMap((table) => {
       const { source, release, rows, columns, ...about } = table;
-      const origin = originOf(data, source, [release]);
+      const origin = originOf(data, source, [release, ...(table.rowReleases ?? [])]);
       // The checks refuse a table with single rows when its source allows aggregates only.
       const { credit, rule, sources } = creditFor(data, origin.sources, 'aggregates');
-      const { asOf, covers, notes } = table;
-      const cells = [
-        covers ? `${covers.from} to ${covers.to}` : asOf,
-        notes.join(' '),
-        ...originCells(data, source, release),
-      ];
+      const { asOf, covers, notes, rowReleases } = table;
+      /** What a row is for and where it is from. */
+      const cellsOf = (index: number) => {
+        const own = rowReleases?.[index];
+        // A row with a file of its own is for the months of that file.
+        const months = own ? data.releases.find(({ id }) => id === own)?.covers : covers;
+        return [
+          months ? `${months.from} to ${months.to}` : asOf,
+          notes.join(' '),
+          ...originCells(data, source, own ?? release),
+        ];
+      };
       return [
         [
           `tables/${table.id}.json`,
@@ -35,7 +41,7 @@ export default ((data) =>
               'note',
               ...originColumns,
             ],
-            ...rows.map((row) => [...row, ...cells]),
+            ...rows.map((row, index) => [...row, ...cellsOf(index)]),
           ]),
         ],
       ];

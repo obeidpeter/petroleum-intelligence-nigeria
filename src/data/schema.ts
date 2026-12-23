@@ -595,6 +595,8 @@ export const tableSchema = z
     aliases: z.array(text),
     source: id,
     release: id,
+    /** The release of each row, in order, when they are not all from one file. */
+    rowReleases: optional(z.array(id)),
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),

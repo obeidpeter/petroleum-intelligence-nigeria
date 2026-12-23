@@ -62,6 +62,7 @@ Figures that no script can read, such as those in a scanned page, go through `np
    - Compare something in every file with `compare()`: parts with totals, or one file with another. Without a check, nothing is loaded. Name a known fault of the publisher in `except`, with the reason. It fails once the fault is gone.
    - In a workbook, expect a fixed number of rows, and stop at a row that has figures and no month. A merged cell holds its value in the first cell only.
    - Give `publisherDate` when the file prints the day it was published. It tells which of two files is newer.
+   - When the rows of a table are from several files, such as one for each year, give `rowFiles` with the file of each row. Each row is then published with its own file, and each file gets a release record.
    - A file that only confirms another one needs no entry in `documents`.
 
 3. **Write a balance** in `data/balances/` when series add up. See [data.md](data.md#balances).

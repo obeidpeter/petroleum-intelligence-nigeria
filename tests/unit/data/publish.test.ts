@@ -148,6 +148,31 @@ test('a CSV file says where each figure is from', () => {
   );
 });
 
+test('a table from several files says for each row which file it is from', () => {
+  const data = makePublished();
+  data.releases.push({
+    ...release,
+    id: 'gas-2024',
+    title: 'Gas report, 2024',
+    fileUrl: 'https://publisher.example/gas-2024.pdf',
+    sha256: 'b'.repeat(64),
+    retrievedOn: '2025-03-01',
+    covers: { from: '2024-01', to: '2024-12' },
+  });
+  data.tables[0]!.rowReleases = ['gas-2024', release.id];
+  const files = publishFiles(data);
+  assert.deepEqual(files.get('/data/v1/tables/gas-buyers.csv')?.split('\r\n').slice(1, 3), [
+    '"Power","60","2024-01 to 2024-12","","Test publisher, Gas report, 2024","https://publisher.example/gas-2024.pdf","2025-03-01"',
+    '"Homes ""and"" shops","","2025-01 to 2025-03","","Test publisher, Gas report, first quarter","https://publisher.example/gas-q1.pdf","2025-04-01"',
+  ]);
+  const { releases, rowReleases } = json(files, 'tables/gas-buyers.json');
+  assert.deepEqual(rowReleases, ['gas-2024', 'gas-q1']);
+  assert.deepEqual(
+    (releases as Entity.Release[]).map(({ id }) => id),
+    ['gas-q1', 'gas-2024'],
+  );
+});
+
 test('a JSON file has the description, the credit and the files of the publisher', () => {
   const files = publishFiles(makePublished());
   const { observations, releases, sources, credit, rule, unit } = json(files, 'series/gas.json');
