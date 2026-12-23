@@ -1,0 +1,245 @@
+{
+  "checkedOn": "2026-12-23",
+  "boundary": {
+    "name": "Nigeria states and Federal Capital Territory (ADM1)",
+    "publisher": "GRID3 via geoBoundaries gbOpen",
+    "vintage": "2022",
+    "release": "2026-11-02",
+    "unitCount": 37,
+    "boundaryId": "NGA-ADM1-27671186",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "url": "https://www.geoboundaries.org/api/current/gbOpen/NGA/ADM1/",
+    "sourceDownload": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/NGA/ADM1/geoBoundaries-NGA-ADM1_simplified.geojson",
+    "localFile": "nga-adm1-pilot.geojson",
+    "adaptations": "Generalised to 0.025 degrees for a national overview and coordinates rounded to three decimal places. Federal Capital Territory display name shortened to FCT.",
+    "credit": "GRID3 via geoBoundaries gbOpen, Nigeria ADM1 (2022), CC BY 4.0. Generalised for the pilot."
+  },
+  "coverage": "Selected publicly documented examples only. Absence from the map carries no inference about the existence of assets or local business demand. Asset existence and broad geography are source-confirmed. All display geometry is approximate. Asset marks use broad locality or regional anchors, and pipeline lines are schematic links between broad localities, with no operational alignment or facility coordinates.",
+  "layers": [
+    {
+      "id": "field",
+      "label": "Oil & gas fields"
+    },
+    {
+      "id": "pipeline",
+      "label": "Pipelines"
+    },
+    {
+      "id": "processing",
+      "label": "Gas processing plants"
+    },
+    {
+      "id": "terminal",
+      "label": "Terminals"
+    },
+    {
+      "id": "refinery",
+      "label": "Refineries"
+    }
+  ],
+  "assets": [
+    {
+      "id": "bonga",
+      "name": "Bonga field",
+      "layer": "field",
+      "sector": "Upstream",
+      "geography": "Deep offshore Niger Delta",
+      "states": [],
+      "precision": "Approximate region",
+      "point": [
+        4.4,
+        4.0
+      ],
+      "description": "Shell and TotalEnergies identify Bonga as a deepwater oil field offshore Nigeria within the OML 118 production sharing contract.",
+      "sourcePeriod": "2025 partner announcement",
+      "sourceDate": "2025-05-29",
+      "sourceName": "TotalEnergies",
+      "url": "https://totalenergies.com/newsroom/nigeria-totalenergies-divests-its-non-operated-interest-bonga-field/?lang=eng"
+    },
+    {
+      "id": "akk",
+      "name": "Ajaokuta–Kaduna–Kano pipeline",
+      "layer": "pipeline",
+      "sector": "Midstream",
+      "geography": "Kogi to northern demand centres via the FCT area",
+      "states": [
+        "Kogi",
+        "FCT",
+        "Kaduna",
+        "Kano"
+      ],
+      "precision": "Schematic corridor",
+      "point": [
+        7.2,
+        9.0
+      ],
+      "route": [
+        [
+          6.7,
+          7.5
+        ],
+        [
+          7.2,
+          9.0
+        ],
+        [
+          7.5,
+          10.6
+        ],
+        [
+          8.6,
+          12.1
+        ]
+      ],
+      "description": "NNPC announced first gas in Abuja on 14 December 2026, with Kaduna and Kano deliveries expected in 2027. Mapped segments depict the named corridor; delivery status varies along it.",
+      "sourcePeriod": "December 2026 milestone",
+      "sourceDate": "2026-12-16",
+      "sourceName": "NNPC Limited",
+      "url": "https://www.nnpcgroup.com/insights/press-release-akk-nnpc-delivers-first-gas-to-abuja"
+    },
+    {
+      "id": "ob3",
+      "name": "Obiafu–Obrikom–Oben pipeline",
+      "layer": "pipeline",
+      "sector": "Midstream",
+      "geography": "Southern gas network, Rivers to Edo via Delta",
+      "states": [
+        "Rivers",
+        "Delta",
+        "Edo"
+      ],
+      "precision": "Schematic corridor",
+      "point": [
+        6.4,
+        5.9
+      ],
+      "route": [
+        [
+          6.7,
+          5.3
+        ],
+        [
+          6.4,
+          5.9
+        ],
+        [
+          5.9,
+          6.3
+        ]
+      ],
+      "description": "NNPC identifies OB3 as a link between the eastern and western gas networks. NNPC reported completing the pipeline in August 2026. The map shows a schematic corridor.",
+      "sourcePeriod": "November 2026 operator announcement",
+      "sourceDate": "2026-11-03",
+      "sourceName": "NNPC Limited",
+      "url": "https://nnpcgroup.com/insights/press-release-adipec-2026-we-have-added-600-000-bpd-to-oil-output-ojulari-says-reforms-have-positioned-nigeria-for-new-energy-investment"
+    },
+    {
+      "id": "anoh",
+      "name": "ANOH Gas Processing Plant",
+      "layer": "processing",
+      "sector": "Midstream",
+      "geography": "Ohaji area, Imo",
+      "states": [
+        "Imo"
+      ],
+      "precision": "Approximate locality",
+      "point": [
+        6.9,
+        5.4
+      ],
+      "description": "Seplat Energy reported the plant’s commissioning on 15 May 2024. This event confirms commissioning, while actual throughput needs a period-specific operating source.",
+      "sourcePeriod": "May 2024 commissioning",
+      "sourceDate": "2024-05-15",
+      "sourceName": "Seplat Energy",
+      "url": "https://seplatpetroleum.com/news-media/news/president-bola-tinubu-commissions-anoh-gas-processing-plant/"
+    },
+    {
+      "id": "ahl",
+      "name": "AHL Gas Processing Plant expansion",
+      "layer": "processing",
+      "sector": "Midstream",
+      "geography": "Kwale area, Delta",
+      "states": [
+        "Delta"
+      ],
+      "precision": "Approximate locality",
+      "point": [
+        6.3,
+        5.7
+      ],
+      "description": "NNPC reported the commissioning of the AHL Gas Processing Plant expansion among three gas projects in May 2024.",
+      "sourcePeriod": "May 2024 commissioning",
+      "sourceDate": "2024-05-15",
+      "sourceName": "NNPC Limited",
+      "url": "https://www.nnpcgroup.com/insights/fg-reiterates-commitment-to-utilise-gas-for-economic-growth-prosperity-as-tinubu-lauds-nnpc-ltd-partners-over-three-commissioned-gas-projects-1"
+    },
+    {
+      "id": "bonny",
+      "name": "Bonny River Terminal",
+      "layer": "terminal",
+      "sector": "Midstream",
+      "geography": "Bonny area, Rivers",
+      "states": [
+        "Rivers"
+      ],
+      "precision": "Approximate locality",
+      "point": [
+        7.2,
+        4.5
+      ],
+      "description": "Seplat Energy reported the first domestic LPG supply from the Bonny River Terminal in Rivers State in August 2025. A terminal listing does not imply access to wholesale supply or a vendor contract.",
+      "sourcePeriod": "August 2025 first domestic LPG supply",
+      "sourceDate": "2025-08-18",
+      "sourceName": "Seplat Energy",
+      "url": "https://seplatpetroleum.com/news-media/news/seplat-energy-lifts-first-domestic-cooking-gas-lpg-boosts-nigeria-s-energy-security/"
+    },
+    {
+      "id": "dangote",
+      "name": "Dangote Petroleum Refinery",
+      "layer": "refinery",
+      "sector": "Downstream",
+      "geography": "Lekki area, Lagos",
+      "states": [
+        "Lagos"
+      ],
+      "precision": "Approximate locality",
+      "point": [
+        4.0,
+        6.5
+      ],
+      "description": "Dangote identifies its integrated refining and petrochemicals facility in the Lekki Free Zone in Lagos.",
+      "sourcePeriod": "Operator profile checked December 2026",
+      "sourceDate": null,
+      "sourceName": "Dangote Petroleum Refinery",
+      "url": "https://refinery.dangote.com/about-us/"
+    },
+    {
+      "id": "port-harcourt",
+      "name": "Port Harcourt Refining Company",
+      "layer": "refinery",
+      "sector": "Downstream",
+      "geography": "Eleme area, Rivers",
+      "states": [
+        "Rivers"
+      ],
+      "precision": "Approximate locality",
+      "point": [
+        7.2,
+        4.8
+      ],
+      "description": "NNPC’s December 2026 statement describes a rehabilitation partnership and planned 2027 mobilisation. The map entry does not indicate current production.",
+      "sourcePeriod": "December 2026 rehabilitation update",
+      "sourceDate": "2026-12-15",
+      "sourceName": "NNPC Limited",
+      "url": "https://www.nnpcgroup.com/insights/press-statement-nnpc-limited-confirms-49-ownership-in-technical-equity-partnership-reveals-mobilisation-plan-for-warri-port-harcourt-refineries",
+      "sourceLinks": [
+        {
+          "sourceName": "Nigerian Content Development and Monitoring Board",
+          "url": "https://www.ncdmb.gov.ng/ncdmb-acquires-20-equity-in-100kbpd-refinery-project/",
+          "supports": "Broad Eleme, Rivers geography"
+        }
+      ]
+    }
+  ]
+}

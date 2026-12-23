@@ -1,2 +1,29 @@
-# petroleum-intelligence-nigeria
-Petroleum Intelligence Nigeria pilot with public oil and gas data, a GIS atlas, evidence assistant and entrepreneur roadmaps.
+# Petroleum Intelligence Nigeria
+
+Owner-private Sites pilot for ministry review. The published content uses public petroleum records. The reviewer test fixture is synthetic and available only to a server-side role.
+
+## Run the pilot
+
+Use Node.js 22 or later. There are no runtime dependencies to install.
+
+```sh
+npm run build
+npm test
+npm run dev
+```
+
+The build validates the source, status, period and value of each series, checks crude and combined oil consistency, verifies the gas relationship, checks atlas and founder references, and bundles the Cloudflare Worker deployment. Development serves the compiled output. A narrow viewport QA iframe is available locally at `/__qa/mobile`. Build again after edits.
+
+## Refresh public data
+
+1. Check the regulator publications linked in `data/sources.json`. Keep each verified source release in the steward's controlled evidence archive. Record a publication date, reporting period, methodology, geography, units, limitations, reuse and cadence. Retain a copy and checksum under the regulator's reuse terms.
+2. Add a new source entry with a unique ID. Keep older source entries where observations still reference them. Enter only verified national monthly observations. Keep records with zero separate from `null` and status `missing`. Use the source's stated provisional or reported status and record documented revisions.
+3. Prepare a reviewed JSON file containing `checkedOn` and an `observations` array. Each observation has `metric`, `period` (YYYY-MM), `value`, `status` and `source` (source ID). If a previously reported number changes, add `revisionNote`. Run `node scripts/import-series.mjs /absolute/path/reviewed-observations.json`.
+4. Review the change list and Git diff. Compare values and units against the original table. Repeat the build, update snapshot expectations in tests when the verified values change, and test filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
+5. Check GIS assets and founder permit or estimate sources on their own schedules. Edit the cited asset profile in `data/gis.json` and verify its geographic precision. Review regulator guidance and dated quotes before changing founder cost or permit assumptions.
+
+## Permissions and AI
+
+Cloudflare Sites provides authenticated visitor identity in `oai-authenticated-user-id`. Grant any future synthetic reviewer role using the restricted `REVIEWER_USER_IDS` Sites secret with approved, site-specific IDs. The hosted pilot is configured without reviewer IDs. The local test calls the Worker with a synthetic trusted identity and checks both the denied and allowed results. Production identity trust and data classification require review before loading any internal dataset.
+
+The assistant uses text matching and allowlisted operations over the same structured data as the dashboard. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.
