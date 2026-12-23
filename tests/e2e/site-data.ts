@@ -58,17 +58,19 @@ const defined = <T>(value: T | undefined, label: string): T => {
 const shown = <T extends { id: string }>(name: 'series' | 'assets' | 'routes' | 'glossary') =>
   readAll<T>(name).filter(({ id }) => publicScope[name].includes(id));
 
+const releases = readAll<{ id: string; source: string }>('releases');
+
 export const metrics = Object.fromEntries(
-  shown<Metric>('series').map((series) => [
-    series.id,
-    {
-      ...series,
-      observations: series.observations
-        .filter(({ period }) => period >= publicScope.month)
-        // The public dataset is older than the status for a month that is still to come.
-        .map((row) => (row.status === 'not_yet_published' ? { ...row, status: 'missing' } : row)),
-    },
-  ]),
+  shown<Metric>('series').map((series) => {
+    const observations = series.observations
+      .filter(({ period }) => period >= publicScope.month)
+      // The public dataset is older than the status for a month that is still to come.
+      .map((row) => (row.status === 'not_yet_published' ? { ...row, status: 'missing' } : row));
+    // A series can name a source for all its years, and the months shown can have their own.
+    const own = releases.filter(({ id }) => observations.some(({ release }) => release === id));
+    const [source = series.source, ...others] = new Set(own.map((release) => release.source));
+    return [series.id, { ...series, source: others.length ? series.source : source, observations }];
+  }),
 );
 const usedReleases = new Set(
   Object.values(metrics).flatMap(({ observations }) => observations.map(({ release }) => release)),
@@ -83,9 +85,7 @@ const boundary = read<{ localFile: string; source: string }>('geo/boundary.json'
 const listed = new Set([
   boundary.source,
   ...Object.values(metrics).map((series) => series.source),
-  ...readAll<{ id: string; source: string }>('releases')
-    .filter(({ id }) => usedReleases.has(id))
-    .map((release) => release.source),
+  ...releases.filter(({ id }) => usedReleases.has(id)).map((release) => release.source),
   ...shown<{ id: string; cites: { source: string }[] }>('glossary').flatMap((term) =>
     term.cites.map((cite) => cite.source),
   ),

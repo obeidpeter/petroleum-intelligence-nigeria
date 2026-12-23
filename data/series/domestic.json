@@ -9,9 +9,10 @@
   "frequency": "monthly",
   "geography": "NG",
   "grain": "national",
-  "source": "gas",
+  "source": "nuprc-gas-production-status",
   "description": "Monthly domestic gas sales recorded by NUPRC, one indicator of domestic supply. The series does not measure all deliveries or demand.",
-  "partOf": "gas",
+  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "partOf": "gas-utilised",
   "display": {
     "unit": "Bscf/d",
     "divisor": 1000,
@@ -23,17 +24,142 @@
   },
   "cadence": { "lagDays": 14 },
   "observations": [
-    { "period": "2026-01", "value": 64765.46, "status": "reported" },
-    { "period": "2026-02", "value": 56925.03, "status": "reported" },
-    { "period": "2026-03", "value": 60728.67, "status": "reported" },
-    { "period": "2026-04", "value": 64718.89, "status": "reported" },
-    { "period": "2026-05", "value": 70320.67, "status": "reported" },
-    { "period": "2026-06", "value": 67577.97, "status": "reported" },
-    { "period": "2026-07", "value": 65548.78, "status": "provisional" },
-    { "period": "2026-08", "value": 66195, "status": "provisional" },
-    { "period": "2026-09", "value": null, "status": "missing" },
-    { "period": "2026-10", "value": null, "status": "missing" },
-    { "period": "2026-11", "value": null, "status": "missing" },
-    { "period": "2026-12", "value": null, "status": "missing" }
+    { "period": "2021-01", "value": 49124.81, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-02", "value": 44977.98, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-03", "value": 45245.66, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-04", "value": 45506.07, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-05", "value": 54797.29, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-06", "value": 51279.01, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-07", "value": 51867.88, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-08", "value": 51046.85, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-09", "value": 45204.54, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-10", "value": 47496.76, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-11", "value": 46740.6, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2021-12", "value": 47605.05, "status": "reported", "release": "nuprc-gas-2021" },
+    { "period": "2022-01", "value": 50397.52, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-02", "value": 47517.93, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-03", "value": 48856.45, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-04", "value": 47060.23, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-05", "value": 48025.31, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-06", "value": 47421.61, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-07", "value": 47014.93, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-08", "value": 46756.99, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-09", "value": 45661.63, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-10", "value": 43413.54, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-11", "value": 47480.56, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2022-12", "value": 49721.87, "status": "reported", "release": "nuprc-gas-2022" },
+    { "period": "2023-01", "value": 55497.12, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-02", "value": 53019.66, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-03", "value": 53378.94, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-04", "value": 54708.22, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-05", "value": 53168.08, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-06", "value": 45959.63, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-07", "value": 53735.6, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-08", "value": 52212.85, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-09", "value": 56477.36, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-10", "value": 58777.24, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-11", "value": 59926.18, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2023-12", "value": 53068.7, "status": "reported", "release": "nuprc-gas-2023" },
+    { "period": "2024-01", "value": 49310.73, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-02", "value": 43810.09, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-03", "value": 53857.68, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-04", "value": 52795.52, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-05", "value": 55496.72, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-06", "value": 52979.84, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-07", "value": 59590.72, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-08", "value": 53957.27, "status": "reported", "release": "nuprc-gas-2024" },
+    { "period": "2024-09", "value": 56867.21, "status": "reported", "release": "nuprc-gas-2024" },
+    {
+      "period": "2024-10",
+      "value": 64895.29,
+      "status": "provisional",
+      "release": "nuprc-gas-2024"
+    },
+    {
+      "period": "2024-11",
+      "value": 63097.24,
+      "status": "provisional",
+      "release": "nuprc-gas-2024"
+    },
+    { "period": "2024-12", "value": 66986.5, "status": "provisional", "release": "nuprc-gas-2024" },
+    { "period": "2025-01", "value": 64206.09, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-02", "value": 58473.65, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-03", "value": 64303.75, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-04", "value": 70442.91, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-05", "value": 72966.26, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-06", "value": 69443.16, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-07", "value": 70620.9, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-08", "value": 71378.32, "status": "reported", "release": "nuprc-gas-2025" },
+    { "period": "2025-09", "value": 64560.55, "status": "reported", "release": "nuprc-gas-2025" },
+    {
+      "period": "2025-10",
+      "value": 61893.38,
+      "status": "provisional",
+      "release": "nuprc-gas-2025"
+    },
+    {
+      "period": "2025-11",
+      "value": 56240.13,
+      "status": "provisional",
+      "release": "nuprc-gas-2025"
+    },
+    {
+      "period": "2025-12",
+      "value": 56085.69,
+      "status": "provisional",
+      "release": "nuprc-gas-2025"
+    },
+    {
+      "period": "2026-01",
+      "value": 64765.46,
+      "status": "reported",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-02",
+      "value": 56925.03,
+      "status": "reported",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-03",
+      "value": 60728.67,
+      "status": "reported",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-04",
+      "value": 64718.89,
+      "status": "reported",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-05",
+      "value": 70320.67,
+      "status": "reported",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-06",
+      "value": 67577.97,
+      "status": "reported",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-07",
+      "value": 65548.78,
+      "status": "provisional",
+      "release": "nuprc-gas-2026-08"
+    },
+    {
+      "period": "2026-08",
+      "value": 66195,
+      "status": "provisional",
+      "release": "nuprc-gas-2026-08"
+    },
+    { "period": "2026-09", "value": null, "status": "not_yet_published" },
+    { "period": "2026-10", "value": null, "status": "not_yet_published" },
+    { "period": "2026-11", "value": null, "status": "not_yet_published" },
+    { "period": "2026-12", "value": null, "status": "not_yet_published" }
   ]
 }
