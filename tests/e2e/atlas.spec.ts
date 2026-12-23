@@ -1,15 +1,12 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { directoryEntry, expect, test, textStart } from './fixtures.ts';
 import { assets, layers, routes } from './site-data.ts';
 
 const map = (page: Page) => page.getByRole('group', { name: /Nigeria map/ });
-const pin = (page: Page, name: string) => map(page).getByRole('button', { name });
+/** The accessible name of a pin is the name of the asset and the precision of its position. */
+const pin = (page: Page, name: string) =>
+  map(page).getByRole('button', { name: textStart(`${name} · `) });
 const profile = (page: Page) => page.getByRole('article', { name: 'Selected asset profile' });
-const entry = (page: Page, name: string) =>
-  page
-    .getByRole('region', { name: 'Asset directory' })
-    .getByRole('button')
-    .filter({ hasText: name });
 
 test('a map pin is selected with Enter or Space and keeps the focus', async ({ page }) => {
   await page.goto('/#atlas');
@@ -25,7 +22,7 @@ test('a map pin is selected with Enter or Space and keeps the focus', async ({ p
     await expect(pin(page, name)).toHaveAttribute('aria-pressed', 'true');
     await expect(pin(page, name)).toBeFocused();
     await expect(map(page).getByRole('button', { pressed: true })).toHaveCount(1);
-    await expect(entry(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(directoryEntry(page, name)).toHaveAttribute('aria-pressed', 'true');
     await expect(profile(page).getByRole('heading', { name, exact: true })).toBeVisible();
   }
 });
@@ -56,11 +53,12 @@ test('a roadmap links to the assets of its route', async ({ page }) => {
 test('the selected pin is the last one, so that it is drawn on top', async ({ page }) => {
   await page.goto('/#atlas');
   const label = await map(page).getByRole('button').first().getAttribute('aria-label');
-  const name = assets.find((asset) => label?.startsWith(asset.name))?.name ?? 'no known asset';
+  const name =
+    assets.find((asset) => label?.startsWith(`${asset.name} · `))?.name ?? 'no known asset';
   await expect(map(page).getByRole('button').last()).not.toHaveAccessibleName(label ?? '');
-  await entry(page, name).click();
-  await expect(map(page).getByRole('button').last()).toHaveAccessibleName(new RegExp(name));
-  await expect(entry(page, name)).toBeFocused();
+  await directoryEntry(page, name).click();
+  await expect(map(page).getByRole('button').last()).toHaveAccessibleName(textStart(`${name} · `));
+  await expect(directoryEntry(page, name)).toBeFocused();
 });
 
 test('zooming keeps the focus on the zoom controls', async ({ page }) => {
@@ -83,7 +81,7 @@ test('the atlas stays as it was left', async ({ page }) => {
   await page.goto('/#atlas');
   const name = assets[0]?.name ?? '';
   await page.getByLabel('Find by asset, state or area').fill(name);
-  await entry(page, name).click();
+  await directoryEntry(page, name).click();
   await page.getByRole('button', { name: 'List only' }).click();
   await page.evaluate(() => (location.hash = '#sources'));
   await expect(page.getByRole('heading', { level: 1, name: 'Sources & methods' })).toBeVisible();

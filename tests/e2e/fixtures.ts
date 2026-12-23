@@ -26,4 +26,15 @@ export async function expectNoHorizontalOverflow(page: Page) {
   expect(width, 'page width').toBeLessThanOrEqual(viewport?.width ?? 0);
 }
 
+/** Matches text that starts with exactly these words. One name can be a part of another. */
+export const textStart = (words: string): RegExp =>
+  new RegExp(`^${words.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}`);
+
+/** The button of one asset in the list next to the map. */
+export const directoryEntry = (page: Page, name: string) =>
+  page
+    .getByRole('region', { name: 'Asset directory' })
+    .getByRole('button')
+    .filter({ has: page.getByText(name, { exact: true }) });
+
 export { expect };
