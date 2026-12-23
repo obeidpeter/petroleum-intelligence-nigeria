@@ -48,6 +48,8 @@ Records name a source by its id. The title, the publisher and the address are ke
 
 The status `not-applicable` also allows `link` only. It is for a page that the site only links to.
 
+A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule that readers have to meet, not a figure of a dataset. A route, a guide section or an event may state it in our own words, with the section, whatever the policy. Sources with the status `restricted` are the exception: no amount is taken from them.
+
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
 
 ## Figures and where they come from

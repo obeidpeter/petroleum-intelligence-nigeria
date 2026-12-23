@@ -283,9 +283,10 @@
       "intent": "regulator",
       "operation": "describe",
       "entities": ["ncdmb"],
-      "cites": ["ncdmb-jqs"],
-      "mentions": ["local content"]
-    }
+      "cites": ["nogic-jqs"],
+      "mentions": ["Nigerian Content"]
+    },
+    "note": "The board that carries out the Nigerian content law."
   },
   {
     "id": "persona-reporter-019",

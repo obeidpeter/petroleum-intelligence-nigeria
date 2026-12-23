@@ -59,14 +59,20 @@
       "intent": ["asset", "state"],
       "operation": ["list", "locate"],
       "entities": [
-        "pinnacle-lekki-terminal",
-        "nipco-apapa-terminal",
+        "11-plc-apapa-terminal",
+        "ardova-ijora-lpg-terminal",
+        "conoil-apapa-depot",
         "eterna-ibafon-depot",
-        "conoil-apapa-depot"
+        "hogl-honeywell-depot",
+        "mrs-apapa-terminal",
+        "nipco-apapa-lpg-terminal",
+        "nipco-apapa-terminal",
+        "pinnacle-lekki-terminal",
+        "rainoil-ijegun-depot"
       ],
-      "notEntities": ["suleja-products-depot", "matrix-warri-terminal"]
+      "notEntities": ["suleja-products-depot", "rainoil-calabar-depot", "matrix-warri-terminal"]
     },
-    "note": "map-022 asks about depots in Lagos too and still expects not_covered, from the time before the depot layer."
+    "note": "The same question as map-022 in Nigerian Pidgin: every depot on the map in Lagos, and none elsewhere."
   },
   {
     "id": "assets-depots-005",
@@ -196,6 +202,7 @@
     "origin": "persona",
     "expect": {
       "kind": "not_covered",
+      "topic": "asset-activity",
       "avoids": ["127", "220"]
     },
     "note": "Truck counts for a single depot are not published here. The record may be linked."

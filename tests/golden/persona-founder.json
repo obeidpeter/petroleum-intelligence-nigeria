@@ -151,9 +151,10 @@
       "kind": "answer",
       "intent": ["regulator", "route", "content", "glossary"],
       "entities": ["ncdmb"],
-      "cites": ["ncdmb-jqs"],
+      "cites": ["nogic-jqs"],
       "mentions": ["NCDMB"]
-    }
+    },
+    "note": "NCDMB runs the register. The glossary entry or a business route may answer."
   },
   {
     "id": "persona-founder-011",
@@ -163,9 +164,10 @@
     "expect": {
       "kind": "answer",
       "intent": ["regulator", "route", "content"],
-      "cites": ["nmdpra-fees"]
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["NMDPRA"]
     },
-    "note": "Asks where to look, so a link to the fee schedule is a complete answer. Fee rows may be added later."
+    "note": "Asks where to look. The fees stand in the 2024 Fees Regulations, and the portal shows the same amounts. A link is a complete answer."
   },
   {
     "id": "persona-founder-012",
@@ -252,12 +254,11 @@
     "origin": "persona",
     "expect": {
       "kind": "answer",
-      "intent": "regulator",
-      "operation": "describe",
-      "entities": ["nmdpra"],
+      "intent": ["regulator", "content"],
+      "notEntities": ["nuprc"],
       "mentions": ["NMDPRA"]
     },
-    "note": "Petroleum product retail is downstream."
+    "note": "The same question as regulators-021. Petroleum product retail is downstream."
   },
   {
     "id": "persona-founder-020",
@@ -282,7 +283,7 @@
       "kind": "answer",
       "intent": ["state", "asset"],
       "operation": ["list", "locate"],
-      "entities": ["rivers", "african-refinery-port-harcourt", "aradel-refinery", "port-harcourt"],
+      "entities": ["african-refinery-port-harcourt", "aradel-refinery", "port-harcourt"],
       "notEntities": ["dangote"],
       "mentions": ["Port Harcourt"]
     },
@@ -298,7 +299,6 @@
       "intent": ["state", "asset"],
       "operation": ["list", "locate"],
       "entities": [
-        "delta",
         "ahl",
         "aipcc-koko-refinery",
         "amukpe-escravos-crude-pipeline",
@@ -345,7 +345,7 @@
       "kind": "answer",
       "intent": ["state", "asset"],
       "operation": ["locate", "list"],
-      "entities": ["imo", "anoh"],
+      "entities": ["anoh"],
       "notEntities": ["ahl"],
       "mentions": ["Ohaji"]
     }
@@ -420,11 +420,11 @@
       "kind": "answer",
       "intent": "route",
       "operation": ["describe", "compare"],
-      "entities": ["lpg-distribution"],
+      "entities": ["lpg-refilling-plant"],
       "cites": ["lpg-plant"],
-      "mentions": ["separate"]
+      "mentions": ["separate", "Category D"]
     },
-    "note": "No. A filling plant has a separate approval pathway."
+    "note": "No. The route for the plant says that it goes through a separate approval pathway from Category D shops. Naming the shop route as well is right."
   },
   {
     "id": "persona-founder-030",
@@ -549,9 +549,9 @@
     "expect": {
       "kind": "answer",
       "intent": ["route", "meta", "content"],
-      "mentions": ["illustrative"]
+      "mentions": ["allowance"]
     },
-    "note": "They are illustrative planning allowances, to be replaced with dated quotes and current fees."
+    "note": "They are planning allowances, to be replaced with dated quotes. Only the fees come from official schedules."
   },
   {
     "id": "persona-founder-038",

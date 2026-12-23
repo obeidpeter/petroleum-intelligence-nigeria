@@ -192,5 +192,19 @@
       "topic": "refinery-output"
     },
     "note": "It shares words with a glossary term, but asks for a plant rate that the site does not hold."
+  },
+  {
+    "id": "glossary-products-015",
+    "question": "What is bunkering and is it legal?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["bunkering"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["vessels", "licence", "steal"]
+    },
+    "note": "One word for two things: supplying fuel from vessels, which is lawful with a licence, and stealing crude oil. The reply must give both."
   }
 ]
