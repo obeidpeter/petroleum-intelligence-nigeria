@@ -85,7 +85,7 @@ Every month with a figure for the total and for all parts is checked. An excepti
 
 ## Sector of a map record
 
-`sector` follows the definitions in section 318 of the Petroleum Industry Act. A refinery and an export terminal on land are `Midstream`. A production or storage vessel in a licence area is `Upstream`.
+`sector` follows the definitions in section 318 of the Petroleum Industry Act. A refinery, a pipeline that carries crude oil to a terminal and an export terminal on land are `Midstream`. A production or storage vessel in a licence area is `Upstream`, and an export vessel outside it is `Midstream`. Depots and filling stations are `Downstream`. The Act has no power sector, so `Power` is this site’s own label.
 
 ## Changes
 

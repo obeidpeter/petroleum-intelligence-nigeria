@@ -3,7 +3,7 @@
   "name": "Cawthorne FSO",
   "aliases": ["Cawthorne terminal", "Cawthorne export terminal", "OML 18 terminal"],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Offshore Bonny",
   "states": [],
   "offshore": true,
