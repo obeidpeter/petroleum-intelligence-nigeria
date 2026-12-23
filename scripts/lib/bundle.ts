@@ -81,6 +81,8 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
 async function bundle(options: Omit<esbuild.BuildOptions, 'metafile' | 'write'>) {
   const result = await esbuild.build({
     absWorkingDir: root,
+    // File names depend on the paths of packages. These stay the same when node_modules is a link.
+    preserveSymlinks: true,
     bundle: true,
     format: 'esm',
     target: 'es2022',
