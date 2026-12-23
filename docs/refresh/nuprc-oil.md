@@ -39,7 +39,7 @@ The site shows national figures and shares only, because no terms for reusing th
 | Status            | `reported`                                         | `provisional`, because the title says so |
 
 - The status follows the title. When a new file no longer says "provisional", its months become `reported`.
-- "-" stands for a month to come, and for a terminal without a figure. The file does not say whether the second means zero. The national total is therefore the printed one, never a sum.
+- "-" stands for a month to come, and for a terminal without a figure. Some cells have 0.00 instead. A month in which all national figures are "-" or zero has no figure: it is `not_yet_published`, or `missing` when a later month has figures. The file does not say whether the dash of a terminal means zero. The national total is therefore the printed one, never a sum.
 - The name of a terminal with a blend stands on any of its three rows. The same terminal can have another row further down for condensate that is not blended. Both count.
 - NUPRC renames, adds and drops terminals. That needs no change to the extractor.
 
@@ -61,5 +61,7 @@ The report for 2025 has the months in Table 13. The report for 2024 has no such 
 
 ## Known differences
 
-- Condensate for 2025 is 27.2% to 52.9% higher in the monthly table than in the annual report. The series keeps the monthly table, because reconciled months exist for 2025 only.
+- Condensate for 2025 is 27.2% to 52.9% higher in the monthly table than in the annual report. The series keeps the monthly table, because reconciled months exist for 2025 only. The note on each month of `combined` also shows on condensate, because a derived month keeps the notes of its inputs.
+- For 2024, the annual report for 2025 gives reconciled figures for the year only (Table 11). In the monthly table crude oil is 2.2% higher, condensate 1.1% lower and the total 1.8% higher. The method of both series says so.
+- The files for 2024 and 2025 have three decimals and the one for 2026 has two. The data keeps all of them. Texts show two, so that no figure gets a decimal that NUPRC did not print.
 - A news item of NUPRC from October 2026 gives a volume as "1,687,710 million barrels", which cannot be right. This extractor reads no news items.

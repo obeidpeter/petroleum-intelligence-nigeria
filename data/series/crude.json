@@ -17,7 +17,7 @@
   "grain": "national",
   "source": "oil",
   "description": "Crude oil produced in Nigeria, without condensate, as an average for each day of the month. It is a national figure. OPEC quotas are for crude oil, so this is the series to set against them.",
-  "method": "The national daily average for crude oil that NUPRC prints in its monthly table. NUPRC heads the table for 2026 “provisional”, so the site marks those months as provisional. For 2025, NUPRC’s annual report later gave reconciled figures. This series is between 3.1% below and 0.4% above them in single months, and 1.5% below them for the year. The table of reconciled figures for 2025 has each month.",
+  "method": "The national daily average for crude oil that NUPRC prints in its monthly table. NUPRC heads the table for 2026 “provisional”, so the site marks those months as provisional. For 2025, NUPRC’s annual report later gave reconciled figures. This series is between 3.1% below and 0.4% above them in single months, and 1.5% below them for the year. The table of reconciled figures for 2025 has each month. For 2024 the report gives a figure for the year only, and this series is 2.2% above it.",
   "partOf": "combined",
   "display": {
     "unit": "m b/d",

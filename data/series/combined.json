@@ -19,7 +19,7 @@
   "grain": "national",
   "source": "oil",
   "description": "Crude oil and condensate produced in Nigeria, together, as an average for each day of the month. It is a national figure for all the terminals and streams in NUPRC’s monthly table, which has no figures by state.",
-  "method": "The national daily average that NUPRC prints as the total in its monthly table. It is not added up again. NUPRC heads the table for 2026 “provisional”, so the site marks those months as provisional. For 2025, NUPRC’s annual report later gave reconciled figures. This series is 0.2% to 3.6% above them in single months and 1.7% above them for the year, and the note on each month gives the reconciled figure. For 2024 only a reconciled total for the year was found, and this series is 1.8% above it.",
+  "method": "The national daily average that NUPRC prints as the total in its monthly table. It is not added up again. NUPRC heads the table for 2026 “provisional”, so the site marks those months as provisional. For 2025, NUPRC’s annual report later gave reconciled figures. This series is 0.2% to 3.6% above them in single months and 1.7% above them for the year, and the note on each month gives the reconciled figure. For 2024 the report gives reconciled figures for the year only, and this series is 1.8% above the total.",
   "display": {
     "unit": "m b/d",
     "divisor": 1000,
