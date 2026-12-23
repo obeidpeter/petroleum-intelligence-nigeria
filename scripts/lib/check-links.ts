@@ -27,6 +27,8 @@ export interface LinkResult extends Address {
   redirects: string[];
   /** Why the outcome is not "ok". */
   reason?: string;
+  /** There was no request, because the site had stopped answering. */
+  isSkipped?: true;
 }
 
 /** Hosts that are visited at the same time. */
@@ -56,6 +58,10 @@ export function collectAddresses(files: DataFiles): Address[] {
     visit(files[path], path, '');
   return [...found.values()];
 }
+
+/** Only records of releases name the address. `npm run check:releases` looks at those files. */
+export const isOfRelease = ({ usedBy }: Address): boolean =>
+  usedBy.every((place) => place.startsWith('releases/'));
 
 // ---------- Visiting them ----------
 
@@ -89,8 +95,14 @@ async function visit(visitor: Visitor, address: string): Promise<Omit<LinkResult
   }
   if (arrival.state === 'not welcome')
     return { outcome: 'not checked', redirects, reason: arrival.reason };
-  const { status, reason } = arrival;
-  return { outcome: 'unreachable', ...(status && { status }), redirects, reason };
+  const { status, reason, isSkipped } = arrival;
+  return {
+    outcome: 'unreachable',
+    ...(status && { status }),
+    redirects,
+    reason,
+    ...(isSkipped && { isSkipped }),
+  };
 }
 
 // ---------- Using the results ----------
@@ -118,7 +130,7 @@ export function hasConnection(results: LinkResult[]): boolean {
 
 /**
  * Records the results in the `link` of each source whose address was checked, and changes nothing
- * else. A source that was not checked keeps its old record. Returns the paths of changed files.
+ * else. A source that was not asked for keeps its old record. Returns the paths of changed files.
  */
 export async function recordResults(
   folder: string,
@@ -130,7 +142,7 @@ export async function recordResults(
   const changed = new Map<string, Entity.Source>();
   for (const [path, source] of sourcesIn(files)) {
     const result = byUrl.get(withoutFragment(source.url));
-    if (!result || result.outcome === 'not checked') continue;
+    if (!result || result.outcome === 'not checked' || result.isSkipped) continue;
     const link = nextLink(source.link, result, result.outcome, checkedOn);
     if (JSON.stringify(link) !== JSON.stringify(source.link))
       changed.set(path, { ...source, link });

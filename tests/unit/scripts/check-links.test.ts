@@ -20,7 +20,7 @@ import { describeFailure, requireCertificateChecks } from '../../../scripts/lib/
 import { isKeptOut, type VisitPolicy } from '../../../scripts/lib/visitor.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
+import { addReleases, change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
 import { closedPort, listen } from '../../fixtures/http.ts';
 import { answer, redirect, redirectWeb, robots, site, type Page } from '../../fixtures/site.ts';
 
@@ -156,6 +156,27 @@ test('a site that does not answer is tried twice and then given up', async (t) =
   assert.equal(result.outcome, 'unreachable');
   assert.equal(result.reason, 'it did not answer in time');
   assert.deepEqual(pageRequests(requests), ['HEAD /slow', 'GET /slow']);
+});
+
+test('a site that does not answer twice in a row is left alone, and its links are not recorded', async (t) => {
+  const slow = () => {};
+  const { origin, requests } = await site(t, { '/a': slow, '/b': answer(200), '/c': slow });
+  const urls = ['a', 'b', 'c', 'd', 'e'].map((path) => `${origin}/${path}`);
+  const pages = await site(t, { '/a': slow, '/b': slow });
+  const results = await check(
+    [...urls, ...['a', 'b', 'c'].map((path) => `http://localhost:${pages.port}/${path}`)],
+    { timeoutMs: 150 },
+  );
+  // An answer in between starts the count again.
+  assert.ok(requests.includes('HEAD /e'));
+  assert.deepEqual(pageRequests(pages.requests), ['HEAD /a', 'GET /a', 'HEAD /b', 'GET /b']);
+  const last = results.at(-1);
+  assert.equal(last?.outcome, 'unreachable');
+  assert.equal(last?.isSkipped, true);
+
+  const folder = await dataFolder(t);
+  const skipped = result('oil', { outcome: 'unreachable', reason: 'no request', isSkipped: true });
+  assert.deepEqual(await recordResults(folder, [skipped], '2025-05-01'), []);
 });
 
 test('one lost connection does not matter', async (t) => {
@@ -542,6 +563,18 @@ test('without --write the command changes no file', async (t) => {
   assert.deepEqual(report['written'], []);
   assert.equal(report['results']?.length, 9);
   assert.equal(await texts(folder), before);
+});
+
+test('the files of the releases can be left to the other command', async (t) => {
+  const folder = await dataFolder(t);
+  await writeDataFiles(folder, addReleases(makeFiles()));
+  const { origin, requests } = await site(t, allPages);
+  redirectWeb(t, () => origin);
+  await runLinkCheck(['--skip-releases'], folder, policy);
+  assert.equal(pageRequests(requests).filter((request) => /\.pdf$/.test(request)).length, 0);
+  assert.ok(requests.includes('HEAD /oil'));
+  await runLinkCheck([], folder, policy);
+  assert.ok(requests.includes('HEAD /combined.pdf'));
 });
 
 test('a computer without a connection records nothing and says so', async (t) => {

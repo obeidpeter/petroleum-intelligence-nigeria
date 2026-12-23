@@ -13,20 +13,22 @@ export function requireCertificateChecks(env: NodeJS.ProcessEnv = process.env): 
 
 export const isRedirect = (status: number): boolean => [301, 302, 303, 307, 308].includes(status);
 
+const tooSlow = 'it did not answer in time';
+
 const knownFailures: Record<string, string> = {
   ENOTFOUND: 'its host name was not found',
   EAI_AGAIN: 'its host name could not be looked up',
   ECONNREFUSED: 'it refused the connection',
   ECONNRESET: 'it closed the connection',
   UND_ERR_SOCKET: 'it closed the connection',
-  ETIMEDOUT: 'it did not answer in time',
-  UND_ERR_CONNECT_TIMEOUT: 'it did not answer in time',
+  ETIMEDOUT: tooSlow,
+  UND_ERR_CONNECT_TIMEOUT: tooSlow,
 };
 
 /** Why fetch() failed, in words. The messages of Node often say only "fetch failed". */
 export function describeFailure(error: unknown): string {
   for (let cause = error; cause instanceof Error; cause = cause.cause) {
-    if (cause.name === 'TimeoutError') return 'it did not answer in time';
+    if (cause.name === 'TimeoutError') return tooSlow;
     const code = 'code' in cause && typeof cause.code === 'string' ? cause.code : '';
     if (/CERT|SIGNATURE|ERR_TLS|ERR_SSL|EPROTO/.test(code))
       return `its certificate or secure connection could not be verified (${code})`;
@@ -35,6 +37,9 @@ export function describeFailure(error: unknown): string {
   }
   return 'the request failed';
 }
+
+/** The whole time to wait was used up, and the next request may take as long. */
+export const isTimeout = (error: unknown): boolean => describeFailure(error) === tooSlow;
 
 /** Runs tasks for the same host one after the other, with a pause between them. */
 export class Turns {

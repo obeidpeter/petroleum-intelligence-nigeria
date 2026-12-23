@@ -1,7 +1,7 @@
 // Requests to other sites, for the commands that check addresses. It keeps out of closed places,
 // obeys robots.txt and leaves a pause after each request to a host. docs/operations.md explains it.
 import { posix } from 'node:path';
-import { describeFailure, isRedirect, Turns, userAgent } from './http.ts';
+import { describeFailure, isRedirect, isTimeout, Turns, userAgent } from './http.ts';
 import { noRobots, parseRobots, unescapePath, type Robots } from './robots.ts';
 
 /** A host, or some folders of it, that must never be requested automatically. */
@@ -17,6 +17,7 @@ export interface VisitPolicy {
   pauseMs: number;
   /** The longest pause that a site can ask for. */
   maxPauseMs: number;
+  /** For the beginning of an answer. */
   timeoutMs: number;
 }
 
@@ -28,13 +29,18 @@ export type Arrival = {
   | { state: 'answered'; url: URL; status: number; headers: Headers }
   /** Automated tools are asked to stay out, so there was no request. */
   | { state: 'not welcome'; reason: string }
-  /** No usable answer. */
-  | { state: 'failed'; status?: number; reason: string }
+  /** No usable answer. Skipped: there was no request, because the site had stopped answering. */
+  | { state: 'failed'; status?: number; reason: string; isSkipped?: true }
 );
 
 export const stayOut = 'the site asks automated tools to stay out';
 const maxRedirects = 10;
 const maxRobotsBytes = 500_000;
+/**
+ * A site that did not answer in time for this many addresses in a row is left alone for the rest of
+ * the run. Each one takes two long waits, so a few such sites would use up the time of the job.
+ */
+const maxTimeouts = 2;
 
 /** True for a place on the list, however its address is written. */
 export function isKeptOut(url: URL, keepOut: KeepOut[]): boolean {
@@ -93,6 +99,11 @@ export class Visitor {
   readonly #pauses = new Map<string, number>();
   /** Hosts that answered 429. They get no further request in this run. */
   readonly #tooMany = new Set<string>();
+  /**
+   * How many addresses in a row had no answer in time, by the kind of request and the host. A site
+   * can be quick to say what it has and still never deliver it.
+   */
+  readonly #timeouts = new Map<string, number>();
 
   constructor(policy: VisitPolicy) {
     this.#policy = policy;
@@ -100,7 +111,7 @@ export class Visitor {
 
   /** Asks whether something is at the address, without loading it. */
   look(address: string, headers: Record<string, string> = {}): Promise<Arrival> {
-    return this.#follow(address, (url) => this.#request(url, headers));
+    return this.#follow('look', address, (url) => this.#request(url, headers));
   }
 
   /**
@@ -118,7 +129,7 @@ export class Visitor {
     take: (piece: Uint8Array) => void,
   ): Promise<Arrival & { isComplete: boolean }> {
     let isComplete = true;
-    const arrival = await this.#follow(address, (url) =>
+    const arrival = await this.#follow('load', address, (url) =>
       this.#send(url, 'GET', {
         timeoutMs,
         // Without this the size that a site gives may be that of a compressed copy.
@@ -140,13 +151,17 @@ export class Visitor {
   }
 
   /** Follows redirects, and asks at each address whether it may be requested. */
-  async #follow(address: string, request: (url: URL) => Promise<Answer>): Promise<Arrival> {
+  async #follow(
+    kind: 'look' | 'load',
+    address: string,
+    request: (url: URL) => Promise<Answer>,
+  ): Promise<Arrival> {
     const redirects: string[] = [];
     let url = new URL(address);
     try {
       for (;;) {
         await this.#checkWelcome(url);
-        const { status, headers } = await request(url);
+        const { status, headers } = await this.#count(kind, url.hostname, () => request(url));
         const location = isRedirect(status) ? headers.get('location') : null;
         if (location === null) return { state: 'answered', url, status, headers, redirects };
         const fail = (reason: string): Arrival => ({ state: 'failed', status, reason, redirects });
@@ -159,7 +174,32 @@ export class Visitor {
     } catch (error) {
       if (error instanceof NotWelcome)
         return { state: 'not welcome', reason: error.message, redirects };
+      if (error instanceof Skipped)
+        return { state: 'failed', reason: error.message, isSkipped: true, redirects };
       return { state: 'failed', reason: describeFailure(error), redirects };
+    }
+  }
+
+  /** Throws Skipped, without a request, when the host has stopped answering. */
+  async #count(
+    kind: 'look' | 'load',
+    host: string,
+    request: () => Promise<Answer>,
+  ): Promise<Answer> {
+    const key = `${kind} ${host}`;
+    const before = this.#timeouts.get(key) ?? 0;
+    // A site that does not say what it has will not deliver it either.
+    if (Math.max(before, this.#timeouts.get(`look ${host}`) ?? 0) >= maxTimeouts)
+      throw new Skipped(
+        `the site did not answer in time for ${maxTimeouts} addresses in a row, so this one was not asked for`,
+      );
+    try {
+      const answer = await request();
+      this.#timeouts.set(key, 0);
+      return answer;
+    } catch (error) {
+      this.#timeouts.set(key, isTimeout(error) ? before + 1 : 0);
+      throw error;
     }
   }
 
@@ -243,12 +283,18 @@ export class Visitor {
     return this.#turns.take(hostname, pause, async () => {
       if (this.#tooMany.has(hostname))
         throw new NotWelcome('the site asked for fewer requests (HTTP 429)');
+      // A whole file may take minutes, but a site that does not even begin gets no more time for it.
+      const start = new AbortController();
+      const timer = setTimeout(
+        () => start.abort(new DOMException('It did not begin to answer', 'TimeoutError')),
+        this.#policy.timeoutMs,
+      );
       const response = await fetch(url, {
         method,
         redirect: 'manual',
         headers: { 'user-agent': userAgent, accept: '*/*', ...extra },
-        signal: AbortSignal.timeout(timeoutMs),
-      });
+        signal: AbortSignal.any([start.signal, AbortSignal.timeout(timeoutMs)]),
+      }).finally(() => clearTimeout(timer));
       const { status, headers } = response;
       if (status === 429) this.#tooMany.add(hostname);
       if (status === 200) await read?.(response);
@@ -266,6 +312,7 @@ interface Answer {
 }
 
 class NotWelcome extends Error {}
+class Skipped extends Error {}
 
 async function readStart(response: Response, limit: number): Promise<string> {
   const chunks: Uint8Array[] = [];

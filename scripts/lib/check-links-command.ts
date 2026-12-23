@@ -6,6 +6,7 @@ import {
   collectAddresses,
   formatResults,
   hasConnection,
+  isOfRelease,
   newlyDead,
   recordResults,
 } from './check-links.ts';
@@ -19,7 +20,7 @@ export interface CommandResult {
   error?: string;
 }
 
-const usage = 'Usage: npm run check:links -- [--json] [--write]';
+const usage = 'Usage: npm run check:links -- [--json] [--write] [--skip-releases]';
 const noConnection =
   'Most sites gave no answer at all, so this computer seems to have no connection to the web. ' +
   'Nothing was recorded. Behind a proxy, set NODE_USE_ENV_PROXY=1 and try again.';
@@ -32,12 +33,14 @@ export async function runLinkCheck(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CommandResult> {
   try {
-    const { json, write } = readOptions(args);
+    const { json, write, 'skip-releases': skipReleases } = readOptions(args);
     requireCertificateChecks(env);
     const files = await readDataFiles(folder);
     validate(files);
     const checkedOn = new Date().toISOString().slice(0, 10);
-    const results = await checkLinks(collectAddresses(files), policy);
+    const addresses = collectAddresses(files);
+    const wanted = skipReleases ? addresses.filter((item) => !isOfRelease(item)) : addresses;
+    const results = await checkLinks(wanted, policy);
     const connected = hasConnection(results);
     const dead = connected ? newlyDead(files, results) : [];
     const written = connected && write ? await recordResults(folder, results, checkedOn) : [];
@@ -56,7 +59,12 @@ export async function runLinkCheck(
 }
 
 function readOptions(args: string[]) {
-  const options = { json: { type: 'boolean' }, write: { type: 'boolean' } } as const;
+  const options = {
+    json: { type: 'boolean' },
+    write: { type: 'boolean' },
+    /** Leaves the files to `npm run check:releases`. */
+    'skip-releases': { type: 'boolean' },
+  } as const;
   try {
     return parseArgs({ args, options }).values;
   } catch (error) {
