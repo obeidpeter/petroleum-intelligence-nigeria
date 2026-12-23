@@ -19,7 +19,7 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
 | `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
-| `src/web/`                      | Browser code, with `pages/<name>/` for one page each                            | `shared`, `assistant/contract.ts` |
+| `src/web/`                      | Browser code, with `pages/<name>/` for one page each. See below                 | `shared`, `assistant/contract.ts` |
 | `scripts/`                      | Build, dev server and import, with `ingest/<publisher>/` for one extractor each | `src/data`, `src/shared`          |
 | `tests/unit/`                   | Unit tests, in the same folders as the code they test                           | anything                          |
 | `tests/golden/`                 | Questions with the answers they need, one `<category>.json` each                | see below                         |
@@ -27,7 +27,25 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 
 `src/shared/`, `src/assistant/contract.ts`, `src/worker/router.ts` and `scripts/lib/` serve several features and belong to none. One person at a time changes them, in a commit of its own, before the features that need the change.
 
-`src/web/main.ts` still holds every page. New pages go into `src/web/pages/`.
+## The page in the browser
+
+`src/web/` is written in TSX and rendered by Preact.
+
+- `app/` is the frame around every page: navigation, menu, breadcrumb, addresses and loading the data. It also belongs to no single feature.
+- `pages/<name>/` is one page. `components/<name>/` is a part that several pages use. `lib/` holds helpers without a look of their own.
+- `prerender.tsx` puts the frame into `index.html` during the build, so that it is visible before the script has loaded. Code that runs while rendering must therefore work without `window` and `document`. Effects and event handlers run in the browser only.
+
+To add a page, create `pages/<name>/index.ts` with a default export of the type `Page` from `app/page.ts`: id, address, title, icon, navigation group and place in the group. It then appears in the navigation.
+
+Rules:
+
+- Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like.
+- Every address from the data goes through `ExternalLink`, which shows plain text instead of a link when the address is not https.
+- A page is mounted again on every change of address. State that must survive that goes into a `Memory` (`lib/memory.ts`).
+- When a control moves or is disabled after it was pressed, use `useFocusAfterRender()` so that keyboard users keep their place.
+- Calculations and file contents go into `.ts` files without page elements, such as `components/chart/scale.ts`, so that unit tests can import them. `tests/unit/web/render.tsx` renders whole pages for tests.
+
+Each component or page imports a stylesheet of its own, and holds its rules for narrow screens too. `styles/` has the design tokens, the rules for plain elements, and the classes many parts share. Where two rules are equally specific, the one imported later wins, so import the stylesheet of a file after its components.
 
 ## Lists are generated
 

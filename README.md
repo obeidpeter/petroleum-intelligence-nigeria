@@ -20,7 +20,7 @@ Prettier formats the code and data. Run `npm run format` after editing or import
 
 The code is TypeScript. Node runs the scripts and tests directly, and esbuild bundles the site:
 
-- `src/web/` is the browser code. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
+- `src/web/` is the browser code, written in TSX and rendered by Preact. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `src/data/` reads and checks the files in `data/`.
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
