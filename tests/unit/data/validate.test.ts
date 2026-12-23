@@ -139,13 +139,36 @@ const withTable =
 function byMonth(item: Entity.Table) {
   delete item.asOf;
   item.covers = { from: '2025-01', to: '2025-03' };
-  item.otherReleases = ['oil-march'];
+  item.rowReleases = [release.id, 'oil-march'];
   item.columns = [
     { id: 'month', label: 'Month', type: 'text' },
     { id: 'crude', label: 'Crude', type: 'number', series: 'crude' },
   ];
-  item.rows = [['2025-01', 1400]];
+  item.rows = [
+    ['2025-01', 1400],
+    ['2025-03', 1420],
+  ];
 }
+/** The table with a release for each row. The other release has the months before. */
+const withRowReleases =
+  (
+    rowReleases: string[],
+    edit: Partial<Entity.Release> = {},
+    covers: Entity.Release['covers'] = { from: '2024-01', to: '2025-01' },
+  ) =>
+  (files: DataFiles) => {
+    withTable((item) => {
+      delete item.asOf;
+      Object.assign(item, { covers, rowReleases });
+    })(files);
+    files['releases/oil-2024.json'] = {
+      ...release,
+      id: 'oil-2024',
+      sha256: 'b'.repeat(64),
+      covers: { from: '2024-01', to: '2024-12' },
+      ...edit,
+    };
+  };
 /** The fee table, with terms that allow it and a permit that refers to its row. */
 const withFees =
   (edit: Partial<Entity.FeeTable> | ((item: Entity.FeeTable) => unknown) = {}) =>
@@ -822,22 +845,52 @@ const faults: Fault[] = [
     /covers: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\) and "oil-march" covers/,
   ],
   [
-    'another release of another source',
+    'fewer releases than rows',
+    withRowReleases([release.id]),
+    /rowReleases: names 1 releases for 2 rows/,
+  ],
+  [
+    'rows that name another release than the table',
+    withRowReleases(['oil-2024', 'oil-2024']),
+    /rowReleases: does not name "oil-2025", the release of the table/,
+  ],
+  [
+    'a row with an unknown release',
+    withRowReleases(['nothing', release.id]),
+    /rowReleases\[0\]: unknown release "nothing"/,
+  ],
+  [
+    'a row with the release of another publisher',
+    withRowReleases(['oil-2024', release.id], { source: 'operator' }),
+    /rowReleases: "oil-2024" is a file of "operator", not of "oil"/,
+  ],
+  [
+    'a row with the release of another month',
     (files) => {
-      files['releases/oil-march.json'] = { ...march, source: 'gas' };
-      withTable({ otherReleases: ['oil-march'] })(files);
+      withRelease({ covers: { from: '2025-01', to: '2025-02' } })(files);
+      files['releases/oil-march.json'] = march;
+      withTable((item) => {
+        byMonth(item);
+        item.rowReleases = ['oil-march', release.id];
+      })(files);
     },
-    /otherReleases: "oil-march" is a file of "gas", not of "oil"/,
+    /rowReleases\[0\]: "oil-march" does not cover 2025-01/,
   ],
   [
-    'an unknown release beside the first',
-    withTable({ otherReleases: ['nope'] }),
-    /otherReleases\[0\]: unknown release "nope"/,
+    'a row with the release of another year',
+    (files) => {
+      withRowReleases([release.id, 'oil-2024'])(files);
+      change<Entity.Table>(files, `tables/${table.id}.json`, (item) => {
+        item.columns[0]!.type = 'year';
+        item.rows.forEach((row, index) => (row[0] = 2024 + index));
+      });
+    },
+    /rowReleases\[1\]: "oil-2024" does not cover 2025/,
   ],
   [
-    'a release that is named twice',
-    withTable({ otherReleases: [release.id] }),
-    /otherReleases: "oil-2025" is named twice/,
+    'months before those of all its releases',
+    withRowReleases(['oil-2024', release.id], {}, { from: '2023-12', to: '2025-01' }),
+    /covers: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\) and "oil-2024" covers \(2024-01 to 2024-12\)/,
   ],
   [
     'a column that repeats an unknown series',

@@ -80,10 +80,10 @@ export function findReferences(data: Parsed): References {
     const { refer, referToAll } = from(fileOf('tables', table));
     refer('sources', table.source, 'source');
     refer('releases', table.release, 'release');
-    referToAll('releases', table.otherReleases, 'otherReleases');
     table.columns.forEach(({ series }, index) =>
       refer('series', series, `columns[${index}].series`),
     );
+    referToAll('releases', table.rowReleases, 'rowReleases');
   }
   for (const balance of data.balances) {
     const { refer, referToAll } = from(fileOf('balances', balance));

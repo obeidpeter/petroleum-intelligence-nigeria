@@ -2,6 +2,7 @@
 import { toCsv } from '../../../shared/csv.ts';
 import {
   creditFor,
+  monthsOfRow,
   originCellsOfRow,
   originColumns,
   originOfTable,
@@ -15,15 +16,14 @@ export default ((data) =>
       const origin = originOfTable(data, table);
       // The checks refuse a table with single rows when its source allows aggregates only.
       const { credit, rule, sources } = creditFor(data, origin.sources, 'aggregates');
-      const { asOf, covers, notes } = table;
-      const cells = [covers ? `${covers.from} to ${covers.to}` : asOf, notes.join(' ')];
+      const note = table.notes.join(' ');
       return [
         [
           `tables/${table.id}.json`,
           {
             ...about,
             // JSON leaves these out. "sources" and "releases" have them in full.
-            ...{ source: undefined, release: undefined, otherReleases: undefined },
+            ...{ source: undefined, release: undefined },
             rule,
             credit,
             sources,
@@ -41,7 +41,12 @@ export default ((data) =>
               'note',
               ...originColumns,
             ],
-            ...rows.map((row) => [...row, ...cells, ...originCellsOfRow(data, table, row)]),
+            ...rows.map((row, index) => [
+              ...row,
+              monthsOfRow(data, table, index),
+              note,
+              ...originCellsOfRow(data, table, index),
+            ]),
           ]),
         ],
       ];

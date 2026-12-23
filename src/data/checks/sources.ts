@@ -119,11 +119,12 @@ function checkSingles(data: Parsed, sources: ReadonlyMap<string, Source>, report
   }
   for (const table of data.tables) {
     const { id, title, shortTitle, aliases, columns, rows, source, release } = table;
+    const files = [release, ...(table.rowReleases ?? [])];
     const beside = data.series.filter((series) =>
       columns.some((item) => item.series === series.id),
     );
     const isAnyStrict = [source, ...beside.map((series) => series.source)].some(isStrict);
-    if (!isAnyStrict && !strictReleases.has(release)) continue;
+    if (!isAnyStrict && !files.some((item) => strictReleases.has(item))) continue;
     const file = fileOf('tables', table);
     checkTexts(file, { id, title, shortTitle, ...inOrder('aliases', aliases) });
     columns.forEach(({ label, type }, index) => {

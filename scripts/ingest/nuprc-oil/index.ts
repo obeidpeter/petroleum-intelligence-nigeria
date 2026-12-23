@@ -197,6 +197,7 @@ function describeConcentration(tables: readonly MonthlyTable[]): ExtractedTable 
   return {
     table: 'oil-terminal-concentration',
     asOf: `${last}-${daysInMonth(last)}`,
+    rowFiles: tables.map(({ file }) => file),
     rows: tables.map((table): Entity.Table['rows'][number] => [
       table.year,
       monthsOf(table),

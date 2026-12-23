@@ -6,7 +6,14 @@ import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
 type Column = Table['columns'][number];
 type Cell = Table['rows'][number][number];
 
-export function checkTables({ tables, fees, releases }: Parsed, report: Report) {
+/** The months that the name of a row stands for: a month such as 2025-01, or a year. */
+function monthsNamedBy(name: Cell | undefined, type: Column['type'] | undefined) {
+  if (type === 'year') return { from: `${name}-01`, to: `${name}-12` };
+  return typeof name === 'string' && isPeriod(name) ? { from: name, to: name } : undefined;
+}
+
+export function checkTables({ tables, fees, releases, sources }: Parsed, report: Report) {
+  const publisherOf = (source: string) => sources.find(({ id }) => id === source)?.publisherId;
   for (const table of fees)
     checkUnique(
       table.rows.map((row) => row.id),
@@ -16,17 +23,25 @@ export function checkTables({ tables, fees, releases }: Parsed, report: Report) 
   for (const table of tables) {
     const tell = (field: string, message: string) =>
       report(fileOf('tables', table), field, message);
-    const names = [table.release, ...(table.otherReleases ?? [])];
+    const { rowReleases } = table;
+    if (rowReleases && rowReleases.length !== table.rows.length)
+      tell('rowReleases', `names ${rowReleases.length} releases for ${table.rows.length} rows`);
+    if (rowReleases && !rowReleases.includes(table.release))
+      tell('rowReleases', `does not name "${table.release}", the release of the table`);
     // An unknown release has been reported already.
+    const names = [...new Set([table.release, ...(rowReleases ?? [])])];
     const own = names.flatMap((name) => releases.find(({ id }) => id === name) ?? []);
-    own.forEach(({ id, source }) => {
-      if (source !== table.source)
+    for (const { id, source } of own) {
+      // Files of other years can have a source record of their own.
+      const isAllowed =
+        source === table.source ||
+        (id !== table.release && publisherOf(source) === publisherOf(table.source));
+      if (!isAllowed)
         tell(
-          id === table.release ? 'release' : 'otherReleases',
+          id === table.release ? 'release' : 'rowReleases',
           `"${id}" is a file of "${source}", not of "${table.source}"`,
         );
-    });
-    checkUnique(names, (_, name) => tell('otherReleases', `"${name}" is named twice`));
+    }
     const day = table.asOf?.slice(0, 7) ?? '';
     const { from, to } = table.covers ?? { from: day, to: day };
     const isCovered = (month: string) =>
@@ -39,6 +54,12 @@ export function checkTables({ tables, fees, releases }: Parsed, report: Report) 
         table.covers ? 'covers' : 'asOf',
         `is outside the months that ${own.map(({ id, covers }) => `"${id}" covers (${covers.from} to ${covers.to})`).join(' and ')}`,
       );
+    table.rows.forEach(([name], index) => {
+      const covers = own.find(({ id }) => id === rowReleases?.[index])?.covers;
+      const months = monthsNamedBy(name, table.columns[0]?.type);
+      if (covers && months && (months.to < covers.from || covers.to < months.from))
+        tell(`rowReleases[${index}]`, `"${rowReleases?.[index]}" does not cover ${name}`);
+    });
     table.columns.forEach(({ series }, index) => {
       if (series !== undefined && !table.rows.every(([name]) => isPeriod(String(name))))
         tell(`columns[${index}].series`, 'needs rows that are named by months, such as 2025-01');

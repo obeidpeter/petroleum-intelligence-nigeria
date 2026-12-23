@@ -406,7 +406,11 @@ test('the share of the five largest terminals needs the tables of every year', a
   const [first, second, third] = [makeBarrels(), makeBarrels({ year: 2025 }), makeDaily()];
   const tablesOf = async (...files: Buffer[]) =>
     (await read(...files)).documents.flatMap(({ release, tables = [] }) =>
-      tables.map((table) => ({ release: release.id, ...table })),
+      tables.map(({ rowFiles = [], ...table }) => ({
+        release: release.id,
+        ...table,
+        files: rowFiles.map(({ bytes }) => files.findIndex((file) => file.equals(bytes))),
+      })),
     );
   // The order of the files does not matter. (210 + 90 + 70 + 60 + 50) / 520 is 92.3%.
   assert.deepEqual(await tablesOf(third, first, second), [
@@ -419,6 +423,8 @@ test('the share of the five largest terminals needs the tables of every year', a
         [2025, 'January to December', 92.3],
         [2026, 'January to November', 92.3],
       ],
+      // Each year has its own file, of those given above.
+      files: [1, 2, 0],
     },
   ]);
   assert.deepEqual(await tablesOf(second, third), []);

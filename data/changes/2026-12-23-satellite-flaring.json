@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-23-satellite-flaring",
+  "date": "2026-12-23",
+  "kind": "data",
+  "title": "Gas flaring seen by satellite",
+  "text": "The site now shows the World Bank’s satellite estimates of the gas flared in Nigeria in 2020 and 2021, and how the figure for 2021 compares with NUPRC’s.",
+  "links": ["catalogue/flaring-satellite", "guide/methods-satellite-flaring"]
+}

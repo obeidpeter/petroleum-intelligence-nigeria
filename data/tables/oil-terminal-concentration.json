@@ -22,6 +22,7 @@
     [2026, "January to November", 63.1]
   ],
   "release": "nuprc-oil-2026-11",
-  "asOf": "2026-11-30",
-  "checkedOn": "2026-12-23"
+  "checkedOn": "2026-12-23",
+  "rowReleases": ["nuprc-oil-2024", "nuprc-oil-2025", "nuprc-oil-2026-11"],
+  "asOf": "2026-11-30"
 }

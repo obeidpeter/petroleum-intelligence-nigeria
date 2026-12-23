@@ -113,7 +113,7 @@ export default {
             {
               table: 'crude-sources-compared',
               covers: { from: start, to },
-              otherFiles: earlier.map(({ file }) => file),
+              rowFiles: years.flatMap(({ file, months }) => months.map(() => file)),
               rows,
             },
           ],

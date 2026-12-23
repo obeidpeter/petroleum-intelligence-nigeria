@@ -98,8 +98,12 @@ test('the table has one row for each month, whatever the order of the files', as
   assert.ok(!('observations' in document));
   const [table] = document.tables ?? [];
   assert.deepEqual(
-    [table?.table, table?.covers, table?.otherFiles?.map(({ name }) => name)],
-    ['crude-sources-compared', { from: '2024-01', to: '2025-03' }, ['file-2']],
+    [table?.table, table?.covers, table?.rowFiles?.map(({ name }) => name)],
+    [
+      'crude-sources-compared',
+      { from: '2024-01', to: '2025-03' },
+      [...Array.from({ length: 12 }, () => 'file-2'), ...Array.from({ length: 3 }, () => 'file-0')],
+    ],
   );
   assert.equal(table?.rows.length, 15);
   assert.deepEqual(table.rows[0], ['2024-01', 1000.25, 1, 1000]);
