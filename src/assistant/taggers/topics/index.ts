@@ -1,12 +1,136 @@
-// Finds the subjects that the site has no figures on, from data/topics/: "oil price", "exports".
-import type { Tagger } from '../../contract.ts';
-import { longestNames } from '../names.ts';
-import { range, spanOf } from '../span.ts';
+// Finds the subjects that the site has nothing on, from data/topics/: "how much be fuel now", "who
+// owns OML 40". A subject is found by its names in the data and by the ways to ask in subjects.ts.
+//
+// It gives way to everything that the site does have: a measure or a table with the same words, and
+// a glossary term when the question asks what it means. So a subject goes by itself once the data
+// covers it.
+import type { Context, Question, Tagger } from '../../contract.ts';
+import { spanOf } from '../span.ts';
+import { formless, readSentences, type Sentence } from './reading.ts';
+import { elsewhere, subjects } from './subjects.ts';
 
 const topics: Tagger = {
-  tag: (question, { lexicon }) =>
-    longestNames(lexicon.find(question, ['topic']), ['topic']).map(({ ids, start, end, options }) =>
-      spanOf(question, 'topic', range(start, end), { ids }, options),
-    ),
+  words: ['expensive', 'thieves', 'congested', 'congestion'],
+
+  tag(question, context) {
+    const names = namesOf(question, context, 'topic');
+    const terms = namesOf(question, context, 'term');
+    return readSentences(question, context).flatMap((sentence) =>
+      find(sentence, names, context)
+        .filter(({ tokens }) => !asksForMeaning(sentence, subjectOf(question, tokens), terms))
+        .map(({ id, tokens }) =>
+          spanOf(question, 'topic', tokens, { ids: [id] }, { transparent: true }),
+        ),
+    );
+  },
+
+  settle(own, { type, value, tokens }, question) {
+    const isSame = subjectOf(question, own.tokens).every((token) => tokens.includes(token));
+    const kind = type === 'entity' && value.kind;
+    if (kind === 'table' || (type === 'measure' && value.ids.length === 1 && !value.partial))
+      return isSame ? 'rival' : undefined;
+    // "How much crude oil was stolen" is not answered by what crude theft means.
+    return kind === 'term' && !isSame ? 'own' : undefined;
+  },
 };
 export default topics;
+
+/** Words that ask about a subject without saying more about it. "How much is" asks for a price. */
+const asks = /^(how|much|many|do|does|did|the|a|an|of|nigerian?|explain)$/;
+const subjectOf = (question: Question, tokens: readonly number[]) =>
+  tokens.filter((token) => !asks.test(question.tokens[token]?.text ?? ''));
+
+interface Named {
+  id: string;
+  tokens: readonly number[];
+}
+
+const namesOf = (question: Question, { lexicon }: Context, kind: 'topic' | 'term'): Named[] =>
+  lexicon.find(question, [kind]).flatMap(({ start, end, entries }) =>
+    entries.map(({ id }) => ({
+      id,
+      tokens: question.tokens.slice(start, end).map(({ index }) => index),
+    })),
+  );
+
+/**
+ * The notation of subjects.ts as a regular expression. A mark may stand between two words, and
+ * neighbours belong together: "crude oil", "Rivers and Delta".
+ */
+function pattern(words: string): RegExp {
+  const one = words
+    .replace(/<\w+>|\\\w|(?<![a-z])[a-z]{4,}(?![a-z*[])/g, (word) =>
+      /^[<\\]/.test(word) ? word : formless(word),
+    )
+    .replace(/([a-z])\*/g, '$1\\S*')
+    .replace(/\((?!\?)/g, '(?:')
+    .replace(/_(\d) /g, '(?:\\S+ ){0,$1}')
+    .replaceAll(' ', ' (?:<\\w+> )?');
+  return new RegExp(`(?<= )(?:${one})(?: (?:and |or )?(?:${one}))*(?= )`);
+}
+
+const rules = subjects.map(({ ways, not, always, ...rest }) => {
+  const others = [not, always ? undefined : elsewhere].filter((words) => words !== undefined);
+  return {
+    ...rest,
+    ways: ways.map((way) => way.split(' & ').map(pattern)),
+    not: others.length ? pattern(others.join('|')) : undefined,
+  };
+});
+
+const ruled = new Set(rules.map(({ id }) => id));
+
+function find(sentence: Sentence, names: readonly Named[], { data }: Context): Named[] {
+  const known = new Map(data.topics.map(({ id, reason }) => [id, reason]));
+  const inSentence = new Set(sentence.tokens.flat());
+  const named = names.filter(({ tokens }) => inSentence.has(tokens[0] as number));
+  const found: Named[] = [];
+  const add = (id: string, tokens: readonly number[] | undefined) => {
+    const isFree = tokens && !found.some((other) => other.tokens.some((it) => tokens.includes(it)));
+    if (isFree) found.push({ id, tokens });
+    return isFree;
+  };
+  for (const { id, ways, not, last, exceptMonths } of rules) {
+    const reason = known.get(id);
+    if (reason === undefined || (last && found.length)) continue;
+    if (not && sentence.text.search(not) >= 0) continue;
+    if (exceptMonths && hasMonth(reason, sentence.text)) continue;
+    if (!ways.some((parts) => add(id, match(parts, sentence))))
+      add(id, named.find((name) => name.id === id)?.tokens);
+  }
+  // A subject without an entry in subjects.ts has only its names.
+  for (const { id, tokens } of named) if (!ruled.has(id)) add(id, tokens);
+  return found;
+}
+
+/** Whether a reason says that the site has the month that the text asks about, "November 2026". */
+const hasMonth = (reason: string, text: string) =>
+  Array.from(reason.matchAll(/([A-Z][a-z]{2})[a-z]* (20\d\d)/g)).some(([, month, year]) =>
+    new RegExp(` ${month}\\w* <month> (?:${year}|(?!\\d))`, 'i').test(text),
+  );
+
+/** The words of every part, where it stands first. */
+function match(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
+  const found = parts.map((part) => part.exec(text));
+  return found.every((place) => place !== null)
+    ? found.flatMap(({ 0: words, index }) => tokens.slice(index, index + words.length).flat())
+    : undefined;
+}
+
+const meansWhat = pattern('mean|define|definition|stand for');
+const whatIs = pattern('what (is|are)|explain|about|difference');
+const aboutNow = pattern('<year>|today|now|current|latest|this');
+
+/** "What is crude oil theft", "explain fuel subsidy": the glossary has the answer. */
+function asksForMeaning(
+  { text }: Sentence,
+  tokens: readonly number[],
+  terms: readonly Named[],
+): boolean {
+  if (text.search(meansWhat) >= 0) return true;
+  return (
+    text.search(whatIs) >= 0 &&
+    text.search(aboutNow) < 0 &&
+    terms.some((term) => tokens.every((token) => term.tokens.includes(token)))
+  );
+}
