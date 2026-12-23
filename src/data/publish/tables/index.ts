@@ -15,7 +15,12 @@ export default ((data) =>
       const origin = originOf(data, source, [release]);
       // The checks refuse a table with single rows when its source allows aggregates only.
       const { credit, rule, sources } = creditFor(data, origin.sources, 'aggregates');
-      const cells = originCells(data, source, release);
+      const { asOf, covers, notes } = table;
+      const cells = [
+        covers ? `${covers.from} to ${covers.to}` : asOf,
+        notes.join(' '),
+        ...originCells(data, source, release),
+      ];
       return [
         [
           `tables/${table.id}.json`,
@@ -26,6 +31,8 @@ export default ((data) =>
           toCsv([
             [
               ...columns.map(({ label, unit }) => (unit ? `${label} (${unit})` : label)),
+              'figures_for',
+              'note',
               ...originColumns,
             ],
             ...rows.map((row) => [...row, ...cells]),

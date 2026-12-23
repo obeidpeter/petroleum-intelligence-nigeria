@@ -9,7 +9,8 @@ export type FixtureCell =
   | null
   | undefined
   | {
-      value: string | number;
+      /** Leave it out for a formula that was never calculated. */
+      value?: string | number;
       /** "0%" or "mmm-yy", for example. */
       format?: string;
       /** Without the equals sign. The value is what the workbook calculated. */
@@ -46,6 +47,7 @@ export function makeWorkbook(sheets: readonly FixtureSheet[]): Buffer {
       typeof content === 'object' ? content : { value: content };
     const style = format ? ` s="${indexIn(formats, format)}"` : '';
     const calculation = formula ? `<f>${escape(formula)}</f>` : '';
+    if (value === undefined) return `<c r="${at}"${style}>${calculation}</c>`;
     if (error) return `<c r="${at}"${style} t="e">${calculation}<v>${value}</v></c>`;
     if (typeof value === 'number') return `<c r="${at}"${style}>${calculation}<v>${value}</v></c>`;
     if (formula) return `<c r="${at}"${style} t="str">${calculation}<v>${escape(value)}</v></c>`;

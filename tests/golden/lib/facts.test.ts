@@ -101,3 +101,18 @@ test('the real data can be read', () => {
   const high = { ...low, path: 'startup.high' };
   assert.ok(evaluate(low, real) < evaluate(high, real));
 });
+
+test('an assistant that is asked about some months is graded on those', () => {
+  const folder = fileURLToPath(new URL('../../../data', import.meta.url));
+  const all = readFacts(folder).measures;
+  const some = readFacts(
+    folder,
+    (series, period) => series !== 'gas' && period >= '2026-03' && period <= '2026-04',
+  ).measures;
+  const months = (measure = '') => [...(some[measure]?.values.keys() ?? [])];
+  assert.deepEqual(months('combined'), ['2026-03', '2026-04']);
+  assert.deepEqual(months('condensate'), ['2026-03', '2026-04']);
+  assert.deepEqual([months('gas'), months('domestic-share')], [[], []]);
+  assert.equal(some['crude']?.values.get('2026-03'), all['crude']?.values.get('2026-03'));
+  assert.ok((all['combined']?.values.size ?? 0) > 2);
+});

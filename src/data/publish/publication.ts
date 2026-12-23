@@ -6,10 +6,13 @@ import type { Entity, SiteData } from '../../shared/types.ts';
 export const publishedAt = '/data/v1/';
 
 /**
- * Makes files by their path under /data/v1/, such as "series/gas.csv". A text is served as it is,
- * and anything else as JSON. The path sets the type, so it ends in .json, .csv or .xml.
+ * Makes files by their path under /data/v1/, such as "series/gas.csv". The path sets the type: a
+ * text for .csv and .xml, and for .json an object with the credit and the rule of its figures.
  */
-export type Publication = (data: SiteData) => Record<string, string | object>;
+export type Publication = (data: SiteData) => Record<string, string | JsonFile>;
+
+/** The credit is null when the file holds no figures. With figures it needs both. */
+export type JsonFile = { credit: string | null; rule?: Credit['rule'] } & Record<string, unknown>;
 
 export interface Credit {
   /** How the publisher wants to be named, or its name. */

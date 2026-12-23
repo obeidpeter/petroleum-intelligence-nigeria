@@ -105,6 +105,8 @@ export const siteSchema = z.strictObject({
   listedSources: z.array(id),
   /** Where a reader reports a mistake. Left out while there is no public address. */
   contact: optional(z.strictObject({ label: text, url: contactLink })),
+  /** Series with figures from before releases were recorded. Loading their files empties it. */
+  awaitingRelease: optional(z.array(id)),
 });
 
 export const stateSchema = z.strictObject({
@@ -592,7 +594,7 @@ export const tableSchema = z
     group: text,
     aliases: z.array(text),
     source: id,
-    release: optional(id),
+    release: id,
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),

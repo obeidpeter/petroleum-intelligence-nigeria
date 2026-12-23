@@ -11,8 +11,29 @@ import { isPublished } from '../../src/shared/observation.ts';
 import { monthNames } from '../../src/shared/periods.ts';
 import type { Answer, AnswerLine } from '../../src/shared/types.ts';
 
+/** The last month of each series when the first assistant was scored. */
+const lastMonths: Record<string, string> = {
+  combined: '2026-11',
+  crude: '2026-11',
+  gas: '2026-08',
+  domestic: '2026-08',
+};
+
+/**
+ * True for the months that the first assistant is asked about. It answers from these only, and the
+ * expected figures come from these only, so a data refresh does not change its score.
+ */
+export const isAsked = (series: string, period: string): boolean =>
+  period >= '2026-01' && period <= (lastMonths[series] ?? '');
+
 const data = await loadData(fileURLToPath(new URL('../../data', import.meta.url)));
-const dataset = publicDataset(data);
+const dataset = publicDataset({
+  ...data,
+  series: data.series.map((series) => ({
+    ...series,
+    observations: series.observations.filter(({ period }) => isAsked(series.id, period)),
+  })),
+});
 
 const kinds: Record<string, Kind> = {
   'Which measure should I use?': 'clarify',

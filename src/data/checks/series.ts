@@ -27,7 +27,10 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
 
   function checkMonths(series: Series) {
     const file = fileOf('series', series);
-    const usesReleases = series.observations.some((row) => row.release !== undefined);
+    const figures = series.observations.filter((row) => row.value !== null);
+    const usesReleases = figures.some((row) => row.release !== undefined);
+    if (figures.length && !usesReleases && site && !site.awaitingRelease?.includes(series.id))
+      report(file, 'observations', 'the figures name no release; load them from their file');
     const seen = new Set<string>();
     let previous = '';
     let published: number | undefined;

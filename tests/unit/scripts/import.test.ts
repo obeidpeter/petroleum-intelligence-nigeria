@@ -7,6 +7,7 @@ import test, { type TestContext } from 'node:test';
 import { root } from '../../../scripts/lib/bundle.ts';
 import { describeImport, importObservations, replaceFiles } from '../../../scripts/lib/import.ts';
 import { loadData } from '../../../src/data/load.ts';
+import type { Entity } from '../../../src/shared/types.ts';
 import { makeFiles, writeDataFiles } from '../../fixtures/data.ts';
 
 async function makeFolder(t: TestContext): Promise<string> {
@@ -75,6 +76,36 @@ test('new figures are added in order and only the files concerned are written', 
       'Wrote series/combined.json, site.json.',
     ].join('\n'),
   );
+});
+
+test('a series stops waiting for its release once every figure names one', async (t) => {
+  const folder = await makeFolder(t);
+  await writeDataFiles(folder, {
+    'releases/scan.json': {
+      id: 'scan',
+      source: 'gas',
+      title: 'Scanned gas report',
+      fileUrl: 'https://publisher.example/scan.pdf',
+      sha256: 'a'.repeat(64),
+      bytes: 1,
+      mediaType: 'application/pdf',
+      retrievedOn: '2025-04-02',
+      covers: { from: '2025-01', to: '2025-03' },
+      extractor: 'by-hand',
+    } satisfies Entity.Release,
+  });
+  const waiting = async () => (await loadData(folder)).site.awaitingRelease;
+  const load = (...figures: [period: string, value: number][]) =>
+    importObservations(folder, {
+      checkedOn: '2025-04-02',
+      observations: figures.map(([period, value]) =>
+        figure('gas', period, value, { release: 'scan' }),
+      ),
+    });
+  await assert.rejects(load(['2025-01', 200]), /gas\.json, 2025-02: the figure names no release/);
+  assert.deepEqual(await waiting(), ['combined', 'crude', 'domestic', 'gas']);
+  await load(['2025-01', 200], ['2025-02', 210], ['2025-03', 220]);
+  assert.deepEqual(await waiting(), ['combined', 'crude', 'domestic']);
 });
 
 test('a revision replaces the figure and keeps the reason', async (t) => {

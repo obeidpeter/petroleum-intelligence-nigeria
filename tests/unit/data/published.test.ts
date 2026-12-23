@@ -7,7 +7,7 @@ import { publicDataset } from '../../../src/data/dataset.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import { validate, type DataFiles } from '../../../src/data/validate.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { change } from '../../fixtures/data.ts';
+import { addReleases, change } from '../../fixtures/data.ts';
 import { grow } from '../../fixtures/grow.ts';
 import { publicScope } from '../../fixtures/public-scope.ts';
 
@@ -112,6 +112,18 @@ test('the published data is valid', () =>
     [],
   ));
 
+test('only the first series may still wait for their releases, and only while they do', () => {
+  const { awaitingRelease = [] } = published['site.json'] as Entity.Site;
+  for (const id of awaitingRelease) {
+    assert.ok(publicScope.series.includes(id), `load the files of "${id}"; it cannot wait`);
+    const { observations } = published[`series/${id}.json`] as Entity.Series;
+    assert.ok(
+      observations.some(({ value, release }) => value !== null && !release),
+      `take "${id}" off the list in site.json`,
+    );
+  }
+});
+
 for (const [name, edit, problem] of faults)
   test(`the published data cannot hold ${name}`, () => {
     const problems = problemsOf(edit);
@@ -160,10 +172,12 @@ test('the public dataset stays the same when records are added', () => {
   assert.deepEqual(founders.routes.map(({ id }) => id).toSorted(), publicScope.routes);
   assert.equal(glossary.length, publicScope.glossary.length);
 
-  const files = structuredClone(published);
+  // With releases, as every series has them once its files are loaded.
+  const files = addReleases(structuredClone(published));
+  assert.deepEqual(dataset(structuredClone(files)), before);
   grow(files);
   const add = <Content extends { id: string }>(path: string, edit: Partial<Content>) => {
-    const copy = { ...(structuredClone(published[path]) as Content), ...edit };
+    const copy = { ...(structuredClone(files[path]) as Content), ...edit };
     files[`${path.split('/')[0]}/${copy.id}.json`] = copy;
   };
   const publisher = { publisher: 'Test publisher', publisherId: 'test-publisher' };

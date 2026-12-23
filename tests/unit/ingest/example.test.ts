@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { LayoutError } from '../../../scripts/ingest/extractor.ts';
-import { ingest, toInputFile } from '../../../scripts/lib/ingest.ts';
+import { ingest } from '../../../scripts/lib/ingest.ts';
+import { toInputFile } from '../../../scripts/lib/input-files.ts';
 import { siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import publications from '../../../src/data/publish/index.gen.ts';
@@ -19,17 +20,16 @@ const figures = [
   ['50.25', '1,150', '1,200.25'],
   ['40', '1,170.5', '1,210.5'],
 ];
+/** The same as numbers, for the workbook. */
+const sold = [
+  [50.25, 1150],
+  [40, 1170.5],
+] as const;
 const read = (...contents: Buffer[]) =>
   extractor.read(contents.map((bytes, index) => toInputFile(`file-${index}`, bytes)));
 
 test('the PDF gives each month, and the workbook confirms it', async () => {
-  const { documents, checks } = await read(
-    makeReport(figures),
-    makeYear([
-      ['2025-01', 50.25, 1150],
-      ['2025-02', 40, 1170.5],
-    ]),
-  );
+  const { documents, checks } = await read(makeReport(figures), makeYear(sold));
   assert.deepEqual(
     checks.map(({ compared, difference, ok }) => [compared, difference, ok]),
     [
@@ -94,6 +94,21 @@ const layouts: [name: string, file: Buffer, message: RegExp][] = [
     /Export in 2025-01: "#DIV\/0!" is not a number/,
   ],
   ['the file is empty', makeReport([]), /the table has no figures/],
+  [
+    'a month of the workbook is a text',
+    makeYear(sold, { months: { 1: 'Feb' } }),
+    /^file-0: row 4 should start with month 2, not "Feb"$/,
+  ],
+  [
+    'a month of the workbook is missing, as in merged cells',
+    makeYear(sold, { months: { 1: undefined } }),
+    /^file-0: row 4 should start with month 2, not ""$/,
+  ],
+  [
+    'a month of the workbook was never calculated',
+    makeYear(sold, { months: { 1: { formula: 'EDATE(A3,1)', format: 'mmm-yy' } } }),
+    /^file-0: holds a formula that was never calculated, in A4 of the sheet "2025"/,
+  ],
   ['the file is damaged', makeYear([]).subarray(0, 200), /file-0: is not a ZIP archive/],
 ];
 for (const [name, file, message] of layouts)

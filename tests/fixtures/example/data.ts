@@ -24,7 +24,7 @@ const exports: Omit<Entity.Series, 'observations'> = {
 };
 
 /** A table without rows. The command adds them, with the months they cover and the release. */
-const buyers: Omit<Entity.Table, 'covers' | 'asOf' | 'checkedOn'> = {
+const buyers: Omit<Entity.Table, 'covers' | 'asOf' | 'checkedOn' | 'release'> = {
   id: 'gas-buyers',
   title: 'Buyers of gas by type',
   shortTitle: 'Gas buyers',

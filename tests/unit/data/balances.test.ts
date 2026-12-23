@@ -3,7 +3,7 @@ import test from 'node:test';
 import { siteData } from '../../../src/data/dataset.ts';
 import { check, describeProblem, validate, type DataFiles } from '../../../src/data/validate.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { change, makeFiles } from '../../fixtures/data.ts';
+import { addReleases, change, makeFiles } from '../../fixtures/data.ts';
 
 const problemsOf = (files: DataFiles) => check(files).problems.map(describeProblem);
 
@@ -31,7 +31,7 @@ function withBalance(edit?: (balance: Entity.Balance, exports: Entity.Series) =>
   edit?.(balance, exports);
   files['series/gas-exports.json'] = exports;
   files['balances/gas-use.json'] = balance;
-  return files;
+  return addReleases(files);
 }
 const figure = (series: Entity.Series, index: number) => series.observations[index]!;
 

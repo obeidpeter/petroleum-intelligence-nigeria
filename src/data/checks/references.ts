@@ -64,7 +64,9 @@ export function findReferences(data: Parsed): References {
   };
 
   from('geo/boundary.json').refer('sources', data.boundary?.source, 'source');
-  from('site.json').referToAll('sources', data.site?.listedSources, 'listedSources');
+  const site = from('site.json');
+  site.referToAll('sources', data.site?.listedSources, 'listedSources');
+  site.referToAll('series', data.site?.awaitingRelease, 'awaitingRelease');
   for (const release of data.releases)
     from(fileOf('releases', release)).refer('sources', release.source, 'source');
   for (const series of data.series) {

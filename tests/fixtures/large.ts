@@ -4,7 +4,7 @@ import { siteData } from '../../src/data/dataset.ts';
 import { validate, type DataFiles } from '../../src/data/validate.ts';
 import { addMonths } from '../../src/shared/periods.ts';
 import type { Entity, SiteData } from '../../src/shared/types.ts';
-import { makeFiles } from './data.ts';
+import { addReleases, makeFiles } from './data.ts';
 
 type Series = Entity.Series;
 
@@ -322,7 +322,7 @@ export function makeLargeFiles(): DataFiles {
   );
   add(
     'tables',
-    numbered(10, (index, number): Entity.Table => ({
+    numbered(10, (index, number): Omit<Entity.Table, 'release'> => ({
       id: `table-${number}`,
       title: `Licences by ${pick(['terrain', 'contract', 'age', 'holder', 'size'], index)} ${number}`,
       shortTitle: `Licence table ${number}`,
@@ -343,7 +343,7 @@ export function makeLargeFiles(): DataFiles {
       checkedOn: '2025-04-02',
     })),
   );
-  return files;
+  return addReleases(files);
 }
 
 export const makeLargeSiteData = (): SiteData => siteData(validate(makeLargeFiles()));

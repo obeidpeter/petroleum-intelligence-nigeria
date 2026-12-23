@@ -147,7 +147,10 @@ async function readReport(
   };
 }
 
-/** The workbook: one sheet for a year, with the months as dates. Gives the total of each month. */
+/**
+ * The workbook: one sheet for a year, with the months as dates and empty cells for the months to
+ * come. Gives the total of each month.
+ */
 function readYear({ bytes }: InputFile): [period: string, total: number][] {
   const [sheet, ...others] = readWorkbook(bytes).filter(({ hidden }) => !hidden);
   expectLayout(sheet && !others.length, 'the workbook should show one sheet');
@@ -158,8 +161,15 @@ function readYear({ bytes }: InputFile): [period: string, total: number][] {
     [...headings, '% exported'],
     `the sheet "${sheet.name}"`,
   );
-  return rows.flatMap(([month, domestic, , total, share]) => {
-    if (!month?.date) return [];
+  expectLayout(rows.length === 12, `the sheet has ${rows.length} months, not 12`);
+  return rows.flatMap(([month, ...figures], index) => {
+    // Every row is a month. One that was skipped would drop out of the comparison in silence.
+    expectLayout(
+      month?.date && Number(month.date.slice(5, 7)) === index + 1,
+      `row ${start + index + 2} should start with month ${index + 1}, not "${month?.value ?? ''}"`,
+    );
+    if (figures.every((cell) => cell === undefined)) return [];
+    const [domestic, , total, share] = figures;
     expectLayout(share?.percentage && share.format === '0%', `${share?.at} should be a percentage`);
     expectLayout(
       typeof total?.value === 'number' && typeof domestic?.value === 'number',

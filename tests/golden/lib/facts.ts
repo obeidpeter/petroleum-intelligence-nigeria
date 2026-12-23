@@ -41,8 +41,14 @@ export function withDerived(measures: Record<string, Measure>): Record<string, M
   return all;
 }
 
-/** The only place in the golden suite that knows how data/ is laid out. */
-export function readFacts(folder: string): Facts {
+/**
+ * The only place in the golden suite that knows how data/ is laid out. An assistant that is asked
+ * about some months only is graded on those.
+ */
+export function readFacts(
+  folder: string,
+  isAsked: (series: string, period: string) => boolean = () => true,
+): Facts {
   const read = (name: string): unknown =>
     JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
 
@@ -54,7 +60,7 @@ export function readFacts(folder: string): Facts {
       quantity: string;
       observations: { period: string; value: number | null }[];
     };
-    const published = observations.filter((row) => row.value !== null);
+    const published = observations.filter((row) => row.value !== null && isAsked(id, row.period));
     measures[id] = {
       unit,
       quantity,

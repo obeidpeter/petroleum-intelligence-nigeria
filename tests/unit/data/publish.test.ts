@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { siteData } from '../../../src/data/dataset.ts';
-import { creditFor, TermsError } from '../../../src/data/publish/publication.ts';
+import { creditFor, TermsError, type JsonFile } from '../../../src/data/publish/publication.ts';
 import { publishFiles } from '../../../src/data/publish/publish.ts';
 import { validate } from '../../../src/data/validate.ts';
 import type { Entity } from '../../../src/shared/types.ts';
@@ -26,6 +26,7 @@ const table: Entity.Table = {
   group: 'Test group',
   aliases: [],
   source: 'gas',
+  release: release.id,
   asOf: '2025-03-01',
   description: 'How many buyers there are.',
   notes: [],
@@ -62,12 +63,14 @@ const json = (files: Map<string, string>, path: string): Record<string, unknown>
 
 test('each series and table has a JSON and a CSV file, and the index lists them', () => {
   const files = publishFiles(makePublished());
-  const { series, tables, checkedOn } = json(files, 'index.json') as {
+  const { series, tables, checkedOn, credit, rule } = json(files, 'index.json') as {
     checkedOn: string;
+    credit: string;
+    rule: string;
     series: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
     tables: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
   };
-  assert.equal(checkedOn, '2025-04-02');
+  assert.deepEqual([checkedOn, credit, rule], ['2025-04-02', 'Test publisher', 'aggregates']);
   assert.deepEqual(
     [...files.keys()].toSorted(),
     [
@@ -117,7 +120,7 @@ test('a CSV file says where each figure is from', () => {
   assert.deepEqual(
     [lines[0], lines[1], lines[3], lines[4]],
     [
-      '"period","value","unit","status","note","source","source_url","checked_on"',
+      '\uFEFF"period","value","unit","status","note","source","source_url","checked_on"',
       `"2025-01","200","MMSCF","reported","",${from},"2025-04-01"`,
       `"2025-03","220","MMSCF","revised","A plant opened. First published as 219 MMSCF. Settled.",${from},"2025-04-01"`,
       // A month without a figure names no file, so the source stands in for it.
@@ -127,11 +130,21 @@ test('a CSV file says where each figure is from', () => {
   assert.equal(
     files.get('/data/v1/tables/gas-buyers.csv'),
     [
-      '"Type","Share (%)","source","source_url","checked_on"',
-      '"Power","60","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
-      '"Homes ""and"" shops","","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
+      '\uFEFF"Type","Share (%)","figures_for","note","source","source_url","checked_on"',
+      `"Power","60","2025-03-01","",${from},"2025-04-01"`,
+      `"Homes ""and"" shops","","2025-03-01","",${from},"2025-04-01"`,
       '',
     ].join('\r\n'),
+  );
+  const years = makePublished();
+  delete years.tables[0]!.asOf;
+  Object.assign(years.tables[0]!, {
+    covers: { from: '2025-01', to: '2025-03' },
+    notes: ['Counted by hand.', 'Corrected on 4 April 2025. One was left out.'],
+  });
+  assert.match(
+    publishFiles(years).get('/data/v1/tables/gas-buyers.csv') ?? '',
+    /"60","2025-01 to 2025-03","Counted by hand\. Corrected on 4 April 2025\. One was left out\."/,
   );
 });
 
@@ -220,8 +233,25 @@ test('data that a rule forbids is refused, even when nothing checked it before',
   oneRowPerState.tables[0]!.rows.push(['Rivers', 20]);
   assert.throws(
     () => publishFiles(oneRowPerState),
-    /tables\/gas-buyers\.json, rows\[2\]\[0\]: "Rivers" is a single state/,
+    /tables\/gas-buyers\.json, rows\[2\]\[0\]: "Rivers" names a single state/,
   );
+});
+
+test('a JSON file has a credit and a rule, or says that it holds no figures', () => {
+  const data = makePublished();
+  const publish = (content: unknown, path = 'x.json') =>
+    publishFiles(data, { own: () => ({ [path]: content as JsonFile }) }).size;
+  assert.equal(publish({ credit: 'Test publisher', rule: 'aggregates', months: [] }), 1);
+  assert.equal(publish({ credit: null, words: ['a'] }), 1);
+  for (const content of [
+    data.series.map(({ observations }) => observations),
+    { months: [] },
+    { credit: 'Test publisher' },
+    { credit: ' ', rule: 'aggregates' },
+  ])
+    assert.throws(() => publish(content), /TermsError: .*"own" makes "x\.json" without a credit/);
+  assert.throws(() => publish('[1]'), /"x\.json" from the wrong kind of content/);
+  assert.throws(() => publish({ credit: null }, 'x.csv'), /"x\.csv" from the wrong kind/);
 });
 
 test('the name of a file is safe and used once', () => {

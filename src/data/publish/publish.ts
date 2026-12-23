@@ -2,7 +2,7 @@
 import type { SiteData } from '../../shared/types.ts';
 import { checkTerms } from '../checks/sources.ts';
 import publications from './index.gen.ts';
-import { publishedAt, TermsError, type Publication } from './publication.ts';
+import { publishedAt, TermsError, type JsonFile, type Publication } from './publication.ts';
 
 /** The files to serve, by their path on the site. */
 export function publishFiles(
@@ -21,6 +21,12 @@ export function publishFiles(
         throw new Error(`The publication "${name}" makes "${path}", which is not a file name`);
       if (files.has(publishedAt + path))
         throw new Error(`Two publications make "${path}"; one of them is "${name}"`);
+      if (path.endsWith('.json') === (typeof content === 'string'))
+        throw new Error(`The publication "${name}" makes "${path}" from the wrong kind of content`);
+      if (typeof content !== 'string' && !isCredited(content))
+        throw new TermsError(
+          `The publication "${name}" makes "${path}" without a credit and a rule. Take both from creditFor(), or set the credit to null when the file holds no figures`,
+        );
       files.set(
         publishedAt + path,
         typeof content === 'string' ? content : JSON.stringify(content),
@@ -28,3 +34,6 @@ export function publishFiles(
     }
   return files;
 }
+
+const isCredited = ({ credit, rule }: JsonFile): boolean =>
+  credit === null || Boolean(credit?.trim() && rule);
