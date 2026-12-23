@@ -1,5 +1,6 @@
 // Checks data/ in two passes: each file against its schema, then the files against each other.
 import type { z } from 'zod';
+import { checkChoices } from './checks/choices.ts';
 import { checkGuides } from './checks/guides.ts';
 import { checkAssets, checkLayers, checkStates } from './checks/map.ts';
 import { checkNames } from './checks/names.ts';
@@ -73,6 +74,7 @@ export function check(files: DataFiles): Checked {
   checkLayers(data, report);
   checkAssets(data, report);
   checkRoutes(data, report);
+  checkChoices(data, report);
   checkTables(data, report);
   checkGuides(data, report);
   checkSeries(data, ids, report);

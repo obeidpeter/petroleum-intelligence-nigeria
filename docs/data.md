@@ -28,6 +28,7 @@ A folder without records does not exist yet. To add a record, add a file. No lis
 - The name of a file is the `id` of its record: lower-case words joined by hyphens.
 - Dates are `YYYY-MM-DD` and months are `YYYY-MM`. Positions are longitude, then latitude.
 - Text is plain and on one line. HTML tags are refused. Links start with `https:`.
+- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out while there is no public address.
 - An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it.
 
 ## Sources and terms
@@ -61,6 +62,44 @@ Each cost of a business route has a basis:
 
 A row of a fee table keeps the amount and the text as the schedule prints it. An amount of `null` means that there is no single amount and the printed text says what applies. It never means zero. A table has the status `in-force` and the day it took effect in `effectiveOn`, or the status `start-date-unconfirmed`.
 
+### Costs that do not apply to everyone
+
+Some costs are alternatives, such as the classes of a licence, and some come later or never. A sum over every row would then be wrong, so a route names what its reader has to pick:
+
+```json
+"choices": [
+  {
+    "id": "licence-class",
+    "label": "Licence class",
+    "help": "The areas you may supply decide the class.",
+    "pick": "one",
+    "options": [{ "id": "one-state", "label": "One state" }, { "id": "nationwide", "label": "Nationwide" }],
+    "start": ["one-state"]
+  }
+]
+```
+
+- `pick` is `one` when exactly one option applies, and `any` when none, one or several may apply.
+- `start` holds the options to begin with: the smallest usual way to start, not a guess about the reader.
+- A cost with `when: { "choice": "licence-class", "option": "nationwide" }` counts only when that option is picked. A cost without `when` applies to everyone.
+- A cost with `optional: true` is one that the regulator or its fee schedule asks for only in some cases. Its `note` says when.
+
+A route with choices has no `startup`. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
+
+A permit names its fee in `fee`, or in `fees` when the class or the size decides which one applies.
+
+## Events
+
+An event of the calendar has at most one of these:
+
+| Field     | Holds                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `date`    | One day, or the first of several days with `endDate`                                           |
+| `yearly`  | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February     |
+| `monthly` | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day |
+
+An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day.
+
 ## What is checked between files
 
 - **References.** Every id, fee row and site link names a record that exists. Two records of a kind share no name or alias.
@@ -71,6 +110,7 @@ A row of a fee table keeps the amount and the text as the schedule prints it. An
 - **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. An offshore record lists no state. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.
+- **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
 - **States.** Each state has one area in the boundary file, and each area has one state.
 

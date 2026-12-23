@@ -237,6 +237,17 @@ const faults: Fault[] = [
     inFile<Entity.Site>('site.json')((site) => site.listedSources.push('nope')),
     /site\.json, listedSources\[0\]: unknown source "nope"/,
   ],
+  [
+    'one of several fees of a permit',
+    (files) => {
+      withFees()(files);
+      shop(({ permits: [permit] }) => {
+        delete permit!.fee;
+        permit!.fees = ['basic', 'nope'].map((id) => ({ table: 'registry-fees', row: id }));
+      })(files);
+    },
+    /permits\[0\]\.fees\[1\]\.row: registry-fees has no row "nope"/,
+  ],
   ['the row of a fee', withFees((fees) => (fees.rows[0]!.id = 'other')), /has no row "basic"/],
   [
     'the fee of a guide section',
@@ -547,6 +558,15 @@ const faults: Fault[] = [
     /startup: a route has both startup and workingCapital, or neither/,
   ],
   [
+    'a permit with one fee and with several',
+    (files) => {
+      withFees()(files);
+      const fee = { table: 'registry-fees', row: 'basic' };
+      shop((r) => (r.permits[0]!.fees = [fee, fee]))(files);
+    },
+    /permits\[0\]\.fees: takes the place of "fee"/,
+  ],
+  [
     'two permits in one place',
     shop((r) => r.permits.push({ ...r.permits[0]!, id: 'other' })),
     /permits\[1\]\.order: the place 1 is taken twice/,
@@ -629,13 +649,26 @@ const faults: Fault[] = [
   [
     'an event without a day',
     withEvent((item) => delete item.yearly),
-    /annual-return\.json, date: needs a date, a day of the year or a rule/,
+    /annual-return\.json, date: needs a date, a day of the year or the month, or a rule/,
   ],
   ['a day that no year has', withEvent({ yearly: '02-30' }), /yearly: is not a day of the year/],
   [
     'an event on two days',
-    withEvent({ date: '2025-01-30' }),
-    /yearly: is another day than the date/,
+    withEvent({ date: '2025-01-31' }),
+    /date: takes the place of "yearly" and "monthly"/,
+  ],
+  [
+    'an event of every month and every year',
+    withEvent({ monthly: { day: 31 } }),
+    /date: takes the place of "yearly" and "monthly"/,
+  ],
+  [
+    'a day that no month has',
+    withEvent((item) => {
+      delete item.yearly;
+      item.monthly = { day: 32 };
+    }),
+    /monthly\.day: /,
   ],
   [
     'an event that ends before it starts',
@@ -758,6 +791,22 @@ test('one record of every kind passes', () => {
     evidence(asset).date = '2025-01-31';
   })(files);
   assert.deepEqual(problemsOf(files), []);
+});
+
+test('the site may name a web page or a mail address as its contact', () => {
+  const problemsWith = (address: string) => {
+    const files = makeFiles();
+    change<Entity.Site>(files, 'site.json', (site) => {
+      site.contact = { label: 'Report a mistake', url: address };
+    });
+    return problemsOf(files);
+  };
+  for (const address of ['https://site.example/contact', 'mailto:desk@site.example'])
+    assert.deepEqual(problemsWith(address), []);
+  for (const address of ['http://site.example', 'mailto:', 'mailto:a@site.example?cc=b@c.example'])
+    assert.deepEqual(problemsWith(address), [
+      'site.json, contact.url: is not an https address or a mailto address',
+    ]);
 });
 
 test('a route may leave out its totals when a cost is a quote', () => {

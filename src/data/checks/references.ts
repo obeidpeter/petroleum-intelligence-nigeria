@@ -98,6 +98,7 @@ export function findReferences(data: Parsed): References {
     route.permits.forEach((permit, index) => {
       cite(permit, `permits[${index}].`);
       referToFee(permit.fee, `permits[${index}].fee`);
+      permit.fees?.forEach((fee, at) => referToFee(fee, `permits[${index}].fees[${at}]`));
     });
   }
   for (const table of data.fees)

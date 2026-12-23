@@ -5,7 +5,7 @@ import { Swatch } from '../../components/map/swatch.tsx';
 import { allSectors, type AtlasView } from './view.ts';
 import './asset-directory.css';
 
-const sectors = [allSectors, 'Upstream', 'Midstream', 'Downstream'];
+const sectors = [allSectors, 'Upstream', 'Midstream', 'Downstream', 'Power'];
 
 interface AssetDirectoryProps {
   gis: Gis;
