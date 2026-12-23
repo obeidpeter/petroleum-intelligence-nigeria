@@ -55,10 +55,22 @@ test('a period becomes months, whether published or not', () => {
   const span = (from: string, to: string) => monthsAskedFor({ form: 'span', from, to }, oil);
   assert.deepEqual(span('2025-01', '2025-06'), months);
   assert.deepEqual(span('2025-04', 'latest'), ['2025-04', '2025-05']);
-  assert.deepEqual(span('2025-07', 'latest'), []);
+  assert.deepEqual(span('first', '2025-02'), ['2025-01', '2025-02']);
+  // Outside of what is published, the month that was named says why there is nothing.
+  assert.deepEqual(span('2025-07', 'latest'), ['2025-07']);
+  assert.deepEqual(span('first', '2024-11'), ['2024-11']);
+  const last = (count: number) => monthsAskedFor({ form: 'last', count }, oil);
+  assert.deepEqual(last(5), periodRange('2025-01', '2025-05'));
+  assert.deepEqual(last(12), periodRange('2024-06', '2025-05'));
+  assert.equal(last(100_000)[0], '2000-01');
+  const before = (count: number) => monthsAskedFor({ form: 'before-latest', months: count }, oil);
+  assert.deepEqual([before(1), before(12)], [['2025-04'], ['2024-05']]);
+  assert.deepEqual(before(100_000), ['2000-01']);
   assert.deepEqual(monthsAskedFor(undefined, oil), periodRange('2025-01', '2025-05'));
   assert.deepEqual(monthsAskedFor({ form: 'all' }, oil), periodRange('2025-01', '2025-05'));
-  assert.deepEqual(monthsAskedFor(undefined, makeView('rate', 'kb/d', '2025-01', [])), []);
+  const empty = makeView('rate', 'kb/d', '2025-01', []);
+  assert.deepEqual(monthsAskedFor(undefined, empty), []);
+  assert.deepEqual(monthsAskedFor({ form: 'before-latest', months: 1 }, empty), []);
   assert.throws(() => monthsAskedFor({ form: 'unread' }, oil), /not read/);
 });
 

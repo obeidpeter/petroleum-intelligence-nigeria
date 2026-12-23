@@ -243,23 +243,43 @@ export interface MeasureValue {
 export type PeriodValue =
   /** "latest", "current", "now": the latest published month, whichever that is. */
   | { form: 'latest' }
+  /**
+   * So many months before the latest published one: 1 for "the latest month and the month before",
+   * 12 for "up from the same month last year".
+   */
+  | { form: 'before-latest'; months: number }
   /** One calendar month. `relative` is set for "last month" and the like, which count from today. */
   | { form: 'month'; month: string; relative?: true }
   /**
-   * Every month from the first to the last, whether published or not. `to: 'latest'` means up to
-   * the latest published month. `label` is set when the words name it otherwise: "Q2 2026", "2025".
+   * Every month from the first to the last, whether published or not. `from: 'first'` starts at the
+   * first published month, as in "until June", and `to: 'latest'` ends at the latest one. `label` is
+   * set when the words name it otherwise: "Q2 2026", "2025".
+   *
+   * `ends` has the two times that the words name when they are equally long: the first and the third
+   * quarter in "from Q1 to Q3". A change is worked out between these two, and otherwise between the
+   * first and the last month. It may leave out the months in the middle.
    */
-  | { form: 'span'; from: string; to: string; label?: string }
+  | {
+      form: 'span';
+      from: string;
+      to: string;
+      label?: string;
+      ends?: readonly [PeriodValue, PeriodValue];
+    }
   /** The last few published months: "the last three months". */
   | { form: 'last'; count: number }
   /** "ever", "on record": every published month. */
   | { form: 'all' }
   /**
-   * Looks like time and could not be read. No answer about a figure can come from a question with
-   * one. Any other answer may list the words in Score.words when they are not about time after
-   * all: "days" in "how many days does a permit take".
+   * Looks like time and could not be read, or could mean two things. No answer about a figure can
+   * come from a question with one. Any other answer may list the words in Score.words when they are
+   * not about time after all: "days" in "how many days does a permit take".
+   *
+   * `finer` is set for a day, a week or another part of a month, for which there are no figures.
+   * `month` is then the month it lies in, if that is known. Without a year in the question it is
+   * in the past, so it says nothing about a deadline.
    */
-  | { form: 'unread' };
+  | { form: 'unread'; finer?: true; month?: string };
 
 /**
  * The span holds its own words only, wherever they stand: "which", "month" and "highest" in "in
