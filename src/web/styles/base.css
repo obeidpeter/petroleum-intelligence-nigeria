@@ -239,7 +239,7 @@ td > a {
   font-size: var(--t-note);
   line-height: 1.45;
 }
-@media (min-width: 1000px) {
+@media (min-width: 62.5em) {
   .row {
     grid-template-columns: minmax(0, 1fr) var(--margin);
     column-gap: 48px;
@@ -264,7 +264,7 @@ td > a {
 .sec > .side {
   padding-top: 19px;
 }
-@media (max-width: 999.98px) {
+@media (max-width: 62.499em) {
   .sec > .body:not(:last-child) {
     padding-bottom: var(--s4);
   }
@@ -293,7 +293,7 @@ td > a {
   display: grid;
   gap: var(--s5);
 }
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .cols {
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -318,7 +318,7 @@ td > a {
 .top:not(.row) {
   padding-block: var(--s5);
 }
-@media (max-width: 999.98px) {
+@media (max-width: 62.499em) {
   .top.row > .body:not(:last-child) {
     padding-bottom: var(--s3);
   }
@@ -415,5 +415,9 @@ td > a {
   }
   :focus-visible {
     outline-color: Highlight;
+  }
+  /* A browser puts its own ground behind text, which would hide text in the colour of the page. */
+  .skip {
+    forced-color-adjust: none;
   }
 }

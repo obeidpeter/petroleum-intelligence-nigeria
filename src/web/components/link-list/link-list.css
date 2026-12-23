@@ -28,7 +28,7 @@
   display: block;
   color: var(--ink-2);
 }
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .link-list-two {
     columns: 2;
     column-gap: var(--s6);
@@ -37,7 +37,7 @@
     break-inside: avoid;
   }
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .link-list a {
     padding-block: 10px;
   }

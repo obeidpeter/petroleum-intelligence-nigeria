@@ -63,10 +63,12 @@
   fill: var(--paper);
 }
 
-@media (min-width: 720px) and (max-width: 1279.98px) {
+@media (min-width: 45em) and (max-width: 89.999em) {
   .key-figures th[scope='row'] {
     width: auto;
   }
+}
+@media (min-width: 45em) and (max-width: 79.999em) {
   .key-figures .key-figures-trend {
     width: 136px;
   }
@@ -74,7 +76,7 @@
     display: block;
   }
 }
-@media (min-width: 720px) and (max-width: 999.98px) {
+@media (min-width: 45em) and (max-width: 62.499em) {
   .key-figures .key-figures-trend {
     display: none;
   }
@@ -87,7 +89,7 @@
   }
 }
 /* On a phone each figure is a block: name and value, month and status, then a line for each change. */
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .key-figures,
   .key-figures tbody {
     display: block;

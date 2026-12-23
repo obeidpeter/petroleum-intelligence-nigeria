@@ -30,7 +30,7 @@
 .fold-content {
   padding-top: var(--s3);
 }
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .fold-phone > .fold-summary {
     display: none;
   }

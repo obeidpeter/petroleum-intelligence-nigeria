@@ -28,7 +28,7 @@
 .facts-not-stated {
   color: var(--ink-2);
 }
-@media (max-width: 999.98px) {
+@media (max-width: 62.499em) {
   .side .facts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
@@ -43,7 +43,7 @@
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 359.98px) {
+@media (max-width: 22.499em) {
   .facts-across > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

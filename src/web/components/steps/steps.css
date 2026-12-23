@@ -49,7 +49,7 @@
 .steps-fee .steps-action {
   margin-top: var(--s2);
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .steps > li {
     grid-template-columns: 1.75rem minmax(0, 1fr);
     gap: 0 var(--s2);

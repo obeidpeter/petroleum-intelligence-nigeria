@@ -16,7 +16,7 @@
 .filter-bar-wide {
   flex: 1 1 18rem;
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .filter-bar-item {
     flex: 1 1 100%;
   }

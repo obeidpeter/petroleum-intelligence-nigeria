@@ -56,7 +56,7 @@
   text-decoration: line-through;
   cursor: default;
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .segmented {
     display: flex;
   }

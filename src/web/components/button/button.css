@@ -70,7 +70,7 @@
 .button-said {
   font-size: var(--t-note);
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .button {
     padding-block: 6px;
     white-space: normal;
@@ -97,8 +97,9 @@
     outline: 2px solid Highlight;
     outline-offset: -4px;
   }
-  .button-main {
-    border-width: 2px;
+  /* A browser puts its own ground behind text, which would hide text in the colour of the page. */
+  .button-main:not(:disabled) {
+    forced-color-adjust: none;
   }
   .button:disabled {
     color: GrayText;

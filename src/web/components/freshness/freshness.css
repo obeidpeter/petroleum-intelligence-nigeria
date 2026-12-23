@@ -12,7 +12,7 @@
 .freshness-next {
   max-width: 14rem;
 }
-@media (min-width: 720px) {
+@media (min-width: 45em) {
   .freshness {
     display: grid;
     grid-auto-flow: column;
@@ -26,10 +26,11 @@
     border-left: 1px solid var(--rule);
   }
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .freshness {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* two in a row, or one when the text is larger than the room for two */
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.5rem, 34%)), 1fr));
   }
   .freshness > div {
     padding-right: var(--s2);

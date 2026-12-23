@@ -57,7 +57,7 @@
   margin-top: var(--s1);
 }
 
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .message-waiting-chart {
     min-height: 290px;
   }

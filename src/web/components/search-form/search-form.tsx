@@ -5,7 +5,7 @@ export const searchLabel = 'Find a figure, place, permit or term';
 
 /** A search in the middle of a page. It leads to the search page and needs no script. */
 export const SearchForm = ({ id, value }: { id: string; value?: string }) => (
-  <form class="search-form" role="search" action={searchAddress}>
+  <form class="search-form" role="search" aria-label="Search this site" action={searchAddress}>
     <label class="sr" for={id}>
       {searchLabel}
     </label>

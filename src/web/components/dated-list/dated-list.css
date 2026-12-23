@@ -53,7 +53,7 @@
 .side .dated-list-when {
   font-weight: 600;
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .dated-list > li {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -25,7 +25,7 @@
   grid-column: 1 / -1;
   color: var(--ink-2);
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .downloads a {
     padding-block: 11px;
     margin-block: -9px;

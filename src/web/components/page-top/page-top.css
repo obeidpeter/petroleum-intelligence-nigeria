@@ -24,9 +24,9 @@
 .page-top-place [aria-current] {
   font-weight: 600;
 }
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   .page-top-place a {
-    padding-block: 12px;
-    margin-block: -8px;
+    padding-block: 13px;
+    margin-block: -9px;
   }
 }

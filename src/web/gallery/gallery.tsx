@@ -56,7 +56,7 @@ export const Gallery = ({ entries }: { entries: Readonly<Record<string, GalleryE
         >
           {examples.map(({ name, content }) => (
             <div class="gallery-example" key={name}>
-              <h3 class="gallery-name">{name}</h3>
+              <p class="gallery-name">{name}</p>
               {content}
             </div>
           ))}

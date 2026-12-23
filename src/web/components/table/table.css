@@ -29,7 +29,7 @@
   font-weight: 400;
 }
 
-@media (max-width: 719.98px) {
+@media (max-width: 44.999em) {
   /* The columns move sideways anyway, so text keeps a width that can be read. */
   .table-scroll .table {
     width: max-content;
@@ -133,6 +133,13 @@
 @media print {
   .table-scroll {
     overflow: visible;
+  }
+  .table-scroll .table {
+    width: 100%;
+  }
+  .table-scroll th,
+  .table-scroll td {
+    max-width: none;
   }
 }
 @media (forced-colors: active) {

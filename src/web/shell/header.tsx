@@ -41,7 +41,13 @@ export const Header = ({ navigation, canSearch = true }: Props) => (
       <div class="header-tools">
         {canSearch && (
           <>
-            <form class="header-find" role="search" action={searchAddress} data-find>
+            <form
+              class="header-find"
+              role="search"
+              aria-label="Find from any page"
+              action={searchAddress}
+              data-find
+            >
               <label class="sr" for="header-find">
                 {searchLabel}
               </label>
