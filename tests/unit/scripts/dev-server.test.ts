@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { request as sendRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import test, { type TestContext } from 'node:test';
-import { createDevServer, type WorkerModule } from '../../../scripts/lib/dev-server.ts';
+import { startDevServer, type WorkerModule } from '../../../scripts/lib/dev-server.ts';
 
 /** Reports what the worker received. */
 const echo: WorkerModule = {
@@ -15,11 +16,11 @@ const echo: WorkerModule = {
     }),
 };
 async function serve(t: TestContext, worker: () => Promise<WorkerModule>, reviewerId?: string) {
-  const server = createDevServer({ worker, reviewerId, mapsDir: '/nonexistent' });
+  const server = await startDevServer({ worker, reviewerId, mapsDir: '/nonexistent' }, 0);
   t.after(() => server.close());
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const { address, port } = server.address() as AddressInfo;
+  assert.equal(address, '127.0.0.1', 'other computers must not reach the server');
+  return `http://127.0.0.1:${port}`;
 }
 const claim = { 'oai-authenticated-user-id': 'someone', 'OAI-Authenticated-User-Id': 'another' };
 
@@ -45,4 +46,44 @@ test('a failed build answers with an error and not with an old page', async (t) 
   const url = await serve(t, () => Promise.reject(new Error('The build failed')));
   assert.equal((await fetch(url)).status, 500);
   assert.equal((await fetch(url + '/__qa/mobile')).status, 200);
+});
+
+/** Sends what fetch() refuses to send. */
+async function send(url: string, method: string, headers: Record<string, string>, body = '') {
+  const request = sendRequest(url, { method, headers });
+  request.end(body);
+  const [response] = (await once(request, 'response')) as [
+    AsyncIterable<Buffer> & {
+      statusCode: number;
+    },
+  ];
+  const chunks: Buffer[] = [];
+  for await (const chunk of response) chunks.push(chunk);
+  return { status: response.statusCode, text: Buffer.concat(chunks).toString() };
+}
+
+test('a page of another site cannot read the server under a name of its own', async (t) => {
+  const url = await serve(t, async () => echo, 'ada');
+  const { port } = new URL(url);
+  for (const host of [
+    `evil.example:${port}`,
+    'evil.example',
+    'localhost.evil.example',
+    '127.0.0.10',
+  ])
+    for (const path of ['/', '/api/restricted-check', '/__qa/mobile']) {
+      const { status, text } = await send(url + path, 'GET', { host });
+      assert.equal(status, 403, host);
+      assert.doesNotMatch(text, /ada/);
+    }
+  for (const host of [`localhost:${port}`, `LOCALHOST:${port}`, `127.0.0.1:${port}`, 'localhost'])
+    assert.equal((await send(url, 'GET', { host })).status, 200, host);
+});
+
+test('unusual requests get an answer', async (t) => {
+  const url = await serve(t, async () => echo);
+  const { status, text } = await send(url, 'GET', { 'content-length': '3' }, 'oil');
+  assert.equal(status, 200);
+  assert.equal((JSON.parse(text) as { body: string }).body, '');
+  assert.equal((await send(url, 'TRACE', {})).status, 405);
 });

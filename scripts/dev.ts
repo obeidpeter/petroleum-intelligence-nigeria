@@ -5,7 +5,7 @@ import { existsSync, readdirSync, watch, type FSWatcher } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build, root } from './lib/bundle.ts';
-import { createDevServer, type WorkerModule } from './lib/dev-server.ts';
+import { startDevServer, type WorkerModule } from './lib/dev-server.ts';
 
 const port = Number(process.env['PORT'] || 3000);
 // A folder of its own, so that it never disturbs dist/ or another dev server.
@@ -58,8 +58,8 @@ function scheduleRebuild() {
   }, 100);
 }
 
-createDevServer({
-  worker: () => worker,
-  reviewerId: process.env['DEV_REVIEWER_ID'],
-  mapsDir,
-}).listen(port, '127.0.0.1', () => console.log(`Serving http://localhost:${port}`));
+await startDevServer(
+  { worker: () => worker, reviewerId: process.env['DEV_REVIEWER_ID'], mapsDir },
+  port,
+);
+console.log(`Serving http://localhost:${port}`);

@@ -1,3 +1,4 @@
+import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { basename, join } from 'node:path';
@@ -18,10 +19,25 @@ const identityHeader = 'oai-authenticated-user-id';
 const mobilePage =
   '<!doctype html><title>Mobile viewport QA</title><iframe title="Pilot at 390 pixels" src="/" style="width:390px;height:790px;border:1px solid #aaa"></iframe>';
 
-/** Serves a built worker over HTTP, in place of the hosting platform. */
-export function createDevServer({ worker, reviewerId, mapsDir }: DevServerOptions): Server {
+const plainText = (message: string, status: number) => new Response(message, { status });
+
+/**
+ * Another site can point its own name at this computer, and its pages could then read whatever the
+ * server answers, as the reviewer when there is one. The browser still sends that name as the host.
+ */
+const isOwnName = (host = '') => /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host);
+
+/** Serves a built worker over HTTP, in place of the hosting platform, to this computer only. */
+export async function startDevServer(
+  { worker, reviewerId, mapsDir }: DevServerOptions,
+  port: number,
+): Promise<Server> {
   const respond = async (request: IncomingMessage): Promise<Response> => {
     const path = request.url ?? '/';
+    if (!isOwnName(request.headers.host))
+      return plainText('Open this server as localhost or 127.0.0.1.', 403);
+    // fetch() knows no request with this method.
+    if (request.method === 'TRACE') return plainText('This method is not supported.', 405);
     if (path === '/__qa/mobile')
       return new Response(mobilePage, { headers: { 'content-type': 'text/html; charset=utf-8' } });
     if (path.startsWith('/__qa/maps/'))
@@ -36,7 +52,7 @@ export function createDevServer({ worker, reviewerId, mapsDir }: DevServerOption
       response.headers.set('SourceMap', `/__qa/maps/${basename(path)}.map`);
     return response;
   };
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     try {
       const result = await respond(request);
       response.writeHead(result.status, Object.fromEntries(result.headers));
@@ -47,6 +63,9 @@ export function createDevServer({ worker, reviewerId, mapsDir }: DevServerOption
       response.end('Local server error. The terminal shows the details.');
     }
   });
+  server.listen(port, '127.0.0.1');
+  await once(server, 'listening');
+  return server;
 }
 
 async function toRequest(message: IncomingMessage, reviewerId?: string): Promise<Request> {
@@ -59,9 +78,12 @@ async function toRequest(message: IncomingMessage, reviewerId?: string): Promise
 
   const chunks: Buffer[] = [];
   for await (const chunk of message) chunks.push(chunk as Buffer);
+  const method = message.method ?? 'GET';
+  // A Request with one of these methods cannot have a body, although a client may send one.
+  const hasBody = chunks.length > 0 && method !== 'GET' && method !== 'HEAD';
   return new Request('http://localhost' + message.url, {
-    method: message.method ?? 'GET',
+    method,
     headers,
-    ...(chunks.length ? { body: Buffer.concat(chunks) } : {}),
+    ...(hasBody ? { body: Buffer.concat(chunks) } : {}),
   });
 }
