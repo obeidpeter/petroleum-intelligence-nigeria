@@ -1,6 +1,7 @@
 // What questions mean for the topics tagger: which of them ask about a subject that the site does
-// not cover, and which only sound like it. Most of it was written before the tagger; questions that the tagger first read wrongly were added. "Hard" are the
-// questions that a search for the names of the topics would miss or read wrongly.
+// not cover, and which only sound like it. Most of the list was written before the tagger, and
+// questions that it first read wrongly were added. "Hard" are the questions that a search for the
+// names of the topics would miss or read wrongly.
 
 interface Questions {
   plain: readonly string[];
