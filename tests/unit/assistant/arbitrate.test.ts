@@ -133,7 +133,8 @@ test('an intent keeps the promise of Score.uses', () => {
   assert.throws(run({}, 'crude oil in May 2026'), /uses "May 2026" and leaves that month out/);
   assert.throws(run({ results: [] }), /its reply is about 2026-06, and no calculation is/);
   assert.throws(run({ blocks: [stat(value + 1)] }), /"Crude oil" comes from no calculation/);
-  assert.throws(run({}, 'crude oil in 2026'), /claims "2026", a time that was not read/);
+  assert.throws(run({}, 'crude oil early 2026'), /claims "early 2026", a time that was not read/);
+  assert.throws(run({}, 'crude oil in 2026'), /uses "2026" and leaves out 2026-01, 2026-02/);
   // Words that a negation covers are used in order to leave them out.
   const negated = run({}, 'crude oil in June 2026, not in May 2026');
   assert.throws(negated, /uses "May 2026"/);

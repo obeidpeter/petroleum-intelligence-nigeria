@@ -52,7 +52,7 @@ test('a word that narrows the question stops the answer', () => {
     'Seplat crude oil production June': ['Seplat: unknown'],
     'crude oil production near Lagos in June': ['near Lagos: dimension'],
     'why did crude oil production matter in June': ['why: question', 'matter: unknown'],
-    'crude oil 7 June': ['7: unknown'],
+    'crude oil 7 June': ['7 June: time'],
     'Seplat: what was crude oil production in June': ['Seplat: unknown'],
   };
   for (const [text, expected] of Object.entries(cases))
@@ -63,10 +63,11 @@ test('time and calculations that the intent does not take into account stop it',
   const cases: Record<string, string[]> = {
     'average crude oil production in June': ['average: operation'],
     'crude oil production in June, median': ['median: operation'],
-    'crude oil production in 2025': ['2025: time'],
-    'crude oil production since June': ['since: time'],
+    'crude oil production early in 2025': ['early: time'],
+    'crude oil production since the war': ['since: time', 'war: unknown'],
     'crude oil production by June': ['by June: time'],
-    'crude oil production from June': ['from June: time'],
+    // "Crude oil production from June" goes on to the latest month, and so "from" is read.
+    'crude oil production figures from June': ['from June: time'],
     'will crude oil production rise in June': ['will: time', 'rise: operation'],
   };
   for (const [text, expected] of Object.entries(cases))
@@ -133,7 +134,7 @@ test('the same words are no phrase where they say something', () => {
     'how much crude oil can we produce in June': 'can',
     'how much crude oil production does the country need in June': 'need',
     'how much did Nigeria get from crude oil production in June': 'get from',
-    'crude oil production from June': 'from June',
+    'crude oil production figures from June': 'from June',
     'I want to produce crude oil in June': 'to',
     'crude oil production in the US in June': 'the US',
     'crude oil production for us in June, says IT': 'says IT',
