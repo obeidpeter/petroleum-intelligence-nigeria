@@ -4,6 +4,7 @@ import { siteData } from '../../../src/data/dataset.ts';
 import { creditFor, TermsError, type JsonFile } from '../../../src/data/publish/publication.ts';
 import { publishFiles } from '../../../src/data/publish/publish.ts';
 import { validate } from '../../../src/data/validate.ts';
+import { mapFiles } from '../../../src/shared/map-records.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles } from '../../fixtures/data.ts';
 
@@ -75,6 +76,7 @@ test('each series and table has a JSON and a CSV file, and the index lists them'
     [...files.keys()].toSorted(),
     [
       '/data/v1/index.json',
+      ...Object.values(mapFiles),
       ...[...series, ...tables].flatMap((item) => Object.values(item.files)),
     ].toSorted(),
   );
