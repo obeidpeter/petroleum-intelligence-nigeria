@@ -31,7 +31,7 @@
 .search-results-more {
   margin-top: var(--s3);
 }
-@media (max-width: 44.999em) {
+@media (max-width: 44.999em), (pointer: coarse) {
   .search-results-link a {
     padding-block: 11px;
     margin-block: -9px;

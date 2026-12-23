@@ -52,7 +52,7 @@
 .find-box-hits .find-box-all {
   font-weight: 600;
 }
-@media (max-width: 44.999em) {
+@media (max-width: 44.999em), (pointer: coarse) {
   .find-box-hits [role='option'] {
     min-height: 2.75rem;
     padding-block: 11px;

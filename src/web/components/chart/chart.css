@@ -229,7 +229,8 @@
   border-bottom: 3px double var(--ink);
 }
 @media (max-width: 44.999em) {
+  /* not narrower than its longest word: a year stays in one piece */
   .chart-bar {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(min-content, 1fr);
   }
 }

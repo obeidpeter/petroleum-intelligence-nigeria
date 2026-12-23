@@ -93,6 +93,26 @@ test('a suggestion can be pressed, and a press beside them closes them', async (
   await expect(page).toHaveURL(`/glossary/${barrel.id}`);
 });
 
+test('a request that is given up does not close the suggestions of the next one', async ({
+  page,
+}) => {
+  await page.goto('/search');
+  await field(page).fill('barrel');
+  await expect(suggestions(page)).toBeVisible();
+  // No answer comes for these words.
+  await page.route('**/api/find?q=barrels', () => undefined);
+  const asked = page.waitForRequest('**/api/find?q=barrels');
+  await field(page).fill('barrels');
+  await asked;
+  const givenUp = page.waitForEvent('requestfailed');
+  await field(page).fill('barrel');
+  await givenUp;
+  await expect(field(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(options(page).first()).toContainText(barrel.term);
+  await page.keyboard.press('ArrowDown');
+  await expect(chosen(page)).toHaveCount(1);
+});
+
 test('suggestions come while a phone keyboard still composes the word', async ({ page }) => {
   await page.goto('/search');
   await field(page).focus();

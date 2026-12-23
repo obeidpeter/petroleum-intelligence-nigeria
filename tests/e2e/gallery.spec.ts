@@ -168,8 +168,8 @@ test('a finger can hit every control on a tablet, on every page', async ({ brows
   });
   const page = await context.newPage();
   const pages = await pageTypes(context.request);
-  // The workshop has fields without the styles of a component.
-  const real = pages.filter(({ id }) => id !== 'workshop');
+  // These two have fields without the styles of a component. The gallery has the map as well.
+  const real = pages.filter(({ id }) => id !== 'workshop' && id !== 'map-trial');
   for (const address of real.flatMap(({ examples }) => examples)) {
     await page.goto(address);
     expect(await tooSmall(page), address).toEqual([]);
@@ -189,6 +189,8 @@ const tooSmall = (page: Page) =>
     .evaluateAll((controls) =>
       controls
         .filter((control) => control.checkVisibility() && !control.closest('.skip, .sr'))
+        // Several sources in one line are a sentence: "Sources: A; B."
+        .filter((control) => !control.closest('.source-of-many'))
         .filter(
           (control) =>
             control.tagName !== 'A' ||

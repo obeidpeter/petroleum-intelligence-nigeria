@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Button } from '../button/button.tsx';
 import { LayerMark } from '../layer-shape/layer-shape.tsx';
 import { isApproximate, shapeState, statusNames } from '../layer-shape/shapes.ts';
@@ -60,7 +60,8 @@ interface StackProps {
 /** The facilities at one point, which no zoom can part. The keyboard goes into the list. */
 export function MapStack({ members, layers, onChoose, onClose }: StackProps) {
   const list = useRef<HTMLUListElement>(null);
-  useEffect(() => list.current?.querySelector('button')?.focus(), [members]);
+  // Before the list is drawn, so that Escape works from the first moment.
+  useLayoutEffect(() => list.current?.querySelector('button')?.focus(), [members]);
   const title = stackTitle(members);
   return (
     <div
