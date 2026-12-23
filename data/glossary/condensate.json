@@ -2,8 +2,8 @@
   "id": "condensate",
   "term": "Condensate",
   "aliases": ["condensate"],
-  "category": "Products",
+  "category": "products",
   "definition": "A light liquid hydrocarbon associated with natural gas production. The NUPRC table reports crude oil separately and also combines crude and condensate.",
   "related": [],
-  "sources": ["oil"]
+  "cites": [{ "source": "oil" }]
 }

@@ -9,16 +9,14 @@
   "offshore": true,
   "precision": "region",
   "precisionNote": "The mark shows the broad offshore region, not the position of the field.",
+  "location": { "method": "region" },
   "point": [4.4, 4],
   "status": "not-stated",
-  "description": "Shell and TotalEnergies identify Bonga as a deepwater oil field offshore Nigeria within the OML 118 production sharing contract.",
+  "description": "TotalEnergies describes Bonga as a field deep offshore Nigeria within the OML 118 production sharing contract, which produces mainly oil.",
   "evidence": [
     {
-      "name": "TotalEnergies",
-      "url": "https://totalenergies.com/newsroom/nigeria-totalenergies-divests-its-non-operated-interest-bonga-field/?lang=eng",
-      "period": "2025 partner announcement",
-      "date": "2025-05-29",
-      "supports": "A deepwater oil field offshore Nigeria within the OML 118 production sharing contract"
+      "source": "totalenergies-bonga",
+      "supports": "A field deep offshore Nigeria within the OML 118 production sharing contract, which produces mainly oil"
     }
   ],
   "lastVerified": "2026-12-23",

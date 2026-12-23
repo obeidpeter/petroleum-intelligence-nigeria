@@ -13,9 +13,10 @@
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
-    "status": "not-found",
-    "statement": "Linked only. No reuse terms are recorded for this page.",
-    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "status": "not-applicable",
+    "statement": "(b) official texts of a legislative or administrative nature as well as any official translations, except their compilations",
+    "termsUrl": "https://www.copyright.gov.ng/CopyrightAct/CopyrightAct2023FinalPublication1.pdf",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority, copy held by FAOLEX",
     "decidedOn": "2026-12-23"
   },
   "link": { "status": "ok", "checkedOn": "2026-12-23" }

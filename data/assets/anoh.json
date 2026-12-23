@@ -9,17 +9,19 @@
   "offshore": false,
   "precision": "locality",
   "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "location": { "method": "sketch" },
   "point": [6.9, 5.4],
-  "status": "commissioning",
-  "statusAsOf": "2024-05-15",
-  "description": "Seplat Energy reported the plant’s commissioning on 15 May 2024. This event confirms commissioning, while actual throughput needs a period-specific operating source.",
+  "status": "operating",
+  "statusAsOf": "2026-01-20",
+  "description": "Seplat Energy reported first gas from the plant on 16 January 2026, supplied to Indorama. The commissioning ceremony was on 15 May 2024. Throughput in any later period needs a source for that period.",
   "evidence": [
     {
-      "name": "Seplat Energy",
-      "url": "https://seplatpetroleum.com/news-media/news/president-bola-tinubu-commissions-anoh-gas-processing-plant/",
-      "period": "May 2024 commissioning",
-      "date": "2024-05-15",
-      "supports": "Commissioning of the plant on 15 May 2024"
+      "source": "seplat-anoh-first-gas",
+      "supports": "First gas on 16 January 2026, supplied to Indorama"
+    },
+    {
+      "source": "seplat-anoh-commissioning",
+      "supports": "Commissioning of the plant at Ohaji, Imo, on 15 May 2024"
     }
   ],
   "lastVerified": "2026-12-23",

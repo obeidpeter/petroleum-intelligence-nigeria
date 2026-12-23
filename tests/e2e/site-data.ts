@@ -1,6 +1,6 @@
 // Expected page content, worked out from the files in data/. This is the only test file that knows
 // where the facts are stored, so a data refresh or a new file layout never touches the specs.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 interface Observation {
   period: string;
@@ -29,7 +29,7 @@ interface Asset {
   layer: string;
   geography: string;
   description: string;
-  evidence: [{ url: string }];
+  evidence: [{ source: string }];
   route?: [number, number][];
 }
 interface Route {
@@ -37,45 +37,58 @@ interface Route {
   name: string;
   promise: string;
   atlasTarget: string;
-  startup: { low: number; high: number };
+  startup?: { low: number; high: number };
 }
 
 const folder = new URL('../../data/', import.meta.url);
 const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T;
+/** A folder without records does not exist yet. */
 const readAll = <T>(name: string): T[] =>
-  readdirSync(new URL(name, folder)).map((file) => read<T>(`${name}/${file}`));
-
-export const metrics = Object.fromEntries(
-  readAll<Metric>('series').map((series) => [series.id, series]),
-);
-const allSources = readAll<Source>('sources');
-const boundary = read<{ localFile: string; source: string }>('geo/boundary.json');
-const guidance = new Set(readAll<{ sources: string[] }>('routes').flatMap((item) => item.sources));
-const cited = new Set([
-  boundary.source,
-  ...Object.values(metrics).map((series) => series.source),
-  ...readAll<{ sources: string[] }>('glossary').flatMap((item) => item.sources),
-]);
-/** What the Sources page lists: everything except guidance that only a business route uses. */
-export const sources = allSources.filter(({ id }) => !guidance.has(id) || cited.has(id));
-export const assets = readAll<Asset>('assets').map((asset) => ({
-  ...asset,
-  url: asset.evidence[0].url,
-}));
-export const layers =
-  read<{ id: string; label: string; colour: string; order: number }[]>('layers.json');
-export const routes = readAll<Route>('routes').map((route) => ({
-  ...route,
-  startup_ngn: [route.startup.low, route.startup.high] as [number, number],
-}));
-export const stateNames = read<{ features: { properties: { name: string } }[] }>(
-  `geo/${boundary.localFile}`,
-).features.map((feature) => feature.properties.name);
+  existsSync(new URL(name, folder))
+    ? readdirSync(new URL(name, folder)).map((file) => read<T>(`${name}/${file}`))
+    : [];
 
 const defined = <T>(value: T | undefined, label: string): T => {
   if (value === undefined) throw new Error(`The data files hold no ${label}`);
   return value;
 };
+
+export const metrics = Object.fromEntries(
+  readAll<Metric>('series').map((series) => [series.id, series]),
+);
+const allSources = readAll<Source>('sources');
+const urlOf = (id: string): string =>
+  defined(
+    allSources.find((source) => source.id === id),
+    `source ${id}`,
+  ).url;
+const boundary = read<{ localFile: string; source: string }>('geo/boundary.json');
+const listed = new Set([
+  boundary.source,
+  ...Object.values(metrics).map((series) => series.source),
+  ...readAll<{ source: string }>('releases').map((release) => release.source),
+  ...readAll<{ cites: { source: string }[] }>('glossary').flatMap((term) =>
+    term.cites.map((cite) => cite.source),
+  ),
+  ...read<{ listedSources: string[] }>('site.json').listedSources,
+]);
+/** What the Sources page lists. Guidance is listed with its route, and evidence with its asset. */
+export const sources = allSources.filter(({ id }) => listed.has(id));
+export const assets = readAll<Asset>('assets').map((asset) => ({
+  ...asset,
+  url: urlOf(asset.evidence[0].source),
+}));
+/** The layers that hold an asset. This map tells them apart by colour, not by group and shape. */
+export const layers = read<{ id: string; label: string; colour: string }[]>('layers.json')
+  .filter((layer) => assets.some((asset) => asset.layer === layer.id))
+  .map((layer) => (layer.id === 'terminal' ? { ...layer, colour: '#a16a28' } : layer));
+/** The routes with a total, which are the ones that the pages show. */
+export const routes = readAll<Route>('routes').flatMap(({ startup, ...route }) =>
+  startup ? { ...route, startup_ngn: [startup.low, startup.high] as [number, number] } : [],
+);
+export const stateNames = read<{ features: { properties: { name: string } }[] }>(
+  `geo/${boundary.localFile}`,
+).features.map((feature) => feature.properties.name);
 
 export const metric = (id: string): Metric => defined(metrics[id], `series ${id}`);
 
@@ -84,13 +97,7 @@ export function latest(id: string): Published {
   return defined(published.at(-1), `published values for ${id}`);
 }
 
-export function sourceUrl(id: string): string {
-  const key = metric(id).source;
-  return defined(
-    allSources.find((source) => source.id === key),
-    `source ${key}`,
-  ).url;
-}
+export const sourceUrl = (id: string): string => urlOf(metric(id).source);
 
 const format = (value: number, digits: number) =>
   value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });

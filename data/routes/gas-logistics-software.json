@@ -8,30 +8,30 @@
   "atlasTarget": "gas",
   "startup": { "low": 1200000, "high": 4500000 },
   "workingCapital": { "low": 900000, "high": 3000000 },
+  "workingCapitalBasis": "Three months at ₦0.3m–₦1m per month for hosting, maintenance, onboarding and support. Assumes a founder-led build with limited contractor time, no fleet and no commodity inventory.",
   "costs": [
     {
       "id": "prototype",
       "label": "Prototype, development and integration",
+      "basis": "assumption",
       "low": 700000,
-      "high": 2700000,
-      "basis": "assumption"
+      "high": 2700000
     },
     {
       "id": "devices-and-onboarding",
       "label": "Devices, field onboarding and test environments",
+      "basis": "assumption",
       "low": 250000,
-      "high": 800000,
-      "basis": "assumption"
+      "high": 800000
     },
     {
       "id": "administration-and-contingency",
       "label": "Company administration, privacy review and contingency",
+      "basis": "assumption",
       "low": 250000,
-      "high": 1000000,
-      "basis": "assumption"
+      "high": 1000000
     }
   ],
-  "workingCapitalBasis": "Three months at ₦0.3m–₦1m per month for hosting, maintenance, onboarding and support. Assumes a founder-led build with limited contractor time, no fleet and no commodity inventory.",
   "costNote": "Use CAC and NMDPRA fee schedules for statutory items and vendor pricing for hosting. The remaining prototype, device and field support allowances are illustrative.",
   "steps": [
     {
@@ -81,28 +81,32 @@
       "title": "Company registration",
       "authority": "CAC",
       "text": "Register the company with CAC.",
-      "source": "cac"
+      "order": 1,
+      "cites": [{ "source": "cac" }]
     },
     {
       "id": "service-permit",
       "title": "Midstream and downstream service permit",
       "authority": "NMDPRA",
       "text": "Confirm applicable NMDPRA service permit classification before offering services to licensees.",
-      "source": "nmdpra-service"
+      "order": 2,
+      "cites": [{ "source": "nmdpra-service" }]
     },
     {
       "id": "data-protection",
       "title": "Personal data responsibilities",
       "authority": "NDPC",
       "text": "Where driver, customer or delivery records contain personal data, clarify controller and processor responsibilities under the Nigeria Data Protection Act and define access and retention.",
-      "source": "ndpc"
+      "order": 3,
+      "cites": [{ "source": "ndpc" }]
     },
     {
       "id": "nigerian-content",
       "title": "Nigerian content and qualification",
       "authority": "NCDMB",
       "text": "Check tender-specific Nigerian content and qualification requirements against NCDMB guidance.",
-      "source": "ncdmb-jqs"
+      "order": 4,
+      "cites": [{ "source": "ncdmb-jqs" }]
     }
   ],
   "sources": [

@@ -1,4 +1,5 @@
 // Turns the records in data/ into what the worker serves and what the assistant reads.
+import { costRange, type NairaRange } from '../shared/costs.ts';
 import type {
   Asset as PublicAsset,
   BusinessRoute,
@@ -7,7 +8,7 @@ import type {
   SiteData,
   Source as PublicSource,
 } from '../shared/types.ts';
-import type { Asset, Data, Route, Series, Source, Term } from './schema.ts';
+import type { Asset, Data, FeeTable, Layer, Route, Series, Source, Term } from './schema.ts';
 
 const without = <Item extends object, Key extends keyof Item>(item: Item, key: Key) =>
   Object.fromEntries(Object.entries(item).filter(([name]) => name !== key)) as Omit<Item, Key>;
@@ -22,12 +23,20 @@ export function siteData(data: Data): SiteData {
     ...without(data, 'boundaries'),
     series: inOrder(data.series),
     layers: data.layers.toSorted((a, b) => a.order - b.order),
-    routes: cheapestFirst(data.routes),
+    routes: cheapestFirst(data.routes).map((route) => ({
+      ...route,
+      permits: route.permits.toSorted((a, b) => a.order - b.order),
+    })),
+    guide: data.guide.toSorted((a, b) => a.order - b.order),
   };
 }
 
-const cheapestFirst = (routes: readonly Route[]) =>
-  routes.toSorted((a, b) => a.startup.low - b.startup.low);
+/** The routes without a total come last. */
+const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>
+  routes.toSorted((a, b) => {
+    const [x, y] = [a.startup?.low ?? Infinity, b.startup?.low ?? Infinity];
+    return x === y ? 0 : x - y;
+  });
 
 // ---------- /data/public.json ----------
 // The shape the page and the first assistant read. It goes when both read SiteData.
@@ -45,7 +54,11 @@ const firstRecords = {
     'downstream',
     'lpg-lng',
   ],
+  layers: ['field', 'pipeline', 'processing', 'terminal', 'refinery'],
 };
+
+/** This map tells the layers apart by colour alone, so terminals keep the colour they had. */
+const publicColours: Record<string, string> = { terminal: '#a16a28' };
 
 /** This source had another id before ids became lower-case words with hyphens. */
 const publicSourceId = (id: string) => (id === 'oil-october' ? 'oilOctober' : id);
@@ -67,14 +80,20 @@ export function publicDataset(data: Data): Dataset {
     series.id,
     publicMetric(series, releaseSources),
   ]);
-  // The Sources page leaves out guidance that nothing but a business route uses.
-  const guidance = new Set(data.routes.flatMap((route) => route.sources));
-  const cited = new Set([
+  const sources = new Map(data.sources.map((source) => [source.id, source]));
+  // The page shows a total for every route.
+  const routes = cheapestFirst(data.routes.filter(hasTotals));
+  const guidance = new Set(routes.flatMap((route) => route.sources));
+  // The Sources page is about figures and definitions. Guidance is listed with its route, and the
+  // evidence for a map record with that record.
+  const listed = new Set([
     boundary.source,
     ...data.series.map((series) => series.source),
     ...releaseSources.values(),
-    ...data.glossary.flatMap((term) => term.sources),
+    ...data.glossary.flatMap(({ cites }) => cites.map((cite) => cite.source)),
+    ...site.listedSources,
   ]);
+  const layersInUse = new Set(data.assets.map((asset) => asset.layer));
 
   return {
     checkedOn: site.checkedOn,
@@ -88,12 +107,12 @@ export function publicDataset(data: Data): Dataset {
     reconciliation: site.notes.reconciliation,
     sources: Object.fromEntries(
       firstThenRest(data.sources, firstRecords.sources)
-        .filter(({ id }) => !guidance.has(id) || cited.has(id))
+        .filter(({ id }) => listed.has(id))
         .map((source) => [publicSourceId(source.id), publicSource(source)]),
     ),
     founders: {
       estimate_as_of: earliest(
-        data.routes.map((route) => route.reviewedOn),
+        routes.map((route) => route.reviewedOn),
         site.checkedOn,
       ),
       estimate_method: site.notes.routeEstimates,
@@ -105,7 +124,7 @@ export function publicDataset(data: Data): Dataset {
             { title, url, date: published, coverage: coverage ?? geography ?? '', caveat: gaps },
           ]),
       ),
-      routes: cheapestFirst(data.routes).map(publicRoute),
+      routes: routes.map((route) => publicRoute(route, data.fees)),
     },
     gis: {
       checkedOn: earliest(
@@ -114,11 +133,11 @@ export function publicDataset(data: Data): Dataset {
       ),
       boundary: without(boundary, 'source'),
       coverage: site.notes.mapCoverage,
-      layers: data.layers
-        .toSorted((a, b) => a.order - b.order)
-        .map((layer) => without(layer, 'order')),
+      layers: firstThenRest(data.layers, firstRecords.layers)
+        .filter((layer) => layersInUse.has(layer.id))
+        .map(publicLayer),
       assets: firstThenRest(data.assets, firstRecords.assets).map((asset) =>
-        publicAsset(asset, stateNames),
+        publicAsset(asset, stateNames, sources),
       ),
     },
   };
@@ -144,11 +163,11 @@ function publicMetric(series: Series, releaseSources: Map<string, string>): Metr
   };
 }
 
-const publicTerm = ({ term, aliases, definition, sources }: Term) => ({
+const publicTerm = ({ term, aliases, definition, cites }: Term) => ({
   term,
   keywords: aliases,
   definition,
-  sources: sources.map(publicSourceId),
+  sources: [...new Set(cites.map((cite) => publicSourceId(cite.source)))],
 });
 
 const publicSource = (source: Source): PublicSource => ({
@@ -166,7 +185,12 @@ const publicSource = (source: Source): PublicSource => ({
   frequency: source.frequency ?? 'Not stated',
 });
 
-function publicRoute(route: Route): BusinessRoute {
+type RouteWithTotals = Route &
+  Required<Pick<Route, 'startup' | 'workingCapital' | 'workingCapitalBasis'>>;
+
+const hasTotals = (route: Route): route is RouteWithTotals => route.startup !== undefined;
+
+function publicRoute(route: RouteWithTotals, fees: readonly FeeTable[]): BusinessRoute {
   const step = (id: string) => route.steps.find((item) => item.id === id)?.text ?? '';
   return {
     id: route.id,
@@ -175,7 +199,11 @@ function publicRoute(route: Route): BusinessRoute {
     promise: route.promise,
     startup_ngn: [route.startup.low, route.startup.high],
     working_capital_ngn: [route.workingCapital.low, route.workingCapital.high],
-    startup_items_m_ngn: route.costs.map(({ label, low, high }) => [label, low / 1e6, high / 1e6]),
+    startup_items_m_ngn: route.costs.map((cost) => {
+      // A route has totals only when every cost has an amount.
+      const { low, high } = costRange(cost, fees) as NairaRange;
+      return [cost.label, low / 1e6, high / 1e6];
+    }),
     working_capital_basis: route.workingCapitalBasis,
     target_customers: step('customers'),
     equipment_and_partners: step('equipment'),
@@ -198,9 +226,21 @@ const precisionLabels: Record<Asset['precision'], string> = {
   corridor: 'Schematic corridor',
 };
 
-function publicAsset(asset: Asset, stateNames: Map<string, string>): PublicAsset {
+function publicLayer({ id, label, singular, colour, shape }: Layer) {
+  return { id, label, singular, colour: publicColours[id] ?? colour, shape };
+}
+
+function publicAsset(
+  asset: Asset,
+  stateNames: Map<string, string>,
+  sources: Map<string, Source>,
+): PublicAsset {
+  const evidence = asset.evidence.flatMap((entry) => {
+    const source = sources.get(entry.source);
+    return source ? { ...entry, source } : [];
+  });
   // The schema asks for at least one entry.
-  const [main, ...others] = asset.evidence as [Asset['evidence'][number], ...Asset['evidence']];
+  const [main, ...others] = evidence as [(typeof evidence)[0], ...typeof evidence];
   return {
     id: asset.id,
     name: asset.name,
@@ -212,15 +252,15 @@ function publicAsset(asset: Asset, stateNames: Map<string, string>): PublicAsset
     point: asset.point,
     ...(asset.route ? { route: asset.route } : {}),
     description: asset.description,
-    sourcePeriod: main.period,
-    sourceDate: main.date,
-    sourceName: main.name,
-    url: main.url,
+    sourcePeriod: main.source.period ?? main.source.published,
+    sourceDate: main.date ?? main.source.publishedOn ?? null,
+    sourceName: main.source.publisher,
+    url: main.source.url,
     ...(others.length
       ? {
-          sourceLinks: others.map(({ name, url, supports }) => ({
-            sourceName: name,
-            url,
+          sourceLinks: others.map(({ source, supports }) => ({
+            sourceName: source.publisher,
+            url: source.url,
             supports,
           })),
         }

@@ -3,5 +3,5 @@
   "label": "Forecasts",
   "aliases": ["forecast", "prediction", "projection", "outlook", "next year"],
   "reason": "The site holds figures that regulators have already reported. It makes no forecasts.",
-  "nearest": [{ "label": "Reported national production", "href": "#overview" }]
+  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
 }

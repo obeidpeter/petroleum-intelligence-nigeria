@@ -2,8 +2,8 @@
   "id": "midstream",
   "term": "Midstream",
   "aliases": ["midstream"],
-  "category": "Industry segments",
+  "category": "business",
   "definition": "Midstream includes activities such as processing, transport and storage. NMDPRA oversees midstream operations in Nigeria.",
   "related": ["upstream", "downstream"],
-  "sources": ["nmdpra"]
+  "cites": [{ "source": "nmdpra" }]
 }

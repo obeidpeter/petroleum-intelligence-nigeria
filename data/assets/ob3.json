@@ -14,23 +14,29 @@
   "states": ["rivers", "delta", "edo"],
   "offshore": false,
   "precision": "corridor",
-  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline.",
+  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline. No single source states the whole route: NNPC names Ndoni in Rivers and Aboh in Delta, and Seplat Energy places the Oben field in Edo.",
+  "location": { "method": "sketch" },
   "point": [6.4, 5.9],
   "route": [
     [6.7, 5.3],
     [6.4, 5.9],
     [5.9, 6.3]
   ],
-  "status": "not-stated",
-  "description": "NNPC identifies OB3 as a link between the eastern and western gas networks. NNPC reported completing the pipeline in August 2026. The map shows a schematic corridor.",
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "NNPC identifies OB3 as a link between the eastern and western gas networks and reported completing it in August 2026. The gas minister said that commercial gas transport began in September 2026. The map shows a schematic corridor.",
   "evidence": [
+    { "source": "nnpc-adipec-2026", "supports": "Completion of the pipeline in August 2026" },
+    { "source": "fmino-ob3", "supports": "Commercial gas transport since September 2026" },
     {
-      "name": "NNPC Limited",
-      "url": "https://nnpcgroup.com/insights/press-release-adipec-2026-we-have-added-600-000-bpd-to-oil-output-ojulari-says-reforms-have-positioned-nigeria-for-new-energy-investment",
-      "period": "November 2026 operator announcement",
-      "date": "2026-11-03",
-      "supports": "The link between the eastern and western gas networks, and completion of the pipeline in August 2026"
-    }
+      "source": "nnpc-ob3-crossing",
+      "supports": "The link between the eastern and western gas networks"
+    },
+    {
+      "source": "nnpc-ob3-inspection",
+      "supports": "The crossing of the River Niger between Ndoni in Rivers and Aboh in Delta"
+    },
+    { "source": "seplat-western-assets", "supports": "The position of the Oben field in Edo" }
   ],
   "lastVerified": "2026-12-23",
   "reviewBy": "2027-03-23"

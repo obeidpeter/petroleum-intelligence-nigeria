@@ -2,8 +2,8 @@
   "id": "upstream",
   "term": "Upstream",
   "aliases": ["upstream"],
-  "category": "Industry segments",
+  "category": "business",
   "definition": "Upstream covers exploration, development and production of petroleum. NUPRC regulates upstream operations in Nigeria.",
   "related": ["midstream", "downstream"],
-  "sources": ["nuprc"]
+  "cites": [{ "source": "nuprc" }]
 }

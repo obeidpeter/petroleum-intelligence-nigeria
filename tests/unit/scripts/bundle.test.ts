@@ -75,7 +75,7 @@ test('neither the worker nor the browser code contains zod or the schemas', asyn
   assert.doesNotMatch(await readFile(join(outDir, 'server/index.js'), 'utf8'), /ZodError|_zod/);
 });
 
-test('one more route, asset and layer and another year of figures are built and served', async () => {
+test('one more route and asset and another year of figures are built and served', async () => {
   const dataDir = join(folder, 'grown-data');
   const grown = { outDir: join(folder, 'grown'), mapsDir: join(folder, 'grown-maps'), dataDir };
   const files = await readDataFiles(join(root, 'data'));
@@ -89,8 +89,9 @@ test('one more route, asset and layer and another year of figures are built and 
   const response = await worker.fetch(new Request('https://site.example/data/public.json'));
   const { founders, gis, metrics } = (await response.json()) as Dataset;
   assert.ok(founders.routes.some((route) => route.id === 'test-route'));
-  assert.ok(gis.assets.some((asset) => asset.id === 'test-asset'));
-  assert.ok(gis.layers.some((layer) => layer.id === 'test-layer'));
+  const added = gis.assets.find((asset) => asset.id === 'test-asset');
+  assert.ok(added);
+  assert.ok(gis.layers.some((layer) => layer.id === added.layer));
 
   const row = metrics['combined']?.rows[0];
   assert.ok(row?.value);

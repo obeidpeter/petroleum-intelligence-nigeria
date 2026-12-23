@@ -7,13 +7,13 @@
   "kind": "fees",
   "url": "https://ogisp.nuprc.gov.ng/Home/FeeSchedule",
   "published": "Live schedule checked 23 Dec 2026",
-  "gaps": "The portal schedule differs from amounts in parts of the 2024 guideline. Confirm the current invoice with NUPRC.",
+  "gaps": "The portal schedule differs from amounts in parts of the 2023 guideline. Confirm the current invoice with NUPRC.",
   "coverage": "General, major and specialised upstream service permit categories",
   "checkedOn": "2026-12-23",
   "terms": {
-    "policy": "link",
+    "policy": "aggregates",
     "status": "not-found",
-    "statement": "Linked only. No reuse terms are recorded for this page.",
+    "statement": "No reuse terms found. Pages read: https://www.nuprc.gov.ng/, https://www.nuprc.gov.ng/privacy-policy, https://www.nuprc.gov.ng/sitemap.xml, https://www.nuprc.gov.ng/about/faq, https://www.nuprc.gov.ng/laws/licences, https://www.nuprc.gov.ng/reports/gas-production-status-report, https://ogisp.nuprc.gov.ng/, https://ogisp.nuprc.gov.ng/Home/FeeSchedule. The footer of the main site says only: \"© 2026 Nigerian Upstream Petroleum Regulatory Commission. All rights reserved.\"",
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },

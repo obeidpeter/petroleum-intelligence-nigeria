@@ -2,8 +2,8 @@
   "id": "lpg-lng",
   "term": "LPG and LNG",
   "aliases": ["lpg", "lng"],
-  "category": "Products",
+  "category": "products",
   "definition": "LPG is liquefied petroleum gas, typically propane, butane or both. LNG is liquefied natural gas, primarily methane. The Entrepreneur Hub’s distribution roadmap covers LPG.",
   "related": [],
-  "sources": ["nmdpra", "nbs"]
+  "cites": [{ "source": "nmdpra" }, { "source": "nbs" }]
 }

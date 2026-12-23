@@ -5,21 +5,21 @@
   "publisher": "Nigerian Content Development and Monitoring Board",
   "publisherId": "ncdmb",
   "kind": "guidance",
-  "url": "https://www.ncdmb.gov.ng/services-and-procedures/",
+  "url": "https://www.ncdmb.gov.ng/services",
   "published": "Live guidance checked 23 Dec 2026",
   "gaps": "Confirm applicability, exceptions and bid-specific requirements.",
   "coverage": "Vendor registration and local content prequalification",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
-    "status": "not-found",
-    "statement": "Linked only. No reuse terms are recorded for this page.",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.ncdmb.gov.ng/, https://www.ncdmb.gov.ng/privacy, https://www.ncdmb.gov.ng/resources/freedom-of-information, https://www.ncdmb.gov.ng/sitemap.xml. Footer: \"© 2026 NCDMB.\"",
     "attribution": "Nigerian Content Development and Monitoring Board",
     "decidedOn": "2026-12-23"
   },
   "link": {
-    "status": "dead",
+    "status": "ok",
     "checkedOn": "2026-12-23",
-    "note": "The address returned 404 on this date."
+    "note": "This page replaces https://www.ncdmb.gov.ng/services-and-procedures/, which returns \"not found\"."
   }
 }

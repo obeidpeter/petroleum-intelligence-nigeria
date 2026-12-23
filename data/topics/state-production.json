@@ -10,7 +10,7 @@
   ],
   "reason": "Terminal and stream groupings in the regulator’s reports cannot provide comparable state estimates, so the site shows national figures only.",
   "nearest": [
-    { "label": "Reported national production", "href": "#overview" },
-    { "label": "Selected assets by state", "href": "#atlas" }
+    { "label": "Reported national production", "to": "explore/combined" },
+    { "label": "Selected assets by state", "to": "map" }
   ]
 }
