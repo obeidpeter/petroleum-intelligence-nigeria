@@ -15,6 +15,7 @@ import {
   rank,
   ratio,
   share,
+  steps,
   sumVolume,
   trend,
   viewOf,
@@ -170,6 +171,24 @@ test('a range and a trend describe the movement', () => {
   assert.deepEqual([movement.from?.month, movement.to?.month], ['2025-01', '2025-05']);
   assert.match(trend(oil, ['2025-01', '2025-03']).refusal ?? '', /at least two/);
   assert.equal(trend(oil, ['2025-03']).value, null);
+});
+
+test('the change of every month is against the calendar month before it', () => {
+  const all = steps(oil, months);
+  // There is no figure for March, so April has none to go by.
+  assert.deepEqual(
+    all.map(({ from, to, value, percent }) => [from.month, to.month, value, percent]),
+    [
+      ['2025-01', '2025-02', 100, 100],
+      ['2025-04', '2025-05', -50, -25],
+    ],
+  );
+  // The month before may lie outside.
+  assert.deepEqual(
+    steps(oil, ['2025-02']).map(({ value }) => value),
+    [100],
+  );
+  assert.deepEqual(steps(oil, ['2025-01', '2025-03', '2030-01']), []);
 });
 
 test('two results can be compared, subtracted and divided', () => {
