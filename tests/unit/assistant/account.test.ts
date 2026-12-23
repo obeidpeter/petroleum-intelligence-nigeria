@@ -39,8 +39,13 @@ test('ordinary words around a figure do not matter', () => {
     'abeg how much crude oil we produce for June',
     'Draft a brief on crude oil production in June 2026',
     'I need the crude oil number for June. Thank you!',
+    'crude oil production in June 2026, full number',
+    'domestic gas sales as a share of total gas production in June 2026',
   ])
     assert.deepEqual(left(text), nothing, text);
+  // Without a share, "total" asks for a sum.
+  assert.deepEqual(left('total crude oil production in June').blocking, ['total: operation']);
+  assert.deepEqual(left('how much crude did Total produce in June').blocking, ['Total: operation']);
 });
 
 test('a word that narrows the question stops the answer', () => {

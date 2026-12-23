@@ -60,6 +60,9 @@ export const freePhrases: readonly string[] = [
   'figure|figures|number|numbers|data|datum|level|levels|amount|amounts|volume|volumes',
   'statistic|statistics|stat|stats|reading|readings|records|result|results|information|info',
   'details|report|reports',
+  'full number|figure',
+  // "A share of total liquids". Elsewhere, "total" is a calculation that the intent has to use.
+  '(used) total (used)',
   '(figure) that|which? you hold|have|show|publish|keep',
   '(figure) that|which? the|this site has|holds|shows|publishes',
   'on|from|in this|your|the site|website|page|database|dataset|data|records',
