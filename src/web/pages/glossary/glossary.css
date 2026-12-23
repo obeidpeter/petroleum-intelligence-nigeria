@@ -18,8 +18,8 @@
 .glossary-letters span {
   display: grid;
   place-items: center;
-  min-width: 30px;
-  min-height: 30px;
+  min-width: 2em;
+  min-height: 2em;
   color: var(--ink-2);
 }
 .glossary-letters a {
