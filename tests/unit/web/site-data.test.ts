@@ -7,7 +7,10 @@ import { siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import { linkLabel } from '../../../src/web/lib/link-label.ts';
 import { makeSite } from '../../../src/web/lib/site.ts';
+import { nextDates } from '../../../src/shared/calendar.ts';
+import { routeCosts } from '../../../src/shared/costs.ts';
 import { linkAddress } from '../../../src/shared/links.ts';
+import { listMeasures } from '../../../src/shared/measures.ts';
 
 const data = siteData(await loadData(join(root, 'data')));
 const site = makeSite(data);
@@ -71,6 +74,19 @@ test('every record that relies on a source is listed with it, and links to its p
   assert.deepEqual([...listed].sort(), [...expected].sort());
   assert.ok(site.citing(data.boundary.source).some(({ kind }) => kind === 'boundary'));
   assert.deepEqual(site.citing('nope'), []);
+});
+
+test('the records serve every request, so nothing on a page can change them', () => {
+  // @ts-expect-error -- "npm run typecheck" refuses it.
+  assert.equal(typeof site.series.sort, 'function');
+  // @ts-expect-error
+  assert.equal(typeof site.get('routes', 'lpg-distribution').costs.push, 'function');
+});
+
+test('the calculations take the records of the site as they are', () => {
+  assert.ok(listMeasures(site).length >= site.series.length);
+  for (const route of site.routes) assert.ok(routeCosts(route, site.fees).included.length);
+  for (const event of site.calendar) assert.ok(nextDates(event, '2026-12-23').length <= 1);
 });
 
 test('a state has the map records that lie in it', () => {

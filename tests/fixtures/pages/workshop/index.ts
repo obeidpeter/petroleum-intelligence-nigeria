@@ -25,9 +25,11 @@ const parameters = {
 export default {
   id: 'workshop',
   paths: ['/workshop', '/workshop/:id'],
-  load({ params, query, form, today, fileSize }) {
+  load({ site, params, query, form, today, fileSize }) {
     if (params['id'] === 'moved') return new Redirect('about');
     if (params['id'] === 'broken') throw new Error('A page that cannot be made');
+    // Only the types stand in the way of this.
+    if (params['id'] === 'careless') (site.states as unknown[]).sort();
     if (params['id']) return new NotFound();
     const { values, notices } = readQuery(query, parameters);
     return {

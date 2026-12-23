@@ -3,8 +3,15 @@
 export type * as Entity from '../data/schema.ts';
 import type { Data } from '../data/schema.ts';
 
-/** Everything in data/ except the shapes of the states, for the new assistant. */
+/** Everything in data/ except the shapes of the states, for the pages and the new assistant. */
 export type SiteData = Omit<Data, 'boundaries'>;
+
+/** The same, with nothing in it that can be changed: no push(), no sort(), no new value. */
+export type DeepReadonly<Value> = Value extends readonly (infer Item)[]
+  ? readonly DeepReadonly<Item>[]
+  : Value extends object
+    ? { readonly [Name in keyof Value]: DeepReadonly<Value[Name]> }
+    : Value;
 
 /** The published dataset, as the worker serves it at /data/public.json. */
 export interface Dataset {

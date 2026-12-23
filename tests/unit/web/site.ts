@@ -42,7 +42,7 @@ export interface SiteOptions {
 
 export async function openSite({ data, today, extraPages }: SiteOptions = {}) {
   const files = await loadData(join(root, 'data'));
-  const records = data ?? siteData(files);
+  const records = freeze(data ?? siteData(files));
   const day = today ?? records.site.checkedOn;
   const pages = await importModule<typeof import('../../fixtures/web-parts.ts')>(
     'tests/fixtures/web-parts.ts',
@@ -73,6 +73,15 @@ export async function openSite({ data, today, extraPages }: SiteOptions = {}) {
 }
 
 export type Site = Awaited<ReturnType<typeof openSite>>;
+
+/** Makes a page fail that changes the records, because the pages after it would show the change. */
+function freeze<Value>(value: Value): Value {
+  if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(freeze);
+  }
+  return value;
+}
 
 /** The files at /data/v1/, which pages link to and islands fetch. */
 async function publishedFiles(data: SiteData): Promise<StaticFiles> {

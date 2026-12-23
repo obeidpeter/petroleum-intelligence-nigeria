@@ -1,8 +1,8 @@
 // Every measure in one list: the series in data/, and the measures worked out from them. All have
 // the same shape, so nothing that shows or compares a measure needs to know which kind it is.
-import type { Entity } from './types.ts';
+import type { DeepReadonly, Entity } from './types.ts';
 
-export type Series = Entity.Series;
+export type Series = DeepReadonly<Entity.Series>;
 export type Quantity = Series['quantity'];
 export type MonthStatus = Entity.Observation['status'];
 
@@ -109,7 +109,7 @@ const derivedMeasures: readonly Derived[] = [
 export interface MeasureData {
   series: readonly Series[];
   /** Needed only when figures name the publisher file they come from. */
-  releases?: readonly Entity.Release[];
+  releases?: readonly DeepReadonly<Entity.Release>[];
 }
 
 /** Every measure: the series in their order, then the derived ones. */

@@ -1,10 +1,10 @@
-import type { SiteData } from '../../shared/types.ts';
+import type { DeepReadonly, SiteData } from '../../shared/types.ts';
 
 /** The lists of records in SiteData, by their name: "sources", "assets" and so on. */
 export type Kind = {
   [Name in keyof SiteData]: SiteData[Name] extends readonly { id: string }[] ? Name : never;
 }[keyof SiteData];
-export type RecordOf<Name extends Kind> = SiteData[Name][number];
+export type RecordOf<Name extends Kind> = DeepReadonly<SiteData[Name][number]>;
 
 /** A record that relies on a source. */
 export interface Citation {
@@ -17,8 +17,11 @@ export interface Citation {
   locator?: string;
 }
 
-/** Every record, with the look-ups that several pages need. They are made once. */
-export interface Site extends SiteData {
+/**
+ * Every record, with the look-ups that several pages need. They are made once and serve every
+ * request, so nothing in them can be changed: copy a list before you sort it.
+ */
+export interface Site extends DeepReadonly<SiteData> {
   /** The record that an address names, or undefined when there is none. */
   find<Name extends Kind>(kind: Name, id: string | undefined): RecordOf<Name> | undefined;
   /** The record that another record names. It exists, because the build checks every reference. */

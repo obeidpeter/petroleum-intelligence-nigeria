@@ -70,6 +70,11 @@ test('a page can send the reader on, or say that there is no such record', async
   assert.equal((await site.fetch('/workshop/nope')).status, 404);
 });
 
+test('a page that changes the records fails in the tests', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  assert.equal((await site.fetch('/workshop/careless')).status, 500);
+});
+
 test('an address that does not exist gives a page with a way out', async () => {
   for (const path of ['/nope', '/workshop/nope', '/workshop/%3Cscript%3E']) {
     const response = await site.fetch(path, asPerson);
