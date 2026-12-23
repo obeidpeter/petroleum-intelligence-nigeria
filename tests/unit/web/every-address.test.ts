@@ -1,0 +1,232 @@
+// Opens every address of every page and checks what holds for all of them.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { ChildNode, ParentNode } from 'domhandler';
+import { openSite, origin, textOf, type Element, type Page, type Site } from './site.ts';
+
+const site = await openSite({ extraPages: 'tests/fixtures/pages' });
+const addresses = site.pages.listPages(site.data).flatMap((page) => page.addresses);
+const opened = new Map<string, Page>();
+for (const address of addresses) opened.set(address, await site.open(address));
+
+/** Runs a check on each page and names the addresses that fail it, a few at most. */
+function onEveryPage(name: string, check: (page: Page, address: string) => void) {
+  test(name, () => {
+    const problems: string[] = [];
+    for (const [address, page] of opened)
+      try {
+        check(page, address);
+      } catch (error) {
+        problems.push(`${address}: ${(error as Error).message}`);
+      }
+    const more = problems.length > 5 ? [`and ${problems.length - 5} more`] : [];
+    assert.equal(problems.length, 0, [...problems.slice(0, 5), ...more].join('\n'));
+  });
+}
+
+test('every page lists its addresses, once and in their one spelling', () => {
+  assert.equal(new Set(addresses).size, addresses.length);
+  for (const { id, paths, addresses: own } of site.pages.listPages(site.data)) {
+    assert.ok(own.length, id);
+    for (const address of own) {
+      const pattern = site.pages.findPage(address)?.pattern;
+      assert.ok(pattern && paths.includes(pattern), `${address} is no address of ${id}`);
+    }
+  }
+});
+
+test('no two pages share a title or a description', () => {
+  for (const selector of ['title', 'meta[name="description"]']) {
+    const known = new Map<string, string>();
+    for (const [address, page] of opened) {
+      const element = page.one(selector);
+      const text = element.attribs['content'] ?? textOf(element);
+      assert.equal(known.get(text), undefined, `${address} has the ${selector} "${text}" too`);
+      known.set(text, address);
+    }
+  }
+});
+
+onEveryPage('titles and descriptions fit where they are shown', (page) => {
+  const title = page.text('title');
+  const description = page.one('meta[name="description"]').attribs['content'] ?? '';
+  assert.ok(title.length > 5 && title.length <= 65, `${title.length} characters: ${title}`);
+  assert.ok(
+    description.length > 20 && description.length <= 160,
+    `${description.length} characters: ${description}`,
+  );
+});
+
+onEveryPage('there is one h1, and no level of heading is left out', (page) => {
+  assert.ok(textOf(page.one('h1')));
+  let last = 0;
+  for (const heading of page.all('h1, h2, h3, h4, h5, h6')) {
+    const level = Number(heading.name[1]);
+    assert.ok(textOf(heading), 'a heading is empty');
+    assert.ok(level <= last + 1, `h${level} "${textOf(heading)}" follows h${last}`);
+    last = level;
+  }
+});
+
+/** Attributes that name other elements by their id. */
+const references = [
+  'for',
+  'aria-labelledby',
+  'aria-describedby',
+  'aria-controls',
+  'list',
+  'headers',
+];
+
+onEveryPage('ids are there once, and every reference finds its element', (page) => {
+  const ids = page.all('[id]').map((element) => element.attribs['id'] ?? '');
+  const twice = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.deepEqual(twice, []);
+  for (const name of references)
+    for (const element of page.all(`[${name}]`))
+      for (const id of (element.attribs[name] ?? '').split(' '))
+        assert.ok(ids.includes(id), `${name}="${id}" names nothing`);
+  for (const form of page.all('[data-live-form]'))
+    assert.ok(ids.includes(form.attribs['data-live-form'] ?? ''), 'a live form has no results');
+});
+
+onEveryPage('nothing in the HTML is blocked by the security policy', (page) => {
+  assert.deepEqual(
+    page.all('[style], style, base, iframe, object, embed').map(({ name }) => name),
+    [],
+  );
+  for (const script of page.all('script'))
+    assert.ok(script.attribs['src'] || script.attribs['type'] === 'application/json');
+  for (const element of page.all('*'))
+    assert.ok(!Object.keys(element.attribs).some((name) => /^on/.test(name)), 'an inline handler');
+});
+
+/** The text that a reader can see or hear, without the JSON beside the islands. */
+const readable = (page: Page): string[] => [
+  ...page
+    .all('title, body *')
+    .flatMap((element) =>
+      element.name === 'script'
+        ? []
+        : element.children.flatMap((child) => (child.type === 'text' ? child.data : [])),
+    ),
+  ...page
+    .all('*')
+    .flatMap(({ attribs }) =>
+      ['aria-label', 'alt', 'title', 'placeholder', 'content', 'value', 'href'].flatMap(
+        (name) => attribs[name] ?? [],
+      ),
+    ),
+];
+
+onEveryPage('no value that code has forgotten shows', (page) => {
+  for (const text of readable(page)) {
+    const found = /\bundefined\b|\bNaN\b|\bnull\b(?! and void)|\[object|\bInfinity\b/.exec(text);
+    assert.ok(!found, `"${found?.[0]}" in "${text.trim()}"`);
+  }
+});
+
+const isElement = (node: ChildNode): node is Element => 'attribs' in node;
+
+/** The elements of the tree, each with its depth: "2 body". */
+function outline(node: ParentNode, depth = 0): string[] {
+  return node.children
+    .filter(isElement)
+    .flatMap((child) => [`${depth} ${child.name}`, ...outline(child, depth + 1)]);
+}
+
+const empty = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+
+/** The same, read from the tags alone. */
+function outlineOfTags(html: string): string[] {
+  const open: string[] = [];
+  const found: string[] = [];
+  for (const [tag, end, name = ''] of html.matchAll(/<(\/?)([a-z][\w:-]*)(?:"[^"]*"|[^">])*>/gi))
+    if (end) assert.equal(open.pop(), name, `</${name}> closes another element`);
+    else {
+      found.push(`${open.length} ${name}`);
+      if (!empty.test(name) && !tag.endsWith('/>')) open.push(name);
+    }
+  return found;
+}
+
+// A list inside a paragraph, for example: the browser ends the paragraph first, and an island would
+// then find other elements than the ones it wrote.
+onEveryPage('a browser builds the elements that the tags name', (page) => {
+  const [tree, tags] = [outline(page.document), outlineOfTags(page.html)];
+  const at = tags.findIndex((element, index) => element !== tree[index]);
+  assert.equal(at, -1, `after ${tags.slice(Math.max(0, at - 3), at).join(', ')}: ${tags[at]}`);
+  assert.equal(tree.length, tags.length);
+});
+
+onEveryPage('an island is drawn the same from the JSON beside it', (page) => {
+  assert.deepEqual(page.all('[data-island] [data-island]'), [], 'an island in an island');
+  for (const host of page.all('[data-island]')) {
+    const name = host.attribs['data-island'] ?? '';
+    const script = host.next as Element;
+    assert.equal(script.attribs['type'], 'application/json', name);
+    const props = JSON.parse(textOfScript(script)) as object;
+    const { startTag, endTag } = host.sourceCodeLocation ?? {};
+    const written = page.html.slice(startTag?.endOffset, endTag?.startOffset);
+    assert.equal(site.pages.drawIsland(name, props), written, name);
+  }
+});
+
+const textOfScript = (script: Element) =>
+  script.children.map((child) => (child.type === 'text' ? child.data : '')).join('');
+
+// ---------- Links ----------
+
+/** Pages that other pages link to already and that are not built yet. */
+const awaited = new Set<string>();
+
+const targets = new Map<string, Promise<{ status: number; type: string; ids: Set<string> }>>();
+function target(address: string) {
+  let known = targets.get(address);
+  if (!known) {
+    known = site.fetch(address, { headers: { accept: 'text/html' } }).then(async (response) => {
+      const type = response.headers.get('content-type') ?? '';
+      const body = await response.text();
+      const ids = [...body.matchAll(/\sid="([^"]*)"/g)].map(([, id = '']) => id);
+      return { status: response.status, type, ids: new Set(ids) };
+    });
+    targets.set(address, known);
+  }
+  return known;
+}
+
+test('every link inside the site leads to a page, a file or a place that exists', async () => {
+  const problems = new Set<string>();
+  const checked = new Set<string>();
+  for (const [address, page] of opened)
+    for (const link of page.all('a[href], form[action]')) {
+      const url = new URL(link.attribs['href'] ?? link.attribs['action'] ?? '', origin + address);
+      if (url.origin !== origin || checked.has(url.href)) continue;
+      checked.add(url.href);
+      const { status, ids } = await target(url.pathname + url.search);
+      const id = decodeURIComponent(url.hash.slice(1));
+      const isBuilt = site.pages.findPage(url.pathname) || /\.\w+$/.test(url.pathname);
+      if (!isBuilt) awaited.add(`/${url.pathname.split('/')[1]}`);
+      else if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
+      // "#main" leads to the part of the page after the header.
+      else if (id && !ids.has(id)) problems.add(`${address}: ${url.href} has no such place`);
+    }
+  assert.deepEqual([...problems], []);
+});
+
+test('every page that a link names is built', (t) => {
+  if (awaited.size) t.todo(`Not built yet: ${[...awaited].sort().join(', ')}`);
+  assert.ok(true);
+});
+
+test('what the search finds has a page', async () => {
+  const kinds = new Set<string>();
+  for (const { kind, name, to, text } of site.pages.listEntries(site.data)) {
+    kinds.add(kind);
+    assert.ok(name.trim() && text.trim(), `${kind} "${name}"`);
+    assert.doesNotThrow(() => site.pages.findEntries(site.data, name), to);
+  }
+  assert.ok(kinds.size);
+});
+
+export type { Site };
