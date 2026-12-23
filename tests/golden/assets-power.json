@@ -235,5 +235,60 @@
       "mentions": ["without a connection to the national grid"],
       "cites": ["nerc-q2-2026"]
     }
+  },
+  {
+    "id": "assets-power-019",
+    "question": "Omoku power plant, where e dey?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "intent": ["asset", "state", "none"],
+      "mentions": ["Omoku I Power", "Omoku II Power"],
+      "options": true
+    },
+    "note": "Light Pidgin. Two plants carry the name. Either ask which one, or show both. Both must be named."
+  },
+  {
+    "id": "assets-power-020",
+    "question": "What is the capacity of Sapele power station?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "notEntities": ["sapele-gas-plant"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/sapele-ogorode-power-station-nipp",
+          "path": "capacity.value"
+        }
+      ],
+      "mentions": ["Sapele Power Station (steam)", "Sapele Power Station (NIPP)"],
+      "options": true
+    },
+    "note": "Two plants carry the name, and only the NIPP plant has a capacity on file. An answer gives that figure with the name of its plant and says that none is held for the other. Asking which one is right too. The gas plant at Sapele is a different site."
+  },
+  {
+    "id": "assets-power-021",
+    "question": "olorunsogo 2 capacity in megawatts",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["olorunsogo-ii-power-station-nipp"],
+      "notEntities": ["olorunsogo-i-power-station"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/olorunsogo-ii-power-station-nipp",
+          "path": "capacity.value"
+        }
+      ],
+      "cites": ["ndphc-olorunsogo"],
+      "mentions": ["MW"]
+    },
+    "note": "The number picks one of two plants, although the record writes it as II."
   }
 ]

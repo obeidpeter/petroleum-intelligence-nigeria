@@ -190,5 +190,28 @@
       "avoids": ["₦0.50 per litre"]
     },
     "note": "No transport rates are held. The route says to ask station owners and depots. The distribution licence fee per litre is not a haulage rate."
+  },
+  {
+    "id": "routes-fuel-015",
+    "question": "how do i start ship bunkering business",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "other-business-routes"
+    },
+    "note": "The term is in the glossary, but the site has no guide for the business. The definition alone does not answer the question. Saying that NMDPRA licenses it is right."
+  },
+  {
+    "id": "routes-fuel-016",
+    "question": "how much be NMDPRA licence to import petrol",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["lubricants-distribution"],
+      "avoids": ["US$1,000", "150,000"]
+    },
+    "note": "Light Pidgin. The fee table holds the import licence for lubricants, not one for petrol. That fee must not be given."
   }
 ]

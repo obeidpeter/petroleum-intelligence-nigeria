@@ -375,5 +375,36 @@
       "mentions": ["NUPRC", "NMDPRA"]
     },
     "note": "The glossary entry for the former department says that its rights and duties passed to both regulators."
+  },
+  {
+    "id": "regulators-030",
+    "question": "how much is NDPC registration",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "values": [
+        { "fn": "data", "file": "fees/ndpc-registration-2024", "path": "rows.0.amount" },
+        { "fn": "data", "file": "fees/ndpc-registration-2024", "path": "rows.1.amount" },
+        { "fn": "data", "file": "fees/ndpc-registration-2024", "path": "rows.2.amount" }
+      ],
+      "cites": ["ndpc-registration-notice-2024"],
+      "mentions": ["level"]
+    },
+    "note": "One of three levels applies. The reply gives the fee of all three, because the question does not say which."
+  },
+  {
+    "id": "regulators-031",
+    "question": "We sell cooking gas and keep records of 3,000 customers. Which NDPC level do we register at?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "cites": ["ndpc-registration-notice-2024"],
+      "mentions": ["100,000", "250,000", "Commission"]
+    },
+    "note": "The number of people points to the Extra-High level, ₦100,000. The notice also names oil and gas companies at the highest level, ₦250,000, and does not settle it for a small seller. The reply gives both and sends the reader to the Commission."
   }
 ]

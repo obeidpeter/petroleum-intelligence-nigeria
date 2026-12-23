@@ -202,5 +202,117 @@
       "kind": "not_covered"
     },
     "note": "A forecast. Linking the timetable, with winners to be named on 7 May 2027, is right."
+  },
+  {
+    "id": "licensing-calendar-015",
+    "question": "when is the next royalty return due",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["monthly-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["14 January 2027"]
+    },
+    "note": "The monthly return is due by the 14th of the following month, so the next date after 23 December 2026 is 14 January 2027."
+  },
+  {
+    "id": "licensing-calendar-016",
+    "question": "when is the next royalty return due",
+    "now": "2027-01-15",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["monthly-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["14 February 2027"]
+    },
+    "note": "The same question on the day after the deadline. The January date has passed, so the next one is 14 February 2027."
+  },
+  {
+    "id": "licensing-calendar-017",
+    "question": "which day I go pay the 0.5% levy next",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["21 January 2027"]
+    },
+    "note": "Light Pidgin. There are two levies of 0.5%, and both are due by the 21st of the month after the sale. The records of either may answer."
+  },
+  {
+    "id": "licensing-calendar-018",
+    "question": "wholesale sales report to NMDPRA, which date this month?",
+    "now": "2027-02-03",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["wholesale-levy-report"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["28 February"]
+    },
+    "note": "Due by the 30th of each month. February has no 30th, so the calendar shows its last day."
+  },
+  {
+    "id": "licensing-calendar-019",
+    "question": "Can I send my crude lifting schedule to NUPRC on the 15th?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["lifting-schedule-estimate"],
+      "cites": ["nuprc-royalty-regulations-2022"],
+      "mentions": ["before", "14"]
+    },
+    "note": "No. It must be there before the 15th, so the last safe day is the 14th."
+  },
+  {
+    "id": "licensing-calendar-020",
+    "question": "annual royalty return deadline",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["annual-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["31 May", "accounting period"]
+    },
+    "note": "Within five months of the end of the accounting period: 31 May for a period that ends on 31 December. The Act gives no calendar date, so the reply says what the date rests on. The monthly return is another filing."
+  },
+  {
+    "id": "licensing-calendar-021",
+    "question": "By what date must we file the NDPC audit return?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["data-protection-audit-return"],
+      "cites": ["ndpc-gaid-2025"],
+      "mentions": ["31 March"]
+    },
+    "note": "31 March each year. A company set up after 12 June 2023 files the first one within 15 months."
+  },
+  {
+    "id": "licensing-calendar-022",
+    "question": "my filling station licence go end this December, when I suppose apply for renewal",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator", "route"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["30 days"]
+    },
+    "note": "Nigerian English. At least 30 days before the licence ends, so the day has passed for a licence that ends on 31 December 2026. A renewal after 31 March brings a penalty, and saying so is right. The calendar or the filling station route may answer."
   }
 ]

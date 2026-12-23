@@ -206,5 +206,48 @@
       "avoids": ["you should open"]
     },
     "note": "A comparison of the two routes without a recommendation: the shop has a cost range, and the plant has fees and quotes only."
+  },
+  {
+    "id": "routes-gas-017",
+    "question": "CNG station licence to construct, how much per MMSCFD?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["cng-refuelling"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["1,000", "MMSCFD"],
+      "avoids": ["₦1,000 per MMSCFD", "₦1,000 for each MMSCFD"]
+    },
+    "note": "US$1,000 for each MMSCFD of capacity under a retail gas supply licence. A mother station pays a fixed fee in naira. It is a fee, not a gas production figure."
+  },
+  {
+    "id": "routes-gas-018",
+    "question": "How much are the NMDPRA licences for a 3 tonne cooking gas plant?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lpg-refilling-plant"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["100,000", "establish", "construct", "operate"],
+      "avoids": ["1,100,000", "25,000,000"]
+    },
+    "note": "The band of 0.1 to 5 tonnes: ₦100,000 each to establish, to construct and, for each year, to operate. The four bands must not be added together, and the cost of an LPG shop is not the answer."
+  },
+  {
+    "id": "routes-gas-019",
+    "question": "I want to keep 800 kg of cylinders in my gas shop. Is Category D enough?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content", "glossary"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["500 k", "Category D"]
+    },
+    "note": "No. Category D covers up to 500 kilograms. No fee is on file for a shop above that, so the reply gives none and sends the reader to NMDPRA. The route or the glossary entry may answer."
   }
 ]

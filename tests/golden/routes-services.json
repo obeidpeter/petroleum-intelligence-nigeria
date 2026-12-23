@@ -218,5 +218,35 @@
       "avoids": ["312,500", "250,000"]
     },
     "note": "The route names reference equipment as a quote. No price may be invented, and permit fees are not the answer."
+  },
+  {
+    "id": "routes-services-017",
+    "question": "We want to calibrate tanks at a depot and at a flow station. Is that one permit or two?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content", "glossary"],
+      "cites": ["nuprc-service"],
+      "mentions": ["NUPRC", "NMDPRA"]
+    },
+    "note": "Two regulators: NMDPRA for the depot and NUPRC for the flow station. Each has its own service permit. The route or the glossary entry for the service permit may answer."
+  },
+  {
+    "id": "routes-services-018",
+    "question": "Major category permit from NUPRC and from NMDPRA, how much for the two?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "values": [
+        { "fn": "data", "file": "fees/nuprc-service-permits", "path": "rows.2.amount" },
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.2.amount" }
+      ],
+      "cites": ["nuprc-fees", "nmdpra-fees-regulations-2024"],
+      "mentions": ["NUPRC", "NMDPRA", "Major"]
+    },
+    "note": "Both permits are needed by a company that works on both sides, so here the fees may be added, if each is shown. The service charges are rows of their own."
   }
 ]
