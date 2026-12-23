@@ -226,6 +226,43 @@
           "source": "ncdmb-jqs"
         }
       ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer addresses. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small seller.",
+      "order": 8,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
+        }
+      ]
     }
   ],
   "sources": [
@@ -240,7 +277,10 @@
     "son-lpg-cylinder-notice",
     "nbs-lpg",
     "ncdmb-jqs",
-    "nmdpra-environmental-regulations-2023"
+    "nmdpra-environmental-regulations-2023",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025"
   ],
   "reviewedOn": "2026-12-23",
   "stopIf": [

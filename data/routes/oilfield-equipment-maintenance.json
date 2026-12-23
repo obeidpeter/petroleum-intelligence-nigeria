@@ -45,7 +45,7 @@
       "high": 4000000
     }
   ],
-  "costNote": "The compliance allowance includes the service permit. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. Permit fees on this page are the portal amounts. The printed guides show different totals, so confirm the invoice before paying. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
+  "costNote": "The compliance allowance includes the service permit. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. The NMDPRA fees on this page are the ones in the 2024 Fees Regulations. The NUPRC fees are the portal amounts, and its 2023 guide prints lower ones, so confirm the invoice before paying. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
   "steps": [
     {
       "id": "customers",
@@ -65,7 +65,7 @@
     {
       "id": "first-customer",
       "title": "Pursue a first paid engagement",
-      "text": "Ask a prime contractor for one approved low-risk work order for a clearly defined set of isolated assets. Agree inspection records, turnaround, price and payment milestones before taking the order."
+      "text": "Ask a prime contractor for one approved low-risk work order for a clearly defined set of isolated assets. Agree inspection records, turnaround, price and payment milestones before taking the order. On upstream work the prime contractor deducts 1% of the subcontract value for the Nigerian Content Development Fund."
     },
     {
       "id": "equipment",
@@ -80,7 +80,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Use a buyer-approved quality and HSE plan, competent staff and calibrated equipment. Agree job acceptance criteria, isolation and handover records. Refer pressure-boundary, hazardous-area and live-plant work to qualified providers."
+      "text": "Use a buyer-approved quality and HSE plan, competent staff and calibrated equipment. Agree job acceptance criteria, isolation and handover records. Refer pressure-boundary, hazardous-area and live-plant work to qualified providers. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
     },
     {
       "id": "intelligence",
@@ -93,7 +93,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category.",
+      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration, tank tests or maintenance, so plan to register a company.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "cites": [
@@ -102,7 +102,7 @@
         },
         {
           "source": "nuprc-service",
-          "locator": "2.1.13 and Tables 4, 6 and 8"
+          "locator": "2.1.13 and Tables 4, 6, 7 and 8"
         },
         {
           "source": "nmdpra-service",
@@ -143,9 +143,9 @@
       "id": "downstream-service-permit",
       "title": "MDOGISP service permit, midstream and downstream",
       "authority": "NMDPRA",
-      "text": "Mechanical and electrical installation and maintenance is in the Major category. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fees shown are for Major and Specialised, before the service charge. The PDF guide prints a higher total than the portal, so confirm the invoice. Leave this permit out if all the work is upstream.",
+      "text": "Mechanical and electrical installation and maintenance is in the Major category. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Leave this permit out if all the work is upstream. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 3,
-      "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
+      "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
         {
@@ -160,7 +160,7 @@
       "cites": [
         {
           "source": "nmdpra-service",
-          "locator": "Sections 3.4 and 3.5, Table 6-1, Table 6-3, item 3, and Table 6-4, item 11"
+          "locator": "Section 2.4(iv); sections 3.4 and 3.5, Table 6-1, Table 6-3, item 3, and Table 6-4, item 11"
         },
         {
           "source": "nmdpra-service-guidelines-2023",
@@ -168,11 +168,15 @@
         },
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 10"
+          "locator": "Regulations 3(4) and 10, and Schedule, item 8, page B2174"
         },
         {
           "source": "nmdpra-fees",
           "locator": "Schedule of Permit Fee"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 19, page B879"
         }
       ]
     },
@@ -180,7 +184,7 @@
       "id": "nogic-jqs",
       "title": "NOGIC JQS registration",
       "authority": "NCDMB",
-      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. The charter gives three working days and says “No Fees”.",
+      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. NCDMB opens the account on request: send the letter of intent, the CAC papers and the permit to support@nogicjqs.com. The charter gives three working days and says “No Fees”.",
       "order": 4,
       "apply": "https://nogicjqs.gov.ng/",
       "fee": {
@@ -193,7 +197,7 @@
         },
         {
           "source": "nogic-jqs-service-companies",
-          "locator": "Step 1"
+          "locator": "Steps 1 and 2"
         },
         {
           "source": "ncdmb-sla-2026",
@@ -208,7 +212,7 @@
       "id": "equipment-certificate",
       "title": "Nigerian Content Equipment Certificate (NCEC)",
       "authority": "NCDMB",
-      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. Installation and maintenance work is in the category Non-Moveable Assets. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The guidance notes give 15 working days for a complete application, and the service charter gives 30.",
+      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. Installation and maintenance work is in the category Non-Moveable Assets. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Renewal can start 30 days before the certificate ends.",
       "order": 5,
       "validity": "One year",
       "apply": "https://nogicjqs.gov.ng/",
@@ -219,11 +223,48 @@
       "cites": [
         {
           "source": "ncdmb-equipment-certificate",
-          "locator": "Guidance notes, sections 1, 2, 5 and 7, and FAQ 2 and 3"
+          "locator": "Guidance notes, sections 1 to 3 and 5 to 7, and FAQ 2, 3, 7 and 17"
         },
         {
           "source": "ncdmb-sla-2026",
           "locator": "Item 15"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small service company.",
+      "order": 6,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
         }
       ]
     }
@@ -241,7 +282,13 @@
     "nogic-jqs",
     "nogic-jqs-service-companies",
     "ncdmb-sla-2026",
-    "ncdmb-equipment-certificate"
+    "ncdmb-equipment-certificate",
+    "nmdpra-fees-regulations-2024",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025",
+    "ncdmb-fund-guideline",
+    "nmdpra-mistdo"
   ],
   "reviewedOn": "2026-12-23",
   "stopIf": [

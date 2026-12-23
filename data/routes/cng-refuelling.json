@@ -574,9 +574,9 @@
       "id": "workshop-service-permit",
       "title": "Workshop: NMDPRA service permit, Specialised category",
       "authority": "NMDPRA",
-      "text": "The NMDPRA guide lists a CNG conversion centre among Specialised services and asks for a list of equipment. It does not say whether a workshop that serves only motorists needs the permit, so ask NMDPRA. The PDF guide prints a higher total than the portal and the 2024 Fees Regulations.",
+      "text": "The NMDPRA guide lists a CNG conversion centre among Specialised services and asks for a list of equipment. It does not say whether a workshop that serves only motorists needs the permit, so ask NMDPRA. The PDF guide prints a higher total than the portal and the 2024 Fees Regulations. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 10,
-      "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
+      "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-service-permits",
@@ -585,7 +585,7 @@
       "cites": [
         {
           "source": "nmdpra-service",
-          "locator": "Table 6-4, item 6(i), page 31, and sections 3.4 and 3.5, page 11"
+          "locator": "Section 2.4(iv); Table 6-4, item 6(i), page 31, and sections 3.4 and 3.5, page 11"
         },
         {
           "source": "nmdpra-fees",
@@ -597,7 +597,44 @@
         },
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 10, page B2118"
+          "locator": "Regulation 3(4), page B2112, regulation 10, page B2118, and Schedule, item 8, page B2174"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small station or workshop.",
+      "order": 11,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
         }
       ]
     }
@@ -627,7 +664,10 @@
     "ncdmb-jqs",
     "nmdpra-decommissioning-regulations-2023",
     "nmdpra-remediation-fund-regulations-2023",
-    "nmdpra-environmental-regulations-2023"
+    "nmdpra-environmental-regulations-2023",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025"
   ],
   "reviewedOn": "2026-12-23"
 }

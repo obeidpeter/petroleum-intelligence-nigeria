@@ -492,7 +492,7 @@
       "label": "Levies on wholesale sales, if they apply",
       "basis": "quote",
       "source": "nmdpra-fees-regulations-2024",
-      "note": "Ask NMDPRA. Suppliers collect two levies of 0.5% each on the wholesale price of petroleum products. The Act’s definition of those products does not name lubricants, but it also covers other derivatives that it does not list.",
+      "note": "Ask NMDPRA. Suppliers collect two levies of 0.5% each on the wholesale price of petroleum products from wholesale customers, which are buyers with a yearly capacity of 10,000,000 litres or more. The Act’s definition of petroleum products does not name lubricants, but it also covers other derivatives that it does not list.",
       "optional": true
     }
   ],
@@ -541,7 +541,7 @@
     {
       "id": "blending",
       "title": "A later step: your own brand or plant",
-      "text": "There are two larger steps. First, a licensed plant can blend for your brand, with an NMDPRA approval for the product owner and another for the plant owner. Second, you can build a plant. That needs licences to establish, construct and operate, factory tests of critical equipment and MANCAP certification for the products. It also needs base oil, additives and a way to test each batch. Decide only when your own sales records show the volume. A base oil depot may sell only to a holder of a blending licence, and a blending plant may not resell base oil."
+      "text": "There are two larger steps. First, a licensed plant can blend for your brand, with an NMDPRA approval for the product owner and another for the plant owner. Second, you can build a plant. That needs licences to establish, construct and operate, factory tests of critical equipment and MANCAP certification for the products. It also needs base oil, additives and a way to test each batch. Importing base oil or additives needs a separate NMDPRA licence or permit, each with its own fee. Decide only when your own sales records show the volume. A base oil depot may sell only to a holder of a blending licence, and a blending plant may not resell base oil."
     }
   ],
   "permits": [
@@ -570,7 +570,7 @@
       "id": "storage-and-sales-licence",
       "title": "Lubricant Storage and Sales Licence",
       "authority": "NMDPRA",
-      "text": "Needed before you distribute or retail lubricants. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. The fees shown are the application fees, from E-D1 to E-D4 and then from E-R1 to E-R4. The processing fee is extra: ₦50,000 for a distributor and ₦10,000 for a retailer.",
+      "text": "Needed before you distribute or retail lubricants. Without it the penalty is ₦200,000 for each year for a distributor and ₦100,000 for a retailer. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. The fees shown are the application fees, from E-D1 to E-D4 and then from E-R1 to E-R4. The processing fee is extra: ₦50,000 for a distributor and ₦10,000 for a retailer. A licence holder appoints a manager and a compliance officer in writing and tells NMDPRA within five working days of each appointment. Staff need the minimum industry training that NMDPRA sets.",
       "order": 2,
       "validity": "Until 31 December of the year of issue, unless the licence says otherwise. Apply to renew at least 30 days before it ends.",
       "apply": "https://lssl.nmdpra.gov.ng/",
@@ -615,7 +615,7 @@
         },
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 3(2) and (4), and Schedule, items 53 and 54"
+          "locator": "Regulations 3(2) and (4) and 4(b) to (d) and (k), and Schedule, items 53 and 54"
         },
         {
           "source": "nmdpra-lubricant-sales-portal"
@@ -645,7 +645,7 @@
       "id": "import-licence",
       "title": "Lubricant import licence and SONCAP, only if you import",
       "authority": "NMDPRA and SON",
-      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. The SON page does not name lubricants, so check the customs code with SON first.",
+      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
       "order": 4,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -665,7 +665,7 @@
       "id": "contract-blending",
       "title": "Approval for contract blending, only for your own brand",
       "authority": "NMDPRA",
-      "text": "The regulations bar third-party blending without approval. The product owner and the plant owner each pay. The product owner pays ₦1 a litre up to 500,000 litres and a ₦250,000 processing fee, with other rates above that volume. Products made in Nigeria come under MANCAP, which SON describes as mandatory.",
+      "text": "The regulations bar third-party blending without approval. The product owner and the plant owner each pay. The product owner pays ₦1 a litre up to 500,000 litres and a ₦250,000 processing fee, with other rates above that volume. Products made in Nigeria come under MANCAP, which SON describes as mandatory. SON gives 60 days when all requirements are met, and asks for at least two quarterly inspections first.",
       "order": 5,
       "validity": "A MANCAP certificate lasts three years. The sources listed here give no period for the blending approval.",
       "fee": {
@@ -719,6 +719,43 @@
           "locator": "General questions"
         }
       ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer accounts. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small distributor.",
+      "order": 7,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
+        }
+      ]
     }
   ],
   "stopIf": [
@@ -741,7 +778,10 @@
     "son-product-authentication-faq",
     "son-product-registration-faq",
     "son-mancap-faq",
-    "son-soncap-faq"
+    "son-soncap-faq",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025"
   ],
   "reviewedOn": "2026-12-23"
 }

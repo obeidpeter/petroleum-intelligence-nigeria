@@ -54,7 +54,7 @@
       ]
     },
     {
-      "text": "A permit ends one year after the date it was issued. The amounts below come from the fee pages of the two portals. The 2023 guides of both regulators print different amounts.",
+      "text": "A permit ends one year after the date it was issued. The 2025 regulations ask for the renewal of an NMDPRA permit at least 30 days before it ends. The amounts below come from the fee pages of the two portals. The 2024 Fees Regulations set the same amounts for the NMDPRA permit. The 2023 guide of NUPRC and the 2023 PDF guide of NMDPRA print different amounts.",
       "cites": [
         {
           "source": "nuprc-service",
@@ -71,6 +71,14 @@
         {
           "source": "nuprc-fees",
           "locator": "Fee schedule"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 19, page B879"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 3(4)"
         }
       ]
     }
