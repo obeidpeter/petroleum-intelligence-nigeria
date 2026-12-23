@@ -9,6 +9,13 @@ import { largeContext, largeData, today } from '../../fixtures/assistant.ts';
 
 const ask = (question: string) => answer(largeData, question, { now: today });
 const text = (response: AskResponse) => JSON.stringify(response);
+/** Time on the processor, so that other programs on a busy machine do not count. */
+const milliseconds = (run: () => unknown) => {
+  const start = process.cpuUsage();
+  run();
+  const { user, system } = process.cpuUsage(start);
+  return (user + system) / 1000;
+};
 
 /**
  * Each of these has one more dimension than a figure of the site: a company, a place, a unit, a
@@ -243,14 +250,10 @@ test('questions are read fast, whatever they hold', () => {
     ...['%', '₦', '+', '\ufdfa', 'gas share ', 'gas to ', 'Abadra ', 'share of gas sold locally '],
     ...['qzxw ', 'prodction ', 'crude and condensate ', 'share of gas ', 'e\u0301\u0302', '🙂'],
   ].map(fill);
-  const time = (question: string) => {
-    const start = performance.now();
-    ask(question);
-    return performance.now() - start;
-  };
+  const time = (question: string) => milliseconds(() => ask(question));
   const median = (values: number[]) => values.toSorted((a, b) => a - b)[values.length >> 1] ?? 0;
   for (const question of [...ordinary, ...hostile]) ask(question);
-  // Generous, because the machine may be busy. docs/assistant.md has measured times.
+  // Generous, because machines differ. docs/assistant.md has measured times.
   for (const question of ordinary)
     assert.ok(median(Array.from({ length: 15 }, () => time(question))) < 5, question);
   for (const question of hostile)
@@ -259,10 +262,8 @@ test('questions are read fast, whatever they hold', () => {
 
 test('getting ready for a dataset of the expected size is fast', () => {
   // The first question to a new worker waits for this. Generous like the limits above.
-  const times = Array.from({ length: 6 }, () => {
-    const start = performance.now();
-    contextFor({ ...largeData }, today);
-    return performance.now() - start;
-  });
+  const times = Array.from({ length: 6 }, () =>
+    milliseconds(() => contextFor({ ...largeData }, today)),
+  );
   assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
 });
