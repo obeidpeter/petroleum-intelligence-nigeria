@@ -13,6 +13,7 @@ const echo: WorkerModule = {
       identity: request.headers.get('oai-authenticated-user-id'),
       reviewers: env?.REVIEWER_USER_IDS ?? null,
       body: await request.text(),
+      ...(new URL(request.url).pathname === '/address' ? { address: request.url } : {}),
     }),
 };
 async function serve(t: TestContext, worker: () => Promise<WorkerModule>, reviewerId?: string) {
@@ -78,6 +79,21 @@ test('a page of another site cannot read the server under a name of its own', as
     }
   for (const host of [`localhost:${port}`, `LOCALHOST:${port}`, `127.0.0.1:${port}`, 'localhost'])
     assert.equal((await send(url, 'GET', { host })).status, 200, host);
+});
+
+test('the worker sees the address that the browser opened', async (t) => {
+  const url = await serve(t, async () => echo);
+  const { address } = (await (await fetch(`${url}/address?a=1`)).json()) as { address: string };
+  assert.equal(address, `${url}/address?a=1`);
+});
+
+test('the browser tests can ask for the list of pages', async (t) => {
+  const pages = async () => [{ id: 'about' }];
+  const server = await startDevServer({ worker: async () => echo, mapsDir: '/none', pages }, 0);
+  t.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const response = await fetch(`http://127.0.0.1:${port}/__qa/pages`);
+  assert.deepEqual(await response.json(), [{ id: 'about' }]);
 });
 
 test('unusual requests get an answer', async (t) => {
