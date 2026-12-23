@@ -130,6 +130,7 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       );
       if (!extreme) continue;
       const isPlaced = s.place(extreme.start - 1) !== undefined;
+      const isPercent = s.find('percentage|percent', extreme.end, from) !== undefined;
       const isOffered = extreme.kind === 'max' && !isPlaced;
       join(
         change,
@@ -139,7 +140,10 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
           ...items.filter(({ start, end }) => start >= extreme.end && end <= from),
         ],
         isPlaced ? [extreme.start - 1] : isOffered ? months() : [],
-        { kind: isOffered ? 'largest-change' : 'unsupported' },
+        {
+          kind: isOffered ? 'largest-change' : 'unsupported',
+          value: isPercent ? { ...change.value, percent: true } : change.value,
+        },
       );
     }
   }
@@ -277,7 +281,9 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       // "Compare June with May". In "compare oil from June to May", the "to" belongs to a time.
       const other =
         s.find('with|against|versus', compare.end) ??
-        (s.has('from|between') ? undefined : s.find('to', compare.end));
+        (s.has('from|between')
+          ? undefined
+          : s.indexes(compare.end).find((at) => s.is(at, 'to') && !s.isInName(at)));
       const against = of('compare').filter(({ start }) => start === other);
       join(compare, against, [
         question(compare),

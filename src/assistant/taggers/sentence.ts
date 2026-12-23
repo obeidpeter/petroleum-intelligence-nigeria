@@ -101,6 +101,11 @@ export class Sentence {
     return timeWords.has(this.word(at)) || this.word(at) === 'may';
   }
 
+  /** "H1", "Q3" and "2025": a time that is no word for one. */
+  isSpan(at: number): boolean {
+    return /^(h[12]|q[1-4]|20\d\d)$/.test(this.word(at));
+  }
+
   /** "Which month", "the best months". "Last month" and "the month of June" are time. */
   isMonthSought(at: number): boolean {
     const isNamed = monthNames.some((name) => name.toLowerCase() === this.word(at + 2));
@@ -130,6 +135,14 @@ export class Sentence {
       measureWords(this.context.lexicon).has(word) ||
       namesQuantity(word) ||
       Object.hasOwn(bareProducts, word)
+    );
+  }
+
+  /** The "to" in "gas to power" and "crude to refineries": part of the name of a figure. */
+  isInName(at: number): boolean {
+    const words = ` ${this.word(at)} ${this.word(at + 1)} `;
+    return [...this.context.measures.values()].some(({ measure }) =>
+      `${measure.shortName.toLowerCase()} `.includes(words),
     );
   }
 
