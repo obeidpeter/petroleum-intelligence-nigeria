@@ -15,6 +15,8 @@ npm run dev
 
 `npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle.
 
+Prettier formats the code and data. Run `npm run format` after editing or importing data. To keep formatting-only commits out of `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone.
+
 The build validates the source, status, period and value of each series, checks crude and combined oil consistency, verifies the gas relationship, checks atlas and founder references, and bundles the Cloudflare Worker deployment. Development serves the compiled output. A narrow viewport QA iframe is available locally at `/__qa/mobile`. Build again after edits.
 
 ## Refresh public data
