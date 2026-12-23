@@ -71,6 +71,20 @@ export function withoutFragment(address: string): string {
   return url.href;
 }
 
+/** What is wrong with an answer. Undefined when the page or file is there. */
+export function describeStatus(status: number): { isGone: boolean; reason: string } | undefined {
+  if (status >= 200 && status < 300) return undefined;
+  if (status === 404 || status === 410)
+    return { isGone: true, reason: `there is nothing at the address (HTTP ${status})` };
+  const reason =
+    status === 401 || status === 403
+      ? 'it refused an automated check'
+      : status === 429
+        ? 'the site asked for fewer requests'
+        : 'it answered with an error';
+  return { isGone: false, reason: `${reason} (HTTP ${status})` };
+}
+
 /** Remembers, for one run, what each site asked for. */
 export class Visitor {
   readonly #policy: VisitPolicy;
@@ -90,12 +104,17 @@ export class Visitor {
   }
 
   /**
-   * Loads what is at the address and hands it over piece by piece. It is complete unless there is
-   * more than the limit, and then the rest is not loaded.
+   * Loads what is at the address and hands it over piece by piece. When there is more than the
+   * limit, it is not complete: only the beginning is loaded, or nothing when the site gives the
+   * size and no part is wanted.
    */
   async load(
     address: string,
-    { maxBytes, timeoutMs }: { maxBytes: number; timeoutMs: number },
+    {
+      maxBytes,
+      timeoutMs,
+      wantsPart = false,
+    }: { maxBytes: number; timeoutMs: number; wantsPart?: boolean },
     take: (piece: Uint8Array) => void,
   ): Promise<Arrival & { isComplete: boolean }> {
     let isComplete = true;
@@ -107,7 +126,7 @@ export class Visitor {
         read: async (response) => {
           let size = 0;
           isComplete = Number(response.headers.get('content-length') ?? 0) <= maxBytes;
-          if (!isComplete) return;
+          if (!isComplete && !wantsPart) return;
           for await (const piece of (response.body ?? []) as AsyncIterable<Uint8Array>) {
             size += piece.length;
             isComplete = size <= maxBytes;

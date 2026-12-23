@@ -5,7 +5,7 @@ import { validate } from '../../src/data/validate.ts';
 import type { Entity } from '../../src/shared/types.ts';
 import { replaceFiles } from './import.ts';
 import { toJsonFile } from './json.ts';
-import { Visitor, withoutFragment, type VisitPolicy } from './visitor.ts';
+import { describeStatus, Visitor, withoutFragment, type VisitPolicy } from './visitor.ts';
 
 /** An address without its fragment, and the fields that hold it, such as "sources/oil.json url". */
 export interface Address {
@@ -81,23 +81,16 @@ export async function checkLinks(addresses: Address[], policy: VisitPolicy): Pro
 async function visit(visitor: Visitor, address: string): Promise<Omit<LinkResult, keyof Address>> {
   const arrival = await visitor.look(address);
   const { redirects } = arrival;
-  if (arrival.state === 'answered')
-    return { ...judge(arrival.status), status: arrival.status, redirects };
+  if (arrival.state === 'answered') {
+    const problem = describeStatus(arrival.status);
+    const own = { status: arrival.status, redirects };
+    if (!problem) return { ...own, outcome: 'ok' };
+    return { ...own, outcome: problem.isGone ? 'dead' : 'unreachable', reason: problem.reason };
+  }
   if (arrival.state === 'not welcome')
     return { outcome: 'not checked', redirects, reason: arrival.reason };
   const { status, reason } = arrival;
   return { outcome: 'unreachable', ...(status && { status }), redirects, reason };
-}
-
-function judge(status: number): Pick<LinkResult, 'outcome' | 'reason'> {
-  if (status >= 200 && status < 300) return { outcome: 'ok' };
-  if (status === 404 || status === 410)
-    return { outcome: 'dead', reason: `there is nothing at the address (HTTP ${status})` };
-  if (status === 401 || status === 403)
-    return { outcome: 'unreachable', reason: `it refused an automated check (HTTP ${status})` };
-  if (status === 429)
-    return { outcome: 'unreachable', reason: 'the site asked for fewer requests (HTTP 429)' };
-  return { outcome: 'unreachable', reason: `it answered with an error (HTTP ${status})` };
 }
 
 // ---------- Using the results ----------

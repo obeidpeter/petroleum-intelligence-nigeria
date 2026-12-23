@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,35 +21,8 @@ import { isKeptOut, type VisitPolicy } from '../../../scripts/lib/visitor.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
-import { closedPort, listen, listenHttp } from '../../fixtures/http.ts';
-
-type Page = (request: IncomingMessage, response: ServerResponse) => void;
-
-const answer =
-  (status: number, headers: Record<string, string> = {}): Page =>
-  (_, response) =>
-    void response.writeHead(status, headers).end();
-const redirect = (location: string, status = 301) => answer(status, { location });
-const robots =
-  (text: string): Page =>
-  (_, response) =>
-    void response.end(text);
-
-/** Serves the pages and records every request. Without a page of its own, robots.txt is missing. */
-async function site(t: TestContext, pages: Record<string, Page>) {
-  const requests: string[] = [];
-  const seen: IncomingMessage[] = [];
-  const times: { start: number; end: number }[] = [];
-  const port = await listenHttp(t, (request, response) => {
-    requests.push(`${request.method} ${request.url}`);
-    seen.push(request);
-    const time = { start: performance.now(), end: Infinity };
-    times.push(time);
-    response.on('close', () => (time.end = performance.now()));
-    (pages[request.url ?? ''] ?? answer(404))(request, response);
-  });
-  return { origin: `http://127.0.0.1:${port}`, port, requests, seen, times };
-}
+import { closedPort, listen } from '../../fixtures/http.ts';
+import { answer, redirect, redirectWeb, robots, site, type Page } from '../../fixtures/site.ts';
 
 const policy: VisitPolicy = { keepOut: [], pauseMs: 0, maxPauseMs: 60_000, timeoutMs: 2000 };
 
@@ -520,14 +492,6 @@ test('the table shows problems first, where they are used, and a count', () => {
 });
 
 // ---------- The command ----------
-
-/** Sends every request of this process to a server on this computer, or to a port nobody uses. */
-function redirectWeb(t: TestContext, originFor: (url: URL) => string) {
-  const { fetch } = globalThis;
-  t.mock.method(globalThis, 'fetch', (address: URL, options: RequestInit) =>
-    fetch(new URL(address.pathname, originFor(address)), options),
-  );
-}
 
 /** The made-up data uses nine addresses. Five of them are sources, four from one publisher. */
 const allPages = {
