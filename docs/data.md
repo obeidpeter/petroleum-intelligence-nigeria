@@ -31,7 +31,7 @@ A folder without records does not exist yet. To add a record, add a file. No lis
 - Dates are `YYYY-MM-DD` and months are `YYYY-MM`. Positions are longitude, then latitude.
 - Dates that say when something was checked, published or decided cannot lie in the future. One day is allowed for time zones. `reviewBy`, `effectiveOn` and the days of events may.
 - Text is plain and on one line. HTML tags, two spaces in a row, invisible characters and unusual spaces are refused. Links start with `https:` and hold no user name.
-- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out while there is no public address.
+- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out, because this site has no public contact address. If that changes, add it and correct `guide/about-corrections.json`, which says so.
 - An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it. A field that is given twice is refused too.
 
 ## Sources and terms
