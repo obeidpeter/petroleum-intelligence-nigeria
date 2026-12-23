@@ -1,0 +1,52 @@
+.freshness {
+  border-block: 1px solid var(--rule);
+  font-size: var(--t-note);
+}
+.freshness > div {
+  padding-block: 9px;
+}
+.freshness dt,
+.freshness-next {
+  color: var(--ink-2);
+}
+.freshness-next {
+  max-width: 14rem;
+}
+@media (min-width: 720px) {
+  .freshness {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: auto;
+  }
+  .freshness > div {
+    padding-right: var(--s4);
+  }
+  .freshness > div + div {
+    padding-left: var(--s4);
+    border-left: 1px solid var(--rule);
+  }
+}
+@media (max-width: 719.98px) {
+  .freshness {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .freshness > div {
+    padding-right: var(--s2);
+  }
+  .freshness > div:nth-child(even) {
+    padding-left: var(--s4);
+    border-left: 1px solid var(--rule);
+  }
+  .freshness > div:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+  .freshness > div:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media print {
+  .freshness > div {
+    padding-block: 2mm;
+  }
+}
