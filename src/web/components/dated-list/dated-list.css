@@ -63,6 +63,12 @@
 .side .dated-list-when {
   font-weight: 600;
 }
+@media (max-width: 44.999em), (pointer: coarse) {
+  .dated-list-about a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
 @media (max-width: 44.999em) {
   .dated-list > li {
     grid-template-columns: minmax(0, 1fr);
@@ -75,10 +81,6 @@
   }
   .dated-list-time::before {
     content: ', ';
-  }
-  .dated-list-about a {
-    padding-block: 12px;
-    margin-block: -12px;
   }
 }
 @media print {

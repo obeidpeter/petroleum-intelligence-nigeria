@@ -40,7 +40,7 @@ export const SourceLink = ({ name, url, locator, link = 'ok' }: CitedSource) => 
 export const Sources = ({ sources }: { sources: readonly CitedSource[] }) => (
   <>
     {sources.map((source, index) => (
-      <span key={index}>
+      <span class={sources.length > 1 ? 'source-of-many' : undefined} key={index}>
         {index > 0 && '; '}
         <SourceLink {...source} />
       </span>

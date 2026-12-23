@@ -19,8 +19,15 @@
   font-size: var(--t-note);
   color: var(--ink-2);
 }
-@media (max-width: 44.999em) {
+@media (max-width: 44.999em), (pointer: coarse) {
   .source-list a {
-    padding-block: 11px;
+    padding-block: 13px;
+  }
+  /* Not between other links, where a finger would hit the one in the next line. */
+  .source:only-child > a {
+    padding-block: 14px;
+  }
+  .source-of-many .source > a {
+    padding-block: 4px;
   }
 }

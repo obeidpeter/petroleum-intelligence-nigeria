@@ -37,9 +37,9 @@
     break-inside: avoid;
   }
 }
-@media (max-width: 44.999em) {
+@media (max-width: 44.999em), (pointer: coarse) {
   .link-list a {
-    padding-block: 10px;
+    padding-block: 12px;
   }
   .link-list-steps a {
     padding-block: 12px;

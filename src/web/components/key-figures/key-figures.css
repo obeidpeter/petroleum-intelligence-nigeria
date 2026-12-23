@@ -89,6 +89,14 @@
   }
 }
 /* On a phone each figure is a block: name and value, month and status, then a line for each change. */
+@media (max-width: 44.999em), (pointer: coarse) {
+  .key-figures-name a,
+  .key-figures-month small a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}
 @media (max-width: 44.999em) {
   .key-figures,
   .key-figures tbody {
@@ -148,11 +156,18 @@
   .key-figures-change small {
     display: inline;
   }
-  .key-figures-name a,
-  .key-figures-month small a {
-    display: inline-block;
-    padding-block: 13px;
-    margin-block: -13px;
+}
+/* With large text the value has a row of its own. */
+@media (max-width: 22.499em) {
+  .key-figures tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .key-figures tbody .key-figures-value,
+  .key-figures tbody .key-figures-month {
+    grid-row: auto;
+    grid-column: 1;
+    max-width: none;
+    text-align: left;
   }
 }
 @media print {

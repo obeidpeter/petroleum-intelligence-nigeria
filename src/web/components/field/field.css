@@ -96,6 +96,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* An iPhone enlarges the whole page when a field with smaller text gets the focus. */
+@media (max-width: 44.999em), (pointer: coarse) {
+  .field-input {
+    font-size: max(1rem, 16px);
+  }
+}
+
 /* On paper a field is the text that was chosen. */
 @media print {
   .field-input,
