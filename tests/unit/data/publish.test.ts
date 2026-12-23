@@ -148,6 +148,76 @@ test('a CSV file says where each figure is from', () => {
   );
 });
 
+test('a table with figures of several publishers and files credits each of them', () => {
+  const data = makePublished();
+  const [oil, gas] = ['oil', 'gas'].map((id) => data.sources.find((item) => item.id === id));
+  assert.ok(oil && gas);
+  oil.terms.attribution = 'Oil office';
+  Object.assign(oil, { publisher: 'Oil office', checkedOn: '2025-04-01' });
+  const makeRelease = (id: string, source: string, month: string): Entity.Release => ({
+    ...release,
+    ...{ id, source, title: id, fileUrl: `https://publisher.example/${id}` },
+    covers: { from: month, to: month },
+    retrievedOn: '2025-04-02',
+  });
+  data.releases.push(
+    makeRelease('gas-january', 'gas', '2025-01'),
+    makeRelease('gas-february', 'gas', '2025-02'),
+    makeRelease('oil-january', 'oil', '2025-01'),
+    makeRelease('oil-march', 'oil', '2025-03'),
+  );
+  const crude = data.series.find(({ id }) => id === 'crude');
+  crude!.observations[0]!.release = 'oil-january';
+  crude!.observations[2]!.release = 'oil-march';
+  data.tables = [
+    {
+      ...table,
+      release: 'gas-february',
+      otherReleases: ['gas-january'],
+      covers: { from: '2025-01', to: '2025-02' },
+      columns: [
+        { id: 'month', label: 'Month', type: 'text' },
+        { id: 'crude', label: 'Crude', type: 'number', series: 'crude' },
+        { id: 'gas', label: 'Gas', type: 'number' },
+      ],
+      rows: [
+        ['2025-01', 1400, 9],
+        ['2025-02', null, 8],
+      ],
+    },
+  ];
+  delete data.tables[0]!.asOf;
+  const files = publishFiles(data);
+  const about = json(files, 'tables/gas-buyers.json');
+  assert.equal(about['credit'], 'Oil office; Test publisher');
+  assert.deepEqual(
+    (about['sources'] as { id: string }[]).map(({ id }) => id),
+    ['oil', 'gas'],
+  );
+  // The file of March gave no figure of this table.
+  assert.deepEqual(
+    (about['releases'] as { id: string }[]).map(({ id }) => id),
+    ['oil-january', 'gas-january', 'gas-february'],
+  );
+  assert.deepEqual([about['release'], about['otherReleases']], [undefined, undefined]);
+  const [listed] = json(files, 'index.json')['tables'] as { credit: string }[];
+  assert.equal(listed?.credit, 'Oil office; Test publisher');
+
+  const lines = files.get('/data/v1/tables/gas-buyers.csv')?.split('\r\n') ?? [];
+  assert.ok(
+    lines[1]?.endsWith(
+      '"Oil office, oil-january; Test publisher, gas-january","https://publisher.example/oil-january; https://publisher.example/gas-january","2025-04-02"',
+    ),
+    lines[1],
+  );
+  assert.ok(
+    lines[2]?.endsWith(
+      '"Test publisher, gas-february","https://publisher.example/gas-february","2025-04-02"',
+    ),
+    lines[2],
+  );
+});
+
 test('a JSON file has the description, the credit and the files of the publisher', () => {
   const files = publishFiles(makePublished());
   const { observations, releases, sources, credit, rule, unit } = json(files, 'series/gas.json');

@@ -595,6 +595,8 @@ export const tableSchema = z
     aliases: z.array(text),
     source: id,
     release: id,
+    /** More files of the source, when the months of the table come from several. */
+    otherReleases: optional(z.array(id).min(1)),
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),
@@ -609,6 +611,8 @@ export const tableSchema = z
           label: text,
           type: z.enum(['text', 'number', 'share', 'year']),
           unit: optional(text),
+          /** The figures repeat this series, so its source and its files count for them. */
+          series: optional(id),
         }),
       )
       .min(2),

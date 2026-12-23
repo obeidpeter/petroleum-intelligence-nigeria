@@ -1,4 +1,5 @@
 // Fee tables, and the national snapshots that are not a series of months.
+import { isPeriod, periodRange } from '../../shared/periods.ts';
 import type { Table } from '../schema.ts';
 import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
 
@@ -15,16 +16,33 @@ export function checkTables({ tables, fees, releases }: Parsed, report: Report) 
   for (const table of tables) {
     const tell = (field: string, message: string) =>
       report(fileOf('tables', table), field, message);
-    const release = releases.find(({ id }) => id === table.release);
-    if (release && release.source !== table.source)
-      tell('release', `"${release.id}" is a file of "${release.source}", not of "${table.source}"`);
+    const names = [table.release, ...(table.otherReleases ?? [])];
+    // An unknown release has been reported already.
+    const own = names.flatMap((name) => releases.find(({ id }) => id === name) ?? []);
+    own.forEach(({ id, source }) => {
+      if (source !== table.source)
+        tell(
+          id === table.release ? 'release' : 'otherReleases',
+          `"${id}" is a file of "${source}", not of "${table.source}"`,
+        );
+    });
+    checkUnique(names, (_, name) => tell('otherReleases', `"${name}" is named twice`));
     const day = table.asOf?.slice(0, 7) ?? '';
     const { from, to } = table.covers ?? { from: day, to: day };
-    if (release && (from < release.covers.from || to > release.covers.to))
+    const isCovered = (month: string) =>
+      own.some(({ covers }) => covers.from <= month && month <= covers.to);
+    if (
+      own.length === names.length &&
+      !(isPeriod(from) ? periodRange(from, to) : [from]).every(isCovered)
+    )
       tell(
         table.covers ? 'covers' : 'asOf',
-        `is outside the months that "${release.id}" covers (${release.covers.from} to ${release.covers.to})`,
+        `is outside the months that ${own.map(({ id, covers }) => `"${id}" covers (${covers.from} to ${covers.to})`).join(' and ')}`,
       );
+    table.columns.forEach(({ series }, index) => {
+      if (series !== undefined && !table.rows.every(([name]) => isPeriod(String(name))))
+        tell(`columns[${index}].series`, 'needs rows that are named by months, such as 2025-01');
+    });
     checkUnique(
       table.columns.map((column) => column.id),
       (index, id) => tell(`columns[${index}].id`, `"${id}" is used twice`),

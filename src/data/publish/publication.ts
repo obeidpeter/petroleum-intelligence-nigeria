@@ -87,6 +87,28 @@ export function originOf(
   };
 }
 
+/** The same for a table, with those of the series that it repeats. */
+export function originOfTable(data: Pick<SiteData, 'releases' | 'series'>, table: Entity.Table) {
+  const months = new Set(table.rows.map(([name]) => name));
+  const beside = table.columns.flatMap(({ series: id }) => {
+    const series = data.series.find((item) => item.id === id);
+    if (!series) return [];
+    const shown = series.observations.filter(({ period }) => months.has(period));
+    return originOf(
+      data,
+      series.source,
+      shown.map(({ release }) => release),
+    );
+  });
+  const own = originOf(data, table.source, [table.release, ...(table.otherReleases ?? [])]);
+  const all = [...beside, own];
+  const releases = all.flatMap((origin) => origin.releases);
+  return {
+    sources: all.flatMap((origin) => origin.sources),
+    releases: [...new Map(releases.map((release) => [release.id, release])).values()],
+  };
+}
+
 /** The last columns of every CSV file: where a figure is from and when that was checked. */
 export const originColumns = ['source', 'source_url', 'checked_on'];
 
@@ -100,6 +122,35 @@ export function originCells(data: SiteData, sourceId: string, releaseId?: string
     release?.fileUrl ?? source.url,
     release?.retrievedOn ?? source.checkedOn,
   ];
+}
+
+/**
+ * The same cells for one row of a table. A row with figures of several publishers names each of
+ * them, in the order of the columns, and the earliest day of a check.
+ */
+export function originCellsOfRow(
+  data: SiteData,
+  table: Entity.Table,
+  row: Entity.Table['rows'][number],
+): string[] {
+  const [name] = row;
+  const covering = [table.release, ...(table.otherReleases ?? [])].find((id) => {
+    const covers = data.releases.find((release) => release.id === id)?.covers;
+    return covers && typeof name === 'string' && covers.from <= name && name <= covers.to;
+  });
+  const own = () => originCells(data, table.source, covering ?? table.release);
+  const cells = table.columns.flatMap(({ series: id }, index) => {
+    if (index === 0 || row[index] == null) return [];
+    const series = data.series.find((item) => item.id === id);
+    if (!series) return [own()];
+    const month = series.observations.find(({ period }) => period === name);
+    return [originCells(data, series.source, month?.release)];
+  });
+  const different = [
+    ...new Map((cells.length ? cells : [own()]).map((item) => [item.join(), item])),
+  ];
+  const column = (at: number) => different.map(([, item]) => item[at] ?? '');
+  return [column(0).join('; '), column(1).join('; '), column(2).toSorted()[0] ?? ''];
 }
 
 /** The addresses of the files of a series or a table. */
