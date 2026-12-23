@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Block, Calculation, Draft, SeriesView } from '../../../src/assistant/contract.ts';
-import { compare, latest, mean, point, trend } from '../../../src/assistant/engine/index.ts';
+import {
+  compare,
+  latest,
+  mean,
+  point,
+  trend,
+  viewIn,
+} from '../../../src/assistant/engine/index.ts';
 import { contextFor } from '../../../src/assistant/pipeline.ts';
 import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
@@ -10,7 +17,9 @@ import {
   inDisplayUnit,
   monthsTable,
   statOf,
+  statsOf,
   workingOf,
+  workingsOf,
 } from '../../../src/assistant/respond/blocks.ts';
 import {
   changeQuestionFor,
@@ -417,6 +426,31 @@ test('a figure is shown in the headline unit, and a derived one with its working
     /It is oil and condensate \([\d,.]+ kb\/d\) minus crude oil only \([\d,.]+ kb\/d\)\.$/,
   );
   assert.deepEqual(workingOf(crude.measure, '2026-06', largeContext), []);
+
+  const months = ['2026-05', '2026-06'];
+  const condensate = view('condensate');
+  const workings = workingsOf(condensate, months, largeContext);
+  assert.deepEqual(
+    workings.map(({ label }) => label),
+    ['How May 2026 is worked out', 'How June 2026 is worked out'],
+  );
+  // The parts are in the unit of the source, and would not fit a figure in another one.
+  const converted = viewIn(condensate, 'barrels a day') as SeriesView;
+  assert.deepEqual(workingsOf(converted, months, largeContext), []);
+});
+
+test('several months are several figures, without those that are missing', () => {
+  assert.deepEqual(statsOf(crude, ['2026-06', '2026-11']), [
+    statOf(crude.measure, june.points[0] as (typeof june.points)[0]),
+  ]);
+});
+
+test('a name in a sentence begins small, unless it is a proper name', () => {
+  const written = (shortName: string) => nameInText({ shortName });
+  assert.equal(written('Gross gas'), 'gross gas');
+  assert.equal(written('Non-associated gas'), 'non-associated gas');
+  assert.equal(written('Bonny Light price'), 'Bonny Light price');
+  assert.equal(written('LPG supply'), 'LPG supply');
 });
 
 test('a table of months has a column for each measure, and gaps stay empty', () => {
