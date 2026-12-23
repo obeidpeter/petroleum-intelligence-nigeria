@@ -26,6 +26,8 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
+`npm run check:links` checks the links in `data/`, and `npm run smoke -- <address>` checks a published copy of the site. [docs/operations.md](docs/operations.md) explains both.
+
 [docs/architecture.md](docs/architecture.md) explains the folders, how pages and question types are added, and which files are generated.
 
 The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. [docs/data.md](docs/data.md) describes the files and the rules. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
