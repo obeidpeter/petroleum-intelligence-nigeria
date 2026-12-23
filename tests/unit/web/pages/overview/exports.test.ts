@@ -52,7 +52,7 @@ test('the CSV file holds every month with its source and method', () => {
   const lines = seriesCsv(dataset, metric, comparedFigures(metric, {})).split('\r\n');
   assert.equal(
     lines[0],
-    '"metric","period","geography","value","unit","status","selected_for_comparison",' +
+    '\uFEFF"metric","period","geography","value","unit","status","selected_for_comparison",' +
       '"source_publisher","source_url","source_publication","source_reporting_period",' +
       '"method","gaps","reuse","refresh_frequency","revision_note"',
   );
