@@ -18,6 +18,8 @@ export type Between = (start: number, end?: number) => string;
 // Patterns for the words between two times.
 const isJoined = RegExp(`;|compar|^[ ,-]+${joint} | ${joint}( (in|for|of|average|total))* $`);
 const isList = /^[ ,-]+((and|or|then|in) )*$/;
+const leftOut =
+  /[ ,-](exclud\w+|except|without|minus|less|but|not|besides|barring|other than|leaving out|exception of) /;
 const isRepeating = RegExp(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
 
 const isUndated = (item?: Item): item is Item & { first: number } => item?.text === 'P';
@@ -47,7 +49,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const isLone = isLoneYear(year);
     const isBehind = isUndated(previous) && !isJoined.test(before);
     // "2025 without June and July": a year that keeps its own meaning.
-    const keeps = !isBehind && / (excluding|except|without|minus|less|but|not) /.test(after);
+    const keeps = !isBehind && leftOut.test(after);
     const month = isBehind ? previous : next;
     if (!isUndated(month) || !(keeps || (isLone && (isBehind || !isJoined.test(after))))) continue;
     date(month, year.first as number);
