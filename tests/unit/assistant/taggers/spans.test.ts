@@ -45,6 +45,20 @@ test('of overlapping spans the one with more words stays, and equal ones stay to
   assert.deepEqual(resolve([short, tagger()], [twin, tagger()]), [twin, short]);
 });
 
+test('a name made of ordinary words never removes another span', () => {
+  const name = (start: number, end: number, options: { transparent?: true } = {}) =>
+    spanOf(five, 'entity', range(start, end), { kind: 'term', ids: ['x'] }, options);
+  const term = name(0, 4, { transparent: true });
+  const [month, longer] = [spanAt(1, 2), name(0, 5, { transparent: true })];
+  // The glossary term "daily average" leaves the average in place, and is still there itself.
+  assert.deepEqual(resolve([term, tagger()], [month, tagger()]), [term, month]);
+  assert.deepEqual(resolve([term, tagger()], [spanAt(0, 5), tagger()]).length, 2);
+  // Only a longer name removes it.
+  assert.deepEqual(resolve([term, tagger()], [longer, tagger()]), [longer]);
+  assert.deepEqual(resolve([term, tagger()], [name(0, 5), tagger()]), [name(0, 5)]);
+  assert.deepEqual(resolve([name(1, 2), tagger()], [term, tagger()]).length, 2);
+});
+
 test('a tagger can decide between its span and a rival', () => {
   const [short, long] = [spanAt(1, 2), spanAt(0, 3, 'operation')];
   assert.deepEqual(resolve([short, tagger(() => 'own')], [long, tagger()]), [short]);

@@ -37,10 +37,30 @@ test('case files are read by category, without private files and thresholds', as
 
 test('the suite can be limited to some files', () => {
   const all = ['compare', 'derived', 'points'].map((name) => ({ name, cases: [] }));
-  const names = (only?: string) => onlyCategories(all, only).map(({ name }) => name);
+  const names = (files?: string) => onlyCategories(all, { files }).map(({ name }) => name);
   assert.deepEqual(names(), ['compare', 'derived', 'points']);
   assert.deepEqual(names('points, compare'), ['points', 'compare']);
   assert.throws(() => names('point'), /no file point\.json/);
+});
+
+test('the suite can be limited to the questions that belong to an intent', () => {
+  const about = (id: string, intent?: string | string[]) =>
+    makeCase({ kind: 'answer', ...(intent ? { intent } : {}) }, id);
+  const all = [
+    {
+      name: 'glossary',
+      cases: [about('glossary-001', 'glossary'), about('glossary-002', 'series')],
+    },
+    { name: 'regulators', cases: [about('regulators-001', ['regulator', 'glossary'])] },
+    { name: 'topics', cases: [about('topics-001')] },
+  ];
+  const ids = (intents: string, files?: string) =>
+    onlyCategories(all, { intents, files }).flatMap(({ cases }) => cases.map(({ id }) => id));
+  assert.deepEqual(ids('glossary'), ['glossary-001']);
+  assert.deepEqual(ids('regulator, series'), ['glossary-002', 'regulators-001']);
+  assert.deepEqual(ids('none'), ['topics-001']);
+  assert.deepEqual(ids('series', 'regulators'), []);
+  assert.throws(() => ids('glosary'), /belongs to the intent "glosary"/);
 });
 
 test('a broken case file is refused', async (t) => {
@@ -105,6 +125,26 @@ test('the report counts right, wrong, silent, pending and broken cases', () => {
   assert.doesNotMatch(text, /points-003/);
   assert.match(describeReport(report(), 'points'), /points-003[^]*the assistant threw: Out of/);
   assert.match(describeReport(report(), 'compare'), /Wrong answers \(compare\): 0/);
+});
+
+test('a case about figures that the assistant is not asked about is left out', () => {
+  const june = (id: string) =>
+    makeCase({ kind: 'answer', measures: ['oil'], periods: 'latest' }, id);
+  const facts = makeFacts();
+  const none = { ...facts, measures: {} };
+  const run = (own: typeof facts, everything?: typeof facts) =>
+    runCases(
+      [{ name: 'points', cases: [june('points-001')] }],
+      () => makeResponse(),
+      own,
+      everything,
+    );
+  assert.deepEqual(run(none, facts).leftOut, ['points-001']);
+  assert.deepEqual(run(none, facts).broken, []);
+  assert.match(describeReport(run(none, facts)), /No active golden cases/);
+  // Without other figures to look at, it is a mistake in the case.
+  assert.equal(run(none).broken.length, 1);
+  assert.deepEqual(run(facts).leftOut, []);
 });
 
 test('the date in a case is passed on, and otherwise a fixed one', () => {

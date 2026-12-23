@@ -5,6 +5,5 @@
     "mapCoverage": "Selected facilities that a published source documents. A place that is missing from the map may still exist. Every position is approximate: a mark stands at a point from open data, at a nearby town or where a description puts it, and each record says which. Pipeline lines are sketches between named places, not surveyed routes.",
     "routeEstimates": "The amounts are planning allowances in naira, except published prices and fees taken from a schedule. Where every cost has an amount, the range is the sum of the items listed. Where a cost needs a local quote, no total is given. Get three dated quotes and check the regulator’s current fees before you commit money."
   },
-  "listedSources": ["oil-october", "mpr", "neiti", "nnpc"],
-  "awaitingRelease": ["combined", "crude", "domestic", "gas"]
+  "listedSources": ["oil-october", "mpr", "neiti", "nnpc"]
 }

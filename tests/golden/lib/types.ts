@@ -79,9 +79,14 @@ export interface GradedResponse {
   options?: { label: string; question: string }[];
 }
 
+export interface GradedColumn {
+  label: string;
+  unit?: string;
+}
+
 export type GradedBlock =
   | { type: 'stat'; label: string; value: number; unit: string; period?: string; status?: string }
   | { type: 'text'; label: string; text: string }
   | { type: 'calc'; label: string; text: string; value?: number; unit?: string }
-  | { type: 'table'; label: string; columns: string[]; rows: (string | number | null)[][] }
+  | { type: 'table'; label: string; columns: GradedColumn[]; rows: (string | number | null)[][] }
   | { type: 'list'; label: string; items: { text: string }[] };

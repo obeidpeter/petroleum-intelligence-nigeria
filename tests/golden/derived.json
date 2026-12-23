@@ -512,19 +512,9 @@
     "note": "One month's volume: the daily rate times 30 days, with the method stated."
   },
   {
-    "id": "derived-026",
-    "question": "What percentage of gas was flared in August 2026?",
-    "status": "active",
-    "flips": "gas-columns",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "gas-flaring-volumes", "mentions": ["flar"] },
-    "note": "Flaring volumes are not on the site yet."
-  },
-  {
     "id": "derived-027",
     "question": "What percentage of gas was flared in August 2026?",
-    "status": "pending",
-    "pendingOn": "gas-columns",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -540,7 +530,6 @@
           "percent": true
         }
       ]
-    },
-    "note": "Replaces the case above when the flaring column lands."
+    }
   }
 ]

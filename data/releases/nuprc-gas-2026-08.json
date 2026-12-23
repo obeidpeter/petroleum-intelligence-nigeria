@@ -1,0 +1,14 @@
+{
+  "id": "nuprc-gas-2026-08",
+  "source": "gas",
+  "title": "NUPRC gas production, January to August 2026",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/2026-Monthly-Gas-Data-for-Publication_August_46490a9de3f62ee37af80de1.pdf",
+  "sha256": "dfec9051636c9eb34d2886502e16c8718c12b23caa68b25ba1faf5102a038e62",
+  "bytes": 106854,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "publisherDate": "2026-09-14",
+  "covers": { "from": "2026-01", "to": "2026-08" },
+  "extractor": "nuprc-gas",
+  "notes": "Provisional: July and August 2026."
+}

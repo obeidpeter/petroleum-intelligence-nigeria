@@ -2,6 +2,8 @@
 
 Every published figure comes from a file of a publisher, read by a script in `scripts/ingest/`. One command compares a new file with `data/` and shows what would change. It never downloads anything.
 
+`npm run due` lists the files that are expected, the page of each and the command that loads it. The issue with the label `weekly-look` on GitHub says the same every Monday.
+
 ## Load next month's file
 
 1. **Download the file in a browser.** Go to the page of the publisher that the source in `data/sources/` links to. NUPRC and NCDMB do not allow automated downloads, so do not use a script for theirs. Save the file itself and not the page that shows it. Copy the address of the file and note the day.
@@ -33,12 +35,25 @@ Every published figure comes from a file of a publisher, read by a script in `sc
 
 7. **Finish by hand.**
    - Read every field of `data/sources/<id>.json` and correct what the new file changes: `title`, `url`, `published`, `publishedOn`, `period`, `method`, `gaps`, `checkedOn` and `link`. A title and an address without a month need no change, see [Add a dataset](#add-a-dataset). The release record has those of the file.
+   - When the new file has a source of its own, as the annual report of each year has, add `"ended": true` to the source of the one before. Otherwise `npm run due` goes on asking for its next issue.
    - Add `data/changes/<date>-<a few words>.json`, so that readers see what is new.
    - Run `npm run check` and look at the diff before you commit. New months do not move the score of the first assistant in the golden questions. When a score moves all the same, [tests/golden/README.md](../tests/golden/README.md#after-a-data-refresh) says what to do.
 
 Do not commit the file of the publisher. The release record has its address and its checksum, so anyone can check that a copy is the same file.
 
 Figures that no script can read, such as those in a scanned page, go through `npm run import`. The [README](../README.md#refresh-public-data) shows the file it needs. Write the release record by hand, and give each figure its `release`.
+
+## What is special about each publisher
+
+Read the page of the publisher before you load its file. It says which files go together and what to check by eye.
+
+- NUPRC: [oil production](refresh/nuprc-oil.md), [gas](refresh/nuprc-gas.md), [rigs](refresh/nuprc-rigs.md) and [licences](refresh/nuprc-licences.md)
+- NMDPRA: [the monthly fact sheet](refresh/nmdpra-factsheet.md)
+- Central Bank of Nigeria: [Bonny Light price and crude oil production](refresh/cbn-crude.md)
+- JODI: [the comparison of three sources](refresh/jodi-oil.md)
+- World Bank: [flaring seen by satellite](refresh/world-bank-flaring.md)
+
+Load the oil production of NUPRC first, then the file of the Central Bank, then JODI. The later ones are compared with the earlier ones.
 
 ## Rules for figures
 
@@ -62,6 +77,7 @@ Figures that no script can read, such as those in a scanned page, go through `np
    - Compare something in every file with `compare()`: parts with totals, or one file with another. Without a check, nothing is loaded. Name a known fault of the publisher in `except`, with the reason. It fails once the fault is gone.
    - In a workbook, expect a fixed number of rows, and stop at a row that has figures and no month. A merged cell holds its value in the first cell only.
    - Give `publisherDate` when the file prints the day it was published. It tells which of two files is newer.
+   - When the rows of a table are from several files, such as one for each year, give `rowFiles` with the file of each row. Each row is then published with its own file, and each file gets a release record.
    - A file that only confirms another one needs no entry in `documents`.
 
 3. **Write a balance** in `data/balances/` when series add up. See [data.md](data.md#balances).
@@ -72,7 +88,9 @@ Figures that no script can read, such as those in a scanned page, go through `np
 
 6. **Correct the topics.** A file in `data/topics/` says that the site does not cover a subject. Correct or remove each one that the new figures cover, in whole or in part. The checks find a topic that shares a name with a series or a table. They do not find one that describes the subject in other words, so read them all.
 
-7. **Add an entry** in `data/changes/`.
+7. **Write a page** `docs/refresh/<id>.md` when the file has something special, such as others that have to be loaded with it or steps by hand. Put the whole command into a block marked `sh`, with every file it takes. `npm run due` and the weekly look print the first such command, and put in the placeholders for the address and the day themselves. Bring it up to date when the files change, for example at the start of a year.
+
+8. **Add an entry** in `data/changes/`.
 
 The site then serves the figures at `/data/v1/series/<id>.json` and `.csv`, or under `/data/v1/tables/`, and lists them in `/data/v1/index.json`. Nothing else needs a change. When a page needs its own compact file, add `src/data/publish/<name>/index.ts` with a default export of the type `Publication`. A JSON file needs the `credit` and the `rule` that `creditFor()` gives, or `"credit": null` when it holds no figures.
 

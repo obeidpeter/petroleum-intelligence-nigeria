@@ -138,3 +138,10 @@ test('naira amounts are shortened to millions or thousands', () => {
   assert.equal(formatNaira(800_000), '₦800k');
   assert.equal(formatNairaRange([800_000, 12_000_000]), '₦800k–₦12m');
 });
+
+test('amounts of money are written in full, in both currencies', () => {
+  assert.deepEqual(
+    [0, 250, 5500, 1_234_567, 0.5, -300].map((amount) => formatMoney(amount, 'NGN')),
+    ['₦0', '₦250', '₦5,500', '₦1,234,567', '₦0.50', '−₦300'],
+  );
+});

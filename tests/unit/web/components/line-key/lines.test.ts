@@ -25,6 +25,22 @@ test('two measures of one chart never share a line', () => {
   assert.equal(new Set(six).size, 6);
 });
 
+test('measures that belong in one chart have lines of their own', () => {
+  const charts = [
+    ['combined', 'crude', 'condensate', 'crude-cbn', 'crude-to-refineries'],
+    ['gas', 'gas-field-use', 'domestic', 'gas-exports', 'gas-flared', 'gas-shrinkage'],
+    ['gas-supply', 'gas-to-power', 'gas-to-industry', 'gas-to-commercial'],
+    ['rigs-total', 'rigs-active', 'rigs-standby', 'rigs-moving', 'rigs-stacked'],
+    ['petrol-supply', 'diesel-supply', 'aviation-fuel-supply', 'lpg-supply'],
+    ['petrol-stock-days', 'diesel-stock-days', 'aviation-fuel-stock-days', 'lpg-stock-days'],
+    ['petrol-consumption', 'diesel-consumption', 'aviation-fuel-consumption'],
+    ['petrol-supply', 'petrol-supply-domestic', 'petrol-imports', 'petrol-consumption'],
+    ['diesel-supply', 'diesel-supply-domestic', 'diesel-imports', 'diesel-consumption'],
+    ['lpg-supply', 'lpg-supply-domestic', 'lpg-imports'],
+  ];
+  for (const chart of charts) assert.equal(new Set(chart.map(lineOf)).size, chart.length);
+});
+
 test('every measure on record has been given its line, and only one', async () => {
   const listed = Object.values(measuresOfLine).flat();
   assert.equal(new Set(listed).size, listed.length);

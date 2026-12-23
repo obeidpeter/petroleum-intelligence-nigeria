@@ -22,7 +22,7 @@
       ]
     },
     {
-      "text": "On 23 December 2026, 16 entries were past the expiry date printed in the register, and 8 had “Conversion in progress” in place of a date. They are counted on lines of their own. The site does not call them expired, because an extension may have been granted since.",
+      "text": "On 1 November 2026, the day of the register, 9 entries were past the expiry date printed in it, and 8 had “Conversion in progress” in place of a date. They are counted on lines of their own. By 23 December 2026 the number past their date had risen to 16. The site does not call them expired, because an extension may have been granted since.",
       "cites": [
         {
           "source": "nuprc-concession-situation-report"
@@ -41,7 +41,8 @@
   "related": [
     "licensing",
     "guide/pia-licence-and-lease-duration",
-    "sources/nuprc-concession-situation-report"
+    "sources/nuprc-concession-situation-report",
+    "catalogue/licence-counts"
   ],
   "reviewedOn": "2026-12-23"
 }

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,54 +12,26 @@ import {
   checkLinks,
   collectAddresses,
   formatResults,
-  isKeptOut,
   newlyDead,
   recordResults,
-  type LinkPolicy,
   type LinkResult,
 } from '../../../scripts/lib/check-links.ts';
 import { describeFailure, requireCertificateChecks } from '../../../scripts/lib/http.ts';
+import { isKeptOut, type VisitPolicy } from '../../../scripts/lib/visitor.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
-import { closedPort, listen, listenHttp } from '../../fixtures/http.ts';
+import { addReleases, change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
+import { closedPort, listen } from '../../fixtures/http.ts';
+import { answer, redirect, redirectWeb, robots, site, type Page } from '../../fixtures/site.ts';
 
-type Page = (request: IncomingMessage, response: ServerResponse) => void;
+const policy: VisitPolicy = { keepOut: [], pauseMs: 0, maxPauseMs: 60_000, timeoutMs: 2000 };
 
-const answer =
-  (status: number, headers: Record<string, string> = {}): Page =>
-  (_, response) =>
-    void response.writeHead(status, headers).end();
-const redirect = (location: string, status = 301) => answer(status, { location });
-const robots =
-  (text: string): Page =>
-  (_, response) =>
-    void response.end(text);
-
-/** Serves the pages and records every request. Without a page of its own, robots.txt is missing. */
-async function site(t: TestContext, pages: Record<string, Page>) {
-  const requests: string[] = [];
-  const seen: IncomingMessage[] = [];
-  const times: { start: number; end: number }[] = [];
-  const port = await listenHttp(t, (request, response) => {
-    requests.push(`${request.method} ${request.url}`);
-    seen.push(request);
-    const time = { start: performance.now(), end: Infinity };
-    times.push(time);
-    response.on('close', () => (time.end = performance.now()));
-    (pages[request.url ?? ''] ?? answer(404))(request, response);
-  });
-  return { origin: `http://127.0.0.1:${port}`, port, requests, seen, times };
-}
-
-const policy: LinkPolicy = { keepOut: [], pauseMs: 0, maxPauseMs: 60_000, timeoutMs: 2000 };
-
-const check = (urls: string[], changes: Partial<LinkPolicy> = {}) =>
+const check = (urls: string[], changes: Partial<VisitPolicy> = {}) =>
   checkLinks(
     urls.map((url) => ({ url, usedBy: ['sources/test.json url'] })),
     { ...policy, ...changes },
   );
-async function checkOne(url: string, changes?: Partial<LinkPolicy>): Promise<LinkResult> {
+async function checkOne(url: string, changes?: Partial<VisitPolicy>): Promise<LinkResult> {
   const [result] = await check([url], changes);
   assert.ok(result);
   return result;
@@ -185,6 +156,27 @@ test('a site that does not answer is tried twice and then given up', async (t) =
   assert.equal(result.outcome, 'unreachable');
   assert.equal(result.reason, 'it did not answer in time');
   assert.deepEqual(pageRequests(requests), ['HEAD /slow', 'GET /slow']);
+});
+
+test('a site that does not answer twice in a row is left alone, and its links are not recorded', async (t) => {
+  const slow = () => {};
+  const { origin, requests } = await site(t, { '/a': slow, '/b': answer(200), '/c': slow });
+  const urls = ['a', 'b', 'c', 'd', 'e'].map((path) => `${origin}/${path}`);
+  const pages = await site(t, { '/a': slow, '/b': slow });
+  const results = await check(
+    [...urls, ...['a', 'b', 'c'].map((path) => `http://localhost:${pages.port}/${path}`)],
+    { timeoutMs: 150 },
+  );
+  // An answer in between starts the count again.
+  assert.ok(requests.includes('HEAD /e'));
+  assert.deepEqual(pageRequests(pages.requests), ['HEAD /a', 'GET /a', 'HEAD /b', 'GET /b']);
+  const last = results.at(-1);
+  assert.equal(last?.outcome, 'unreachable');
+  assert.equal(last?.isSkipped, true);
+
+  const folder = await dataFolder(t);
+  const skipped = result('oil', { outcome: 'unreachable', reason: 'no request', isSkipped: true });
+  assert.deepEqual(await recordResults(folder, [skipped], '2025-05-01'), []);
 });
 
 test('one lost connection does not matter', async (t) => {
@@ -522,14 +514,6 @@ test('the table shows problems first, where they are used, and a count', () => {
 
 // ---------- The command ----------
 
-/** Sends every request of this process to a server on this computer, or to a port nobody uses. */
-function redirectWeb(t: TestContext, originFor: (url: URL) => string) {
-  const { fetch } = globalThis;
-  t.mock.method(globalThis, 'fetch', (address: URL, options: RequestInit) =>
-    fetch(new URL(address.pathname, originFor(address)), options),
-  );
-}
-
 /** The made-up data uses nine addresses. Five of them are sources, four from one publisher. */
 const allPages = {
   ...Object.fromEntries(
@@ -574,10 +558,23 @@ test('without --write the command changes no file', async (t) => {
   const { exitCode, output = '' } = await runLinkCheck(['--json'], folder, policy);
   assert.equal(exitCode, 1);
   const report = JSON.parse(output) as Record<string, unknown[]>;
+  assert.equal(report['connected'], true);
   assert.deepEqual(report['newlyDead'], ['sources/oil.json']);
   assert.deepEqual(report['written'], []);
   assert.equal(report['results']?.length, 9);
   assert.equal(await texts(folder), before);
+});
+
+test('the files of the releases can be left to the other command', async (t) => {
+  const folder = await dataFolder(t);
+  await writeDataFiles(folder, addReleases(makeFiles()));
+  const { origin, requests } = await site(t, allPages);
+  redirectWeb(t, () => origin);
+  await runLinkCheck(['--skip-releases'], folder, policy);
+  assert.equal(pageRequests(requests).filter((request) => /\.pdf$/.test(request)).length, 0);
+  assert.ok(requests.includes('HEAD /oil'));
+  await runLinkCheck([], folder, policy);
+  assert.ok(requests.includes('HEAD /combined.pdf'));
 });
 
 test('a computer without a connection records nothing and says so', async (t) => {

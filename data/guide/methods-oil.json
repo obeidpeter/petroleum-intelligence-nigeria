@@ -45,7 +45,7 @@
       ]
     },
     {
-      "text": "The site keeps the monthly file as its series, because reconciled months were found for 2025 only. A note on each 2025 month of condensate gives the reconciled figure. For 2024, the monthly file is 1.8% above the reconciled combined total.",
+      "text": "The site keeps the monthly file as its series, because reconciled months were found for 2025 only. The note on each 2025 month of the combined figure gives the reconciled figures for that month, for the total and for condensate. The same note appears with condensate. For 2024 the annual report gives reconciled figures for the year only. Against them, the monthly file is 1.8% higher for the combined figure, 2.2% higher for crude oil and 1.1% lower for condensate.",
       "cites": [
         {
           "source": "nuprc-oil-2024",
@@ -74,7 +74,8 @@
     "explore/combined",
     "explore/crude",
     "glossary/condensate",
-    "guide/methods-comparison"
+    "guide/methods-comparison",
+    "catalogue/oil-2025-reconciled"
   ],
   "reviewedOn": "2026-12-23"
 }

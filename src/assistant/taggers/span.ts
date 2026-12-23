@@ -5,6 +5,8 @@ interface Options {
   confidence?: number;
   /** An answer may leave the span unused without saying so. */
   optional?: true;
+  /** A name made of ordinary words, see Span in contract.ts. */
+  transparent?: true;
 }
 
 /** Makes a span from the tokens with these indexes. */
@@ -13,7 +15,7 @@ export function spanOf<Type extends SpanType>(
   type: Type,
   tokens: readonly number[],
   value: SpanValues[Type],
-  { confidence = 1, optional }: Options = {},
+  { confidence = 1, optional, transparent }: Options = {},
 ): Span<Type> {
   const indexes = [...new Set(tokens)].sort((a, b) => a - b);
   const [first, last] = [indexes[0], indexes.at(-1)];
@@ -36,6 +38,7 @@ export function spanOf<Type extends SpanType>(
     confidence,
     ...(resolvedFrom.length ? { resolvedFrom } : {}),
     ...(optional ? { optional } : {}),
+    ...(transparent ? { transparent } : {}),
   } as Span<Type>;
 }
 
@@ -68,6 +71,3 @@ export const spansOf = <Type extends SpanType>(
   { spans }: Pick<TaggedQuestion, 'spans'>,
   type: Type,
 ): Span<Type>[] => spans.filter((span) => span.type === type) as Span<Type>[];
-
-export const overlaps = (a: Span, b: Span): boolean =>
-  a.start < b.end && b.start < a.end && a.tokens.some((token) => b.tokens.includes(token));

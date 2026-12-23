@@ -2,7 +2,7 @@
 // uses these, so that all answers sound alike.
 import { formatNumber } from '../../shared/format.ts';
 import type { Measure } from '../../shared/measures.ts';
-import type { Calculation, PeriodValue, SeriesView } from '../contract.ts';
+import type { Calculation, OperationValue, PeriodValue, SeriesView } from '../contract.ts';
 import type { Change } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
 
@@ -12,9 +12,14 @@ export function listOf(items: readonly string[], joint = 'and'): string {
   return items.length > 1 ? `${items.slice(0, -1).join(', ')} ${joint} ${last}` : last;
 }
 
-/** For use inside a sentence: "gross gas production", but "LPG supply" and "Bonny Light". */
-export const lowerFirst = (name: string): string =>
-  /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(name) ? name[0]?.toLowerCase() + name.slice(1) : name;
+/**
+ * The name of a measure inside a sentence: "crude oil", but "LPG supply" and "Bonny Light". Only
+ * for measures. The names of places, companies and terms keep their capital: "Bonga field".
+ */
+export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
+  /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(shortName)
+    ? shortName[0]?.toLowerCase() + shortName.slice(1)
+    : shortName;
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
@@ -22,13 +27,25 @@ export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '
 export const figure = (value: number, unit: string, digits: number): string =>
   `${formatNumber(value, digits)}${unit === '%' ? '' : ' '}${unit}`;
 
-/** The result of a calculation as text. Only for one that has a result. */
+/** The result of a calculation as text. Throws for one without a result, see sayResult(). */
 export function resultText({ value, unit, digits }: Calculation): string {
   if (value === null) throw new RangeError('This calculation has no result');
   return figure(value, unit, digits);
 }
 
-/** "up 18.66 kb/d (1.12%)", "down 5.00 rigs" or "unchanged". */
+/**
+ * The words for a result, or the sentence that says why there is none. A month that is missing is
+ * no mistake, so use this wherever one can be: sayResult(compare(may, june), changeText).
+ */
+export const sayResult = <Result extends Calculation>(
+  result: Result,
+  say: (result: Result) => string = resultText,
+): string => (result.value === null ? (result.refusal ?? 'There is no result.') : say(result));
+
+/**
+ * "up 18.66 kb/d (1.12%)", "down 5.00 rigs" or "unchanged". Throws for a change without a result,
+ * such as one from a month that is not published, see sayResult().
+ */
 export function changeText({ value, unit, digits, direction, percent }: Change): string {
   if (value === null) throw new RangeError('This calculation has no result');
   if (value === 0 || !direction || direction === 'unchanged') return 'unchanged';
@@ -62,8 +79,36 @@ export function periodText(
 export const headline = (subject: string, period: string): string =>
   `${upperFirst(subject)}${period ? `, ${period}` : ''}`;
 
+const operationNames: Record<Exclude<OperationValue['name'], 'unsupported'>, string> = {
+  compare: 'Comparison of',
+  difference: 'Change in',
+  max: 'Highest',
+  min: 'Lowest',
+  rank: 'Ranking of',
+  mean: 'Average',
+  sum: 'Total',
+  range: 'Range of',
+  trend: 'Trend of',
+  share: 'Share of',
+  list: 'All months of',
+};
+
+/** "Average crude oil, January to June 2026": what was worked out, of what, and for which months. */
+export const operationHeadline = (
+  operation: Exclude<OperationValue['name'], 'unsupported'>,
+  measures: readonly Pick<Measure, 'shortName'>[],
+  period: string,
+): string => headline(`${operationNames[operation]} ${listOf(measures.map(nameInText))}`, period);
+
+/**
+ * "Bonga, map record" or "LPG distribution, business route: permits": which record the reply is
+ * about, and which part of it. The noun is that of the kind, see src/shared/kinds.ts.
+ */
+export const recordHeadline = (name: string, noun: string, part?: string): string =>
+  `${name}, ${noun}${part ? `: ${part}` : ''}`;
+
 /** A complete question about one figure. The assistant understands it as it is. */
-export const questionFor = ({ name }: Measure, month?: string): string =>
+export const questionFor = (measure: Pick<Measure, 'shortName'>, month?: string): string =>
   month
-    ? `What is the figure for ${lowerFirst(name)} in ${formatPeriod(month)}?`
-    : `What is the latest figure for ${lowerFirst(name)}?`;
+    ? `What is the figure for ${nameInText(measure)} in ${formatPeriod(month)}?`
+    : `What is the latest figure for ${nameInText(measure)}?`;

@@ -17,7 +17,7 @@
   "nearest": [
     {
       "label": "Bonny Light price from the Central Bank",
-      "to": "sources/cbn-crude-oil-price"
+      "to": "explore/price-crude"
     },
     {
       "label": "How the crude price is read",

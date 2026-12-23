@@ -476,30 +476,50 @@
     "id": "persona-analyst-022",
     "question": "How did oil and condensate production in November 2026 compare with November 2025?",
     "status": "active",
-    "flips": "history",
     "origin": "persona",
-    "expect": { "kind": ["answer", "not_covered"], "measures": ["combined"], "mentions": ["2025"] },
-    "note": "2025 is not held yet. The response must say the 2025 side is missing; the November 2026 figure alone may appear if it is labelled as half of the comparison. After history lands: a year-on-year difference. Two kinds are right: not_covered, or an answer that gives the half that is held and says the other half is not."
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2025-11", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-11" },
+        { "fn": "value", "measure": "combined", "period": "2025-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-11" }
+        }
+      ]
+    }
   },
   {
     "id": "persona-analyst-023",
     "question": "How much gas was flared in the first half of 2026?",
     "status": "active",
-    "flips": "gas-columns",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "gas-flaring-volumes" },
-    "note": "Flaring volumes are not held yet; the flaring definition may be linked. Gross gas production must not be given as flaring. After gas columns land: sum of gas-flared, January to June."
-  },
-  {
-    "id": "persona-analyst-024",
-    "question": "What share of gross gas production was flared in August 2026?",
-    "status": "pending",
-    "pendingOn": "gas-columns",
     "origin": "persona",
     "expect": {
       "kind": "answer",
       "intent": "series",
-      "operation": "share",
+      "operation": "sum",
+      "measures": ["gas-flared"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [
+        { "fn": "sum", "measure": "gas-flared", "over": { "from": "2026-01", "to": "2026-06" } }
+      ]
+    },
+    "note": "Gross gas production must not be given as flaring."
+  },
+  {
+    "id": "persona-analyst-024",
+    "question": "What share of gross gas production was flared in August 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "point"],
       "measures": ["gas-flared-share"],
       "periods": "2026-08",
       "values": [
@@ -515,8 +535,7 @@
   {
     "id": "persona-analyst-025",
     "question": "How many drilling rigs were active in March 2026, and how did that compare with January 2026?",
-    "status": "pending",
-    "pendingOn": "rigs",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -626,9 +645,9 @@
         "uquo-gas-plant",
         "utorogu-gas-plant"
       ],
-      "mentions": ["May 2024", "Imo", "Delta"]
+      "mentions": ["May 2024", "January 2026", "Imo", "Delta"]
     },
-    "note": "Every record on the map that fits, and none that does not. The record of each plant gives its opening date where a source does. ANOH and the AHL expansion were commissioned in May 2024."
+    "note": "Every record on the map that fits, and none that does not. A date is given where a source has one: the AHL expansion in May 2024 and first gas at ANOH in January 2026."
   },
   {
     "id": "persona-analyst-031",
@@ -744,10 +763,19 @@
     "id": "persona-analyst-037",
     "question": "What was the average Bonny Light price for January to October 2026, in US dollars per barrel?",
     "status": "active",
-    "flips": "prices",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "notEntities": ["bonny"], "topic": "crude-prices" },
-    "note": "Crude price is not held yet. Bonny Light is a crude grade, not the Bonny River Terminal. After prices land: mean of price-crude."
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "notEntities": ["bonny"],
+      "measures": ["price-crude"],
+      "periods": { "from": "2026-01", "to": "2026-10" },
+      "values": [
+        { "fn": "mean", "measure": "price-crude", "over": { "from": "2026-01", "to": "2026-10" } }
+      ]
+    },
+    "note": "Bonny Light is a crude grade, not the Bonny River Terminal."
   },
   {
     "id": "persona-analyst-038",

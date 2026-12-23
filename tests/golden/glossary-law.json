@@ -188,5 +188,59 @@
       "cites": ["nigeria-tax-administration-act-2025"]
     },
     "note": "Nigerian English. TIN is the older name for the Tax ID."
+  },
+  {
+    "id": "glossary-law-015",
+    "question": "PPPRA still dey? who take over",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "regulator"],
+      "entities": ["pppra"],
+      "cites": ["pia-2021"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Light Pidgin. The agency is gone, and its assets and liabilities passed to NMDPRA."
+  },
+  {
+    "id": "glossary-law-016",
+    "question": "What does OPL mean, and is it the same as a PPL?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["oil-prospecting-licence"],
+      "cites": ["pia-2021"],
+      "mentions": ["oil prospecting licence", "petroleum prospecting licence"]
+    },
+    "note": "No. An OPL is the older title, granted before the Petroleum Industry Act took effect. A PPL is the title under the Act, and an OPL could be converted to one. The entry for the OPL says both."
+  },
+  {
+    "id": "glossary-law-017",
+    "question": "Do I still pay oil royalty to FIRS?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content", "regulator"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["Nigeria Revenue Service"]
+    },
+    "note": "FIRS became the Nigeria Revenue Service, and royalty returns go there. The glossary entry, the calendar or the section on taxes and royalties may answer."
+  },
+  {
+    "id": "glossary-law-018",
+    "question": "my DPR permit for oil servicing don expire, which office go renew am",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "intent": ["glossary", "regulator", "route", "content", "none"],
+      "mentions": ["NUPRC", "NMDPRA"],
+      "options": true
+    },
+    "note": "Nigerian English. NUPRC issues the permit for upstream work and NMDPRA the one for midstream and downstream work. The question does not say which side, so the reply names both, or asks and offers both."
   }
 ]

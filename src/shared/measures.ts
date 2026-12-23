@@ -68,7 +68,7 @@ const derivedMeasures: readonly Derived[] = [
     shortName: 'Condensate',
     aliases: ['condensate production', 'condensate only'],
     description:
-      'Condensate, as the difference between the combined figure and crude oil. The source gives no separate figure.',
+      'Condensate produced in Nigeria. This site works it out as oil and condensate minus crude oil. NUPRC’s table gives it in two parts, blended and unblended.',
     formula: { kind: 'difference', from: 'combined', minus: 'crude' },
   },
   {
@@ -154,16 +154,30 @@ function fromSeries(series: Series, releaseSources: Map<string, string>): Measur
     ...(series.partOf ? { partOf: series.partOf } : {}),
     secondary: series.secondary ?? false,
     order: series.display.order,
-    digits: decimalsIn(months),
+    digits: decimalsIn(series.observations),
     display: series.display,
     sources: [series.source],
     months,
   };
 }
 
-/** The most decimal places in the figures, up to four. */
-const decimalsIn = (months: readonly MeasureMonth[]) =>
-  Math.min(4, Math.max(0, ...months.map(({ value }) => String(value).split('.')[1]?.length ?? 0)));
+/** A file with fewer figures than this does not show how many decimals it has: 56.0 is kept as 56. */
+const enoughFigures = 3;
+
+/**
+ * The decimal places that every publisher's file has, up to four. A file with more of them is shown
+ * rounded, so that no figure of another file gets a digit that nobody published.
+ */
+function decimalsIn(observations: Series['observations']): number {
+  const files = new Map<string, number[]>();
+  for (const { value, release = '' } of observations)
+    if (value !== null)
+      files.set(release, [...(files.get(release) ?? []), String(value).split('.')[1]?.length ?? 0]);
+  const all = [...files.values()];
+  const telling = all.filter((decimals) => decimals.length >= enoughFigures);
+  const most = (telling.length ? telling : [all.flat()]).map((file) => Math.max(0, ...file));
+  return Math.min(4, ...most);
+}
 
 function derive(definition: Derived, first: Measure, second: Measure, order: number): Measure {
   const { formula } = definition;
@@ -171,7 +185,11 @@ function derive(definition: Derived, first: Measure, second: Measure, order: num
   const months = first.months.flatMap((a): MeasureMonth[] => {
     const b = others.get(a.period);
     if (!b) return [];
-    const base = { period: a.period, sources: unique([...a.sources, ...b.sources]) };
+    const base = {
+      period: a.period,
+      sources: unique([...a.sources, ...b.sources]),
+      ...notesOf([first, a], [second, b]),
+    };
     if (a.value === null || b.value === null || (formula.kind === 'share' && b.value === 0))
       return [{ ...base, value: null, status: absent(a, b) }];
     const value = formula.kind === 'share' ? (a.value / b.value) * 100 : a.value - b.value;
@@ -188,6 +206,21 @@ function derive(definition: Derived, first: Measure, second: Measure, order: num
     sources: unique([...first.sources, ...second.sources]),
     months,
   };
+}
+
+/** The notes on both figures. Each names its measure, because the result is another one. */
+function notesOf(
+  ...inputs: readonly [measure: Measure, month: MeasureMonth][]
+): Pick<MeasureMonth, 'note' | 'revisionNote'> {
+  const join = (field: 'note' | 'revisionNote') =>
+    inputs.reduce((notes, [{ name, formula }, { [field]: text }]) => {
+      if (!text) return notes;
+      // The note of a derived measure has the names already, and may include that of the other.
+      const own = formula ? text : `${name}: ${text}`;
+      return notes.includes(own) ? notes : `${notes} ${own}`.trim();
+    }, '');
+  const [note, revisionNote] = [join('note'), join('revisionNote')];
+  return { ...(note ? { note } : {}), ...(revisionNote ? { revisionNote } : {}) };
 }
 
 const unique = (ids: readonly string[]) => [...new Set(ids)];

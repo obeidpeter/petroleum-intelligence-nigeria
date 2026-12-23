@@ -3,6 +3,7 @@
 import { account, type Account } from '../account/index.ts';
 import type { Context, Draft, IntentModule, Score, Span, TaggedQuestion } from '../contract.ts';
 import { floor, reach } from './confidence.ts';
+import { checkPromise, isAboutFigures } from './promise.ts';
 
 export interface Candidate {
   /** The folder name of the intent. */
@@ -29,6 +30,8 @@ export function rankIntents(
   return Object.entries(intents)
     .flatMap(([name, intent]): Candidate[] => {
       const score = intent.score(question, context);
+      if (score && !(score.score >= 0 && score.score <= 1))
+        throw new RangeError(`The intent "${name}": a score of ${score.score} is not from 0 to 1`);
       return score && score.score >= floor ? [{ name, intent, score }] : [];
     })
     .sort(
@@ -39,6 +42,11 @@ export function rankIntents(
     );
 }
 
+/**
+ * Asks the intents in turn. Once one was stopped by a word it did not understand, no other may pass
+ * over that word, or "oil production by Shell" would get the definition of oil. So a later answer
+ * has to account for every word, and a later refusal has to fit about as well.
+ */
 export function arbitrate(
   candidates: readonly Candidate[],
   question: TaggedQuestion,
@@ -47,22 +55,23 @@ export function arbitrate(
   let stopped: Verdict['stopped'];
   for (const candidate of candidates) {
     const { intent, score } = candidate;
-    if (stopped && stopped.candidate.score.score - score.score > reach) break;
-    const own = account(question, score, context);
     const draft = intent.run(question, context);
     if (!draft) continue;
-    // An answer, and a question back, would hide that something was not understood. A reply that
-    // says the site does not have it does not.
-    const mayHide = draft.kind === 'answer' || draft.kind === 'clarify';
+    checkPromise(candidate.name, score, draft, question, context);
+    const hasFigures = isAboutFigures(draft);
+    const { uses, words = [] } = score;
+    const isLoose = score.loose && !hasFigures && !stopped;
+    const own = account(question, { uses, words, ...(isLoose ? { loose: true } : {}) });
+    // An answer, and a question back, would hide that something was not understood. So would a
+    // refusal that speaks of a measure: "Shell's production in December" is not only missing
+    // because December is. A refusal about nothing but a subject does not.
+    const mayHide = draft.kind === 'answer' || draft.kind === 'clarify' || hasFigures;
     if (mayHide && own.blocking.length) {
       stopped ??= { candidate, account: own };
       continue;
     }
-    if (draft.kind === 'answer') {
-      if (score.loose && draft.query.measures.length)
-        throw new Error(`${candidate.name}: an answer with measures cannot be loose`);
-      if (isGuess(score, draft)) continue;
-    }
+    if (!mayHide && stopped && stopped.candidate.score.score - score.score > reach) continue;
+    if (draft.kind === 'answer' && isGuess(score, draft)) continue;
     return { draft, notUsed: own.notUsed };
   }
   return { notUsed: [], ...(stopped ? { stopped } : {}) };

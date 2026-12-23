@@ -14,7 +14,7 @@
       ]
     },
     {
-      "text": "Eleven months look doubtful. The monthly price differs by more than US$2 from the average of the Central Bank’s own daily prices. The months are October and December 2012, August 2013, October 2014, April 2015, February 2017, March, October and December 2018, October 2019, and December 2021. December 2022 also differs, but there one daily price looks wrong, so the month is not counted. Daily prices start in October 2009. Earlier months, and a few later ones with very few daily prices, could not be tested.",
+      "text": "Eleven months look doubtful. The monthly price differs by more than US$2 from the average of the Central Bank’s own daily prices. The months are October and December 2012, August 2013, October 2014, April 2015, February 2017, March, October and December 2018, October 2019, and December 2021. December 2022 also differs, but there one daily price looks wrong, so the month is not counted. Daily prices start in October 2009. Earlier months, and seven later ones with few or no daily prices, could not be tested.",
       "cites": [
         {
           "source": "cbn-crude-oil-price"
@@ -47,6 +47,6 @@
       ]
     }
   ],
-  "related": ["sources/cbn-crude-oil-price", "catalogue", "guide/methods-comparison"],
+  "related": ["explore/price-crude", "sources/cbn-crude-oil-price", "guide/methods-comparison"],
   "reviewedOn": "2026-12-23"
 }

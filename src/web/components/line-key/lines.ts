@@ -5,12 +5,28 @@ export type LineNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Every measure stands in one of these rows, by its id. */
 export const measuresOfLine: Record<LineNumber, readonly string[]> = {
-  1: ['combined', 'price-crude', 'gas-supply', 'diesel-supply', 'rigs-total'],
-  2: ['crude', 'gas-field-use', 'diesel-stock-days', 'gas-nonassociated', 'petrol-imports'],
-  3: ['gas', 'lpg-stock-days', 'lpg-supply', 'gas-to-power', 'gas-associated', 'rigs-standby'],
-  4: ['gas-flared', 'gas-flared-share', 'petrol-supply', 'petrol-stock-days', 'gas-to-industry'],
-  5: ['condensate', 'condensate-share', 'gas-exports', 'rigs-active', 'petrol-consumption'],
-  6: ['domestic', 'domestic-share', 'gas-utilised', 'gas-utilised-share', 'petrol-supply-domestic'],
+  1: ['combined', 'price-crude', 'gas-supply', 'gas-shrinkage', 'diesel-supply', 'rigs-total'],
+  2: [
+    ...['crude', 'gas-field-use', 'gas-nonassociated', 'gas-to-commercial', 'rigs-moving'],
+    ...['petrol-imports', 'diesel-imports', 'diesel-stock-days', 'lpg-imports'],
+  ],
+  3: [
+    ...['gas', 'gas-associated', 'gas-to-power', 'rigs-standby'],
+    ...['diesel-consumption', 'lpg-supply', 'lpg-stock-days'],
+  ],
+  4: [
+    ...['crude-cbn', 'gas-flared', 'gas-flared-share', 'gas-to-industry', 'rigs-stacked'],
+    ...['petrol-supply', 'petrol-stock-days'],
+  ],
+  5: [
+    ...['condensate', 'condensate-share', 'gas-exports', 'rigs-active', 'petrol-consumption'],
+    ...['aviation-fuel-supply', 'aviation-fuel-stock-days'],
+  ],
+  6: [
+    ...['crude-to-refineries', 'domestic', 'domestic-share', 'gas-utilised', 'gas-utilised-share'],
+    ...['petrol-supply-domestic', 'diesel-supply-domestic', 'lpg-supply-domestic'],
+    'aviation-fuel-consumption',
+  ],
 };
 const lineNumbers = Object.keys(measuresOfLine).map(Number) as LineNumber[];
 

@@ -1,39 +1,25 @@
 // Everything the assistant knows by name. Built once for a dataset, from its records. Nothing here
-// names a measure, an asset or a route: a new record with aliases can be asked about at once.
+// names a measure, an asset or a route: a new record with aliases can be asked about at once. The
+// kinds of record come from src/shared/kinds.ts, so a new kind is known here as well.
+import { allKinds, namedKinds, recordsOf } from '../../shared/kinds.ts';
 import type { Measure } from '../../shared/measures.ts';
+import { oncePer } from '../../shared/once.ts';
 import type { SiteData } from '../../shared/types.ts';
 import type { Entry, Lexicon, Match, Question } from '../contract.ts';
-import { applySynonyms, synonymWords } from '../normalise/synonyms.ts';
-import { tokenise } from '../normalise/tokenise.ts';
+import { synonymWords } from '../normalise/synonyms.ts';
 import { listBodies } from './bodies.ts';
-import { commonWords, otherNames } from './common-words.ts';
+import { commonWords, firstNames, otherNames } from './common-words.ts';
+import { fillerWords } from './filler.ts';
+import { readName } from './names.ts';
+import { countryWords } from './places.ts';
 import { rootOf } from './roots.ts';
 import { closestWords, Vocabulary } from './spelling.ts';
-import {
-  correctableFillers,
-  ignorableWords,
-  openingWords,
-  operationWords,
-  statusWords,
-  timeWords,
-} from './words.ts';
+import { correctableFillers, operationWords, smallWords, statusWords, timeWords } from './words.ts';
 
 type Kind = Entry['kind'];
 
-/**
- * Names of these kinds are ordinary words, so "refinery" also finds "Refineries". The others are
- * proper names: "river" is not Rivers State.
- */
-const commonNames: ReadonlySet<Kind> = new Set([
-  'measure',
-  'table',
-  'layer',
-  'route',
-  'term',
-  'guide',
-  'event',
-  'topic',
-]);
+/** Whether the names of a kind are ordinary words, see NamedKind.isCommon. A body has a name. */
+export const isCommonKind = (kind: Kind): boolean => kind !== 'body' && namedKinds[kind].isCommon;
 
 interface Name {
   kind: Kind;
@@ -83,11 +69,11 @@ export function buildLexicon(
   const shown = new Map(extraWords.map((word) => [word.toLowerCase(), word]));
 
   for (const { kind, id, text, by } of namesIn(data, measures, bodies.values())) {
-    const tokens = applySynonyms(tokenise(text));
+    const tokens = readName(text);
     const words = tokens.map((token) => token.text);
     const entry: Entry = { kind, id, words, by };
     exact.add(words, entry);
-    if (commonNames.has(kind)) byRoot.add(words.map(rootOf), entry);
+    if (isCommonKind(kind)) byRoot.add(words.map(rootOf), entry);
     const list = entries.get(kind) ?? [];
     entries.set(kind, list);
     list.push(entry);
@@ -98,26 +84,32 @@ export function buildLexicon(
   // What a misspelt word may stand for. Words that change nothing are left out, see words.ts.
   const targets = [...shown.keys(), ...timeWords, ...operationWords, ...statusWords];
   const vocabulary = new Vocabulary([
-    ...targets.filter((word) => !ignorableWords.has(word)),
+    ...targets.filter((word) => !smallWords.has(word)),
     ...correctableFillers,
   ]);
   const known = new Set([
     ...targets,
     ...synonymWords,
     ...correctableFillers,
-    ...ignorableWords,
-    ...openingWords,
+    ...smallWords,
+    ...fillerWords,
     ...commonWords,
+    ...firstNames,
     ...otherNames,
-    ...wordsInTexts(data),
+    ...countryWords,
   ]);
+  // Few questions have a word that is not known by now, so the texts are read when one does.
+  const inTexts = oncePer(wordsInTexts);
 
   return {
     bodies,
     entries: (kind) => entries.get(kind) ?? [],
     find: (question, kinds) => find(question, new Set(kinds)),
-    isKnown: (word) =>
-      word.length < 4 || !/^\p{L}+$/u.test(word) || basesOf(word).some((base) => known.has(base)),
+    isKnown(word) {
+      if (word.length < 4 || !/^\p{L}+$/u.test(word)) return true;
+      const bases = basesOf(word);
+      return bases.some((base) => known.has(base)) || bases.some((base) => inTexts(data).has(base));
+    },
     closest: (word) => closestWords(word, vocabulary),
     display: (word) => shown.get(word) ?? word,
   };
@@ -155,9 +147,9 @@ function* namesIn(
     kind: Kind,
     id: string,
     own: readonly string[],
-    aliases: readonly string[] = [],
+    aliases: readonly string[],
   ): Generator<Name> {
-    for (const text of own) {
+    for (const text of new Set(own)) {
       yield { kind, id, text, by: 'name' };
       const short = text.replace(/\s*\([^()]*\)/g, '').trim();
       if (short && short !== text) yield { kind, id, text: short, by: 'name' };
@@ -168,28 +160,20 @@ function* namesIn(
     yield* names('measure', id, [name, shortName], aliases);
     yield { kind: 'measure', id, text: id, by: 'id' };
   }
-  for (const { id, title, shortTitle, aliases } of data.tables)
-    yield* names('table', id, [title, shortTitle], aliases);
-  for (const { id, name, aliases } of data.assets) yield* names('asset', id, [name], aliases);
-  for (const { id, label, singular } of data.layers) yield* names('layer', id, [label, singular]);
-  for (const { id, name, aliases } of data.routes) yield* names('route', id, [name], aliases);
+  for (const [kind] of allKinds)
+    if (kind !== 'measure')
+      for (const { id, names: own, aliases } of recordsOf(data, kind))
+        yield* names(kind, id, own, aliases);
   for (const { id, name, aliases } of bodies) {
     yield* names('body', id, [name], aliases);
     yield { kind: 'body', id, text: id, by: 'id' };
   }
-  for (const { id, term, aliases } of data.glossary) yield* names('term', id, [term], aliases);
-  for (const { id, title } of data.guide) yield* names('guide', id, [title]);
-  for (const { id, title } of data.calendar) yield* names('event', id, [title]);
-  for (const { id, name } of data.blocks) yield* names('block', id, [name]);
-  for (const { id, name, boundaryName, aliases } of data.states)
-    yield* names('state', id, [name, boundaryName], aliases);
-  for (const { id, label, aliases } of data.topics) yield* names('topic', id, [label], aliases);
 }
 
 /** Acronyms and proper names keep their capitals. Other words lose the one of a first word. */
 function asShown(word: string, surface: string, kind: Kind): string {
   if (surface.toLowerCase() !== word) return word;
-  return /\p{Lu}.*\p{Lu}/u.test(surface) || !commonNames.has(kind) ? surface : word;
+  return /\p{Lu}.*\p{Lu}/u.test(surface) || !isCommonKind(kind) ? surface : word;
 }
 
 /** A word and what is left of it without a common ending: "drilled" and "drill". */
@@ -204,27 +188,11 @@ function basesOf(word: string): string[] {
  * The words in the texts of the records. They are spelt correctly, so none of them may be taken for
  * a misspelt name, and the list grows with the content by itself.
  */
-function wordsInTexts(data: SiteData): Set<string> {
-  const texts = [
-    ...data.series.map((item) => item.description),
-    ...data.tables.flatMap((item) => [item.description, ...item.notes]),
-    ...data.assets.map((item) => item.description),
-    ...data.glossary.flatMap((item) => [item.definition, item.example ?? '']),
-    ...data.guide.flatMap((item) => [item.summary, ...item.paragraphs.map(({ text }) => text)]),
-    ...data.calendar.map((item) => item.text),
-    ...data.topics.map((item) => item.reason),
-    ...data.routes.flatMap((item) => [
-      item.promise,
-      item.costNote,
-      ...item.steps.map(({ text }) => text),
-      ...item.permits.map(({ text }) => text),
-      ...item.costs.map(({ label }) => label),
-    ]),
-  ];
-  return new Set(
-    texts
+const wordsInTexts = (data: SiteData): Set<string> =>
+  new Set(
+    allKinds
+      .flatMap(([kind]) => recordsOf(data, kind).flatMap(({ texts }) => texts))
       .join(' ')
       .toLowerCase()
       .match(/[a-z]{4,}/g),
   );
-}

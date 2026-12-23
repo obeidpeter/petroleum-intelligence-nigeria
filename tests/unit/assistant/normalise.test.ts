@@ -18,6 +18,9 @@ test('text becomes plain, and every character knows its place in the original', 
     ['oil\u00a0\u200bin\tJune', 'oil in june'],
     ['İstanbul', 'istanbul'],
     ['\u0301oil', 'oil'],
+    // One character that would become a whole sentence stays as it is.
+    ['\ufdfa oil', '\ufdfa oil'],
+    ['½ oil', '1\u20442 oil'],
   ] as const;
   for (const [original, expected] of plain) {
     const { text, starts, ends } = toPlain(original);
@@ -42,6 +45,13 @@ test('a question is split into words', () => {
     ['20% & ₦5', ['20', 'percent', 'and', 'naira', '5']],
     ['', []],
     ['?!… 🙂', []],
+    // Signs that say something are words, and decoration is none.
+    ['₹ and ¥ oil', ['₹', 'and', '¥', 'oil']],
+    ['oil ↓ 📉', ['oil', '↓', '📉']],
+    ['oil ≠ gas', ['oil', '≠', 'gas']],
+    ['oil 💰 ✨ 🛢️', ['oil', '💰']],
+    ['🇬🇭 oil', ['🇬🇭', 'oil']],
+    ['🇳🇬 oil', ['nigeria', 'oil']],
   ];
   for (const [text, expected] of cases) assert.deepEqual(words(text), expected, text);
 });
@@ -123,4 +133,28 @@ test('a misspelt word that could be two others is left alone', () => {
   assert.equal(last?.text, 'jund');
   assert.equal(last?.corrected, undefined);
   assert.deepEqual(last?.candidates, ['June', 'jung']);
+});
+
+test('synonyms never take away a word that says something', () => {
+  // These once became "please" and "i", so the future was lost.
+  assert.deepEqual(
+    read('how much oil will you produce'),
+    'how much oil will you produce'.split(' '),
+  );
+  assert.deepEqual(read('oil i will produce'), 'oil i will produce'.split(' '));
+  assert.deepEqual(read('natural gas production'), ['gas', 'production']);
+});
+
+test('a word is read as a misspelt month only where a date stands', () => {
+  for (const text of [
+    'oil in Agust',
+    'oil Agust 2026',
+    '3 Agust oil',
+    'gas production agust',
+    'agust gas production',
+    'oil since agust',
+  ])
+    assert.ok(read(text).includes('august'), text);
+  for (const text of ['Hello Agust, what is oil production', 'ask Agust about it', 'Agust'])
+    assert.ok(!read(text).includes('august'), text);
 });

@@ -7,6 +7,7 @@
     "expect": {
       "kind": "answer",
       "intent": ["regulator", "content"],
+      "notEntities": ["nuprc"],
       "mentions": ["NMDPRA"]
     },
     "note": "The downstream regulator, not the Commission."

@@ -112,11 +112,19 @@ test('a route without totals comes last in the site data and is not in the publi
   assert.deepEqual(ids(toPublicShape(data).founders.routes), ['shop']);
 });
 
+/** A second layer, to be shown before the first one. */
+const fieldLayer = ([first]: Entity.Layer[]): Entity.Layer => ({
+  ...(first as Entity.Layer),
+  id: 'field',
+  label: 'Fields',
+  singular: 'Field',
+  shape: 'star',
+  order: 0,
+});
+
 test('a layer without assets is not in the public dataset', () => {
   const files = makeFiles();
-  change<Entity.Layer[]>(files, 'layers.json', (layers) =>
-    layers.push({ ...(layers[0] as Entity.Layer), id: 'field', shape: 'star' }),
-  );
+  change<Entity.Layer[]>(files, 'layers.json', (layers) => layers.push(fieldLayer(layers)));
   const data = validate(files);
   assert.equal(siteData(data).layers.length, 2);
   assert.deepEqual(
@@ -160,14 +168,7 @@ test('a month that is not published yet is missing in the public dataset only', 
 
 test('the site data is in display order and leaves out the shapes of the states', () => {
   const files = makeFiles();
-  change<Entity.Layer[]>(files, 'layers.json', (layers) =>
-    layers.push({
-      ...(layers[0] as Entity.Layer),
-      id: 'field',
-      shape: 'star',
-      order: 0,
-    }),
-  );
+  change<Entity.Layer[]>(files, 'layers.json', (layers) => layers.push(fieldLayer(layers)));
   const data = siteData(validate(files));
   assert.deepEqual(
     data.series.map((series) => series.id),

@@ -17,6 +17,9 @@ for (const [from, to] of Object.entries(synonyms)) {
   entries.set(first, list);
 }
 
+/** Whether an entry of the table starts with this word, so that it may have to be replaced. */
+export const startsSynonym = (word: string): boolean => entries.has(word);
+
 /** Every word in the table, so that none of them is taken for a misspelt one. */
 export const synonymWords: readonly string[] = Object.entries(synonyms).flatMap((entry) =>
   entry.flatMap((words) => words.split(' ')),

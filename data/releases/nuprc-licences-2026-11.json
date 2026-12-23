@@ -1,0 +1,13 @@
+{
+  "id": "nuprc-licences-2026-11",
+  "source": "nuprc-concession-situation-report",
+  "title": "NUPRC concession situation report, 1 November 2026",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/November_8e4fb84b2c7c9ef76f361ebf.pdf",
+  "sha256": "3929eec499b2d2da7a2f73c0a1948c5d70355c88be010b2b039f3dd924c42e76",
+  "bytes": 339644,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2026-11", "to": "2026-11" },
+  "extractor": "nuprc-licences",
+  "notes": "Only counts are published."
+}

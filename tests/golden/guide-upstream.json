@@ -19,10 +19,11 @@
     "origin": "persona",
     "expect": {
       "kind": "answer",
-      "intent": ["content", "regulator", "glossary"],
-      "mentions": ["upstream"]
+      "intent": ["regulator", "content", "glossary"],
+      "notEntities": ["nmdpra"],
+      "mentions": ["NUPRC", "upstream"]
     },
-    "note": "The regulator record, the glossary term or the section on the Commission answers this."
+    "note": "The same question as regulators-001. The glossary entry or the section on the Commission may answer."
   },
   {
     "id": "guide-upstream-003",

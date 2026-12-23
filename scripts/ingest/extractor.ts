@@ -50,6 +50,8 @@ export type ExtractedObservation = Omit<Entity.Observation, 'release'> & {
 export interface ExtractedTable extends Pick<Entity.Table, 'rows' | 'asOf' | 'covers'> {
   /** The name of a file in data/tables/, which also has the columns. */
   table: string;
+  /** The file of each row, in order, when they are not all from the file of this document. */
+  rowFiles?: readonly InputFile[];
 }
 
 export interface Check {

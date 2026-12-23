@@ -31,7 +31,7 @@ A folder without records does not exist yet. To add a record, add a file. No lis
 - Dates are `YYYY-MM-DD` and months are `YYYY-MM`. Positions are longitude, then latitude.
 - Dates that say when something was checked, published or decided cannot lie in the future. One day is allowed for time zones. `reviewBy`, `effectiveOn` and the days of events may.
 - Text is plain and on one line. HTML tags, two spaces in a row, invisible characters and unusual spaces are refused. Links start with `https:` and hold no user name.
-- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out while there is no public address.
+- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out, because this site has no public contact address. If that changes, add it and correct `guide/about-corrections.json`, which says so.
 - An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it. A field that is given twice is refused too.
 
 ## Sources and terms
@@ -48,7 +48,11 @@ Records name a source by its id. The title, the publisher and the address are ke
 
 The status `not-applicable` also allows `link` only. It is for a page that the site only links to.
 
+A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule that readers have to meet, not a figure of a dataset. A route, a guide section or an event may state it in our own words, with the section, whatever the policy. Sources with the status `restricted` are the exception: no amount is taken from them.
+
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
+
+`"ended": true` says that no newer issue will come under this record: the publisher has stopped, or the next one has a record of its own, such as the annual report of the next year. `npm run due` then stops asking for a newer version of the tables from it.
 
 ## Figures and where they come from
 
@@ -57,6 +61,8 @@ Figures are loaded with `npm run ingest`, which reads a publisher's file. [refre
 Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A `note` explains an unusual figure to readers.
 
 `release` of a figure or a table names the publisher's file in `data/releases/`. Only the series in `awaitingRelease` of `site.json` may still go without. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.
+
+When the rows of a table are from several files of one publisher, such as one for each year, `rowReleases` names the release of each row, in order, and `release` is the newest of them. The CSV file then gives each row the address of its own file. A column that repeats the figures of a series names it in `series`. The published files then also credit the source of that series and list its files. The rows of such a table are named by months.
 
 `smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
 
@@ -144,11 +150,11 @@ An event without any of them needs a `rule`, which says in words how the date is
 - **Use.** Something cites every source and refers to every fee row.
 - **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
 - **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A series or a table from an `aggregates` source has no name, row or heading for a single state, map record, block or licence. The checks find these names in any spelling and inside a longer text. They know a company only when its name ends in Ltd, Plc or Limited, or when a map record has it, so a person still has to look for company names.
-- **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one.
+- **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one. Each series has its own place in `display.order`, and those of a group stand together.
 - **Units.** `src/data/checks/units.ts` lists the units of series, each with its `quantity`, the ways to show it, and a size that no national figure reaches. A series in a new unit needs an entry there.
 - **Balances.** The parts add up to the total in every month that has all the figures, except in the months listed as exceptions, and there they do not. Parts and total have the same unit.
 - **Releases.** The extractor of a release is a folder in `scripts/ingest/`. A file is not downloaded before the last month it covers, before the day it was published or after `checkedOn` in `site.json`. No two releases are the same file.
-- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release.
+- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release, or of all its releases together. `rowReleases` has one release for each row, and the release of a row that is named by a month or a year covers it. A column that names a `series` needs rows that are named by months.
 - **Topics.** No series or table has a name that a topic uses for a subject the site does not cover.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. The mark of a `region` or a `corridor` may be 0.5 degrees away. An offshore record lists no state, and lies in none by more than 0.15 degrees. No asset or layer has the id `all` or `gas`, which name views of the map. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.
@@ -167,3 +173,17 @@ npm run validate -- --with drafts --only drafts
 `--with` checks `data/` together with a folder, and can be given several times. A draft takes the place of the file of the same name in `data/`, and two drafts of the same file must be equal. A draft of `states.json` or `layers.json` is the whole file. Sources and fee rows that nothing uses are warnings.
 
 `--only` shows the problems and warnings of the files whose path contains the text. The command then fails for those problems only.
+
+## Add a kind of record
+
+A new folder, such as `data/depots/`, needs these steps. If one of the first four is left out, `npm run typecheck` or a unit test says which.
+
+1. `src/data/schema.ts`: write the schema and list it in `folders`, or in `lists` when all records are in one file. Loading, `npm run validate` and `SiteData` know it from there.
+2. `src/data/checks/references.ts`: say in `words` what one is called in an error message.
+3. `src/shared/kinds.ts`: add an entry to `namedKinds`, with the names of a record, its longer texts, whether the names are ordinary words, and its page. From this entry come the check for names used twice, the names that the assistant recognises, and the links to the records. A kind without names of its own goes into `withoutNames`.
+4. `tests/fixtures/large.ts`: add some made-up records, as many as are expected. The tests of the assistant ask for each kind by name.
+5. `src/shared/links.ts`: when a page can show one record, add the kind to that page.
+6. `src/data/checks/`: add a check for what the schema cannot see, such as a date that depends on another file.
+7. Add a row to the table at the top of this page.
+
+The assistant then finds the names and links the records. For a question about them to get an answer, an intent has to use them; see [assistant.md](assistant.md).

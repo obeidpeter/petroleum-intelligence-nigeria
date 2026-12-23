@@ -210,6 +210,11 @@ export const sourceSchema = z.strictObject({
   gaps: text,
   coverage: optional(text),
   frequency: optional(text),
+  /**
+   * No newer issue comes under this record: the publisher has stopped, or the next one has a record
+   * of its own. The tables from it then wait for nothing.
+   */
+  ended: optional(z.literal(true)),
   checkedOn: date,
   terms: z.strictObject({
     /**
@@ -595,6 +600,8 @@ export const tableSchema = z
     aliases: z.array(text),
     source: id,
     release: id,
+    /** The release of each row, in order, when they are not all from one file. */
+    rowReleases: optional(z.array(id)),
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),
@@ -609,6 +616,8 @@ export const tableSchema = z
           label: text,
           type: z.enum(['text', 'number', 'share', 'year']),
           unit: optional(text),
+          /** The figures repeat this series, so its source and its files count for them. */
+          series: optional(id),
         }),
       )
       .min(2),

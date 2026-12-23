@@ -163,28 +163,24 @@
     "id": "compare-008",
     "question": "How did oil production change in January?",
     "status": "active",
-    "flips": "history",
     "origin": "audit",
     "expect": {
-      "kind": ["answer", "not_covered"],
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
       "measures": ["combined"],
-      "values": [{ "fn": "value", "measure": "combined", "period": "2026-01" }],
-      "mentions": ["December 2025"]
+      "periods": ["2025-12", "2026-01"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2025-12" },
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-01" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-12" }
+        }
+      ]
     },
-    "note": "The month before is December 2025, which the site does not hold yet. Say so instead of giving January alone. Two kinds are right: not_covered, or an answer that gives the half that is held and says the other half is not."
-  },
-  {
-    "id": "compare-009",
-    "question": "Compare oil production in June 2026 and June 2025",
-    "status": "active",
-    "flips": "history",
-    "origin": "audit",
-    "expect": {
-      "kind": ["answer", "not_covered"],
-      "measures": ["combined"],
-      "mentions": ["June 2025"]
-    },
-    "note": "June 2025 is not on the site yet. Say so. Showing June 2026 as context is fine. Two kinds are right: not_covered, or an answer that gives the half that is held and says the other half is not."
+    "note": "Without a year, January is the latest one that is over. The month before it is in another year."
   },
   {
     "id": "compare-010",
@@ -303,14 +299,24 @@
     "id": "compare-015",
     "question": "Oil production in June 2026 versus June 2025",
     "status": "active",
-    "flips": "history",
     "origin": "verifier",
     "expect": {
-      "kind": ["answer", "not_covered"],
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
       "measures": ["combined"],
-      "mentions": ["June 2025"]
+      "periods": ["2025-06", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2025-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-06" }
+        }
+      ]
     },
-    "note": "As above, with \"versus\". Two kinds are right: not_covered, or an answer that gives the half that is held and says the other half is not."
+    "note": "The same as compare-026, with \"versus\"."
   },
   {
     "id": "compare-016",
@@ -515,8 +521,7 @@
   {
     "id": "compare-026",
     "question": "Compare oil production in June 2026 and June 2025",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "audit",
     "expect": {
       "kind": "answer",
@@ -533,14 +538,12 @@
           "b": { "fn": "value", "measure": "combined", "period": "2025-06" }
         }
       ]
-    },
-    "note": "Replaces the case with the same question that flips on history."
+    }
   },
   {
     "id": "compare-027",
     "question": "How did oil production change in January 2026?",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -558,13 +561,12 @@
         }
       ]
     },
-    "note": "Crosses a year boundary. Replaces the January case that flips on history."
+    "note": "Crosses a year boundary."
   },
   {
     "id": "compare-028",
     "question": "Year-on-year change in gas production for August 2026",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",

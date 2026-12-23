@@ -1,4 +1,5 @@
 import { wordFamilies } from './synonyms.ts';
+import { figureWords, quantityWords } from './words.ts';
 
 const families = new Map(
   wordFamilies.flatMap((family) => {
@@ -14,7 +15,12 @@ const families = new Map(
 export const rootOf = (word: string): string => families.get(word) ?? singular(word);
 
 /** Whether a word says what happens to a product, such as "production" or "sold". */
-export const isActivity = (word: string): boolean => families.has(word);
+export const isActivity = (word: string): boolean =>
+  families.has(word) && families.get(word) !== 'domestic';
+
+/** Whether a word says what is measured about a product: "produced", "stock", "figure". */
+export const namesQuantity = (word: string): boolean =>
+  isActivity(word) || quantityWords.has(word) || figureWords.has(word);
 
 function singular(word: string): string {
   if (word.length < 4 || !word.endsWith('s') || /(ss|us|is)$/.test(word)) return word;

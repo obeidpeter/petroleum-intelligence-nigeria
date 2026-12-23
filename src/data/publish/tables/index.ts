@@ -2,29 +2,35 @@
 import { toCsv } from '../../../shared/csv.ts';
 import {
   creditFor,
-  originCells,
+  monthsOfRow,
+  originCellsOfRow,
   originColumns,
-  originOf,
+  originOfTable,
   type Publication,
 } from '../publication.ts';
 
 export default ((data) =>
   Object.fromEntries(
     data.tables.flatMap((table) => {
-      const { source, release, rows, columns, ...about } = table;
-      const origin = originOf(data, source, [release]);
+      const { rows, columns, ...about } = table;
+      const origin = originOfTable(data, table);
       // The checks refuse a table with single rows when its source allows aggregates only.
       const { credit, rule, sources } = creditFor(data, origin.sources, 'aggregates');
-      const { asOf, covers, notes } = table;
-      const cells = [
-        covers ? `${covers.from} to ${covers.to}` : asOf,
-        notes.join(' '),
-        ...originCells(data, source, release),
-      ];
+      const note = table.notes.join(' ');
       return [
         [
           `tables/${table.id}.json`,
-          { ...about, rule, credit, sources, releases: origin.releases, columns, rows },
+          {
+            ...about,
+            // JSON leaves these out. "sources" and "releases" have them in full.
+            ...{ source: undefined, release: undefined },
+            rule,
+            credit,
+            sources,
+            releases: origin.releases,
+            columns,
+            rows,
+          },
         ],
         [
           `tables/${table.id}.csv`,
@@ -35,7 +41,12 @@ export default ((data) =>
               'note',
               ...originColumns,
             ],
-            ...rows.map((row) => [...row, ...cells]),
+            ...rows.map((row, index) => [
+              ...row,
+              monthsOfRow(data, table, index),
+              note,
+              ...originCellsOfRow(data, table, index),
+            ]),
           ]),
         ],
       ];

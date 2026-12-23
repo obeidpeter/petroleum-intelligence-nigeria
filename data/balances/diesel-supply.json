@@ -1,0 +1,10 @@
+{
+  "id": "diesel-supply",
+  "title": "Diesel from domestic refineries and imports",
+  "total": "diesel-supply",
+  "parts": ["diesel-supply-domestic", "diesel-imports"],
+  "tolerance": {
+    "absolute": 0.1
+  },
+  "exceptions": []
+}

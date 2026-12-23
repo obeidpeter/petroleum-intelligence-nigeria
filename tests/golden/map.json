@@ -278,7 +278,7 @@
     "status": "active",
     "origin": "audit",
     "expect": {
-      "kind": ["answer", "not_covered"],
+      "kind": "answer",
       "intent": "asset",
       "entities": [
         "african-refinery-port-harcourt",
@@ -296,7 +296,7 @@
       ],
       "mentions": ["select"]
     },
-    "note": "The map is a selection, so it cannot give a national count. A count must be labelled as records on this map. Two kinds are right: the records on this map, labelled as a selection, or not_covered because no national count is held."
+    "note": "The map is a selection, so it cannot give a national count. The answer counts the records on this map and says that they are a selection."
   },
   {
     "id": "map-016",
@@ -361,11 +361,12 @@
     "status": "active",
     "origin": "audit",
     "expect": {
-      "kind": ["clarify", "not_covered"],
+      "kind": "not_covered",
       "notEntities": ["dangote", "port-harcourt"],
+      "topic": "refinery-output",
       "mentions": ["Edo"]
     },
-    "note": "No refinery record lists Edo, and no refinery output is held. Listing other refineries is wrong. Two kinds are right: not_covered because no such refinery or output is on file, or clarify asking which refinery or whether national production is meant."
+    "note": "The Edo Refinery is on the map, but the site holds no output for a single refinery. The national figure for June is not the answer, and neither is another refinery."
   },
   {
     "id": "map-019",
@@ -684,9 +685,9 @@
       "intent": "asset",
       "entities": ["anoh"],
       "notEntities": ["ahl"],
-      "mentions": ["May 2024"]
+      "mentions": ["May 2024", "January 2026"]
     },
-    "note": "The record gives 15 May 2024. The month is a fact of the asset, not a data period."
+    "note": "Commissioned on 15 May 2024, as the evidence of the record says. First gas came on 16 January 2026. An answer with only one of the two misleads."
   },
   {
     "id": "map-041",
@@ -737,10 +738,11 @@
     "origin": "persona",
     "expect": {
       "kind": "answer",
-      "intent": "asset",
-      "operation": "list",
-      "entities": ["bonga", "akk", "ob3", "anoh", "ahl", "bonny", "dangote", "port-harcourt"]
-    }
+      "intent": ["asset", "meta"],
+      "operation": ["list", "describe"],
+      "mentions": ["field", "terminal", "pipeline", "refiner", "depot", "power"]
+    },
+    "note": "The map has far too many records for one reply. An overview by kind of facility is right, with a link to the map. Listing every record is right too."
   },
   {
     "id": "map-045",

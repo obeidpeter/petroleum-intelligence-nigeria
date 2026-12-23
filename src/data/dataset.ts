@@ -86,10 +86,16 @@ export const publicDataset = (data: Data): Dataset => toPublicShape(keepFirstRec
 function keepFirstRecords(data: Data): Data {
   const keep = <Item extends { id: string }>(items: readonly Item[], ids: readonly string[]) =>
     items.filter((item) => ids.includes(item.id));
-  const series = keep(data.series, firstRecords.series).map((item) => ({
-    ...item,
-    observations: item.observations.filter(({ period }) => period >= firstRecords.month),
-  }));
+  const releaseSources = new Map(data.releases.map(({ id, source }) => [id, source]));
+  const series = keep(data.series, firstRecords.series).map((item) => {
+    const observations = item.observations.filter(({ period }) => period >= firstRecords.month);
+    // The source of a series can cover all its years. The months that are left may have their own.
+    const sources = new Set(
+      observations.flatMap(({ release }) => releaseSources.get(release ?? '') ?? []),
+    );
+    const [source = item.source] = sources.size === 1 ? sources : [];
+    return { ...item, source, observations };
+  });
   const releases = series.flatMap(({ observations }) =>
     observations.flatMap(({ release }) => release ?? []),
   );

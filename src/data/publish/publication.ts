@@ -1,5 +1,6 @@
 // What the publications share. A publication is a folder here with an index.ts whose default export
 // makes files that the site serves under /data/v1/.
+import { isPeriod } from '../../shared/periods.ts';
 import type { Entity, SiteData } from '../../shared/types.ts';
 
 /** Where the files are on the site. */
@@ -87,6 +88,28 @@ export function originOf(
   };
 }
 
+/** The same for a table, with those of the series that it repeats. */
+export function originOfTable(data: Pick<SiteData, 'releases' | 'series'>, table: Entity.Table) {
+  const months = new Set(table.rows.map(([name]) => name));
+  const beside = table.columns.flatMap(({ series: id }) => {
+    const series = data.series.find((item) => item.id === id);
+    if (!series) return [];
+    const shown = series.observations.filter(({ period }) => months.has(period));
+    return originOf(
+      data,
+      series.source,
+      shown.map(({ release }) => release),
+    );
+  });
+  const own = originOf(data, table.source, [table.release, ...(table.rowReleases ?? [])]);
+  const all = [...beside, own];
+  const releases = all.flatMap((origin) => origin.releases);
+  return {
+    sources: all.flatMap((origin) => origin.sources),
+    releases: [...new Map(releases.map((release) => [release.id, release])).values()],
+  };
+}
+
 /** The last columns of every CSV file: where a figure is from and when that was checked. */
 export const originColumns = ['source', 'source_url', 'checked_on'];
 
@@ -100,6 +123,36 @@ export function originCells(data: SiteData, sourceId: string, releaseId?: string
     release?.fileUrl ?? source.url,
     release?.retrievedOn ?? source.checkedOn,
   ];
+}
+
+/**
+ * The same cells for one row of a table. A row with figures of several publishers names each of
+ * them, in the order of the columns, and the earliest day of a check.
+ */
+export function originCellsOfRow(data: SiteData, table: Entity.Table, index: number): string[] {
+  const { columns, rows, source, release, rowReleases } = table;
+  const own = originCells(data, source, rowReleases?.[index] ?? release);
+  const row = rows[index] ?? [];
+  const cells = columns.flatMap(({ series: id }, column) => {
+    if (column === 0 || row[column] == null) return [];
+    const series = data.series.find((item) => item.id === id);
+    if (!series) return [own];
+    const month = series.observations.find(({ period }) => period === row[0]);
+    return [originCells(data, series.source, month?.release)];
+  });
+  const different = [...new Map((cells.length ? cells : [own]).map((item) => [item.join(), item]))];
+  const joined = (at: number) => different.map(([, item]) => item[at] ?? '');
+  return [joined(0).join('; '), joined(1).join('; '), joined(2).toSorted()[0] ?? ''];
+}
+
+/** The day or the months that a row of a table is for. */
+export function monthsOfRow(data: SiteData, table: Entity.Table, index: number): string {
+  const name = table.rows[index]?.[0];
+  if (typeof name === 'string' && isPeriod(name)) return name;
+  // A row with a file of its own is for the months of that file.
+  const own = table.rowReleases?.[index];
+  const covers = data.releases.find(({ id }) => id === own)?.covers ?? table.covers;
+  return covers ? `${covers.from} to ${covers.to}` : (table.asOf ?? '');
 }
 
 /** The addresses of the files of a series or a table. */

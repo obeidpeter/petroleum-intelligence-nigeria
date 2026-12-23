@@ -1,0 +1,163 @@
+{
+  "id": "lpg-imports",
+  "name": "Cooking gas imports",
+  "shortName": "LPG imports",
+  "group": "Fuel supply",
+  "aliases": ["LPG imports", "imported LPG", "imported cooking gas"],
+  "unit": "thousand tonnes a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "The part of cooking gas (LPG) supply that was imported by oil marketing companies, on an average day of the month.",
+  "method": "Imports come in few cargoes, so months differ a lot. Zero means that the fact sheet reports no imports for the month. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "partOf": "lpg-supply",
+  "smallChange": 1.5,
+  "display": { "unit": "thousand tonnes a day", "divisor": 1, "digits": 1, "order": 55 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-01",
+      "value": 0.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-02",
+      "value": 0.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-03",
+      "value": 0,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-04",
+      "value": 0.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-05",
+      "value": 0.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-06",
+      "value": 0.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-07",
+      "value": 0,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-08",
+      "value": 0.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-09",
+      "value": 0.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-10",
+      "value": 0.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-11",
+      "value": 1.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 1.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 1.2,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-02",
+      "revisionNote": "First published as 2.6 thousand tonnes a day. The February 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-02",
+      "value": 0.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 0.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 0,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 0.2,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-08",
+      "note": "The May 2026 issue gives 0.085 in full. Only the August 2026 issue prints 0.2, and newer charts leave the figure out.",
+      "revisionNote": "First published as 0.1 thousand tonnes a day. The August 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-06",
+      "value": 1.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 1,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-09",
+      "revisionNote": "First published as 0.9 thousand tonnes a day. The September 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-08",
+      "value": 1.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 0.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 0.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 0,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

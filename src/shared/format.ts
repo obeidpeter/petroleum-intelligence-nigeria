@@ -102,7 +102,7 @@ export const formatMoneyRange = ({ currency, low, high }: Money): string =>
     ? formatMoney(low, currency)
     : `${formatMoney(low, currency)} to ${formatMoney(high, currency)}`;
 
-/** "₦2.5m" or "₦800k". Meant for the rounded amounts in the business routes. */
+/** "₦2.5m" or "₦800k", where there is no room for more. Only for rounded amounts of 1,000 up. */
 export const formatNaira = (amount: number): string =>
   amount >= 1_000_000 ? `₦${amount / 1_000_000}m` : `₦${amount / 1000}k`;
 

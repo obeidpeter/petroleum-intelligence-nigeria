@@ -1,0 +1,74 @@
+{
+  "id": "rigs-total",
+  "name": "All rigs listed",
+  "shortName": "Total rigs",
+  "group": "Drilling",
+  "aliases": ["all rigs", "rigs in total", "total rig count", "total number of rigs"],
+  "unit": "rigs",
+  "quantity": "count",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nuprc-rig-disposition",
+  "description": "All rigs that NUPRC lists for the month: active, on standby, stacked and moving. Vessels and barges are counted separately and are not included.",
+  "method": "This is NUPRC’s own total, and it equals the sum of the four counts in every month. It is not the number of rigs in the country, because stacked rigs come and go in the list. Use the active rigs to compare months.",
+  "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 34 },
+  "cadence": { "lagDays": 90 },
+  "observations": [
+    { "period": "2024-01", "value": 70, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-02", "value": 70, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-03", "value": 70, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-04", "value": 72, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    {
+      "period": "2024-05",
+      "value": 52,
+      "status": "reported",
+      "release": "nuprc-rigs-2024-12",
+      "note": "The total falls from 72 mainly because 14 stacked rigs are no longer in NUPRC’s list."
+    },
+    { "period": "2024-06", "value": 53, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-07", "value": 48, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-08", "value": 51, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-09", "value": 50, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-10", "value": 53, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-11", "value": 54, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-12", "value": 53, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2025-01", "value": 53, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-02",
+      "value": 62,
+      "status": "reported",
+      "release": "nuprc-rigs-2025-10",
+      "note": "The total rises from 53 mainly because NUPRC’s list has rigs that it did not have for January."
+    },
+    { "period": "2025-03", "value": 62, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-04", "value": 62, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-05", "value": 62, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-06", "value": 65, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-07", "value": 67, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-08",
+      "value": 68,
+      "status": "reported",
+      "release": "nuprc-rigs-2025-10",
+      "note": "Another NUPRC file gives 70 rigs in total for this month. The site uses the statistics file."
+    },
+    { "period": "2025-09", "value": 69, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-10", "value": 71, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-11",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    {
+      "period": "2025-12",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    { "period": "2026-01", "value": 72, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    { "period": "2026-02", "value": 72, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    { "period": "2026-03", "value": 73, "status": "reported", "release": "nuprc-rigs-2026-03" }
+  ]
+}

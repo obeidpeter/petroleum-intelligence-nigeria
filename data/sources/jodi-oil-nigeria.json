@@ -11,8 +11,8 @@
   "period": "January 2024 to October 2026",
   "geography": "Nigeria",
   "units": "Thousand barrels per day",
-  "method": "National rows only, used to check the NUPRC series. JODI takes the Nigerian figures from OPEC.",
-  "gaps": "No November 2026. Exports and stocks are marked as not assessed. Rows in thousand tonnes are converted from barrels and are not used.",
+  "method": "JODI has one file for each year, with every country. Only Nigeria’s crude oil production in thousand barrels a day is used. A table of this site gives its difference from the figure of NUPRC for each month. JODI takes the Nigerian figures from OPEC.",
+  "gaps": "No November 2026. The figures for 2024 differ from NUPRC by up to 24.34 thousand barrels a day, and the cause was not found. Exports and stocks are marked as not assessed. Rows in thousand tonnes are converted from barrels and are not used.",
   "frequency": "Monthly, on or around the 20th",
   "checkedOn": "2026-12-23",
   "terms": {

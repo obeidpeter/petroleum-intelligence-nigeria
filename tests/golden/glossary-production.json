@@ -23,10 +23,10 @@
       "intent": "glossary",
       "operation": ["define", "describe", "compare", "difference", "none"],
       "entities": ["fpso"],
-      "mentions": ["without the production part"],
-      "cites": ["bsee-deepwater-systems"]
+      "cites": ["bsee-deepwater-systems"],
+      "mentions": ["without the production part"]
     },
-    "note": "Light Pidgin. One entry explains both. glossary-032 of the first set asks what an FPSO is and must change from not_covered to answer."
+    "note": "Light Pidgin. One entry explains both."
   },
   {
     "id": "glossary-production-003",

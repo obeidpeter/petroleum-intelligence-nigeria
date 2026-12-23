@@ -1,5 +1,6 @@
-// How `npm run check:links` behaves towards the sites it visits.
-import type { KeepOut, LinkPolicy } from './lib/check-links.ts';
+// How `npm run check:links` and `npm run check:releases` behave towards the sites they visit.
+import type { ReleasePolicy } from './lib/check-releases.ts';
+import type { KeepOut, VisitPolicy } from './lib/visitor.ts';
 
 /**
  * Places that ask automated tools to stay out, whatever their robots.txt says. Nothing in this
@@ -19,9 +20,17 @@ export const keepOut: KeepOut[] = [
   { host: 'yinson.com' },
 ];
 
-export const linkPolicy: LinkPolicy = {
+export const linkPolicy: VisitPolicy = {
   keepOut,
   pauseMs: 1000,
   maxPauseMs: 60_000,
   timeoutMs: 20_000,
+};
+
+export const releasePolicy: ReleasePolicy = {
+  ...linkPolicy,
+  maxFileBytes: 50 * 1024 * 1024,
+  maxRunBytes: 200 * 1024 * 1024,
+  maxPageBytes: 5 * 1024 * 1024,
+  loadTimeoutMs: 180_000,
 };

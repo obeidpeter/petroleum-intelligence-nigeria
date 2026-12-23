@@ -3,10 +3,10 @@
   "guide": "methods",
   "order": 11,
   "title": "Flaring seen by satellite",
-  "summary": "Yearly World Bank estimates for 2017 to 2021, as a second view beside NUPRC’s reported flaring.",
+  "summary": "Yearly World Bank estimates for 2020 and 2021, as a second view beside NUPRC’s reported flaring.",
   "paragraphs": [
     {
-      "text": "The World Bank’s open data catalogue has yearly estimates of gas flared, in billion cubic metres, for 2017 to 2021. They are worked out from the heat of flares seen by satellite. NUPRC’s figures are what is reported to the regulator, so the two are not the same measure.",
+      "text": "The World Bank’s open data catalogue has yearly estimates of gas flared, in billion cubic metres, for 2017 to 2021. This site uses those for 2020 and 2021. They are worked out from the heat of flares seen by satellite. NUPRC’s figures are what is reported to the regulator, so the two are not the same measure.",
       "cites": [
         {
           "source": "wb-gas-flaring-catalog"
@@ -50,7 +50,8 @@
     "glossary/gas-flaring",
     "explore/gas",
     "guide/methods-gas",
-    "sources/nosdra-gas-flare-tracker"
+    "sources/nosdra-gas-flare-tracker",
+    "catalogue/flaring-satellite"
   ],
   "reviewedOn": "2026-12-23"
 }

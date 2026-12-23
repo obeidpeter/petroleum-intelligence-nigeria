@@ -162,6 +162,21 @@ test('no figure of any published series can be one billion', () => {
   }
 });
 
+test('the public dataset names the source of the months it holds, not that of older years', () => {
+  const files = structuredClone(published);
+  const before = publicDataset(validate(structuredClone(files)));
+  const { observations } = files['series/gas.json'] as Entity.Series;
+  const { release } = observations.find(({ period }) => period === publicScope.month) ?? {};
+  const { source } = files[`releases/${release}.json`] as Entity.Release;
+  assert.equal(before.metrics['gas']?.source, source);
+  // The series may name a source that covers all its years.
+  const { source: another } = files['series/crude.json'] as Entity.Series;
+  for (const id of [another, source]) {
+    change<Entity.Series>(files, 'series/gas.json', (series) => (series.source = id));
+    assert.deepEqual(publicDataset(validate(structuredClone(files))), before);
+  }
+});
+
 test('the public dataset stays the same when records are added', () => {
   const dataset = (files: DataFiles) => publicDataset(validate(files));
   const before = dataset(structuredClone(published));
@@ -191,8 +206,10 @@ test('the public dataset stays the same when records are added', () => {
     });
   const cites = [{ source: 'test-cited' }];
   add<Entity.Term>(paths.term, { id: 'test-term', term: 'Test term', aliases: [], cites });
+  const { display } = files['series/gas.json'] as Entity.Series;
   add<Entity.Series>('series/gas.json', {
     id: 'test-series',
+    display: { ...display, order: 999 },
     name: 'Test series',
     shortName: 'Test series',
     aliases: [],

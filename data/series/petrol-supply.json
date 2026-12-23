@@ -1,0 +1,192 @@
+{
+  "id": "petrol-supply",
+  "name": "Petrol supply",
+  "shortName": "Petrol supply",
+  "group": "Fuel supply",
+  "aliases": ["PMS supply", "petrol receipts", "PMS receipts", "fuel supply"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Petrol received in Nigeria on an average day of the month. It adds the volumes received into depots and the volumes trucked directly out of refineries, both imported and refined in Nigeria.",
+  "method": "The issues for December 2025 to February 2026 call the total “domestic supply”, with imports included. It is not refinery output, because fuel that a refinery exports or keeps is not counted. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 40 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2024-08",
+      "value": 44.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-09",
+      "value": 54.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-10",
+      "value": 47.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-11",
+      "value": 56,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-12",
+      "value": 52.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-01",
+      "value": 43.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-02",
+      "value": 52.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-03",
+      "value": 51.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-04",
+      "value": 50.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-05",
+      "value": 57.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-06",
+      "value": 50.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-07",
+      "value": 52.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-08",
+      "value": 46.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-09",
+      "value": 39.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-10",
+      "value": 46,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2025-11",
+      "revisionNote": "First published as 44.7 million litres a day. The November 2025 issue changed it and gives no reason."
+    },
+    {
+      "period": "2025-11",
+      "value": 71.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11",
+      "note": "NMDPRA links the rise to low supply in the two months before, and to imports that built up stock for the end of the year."
+    },
+    {
+      "period": "2025-12",
+      "value": 74.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 64.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-01",
+      "revisionNote": "First published as 63 million litres a day in the highlights of the January 2026 issue. A chart in the same issue says 64.9, and later issues repeat that."
+    },
+    {
+      "period": "2026-02",
+      "value": 32.4,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-05",
+      "note": "NMDPRA links the fall to a large drop in imports.",
+      "revisionNote": "First published as 39.6 million litres a day. The May 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-03",
+      "value": 40.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 44.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 47.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 50.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 45.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 50.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 38.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 46.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 53.4,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

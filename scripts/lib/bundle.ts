@@ -11,6 +11,7 @@ import { date } from '../../src/data/schema.ts';
 import type { ClientFiles } from '../../src/shared/rendering.ts';
 import { checkExtractors } from './extractors.ts';
 import { listIslands, makeIndexes, writeIndexes } from './indexes.ts';
+import { writeWords } from './words.ts';
 import { FileCollection } from './static-files.ts';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -58,6 +59,7 @@ export async function build({
   const unknown = checkExtractors(data.releases, root);
   if (unknown.length) throw new DataError(unknown.map(describeProblem));
   await writeIndexes(root);
+  await writeWords(root);
   const lists = await testLists(extraPages);
 
   const client = await bundleClient(lists, extraPages);
