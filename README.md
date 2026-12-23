@@ -14,7 +14,7 @@ npm run dev
 npm run check
 ```
 
-`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle. `npm run check` runs everything the pull request checks run: formatting, lint, types, build, unit tests and browser tests. The browser tests need Chromium once: `npx playwright install chromium`. They build the site and serve it on port 4173; set `E2E_PORT` to use another port.
+`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle. `npm run check` runs everything the pull request checks run: formatting, lint, types, build, unit tests, golden questions and browser tests. The browser tests need Chromium once: `npx playwright install chromium`. They build the site and serve it on port 4173; set `E2E_PORT` to use another port.
 
 Prettier formats the code and data. Run `npm run format` after editing or importing data. To keep formatting-only commits out of `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone.
 
@@ -23,7 +23,10 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `src/web/` is the browser code. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `src/data/` reads and checks the files in `data/`.
+- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
 - Files in an optional `public/` folder are served as they are, at the same path.
+
+[docs/architecture.md](docs/architecture.md) explains the folders, how pages and question types are added, and which files are generated.
 
 The build validates the source, status, period and value of each series, checks crude and combined oil consistency, verifies the gas relationship, and checks atlas and founder references. A problem stops the build and is listed with its file and record. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
