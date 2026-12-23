@@ -31,8 +31,6 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     const seen = new Set<string>();
     let previous = '';
     let published: number | undefined;
-    if (series.observations.every(({ value }) => value === null))
-      report(file, 'observations', 'holds no figure');
     for (const { period, value, note, release: id } of series.observations) {
       if (seen.has(period)) report(file, period, 'the month appears twice');
       else if (period < previous) report(file, period, 'the months are not in order');

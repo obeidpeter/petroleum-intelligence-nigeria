@@ -22,9 +22,16 @@ export interface Freshness {
 }
 
 /** The last month that has a figure. */
-export const latestPeriod = (
+export function latestPeriod(
   observations: readonly { period: string; value: number | null }[],
-): string | undefined => observations.findLast(({ value }) => value !== null)?.period;
+): string | undefined {
+  // The oldest supported browsers have no findLast().
+  for (let index = observations.length - 1; index >= 0; index--) {
+    const row = observations[index];
+    if (row && row.value !== null) return row.period;
+  }
+  return undefined;
+}
 
 /** The month after the latest one, and the day by which the publisher usually has it out. */
 export function nextExpected(latest: string, lagDays: number): Expected {

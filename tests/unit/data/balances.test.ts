@@ -173,7 +173,7 @@ const problemsWith = (edit: (series: Entity.Series) => unknown) => {
 test('a series without a single figure is a problem', () => {
   assert.deepEqual(
     problemsWith((series) => (series.observations = [])),
-    ['series/gas.json, observations: holds no figure'],
+    ['series/gas.json, observations: no month has a figure; add the series once one is published'],
   );
 });
 
