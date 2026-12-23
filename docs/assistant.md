@@ -99,6 +99,17 @@ The priority settles two intents with the same score: calculations before lookup
 
 Many names in the data are ordinary words: the glossary has "daily average", "reported figure" and "month on month". A span for such a name is `transparent`. It never removes a measure, a time or a calculation, and when the reply does not use it, each of its words is looked at for itself. It gives way to a longer name of a record, a place or a subject, and to nothing else. `isCommon` in `src/shared/kinds.ts` says which kinds have such names.
 
+### Subjects the site does not cover
+
+`taggers/topics/` finds the subjects in `data/topics/`: "how much be fuel now", "which state produces the most oil". It looks for the names of a topic in the data, and for the ways to ask in `taggers/topics/subjects.ts`. The top of that file explains how a pattern is written.
+
+- **It only says what a question is about.** A topic span is always `transparent`, so it removes no measure, record or time. The intent for these subjects decides whether to refuse.
+- **It gives way to what the site has.** A measure or a table with the same words wins. "Gas exports in June" is a topic until a series has that name. "Who buys our gas exports" says more than the name, and stays one. So nothing in the assistant changes when figures arrive, but the reason in `data/topics/` may need a correction.
+- **What a word means is no topic.** "What is crude theft" belongs to the glossary, and "how much crude was stolen" is a topic. For a bare name, such as "oil theft", both spans stay and the intents decide.
+- **An unknown subject has no topic.** "What is a bill of lading" has none, because no file in `data/topics/` is about it.
+
+To add a subject, write its file in `data/topics/` with the names that people use. Often that is enough. When a name would catch questions that the site can answer, leave it out and write a pattern instead. First add questions to `tests/fixtures/subjects.ts`: those that are about the subject, and those that only sound like it.
+
 ## Word accounting
 
 Every word of every sentence is treated alike. It is harmless only in one of these cases:
