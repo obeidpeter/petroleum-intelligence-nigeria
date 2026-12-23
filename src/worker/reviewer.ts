@@ -14,9 +14,9 @@ const wellFormedId = /^[\w.:@|/+=-]+$/;
  * The setting is a list of ids with commas between them. If any part of it does not look like an
  * id, the whole setting counts as a mistake and nobody is a reviewer.
  */
-export function isReviewer(request: Request, env: Env): boolean {
+export function isReviewer(request: Request, env: Env | null | undefined): boolean {
   const identity = request.headers.get('oai-authenticated-user-id');
-  const setting = env.REVIEWER_USER_IDS;
+  const setting = env?.REVIEWER_USER_IDS;
   if (!identity || typeof setting !== 'string') return false;
   const ids = setting.split(',').map((id) => id.trim());
   return ids.every((id) => wellFormedId.test(id)) && ids.includes(identity);

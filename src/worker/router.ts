@@ -25,7 +25,7 @@ export interface Content {
 
 export interface Context extends Content {
   request: Request;
-  env: Env;
+  env: Env | null | undefined;
   path: string;
 }
 
@@ -44,7 +44,7 @@ const routes: Record<string, Methods> = {
 /** Builds the worker from its content, so tests can pass their own. */
 export function createWorker(content: Content) {
   return {
-    async fetch(request: Request, env: Env = {}): Promise<Response> {
+    async fetch(request: Request, env?: Env | null): Promise<Response> {
       // Named in the log instead of the address, which a visitor can fill with anything.
       let route = 'none';
       let response: Response;

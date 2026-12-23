@@ -10,7 +10,7 @@ const request = (identity?: string) =>
   });
 
 test('nobody is a reviewer when the setting is unset, empty or not a string', () => {
-  assert.equal(isReviewer(request('ada'), {}), false);
+  for (const env of [undefined, null, {}]) assert.equal(isReviewer(request('ada'), env), false);
   for (const setting of [undefined, null, '', ' ', ',', 7, true, {}, ['ada'], { ada: true }])
     for (const identity of ['ada', '', 'undefined', 'null', '7', 'true', '[object Object]'])
       assert.equal(
@@ -56,7 +56,7 @@ const worker = createWorker({ dataset: makeDataset(), files: {}, version: 'test'
 
 test('the reviewer record and role are for a reviewer only', async () => {
   const env: Env = { REVIEWER_USER_IDS: 'ada' };
-  const get = async (path: string, identity: string, current?: Env) => {
+  const get = async (path: string, identity: string, current?: Env | null) => {
     const headers = { 'oai-authenticated-user-id': identity, 'x-role': 'reviewer' };
     const response = await worker.fetch(
       new Request('https://site.example' + path, { headers }),
@@ -66,9 +66,14 @@ test('the reviewer record and role are for a reviewer only', async () => {
   };
   assert.match(await get('/api/restricted-check', 'ada', env), /^200 .*QA-FIXTURE-047/);
   assert.match(await get('/api/restricted-check', 'grace', env), /^403 /);
-  assert.match(await get('/api/restricted-check', 'ada'), /^403 /);
+  for (const none of [undefined, null])
+    assert.match(await get('/api/restricted-check', 'ada', none), /^403 /);
   assert.equal(await get('/api/permissions', 'ada', env), '200 {"role":"reviewer"}');
-  for (const [identity, current] of [['grace', env], ['ada']] as [string, Env?][])
+  for (const [identity, current] of [
+    ['grace', env],
+    ['ada', undefined],
+    ['ada', null],
+  ] as const)
     assert.equal(
       await get('/api/permissions', identity, current),
       '200 {"role":"public-data viewer"}',
