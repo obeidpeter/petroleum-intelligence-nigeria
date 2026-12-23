@@ -86,7 +86,7 @@ function loadTerm(site: Site, id: string): TermProps | NotFound {
 export default {
   id: 'glossary',
   paths: ['/glossary', '/glossary/:id'],
-  nav: { label: 'Glossary', order: 80, place: 'menu' },
+  nav: { order: 80, place: 'menu' },
   load(request) {
     const { site, params } = request;
     if (!params['id']) return { page: 'list', ...loadList(request) };

@@ -36,7 +36,7 @@ export interface SiteLink {
 /** Every page that a link can name, in this order. */
 export const pageNames = Object.keys(pages) as readonly PageName[];
 
-const isPage = (name: string): name is PageName => Object.hasOwn(pages, name);
+export const isPageName = (name: string): name is PageName => Object.hasOwn(pages, name);
 
 /** The kinds of record that an id on this page can name. */
 export const kindsOn = (page: PageName): readonly LinkedKind[] => pages[page];
@@ -44,7 +44,7 @@ export const kindsOn = (page: PageName): readonly LinkedKind[] => pages[page];
 /** Reads "page" or "page/id". Returns undefined for anything else, https addresses included. */
 export function parseSiteLink(link: string): SiteLink | undefined {
   const [page = '', id, ...rest] = link.split('/');
-  if (!isPage(page) || rest.length) return undefined;
+  if (!isPageName(page) || rest.length) return undefined;
   if (id === undefined) return { page };
   return isId(id) && pages[page].length ? { page, id } : undefined;
 }

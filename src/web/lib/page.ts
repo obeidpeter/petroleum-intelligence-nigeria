@@ -8,8 +8,11 @@ export interface PageModule<Props> {
   id: string;
   /** Address patterns, such as "/glossary" and "/glossary/:id". A part with a colon is an id. */
   paths: readonly string[];
-  /** Its place in the header and the menu. Left out for a page that is reached in another way. */
-  nav?: { label: string; order: number; place: 'bar' | 'menu' };
+  /**
+   * Its place in the header and the menu, under the short name in labels.ts. Left out for a page
+   * that is reached in another way.
+   */
+  nav?: { order: number; place: 'bar' | 'menu' };
   /**
    * Works out what the page shows, and nothing more: the props of an island are sent to the
    * browser. It reads no clock and gives the same result for the same request.

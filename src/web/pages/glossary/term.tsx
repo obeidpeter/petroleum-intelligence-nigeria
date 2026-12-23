@@ -5,7 +5,8 @@ import { SiteLink } from '../../components/link/site-link.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { SourceList, type ListedSource } from '../../components/source/source.tsx';
-import { places, type usesOf } from './uses.ts';
+import { recordLabels } from '../../lib/labels.ts';
+import type { usesOf } from './uses.ts';
 
 export interface TermProps {
   term: string;
@@ -31,7 +32,7 @@ export const TermPage = ({
 }: TermProps) => (
   <>
     <PageTop
-      place={{ above: [{ label: 'Glossary', to: 'glossary' }], here: term }}
+      place={{ above: [{ to: 'glossary' }], here: term }}
       title={term}
       lede={meaning}
       side={{
@@ -99,7 +100,7 @@ const Uses = ({ uses }: Pick<TermProps, 'uses'>) => (
     <div class="glossary-uses">
       {uses.map(({ place, uses: pages }) => (
         <div key={place}>
-          <h3>{places[place]}</h3>
+          <h3>{recordLabels[place]}</h3>
           <LinkList links={pages.slice(0, most)} />
           {pages.length > most && (
             <Fold summary={`${pages.length - most} more`}>

@@ -1,9 +1,11 @@
 import type { ComponentChildren } from 'preact';
-import type { Query } from '../../../shared/links.ts';
+import { isPageName, type Query } from '../../../shared/links.ts';
+import { pageLabels } from '../../lib/labels.ts';
 import { SiteLink } from '../link/site-link.tsx';
 
 export interface Place {
-  label: string;
+  /** Left out for one of the pages in src/web/lib/labels.ts, which then has its short name. */
+  label?: string;
   to: string;
   query?: Query;
 }
@@ -15,7 +17,7 @@ export const PlacePath = ({ above, here }: { above: readonly Place[]; here: stri
       {above.map(({ label, to, query }) => (
         <li key={to}>
           <SiteLink to={to} {...(query ? { query } : {})}>
-            {label}
+            {label ?? (isPageName(to) ? pageLabels[to].short : to)}
           </SiteLink>
         </li>
       ))}

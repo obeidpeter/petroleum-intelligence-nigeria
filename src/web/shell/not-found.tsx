@@ -2,15 +2,12 @@ import { linkAddress } from '../../shared/links.ts';
 import { NextSteps } from '../components/link-list/link-list.tsx';
 import { PageTop } from '../components/page-top/page-top.tsx';
 import { SearchForm } from '../components/search-form/search-form.tsx';
+import { pageLabels } from '../lib/labels.ts';
 
-/** Where most readers want to go, in the words of the thing that they look for. */
-const mainPages = [
-  { to: 'home', label: 'Newest national figures' },
-  { to: 'map', label: 'Map of facilities' },
-  { to: 'business', label: 'Business routes and permits' },
-  { to: 'glossary', label: 'Glossary' },
-  { to: 'ask', label: 'Ask' },
-];
+/** Where most readers want to go. */
+const mainPages = (['home', 'explore', 'map', 'business', 'glossary', 'ask'] as const).map(
+  (to) => ({ to, label: pageLabels[to].full }),
+);
 
 interface Props {
   /** Tells whether this site has a page at an address. */

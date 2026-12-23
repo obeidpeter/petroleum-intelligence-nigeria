@@ -6,10 +6,25 @@ export type Kind = {
 }[keyof SiteData];
 export type RecordOf<Name extends Kind> = DeepReadonly<SiteData[Name][number]>;
 
+/** The kinds of records that name their sources, and "boundary" for the shapes of the states. */
+type CitingKind =
+  | Extract<
+      Kind,
+      | 'series'
+      | 'tables'
+      | 'assets'
+      | 'routes'
+      | 'fees'
+      | 'guide'
+      | 'glossary'
+      | 'calendar'
+      | 'blocks'
+    >
+  | 'boundary';
+
 /** A record that relies on a source. */
 export interface Citation {
-  /** The kind of the record, or "boundary" for the shapes of the states. */
-  kind: Kind | 'boundary';
+  kind: CitingKind;
   name: string;
   /** A site link to the page with the record. */
   to: string;

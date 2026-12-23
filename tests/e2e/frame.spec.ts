@@ -444,7 +444,7 @@ test('an unknown address shows a page that leads back', async ({ page, pageError
     // The browser itself reports the status of the page, and nothing else may be wrong.
     expect(pageErrors.splice(0)).toEqual([expect.stringMatching(/status of 404/)]);
   }
-  await page.getByRole('main').getByRole('link', { name: 'Newest national figures' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Start page' }).click();
   await expect(page).toHaveURL('/');
 });
 
