@@ -114,7 +114,7 @@ export default {
 The page works now, with and without JavaScript, and the general tests open it. Three fields are left out here:
 
 - `nav: { label, order, place }` puts the page into the header. `bar` is for Explore, Map, Business and Ask, which stand there on every screen but a phone's. `menu` is for the others. The orders are Explore 10, Map 20, Business 30, Ask 40, Licensing 50, Calendar 60, Guide 70, Glossary 80 and Sources 90. A page that is reached in another way has none.
-- `search(site)` gives the entries for the site search. Its `kind` is a word for the reader.
+- `search: (site) => entriesOf(site, 'calendar')`, with `entriesOf()` from `lib/entries.ts`, is all that the site search needs: it finds the page and every record on it. Results lead to `/calendar#<id>` and `/licensing#<id>`, so each date and each block has its id on the page. What people say and no record has, such as "light" for gas power plants, goes into `lib/everyday-words.ts`.
 - A page for each record has a second path, `/documents/:id`, and lists every address in `addresses()`. `load()` returns `new NotFound()` when `site.find()` finds nothing.
 
 **6. Test it, look at it, and check the sizes.** The last three sections say how.
@@ -154,7 +154,9 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `Notice`, `AddressNotice`                                                            | What changes how the figures beside it are read. A value in the address that is not on record            |
 | `Empty`, `Waiting`, `Failed`, `ProblemLine`                                          | Nothing found, still loading, not loaded, a line about a mistake                                         |
 | `Fold`                                                                               | What few readers need. It is open on paper                                                               |
-| `SearchForm`                                                                         | The site search                                                                                          |
+| `SearchForm`                                                                         | The site search in the middle of a page: `<SearchForm id="home-words" />`. It suggests while one types   |
+| `FindBox`                                                                            | Its field with the suggestions, for another form that leads to `/search`                                 |
+| `NamedThing`, `NotCovered`, `ResultGroup`                                            | What the words name, a subject that is not on this site, and the results of one kind                     |
 
 A part that a second page needs moves into `components/<name>/`, with a `<name>.gallery.tsx` that shows its states. Nothing imports from another page.
 
@@ -215,7 +217,7 @@ Then look at every state at 1440, 1024, 768, 390 and 320 px, in both themes, wit
 
 ## Limits
 
-A page has at most 200 KB of HTML and takes at most 10 ms to write, also with the larger made-up data of `tests/fixtures/large.ts`. If a page names a source itself, add its id to `namedInPages` there. All scripts that every page loads stay below 40 KB. `node --test tests/unit/web/limits.test.ts` prints the time of each page. `oncePer()` in `src/shared/once.ts` keeps what is worked out from all records.
+A page has at most 200 KB of HTML and takes at most 10 ms to write, also with the larger made-up data of `tests/fixtures/large.ts`. If a page names a source itself, add its id to `namedInPages` there. All scripts that every page loads stay below 40 KB, and the worker starts in less than 150 ms. `node --test tests/unit/web/limits.test.ts` prints the time of each page. `oncePer()` in `src/shared/once.ts` keeps what is worked out from all records.
 
 ## Mistakes to avoid
 

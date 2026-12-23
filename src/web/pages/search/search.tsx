@@ -86,7 +86,7 @@ function Results({ q, ...found }: { q: string } & Found) {
       title={title}
       intro={
         <>
-          {describeCount(total, q, isFirst)}
+          {describeCount(total, found.readAs ?? q, isFirst)}
           {total > 0 && partly && ' No page has all of these words. These have some of them.'}
           {kind && (
             <>
