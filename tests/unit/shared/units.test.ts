@@ -5,6 +5,8 @@ import {
   headlineQuantity,
   isDailyRate,
   monthTotal,
+  spellOutUnit,
+  wordsOfUnit,
 } from '../../../src/shared/units.ts';
 
 test('daily rates are told apart from volumes', () => {
@@ -35,4 +37,13 @@ test('headline figures use larger daily units', () => {
     value: 40,
     unit: 'rigs',
   });
+});
+
+test('a unit is taken apart to write a figure out, and an abbreviation is spelt out', () => {
+  assert.deepEqual(wordsOfUnit('kb/d'), { noun: 'barrels', size: 1000, per: 'a day' });
+  assert.deepEqual(wordsOfUnit('rigs'), { noun: 'rigs', size: 1 });
+  for (const unit of ['%', 'US$/barrel', 'toString']) assert.equal(wordsOfUnit(unit), undefined);
+  assert.equal(spellOutUnit('Bscf/d'), 'billion standard cubic feet a day');
+  assert.equal(spellOutUnit('million litres a day'), 'million litres a day');
+  assert.equal(spellOutUnit('toString'), 'toString');
 });
