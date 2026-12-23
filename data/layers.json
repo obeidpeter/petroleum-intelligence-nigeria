@@ -1,0 +1,42 @@
+[
+  {
+    "id": "field",
+    "label": "Oil & gas fields",
+    "singular": "Oil or gas field",
+    "colour": "#257358",
+    "shape": "circle",
+    "order": 1
+  },
+  {
+    "id": "pipeline",
+    "label": "Pipelines",
+    "singular": "Pipeline",
+    "colour": "#6c509f",
+    "shape": "diamond",
+    "order": 2
+  },
+  {
+    "id": "processing",
+    "label": "Gas processing plants",
+    "singular": "Gas processing plant",
+    "colour": "#137f99",
+    "shape": "square",
+    "order": 3
+  },
+  {
+    "id": "terminal",
+    "label": "Terminals",
+    "singular": "Terminal",
+    "colour": "#a16a28",
+    "shape": "triangle",
+    "order": 4
+  },
+  {
+    "id": "refinery",
+    "label": "Refineries",
+    "singular": "Refinery",
+    "colour": "#b24f4d",
+    "shape": "hexagon",
+    "order": 5
+  }
+]

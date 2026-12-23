@@ -1,0 +1,20 @@
+{
+  "id": "fuel-prices",
+  "label": "Fuel and cooking gas prices",
+  "aliases": [
+    "petrol price",
+    "diesel price",
+    "kerosene price",
+    "pump price",
+    "fuel price",
+    "LPG price",
+    "cooking gas price"
+  ],
+  "reason": "The site holds no retail fuel prices. The National Bureau of Statistics publishes a monthly price survey for cooking gas.",
+  "nearest": [
+    {
+      "label": "NBS LPG Price Watch",
+      "href": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160"
+    }
+  ]
+}

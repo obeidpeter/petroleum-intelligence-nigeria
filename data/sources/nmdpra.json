@@ -1,0 +1,25 @@
+{
+  "id": "nmdpra",
+  "title": "NMDPRA · Midstream and downstream regulatory mandate",
+  "shortLabel": "NMDPRA mandate",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "institutional",
+  "url": "https://nmdpra.gov.ng/OurMandate",
+  "published": "Live institutional page, checked 23 December 2026",
+  "period": "Current institutional reference",
+  "geography": "Nigeria",
+  "units": "Regulatory reference",
+  "method": "Midstream and downstream operations, tariffs, market oversight, licensing and technical standards.",
+  "gaps": "Use permit-specific sources for the applicable business route.",
+  "frequency": "When remit changes",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "Link to public institutional page.",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "port-harcourt",
+  "name": "Port Harcourt Refining Company",
+  "aliases": ["PHRC", "Port Harcourt refinery", "Port Harcourt refineries"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Eleme area, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "point": [7.2, 4.8],
+  "status": "rehabilitation",
+  "statusAsOf": "2026-12-15",
+  "description": "NNPC’s December 2026 statement describes a rehabilitation partnership and planned 2027 mobilisation. The map entry does not indicate current production.",
+  "evidence": [
+    {
+      "name": "NNPC Limited",
+      "url": "https://www.nnpcgroup.com/insights/press-statement-nnpc-limited-confirms-49-ownership-in-technical-equity-partnership-reveals-mobilisation-plan-for-warri-port-harcourt-refineries",
+      "period": "December 2026 rehabilitation update",
+      "date": "2026-12-15",
+      "supports": "A rehabilitation partnership and mobilisation planned for 2027"
+    },
+    {
+      "name": "Nigerian Content Development and Monitoring Board",
+      "url": "https://www.ncdmb.gov.ng/ncdmb-acquires-20-equity-in-100kbpd-refinery-project/",
+      "period": "Not recorded",
+      "date": null,
+      "supports": "Broad Eleme, Rivers geography"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

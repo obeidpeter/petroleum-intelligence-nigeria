@@ -1,0 +1,37 @@
+{
+  "id": "gas",
+  "name": "Gross gas production",
+  "shortName": "Gross gas",
+  "group": "Gas",
+  "aliases": ["gas production", "gas output", "gross production of gas"],
+  "unit": "MMSCF",
+  "quantity": "volume",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "gas",
+  "description": "Monthly gross gas production recorded by NUPRC before allocation to domestic sales and other dispositions.",
+  "display": {
+    "unit": "Bscf/d",
+    "divisor": 1000,
+    "digits": 3,
+    "perDay": true,
+    "order": 4,
+    "icon": "gas"
+  },
+  "cadence": { "lagDays": 14 },
+  "observations": [
+    { "period": "2026-01", "value": 241752.79, "status": "reported" },
+    { "period": "2026-02", "value": 218779.5, "status": "reported" },
+    { "period": "2026-03", "value": 243405.94, "status": "reported" },
+    { "period": "2026-04", "value": 243292.71, "status": "reported" },
+    { "period": "2026-05", "value": 252848.35, "status": "reported" },
+    { "period": "2026-06", "value": 245755.71, "status": "reported" },
+    { "period": "2026-07", "value": 231987.72, "status": "provisional" },
+    { "period": "2026-08", "value": 245439.13, "status": "provisional" },
+    { "period": "2026-09", "value": null, "status": "missing" },
+    { "period": "2026-10", "value": null, "status": "missing" },
+    { "period": "2026-11", "value": null, "status": "missing" },
+    { "period": "2026-12", "value": null, "status": "missing" }
+  ]
+}

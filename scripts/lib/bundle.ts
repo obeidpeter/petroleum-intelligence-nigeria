@@ -3,8 +3,8 @@ import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
+import { publicDataset, siteData } from '../../src/data/dataset.ts';
 import { loadData } from '../../src/data/load.ts';
-import { validate } from '../../src/data/validate.ts';
 import { writeIndexes } from './indexes.ts';
 import { FileCollection } from './static-files.ts';
 
@@ -38,7 +38,6 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   const manifest = await readFile(join(root, '.openai/hosting.json'), 'utf8');
   JSON.parse(manifest); // Stops the build if the file is broken.
   const data = await loadData(dataDir);
-  validate(data);
   await writeIndexes(root);
 
   const client = await bundleClient();
@@ -49,7 +48,9 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   await files.addFolder(join(root, 'public'));
 
   const worker = await bundleWorker({
-    'virtual:dataset': { contents: JSON.stringify(data.dataset), loader: 'json' },
+    'virtual:dataset': { contents: JSON.stringify(publicDataset(data)), loader: 'json' },
+    // Takes no space in the worker until something imports it.
+    'virtual:site-data': { contents: JSON.stringify(siteData(data)), loader: 'json' },
     'virtual:static-files': { contents: files.toModule(), loader: 'js' },
   });
 
@@ -63,8 +64,8 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   await write(join(outDir, '.openai/hosting.json'), manifest);
 
   return {
-    series: Object.keys(data.dataset.metrics).length,
-    assets: data.dataset.gis.assets.length,
+    series: data.series.length,
+    assets: data.assets.length,
     sizes: [
       ...client.assets.map((asset) => measure(asset.name, asset.content)),
       measure('server/index.js', worker.code),

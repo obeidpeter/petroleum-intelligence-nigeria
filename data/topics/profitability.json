@@ -1,0 +1,7 @@
+{
+  "id": "profitability",
+  "label": "Profit and returns",
+  "aliases": ["profit", "profitability", "profit margin", "return on investment"],
+  "reason": "The site does not estimate profit. The business routes show illustrative startup and working capital only.",
+  "nearest": [{ "label": "Business routes", "href": "#founders" }]
+}

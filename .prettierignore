@@ -3,4 +3,4 @@ dist
 test-results
 playwright-report
 package-lock.json
-data/*.geojson
+data/geo/*.geojson

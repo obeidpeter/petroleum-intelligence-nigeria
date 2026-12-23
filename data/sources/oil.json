@@ -1,0 +1,26 @@
+{
+  "id": "oil",
+  "title": "NUPRC · National oil production, January–November 2026",
+  "shortLabel": "NUPRC oil production table",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "statistics",
+  "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/UPDATED_JAN_TO_NOVEMBER_BOPD_Copy_fc83ddfad4a9778f1a512911.pdf",
+  "catalogue": "https://www.nuprc.gov.ng/reports/oil-production-report",
+  "published": "Catalogue updated 11 December 2026. PDF has no printed release date.",
+  "period": "January–November 2026",
+  "geography": "Nigeria, national",
+  "units": "Thousand barrels per day (kb/d)",
+  "method": "Page 2 national average BOPD table. Use stated monthly crude oil and combined crude oil and condensate series. The December observation is missing from this snapshot.",
+  "gaps": "NUPRC labels the table provisional. Terminal and stream groupings cannot provide comparable state estimates.",
+  "frequency": "Monthly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "Public report. Pilot republishes attributed factual extracts. Confirm bulk redistribution terms before wider release.",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "dangote",
+  "name": "Dangote Petroleum Refinery",
+  "aliases": [
+    "Dangote",
+    "Dangote refinery",
+    "Dangote Refinery and Petrochemicals",
+    "Lekki refinery"
+  ],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Lekki area, Lagos",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "point": [4, 6.5],
+  "status": "not-stated",
+  "description": "Dangote identifies its integrated refining and petrochemicals facility in the Lekki Free Zone in Lagos.",
+  "evidence": [
+    {
+      "name": "Dangote Petroleum Refinery",
+      "url": "https://refinery.dangote.com/about-us/",
+      "period": "Operator profile checked December 2026",
+      "date": null,
+      "supports": "An integrated refining and petrochemicals facility in the Lekki Free Zone in Lagos"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

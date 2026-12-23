@@ -1,3 +1,11 @@
+// The types of the records in data/ come from the schemas and carry no code: Entity.Asset, for
+// example. The types without "Entity" describe /data/public.json, which has an older shape.
+export type * as Entity from '../data/schema.ts';
+import type { Data } from '../data/schema.ts';
+
+/** Everything in data/ except the shapes of the states, for the new assistant. */
+export type SiteData = Omit<Data, 'boundaries'>;
+
 /** The published dataset, as the worker serves it at /data/public.json. */
 export interface Dataset {
   checkedOn: string;
@@ -93,6 +101,8 @@ export interface BusinessRoute {
   intelligence_link: string;
   source_ids: string[];
   cost_basis_note: string;
+  /** What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all". */
+  atlas_target: string;
 }
 
 export interface Gis {
@@ -122,6 +132,10 @@ export interface BoundaryRecord {
 export interface Layer {
   id: string;
   label: string;
+  singular: string;
+  /** Six hexadecimal digits after a hash sign. */
+  colour: string;
+  shape: string;
 }
 
 export type Position = [longitude: number, latitude: number];

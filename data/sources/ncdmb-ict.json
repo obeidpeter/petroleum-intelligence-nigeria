@@ -1,0 +1,21 @@
+{
+  "id": "ncdmb-ict",
+  "title": "NCDMB sector ICT implementation guidelines",
+  "shortLabel": "NCDMB ICT guidelines",
+  "publisher": "Nigerian Content Development and Monitoring Board",
+  "publisherId": "ncdmb",
+  "kind": "guidance",
+  "url": "https://ncdmb.gov.ng/images/GUIDELINES/OilnGasIndICTGuidelines.pdf",
+  "published": "Guidelines checked 23 Dec 2026",
+  "gaps": "Confirm requirements and evidence for the specific procurement.",
+  "coverage": "Local content in industry ICT including software",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "Linked only. No reuse terms are recorded for this page.",
+    "attribution": "Nigerian Content Development and Monitoring Board",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

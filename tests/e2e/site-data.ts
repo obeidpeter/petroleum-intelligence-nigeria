@@ -1,23 +1,25 @@
 // Expected page content, worked out from the files in data/. This is the only test file that knows
 // where the facts are stored, so a data refresh or a new file layout never touches the specs.
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 interface Observation {
   period: string;
   value: number | null;
   status: string;
-  source?: string;
 }
 interface Published extends Observation {
   value: number;
 }
 interface Metric {
+  id: string;
   name: string;
   unit: string;
   source: string;
-  rows: Observation[];
+  display: { order: number };
+  observations: Observation[];
 }
 interface Source {
+  id: string;
   title: string;
   url: string;
 }
@@ -26,26 +28,44 @@ interface Asset {
   name: string;
   geography: string;
   description: string;
-  url: string;
+  evidence: [{ url: string }];
   route?: [number, number][];
 }
 interface Route {
   id: string;
   name: string;
   promise: string;
-  startup_ngn: [number, number];
+  startup: { low: number; high: number };
 }
 
-const read = <T>(file: string): T =>
-  JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url), 'utf8')) as T;
+const folder = new URL('../../data/', import.meta.url);
+const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as T;
+const readAll = <T>(name: string): T[] =>
+  readdirSync(new URL(name, folder)).map((file) => read<T>(`${name}/${file}`));
 
-export const metrics = read<{ metrics: Record<string, Metric> }>('series.json').metrics;
-const sourcesById = read<Record<string, Source>>('sources.json');
-export const sources = Object.values(sourcesById);
-export const assets = read<{ assets: Asset[] }>('gis.json').assets;
-export const routes = read<{ routes: Route[] }>('founders.json').routes;
+export const metrics = Object.fromEntries(
+  readAll<Metric>('series').map((series) => [series.id, series]),
+);
+const allSources = readAll<Source>('sources');
+const boundary = read<{ localFile: string; source: string }>('geo/boundary.json');
+const guidance = new Set(readAll<{ sources: string[] }>('routes').flatMap((item) => item.sources));
+const cited = new Set([
+  boundary.source,
+  ...Object.values(metrics).map((series) => series.source),
+  ...readAll<{ sources: string[] }>('glossary').flatMap((item) => item.sources),
+]);
+/** What the Sources page lists: everything except guidance that only a business route uses. */
+export const sources = allSources.filter(({ id }) => !guidance.has(id) || cited.has(id));
+export const assets = readAll<Asset>('assets').map((asset) => ({
+  ...asset,
+  url: asset.evidence[0].url,
+}));
+export const routes = readAll<Route>('routes').map((route) => ({
+  ...route,
+  startup_ngn: [route.startup.low, route.startup.high] as [number, number],
+}));
 export const stateNames = read<{ features: { properties: { name: string } }[] }>(
-  'nga-adm1-pilot.geojson',
+  `geo/${boundary.localFile}`,
 ).features.map((feature) => feature.properties.name);
 
 const defined = <T>(value: T | undefined, label: string): T => {
@@ -56,13 +76,16 @@ const defined = <T>(value: T | undefined, label: string): T => {
 export const metric = (id: string): Metric => defined(metrics[id], `series ${id}`);
 
 export function latest(id: string): Published {
-  const published = metric(id).rows.filter((row): row is Published => row.value !== null);
+  const published = metric(id).observations.filter((row): row is Published => row.value !== null);
   return defined(published.at(-1), `published values for ${id}`);
 }
 
 export function sourceUrl(id: string): string {
-  const key = latest(id).source ?? metric(id).source;
-  return defined(sourcesById[key], `source ${key}`).url;
+  const key = metric(id).source;
+  return defined(
+    allSources.find((source) => source.id === key),
+    `source ${key}`,
+  ).url;
 }
 
 const format = (value: number, digits: number) =>

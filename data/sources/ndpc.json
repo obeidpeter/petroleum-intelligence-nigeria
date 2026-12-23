@@ -1,0 +1,21 @@
+{
+  "id": "ndpc",
+  "title": "Nigeria Data Protection Act 2023",
+  "shortLabel": "Data Protection Act 2023",
+  "publisher": "Nigeria Data Protection Commission",
+  "publisherId": "ndpc",
+  "kind": "legal",
+  "url": "https://ndpc.gov.ng/wp-content/uploads/2024/03/Nigeria_Data_Protection_Act_2023.pdf",
+  "published": "12 Jun 2023",
+  "gaps": "Confirm controller and processor roles for the specific arrangement.",
+  "coverage": "Personal data processing in scope of Nigerian law",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "Linked only. No reuse terms are recorded for this page.",
+    "attribution": "Nigeria Data Protection Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

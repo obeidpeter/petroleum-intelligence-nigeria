@@ -1,0 +1,9 @@
+{
+  "id": "gas-flaring",
+  "term": "Gas flaring",
+  "aliases": ["flaring"],
+  "category": "Operations",
+  "definition": "Flaring is the combustion of gas, for example at a production facility. It is listed as a separate category in the gas production report.",
+  "related": [],
+  "sources": ["gas"]
+}

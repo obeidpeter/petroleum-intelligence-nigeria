@@ -4,13 +4,15 @@
 import { fileURLToPath } from 'node:url';
 import type { AskResponse, Block, Kind, ParsedQuery } from '../../src/assistant/contract.ts';
 import { answerQuestion } from '../../src/assistant/legacy/index.ts';
+import { publicDataset } from '../../src/data/dataset.ts';
 import { loadData } from '../../src/data/load.ts';
 import { toId } from '../../src/shared/ids.ts';
 import { isPublished } from '../../src/shared/observation.ts';
 import { monthNames } from '../../src/shared/periods.ts';
 import type { Answer, AnswerLine } from '../../src/shared/types.ts';
 
-const { dataset } = await loadData(fileURLToPath(new URL('../../data', import.meta.url)));
+const data = await loadData(fileURLToPath(new URL('../../data', import.meta.url)));
+const dataset = publicDataset(data);
 
 const kinds: Record<string, Kind> = {
   'Which measure should I use?': 'clarify',
@@ -45,7 +47,7 @@ export function ask(question: string): AskResponse {
     },
     blocks: [...stats(answer), ...answer.lines.flatMap(toBlocks)],
     citations: answer.sources.map(({ title, url, period }) => ({
-      id: Object.entries(dataset.sources).find(([, source]) => source.url === url)?.[0] ?? '',
+      id: data.sources.find((source) => source.url === url)?.id ?? '',
       title,
       url,
       period,
