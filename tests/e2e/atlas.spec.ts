@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
-import { assets, layers, routes } from './site-data.ts';
+import { expect, expectNoHorizontalOverflow, test } from './fixtures.ts';
+import { assets, layers, routes, stateNames } from './site-data.ts';
 
 const map = (page: Page) => page.getByRole('group', { name: /Nigeria map/ });
 const pin = (page: Page, name: string) => map(page).getByRole('button', { name });
@@ -94,4 +94,34 @@ test('the atlas stays as it was left', async ({ page }) => {
     'aria-pressed',
     'true',
   );
+});
+
+test('atlas draws every state and lists every asset', async ({ page }) => {
+  await page.goto('/#atlas');
+  await expect(page.getByRole('heading', { level: 1, name: 'Infrastructure atlas' })).toBeVisible();
+
+  const map = page.getByRole('group', { name: /Nigeria map/ });
+  await expect(map).toBeVisible();
+  const shapes = map.locator('path.state');
+  await expect(shapes).toHaveCount(stateNames.length);
+  const drawn = await shapes.evaluateAll((paths) =>
+    paths
+      .filter((path) => {
+        const box = path.getBoundingClientRect();
+        return box.width > 0 && box.height > 0;
+      })
+      .map((path) => path.querySelector('title')?.textContent),
+  );
+  expect(drawn.toSorted()).toEqual(stateNames.toSorted());
+  await expect(map.getByRole('button')).toHaveCount(assets.length);
+  await expect(map.locator('path.route')).toHaveCount(assets.filter((asset) => asset.route).length);
+
+  const directory = page.getByRole('region', { name: 'Asset directory' });
+  await expect(directory.getByRole('button')).toHaveCount(assets.length);
+  for (const asset of assets) {
+    const entry = directory.getByRole('button').filter({ hasText: asset.name });
+    await expect(entry).toHaveCount(1);
+    await expect(entry).toContainText(asset.geography);
+  }
+  await expectNoHorizontalOverflow(page);
 });

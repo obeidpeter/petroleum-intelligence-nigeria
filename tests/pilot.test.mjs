@@ -1,8 +1,17 @@
-// Tests the built worker. Expected values come from the files in data/.
-import test from 'node:test';
+// Builds the worker and tests it. Expected values come from the files in data/.
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import worker from '../dist/server/index.js';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from '../scripts/lib/bundle.ts';
+
+// A build of its own, because dist/ may be absent or older than the code.
+const output = mkdtempSync(join(tmpdir(), 'pilot-'));
+after(() => rmSync(output, { recursive: true }));
+await build({ outDir: output, mapsDir: join(output, 'maps') });
+const { default: worker } = await import(pathToFileURL(join(output, 'server/index.js')).href);
 
 const read = (path) =>
   JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), 'utf8'));
@@ -65,7 +74,13 @@ test('the public dataset holds every record in data/ and the months without a fi
   );
 });
 test('assistant cites oil comparison and identifies the prior month for a change question', async () => {
-  const [before, last] = published('combined').slice(-2);
+  // The question about one month compares it with the month before, which may have no figure.
+  const rows = series.combined.observations;
+  const at = rows.findLastIndex(
+    (row, index) => row.value !== null && rows[index - 1]?.value != null,
+  );
+  assert.ok(at > 0, 'no two months in a row have a figure');
+  const [before, last] = [rows[at - 1], rows[at]];
   const explicit = await ask(
     `Compare oil and condensate in ${monthName(before.period)} and ${monthName(last.period)}`,
   );
