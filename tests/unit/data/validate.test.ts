@@ -197,6 +197,13 @@ const faults: Fault[] = [
   ],
   ['a closing tag', shop((route) => (route.promise = '</b>')), /promise: contains an HTML tag/],
   ['a tag in a link', oilReport((s) => (s.url = 'https://a.example/<b>')), /url: is not an https/],
+  ...['https://a.example@b.example/', 'https://a:b@b.example', 'https:///a@b.example/'].map(
+    (url): Fault => [
+      `the user name in ${url}`,
+      oilReport((source) => (source.url = url)),
+      /oil\.json, url: has a user name before the host/,
+    ],
+  ),
   [
     'an impossible date',
     oilReport((s) => (s.checkedOn = '2025-02-30')),
@@ -376,6 +383,21 @@ const faults: Fault[] = [
     'figures from a restricted source',
     oilReport((source) => (source.terms.status = 'restricted')),
     /oil\.json, terms\.policy: the status "restricted" allows "link" only/,
+  ],
+  [
+    'figures from a source without terms to apply',
+    oilReport((source) => (source.terms.status = 'not-applicable')),
+    /oil\.json, terms\.policy: the status "not-applicable" allows "link" only/,
+  ],
+  [
+    'a list of pages in the words of the publisher',
+    registry((source) =>
+      Object.assign(source.terms, {
+        status: 'stated',
+        statement: 'Copying is allowed. Pages read: https://publisher.example/',
+      }),
+    ),
+    /registry\.json, terms\.statement: readers see this text/,
   ],
   [
     'a table from a link-only source',
@@ -740,6 +762,19 @@ const faults: Fault[] = [
     /gas\.json, 2025-01: 2000000 is too large for a national figure in MMSCF/,
   ],
   ['no figure', crude((series) => (row(series).value = null)), /value: does not fit the status/],
+  [
+    'a series without months',
+    crude((series) => (series.observations = [])),
+    /crude\.json, observations: no month has a figure/,
+  ],
+  [
+    'a series without a figure',
+    crude((series) => {
+      for (const item of series.observations)
+        Object.assign(item, { value: null, status: 'missing' });
+    }),
+    /crude\.json, observations: no month has a figure/,
+  ],
   ['a figure marked missing', crude((s) => (row(s).status = 'missing')), /value: does not fit the/],
   [
     'a figure from the future',
@@ -853,6 +888,7 @@ test('one record of every kind passes', () => {
       ...(files['sources/oil.json'] as Entity.Source).terms,
       policy: 'publish',
       status: 'stated',
+      statement: 'Reuse is allowed with a link to https://publisher.example/terms',
     },
   };
   withBlock({ source: 'rounds' })(files);

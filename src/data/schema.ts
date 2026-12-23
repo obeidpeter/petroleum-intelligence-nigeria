@@ -41,7 +41,9 @@ const url = z
   .refine(
     (value) => /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value),
     'is not an https address',
-  );
+  )
+  // "https://regulator.example@other.example/" leads to other.example.
+  .refine((value) => !/^https:\/*[^/?#]*@/.test(value), 'has a user name before the host');
 
 /** A page of this site, or a page and the record it shows. */
 const siteLink = z

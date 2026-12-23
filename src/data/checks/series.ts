@@ -48,6 +48,8 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
         );
       published = value;
     }
+    if (published === undefined)
+      report(file, 'observations', 'no month has a figure; add the series once one is published');
   }
 
   function checkUnit({ id, unit, quantity, display, observations }: Series) {

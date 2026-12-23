@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { describeTerms } from '../../../src/shared/terms.ts';
-import { loadData } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 
 const terms = (changes: Partial<Entity.Source['terms']>): Entity.Source['terms'] => ({
@@ -42,11 +41,4 @@ test('what the site shows follows from the policy of the source', () => {
     describeTerms(terms({ policy: 'link', status: 'restricted' })),
     /^The publisher restricts reuse/,
   );
-});
-
-test('no reader sees the list of pages that were read', async () => {
-  const { sources } = await loadData(new URL('../../../data/', import.meta.url).pathname);
-  assert.ok(sources.length);
-  for (const source of sources)
-    assert.doesNotMatch(describeTerms(source.terms), /Pages read|rendered|https?:/, source.id);
 });
