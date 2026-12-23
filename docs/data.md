@@ -50,6 +50,8 @@ The status `not-applicable` also allows `link` only. It is for a page that the s
 
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
 
+`"ended": true` says that no newer issue will come under this record: the publisher has stopped, or the next one has a record of its own, such as the annual report of the next year. `npm run due` then stops asking for a newer version of the tables from it.
+
 ## Figures and where they come from
 
 Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.

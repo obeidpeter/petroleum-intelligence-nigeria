@@ -9,14 +9,14 @@ The times are estimates for one person who has done it before. They have not bee
 | What                                                                                                                             | Command                | Time             |
 | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------- |
 | Read the issue with the label `weekly-look`. Check that the date at the top is from this week                                    | none, or `npm run due` | 2 minutes        |
-| Do the first tasks on its list                                                                                                   | the text names it      | 10 to 30 minutes |
-| Look at five or ten of the texts, fee tables, map records and sources that are on the list. That spreads the work of half a year | `npm run due`          | 15 to 30 minutes |
+| Do the first tasks on its list. Record also that a file was not there yet: set `checkedOn` in its source                         | the text names it      | 10 to 30 minutes |
+| Look at five or ten of the texts, fee tables, map records and sources that are on the list. That spreads the work of half a year | `npm run due -- --all` | 15 to 30 minutes |
 
 ## Every month
 
 | What                                                                                                            | Command                                                         | Time                    |
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | ----------------------- |
-| Load the new files. Download those of NUPRC and NCDMB in a browser, because these sites ask scripts to stay out | `npm run ingest -- <extractor> ...`, as `npm run due` prints it | 20 to 40 minutes a file |
+| Load the new files. Download those of NUPRC and NCDMB in a browser, because these sites ask scripts to stay out | the one that `npm run due` prints, with the names of your files | 20 to 40 minutes a file |
 | Write an entry in `data/changes/`, and correct each topic in `data/topics/` that is now wrong                   | `npm run validate`                                              | 10 minutes              |
 | Check everything, read the diff, publish                                                                        | `npm run check`                                                 | 20 minutes              |
 | Check the published copy                                                                                        | `npm run smoke -- https://site.example`                         | 5 minutes               |
@@ -29,9 +29,9 @@ January and July suit well: the reports of the last half year are out then.
 
 | What                                                                                                                                                                | Command                             | Time                |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------- |
-| Compare every route, guide section, event and fee table on the list with its sources. Fees change with a new schedule, so open the schedule itself                  | `npm run due -- --json`             | 5 minutes each      |
-| Open every source on the list, the most used ones first. Compare its title, period, gaps and terms. Read the terms page again, because it decides what may be shown | `npm run due -- --json`             | 2 to 5 minutes each |
-| Review the map records. Set `lastVerified` and `reviewBy`                                                                                                           | `npm run due`                       | 5 minutes each      |
+| Compare every route, guide section, event and fee table on the list with its sources. Fees change with a new schedule, so open the schedule itself                  | `npm run due -- --all`              | 5 minutes each      |
+| Open every source on the list, the most used ones first. Compare its title, period, gaps and terms. Read the terms page again, because it decides what may be shown | `npm run due -- --all`              | 2 to 5 minutes each |
+| Review the map records. Set `lastVerified` and `reviewBy`                                                                                                           | `npm run due -- --all`              | 5 minutes each      |
 | Open the links that no script may open: those of the sites that ask automated tools to stay out                                                                     | `npm run check:links`               | 1 minute each       |
 | Read the robots.txt and the terms of the publishers whose files a script loads. Add a place to `keepOut` when a site has closed it                                  | see `scripts/check-links.config.ts` | 30 minutes          |
 | Read this page and [operations.md](operations.md), and correct what is no longer true                                                                               | none                                | 20 minutes          |
