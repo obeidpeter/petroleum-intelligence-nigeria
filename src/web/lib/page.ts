@@ -23,6 +23,11 @@ export interface PageModule<Props> {
   component: ComponentType<Props>;
   /** Every address of this type. The tests open all of them. */
   addresses(site: Site): readonly string[];
+  /**
+   * Addresses with a query, for a page that reads one: each parameter at least once, with a value
+   * that changes the page. The tests open them like the others and measure their time and size.
+   */
+  examples?(site: Site): readonly string[];
   /** What the site search finds on these pages. */
   search?(site: Site): readonly SearchEntry[];
   /** Only for a page that also answers a form sent with POST. */
