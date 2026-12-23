@@ -37,7 +37,10 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure    |
 | `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                           |
 | `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name      |
-| `lexicon/places.ts`                                    | The Niger Delta and other countries                                                              |
+| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words  |
+| `lexicon/towns.ts`                                     | The towns that the records speak of                                                              |
+| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                |
+| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                             |
 | `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                             |
 | `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                 |
 | `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                         |
@@ -98,6 +101,26 @@ The priority settles two intents with the same score: calculations before lookup
 ### Names of ordinary words
 
 Many names in the data are ordinary words: the glossary has "daily average", "reported figure" and "month on month". A span for such a name is `transparent`. It never removes a measure, a time or a calculation, and when the reply does not use it, each of its words is looked at for itself. It gives way to a longer name of a record, a place or a subject, and to nothing else. `isCommon` in `src/shared/kinds.ts` says which kinds have such names.
+
+### Names in the words of a visitor
+
+A record is found by its name, its aliases and the forms below. All of them follow from the data, so a new record needs no code.
+
+| What people write                                 | How it is found                                                                                                                                                                                 |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "block 2A139", "PPL2A139", "Seplat Energy", "CAC" | `lexicon/forms.ts` adds these forms. The short form of a body never takes a name from a map record or another body: "Dangote" is the refinery                                                   |
+| "Geregu 2", "Geregu two"                          | Numerals and number words up to eight are compared as numbers                                                                                                                                   |
+| "Rainoil depot", "pipeline from Ajaokuta to Kano" | `taggers/entities/families.ts`: words from the names, towns and operators of map records beside a word for their kind. A company alone is not enough, because not every record says who runs it |
+| "Warri and Kaduna refineries"                     | The same. Each name in the list gets the last word                                                                                                                                              |
+| "refinery in Eleme"                               | A layer and a place of the kind `town`, with its state. The towns are the capitals and the places in the `geography` of map records                                                             |
+
+- **A name that fits several records reports all of them.** "Rainoil depot" is three depots and "Omoku power plant" two power stations. The span has all the ids, and the intent asks which one is meant. Another word of the question can settle it, "which Rainoil depot is in Oghara", and is then a part of the span.
+- **A name beside an unknown word is not reported.** "Bovas Ibafon depot" is not the depot in Ibafon that has a record. It stays a layer, a town and a word that nobody understood.
+- **A record beats a place over the same words.** Soku is a town, and "Soku gas plant" is the record.
+- **States, towns and countries with the name of something else need a sign.** "Delta", "Plateau", "Rivers", "Brass" and "PH" are places after "in" and with a capital inside a sentence. The three states are also places beside another state and before a word such as "depots". "Niger" and "Benin" are the neighbours beside another country or a word of trade, and the state and the city otherwise.
+- **A word can be a name in one phrase and not in another.** Add the phrase to `lexicon/senses.ts`. It never makes the assistant ignore a word: a word that is no name any more is looked at like any other.
+
+`tests/fixtures/names.ts` lists more than 450 questions with the records and places that each one names. Add a line when you change how names are read, and write it before the code.
 
 ## Word accounting
 
@@ -182,10 +205,11 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 ## Add a synonym
 
 - Two words that mean the same in every question go into `synonyms` in `lexicon/synonyms.ts`. Names in the data go through the same table, so either form can be used there.
-- A name for one record goes into the `aliases` of that record. Give a series every name people use, with and without "production".
+- A name for one record goes into the `aliases` of that record. Give a series every name people use, with and without "production". For a layer, a guide section or an event, it is a few words that people use for the subject: "strategic stocks".
 - Forms of one word, such as "sold" and "sales", go into `wordFamilies`. This only helps to recognise measures.
 - A misspelling needs no entry. Words of 4 to 7 letters may have one mistake and longer ones two, and the first letter has to be right or swapped with the second. Words of up to three letters are never corrected. A word is read as a misspelt month only where a date would stand.
 - When an ordinary word is "corrected" into a name, add it to `common-words.txt`, and run `npm run generate`. A first name goes into `firstNames` in `common-words.ts`.
+- When a name is found in a phrase that means something else, add the phrase to `senses.ts`.
 
 ## Add a kind of content
 
@@ -210,13 +234,15 @@ A module is finished when the questions that belong to its intent are 95% right,
 
 ## Time and size
 
-Measured with Node 22 on the build machine, for the 649 golden questions and for 700 hostile texts of 420 characters, the longest the worker accepts.
+Measured with Node 22 on the build machine while other programs kept it busy, for the golden questions and for 27 hostile texts of 420 characters, the longest the worker accepts. The first two columns are processor time and go from the best to the median of 20 runs in one process. The others are the best of three.
 
 | Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
 | --------------------- | ----------- | -------------- | ------------------------ | --------------- | ---------------- |
-| Today's records       | 8 to 16 ms  | 8 to 12 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
-| The large made-up set | 17 to 26 ms | 8 to 13 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
+| Today's records       | 11 to 38 ms | 4 to 12 ms     | 0.2 to 0.3 ms            | 0.4 to 0.6 ms   | 4 to 11 ms       |
+| The large made-up set | 6 to 16 ms  | 1 to 2 ms      | 0.1 to 0.2 ms            | 0.3 to 0.5 ms   | 3 to 4 ms        |
 
-Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing and at a generous limit for each question.
+A new process needs more, because nothing in it has run before: 23 to 41 ms for preparing today's records and 10 to 25 ms for the first question, which prepares the towns and the words of the map records.
 
-The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened.
+Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing the made-up set, at 40 ms for preparing today's records together with a first question, and at a generous limit for each question.
+
+The code is 99 KB when it is fully minified, and 129 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,765 words comes close to a name in the data, so it can be shortened.
