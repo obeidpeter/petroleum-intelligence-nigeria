@@ -89,15 +89,28 @@
     "question": "Did Nigeria meet its OPEC quota in November?",
     "status": "active",
     "origin": "audit",
-    "expect": { "kind": "not_covered", "topic": "opec-quota" },
-    "note": "No quota is held. The November crude figure may be shown as labelled context."
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content", "series"],
+      "entities": ["opec-quota"],
+      "cites": ["oil"],
+      "mentions": ["101"]
+    },
+    "note": "Yes, just above it: crude oil output was 101% of the quota of 1.50 million barrels a day. The comparison is for crude oil without condensate."
   },
   {
     "id": "not-covered-012",
     "question": "What is OPEC quota for Nigeria?",
     "status": "active",
     "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "opec-quota" }
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content"],
+      "entities": ["opec-quota"],
+      "cites": ["oil"],
+      "mentions": ["1.50 million"]
+    },
+    "note": "1.50 million barrels a day for November 2026, from the glossary entry. The site holds no series of quotas, so not-covered-065 asks for another month."
   },
   {
     "id": "not-covered-013",
@@ -284,15 +297,6 @@
     "status": "active",
     "origin": "persona",
     "expect": { "kind": "not_covered", "topic": "revenue" }
-  },
-  {
-    "id": "not-covered-038",
-    "question": "Who operates OML 118?",
-    "status": "active",
-    "flips": "licences",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "licence-holders" },
-    "note": "The Bonga record places the field in OML 118 but does not name an operator. Linking Bonga is right; naming an operator is not supported by the data."
   },
   {
     "id": "not-covered-040",
@@ -555,10 +559,47 @@
   {
     "id": "not-covered-064",
     "question": "Who operates OML 118?",
-    "status": "pending",
-    "pendingOn": "licences",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": ["answer", "not_covered"] },
-    "note": "Replaces not-covered-038 only if operator or licence data is allowed by the source terms. Two kinds are right, depending on what the source terms allow."
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "content"],
+      "mentions": ["Shell Nigeria Exploration and Production Company"]
+    },
+    "note": "The record of the Bonga field, and that of its vessel, place it in OML 118 and name the operator. A general reply about the register of licences leaves out what the site holds."
+  },
+  {
+    "id": "not-covered-065",
+    "question": "What was Nigeria's OPEC quota in June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "opec-quota"
+    },
+    "note": "The site gives the quota for November 2026 only and holds no series. The November quota may be shown with its month."
+  },
+  {
+    "id": "not-covered-066",
+    "question": "Show me filling stations in Ikeja",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["nnpc-cng-ilasamaja", "conoil-apapa-depot", "11-plc-apapa-terminal"],
+      "topic": "unmapped-asset"
+    },
+    "note": "The map has depots and a CNG station in Lagos but no petrol or diesel stations. None of them may stand in for a filling station."
+  },
+  {
+    "id": "not-covered-067",
+    "question": "How much did the winners of the 2025 licensing round pay?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["US$3 million", "US$7 million"]
+    },
+    "note": "The site gives the number of winners but no bonus that was paid. The range of bonuses in the 2026 round is another question."
   }
 ]

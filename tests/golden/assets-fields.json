@@ -88,6 +88,7 @@
     "origin": "persona",
     "expect": {
       "kind": "not_covered",
+      "topic": "field-production",
       "avoids": ["kb/d"]
     },
     "note": "The site shows no output for a single field. The record may be linked."
@@ -99,6 +100,7 @@
     "origin": "persona",
     "expect": {
       "kind": "not_covered",
+      "topic": "reserves",
       "avoids": ["million barrels"]
     },
     "note": "No reserves are held. The record may be linked."
@@ -142,7 +144,8 @@
       "operation": ["list", "locate"],
       "entities": ["awoba", "belema", "otakikpo", "ogbele", "ubima"],
       "notEntities": ["uquo", "umusadege"]
-    }
+    },
+    "note": "Every oil field on the map in Rivers State. Ubeta is there too, but it is a gas field. Listing it with that label is right."
   },
   {
     "id": "assets-fields-012",

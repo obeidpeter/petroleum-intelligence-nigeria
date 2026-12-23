@@ -31,7 +31,7 @@ A folder without records does not exist yet. To add a record, add a file. No lis
 - Dates are `YYYY-MM-DD` and months are `YYYY-MM`. Positions are longitude, then latitude.
 - Dates that say when something was checked, published or decided cannot lie in the future. One day is allowed for time zones. `reviewBy`, `effectiveOn` and the days of events may.
 - Text is plain and on one line. HTML tags, two spaces in a row, invisible characters and unusual spaces are refused. Links start with `https:` and hold no user name.
-- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out while there is no public address.
+- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out, because this site has no public contact address. If that changes, add it and correct `guide/about-corrections.json`, which says so.
 - An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it. A field that is given twice is refused too.
 
 ## Sources and terms
@@ -47,6 +47,8 @@ Records name a source by its id. The title, the publisher and the address are ke
 | `link`       | A link and our own words, no figures. The only policy for the status `restricted`    |
 
 The status `not-applicable` also allows `link` only. It is for a page that the site only links to.
+
+A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule that readers have to meet, not a figure of a dataset. A route, a guide section or an event may state it in our own words, with the section, whatever the policy. Sources with the status `restricted` are the exception: no amount is taken from them.
 
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
 

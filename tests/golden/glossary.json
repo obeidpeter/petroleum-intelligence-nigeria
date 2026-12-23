@@ -144,10 +144,12 @@
     "origin": "audit",
     "expect": {
       "kind": "answer",
-      "intent": ["glossary", "meta"],
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["barrels-a-day"],
       "mentions": ["thousand barrels per day"]
     },
-    "note": "No glossary term yet, but the unit is spelt out in the oil source record. A production figure is wrong here."
+    "note": "The unit is an alias of the entry for barrels a day. A production figure is wrong here."
   },
   {
     "id": "glossary-012",

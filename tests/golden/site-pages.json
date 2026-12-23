@@ -63,7 +63,7 @@
       "mentions": ["contact address"],
       "avoids": ["@"]
     },
-    "note": "No contact address exists yet. The answer says so and gives no invented address."
+    "note": "The site has no contact address. The answer says so and gives no invented address."
   },
   {
     "id": "site-pages-006",
