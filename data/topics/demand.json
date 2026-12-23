@@ -17,6 +17,10 @@
       "to": "explore/domestic"
     },
     {
+      "label": "Petrol trucked out, by day",
+      "to": "explore/petrol-consumption"
+    },
+    {
       "label": "How fuel supply figures are read",
       "to": "guide/methods-fuel-supply"
     },
