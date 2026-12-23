@@ -158,6 +158,9 @@ export const synonyms: Record<string, string> = {
 
   // "Natural gas" and "gas" are one product, in names as well: "compressed natural gas".
   'natural gas': 'gas',
+  // Another product than both words say
+  'natural gas liquids': 'ngl',
+  'gas liquids': 'ngl',
 
   // Names that people write as one word, or as two
   portharcourt: 'port harcourt',
@@ -168,7 +171,8 @@ export const synonyms: Record<string, string> = {
   'total energies': 'totalenergies',
   'ob 3': 'ob3',
 
-  // Spelling. Three letters are too few to be corrected.
+  // Spelling. Three letters are too few to be corrected, and a prise is an English word.
+  prise: 'price',
   gass: 'gas',
   // "Last" with an ending, so it counts as a known word.
   lastest: 'latest',

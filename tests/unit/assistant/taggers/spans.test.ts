@@ -59,6 +59,29 @@ test('a name made of ordinary words never removes another span', () => {
   assert.deepEqual(resolve([name(1, 2), tagger()], [term, tagger()]).length, 2);
 });
 
+test('a measure known by a part of its name gives way to every longer name', () => {
+  const guess = (start: number, end: number) =>
+    spanOf(five, 'measure', range(start, end), { ids: ['crude', 'gas'], partial: true });
+  const measure = (start: number, end: number) =>
+    spanOf(five, 'measure', range(start, end), { ids: ['crude'] });
+  const term = spanOf(
+    five,
+    'entity',
+    range(0, 3),
+    { kind: 'term', ids: ['x'] },
+    { transparent: true },
+  );
+  const topic = spanOf(five, 'topic', [1, 3], { ids: ['fuel-prices'] }, { transparent: true });
+  // "Production" in "deferred production", and "petrol" in "the price of petrol"
+  assert.deepEqual(resolve([guess(1, 2), tagger()], [term, tagger()]), [term]);
+  assert.deepEqual(resolve([guess(1, 2), tagger()], [topic, tagger()]), [topic]);
+  assert.deepEqual(resolve([measure(1, 2), tagger()], [term, tagger()]).length, 2);
+  // As long as the name, or with a word of its own, it stays. It removes nothing itself.
+  assert.deepEqual(resolve([guess(0, 3), tagger()], [term, tagger()]).length, 2);
+  assert.deepEqual(resolve([guess(2, 5), tagger()], [term, tagger()]).length, 2);
+  assert.deepEqual(resolve([guess(0, 3), tagger()], [spanAt(1, 2), tagger()]).length, 2);
+});
+
 test('a tagger can decide between its span and a rival', () => {
   const [short, long] = [spanAt(1, 2), spanAt(0, 3, 'operation')];
   assert.deepEqual(resolve([short, tagger(() => 'own')], [long, tagger()]), [short]);

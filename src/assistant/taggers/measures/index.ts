@@ -12,10 +12,11 @@
 import type { Context, MeasureValue, Question, Span, Tagger, Token } from '../../contract.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
-import { operationWords, smallWords, timeWords } from '../../lexicon/words.ts';
+import { smallWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
 import { range, spanOf } from '../span.ts';
 import { excludingWords, includingWords, measureNames, type MeasureNames } from './names.ts';
+import { addPartsOfNames } from './parts.ts';
 import { findShares, shareWords } from './shares.ts';
 
 /** Words that were taken for one measure, or for several when the name does not decide. */
@@ -301,8 +302,18 @@ function joinInAndExclusions(
       (at) =>
         !isNot(at) && (excludingWords.has(words.text(at)) || includingWords.has(words.text(at))),
     );
+    // "Compare crude with condensate" names two things.
+    const isCompared =
+      cue !== undefined &&
+      words.text(cue) === 'with' &&
+      range(0, cue).some((at) => /^compar/.test(words.text(at)) && words.sameSentence(at, cue));
+    // "June crude without May crude" leaves out a month and no product.
     const isJoined =
-      cue !== undefined && between.every((at) => at === cue || words.isPassable(at) || isNot(at));
+      cue !== undefined &&
+      !isCompared &&
+      between.every(
+        (at) => at === cue || isNot(at) || (words.isPassable(at) && words.text(at) !== 'may'),
+      );
     const [id, other] = [before?.ids.join(), reading.ids.join()];
     const meant = !isJoined
       ? undefined
@@ -321,55 +332,4 @@ function joinInAndExclusions(
     } else result.push(reading);
   }
   return result;
-}
-
-// ---------- Parts of names ----------
-
-/**
- * "Export the figure for June" and "which one should I use" say what the visitor wants to do. No gas
- * is exported or used there.
- */
-const isRequest = (words: Words, index: number): boolean =>
-  ['export', 'use'].includes(words.text(index)) && (index === 0 || words.text(index - 1) === 'i');
-
-/**
- * Words that occur in names of measures and were not used yet: "production" alone, or "petrol". They
- * stand for every measure with that word, so that the visitor can be asked which one is meant. A
- * bare product next to such a word belongs to it: "cooking gas" is not gas production.
- */
-function addPartsOfNames(
-  readings: readonly Reading[],
-  words: Words,
-  names: MeasureNames,
-): Reading[] {
-  const isBare = (reading: Reading) => reading.bare && reading.tokens.length === 1;
-  // An id that nothing was added to, such as "domestic", is a part of a name like any other.
-  const named = readings.filter((reading) => reading.by !== 'id');
-  const taken = new Set(
-    named.filter((reading) => !isBare(reading)).flatMap((reading) => reading.tokens),
-  );
-  const bare = new Set(named.filter(isBare).flatMap((reading) => reading.tokens));
-  const parts: Reading[] = [];
-  words.tokens.forEach(({ text }, index) => {
-    const isOrdinary = [smallWords, operationWords, timeWords].some((list) => list.has(text));
-    if (taken.has(index) || isOrdinary || isRequest(words, index)) return;
-    const root = words.roots[index] as string;
-    const ids = names.offered.get(root);
-    if (!ids) return;
-    const before = parts.at(-1);
-    const both =
-      before?.tokens.at(-1) === index - 1 ? ids.filter((id) => before.ids.includes(id)) : [];
-    if (before && both.length) {
-      before.ids = both;
-      before.tokens.push(index);
-    } else parts.push({ ids: [...ids], tokens: [index], by: 'part' });
-  });
-  // A bare product without such a neighbour stays what it is.
-  const isAlone = ({ tokens }: Reading) => tokens.length === 1 && bare.has(tokens[0] as number);
-  const joined = parts.filter((part) => !isAlone(part));
-  const covered = new Set(joined.flatMap((part) => part.tokens));
-  return [
-    ...named.filter((reading) => !isBare(reading) || !covered.has(reading.tokens[0] as number)),
-    ...joined,
-  ];
 }

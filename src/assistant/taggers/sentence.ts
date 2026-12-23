@@ -133,12 +133,16 @@ export class Sentence {
     );
   }
 
-  /** The sentence speaks of a figure, and not of a licence, a plant or a price. */
+  /**
+   * The sentence speaks of a figure, and not of a licence, a plant or a price. Only the price of
+   * crude oil is a figure as well.
+   */
   isAboutFigures(): boolean {
     return (
       this.indexes().some((at) => this.isMeasured(at)) &&
       !this.has(otherNouns) &&
-      !this.has('price|prices|cost|costs|capital')
+      !this.has('cost|costs|capital') &&
+      (!this.has('price|prices') || this.has('crude|oil|bonny'))
     );
   }
 

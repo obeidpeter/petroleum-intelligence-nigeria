@@ -4,7 +4,7 @@
 import type { QuestionValue, Span, Tagger } from '../../contract.ts';
 import { isActivity, namesQuantity } from '../../lexicon/roots.ts';
 import { operationWords } from '../../lexicon/words.ts';
-import { phraseList } from '../phrases.ts';
+import { breaks, phraseList } from '../phrases.ts';
 import { sentencesOf, type Sentence } from '../sentence.ts';
 import { spanOf } from '../span.ts';
 import { readUnitAt } from '../units/read.ts';
@@ -158,7 +158,8 @@ function readMeaning(sentence: Sentence, at: number): Found | undefined {
     if (word(index) !== 'mean' || /^(the|a|or)$/.test(word(index - 1))) return false;
     if (word(index - 1) === 'you') return true;
     const isVerb = /^(do|does|did)$/.test(word(at + 1)) ? index > at + 2 : verb.length === 0;
-    return isVerb && (index === last || /^(when|if|that|by|for|in)$/.test(word(index + 1)));
+    const isClosed = index === last || breaks(sentence.gap(index + 1));
+    return isVerb && (isClosed || /^(when|if|that|by|for|in|on)$/.test(word(index + 1)));
   });
   if (means === undefined) return undefined;
   const after = /^(by|for|when|if|that)$/.test(word(means + 1)) ? [means + 1] : [];

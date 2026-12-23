@@ -32,7 +32,7 @@ const oil = 'crude|oil|condensate|petroleum';
 const product = `${oil}|gas|lng`;
 const motorFuel = 'petrol|pms|fuel|diesel|ago|kerosene|kero|dpk|petroleum product';
 const cooking = 'cooking gas|lpg';
-const price = 'price|prise|cost|expensive|cheap|cheaper|worth';
+const price = 'price|cost|expensive|cheap|cheaper|worth';
 // "Barels" passes for a word, because "barely" is one.
 const produce = 'produce|production|productive|output|pump|yield|barrel|barel';
 const change =
@@ -63,7 +63,7 @@ export const subjects: readonly Subject[] = [
     id: 'other-crude-prices',
     ways: [
       '<field>|<terminal>|qua iboe & price|per barrel|(sell|sold) (for|at)',
-      `(${oil}) (price|prise)|price of _3 (${oil}) & today|live|right now|spot|daily`,
+      `(${oil}) price|price of _3 (${oil}) & today|live|right now|spot|daily`,
     ],
   },
   {

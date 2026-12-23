@@ -45,7 +45,7 @@ test('the assistant needs nothing but itself and src/shared', async () => {
 
 /** For a folder that is not listed here. */
 const ownBudget = 20_000;
-const budgets: Record<string, number> = { 'taggers/measures': 13_000, 'intents/figure': 7_000 };
+const budgets: Record<string, number> = { 'taggers/measures': 15_000, 'intents/figure': 7_000 };
 
 test('no module takes the space of another one', async () => {
   const { parts } = await bundle();

@@ -121,6 +121,8 @@ test('what a word means can be asked in many ways', () => {
     'what is the full form of PMS',
     'PMS stands for what?',
     'What is meant by a daughter station?',
+    'What does OPL mean, and is it the same as a PPL?',
+    'What does NPT mean on a drilling rig?',
   ])
     assert.deepEqual(
       words(text).filter((word) => word !== 'what?'),

@@ -83,6 +83,7 @@ test('what is left out or included decides between a whole and its parts', () =>
       'crude oil only, excluding condensate': ['crude'],
       'crude not including condensate': ['crude'],
       'crude including condensate': ['combined'],
+      'Compare crude oil with condensate in June': ['crude', 'condensate'],
       'crude plus condensate': ['combined'],
       // Condensate is what the source has besides crude, so this is one figure.
       'condensate excluding crude oil in June': ['condensate'],
@@ -169,6 +170,59 @@ test('"export" and "use" as something the visitor does name no gas', () => {
     'Export volume of gas in August': ['gas-exports'],
     'How much gas is used in the field': ['gas-field-use'],
   });
+});
+
+test('a word that only tells figures apart is no figure on its own', () => {
+  check(
+    {
+      // From "rigs at work", "rigs in storage", "gas field use" and "crude delivered to refineries".
+      'Is the Port Harcourt refinery working?': [],
+      'What is the storage capacity of the terminal?': [],
+      'What is the delivery status of the AKK pipeline?': [],
+      'What sources do you use?': [],
+      'working rigs': ['rigs-active'],
+      'rigs in storage': ['rigs-stacked'],
+    },
+    real,
+  );
+  check({ 'which gas power plants are in Delta': ['gas-to-power?'] }, real);
+});
+
+test('a word for a figure belongs to the product that is named with it', () => {
+  check(
+    {
+      'How much oil does Shell produce?': ['combined'],
+      'Does Bonga produce gas?': ['gas'],
+      'petrol production in June': [
+        'petrol-supply/petrol-supply-domestic/petrol-imports/petrol-consumption/petrol-stock-days?',
+      ],
+      // Only the use of other products is measured, and no sale of oil.
+      'gas consumed in June': ['gas'],
+      'oil sales in June': ['combined'],
+      'What is the oil price, and how much do we produce?': [
+        'price-crude',
+        read('production', real).join(),
+      ],
+    },
+    real,
+  );
+  const [oil] = tagged('How much oil does Shell produce?', 'measure', real);
+  assert.equal(oil?.surface, 'oil produce');
+});
+
+test('a month that is left out does not make another product of crude oil', () => {
+  check({ 'June crude production without May crude production': ['crude', 'crude'] }, real);
+});
+
+test('what the visitor wants to do names no figure', () => {
+  check(
+    {
+      'I want to supply valves to Shell': [],
+      'Can you export the test?': [],
+      'permit to sell software': [],
+    },
+    real,
+  );
 });
 
 test('words that fit several measures are reported and not decided', () => {

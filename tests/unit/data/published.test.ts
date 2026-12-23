@@ -106,6 +106,19 @@ const problemsOf = (edit: (files: DataFiles) => void): string[] => {
   return [];
 };
 
+test('no figure has an alias that hides the word "total"', () => {
+  for (const [path, item] of Object.entries(published)) {
+    if (!path.startsWith('series/')) continue;
+    const { name, shortName, aliases } = item as Entity.Series;
+    const names = [name, shortName, ...aliases].map((it) => it.toLowerCase());
+    assert.deepEqual(
+      names.filter((it) => names.includes(it.replace(/^total /, '')) && it.startsWith('total ')),
+      [],
+      path,
+    );
+  }
+});
+
 test('the published data is valid', () =>
   assert.deepEqual(
     problemsOf(() => {}),

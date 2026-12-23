@@ -157,7 +157,7 @@ export const rules: readonly Rule[] = [
   read('(throughout|over|within|across)(?! N)', () => 'during'),
   // "May" and "march" are months next to a date and after words like "in".
   read(
-    `(may|march)(?=_'?[YNO]?\\d|_${near}(in )?${date})|(?<=\\b(in|for|of|since|until|by|from|during|before|after|last|this|next|early|late|versus|than) |${date}_${near}|(from|between|${date})_.* (to|until|and) )(may|march)(?!${isVerb})`,
+    `(may|march)(?=_'?[YNO]?\\d|_${near}(in )?${date})|(?<=\\b(in|for|of|since|until|by|from|during|before|after|last|this|next|early|late|versus|against|with|than) |${date}_${near}|(from|between|${date})_.* (to|until|and) )(may|march)(?!${isVerb})`,
     monthNamed,
   ),
   // "Oil production in May" without "in": at an end, or right before what is measured.

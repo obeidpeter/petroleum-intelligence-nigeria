@@ -134,6 +134,16 @@ test('phrases that only introduce a question may be left out, and some are menti
   ]);
 });
 
+test('the small words before a calculation may be left out', () => {
+  const uses = ['measure', 'period', 'operation'] as const;
+  for (const text of [
+    'Which month may have had the highest crude oil production in 2026?',
+    'Which quarter had the lowest crude oil production in 2026?',
+    'What is the gap between the highest and the lowest crude oil production in 2026?',
+  ])
+    assert.deepEqual(left(text, { uses: [...uses] }).blocking, [], text);
+});
+
 test('the same words are no phrase where they say something', () => {
   const cases: Record<string, string> = {
     'how much crude oil does Nigeria have in June': 'have',

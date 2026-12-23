@@ -55,7 +55,7 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
     const [at] = near ? all.sort((a, b) => far(a, near) - far(b, near)) : all;
     if (at === undefined || (near && extremes().some((item) => far(at, item) < far(at, near))))
       return [];
-    const words = [at, free(at + 1, 'with|when|where')];
+    const words = [at, free(at + 1, 'with|when|where|had|has|have|saw')];
     const before = at - 1 - Number(s.number(at - 1) !== undefined);
     if (free(before, 'which|what') !== undefined) words.push(before, at - 1);
     if (s.is(before, 'many') && s.is(before - 1, 'how')) words.push(before - 1, before);
@@ -273,7 +273,17 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
 
   // "How does that compare" comes first, because a change takes a "how" as well.
   for (const compare of of('compare'))
-    if (s.is(compare.start, 'compare|compares')) join(compare, [], [question(compare)]);
+    if (s.is(compare.start, 'compare|compares|comparing')) {
+      // "Compare June with May". In "compare oil from June to May", the "to" belongs to a time.
+      const other =
+        s.find('with|against|versus', compare.end) ??
+        (s.has('from|between') ? undefined : s.find('to', compare.end));
+      const against = of('compare').filter(({ start }) => start === other);
+      join(compare, against, [
+        question(compare),
+        against.length ? undefined : free(other, 'with|to'),
+      ]);
+    }
   joinOpposites();
   joinRange();
   joinLargestChange();

@@ -42,7 +42,7 @@ export const freePhrases: readonly string[] = [
   // "to" and "by" say more, so they are free only before the country.
   'of|for|in|on|at|about|and|or|but|so|then|also|as (word)',
   'as of|at (word)',
-  'between (used)',
+  'between the|a|an? (used)',
 
   // Every figure here is about the whole country.
   'nigeria|national|nationally|nationwide|countrywide|we',
@@ -149,7 +149,7 @@ export const figurePhrases: readonly string[] = [
   'do? you have|hold|got',
   'is|are|was|were there',
   'is|are|was|were',
-  'has|had (used)',
+  'may? have? has|have|had the|a|an? (used)',
 ];
 
 /** Every word in the phrases, so that none of them is taken for a misspelt name. */

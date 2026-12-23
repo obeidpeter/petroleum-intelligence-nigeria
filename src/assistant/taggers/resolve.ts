@@ -21,6 +21,9 @@ interface Tagged {
  *    longer transparent span and by a longer proper name, and by nothing else.
  * 5. A topic removes nothing by its length. It says what the whole question is about, and "petrol
  *    stations in Kano" still names a business route and a state.
+ * 6. A measure known by a part of its name only is a guess. It removes nothing, and every longer
+ *    span over all its words removes it: "production" in "deferred production", "petrol" in "petrol
+ *    stations", and "price" in a subject such as "the price of petrol".
  */
 export function resolveOverlaps(
   all: readonly Tagged[],
@@ -46,6 +49,9 @@ export function resolveOverlaps(
   const losesTo = (span: Span, rival: Span) => {
     if (settled.get(span)?.has(rival)) return true;
     if (settled.get(rival)?.has(span)) return false;
+    if (isGuess(rival)) return false;
+    if (isGuess(span) && span.tokens.every((at) => rival.tokens.includes(at)))
+      return rival.tokens.length > span.tokens.length;
     if (rival.transparent && !span.transparent) return false;
     if (span.transparent && !rival.transparent && !isProperName(rival)) return false;
     if (rival.type === 'topic') return false;
@@ -79,6 +85,8 @@ function rivalsOf(all: readonly Tagged[]): (item: Tagged) => Tagged[] {
     ),
   ];
 }
+
+const isGuess = (span: Span) => span.type === 'measure' && span.value.partial === true;
 
 const isProperName = ({ type }: Span) => type === 'entity' || type === 'place';
 

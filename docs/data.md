@@ -93,6 +93,7 @@ The assistant finds a record by its names and `aliases`. An alias is what people
 
 - Write an alias as it stands in a question, with the small words inside it: "transfer of a lease". Every word is compared.
 - Do not list what the assistant works out itself: "block 2A139", "Seplat Energy" without "Plc", "II" for "2", or a map record named by its town and kind. [assistant.md](assistant.md#names-in-the-words-of-a-visitor) has these forms.
+- A figure gets no alias that is another of its names with "total" before it. The assistant reads "total" as a sum, and such an alias would hide it: "total gas production in 2026" is the gas of the whole year.
 - Two events may share an alias, such as the monthly and the yearly "royalty return". For all other kinds that is a problem.
 
 ## Links between pages
