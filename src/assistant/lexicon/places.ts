@@ -1,6 +1,12 @@
 // Places that are not records in data/: parts of Nigeria that are neither a state nor a zone, and
 // other countries. An answer about Nigeria is wrong for all of them.
 
+/** Other ways to write the name of a state, beside those in data/states.json. */
+export const stateForms: Readonly<Record<string, readonly string[]>> = {
+  'cross-river': ['cross rivers'],
+  rivers: ['river state'],
+};
+
 /** The nine states that the Niger Delta Development Commission serves. */
 export const regions = [
   {

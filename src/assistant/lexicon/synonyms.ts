@@ -150,6 +150,15 @@ export const synonyms: Record<string, string> = {
   // "Natural gas" and "gas" are one product, in names as well: "compressed natural gas".
   'natural gas': 'gas',
 
+  // Names that people write as one word, or as two
+  portharcourt: 'port harcourt',
+  akwaibom: 'akwa ibom',
+  crossriver: 'cross river',
+  crossrivers: 'cross river',
+  'rain oil': 'rainoil',
+  'total energies': 'totalenergies',
+  'ob 3': 'ob3',
+
   // Spelling. Three letters are too few to be corrected.
   gass: 'gas',
   utilization: 'utilisation',
