@@ -68,14 +68,18 @@ export type Rule = readonly [
 ];
 
 /** Puts one item in the place of the words that each match of the rule covers. */
-export function rewrite(items: readonly Item[], [pattern, make]: Rule, today: Today): Item[] {
+export function rewrite(
+  items: readonly Item[],
+  [pattern, make]: Rule,
+  today: Today,
+): readonly Item[] {
   const matches = [
     ...items
       .map(({ gap, text }) => gap + text)
       .join('')
       .matchAll(pattern),
   ];
-  if (!matches.length) return [...items];
+  if (!matches.length) return items;
   let length = 0;
   const edges = new Map<number, number>();
   for (const [index, { gap, text }] of items.entries()) {
@@ -87,7 +91,7 @@ export function rewrite(items: readonly Item[], [pattern, make]: Rule, today: To
     // A match has to start and end with whole items.
     const start = edges.get(match.index);
     const end = edges.get(match.index + match[0].length);
-    if (start === undefined || end === undefined) continue;
+    if (start === undefined || !end) continue;
     const own = items.slice(start, end) as [Item, ...Item[]];
     const made = make(match, today, own);
     if (!made) continue;
@@ -104,13 +108,15 @@ export function rewrite(items: readonly Item[], [pattern, make]: Rule, today: To
 
 // ---------- From words to the line ----------
 
-/** 1 to 12 by name, by the first three letters, and by "sept". */
-const monthOf = (word: string): number =>
-  monthNames.findIndex(
+/** Months are known by name, by the first three letters, and by "sept". */
+function monthOf(word: string): string | undefined {
+  const index = monthNames.findIndex(
     (name) =>
       name.toLowerCase().startsWith(word) &&
       (/^(...|sept)$/.test(word) || word.length === name.length),
-  ) + 1;
+  );
+  return index < 0 ? undefined : partOf(1, index + 1);
+}
 const numerals = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
 const ordinals = 'first second third fourth'.split(' ');
 
@@ -122,13 +128,14 @@ const isUnit = (word = '') =>
       word,
     ));
 /** And after one of these: "₦2025", "OML 118", "PIA 2021". */
-const beforeAmounts = /^(naira|oml|opl|ppl|pml|block|section|number|no|act|pia|law)$/;
+const beforeAmounts = /^(naira|[op][mp]l|block|section|number|no|act|pia|law)$/;
 function textOf(tokens: readonly Token[], at: number): string {
   const { text, surface, gap: sign } = tokens[at] as Token;
   const [before = '', after] = [tokens[at - 1]?.text, tokens[at + 1]?.text];
   // "May" and "march" are verbs as well, see rules.ts.
   if (/^(may|march)$/.test(text)) return text;
-  if (monthOf(text)) return `M${monthOf(text)}x1`;
+  const month = monthOf(text);
+  if (month) return month;
   if (/^(19|20)\d\d$/.test(text)) {
     const isOther = surface.includes(',') || beforeAmounts.test(before);
     return isOther || isUnit(after) ? text : `Y${text}`;
@@ -146,10 +153,10 @@ function textOf(tokens: readonly Token[], at: number): string {
   const digits = (early ?? late)?.slice(-2);
   const own = /^(q[1-4]|[1-4]q|h[12]|[12]h)$/.test(name)
     ? partOf(name.includes('q') ? 3 : 6, Number(/\d/.exec(name)?.[0]))
-    : monthOf(name) && `M${monthOf(name)}x1`;
+    : monthOf(name);
   if (own) return digits ? `${own} Y20${digits}` : own;
   if (name === 'fy' && digits) return `Y20${digits}`;
-  return text.replace(/^(day|week|weekend|month|quarter|year|decade)s$/, '$1');
+  return text.replace(/^(day|week(end)?|month|quarter|year|decade)s$/, '$1');
 }
 
 /** The third quarter: `partOf(3, 3)`. */
@@ -159,7 +166,7 @@ export const partOf = (size: number, place: number) =>
 export function readLine({ tokens }: Question, { lexicon, now }: Context): [Item[], Today] {
   const items: Item[] = [];
   for (const [at, { text, gap: raw }] of tokens.entries()) {
-    const [last, before] = [items.at(-1), tokens[at - 1]];
+    const last = items.at(-1);
     // The full stop of "Nov. 2026" ends no sentence.
     const isShort = /^M/.test(last?.text ?? '') && (raw[1] || /^\d/.test(text));
     const sign = isShort ? raw.replace('.', '') : raw;
@@ -168,11 +175,14 @@ export function readLine({ tokens }: Question, { lexicon, now }: Context): [Item
       last.end++;
       continue;
     }
-    let gap = ' ';
-    if (/[.;?!]/.test(sign)) gap = ';';
-    else if (/[,:()]/.test(sign)) gap = ',';
-    else if (/^[-/]$/.test(sign)) gap = sign;
-    items.push({ gap: before ? gap : '', text: textOf(tokens, at), start: at, end: at + 1 });
+    const gap = /[.;?!]/.test(sign)
+      ? ';'
+      : /[,:()]/.test(sign)
+        ? ','
+        : /^[-/]$/.test(sign)
+          ? sign
+          : ' ';
+    items.push({ gap: last ? gap : '', text: textOf(tokens, at), start: at, end: at + 1 });
   }
   const month = countOf(now.slice(0, 7));
   // "Is the December figure out yet?" is about the month that is not over, not one a year back.

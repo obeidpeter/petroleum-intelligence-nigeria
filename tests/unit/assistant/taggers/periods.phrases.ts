@@ -332,7 +332,7 @@ export const phrases = {
   Ever: `
     the highest oil [ever] = all
     the highest oil [on record] = all
-    the [all-time] high for oil = all
+    [all-time] oil production = all
     the most oil of [all time] = all
     the lowest oil [in history] = all
     the lowest oil in Nigeria's [history] = all
@@ -594,6 +594,7 @@ export const phrases = {
     [previously], oil production = unread
     the oil [future] = unread
     oil over [6 months] = unread
+    was oil up for more than [three months] = unread
   `,
 
   '"May", "march" and other ordinary words': `

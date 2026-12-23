@@ -121,6 +121,9 @@ function soFar(today: Today) {
 
 const near = '((and|or|to|versus|until|reach) )?';
 const date = `(${month}|Y#)`;
+/** Friday, Monday, Tuesday, Saturday, and yesterday as well. */
+const weekday = '(fri|\\w+[nrs])day';
+const known = '(available|published|reported)';
 const isVerb = '( (i|we|you|he|she|it|they|be|have|not|also|well)\\b)';
 
 /** "Last last month" and "the month before last" are the same. */
@@ -190,11 +193,11 @@ export const rules: readonly Rule[] = [
   }),
   read(`{${month}}-N{[23]\\d}`, ([, own, digits]) => `${own} Y20${digits}`),
   read(
-    `((O#|last|final) (N# )?(day|week|weekend|half|part) of|${edge}|(\\w+day_)?[NO]#( of)?) ${month}(_${itsYear})?|${month} [NO]#(?! year)(_Y#)?`,
+    `((O#|last|final) (N# )?(day|week(end)?|half|part) of|${edge}|(\\w+day_)?[NO]#( of)?) ${month}(_${itsYear})?|${month} [NO]#(?! year)(_Y#)?`,
     dayIn,
   ),
   read(
-    `(last|past|previous|next|coming|following) N# (day|week|weekend)|N# (day|week) (ago|back|earlier|later)|((last|this|next|past|every) )?((mon|tues|wednes|thurs|fri|satur|sun)day|weekend|week|fortnight)|today|yesterday|tomorrow|weekly`,
+    `(last|past|previous|next|coming|following) N# (day|week(end)?)|N# (day|week) (ago|back|earlier|later)|((last|this|next|past|every) )?(${weekday}|weekend|week)|today|tomorrow|weekly`,
     () => finer(),
   ),
 
@@ -248,7 +251,7 @@ export const rules: readonly Rule[] = [
     }),
   ),
   read(
-    `(month|quarter) before last|{last|past|latest|most recent|last last|this|current|next|previous|preceding|prior|following|recent|coming} ((N#|{few|several|recent}) )?(month|quarter|half|year|decade)`,
+    `(month|quarter) before last|{last|past|latest|most recent|last last|this|current|next|${prior}|following|recent|coming} ((N#|{few|several|recent}) )?(month|quarter|half|year|decade)`,
     ([text, lead = '', isVague], today) => {
       const { number, count, size, length } = amountIn(text);
       const by = leads[lead];
@@ -311,7 +314,7 @@ export const rules: readonly Rule[] = [
     ([, isClear], { hasMeasure }) => (isClear || hasMeasure ? all : undefined),
   ),
   read(
-    '(latest|most recent)( (available|published|reported))?( month)?|newest|recent|last (published|reported|available|figure|number|value|reading)( month)?|current(ly)?|presently|(right )?now|nowadays|at (present|(this )?moment)',
+    `((latest|most recent)( ${known})?|last (${known}|figure|number|value|reading))( month)?|newest|recent|current(ly)?|presently|(right )?now|nowadays|at (present|(this )?moment)`,
     latest,
   ),
   read(

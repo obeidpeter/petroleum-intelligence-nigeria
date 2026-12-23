@@ -15,11 +15,10 @@ export type Time = Item & { of: Item[] };
 /** The words between two tokens, with what separates them and without "the". */
 export type Between = (start: number, end?: number) => string;
 
-/** A pattern of rules.ts for words between two times. */
-const test = (pattern: string) => new RegExp(pattern);
-const isJoined = test(`;|compar|^[ ,-]+${joint} | ${joint}( (in|for|of|average|total))* $`);
+// Patterns for the words between two times.
+const isJoined = RegExp(`;|compar|^[ ,-]+${joint} | ${joint}( (in|for|of|average|total))* $`);
 const isList = /^[ ,-]+((and|or|then|in) )*$/;
-const isRepeating = test(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
+const isRepeating = RegExp(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
 
 const isUndated = (item?: Item): item is Item & { first: number } => item?.text === 'P';
 const date = (item: Item & { first: number }, year: number) => {
@@ -68,7 +67,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const [one, two] = [(a.first as number) % 12, (b.first as number) % 12];
     const gap = words(a, b);
     // "January compared with December" is the December before it.
-    if (one === 0 && two === 11 && test(comparing).test(gap)) return -12;
+    if (one === 0 && two === 11 && RegExp(comparing).test(gap)) return -12;
     const isRun = (lastOf(a) + 1) % 12 === two && isList.test(gap);
     return one > two && (isRun || ownerOf(a) === ownerOf(b)) ? 12 : 0;
   };
@@ -90,7 +89,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
   }
   for (const item of months)
     if (item.isLast && months.some((other) => other !== item && other.first === item.first))
-      item.first = (item.first as number) - 12;
+      (item.first as number) -= 12;
 
   // "June 2025 and 2026" are two Junes. After a list, it could be either.
   for (const [index, time] of left.entries()) {

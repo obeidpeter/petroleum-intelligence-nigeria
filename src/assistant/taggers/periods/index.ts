@@ -17,13 +17,13 @@ import { lastOf, named, sideOf, spanBetween, unread, type Months } from './month
 import { comparing, rules } from './rules.ts';
 import { settleYears, type Between, type Time } from './years.ts';
 
-const periods: Tagger = {
+export default {
   // Those that no other list has.
   words: [...monthNames, 'onwards', 'between', 'preceding', 'corresponding'],
 
   tag(question, context) {
     const [items, today] = readLine(question, context);
-    const line = rules.reduce((left, rule) => rewrite(left, rule, today), items);
+    const line = rules.reduce<readonly Item[]>((left, rule) => rewrite(left, rule, today), items);
     const between: Between = (start, end = Infinity) =>
       line
         .filter((item) => item.start >= start && item.start <= end)
@@ -37,8 +37,7 @@ const periods: Tagger = {
       spanOf(question, 'period', tokens, value),
     );
   },
-};
-export default periods;
+} satisfies Tagger;
 
 // ---------- From times to months ----------
 
@@ -96,7 +95,7 @@ function valueOf(times: readonly Time[], index: number, between: Between): Perio
   // "The figures from June" are those of June, and in "is July up from June" June is compared.
   const isSource =
     / (figure|data|number|report)s? $/.test(before) ||
-    (times.length > 1 && new RegExp(` ${comparing} `).test(before));
+    (times.length > 1 && RegExp(` ${comparing} `).test(before));
   const side = isOpen || (opener === 'from' && !isSource) ? 'since' : opener;
   if (!sides.test(side)) return named(first);
   // "In 2026, after June" does not go on in 2027.
