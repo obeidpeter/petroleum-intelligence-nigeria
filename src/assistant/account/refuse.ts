@@ -1,7 +1,6 @@
 // What to say when no intent may answer. It names the words that stood in the way and links what was
 // recognised, so the visitor can go on from there or put the question differently.
 import type { Context, Draft, Option, ParsedQuery, Span, TaggedQuestion } from '../contract.ts';
-import { smallWords } from '../lexicon/words.ts';
 import { linkToRecord } from '../respond/links.ts';
 import { listOf, nameInText } from '../respond/words.ts';
 import { spansOf, surfaceOf } from '../taggers/span.ts';
@@ -138,14 +137,15 @@ export function askWhichWord(question: TaggedQuestion): Draft | undefined {
 
 /** For a question that no intent wanted, although nothing in it was left out. */
 export function notUnderstood(question: TaggedQuestion, context: Context): Draft {
-  if (!account(question, { uses: [] }).blocking.length)
+  const { blocking } = account(question, { uses: [] });
+  if (!blocking.length)
     return {
       kind: 'help',
       title: 'Ask about petroleum in Nigeria',
       reading: 'The question names no subject.',
       query: emptyQuery(),
     };
-  const words = question.tokens.filter(({ text }) => !smallWords.has(text));
+  const words = blocking.flatMap(({ tokens }) => tokens);
   const measures = measuresIn(question);
   const known = question.spans.filter(
     ({ type }: Span) => !['question', 'operation', 'polarity'].includes(type),
@@ -153,7 +153,7 @@ export function notUnderstood(question: TaggedQuestion, context: Context): Draft
   return {
     kind: 'not_covered',
     title: 'No answer was found',
-    reading: `This site has no answer that fits ${quote(surfaceOf(question, words.length ? words : question.tokens))}.`,
+    reading: `This site has no answer that fits ${quote(surfaceOf(question, words))}.`,
     query: emptyQuery(measures),
     blocks: [
       {
