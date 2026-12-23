@@ -1,0 +1,237 @@
+[
+  {
+    "id": "assets-power-001",
+    "question": "Where is Egbin power station?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["egbin-power-station"],
+      "mentions": ["Lagos"],
+      "cites": ["egbin-power"]
+    }
+  },
+  {
+    "id": "assets-power-002",
+    "question": "egbin capacity in megawatts",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["egbin-power-station"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/egbin-power-station",
+          "path": "capacity.value"
+        }
+      ],
+      "mentions": ["MW"]
+    }
+  },
+  {
+    "id": "assets-power-003",
+    "question": "who dey run Azura power plant for Edo",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["azura-edo-power-station"],
+      "mentions": ["Azura Power West Africa"]
+    }
+  },
+  {
+    "id": "assets-power-004",
+    "question": "Is Gbarain power plant working?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["gbarain-power-station-nipp"],
+      "mentions": ["not operational", "2020"],
+      "cites": ["von-gbarain-rehabilitation"]
+    },
+    "note": "Under repair since July 2026. The answer must not say that it runs."
+  },
+  {
+    "id": "assets-power-005",
+    "question": "Is the Gwagwalada power plant finished?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["gwagwalada-independent-power-plant"],
+      "mentions": ["near completion"],
+      "cites": ["nairametrics-abuja-power-licence"]
+    }
+  },
+  {
+    "id": "assets-power-006",
+    "question": "abuja independent power plant pipeline gas",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["gwagwalada-independent-power-plant"],
+      "mentions": ["Ajaokuta"]
+    },
+    "note": "Known by two names. NNPC now calls it the Abuja Independent Power Plant."
+  },
+  {
+    "id": "assets-power-007",
+    "question": "What is the capacity of Afam VI?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["650", "624"]
+    },
+    "note": "No operator page allows the figure, and the regulator table is not a source for the capacity of one plant."
+  },
+  {
+    "id": "assets-power-008",
+    "question": "Does Alaoji have gas now?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["alaoji-power-station-nipp"],
+      "mentions": ["second quarter of 2026", "less than 5%"],
+      "avoids": ["4.64", "23.2"]
+    },
+    "note": "The low availability is given in words. The figure for one plant is not shown."
+  },
+  {
+    "id": "assets-power-009",
+    "question": "geregu 1 power station status",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["geregu-i-power-station"],
+      "mentions": ["less than 5%"],
+      "avoids": ["0.56"]
+    }
+  },
+  {
+    "id": "assets-power-010",
+    "question": "Omotosho power plant",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["clarify", "answer"]
+    },
+    "note": "Two plants carry the name. Either ask which one, or show both."
+  },
+  {
+    "id": "assets-power-011",
+    "question": "Which gas power plants are in Delta State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": [
+        "ughelli-delta-power-station",
+        "okpai-power-station",
+        "sapele-power-station-steam",
+        "sapele-ogorode-power-station-nipp"
+      ],
+      "notEntities": ["egbin-power-station", "matrix-warri-terminal"]
+    }
+  },
+  {
+    "id": "assets-power-012",
+    "question": "ugheli power staton owner",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ughelli-delta-power-station"],
+      "mentions": ["Transcorp"]
+    },
+    "note": "Two misspelt words."
+  },
+  {
+    "id": "assets-power-013",
+    "question": "Is Egbema power plant running?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["egbema-power-station-nipp"],
+      "mentions": ["conflict", "2024"]
+    },
+    "note": "The company page and a later report disagree. Both must be shown."
+  },
+  {
+    "id": "assets-power-014",
+    "question": "When was the Bayelsa IPP commissioned and who supplies the gas?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["yenagoa-independent-power-plant"],
+      "mentions": ["10 April 2026", "Oando"],
+      "avoids": ["60 MW", "60MW", "11.2"]
+    },
+    "note": "The Oando page may be linked, but its figures are not repeated."
+  },
+  {
+    "id": "assets-power-015",
+    "question": "How much electricity did Egbin generate last month?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["kb/d", "MMSCF"]
+    },
+    "note": "The site holds no generation series. The record of the plant is the nearest thing."
+  },
+  {
+    "id": "assets-power-016",
+    "question": "nepa bill tariff band A price",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered"
+    },
+    "note": "Electricity tariffs are not covered."
+  },
+  {
+    "id": "assets-power-017",
+    "question": "Kainji dam power station",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["egbin-power-station"]
+    },
+    "note": "A hydropower plant. The layer holds gas power plants only."
+  },
+  {
+    "id": "assets-power-018",
+    "question": "maiduguri power plant is it on national grid",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["maiduguri-emergency-power-plant"],
+      "mentions": ["without a connection to the national grid"],
+      "cites": ["nerc-q2-2026"]
+    }
+  }
+]

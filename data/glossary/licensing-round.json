@@ -1,0 +1,26 @@
+{
+  "id": "licensing-round",
+  "term": "Licensing round",
+  "aliases": ["bid round", "licence round", "oil block bid round", "block auction"],
+  "category": "licensing",
+  "definition": "A licensing round is a competitive process in which companies bid for petroleum prospecting licences or petroleum mining leases. The Petroleum Industry Act requires an open, transparent and competitive process. The 2026 round has two stages, qualification and then bidding.",
+  "related": [
+    "prequalification",
+    "signature-bonus",
+    "petroleum-prospecting-licence",
+    "work-programme"
+  ],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 73 to 75"
+    },
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Paragraph 2.2"
+    },
+    {
+      "source": "nuprc-licensing-round-2026"
+    }
+  ]
+}

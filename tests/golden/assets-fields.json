@@ -1,0 +1,237 @@
+[
+  {
+    "id": "assets-fields-001",
+    "question": "Where is Egina field?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["egina"],
+      "mentions": ["offshore", "not surveyed"]
+    }
+  },
+  {
+    "id": "assets-fields-002",
+    "question": "who operates agbami",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["agbami"],
+      "mentions": ["Star Deep Water"],
+      "cites": ["nuprc-supply-forecast-2025-h1"]
+    }
+  },
+  {
+    "id": "assets-fields-003",
+    "question": "Is Oyo field producing now?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["oyo-field"],
+      "mentions": ["Obodo", "April to September"],
+      "cites": ["oil"],
+      "avoids": ["Oyo field is operating"]
+    },
+    "note": "Oyo is an offshore field here, not Oyo State. The table row covers Oyo and Obodo together, so the state of Oyo alone is not known."
+  },
+  {
+    "id": "assets-fields-004",
+    "question": "Is there any oil field in Oyo State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["state", "asset", "none"],
+      "notEntities": ["oyo-field"],
+      "avoids": ["General Hydrocarbons is in Oyo"]
+    },
+    "note": "The Oyo field is offshore and is not in Oyo State. Saying so in the text is right."
+  },
+  {
+    "id": "assets-fields-005",
+    "question": "Bonga field operator na who?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonga"],
+      "mentions": ["Shell Nigeria Exploration and Production Company"],
+      "notEntities": ["bonga-south-west-aparo"]
+    },
+    "note": "Nigerian English."
+  },
+  {
+    "id": "assets-fields-006",
+    "question": "Has Bonga Southwest reached FID?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonga-south-west-aparo"],
+      "mentions": ["10 March 2026"],
+      "cites": ["nnpc-bonga-investment"],
+      "avoids": ["has reached a final investment decision"]
+    },
+    "note": "The source reports approval of an incentive. The decision is still to come."
+  },
+  {
+    "id": "assets-fields-007",
+    "question": "how many barrels does Akpo produce per day",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["kb/d"]
+    },
+    "note": "The site shows no output for a single field. The record may be linked."
+  },
+  {
+    "id": "assets-fields-008",
+    "question": "What are the reserves of Utapate field?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["million barrels"]
+    },
+    "note": "No reserves are held. The record may be linked."
+  },
+  {
+    "id": "assets-fields-009",
+    "question": "belema oil field status",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["belema"],
+      "mentions": ["16 January 2026"],
+      "cites": ["renaissance-output-award"]
+    }
+  },
+  {
+    "id": "assets-fields-010",
+    "question": "Is Yoho field still producing?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["yoho"],
+      "mentions": ["January 2026"],
+      "cites": ["oil"],
+      "avoids": ["Yoho field is operating"]
+    },
+    "note": "The table shows output in January 2026 only, so the status is not stated."
+  },
+  {
+    "id": "assets-fields-011",
+    "question": "Which oil fields are in Rivers State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": ["awoba", "belema", "otakikpo", "ogbele", "ubima"],
+      "notEntities": ["uquo", "umusadege"]
+    }
+  },
+  {
+    "id": "assets-fields-012",
+    "question": "Which fields does Waltersmith operate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ibigwe", "assa"],
+      "notEntities": ["belema"]
+    }
+  },
+  {
+    "id": "assets-fields-013",
+    "question": "where is Assa feild and is it working",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["assa"],
+      "notEntities": ["anoh"],
+      "mentions": ["Imo", "2003"],
+      "cites": ["waltersmith-production"]
+    },
+    "note": "Misspelt field. Assa is not the ANOH project."
+  },
+  {
+    "id": "assets-fields-014",
+    "question": "When will Ubeta gas start?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ubeta"],
+      "mentions": ["2027"],
+      "cites": ["ncdmb-ubeta-2024"]
+    },
+    "note": "A plan from June 2024, which the answer should date."
+  },
+  {
+    "id": "assets-fields-015",
+    "question": "What was Asuokpu Umutu field renamed to?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["egbaoma"],
+      "mentions": ["Egbaoma"]
+    },
+    "note": "Lookup by a former name."
+  },
+  {
+    "id": "assets-fields-016",
+    "question": "Is Umusadege producing today?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["umusadege"],
+      "mentions": ["forecast"],
+      "avoids": ["is operating"]
+    },
+    "note": "Only a forecast from December 2024 names the field, so its state is not known."
+  },
+  {
+    "id": "assets-fields-017",
+    "question": "Exact GPS coordinates of Erha FPSO?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["4.3, 5.2", "5.2, 4.3", "4.35, 5.1", "5.1, 4.35"]
+    },
+    "note": "The mark for Erha is placed by hand. Its numbers must not be given as a surveyed position."
+  },
+  {
+    "id": "assets-fields-018",
+    "question": "Can I buy a marginal field in Akwa Ibom?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["not_covered", "answer", "clarify"],
+      "avoids": ["for sale"]
+    },
+    "note": "The site offers no assets. Pointing to the licensing round is right."
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "id": "export-terminal",
+  "term": "Export terminal",
+  "aliases": ["oil terminal", "crude oil terminal", "crude export terminal", "loading terminal"],
+  "category": "production",
+  "definition": "A site or vessel where crude oil arrives, is stored and measured, and is loaded into tankers for export. The Petroleum Industry Act gives NUPRC the power to monitor and regulate how crude oil export terminals operate.",
+  "example": "The NUPRC production table is arranged by terminal and stream, such as Bonny, Forcados and Qua Iboe.",
+  "related": ["crude-stream", "fpso", "bonny-light"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 7 (ee) and section 318, terminal"
+    },
+    {
+      "source": "oil",
+      "locator": "Table by terminal and stream"
+    }
+  ]
+}

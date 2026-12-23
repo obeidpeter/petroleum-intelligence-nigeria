@@ -1,0 +1,18 @@
+{
+  "id": "profit-oil",
+  "term": "Profit oil",
+  "aliases": ["profit gas", "profit oil split", "profit share"],
+  "category": "fiscal",
+  "definition": "Profit oil is the production left after royalty and cost oil are taken out under a production sharing contract. It is shared between the company and the Government. In deep offshore contracts on unconverted titles, tax oil is taken out first as well.",
+  "related": ["cost-oil", "production-sharing-contract", "nnpc"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Seventh Schedule, paragraph 14(7)"
+    },
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Sections 101 and 110"
+    }
+  ]
+}

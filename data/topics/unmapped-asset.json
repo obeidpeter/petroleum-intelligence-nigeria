@@ -1,0 +1,16 @@
+{
+  "id": "unmapped-asset",
+  "label": "A place or facility that is not on the map",
+  "aliases": [],
+  "reason": "The map holds only records that a published source supports. A missing record says nothing about whether the facility exists.",
+  "nearest": [
+    {
+      "label": "Map of petroleum facilities",
+      "to": "map"
+    },
+    {
+      "label": "How map records are chosen",
+      "to": "guide/methods-map"
+    }
+  ]
+}

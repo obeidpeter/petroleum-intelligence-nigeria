@@ -1,0 +1,78 @@
+{
+  "id": "pia-taxes-and-royalties",
+  "guide": "petroleum-industry-act",
+  "order": 18,
+  "title": "Where oil taxes and royalties are now",
+  "summary": "Since 1 January 2026 the rates of hydrocarbon tax and royalty are in the Nigeria Tax Act, 2025 and no longer in the Petroleum Industry Act.",
+  "paragraphs": [
+    {
+      "text": "The Nigeria Tax Act removed most of the fiscal chapter and the royalty rates from the Petroleum Industry Act and put its own versions in place. Where the two disagree on a tax or royalty, the Nigeria Tax Act applies. Old licences and leases that have not converted pay petroleum profits tax and have their own royalty rates.",
+      "cites": [
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Sections 89(1), 196(1) and 200(1)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Seventh Schedule, paragraph 7"
+        }
+      ]
+    },
+    {
+      "text": "For converted and new titles, the royalty on oil and condensate is 15% onshore, 12.5% in shallow water, and 7.5% in deep offshore and frontier basins. Smaller fields pay less: for deep offshore fields it is 5% on production up to 50,000 barrels a day.",
+      "cites": [
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Seventh Schedule, paragraph 6(2)(b) to (d)"
+        }
+      ]
+    },
+    {
+      "text": "Gas pays a royalty of 5%, or 2.5% when it is used in Nigeria. Outside frontier areas, an extra royalty applies to oil when its price is above a level that rises by 2% a year. That level was US$50 a barrel for 2020.",
+      "cites": [
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Seventh Schedule, paragraph 6(2)(f) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "Hydrocarbon tax is charged on profits from crude oil. The rate is 30% for onshore and shallow water leases that came from producing or developing areas of old titles, and 15% for other onshore and shallow water titles. The section names no separate rate for deep offshore. This tax does not apply to natural gas, or to frontier areas until they are reclassified. Companies also pay the ordinary income tax.",
+      "cites": [
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Section 65(2), (4) and (6)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Section 72"
+        }
+      ]
+    },
+    {
+      "text": "Royalty returns go to the Nigeria Revenue Service by the 14th of the following month, even if nothing was produced. The older royalty regulations of 2022 name the 15th and the Commission. A late payment attracts an extra 10%, interest and fixed daily penalties.",
+      "cites": [
+        {
+          "source": "nigeria-tax-administration-act-2025",
+          "locator": "Section 18(1) and (2)"
+        },
+        {
+          "source": "nigeria-tax-administration-act-2025",
+          "locator": "Section 129(1) and (2)"
+        },
+        {
+          "source": "nuprc-royalty-regulations-2022",
+          "locator": "Regulation 37(1) and (2)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-changes",
+    "guide/pia-conversion",
+    "sources/nigeria-tax-act-2025",
+    "sources/nigeria-tax-administration-act-2025",
+    "sources/deep-offshore-order-2026"
+  ],
+  "reviewedOn": "2026-12-23"
+}

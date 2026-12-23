@@ -1,0 +1,57 @@
+{
+  "id": "sapele-ogorode-power-station-nipp",
+  "name": "Sapele Power Station (NIPP)",
+  "aliases": [
+    "Ogorode power plant",
+    "Ogorode",
+    "Sapele II",
+    "Sapele NIPP",
+    "Ogorode Generation Company"
+  ],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ogorode, Sapele, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "site",
+  "precisionNote": "The mark is a Wikidata point. GeoNames gives a point named Sapele Power Station about 200 m away. The older steam plant is next to it.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [5.64447, 5.92644],
+  "operator": "Ogorode Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 507.6,
+    "unit": "MW",
+    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 451 MW net",
+    "asOf": "2026-12-23",
+    "source": "ndphc-sapele"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "An open-cycle gas power station with four turbines at Sapele, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with less than 5% of its installed capacity available on average.",
+  "evidence": [
+    {
+      "source": "ndphc-sapele",
+      "supports": "Operating company, location, turbines and capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Sapele_2, with an availability factor under 5%",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Ogorode Generation Co. Ltd as the licence holder, the site (Ogorode) and gas as the fuel"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "A second point for the power station (entry 10399957)"
+    }
+  ],
+  "related": ["sapele-power-station-steam"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

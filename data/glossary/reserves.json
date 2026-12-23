@@ -1,0 +1,18 @@
+{
+  "id": "reserves",
+  "term": "Reserves",
+  "aliases": ["oil reserves", "gas reserves", "petroleum reserves", "3p"],
+  "category": "production",
+  "definition": "Oil or gas that has been found, is still in the ground and is expected to be recovered commercially with a defined project. Reserves are an estimate made on a certain date. They are grouped by how sure the estimate is: proven, probable and possible.",
+  "related": ["proven-reserves", "probable-reserves", "contingent-resources", "reservoir"],
+  "cites": [
+    {
+      "source": "nsta-glossary",
+      "locator": "Reserves"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.1, reserves"
+    }
+  ]
+}

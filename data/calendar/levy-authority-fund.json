@@ -1,0 +1,24 @@
+{
+  "id": "levy-authority-fund",
+  "title": "0.5% levy on petroleum products, NMDPRA Authority Fund",
+  "kind": "levy",
+  "monthly": {
+    "day": 21
+  },
+  "deadline": "by",
+  "rule": "By the 21st of the month after the sale",
+  "appliesTo": "Wholesale suppliers of petroleum products",
+  "certainty": "confirmed",
+  "text": "Suppliers collect 0.5% of the wholesale price of petroleum products from wholesale customers and pay it to the Authority Fund. NMDPRA may direct another date.",
+  "cites": [
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Regulation 4(1) and (4)"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 7(1) and (4)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

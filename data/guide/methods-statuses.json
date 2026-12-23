@@ -1,0 +1,43 @@
+{
+  "id": "methods-statuses",
+  "guide": "methods",
+  "order": 1,
+  "title": "What reported, provisional and revised mean",
+  "summary": "Each monthly figure has one of five statuses.",
+  "paragraphs": [
+    {
+      "text": "Reported means that the publisher printed the figure and did not mark it as provisional. A later annual report can still give a different figure.",
+      "cites": []
+    },
+    {
+      "text": "Provisional means that the publisher marks the figure as subject to change. NUPRC heads its 2026 oil table “provisional”. In its gas reports it marks October to December 2024, October to December 2025, and July and August 2026.",
+      "cites": [
+        {
+          "source": "oil",
+          "locator": "Page 1, heading of the table"
+        },
+        {
+          "source": "nuprc-gas-production-status"
+        }
+      ]
+    },
+    {
+      "text": "Revised means that a later document from the publisher replaced an earlier figure. The site shows the later figure, and a note gives the earlier one.",
+      "cites": []
+    },
+    {
+      "text": "Missing means that the publisher’s file covers the month but gives no figure that can be used. An example is gas shrinkage in October to December 2024 and in July and August 2026. The files print zero or almost zero there, and NUPRC marks those months as provisional, so the number is not used.",
+      "cites": [
+        {
+          "source": "nuprc-gas-production-status"
+        }
+      ]
+    },
+    {
+      "text": "Not yet published means that no figure for the month had come out on the day of checking. A month without a figure is never shown as zero.",
+      "cites": []
+    }
+  ],
+  "related": ["guide/methods-averages", "guide/about-checking", "changes"],
+  "reviewedOn": "2026-12-23"
+}

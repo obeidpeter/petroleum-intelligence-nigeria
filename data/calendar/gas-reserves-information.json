@@ -1,0 +1,17 @@
+{
+  "id": "gas-reserves-information",
+  "title": "Gas reserves information to NUPRC",
+  "kind": "filing",
+  "yearly": "02-01",
+  "deadline": "before",
+  "appliesTo": "Lessees",
+  "certainty": "confirmed",
+  "text": "Lessees report their natural gas reserves and resources as at 31 December of the year before. They also provide a supply curve for domestic gas. The regulation says “prior to” 1 February, so the last safe day is 31 January.",
+  "cites": [
+    {
+      "source": "nuprc-domestic-gas-regulations-2022",
+      "locator": "Regulations 3(1) and 4(4)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

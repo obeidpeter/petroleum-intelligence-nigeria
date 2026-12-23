@@ -1,0 +1,25 @@
+{
+  "id": "cbn-about",
+  "title": "About the Central Bank of Nigeria",
+  "shortLabel": "CBN mandate",
+  "publisher": "Central Bank of Nigeria",
+  "publisherId": "cbn",
+  "kind": "institutional",
+  "url": "https://www.cbn.gov.ng/AboutCBN/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A short account of the mandate. The CBN Act itself was not read.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "It is permitted to copy material from this Internet address - either electronically or in paper form - provided that CBN is stated expressly as the source. It is however, not permitted to amend or distort the contents of the materials.",
+    "termsUrl": "https://www.cbn.gov.ng/Legal.html",
+    "attribution": "Central Bank of Nigeria, www.cbn.gov.ng",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -6,8 +6,14 @@
   "promise": "Win a small subcontract for documented bench maintenance of isolated, non-safety-critical equipment.",
   "sector": "Upstream",
   "atlasTarget": "terminal",
-  "startup": { "low": 5000000, "high": 15000000 },
-  "workingCapital": { "low": 3000000, "high": 9000000 },
+  "startup": {
+    "low": 5000000,
+    "high": 15000000
+  },
+  "workingCapital": {
+    "low": 3000000,
+    "high": 9000000
+  },
   "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m per month for technicians, transport, consumables and receivables buffer. Assumes shared workshop, outsourced specialist tests and no offshore mobilisation or owned test plant.",
   "costs": [
     {
@@ -39,7 +45,7 @@
       "high": 4000000
     }
   ],
-  "costNote": "Use the NUPRC or NMDPRA schedule for the applicable permit category. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
+  "costNote": "The compliance allowance includes the service permit. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. Permit fees on this page are the portal amounts. The printed guides show different totals, so confirm the invoice before paying. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
   "steps": [
     {
       "id": "customers",
@@ -64,12 +70,12 @@
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "A competent technician, shared workshop, appropriate diagnostic tools, trained supervision, approved spares and a calibration or specialist-testing partner."
+      "text": "A competent technician, shared workshop, appropriate diagnostic tools, trained supervision, approved spares and a calibration or specialist-testing partner. The NCDMB equipment certificate counts only equipment that the company owns, so tools and benches in a shared workshop do not count."
     },
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "Confirm the NUPRC Oil and Gas Industry Service Permit category for the written upstream scope, or NMDPRA MDOGISP for downstream work. Confirm bid-specific professional credentials, NOGIC JQS prequalification and Nigerian content documentation with the prime contractor and NCDMB."
+      "text": "Upstream work needs a NUPRC Oil and Gas Industry Service Permit, and midstream or downstream work needs the NMDPRA permit, known as MDOGISP. Mechanical and electrical maintenance is in the Major category of both guides. Artisan work on minor items can fit General. Heavy equipment such as LP and HP pumps, compressors, turbines and valves of 12 inches and above is Specialised at NUPRC and in the NMDPRA Word edition. The NMDPRA PDF guide also puts equipment refurbishment in Specialised. Next, register on NOGIC JQS, and confirm the professional credentials and Nigerian content documents for each bid with the prime contractor and NCDMB."
     },
     {
       "id": "safety",
@@ -84,38 +90,164 @@
   ],
   "permits": [
     {
-      "id": "upstream-service-permit",
-      "title": "Oil and Gas Industry Service Permit, upstream",
-      "authority": "NUPRC",
-      "text": "Confirm the NUPRC Oil and Gas Industry Service Permit category for the written upstream scope.",
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category.",
       "order": 1,
-      "cites": [{ "source": "nuprc-service" }]
+      "apply": "https://icrp.cac.gov.ng/",
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "nuprc-service",
+          "locator": "2.1.13 and Tables 4, 6 and 8"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "3.2.2 and Table 3-2"
+        }
+      ]
+    },
+    {
+      "id": "upstream-service-permit",
+      "title": "Oil and Gas Industry Service Permit (OGISP), upstream",
+      "authority": "NUPRC",
+      "text": "Mechanical and electrical maintenance is in job group 7 of the Major category and needs a COREN certificate. Facility maintenance and heavy equipment, including LP and HP pumps, are Specialised and need more certificates. The fees shown are for Major and Specialised, before the service charge. The guide prints a lower total than the portal, so confirm the invoice.",
+      "order": 2,
+      "validity": "One year. The permit expires on the anniversary of its issue date.",
+      "apply": "https://ogisp.nuprc.gov.ng/",
+      "fees": [
+        {
+          "table": "nuprc-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nuprc-service",
+          "locator": "Sections 2.1.2 and 2.2, Table 5, group 2, Table 7, group 7, and Table 9, groups 3 and 23"
+        },
+        {
+          "source": "nuprc-fees",
+          "locator": "Schedule of Permit Fee"
+        }
+      ]
     },
     {
       "id": "downstream-service-permit",
-      "title": "MDOGISP service permit, downstream",
+      "title": "MDOGISP service permit, midstream and downstream",
       "authority": "NMDPRA",
-      "text": "Confirm NMDPRA MDOGISP for downstream work.",
-      "order": 2,
-      "cites": [{ "source": "nmdpra-service" }]
+      "text": "Mechanical and electrical installation and maintenance is in the Major category. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fees shown are for Major and Specialised, before the service charge. The PDF guide prints a higher total than the portal, so confirm the invoice. Leave this permit out if all the work is upstream.",
+      "order": 3,
+      "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
+      "apply": "https://mdogisp.nmdpra.gov.ng/",
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nmdpra-service",
+          "locator": "Sections 3.4 and 3.5, Table 6-1, Table 6-3, item 3, and Table 6-4, item 11"
+        },
+        {
+          "source": "nmdpra-service-guidelines-2023",
+          "locator": "1.2.8 and 1.3.9"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 10"
+        },
+        {
+          "source": "nmdpra-fees",
+          "locator": "Schedule of Permit Fee"
+        }
+      ]
     },
     {
       "id": "nogic-jqs",
-      "title": "NOGIC JQS prequalification and Nigerian content",
+      "title": "NOGIC JQS registration",
       "authority": "NCDMB",
-      "text": "Confirm bid-specific professional credentials, NOGIC JQS prequalification and Nigerian content documentation with the prime contractor and NCDMB.",
-      "order": 3,
-      "cites": [{ "source": "ncdmb-jqs" }]
+      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. The charter gives three working days and says “No Fees”.",
+      "order": 4,
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "cites": [
+        {
+          "source": "nogic-jqs"
+        },
+        {
+          "source": "nogic-jqs-service-companies",
+          "locator": "Step 1"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 10"
+        },
+        {
+          "source": "ncdmb-jqs"
+        }
+      ]
+    },
+    {
+      "id": "equipment-certificate",
+      "title": "Nigerian Content Equipment Certificate (NCEC)",
+      "authority": "NCDMB",
+      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. Installation and maintenance work is in the category Non-Moveable Assets. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The guidance notes give 15 working days for a complete application, and the service charter gives 30.",
+      "order": 5,
+      "validity": "One year",
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-15"
+      },
+      "cites": [
+        {
+          "source": "ncdmb-equipment-certificate",
+          "locator": "Guidance notes, sections 1, 2, 5 and 7, and FAQ 2 and 3"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 15"
+        }
+      ]
     }
   ],
   "sources": [
     "cac",
     "nuprc-service",
     "nmdpra-service",
+    "nmdpra-service-guidelines-2023",
     "ncdmb-jqs",
     "cac-fees",
     "nuprc-fees",
-    "nmdpra-fees"
+    "nmdpra-fees",
+    "nmdpra-operations-regulations-2025",
+    "nogic-jqs",
+    "nogic-jqs-service-companies",
+    "ncdmb-sla-2026",
+    "ncdmb-equipment-certificate"
   ],
-  "reviewedOn": "2026-12-23"
+  "reviewedOn": "2026-12-23",
+  "stopIf": [
+    "The first jobs on offer involve live plant, pressure boundaries or hazardous areas.",
+    "No prime contractor will name a work order that a new workshop could take.",
+    "Nobody on the team holds the COREN registration that the permit asks for.",
+    "You cannot carry two months of costs while invoices are unpaid."
+  ]
 }

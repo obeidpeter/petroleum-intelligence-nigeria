@@ -1,0 +1,39 @@
+{
+  "id": "gbaran-ubie-gas-plant",
+  "name": "Gbaran-Ubie gas plant",
+  "aliases": ["Gbaran Ubie", "Gbaran-Ubie", "Gbaran gas plant", "Gbarain gas plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Gbaran area, Bayelsa",
+  "states": ["bayelsa"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Gbaran field outline in open data from 2014. The plant itself is not surveyed.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.31169, 4.99111],
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A gas plant in the Gbaran area north of Yenagoa. NMDPRA’s fact sheet for November 2026 reports it processing gas. NUPRC’s annual report for 2025 lists a Gbaran project, Phase 3B, as commissioned that year.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The plant processing gas in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 11"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "The Gbaran Phase 3B project in 2025",
+      "locator": "Page 42"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Gbaran field outline"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

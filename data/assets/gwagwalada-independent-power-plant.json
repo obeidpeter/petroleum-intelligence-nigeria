@@ -1,0 +1,45 @@
+{
+  "id": "gwagwalada-independent-power-plant",
+  "name": "Gwagwalada Independent Power Plant",
+  "aliases": [
+    "Abuja Independent Power Plant",
+    "Gwagwalada power plant",
+    "Gwagwalada IPP",
+    "Abuja IPP",
+    "AIPP",
+    "GIPP"
+  ],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Gwagwalada, FCT",
+  "states": ["fct"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Gwagwalada town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.08165, 8.94342],
+  "operator": "Gwagwalada Power Limited (NNPC)",
+  "status": "under-construction",
+  "statusAsOf": "2026-12-14",
+  "description": "A gas power plant that NNPC is building in phases, to be fed by the Ajaokuta–Kaduna–Kano pipeline. In December 2026 the project company received a generation licence from NERC, and NNPC said that the first phase was near completion. None of these sources shows that it generates power yet.",
+  "evidence": [
+    {
+      "source": "nairametrics-abuja-power-licence",
+      "supports": "The licence, the project company and the first phase near completion"
+    },
+    {
+      "source": "von-abuja-power-inspection",
+      "supports": "Construction in Gwagwalada in February 2026, and gas from the pipeline"
+    },
+    {
+      "source": "nnpc-gwagwalada-power",
+      "supports": "The start of construction in August 2023"
+    }
+  ],
+  "related": ["akk"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

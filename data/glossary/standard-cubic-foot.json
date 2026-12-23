@@ -1,0 +1,14 @@
+{
+  "id": "standard-cubic-foot",
+  "term": "Standard cubic foot",
+  "aliases": ["scf", "standard cubic feet", "cubic foot", "cubic feet"],
+  "category": "units",
+  "definition": "The gas that fills one cubic foot at a fixed temperature and pressure. A fixed standard is needed because gas expands and shrinks. The Petroleum Industry Act uses 60 degrees Fahrenheit and 14.696 pounds per square inch absolute.",
+  "related": ["mmscf", "million-cubic-feet-a-day", "british-thermal-unit"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    }
+  ]
+}

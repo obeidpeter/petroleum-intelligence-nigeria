@@ -29,21 +29,29 @@ const period = z.string().refine(isPeriod, 'is not a month (YYYY-MM)');
 const months = z
   .strictObject({ from: period, to: period })
   .refine(({ from, to }) => from <= to, 'ends before it starts');
-/** A day that comes round every year. 29 February is allowed. */
+/** A day that comes round every year. 29 February stands for the last day of the month. */
 const dayOfYear = z
   .string()
   .refine(
     (value) => z.iso.date().safeParse(`2024-${value}`).success,
     'is not a day of the year (MM-DD)',
   );
+const isWebAddress = (value: string) =>
+  /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value);
+// "https://regulator.example@other.example/" leads to other.example.
+const namesUser = (value: string) => /^https:\/*[^/?#]*@/.test(value);
 const url = z
   .string()
+  .refine(isWebAddress, 'is not an https address')
+  .refine((value) => !namesUser(value), 'has a user name before the host');
+const contactLink = z
+  .string()
   .refine(
-    (value) => /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value),
-    'is not an https address',
-  )
-  // "https://regulator.example@other.example/" leads to other.example.
-  .refine((value) => !/^https:\/*[^/?#]*@/.test(value), 'has a user name before the host');
+    (value) =>
+      (isWebAddress(value) && !namesUser(value)) ||
+      /^mailto:[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(value),
+    'is not an https address or a mailto address',
+  );
 
 /** A page of this site, or a page and the record it shows. */
 const siteLink = z
@@ -78,7 +86,7 @@ export const zones = [
   'south-west',
 ] as const;
 const zone = z.enum(zones);
-const sector = z.enum(['Upstream', 'Midstream', 'Downstream']);
+const sector = z.enum(['Upstream', 'Midstream', 'Downstream', 'Power']);
 
 // ---------- One file each ----------
 
@@ -95,6 +103,8 @@ export const siteSchema = z.strictObject({
   }),
   /** Sources that the Sources page lists although no record cites them. */
   listedSources: z.array(id),
+  /** Where a reader reports a mistake. Left out while there is no public address. */
+  contact: optional(z.strictObject({ label: text, url: contactLink })),
 });
 
 export const stateSchema = z.strictObject({
@@ -362,6 +372,18 @@ export const assetSchema = z.strictObject({
   reviewBy: date,
 });
 
+const choiceSchema = z.strictObject({
+  id,
+  label: text,
+  /** What the choice means, for a reader who has to pick. */
+  help: optional(text),
+  /** "one" of the options applies, or "any" number of them, also none. */
+  pick: z.enum(['one', 'any']),
+  options: z.array(z.strictObject({ id, label: text })).min(1),
+  /** The options to begin with: the smallest usual way to start, not a guess about the reader. */
+  start: z.array(id),
+});
+
 export const routeSchema = z.strictObject({
   id,
   name: text,
@@ -375,6 +397,8 @@ export const routeSchema = z.strictObject({
   startup: optional(amountRange),
   workingCapital: optional(amountRange),
   workingCapitalBasis: optional(text),
+  /** What a reader picks, because some costs are alternatives or come later. */
+  choices: optional(z.array(choiceSchema).min(1)),
   costs: z
     .array(
       z.strictObject({
@@ -393,6 +417,10 @@ export const routeSchema = z.strictObject({
         fee: optional(feeRow.extend({ quantity: optional(z.int().positive()) })),
         source: optional(id),
         note: optional(text),
+        /** The cost counts only when this option of a choice is picked. */
+        when: optional(z.strictObject({ choice: id, option: id })),
+        /** The regulator asks for it only in some cases. The note says when. */
+        optional: optional(z.literal(true)),
       }),
     )
     .min(1),
@@ -410,6 +438,8 @@ export const routeSchema = z.strictObject({
       /** Where to apply. */
       apply: optional(url),
       fee: optional(feeRow),
+      /** In place of "fee" when the class or the size decides which fee applies. */
+      fees: optional(z.array(feeRow).min(2)),
       cites: z.array(cite).min(1),
     }),
   ),
@@ -497,6 +527,8 @@ export const eventSchema = z
     endDate: optional(date),
     /** The day of an event that comes round every year. */
     yearly: optional(dayOfYear),
+    /** The day of an event that comes round every month. A shorter month has it on its last day. */
+    monthly: optional(z.strictObject({ day: z.int().min(1).max(31) })),
     /** With "before", the last safe day is the day before the date. */
     deadline: z.enum(['on', 'by', 'before']),
     /** How the date is set, in words, when it is not a fixed day. */
@@ -510,17 +542,18 @@ export const eventSchema = z
     cites: z.array(cite).min(1),
     reviewedOn: date,
   })
-  .refine((event) => event.date ?? event.yearly ?? event.rule, {
+  .refine((event) => event.date ?? event.yearly ?? event.monthly ?? event.rule, {
     path: ['date'],
-    error: 'needs a date, a day of the year or a rule',
+    error: 'needs a date, a day of the year or the month, or a rule',
   })
+  .refine(
+    ({ date, yearly, monthly }) =>
+      [date, yearly, monthly].filter((item) => item !== undefined).length < 2,
+    { path: ['date'], error: 'takes the place of "yearly" and "monthly"; keep only one of them' },
+  )
   .refine(({ date, endDate }) => endDate === undefined || (date !== undefined && date <= endDate), {
     path: ['endDate'],
     error: 'needs a date, and is not before it',
-  })
-  .refine(({ date, yearly }) => !date || !yearly || date.endsWith(yearly), {
-    path: ['yearly'],
-    error: 'is another day than the date',
   });
 
 export const blockSchema = z.strictObject({

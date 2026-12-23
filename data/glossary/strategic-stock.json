@@ -1,0 +1,24 @@
+{
+  "id": "strategic-stock",
+  "term": "National strategic stock",
+  "aliases": [
+    "strategic stock",
+    "strategic reserve",
+    "strategic reserves",
+    "emergency fuel stock",
+    "operating stock"
+  ],
+  "category": "business",
+  "definition": "The national strategic stock is a reserve of fuel kept in depots by or for the government, for use in an emergency. The 2023 regulations allow it to build up to 60 days of national demand. It is separate from operating stock, which companies keep for daily sales.",
+  "related": ["stock-days", "depot", "wholesale-supply"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 181, 182 and 318"
+    },
+    {
+      "source": "nmdpra-strategic-stocks-regulations-2023",
+      "locator": "Regulations 6 and 21"
+    }
+  ]
+}

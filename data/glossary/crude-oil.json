@@ -1,0 +1,19 @@
+{
+  "id": "crude-oil",
+  "term": "Crude oil",
+  "aliases": ["crude"],
+  "category": "products",
+  "definition": "Petroleum that comes out of the reservoir as a liquid and has not been refined. Taking out water or sand does not change that. The NUPRC table reports crude oil separately from condensate.",
+  "example": "In November 2026 Nigeria produced 1,522.42 kb/d of crude oil, or 1,716.74 kb/d with condensate. NUPRC labels the 2026 table provisional.",
+  "related": ["condensate", "crude-stream", "api-gravity", "sweet-crude", "barrels-a-day"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "oil",
+      "locator": "Page 2, national daily average"
+    }
+  ]
+}

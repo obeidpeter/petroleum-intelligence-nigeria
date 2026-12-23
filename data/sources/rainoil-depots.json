@@ -1,0 +1,22 @@
+{
+  "id": "rainoil-depots",
+  "title": "Rainoil: Bulk storage",
+  "shortLabel": "Rainoil depots",
+  "publisher": "Rainoil",
+  "publisherId": "rainoil",
+  "kind": "reference",
+  "url": "https://www.rainoil.com.ng/businesses/depots",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A company page. Figures on it are not repeated here.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "You may view and print pages for personal, non-commercial use. Any other use requires our written permission.",
+    "termsUrl": "https://www.rainoil.com.ng/terms",
+    "attribution": "Rainoil",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

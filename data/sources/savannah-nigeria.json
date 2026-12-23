@@ -1,0 +1,22 @@
+{
+  "id": "savannah-nigeria",
+  "title": "Savannah Energy: Nigeria assets",
+  "shortLabel": "Savannah Energy Nigeria",
+  "publisher": "Savannah Energy",
+  "publisherId": "savannah",
+  "kind": "reference",
+  "url": "https://www.savannah-energy.com/operations/hydrocarbons/nigeria/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A company page. Figures on it are not repeated here.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "Such materials may not be copied save to the extent necessary to view them online.",
+    "termsUrl": "https://www.savannah-energy.com/terms-use/",
+    "attribution": "Savannah Energy",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

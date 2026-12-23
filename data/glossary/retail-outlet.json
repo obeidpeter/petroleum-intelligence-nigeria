@@ -1,0 +1,25 @@
+{
+  "id": "retail-outlet",
+  "term": "Retail outlet",
+  "aliases": [
+    "filling station",
+    "petrol station",
+    "fuel station",
+    "gas station",
+    "service station",
+    "retail station"
+  ],
+  "category": "business",
+  "definition": "A retail outlet is a site licensed to sell fuel to the public, usually a filling station. The Petroleum Industry Act requires a retail licence to build and run one.",
+  "related": ["pump-price", "depot", "downstream", "petrol"],
+  "cites": [
+    {
+      "source": "nmdpra-biofuel-guidelines-2026",
+      "locator": "Definitions, retail outlet"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 203"
+    }
+  ]
+}

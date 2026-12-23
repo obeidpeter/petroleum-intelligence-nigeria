@@ -1,0 +1,17 @@
+{
+  "id": "nigerian-content",
+  "term": "Nigerian content",
+  "aliases": ["local content", "Nigerian content law", "NOGICD Act", "local content act"],
+  "category": "business",
+  "definition": "Nigerian content is the value added to the Nigerian economy by using Nigerian people, materials and services in the oil and gas industry. The Nigerian Oil and Gas Industry Content Development Act 2010 sets the rules, and NCDMB puts them into effect.",
+  "related": ["ncdmb", "nigerian-content-development-fund", "ncec", "nogic-jqs"],
+  "cites": [
+    {
+      "source": "nogic-jqs"
+    },
+    {
+      "source": "ncdmb-equipment-certificate",
+      "locator": "Sections 4.0 and 8.1"
+    }
+  ]
+}

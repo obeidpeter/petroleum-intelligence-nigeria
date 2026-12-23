@@ -1,0 +1,49 @@
+{
+  "id": "about-reuse",
+  "guide": "about",
+  "order": 7,
+  "title": "Using the data yourself",
+  "summary": "Each publisher’s own terms apply. No licence has been chosen yet for the code of this site.",
+  "paragraphs": [
+    {
+      "text": "The terms of each publisher apply to its figures, wherever you copy them from. Each source page quotes the terms that were found, or says that none were found.",
+      "cites": []
+    },
+    {
+      "text": "The Central Bank of Nigeria allows copying if it is named as the source and nothing is altered. The state boundaries have a Creative Commons Attribution licence, so credit is required.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        },
+        {
+          "source": "gis"
+        }
+      ]
+    },
+    {
+      "text": "No reuse terms were found for the reports of the two petroleum regulators, NUPRC and NMDPRA. This site therefore shows national totals, averages and shares from their reports, and not tables with a row for each terminal, licence or company.",
+      "cites": [
+        {
+          "source": "oil"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet"
+        }
+      ]
+    },
+    {
+      "text": "The National Bureau of Statistics does not allow its data to be passed on without its written agreement. This site links to its price reports and shows no figures from them.",
+      "cites": [
+        {
+          "source": "nbs-petrol-price-watch"
+        }
+      ]
+    },
+    {
+      "text": "No licence has been chosen yet for the code of this site. Nobody with legal training has reviewed how the site reads the publishers’ terms. If your use depends on them, ask the publisher.",
+      "cites": []
+    }
+  ],
+  "related": ["sources", "catalogue", "guide/methods-left-out"],
+  "reviewedOn": "2026-12-23"
+}

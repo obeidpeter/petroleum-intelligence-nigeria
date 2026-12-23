@@ -1,0 +1,17 @@
+{
+  "id": "nmdpra",
+  "term": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "aliases": ["NMDPRA", "midstream and downstream regulator"],
+  "category": "institutions",
+  "definition": "NMDPRA is the regulator of midstream and downstream petroleum operations. The Petroleum Industry Act set it up and makes it responsible for technical and commercial regulation. It took over from the Petroleum Products Pricing Regulatory Agency, the Petroleum Equalisation Fund and the midstream and downstream divisions of the Department of Petroleum Resources.",
+  "related": ["nuprc", "pppra", "midstream", "downstream"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 29, 31, 32, 313 and 314(3)"
+    },
+    {
+      "source": "nmdpra"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "natural-gas",
+  "term": "Natural gas",
+  "aliases": [],
+  "category": "gas",
+  "definition": "Hydrocarbons that are in a gaseous state when they come out of the reservoir, with the other substances found in them. It consists mostly of methane. The Petroleum Industry Act counts it whether or not it occurs with crude oil, and leaves condensate out.",
+  "related": [
+    "associated-gas",
+    "non-associated-gas",
+    "natural-gas-liquids",
+    "standard-cubic-foot",
+    "lpg-lng"
+  ],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Chapter 3, section 3"
+    }
+  ]
+}

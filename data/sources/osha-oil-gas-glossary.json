@@ -1,0 +1,25 @@
+{
+  "id": "osha-oil-gas-glossary",
+  "title": "OSHA eTool: oil and gas well drilling and servicing, glossary of terms",
+  "shortLabel": "OSHA well glossary",
+  "publisher": "Occupational Safety and Health Administration, United States",
+  "publisherId": "osha",
+  "kind": "reference",
+  "url": "https://www.osha.gov/etools/oil-and-gas/glossary-of-terms",
+  "published": "No date shown on the page",
+  "geography": "United States",
+  "method": "Used for the meaning of terms only, in our own words.",
+  "gaps": "A United States glossary written for work safety. The terms are arranged by letter, one page for each letter.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "Most entries carry this note: \"This is an abridged version of the Dictionary of Petroleum Terms provided by Petex and the University of Texas Austin. © Petex 2001\". The terms page of the Department of Labor (https://www.dol.gov/general/aboutdol/copyright) could not be opened from here, so the terms are treated as unclear.",
+    "attribution": "Occupational Safety and Health Administration; Petex, the University of Texas at Austin",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

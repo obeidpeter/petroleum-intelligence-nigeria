@@ -1,0 +1,55 @@
+{
+  "id": "gbarain-power-station-nipp",
+  "name": "Gbarain Power Station (NIPP)",
+  "aliases": ["Gbarain", "Gbarain power plant", "Gbarain NIPP", "Gbarain Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Gbarain, near Yenagoa, Bayelsa",
+  "states": ["bayelsa"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 12 km north of the centre of Yenagoa. The Global Power Plant Database puts the plant about 52 km away, but the company says that it is near Yenagoa. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [6.30161, 5.0307],
+  "operator": "Gbarain Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 253.8,
+    "unit": "MW",
+    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 225 MW net. The plant is not running",
+    "asOf": "2026-12-23",
+    "source": "ndphc-gbarain"
+  },
+  "status": "rehabilitation",
+  "statusAsOf": "2026-07-09",
+  "description": "A gas-fired power station near Yenagoa, held by the Niger Delta Power Holding Company (NDPHC). A fire in November 2020 destroyed its power control module before the plant was commissioned, and a contractor took over the repair in July 2026 with 12 months to finish. The electricity regulator, NERC, says that the plant was not operational in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "von-gbarain-rehabilitation",
+      "supports": "The fire of November 2020, and the handover for repair on 9 July 2026 with a term of 12 months",
+      "date": "2026-07-09"
+    },
+    {
+      "source": "ndphc-gbarain",
+      "supports": "Operating company, location, turbines and capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "Not operational, and left out of the report",
+      "date": "2026-06-30",
+      "locator": "Page 2, note 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Gbarain Generation Company Limited as the licence holder, the site (Gbarain) and gas as the fuel"
+    },
+    {
+      "source": "wri-power-plants",
+      "supports": "A different position for the plant, about 52 km away"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

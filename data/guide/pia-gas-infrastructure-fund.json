@@ -1,0 +1,72 @@
+{
+  "id": "pia-gas-infrastructure-fund",
+  "guide": "petroleum-industry-act",
+  "order": 29,
+  "title": "The gas infrastructure fund (MDGIF) and the 0.5% levies",
+  "summary": "The Midstream and Downstream Gas Infrastructure Fund invests in gas projects. Part of its money comes from a 0.5% levy on wholesale sales of petroleum products and gas.",
+  "paragraphs": [
+    {
+      "text": "The fund takes ownership shares in midstream and downstream gas infrastructure. The aims are to raise gas use in Nigeria, to encourage private investment by sharing risk, and to reduce or end gas flaring.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 52(10)"
+        }
+      ]
+    },
+    {
+      "text": "A Governing Council supervises the fund and makes its investment decisions. The Minister chairs it. The members include the central bank, the Ministry of Finance, the head of the Authority and three independent members appointed by the President. Audited accounts must be published every year.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 52(3) and (4)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 52(14)(e)"
+        }
+      ]
+    },
+    {
+      "text": "The levy is 0.5% of the wholesale price of petroleum products and natural gas sold in Nigeria. It comes on top of a separate 0.5% on petroleum products that goes to the Authority. Both apply to imported and local products and form part of the wholesale price.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 52(7)(a)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 47(2)(c)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 7(1) to (3)"
+        }
+      ]
+    },
+    {
+      "text": "The supplier collects both levies from the wholesale customer and pays them over by the 21st day after the month of the sale. A supplier that does not pay owes a further 10% of the unpaid amount for each month or part of a month.",
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 7(4), (5) and (10)"
+        }
+      ]
+    },
+    {
+      "text": "The Act also gave the fund the money from gas flaring penalties, to be used for the environment and the relief of host communities. Executive Order No. 9 of 2026 stopped those payments from 13 February 2026 and sends the money to the Federation Account. The order also requires the fund’s spending to follow public procurement law.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 52(7)(d)"
+        },
+        {
+          "source": "eo9-2026",
+          "locator": "Paragraph 3"
+        }
+      ]
+    }
+  ],
+  "related": ["glossary/mdgif", "guide/pia-gas-flaring", "guide/pia-authority", "sources/eo9-2026"],
+  "reviewedOn": "2026-12-23"
+}

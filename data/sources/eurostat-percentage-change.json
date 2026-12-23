@@ -1,0 +1,27 @@
+{
+  "id": "eurostat-percentage-change",
+  "title": "Eurostat glossary: percentage change",
+  "shortLabel": "Eurostat percentage change",
+  "publisher": "Eurostat",
+  "publisherId": "eurostat",
+  "kind": "reference",
+  "url": "https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Glossary:Percentage_change",
+  "published": "No date shown on the page",
+  "geography": "European Union",
+  "method": "Used for the meaning of a term only.",
+  "gaps": "Explains the calculation in general and not for petroleum data.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "The copyright for the editorial content of this website, which is owned by the EU, is licensed under the Creative Commons Attribution 4.0 International licence.",
+    "termsUrl": "https://ec.europa.eu/eurostat/web/main/help/copyright-notice",
+    "licence": "CC BY 4.0",
+    "attribution": "Eurostat, Statistics Explained",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

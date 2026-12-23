@@ -1,0 +1,20 @@
+{
+  "id": "jobs",
+  "label": "Jobs and recruitment",
+  "aliases": [
+    "job",
+    "jobs",
+    "vacancy",
+    "vacancies",
+    "recruitment",
+    "internship",
+    "is NNPC recruiting"
+  ],
+  "reason": "The site lists no vacancies. Vacancies are for each organisation to announce on its own website.",
+  "nearest": [
+    {
+      "label": "Organisations and their websites",
+      "to": "sources"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "shell-annual-report-2025",
+  "title": "Shell annual report 2025",
+  "shortLabel": "Shell annual report 2025",
+  "publisher": "Shell",
+  "publisherId": "shell",
+  "kind": "reference",
+  "url": "https://www.shell.com/investors/results-and-reporting/annual-report-archive/_jcr_content/root/main/section_812377294/tabs/tab_copy_copy/text.multi.stream/1774544186011/5727c329a58b5eb7a54442c0a03f562a5aef1159/shell-annual-report-2025-interactive.pdf",
+  "published": "Annual report for 2025",
+  "geography": "Nigeria",
+  "gaps": "A company report for shareholders. Capacity figures are for the whole plant.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.shell.com/terms-of-use.html, which returned no terms text without a browser. This source is linked only until a person reads that page.",
+    "attribution": "Shell",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

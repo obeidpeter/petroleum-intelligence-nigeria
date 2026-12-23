@@ -1,0 +1,14 @@
+{
+  "id": "domestic-base-price",
+  "term": "Domestic base price",
+  "aliases": ["DBP", "domestic gas price", "gas base price"],
+  "category": "gas",
+  "definition": "The domestic base price is the gas price that NMDPRA sets each year for power plants, commercial users and gas-based industries in Nigeria. The power sector pays the base price itself, commercial users pay US$0.50 per MMBtu more, and for gas-based industries it is the ceiling.",
+  "related": ["domestic-gas-delivery-obligation", "nmdpra"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 167 and 168; Third Schedule"
+    }
+  ]
+}

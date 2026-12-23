@@ -1,0 +1,27 @@
+{
+  "id": "ofon",
+  "name": "Ofon field",
+  "aliases": ["Ofon", "Ofon oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Offshore, eastern Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the south-eastern offshore. No open source gives the position of the field.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.9, 3.9],
+  "operator": "TotalEnergies EP Nigeria",
+  "status": "not-stated",
+  "description": "An offshore field in OML 102, operated by TotalEnergies. The first phase came on stream in 1997, and a second phase followed. The page is undated, and NUPRC gives the field no row of its own in its monthly table, so its present state is not shown.",
+  "evidence": [
+    {
+      "source": "totalenergies-nigeria-projects",
+      "supports": "OML 102, the first phase in 1997 and the second phase"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

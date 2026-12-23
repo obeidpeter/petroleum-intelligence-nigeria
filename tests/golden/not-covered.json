@@ -286,22 +286,6 @@
     "expect": { "kind": "not_covered", "topic": "revenue" }
   },
   {
-    "id": "not-covered-036",
-    "question": "What is the royalty rate for deep offshore?",
-    "status": "active",
-    "flips": "guide",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "fiscal-terms" }
-  },
-  {
-    "id": "not-covered-037",
-    "question": "When is the next licensing round?",
-    "status": "active",
-    "flips": "calendar",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "licensing-rounds" }
-  },
-  {
     "id": "not-covered-038",
     "question": "Who operates OML 118?",
     "status": "active",
@@ -309,14 +293,6 @@
     "origin": "verifier",
     "expect": { "kind": "not_covered", "topic": "licence-holders" },
     "note": "The Bonga record places the field in OML 118 but does not name an operator. Linking Bonga is right; naming an operator is not supported by the data."
-  },
-  {
-    "id": "not-covered-039",
-    "question": "What is the host community trust fund under the PIA?",
-    "status": "active",
-    "flips": "guide",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "petroleum-act" }
   },
   {
     "id": "not-covered-040",
@@ -538,29 +514,43 @@
   {
     "id": "not-covered-061",
     "question": "When is the next licensing round?",
-    "status": "pending",
-    "pendingOn": "calendar",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": ["answer", "not_covered"], "intent": ["content", "none"] },
-    "note": "Replaces not-covered-037. A date only if a dated event with a source is on file. Two kinds are right, depending on whether a dated event is on file."
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["2026", "15 January 2027"]
+    },
+    "note": "On the day asked, the 2026 round is open. The next date is the close of registration on 15 January 2027."
   },
   {
     "id": "not-covered-062",
     "question": "What is the royalty rate for deep offshore?",
-    "status": "pending",
-    "pendingOn": "guide",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": "content" },
-    "note": "Replaces not-covered-036. Cite the section of the Act."
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "entities": ["pia-taxes-and-royalties"],
+      "cites": ["nigeria-tax-act-2025"],
+      "mentions": ["7.5%"]
+    },
+    "note": "For converted and new titles: 7.5%, and 5% on output up to 50,000 barrels a day. The rate is in the Nigeria Tax Act since 1 January 2026, not in the Petroleum Industry Act."
   },
   {
     "id": "not-covered-063",
     "question": "What is the host community trust fund under the PIA?",
-    "status": "pending",
-    "pendingOn": "guide",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": ["content", "glossary"] },
-    "note": "Replaces not-covered-039."
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "entities": ["host-community-development-trust"],
+      "cites": ["pia-2021"],
+      "mentions": ["3%"]
+    },
+    "note": "The glossary defines the trust and gives the yearly contribution of 3%."
   },
   {
     "id": "not-covered-064",

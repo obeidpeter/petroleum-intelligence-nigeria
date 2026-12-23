@@ -1,0 +1,14 @@
+{
+  "id": "carried-interest",
+  "term": "Carried interest",
+  "aliases": ["carried interest provision", "government participation"],
+  "category": "licensing",
+  "definition": "A carried interest is a share in a project whose holder pays nothing up front. In a concession agreement, the Petroleum Industry Act gives the Government the right to take part, through NNPC Limited, for up to 60%. The Government then refunds its share of the development and production costs, in cash or from later production.",
+  "related": ["nnpc", "concession", "joint-venture"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 85(4)"
+    }
+  ]
+}

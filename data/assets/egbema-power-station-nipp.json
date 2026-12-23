@@ -1,0 +1,49 @@
+{
+  "id": "egbema-power-station-nipp",
+  "name": "Egbema Power Station (NIPP)",
+  "aliases": ["Egbema power plant", "Egbema NIPP", "Egbema Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ohaji/Egbema, Imo",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It falls in Ohaji/Egbema, the local government area that a 2024 report names. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [6.73781, 5.565],
+  "operator": "Egbema Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 380.7,
+    "unit": "MW",
+    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 338 MW net. The sources conflict on whether the plant is finished",
+    "asOf": "2026-12-23",
+    "source": "ndphc-egbema"
+  },
+  "status": "not-stated",
+  "description": "A gas power plant with three turbines, a project of the Niger Delta Power Holding Company (NDPHC). The sources conflict: an undated company page calls it fully operational, but in September 2024 the company said that it was still to be completed. It is not among the plants that the electricity regulator, NERC, lists on the national grid for the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "ndphc-egbema",
+      "supports": "Operating company, turbines, capacity, and the statement that the plant is fully operational"
+    },
+    {
+      "source": "nairametrics-egbema-2024",
+      "supports": "The company statement that the plant was still to be completed, and the location"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "No entry for the plant in the list of plants on the national grid",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Egbema Generation Company Limited as the licence holder, the site (Egbema) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

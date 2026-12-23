@@ -1,0 +1,14 @@
+{
+  "id": "permit-to-work",
+  "term": "Permit to work",
+  "aliases": ["PTW", "work permit", "permit-to-work", "hot work permit", "work permit system"],
+  "category": "safety",
+  "definition": "A permit to work is a signed document that says exactly what risky job will be done, when, and with which precautions. It is used for work such as welding, entering a tank or cutting into a pipe. The permit does not make the job safe by itself.",
+  "related": ["confined-space", "hazop", "safety-case"],
+  "cites": [
+    {
+      "source": "hse-permit-to-work",
+      "locator": "Why are permit to work systems important?"
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+{
+  "id": "filling-station",
+  "name": "Petrol and diesel filling station",
+  "aliases": [
+    "filling station",
+    "petrol station",
+    "fuel station",
+    "diesel station",
+    "petroleum retail outlet",
+    "fuel retail outlet",
+    "petrol filling station"
+  ],
+  "tier": "Cost depends on the site",
+  "promise": "Sell petrol and diesel by the litre from a licensed site, after the location, the supply and the monthly sales are tested on paper.",
+  "sector": "Downstream",
+  "atlasTarget": "depot",
+  "costs": [
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      }
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "site-assessment",
+      "label": "Environmental site assessment, outlet with less than 270,000 litres of storage",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-6"
+      },
+      "note": "The consultant’s fee is separate. An outlet with 270,000 litres or more needs an environmental management plan instead, and that fee is ₦100,000."
+    },
+    {
+      "id": "lte",
+      "label": "Licence to establish (LTE)",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-1"
+      }
+    },
+    {
+      "id": "ltc",
+      "label": "Licence to construct (LTC)",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-2"
+      }
+    },
+    {
+      "id": "tank-calibration",
+      "label": "Calibration authorisation for two storage tanks",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-7",
+        "quantity": 2
+      },
+      "note": "Assumes one tank for petrol and one for diesel. The calibration company charges separately."
+    },
+    {
+      "id": "commissioning",
+      "label": "Authorisation to pre-commission and commission",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-10"
+      }
+    },
+    {
+      "id": "lto",
+      "label": "Licence to operate (LTO), new outlet: first 20,000 litres of storage",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-3a-t1"
+      }
+    },
+    {
+      "id": "lto-further-storage",
+      "label": "Licence to operate (LTO), new outlet: further storage, example of 60,000 litres in all",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-3a-t2",
+        "quantity": 2
+      },
+      "note": "The fee rises for each further 20,000 litres of storage, or part of it. An outlet with 60,000 litres pays for two such steps, so its licence costs ₦200,000. Renewal costs ₦110,000 for the same outlet."
+    },
+    {
+      "id": "land",
+      "label": "Land or lease, survey and title search",
+      "basis": "quote",
+      "note": "Ask the landowner, a registered surveyor and a solicitor. Make the agreement conditional on site approval."
+    },
+    {
+      "id": "local-approvals",
+      "label": "Planning permit, building approval and fire service certificate",
+      "basis": "quote",
+      "note": "Ask the state planning authority and the state or federal fire service for the site."
+    },
+    {
+      "id": "consultants",
+      "label": "Environmental study, engineering drawings and safety documents",
+      "basis": "quote",
+      "note": "Ask consultants that NMDPRA has accredited for environmental studies, and engineers who have taken an outlet through licensing."
+    },
+    {
+      "id": "tanks-and-pumps",
+      "label": "Underground tanks, pipework, pumps and tank gauges, installed and pressure tested",
+      "basis": "quote",
+      "note": "Ask three suppliers to price the same written specification, with test certificates and delivery included."
+    },
+    {
+      "id": "civil-works",
+      "label": "Forecourt, canopy, drainage, interceptor, fence, office and lighting",
+      "basis": "quote",
+      "note": "Ask building contractors to price the approved drawings."
+    },
+    {
+      "id": "power",
+      "label": "Grid connection, generator or solar power",
+      "basis": "quote",
+      "note": "Ask the electricity distribution company and two equipment suppliers."
+    },
+    {
+      "id": "first-stock",
+      "label": "First truckload of petrol and of diesel, delivered",
+      "basis": "quote",
+      "note": "Ask licensed suppliers or depots for a price per litre on one date, the smallest load, the transport charge and the payment terms."
+    },
+    {
+      "id": "staff",
+      "label": "Manager, attendants, security and safety training",
+      "basis": "quote",
+      "note": "Ask accredited MISTDO centres for course fees, and nearby outlets about wages."
+    },
+    {
+      "id": "insurance",
+      "label": "Fire, public liability and staff cover",
+      "basis": "quote",
+      "note": "Ask an insurance broker for a quote based on the approved design."
+    }
+  ],
+  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Drivers, commercial buses, motorcycle and tricycle riders, and homes and businesses that run generators. Income is the margin on each litre, so the business depends on litres sold each day and on stock that does not run out. An owner can run an independent brand, or sign with a marketing company that supplies the product and the sign."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Count vehicles that pass the site for seven days, in the morning, afternoon and evening. Visit the nearest outlets at the same hours, count the cars served, and ask attendants how often each product runs out. Ask ten generator owners and transport operators where they buy and how many litres. Use half of the litres you hope for in the first plan, and check that the margin still covers wages, power, rent, losses and loan payments."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Do not buy land or sign a lease before NMDPRA has answered in writing that it accepts the site. The Act says location and size must be acceptable to the Authority. Ask the NMDPRA field office about the distance to other outlets, homes, schools and power lines, and ask for the rule in writing. This page gives no distance, because no official document that states one was found. Check the title, access road and drainage, and make any agreement conditional on approval. Get two written supply offers before you borrow."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Agree fuel accounts with two or three fleet owners, such as a school, a transport union branch or a contractor. Put the litres, credit limit and payment day in writing. Start sales only after the licence to operate is issued and on display."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "Tanks with calibration charts, pumps, a tank gauge or dipstick, an earthing cable for trucks, fire equipment, a price board and a stock logbook. Compare the tank, pump and sales records every day, because losses hide there. Contractors also need a permit: licence holders may use only service companies with a valid NMDPRA permit. A distributor that sells to an unlicensed outlet faces a penalty, so expect a supplier to ask for your licence."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "The order is site approval, environmental assessment, licence to establish, licence to construct, tank tests, safety clearance, then licence to operate. A licence to establish does not allow building, and a licence to construct does not allow sales. NMDPRA lists the Retail Outlet Monitoring System (ROMS) as its portal for outlets. The gazetted penalties are ₦10,000,000 or loss of the facility for building without a licence, and ₦2,000,000 for operating without one. Working without a licence is also an offence under the Act. If you also bid for oil and gas industry contracts, check which NCDMB documents they ask for."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "Appoint a manager and a compliance officer in writing. The Safety Regulations give 72 hours to tell NMDPRA about the manager. The later Operations Regulations give five working days for each appointment. Keep an approved safety clearance, and train all staff under MISTDO. Check fire equipment every month, with a competent person’s check twice a year. Keep a cleared strip of three metres around the fence. Stop sales while a truck is unloading, connect the earthing cable first, and never unload in a thunderstorm. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours. File sales returns every month. Nobody under 18 may work in a dangerous area."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "Use the map to find depots and refineries that could supply the site, then ask each one by phone what it sells and to whom. The map does not show petrol and diesel stations. NBS publishes monthly petrol and diesel price reports. Its terms bar passing its data on without written agreement, so they are linked and no price appears here."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
+      "order": 1,
+      "apply": "https://cac.gov.ng/services/company-registration",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        }
+      ]
+    },
+    {
+      "id": "site-approval",
+      "title": "Site, planning and fire requirements",
+      "authority": "NMDPRA field office, state planning authority and fire service",
+      "text": "The Act says the location and size of a facility must be acceptable to NMDPRA, and that NMDPRA issues guidelines on how outlets are set up, built and run. No current guideline for outlets was found on its website, so ask the field office for it. Ask the state planning authority and the fire service what they need. Their fees and forms were not checked for this page.",
+      "order": 2,
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 111(2)(b) and 203(2)"
+        }
+      ]
+    },
+    {
+      "id": "environmental-assessment",
+      "title": "Mandatory Environmental Site Assessment (MESA)",
+      "authority": "NMDPRA",
+      "text": "Required for an outlet with less than 270,000 litres of combined storage. An outlet with 270,000 litres or more needs an environmental management plan instead, and that fee is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. They do not say at which step the MESA is due. Ask NMDPRA which studies your outlet needs, and when. A person accredited by NMDPRA has to prepare each study.",
+      "order": 3,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-6"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-environmental-regulations-2023",
+          "locator": "Regulations 10, 11 and 12(1)(e), page B805"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Fourth Schedule, Table 2, page B882"
+        }
+      ]
+    },
+    {
+      "id": "licence-to-establish",
+      "title": "Licence to establish (LTE)",
+      "authority": "NMDPRA",
+      "text": "The first licence for the site. It does not allow building or sales. The Act gives NMDPRA 90 days from the application to decide. Applications go through ROMS, which needs an account.",
+      "order": 4,
+      "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Revalidation costs ₦25,000. Ask what applies if the licence ends before the building work starts.",
+      "apply": "https://roms.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-1"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 3(2), 9 and 157, and Schedule, item 126"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(7)"
+        },
+        {
+          "source": "nmdpra-roms"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 13, page B875"
+        }
+      ]
+    },
+    {
+      "id": "licence-to-construct",
+      "title": "Licence to construct (LTC)",
+      "authority": "NMDPRA",
+      "text": "Needed before building starts. It does not allow sales. Building without it carries a penalty of ₦10,000,000 or loss of the facility.",
+      "order": 5,
+      "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Ask what applies if the building work runs into a new year.",
+      "apply": "https://roms.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-2"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 3(2) and 157, and Schedule, item 127"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 13, page B875"
+        }
+      ]
+    },
+    {
+      "id": "tank-tests",
+      "title": "Tank pressure test, burial and calibration",
+      "authority": "NMDPRA",
+      "text": "Have each tank pressure tested before it is buried, and get authorisation before burial. Each tank then needs a calibration, and the fee is for each tank. Burying a tank without approval and failing to calibrate a tank each carry a penalty of ₦500,000 a tank.",
+      "order": 6,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-7"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, items 100, 129 and 159"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 13, page B875"
+        }
+      ]
+    },
+    {
+      "id": "safety-training",
+      "title": "Minimum industry safety training (MISTDO)",
+      "authority": "NMDPRA, through its accredited training centres",
+      "text": "Required for staff of filling stations. The employer is responsible for it. Registration on the portal is free, and the training centre sets the course fee. Failing to train staff carries a penalty of ₦2,000,000.",
+      "order": 7,
+      "validity": "Generally two years for each certificate, and it can differ by module.",
+      "apply": "https://mistdo.nmdpra.gov.ng/",
+      "cites": [
+        {
+          "source": "nmdpra-mistdo"
+        },
+        {
+          "source": "lpg-safety",
+          "locator": "Regulation 10(b)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 116"
+        }
+      ]
+    },
+    {
+      "id": "safety-clearance",
+      "title": "Pre-start-up audit, safety clearance and commissioning",
+      "authority": "NMDPRA",
+      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee shown is for authorisation to pre-commission and commission.",
+      "order": 8,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-10"
+      },
+      "cites": [
+        {
+          "source": "lpg-safety",
+          "locator": "Regulations 4(1)(e) and (f) and 56"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 13, page B875"
+        }
+      ]
+    },
+    {
+      "id": "licence-to-operate",
+      "title": "Licence to operate (LTO)",
+      "authority": "NMDPRA",
+      "text": "Needed before the first sale, and it has to be on display. The fee is ₦100,000 for the first 20,000 litres of storage and ₦50,000 for each further 20,000 litres or part of it. On renewal the further steps cost ₦5,000 each. The Act uses one name, petroleum product retail licence, for the right to establish, build and run an outlet.",
+      "order": 9,
+      "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date, and penalise renewal after 31 March.",
+      "apply": "https://roms.nmdpra.gov.ng/",
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-13-3a-t1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-13-3a-t2"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 3(2) and (4), 9 and 157, and Schedule, items 128, 131 and 133"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Sections 174(2) and (5) and 203(1)"
+        },
+        {
+          "source": "nmdpra-roms"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 13, page B875"
+        }
+      ]
+    },
+    {
+      "id": "pump-accuracy",
+      "title": "Pump accuracy checks",
+      "authority": "Weights and Measures Department, Federal Ministry of Industry, Trade and Investment",
+      "text": "In 2018 the department inspected filling stations in Abuja and sealed pumps that gave short measure. NMDPRA also penalises short measure: ₦250,000 for each nozzle, with the pump out of use until it is corrected. Ask the department which certificate a pump needs, how often and at what fee.",
+      "order": 10,
+      "cites": [
+        {
+          "source": "fmino-weights-measures"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 123"
+        }
+      ]
+    }
+  ],
+  "stopIf": [
+    "NMDPRA or the state planning authority has not accepted the site in writing, and the seller will not make the deal conditional on it.",
+    "Half of the expected litres would not cover wages, power, rent, losses and loan payments.",
+    "No licensed supplier will put the price basis, smallest load and delivery time in writing.",
+    "You are buying an existing outlet and the seller’s licence, tank calibration and tax records do not match. Transfer needs NMDPRA’s consent, and the fee is ₦500,000 or 5% of the value of the deal, whichever is higher.",
+    "You cannot pay for a second truckload before the first is sold and the money is in the bank."
+  ],
+  "sources": [
+    "cac",
+    "cac-fees",
+    "pia-2021",
+    "nmdpra-fees-regulations-2024",
+    "nmdpra-operations-regulations-2025",
+    "nmdpra-environmental-regulations-2023",
+    "lpg-safety",
+    "nmdpra-roms",
+    "nmdpra-portals",
+    "nmdpra-mistdo",
+    "fmino-weights-measures",
+    "nbs-petrol-price-watch",
+    "nbs-diesel-price-watch"
+  ],
+  "reviewedOn": "2026-12-23"
+}

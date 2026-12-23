@@ -1,0 +1,18 @@
+{
+  "id": "probable-reserves",
+  "term": "Probable reserves",
+  "aliases": ["2p", "2p reserves", "p2 reserves", "proved and probable reserves"],
+  "category": "production",
+  "definition": "Reserves that are less certain than proven ones, with about a 50% chance of being produced. Proven and probable reserves together are called 2P. NUPRC labels its national tables for oil and condensate reserves 2P.",
+  "related": ["reserves", "proven-reserves", "contingent-resources"],
+  "cites": [
+    {
+      "source": "nsta-glossary",
+      "locator": "Probable reserves; reserves"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.1, tables 6 and 7"
+    }
+  ]
+}

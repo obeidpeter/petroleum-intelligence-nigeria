@@ -1,0 +1,24 @@
+{
+  "id": "host-community-development-trust",
+  "term": "Host community development trust",
+  "aliases": [
+    "HCDT",
+    "HCDTs",
+    "host community trust",
+    "host communities development trust",
+    "host community fund"
+  ],
+  "category": "institutions",
+  "definition": "A host community development trust is a body that a petroleum company sets up for the communities near its operations. The Petroleum Industry Act requires the company to pay in each year 3% of its operating spending there in the year before. Of the money, 75% is for projects, 20% goes to a reserve and at most 5% is for running costs.",
+  "related": ["operator", "petroleum-industry-act", "cac"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 235, 240(2) and 244"
+    },
+    {
+      "source": "nuprc-host-community-regulations-2022",
+      "locator": "Regulations 23 and 24"
+    }
+  ]
+}

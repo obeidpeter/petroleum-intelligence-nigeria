@@ -1,0 +1,18 @@
+{
+  "id": "operator",
+  "term": "Operator",
+  "aliases": ["field operator", "operating company", "operators"],
+  "category": "licensing",
+  "definition": "An operator is the company that partners appoint under a joint operating agreement to run petroleum operations on their behalf. For midstream and downstream facilities, it is the company that manages the operations of the facility.",
+  "related": ["joint-venture", "petroleum-mining-lease", "host-community-development-trust"],
+  "cites": [
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 47"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157"
+    }
+  ]
+}

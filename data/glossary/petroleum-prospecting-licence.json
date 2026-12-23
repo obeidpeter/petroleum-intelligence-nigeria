@@ -1,0 +1,19 @@
+{
+  "id": "petroleum-prospecting-licence",
+  "term": "Petroleum prospecting licence",
+  "aliases": ["PPL", "PPLs", "petroleum prospecting license", "prospecting licence"],
+  "category": "licensing",
+  "definition": "A petroleum prospecting licence (PPL) gives a company the exclusive right to drill exploration and appraisal wells in an area. It lasts at most six years onshore and in shallow water, and at most 10 years in deep offshore and frontier areas, with extra time where a find is being appraised or held for later. The Minister of Petroleum grants it on the recommendation of NUPRC.",
+  "related": [
+    "petroleum-exploration-licence",
+    "petroleum-mining-lease",
+    "oil-prospecting-licence",
+    "work-programme"
+  ],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 3, 70, 72, 77, 78(9) and 79(7)"
+    }
+  ]
+}

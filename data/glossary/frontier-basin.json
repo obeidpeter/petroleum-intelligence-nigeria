@@ -1,0 +1,14 @@
+{
+  "id": "frontier-basin",
+  "term": "Frontier basin",
+  "aliases": ["frontier basins", "frontier acreage", "frontier area", "frontier exploration"],
+  "category": "licensing",
+  "definition": "A frontier basin is one that has not been explored for oil and gas, where earlier exploration made no commercial find, or that is undeveloped. The Petroleum Industry Act names the Anambra, Dahomey, Bida, Sokoto and Chad basins and the Benue trough, and lets others be declared. Petroleum prospecting licences there can last up to 10 years.",
+  "related": ["petroleum-prospecting-licence", "work-programme", "royalty"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 9, 77(2) and 318"
+    }
+  ]
+}

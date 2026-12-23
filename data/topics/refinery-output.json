@@ -1,0 +1,23 @@
+{
+  "id": "refinery-output",
+  "label": "What refineries produce",
+  "aliases": [
+    "refined products output",
+    "refinery production",
+    "utilisation of a refinery",
+    "how much does Dangote produce",
+    "how much petrol does Dangote produce",
+    "refinery run rate"
+  ],
+  "reason": "The site holds no output or utilisation figure for a single refinery. Records on the map can give a design capacity, which is not output. National fuel receipts come from the downstream regulator.",
+  "nearest": [
+    {
+      "label": "Refineries on the map",
+      "to": "map/refinery"
+    },
+    {
+      "label": "How fuel supply figures are read",
+      "to": "guide/methods-fuel-supply"
+    }
+  ]
+}

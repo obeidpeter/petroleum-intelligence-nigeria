@@ -1,0 +1,40 @@
+{
+  "id": "sapele-power-station-steam",
+  "name": "Sapele Power Station (steam)",
+  "aliases": ["Sapele Power Plc", "Sapele Power", "Sapele I", "Sapele steam plant"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ogorode, Sapele, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "site",
+  "precisionNote": "The mark is a Wikidata point. GeoNames gives a point named Sapele Power Station about 300 m away. The NIPP plant is next to it.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [5.64514, 5.92525],
+  "operator": "Sapele Power Plc",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired steam power station at Sapele, licensed to Sapele Power. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with less than 5% of its installed capacity available on average.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Sapele Steam_1, with an availability factor under 5%",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Sapele Power Plc as the licence holder, the site (Sapele) and gas as the fuel"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "A second point for the power station (entry 10399957)"
+    }
+  ],
+  "related": ["sapele-ogorode-power-station-nipp"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "field-use",
+  "term": "Field use",
+  "aliases": ["gas field use", "own use", "gas used in the field"],
+  "category": "gas",
+  "definition": "Gas that producers use in their own operations and do not sell. The 2025 annual report of NUPRC lists fuel, gas lift and reinjection. The monthly table prints one total and does not split it.",
+  "example": "In June 2026 it was 69,605.69 MMSCF, about 28% of the gas produced.",
+  "related": ["gas-utilisation", "gas-lift", "gas-reinjection"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.6.2, table 22"
+    },
+    {
+      "source": "nuprc-domestic-gas-regulations-2022",
+      "locator": "Regulation 9, field use resources"
+    }
+  ]
+}

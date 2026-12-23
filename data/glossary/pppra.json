@@ -1,0 +1,14 @@
+{
+  "id": "pppra",
+  "term": "Petroleum Products Pricing Regulatory Agency (former)",
+  "aliases": ["PPPRA", "Petroleum Products Pricing Regulatory Agency"],
+  "category": "institutions",
+  "definition": "PPPRA was a petroleum products agency set up by a 2003 Act. The Petroleum Industry Act repealed that Act and passed the assets and liabilities of the agency to NMDPRA.",
+  "related": ["nmdpra", "dpr", "downstream"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 310(1)(f) and 313"
+    }
+  ]
+}

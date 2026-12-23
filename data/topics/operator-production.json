@@ -1,0 +1,25 @@
+{
+  "id": "operator-production",
+  "label": "Production by company",
+  "aliases": [
+    "company production",
+    "production by operator",
+    "biggest oil producer",
+    "Shell production",
+    "NNPC share",
+    "indigenous producers",
+    "private sector production",
+    "joint venture production"
+  ],
+  "reason": "The site shows national totals only. NUPRC’s annual report prints output by producing company. No permission to republish that table was found, so the report is linked.",
+  "nearest": [
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
+    },
+    {
+      "label": "National oil production",
+      "to": "explore/combined"
+    }
+  ]
+}

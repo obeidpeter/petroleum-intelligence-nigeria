@@ -1,0 +1,21 @@
+{
+  "id": "ncdmb",
+  "term": "Nigerian Content Development and Monitoring Board",
+  "aliases": ["NCDMB", "content board", "Nigerian Content Board"],
+  "category": "institutions",
+  "definition": "NCDMB is the federal board that puts the Nigerian Oil and Gas Industry Content Development Act 2010 into effect. It manages the Nigerian Content Development Fund, issues equipment certificates and runs the NOGIC JQS register.",
+  "related": ["nigerian-content", "nigerian-content-development-fund", "ncec", "nogic-jqs"],
+  "cites": [
+    {
+      "source": "nogic-jqs"
+    },
+    {
+      "source": "ncdmb-fund-guideline",
+      "locator": "Page 1, legal basis"
+    },
+    {
+      "source": "ncdmb-equipment-certificate",
+      "locator": "Section 1.0"
+    }
+  ]
+}

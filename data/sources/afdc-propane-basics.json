@@ -1,0 +1,24 @@
+{
+  "id": "afdc-propane-basics",
+  "title": "Alternative Fuels Data Center: Propane Fuel Basics",
+  "shortLabel": "US DOE on propane autogas",
+  "publisher": "United States Department of Energy",
+  "publisherId": "us-doe",
+  "kind": "reference",
+  "url": "https://afdc.energy.gov/fuels/propane-basics",
+  "published": "Live page with no date",
+  "geography": "United States",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://afdc.energy.gov/fuels/propane-basics and the site's disclaimer page. The disclaimer covers accuracy and endorsement, not reuse.",
+    "attribution": "United States Department of Energy",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

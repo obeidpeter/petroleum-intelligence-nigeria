@@ -1,0 +1,747 @@
+{
+  "id": "lubricants-distribution",
+  "name": "Lubricants distribution",
+  "aliases": [
+    "lubricant business",
+    "lubricants business",
+    "lube distribution",
+    "lube oil business",
+    "engine oil business",
+    "engine oil distribution",
+    "engine oil shop",
+    "lubricant distributor",
+    "lube oil blending",
+    "lubricant blending plant"
+  ],
+  "tier": "Cost depends on stock and storage",
+  "promise": "Distribute engine oils and other lubricants from an established supplier to repeat buyers in one area, and treat blending as a separate later decision.",
+  "sector": "Downstream",
+  "atlasTarget": "depot",
+  "choices": [
+    {
+      "id": "licence-class",
+      "label": "Class of the Lubricant Storage and Sales Licence",
+      "help": "NMDPRA prices four classes for distributors and four for retailers. The fee schedule does not say what separates them, so get your class in writing. The page begins with E-D4 because it has the lowest distributor fee, not because it fits you.",
+      "pick": "one",
+      "options": [
+        {
+          "id": "distributor-1",
+          "label": "Distributor, class E-D1"
+        },
+        {
+          "id": "distributor-2",
+          "label": "Distributor, class E-D2"
+        },
+        {
+          "id": "distributor-3",
+          "label": "Distributor, class E-D3"
+        },
+        {
+          "id": "distributor-4",
+          "label": "Distributor, class E-D4"
+        },
+        {
+          "id": "retailer-1",
+          "label": "Retailer, class E-R1"
+        },
+        {
+          "id": "retailer-2",
+          "label": "Retailer, class E-R2"
+        },
+        {
+          "id": "retailer-3",
+          "label": "Retailer, class E-R3"
+        },
+        {
+          "id": "retailer-4",
+          "label": "Retailer, class E-R4"
+        }
+      ],
+      "start": ["distributor-4"]
+    },
+    {
+      "id": "later-steps",
+      "label": "Larger steps",
+      "help": "A distributor who buys from a supplier in Nigeria needs none of these at the start.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "import",
+          "label": "Import lubricants yourself"
+        },
+        {
+          "id": "own-brand",
+          "label": "Have a licensed plant blend your own brand"
+        },
+        {
+          "id": "own-plant",
+          "label": "Build your own blending plant"
+        }
+      ],
+      "start": []
+    }
+  ],
+  "costs": [
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      }
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule does not show a start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "distributor-1",
+      "label": "Distributor licence, class E-D1: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-9"
+      },
+      "note": "With the processing fee the total is ₦250,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-1"
+      }
+    },
+    {
+      "id": "distributor-1-processing",
+      "label": "Distributor licence, class E-D1: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-9-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-1"
+      }
+    },
+    {
+      "id": "distributor-2",
+      "label": "Distributor licence, class E-D2: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-10"
+      },
+      "note": "With the processing fee the total is ₦200,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-2"
+      }
+    },
+    {
+      "id": "distributor-2-processing",
+      "label": "Distributor licence, class E-D2: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-10-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-2"
+      }
+    },
+    {
+      "id": "distributor-3",
+      "label": "Distributor licence, class E-D3: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-11"
+      },
+      "note": "With the processing fee the total is ₦150,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-3"
+      }
+    },
+    {
+      "id": "distributor-3-processing",
+      "label": "Distributor licence, class E-D3: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-11-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-3"
+      }
+    },
+    {
+      "id": "distributor-4",
+      "label": "Distributor licence, class E-D4: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-12"
+      },
+      "note": "With the processing fee the total is ₦125,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-4"
+      }
+    },
+    {
+      "id": "distributor-4-processing",
+      "label": "Distributor licence, class E-D4: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-12-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "distributor-4"
+      }
+    },
+    {
+      "id": "retailer-1",
+      "label": "Retailer licence, class E-R1, if you only retail: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-13"
+      },
+      "note": "With the processing fee the total is ₦60,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-1"
+      }
+    },
+    {
+      "id": "retailer-1-processing",
+      "label": "Retailer licence, class E-R1, if you only retail: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-13-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-1"
+      }
+    },
+    {
+      "id": "retailer-2",
+      "label": "Retailer licence, class E-R2, if you only retail: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-14"
+      },
+      "note": "With the processing fee the total is ₦35,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-2"
+      }
+    },
+    {
+      "id": "retailer-2-processing",
+      "label": "Retailer licence, class E-R2, if you only retail: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-14-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-2"
+      }
+    },
+    {
+      "id": "retailer-3",
+      "label": "Retailer licence, class E-R3, if you only retail: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-15"
+      },
+      "note": "With the processing fee the total is ₦25,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-3"
+      }
+    },
+    {
+      "id": "retailer-3-processing",
+      "label": "Retailer licence, class E-R3, if you only retail: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-15-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-3"
+      }
+    },
+    {
+      "id": "retailer-4",
+      "label": "Retailer licence, class E-R4, if you only retail: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-16"
+      },
+      "note": "With the processing fee the total is ₦20,000.",
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-4"
+      }
+    },
+    {
+      "id": "retailer-4-processing",
+      "label": "Retailer licence, class E-R4, if you only retail: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-16-processing"
+      },
+      "when": {
+        "choice": "licence-class",
+        "option": "retailer-4"
+      }
+    },
+    {
+      "id": "import-licence",
+      "label": "Lubricant import licence: application fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-6-6"
+      },
+      "note": "Charged in dollars or the naira equivalent at the Central Bank rate on the day of payment.",
+      "when": {
+        "choice": "later-steps",
+        "option": "import"
+      }
+    },
+    {
+      "id": "import-licence-processing",
+      "label": "Lubricant import licence: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-6-6-processing"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "import"
+      }
+    },
+    {
+      "id": "import-costs",
+      "label": "Import: freight, duty, port charges and SONCAP certificates",
+      "basis": "quote",
+      "note": "Ask a licensed customs agent, with the customs code, the quantity and the port. Ask SON whether the product needs its certificates.",
+      "when": {
+        "choice": "later-steps",
+        "option": "import"
+      }
+    },
+    {
+      "id": "contract-blending",
+      "label": "Contract blending, product owner approval: example of 100,000 litres",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-4-t1",
+        "quantity": 100000
+      },
+      "note": "The rate covers volumes up to 500,000 litres. The schedule lists a separate approval and fee for the plant owner.",
+      "when": {
+        "choice": "later-steps",
+        "option": "own-brand"
+      }
+    },
+    {
+      "id": "contract-blending-processing",
+      "label": "Contract blending, product owner approval: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-4-t1-processing"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-brand"
+      }
+    },
+    {
+      "id": "own-brand-costs",
+      "label": "Own brand: blending charge, packaging and MANCAP certification",
+      "basis": "quote",
+      "note": "Ask the plant for its price per litre and its smallest batch, and ask SON for the certification fee.",
+      "when": {
+        "choice": "later-steps",
+        "option": "own-brand"
+      }
+    },
+    {
+      "id": "plant-establish",
+      "label": "Own blending plant: licence to establish",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-1"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      }
+    },
+    {
+      "id": "plant-construct",
+      "label": "Own blending plant: licence to construct",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-2"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      }
+    },
+    {
+      "id": "plant-operate",
+      "label": "Own blending plant, licence to operate: example of 1,000,000 litres a year",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-3",
+        "quantity": 400
+      },
+      "note": "The rate applies to each 2,500 litres of annual production capacity, or part of it. The example has 400 such units.",
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      }
+    },
+    {
+      "id": "plant-operate-processing",
+      "label": "Own blending plant, licence to operate: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-3-processing"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      }
+    },
+    {
+      "id": "plant-costs",
+      "label": "Own blending plant: land, tanks, blending equipment, laboratory and base oil",
+      "basis": "quote",
+      "note": "Ask an engineering company that has built a blending plant for a dated estimate.",
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      }
+    },
+    {
+      "id": "opening-stock",
+      "label": "Opening stock",
+      "basis": "quote",
+      "note": "Ask three brand owners or blenders for a dated distributor price list, the smallest order, the payment terms and the rule on returns."
+    },
+    {
+      "id": "store",
+      "label": "Store with spill control and fire equipment",
+      "basis": "quote",
+      "note": "Ask a landlord for the rent, and ask NMDPRA and the state fire service what the store must have before you sign."
+    },
+    {
+      "id": "delivery",
+      "label": "Delivery to customers",
+      "basis": "quote",
+      "note": "Ask two transport companies for a price per drum and per carton on your routes, or price a hired van with a driver."
+    },
+    {
+      "id": "product-tests",
+      "label": "Laboratory tests of the products you sell",
+      "basis": "quote",
+      "note": "Ask SON or a laboratory that it accepts for the price of one test for each grade."
+    },
+    {
+      "id": "insurance",
+      "label": "Stock, fire and public liability insurance",
+      "basis": "quote",
+      "note": "Ask a registered insurance broker, with the store address and the largest stock value."
+    },
+    {
+      "id": "levies",
+      "label": "Levies on wholesale sales, if they apply",
+      "basis": "quote",
+      "source": "nmdpra-fees-regulations-2024",
+      "note": "Ask NMDPRA. Suppliers collect two levies of 0.5% each on the wholesale price of petroleum products. The Act’s definition of those products does not name lubricants, but it also covers other derivatives that it does not list.",
+      "optional": true
+    }
+  ],
+  "costNote": "One licence class applies, so choose a distributor class or a retailer class. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Workshops, filling stations, transport fleets, generator owners, farms and small factories that buy the same grades again and again. The distributor buys from a brand owner or blender, holds stock, delivers and often gives credit."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Visit twenty buyers in one area. Record the grades, pack sizes, monthly volume, present supplier, price paid and days of credit. Ask what would make them change supplier. Ten small orders for the same three grades tell you more than one promise of a large order."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Get a written distributor offer from a supplier before renting a store. It should name the grades, the area, the smallest order, the price terms, who replaces faulty or fake stock and who holds the product certificates. Then ask NMDPRA which licence class fits your store and your volume."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Offer one fleet or workshop group a fixed list of grades with a delivery day each week. Take payment on delivery for the first orders. Give credit only after a record of payment, with a written limit."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "A dry store with shelves and spill trays, a drum trolley, a hand pump, and a stock record with batch numbers. The partners are the supplier, a transport company and a laboratory for spot tests. A batch record lets you trace a complaint."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "The NMDPRA fee schedule lists a Lubricant Storage and Sales Licence with four distributor classes and four retailer classes. The 2025 Operations Regulations penalise distributing or retailing lubricants without it. SON says that its authentication mark applies to all packaged lubricants for sale. If a customer is an oil company, ask whether its tender needs a service permit and NOGIC JQS registration."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "Lubricants burn and pollute water. Keep ignition sources away, keep absorbent material and extinguishers near the stock, and stop spills reaching drains. Do not refill branded containers. Collecting used oil is a different business, which this route does not cover."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "Use the depot layer of the map to see which fuel companies have terminals near your area. The map has no layer for lubricant plants, workshops or filling stations, and it shows no lubricant prices or volumes."
+    },
+    {
+      "id": "blending",
+      "title": "A later step: your own brand or plant",
+      "text": "There are two larger steps. First, a licensed plant can blend for your brand, with an NMDPRA approval for the product owner and another for the plant owner. Second, you can build a plant. That needs licences to establish, construct and operate, factory tests of critical equipment and MANCAP certification for the products. It also needs base oil, additives and a way to test each batch. Decide only when your own sales records show the volume. A base oil depot may sell only to a holder of a blending licence, and a blending plant may not resell base oil."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it. Ask NMDPRA whether a business name is enough for a small retailer, because its pages listed here do not say.",
+      "order": 1,
+      "apply": "https://icrp.cac.gov.ng/",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        }
+      ]
+    },
+    {
+      "id": "storage-and-sales-licence",
+      "title": "Lubricant Storage and Sales Licence",
+      "authority": "NMDPRA",
+      "text": "Needed before you distribute or retail lubricants. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. The fees shown are the application fees, from E-D1 to E-D4 and then from E-R1 to E-R4. The processing fee is extra: ₦50,000 for a distributor and ₦10,000 for a retailer.",
+      "order": 2,
+      "validity": "Until 31 December of the year of issue, unless the licence says otherwise. Apply to renew at least 30 days before it ends.",
+      "apply": "https://lssl.nmdpra.gov.ng/",
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-9"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-10"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-11"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-12"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-13"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-14"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-15"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-16"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 2, items 9 to 16, page B867"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 3(2) and (4), and Schedule, items 53 and 54"
+        },
+        {
+          "source": "nmdpra-lubricant-sales-portal"
+        },
+        {
+          "source": "nmdpra-licence-categories"
+        }
+      ]
+    },
+    {
+      "id": "product-marks",
+      "title": "SON marks and product registration",
+      "authority": "SON",
+      "text": "SON says that its authentication mark applies to all finished and packaged lubricants for sale, and that the maker or importer applies for it. Its product registration page names engine oil among products that can harm people when the quality is poor. The page asks for CAC registration, a trademark certificate, a letter of authority to distribute and a laboratory test result, and gives six weeks from payment. Ask the supplier for its certificates, and ask SON whether you must register as well.",
+      "order": 3,
+      "validity": "The registration certificate lasts one year.",
+      "cites": [
+        {
+          "source": "son-product-authentication-faq"
+        },
+        {
+          "source": "son-product-registration-faq"
+        }
+      ]
+    },
+    {
+      "id": "import-licence",
+      "title": "Lubricant import licence and SONCAP, only if you import",
+      "authority": "NMDPRA and SON",
+      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. The SON page does not name lubricants, so check the customs code with SON first.",
+      "order": 4,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-6-6"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 6, item 6, page B871"
+        },
+        {
+          "source": "son-soncap-faq"
+        }
+      ]
+    },
+    {
+      "id": "contract-blending",
+      "title": "Approval for contract blending, only for your own brand",
+      "authority": "NMDPRA",
+      "text": "The regulations bar third-party blending without approval. The product owner and the plant owner each pay. The product owner pays ₦1 a litre up to 500,000 litres and a ₦250,000 processing fee, with other rates above that volume. Products made in Nigeria come under MANCAP, which SON describes as mandatory.",
+      "order": 5,
+      "validity": "A MANCAP certificate lasts three years. The sources listed here give no period for the blending approval.",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-4-t1"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 9(1)(d), and Schedule, items 43 and 44"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 2, items 4 and 5, page B867"
+        },
+        {
+          "source": "son-mancap-faq"
+        }
+      ]
+    },
+    {
+      "id": "blending-plant",
+      "title": "Licences to establish, construct and operate a blending plant, only if you build one",
+      "authority": "NMDPRA",
+      "text": "The Act bars building or running a lubricant production facility without a licence. The three licences come in that order. The fee shown is for the licence to establish. The licence to operate is priced by annual capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training.",
+      "order": 6,
+      "validity": "A licence ends on 31 December of the year of issue, unless it says otherwise. A plant licence to operate is late if it is renewed after 31 March.",
+      "apply": "https://lobp.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-2-1"
+      },
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 174(1)(h)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 3(2) and 9(1)(a)(iv), and Schedule, items 35 to 52"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 2, items 1 to 3, page B867"
+        },
+        {
+          "source": "nmdpra-lubricant-blending-portal"
+        },
+        {
+          "source": "nmdpra-mistdo",
+          "locator": "General questions"
+        }
+      ]
+    }
+  ],
+  "stopIf": [
+    "No brand owner or blender will name you in writing as a distributor for your area.",
+    "The supplier cannot show the SON certificates for the grades it wants you to sell.",
+    "NMDPRA has not confirmed your licence class, or will not accept your store.",
+    "Your customers expect more days of credit than your cash can carry.",
+    "The plan depends on blending or refilling containers without a licence, or on reselling base oil."
+  ],
+  "sources": [
+    "cac",
+    "cac-fees",
+    "nmdpra-fees-regulations-2024",
+    "nmdpra-operations-regulations-2025",
+    "nmdpra-licence-categories",
+    "nmdpra-lubricant-sales-portal",
+    "nmdpra-lubricant-blending-portal",
+    "nmdpra-mistdo",
+    "pia-2021",
+    "son-product-authentication-faq",
+    "son-product-registration-faq",
+    "son-mancap-faq",
+    "son-soncap-faq"
+  ],
+  "reviewedOn": "2026-12-23"
+}

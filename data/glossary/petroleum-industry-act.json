@@ -1,0 +1,18 @@
+{
+  "id": "petroleum-industry-act",
+  "term": "Petroleum Industry Act",
+  "aliases": ["PIA", "PIA 2021", "Petroleum Industry Act 2021"],
+  "category": "institutions",
+  "definition": "The Petroleum Industry Act 2021 is the law that sets up the two petroleum regulators and NNPC Limited, and sets the rules for licences, host communities and petroleum operations in Nigeria. It took effect on 16 August 2021. The Nigeria Tax Act 2025 deleted its tax and royalty rates from 1 January 2026 and now sets them.",
+  "related": ["nuprc", "nmdpra", "nnpc", "royalty"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 4, 29, 53, 70 and 235"
+    },
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Section 196(1)"
+    }
+  ]
+}

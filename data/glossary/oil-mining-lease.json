@@ -1,0 +1,14 @@
+{
+  "id": "oil-mining-lease",
+  "term": "Oil mining lease",
+  "aliases": ["OML", "OMLs", "oil mining license", "oil mining licence"],
+  "category": "licensing",
+  "definition": "An oil mining lease (OML) is a production title granted under the Petroleum Act, before the Petroleum Industry Act took effect. The holder may convert it to petroleum mining leases and petroleum prospecting licences. A lease that is not converted keeps its earlier terms until it expires.",
+  "related": ["petroleum-mining-lease", "oil-prospecting-licence", "conversion"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 92, 93, 311(2) and 318"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "nmdpra-service-permits",
+  "title": "MDOGISP service permit fees, as shown on the NMDPRA portal",
+  "authority": "Nigerian Midstream and Downstream Petroleum Regulatory Authority (NMDPRA)",
+  "source": "nmdpra-fees",
+  "status": "start-date-unconfirmed",
+  "retrievedOn": "2026-12-23",
+  "rows": [
+    {
+      "id": "general-category-fee",
+      "group": "Service permit fees",
+      "item": "General Category, fee",
+      "amount": 5000,
+      "currency": "NGN",
+      "printed": "₦ 5,000",
+      "locator": "Schedule of Permit Fee"
+    },
+    {
+      "id": "general-category-service-charge",
+      "group": "Service permit fees",
+      "item": "General Category, service charge",
+      "amount": 500,
+      "currency": "NGN",
+      "printed": "₦ 500",
+      "locator": "Schedule of Permit Fee"
+    },
+    {
+      "id": "major-category-fee",
+      "group": "Service permit fees",
+      "item": "Major Category, fee",
+      "amount": 25000,
+      "currency": "NGN",
+      "printed": "₦ 25,000",
+      "locator": "Schedule of Permit Fee"
+    },
+    {
+      "id": "major-category-service-charge",
+      "group": "Service permit fees",
+      "item": "Major Category, service charge",
+      "amount": 2500,
+      "currency": "NGN",
+      "printed": "₦ 2,500",
+      "locator": "Schedule of Permit Fee"
+    },
+    {
+      "id": "specialized-category-fee",
+      "group": "Service permit fees",
+      "item": "Specialized Category, fee",
+      "amount": 250000,
+      "currency": "NGN",
+      "printed": "₦ 250,000",
+      "locator": "Schedule of Permit Fee"
+    },
+    {
+      "id": "specialized-category-service-charge",
+      "group": "Service permit fees",
+      "item": "Specialized Category, service charge",
+      "amount": 7500,
+      "currency": "NGN",
+      "printed": "₦ 7,500",
+      "locator": "Schedule of Permit Fee"
+    }
+  ]
+}

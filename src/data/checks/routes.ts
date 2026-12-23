@@ -36,6 +36,10 @@ export function checkRoutes({ routes, fees }: Parsed, report: Report) {
         route[field].map((item) => item.id),
         (index, id) => tell(`${field}[${index}].id`, `"${id}" is used twice`),
       );
+    route.permits.forEach(({ fee, fees }, index) => {
+      if (fee && fees)
+        tell(`permits[${index}].fees`, 'takes the place of "fee"; remove one of them');
+    });
     checkUnique(
       route.permits.map((permit) => permit.order),
       (index, order) => tell(`permits[${index}].order`, `the place ${order} is taken twice`),

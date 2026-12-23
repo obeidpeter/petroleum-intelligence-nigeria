@@ -1,0 +1,77 @@
+{
+  "id": "pia-commission",
+  "guide": "petroleum-industry-act",
+  "order": 3,
+  "title": "The upstream regulator (NUPRC) and its duties",
+  "summary": "The Nigerian Upstream Petroleum Regulatory Commission, or NUPRC, regulates the technical and commercial side of exploration and production.",
+  "paragraphs": [
+    {
+      "text": "The Commission is responsible for upstream petroleum operations only. Midstream and downstream operations belong to a different body, the Nigerian Midstream and Downstream Petroleum Regulatory Authority.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 4(3) and 5"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 29(3)"
+        }
+      ]
+    },
+    {
+      "text": "Its technical duties include enforcing upstream laws and standards, keeping public registers of licences and of who ultimately owns them, issuing drilling and seismic permits, running bid rounds, approving field development plans and overseeing the calibration of meters. Its commercial duties include cost studies and sharing out production quotas.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 7(a), (f), (l), (o), (t) and (v)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 8(b) and (c)"
+        }
+      ]
+    },
+    {
+      "text": "The Commission also monitors and regulates crude oil export terminals. It issues certificates of quality and quantity to exporters that use terminals older than the Act, or sites where upstream and midstream work is combined. The Commission is in charge of such combined sites. Executive Order No. 9 of 2026 adds a joint team with the Authority for their technical regulation.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 7(ee)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 8(d)"
+        },
+        {
+          "source": "eo9-2026",
+          "locator": "Paragraph 4"
+        }
+      ]
+    },
+    {
+      "text": "A governing board is responsible for policy and general administration. The President appoints its members and the Senate confirms them, apart from those who represent the Authority and two ministries.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 11(1) to (3)"
+        }
+      ]
+    },
+    {
+      "text": "Where the Act or a regulation sets no time limit, the Commission has 90 days to decide on an application. If it does not reply in writing in time, the application counts as approved.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 226(1), (2) and (4)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "sources/nuprc",
+    "guide/pia-minister",
+    "guide/pia-reporting-and-measurement",
+    "glossary/upstream"
+  ],
+  "reviewedOn": "2026-12-23"
+}

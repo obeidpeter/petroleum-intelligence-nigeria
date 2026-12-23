@@ -1,0 +1,23 @@
+{
+  "id": "barrel",
+  "term": "Barrel",
+  "aliases": ["bbl", "bbls", "barrels", "barrel of oil"],
+  "category": "units",
+  "definition": "The usual unit of volume for oil. The Petroleum Industry Act sets it at 42 United States gallons, which is about 159 litres.",
+  "example": "The 1,716.74 kb/d produced in November 2026 comes to about 273 million litres a day.",
+  "related": ["barrels-a-day", "barrel-of-oil-equivalent"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.12"
+    },
+    {
+      "source": "oil",
+      "locator": "Page 2, national daily average"
+    }
+  ]
+}

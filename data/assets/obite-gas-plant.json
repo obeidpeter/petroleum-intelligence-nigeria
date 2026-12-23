@@ -1,0 +1,41 @@
+{
+  "id": "obite-gas-plant",
+  "name": "Obite gas plant",
+  "aliases": ["Obite", "Obite plant", "Obite gas facilities"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Obite, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Obite town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.65035, 5.26014],
+  "operator": "TotalEnergies",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A gas plant at Obite in the OML 58 lease of TotalEnergies. NMDPRA’s fact sheet for November 2026 reports it processing gas. TotalEnergies says that gas from its Ubeta field will be tied in to the Obite facilities.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The plant processing gas in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 11"
+    },
+    {
+      "source": "totalenergies-nigeria-projects",
+      "supports": "The Obite facilities in OML 58 and the tie-in of Ubeta"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Obite town",
+      "locator": "Entry 7101507"
+    }
+  ],
+  "related": ["ubeta"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

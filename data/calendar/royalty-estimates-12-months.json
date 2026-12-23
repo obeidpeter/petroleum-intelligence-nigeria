@@ -1,0 +1,21 @@
+{
+  "id": "royalty-estimates-12-months",
+  "title": "Royalty estimates for the next 12 months",
+  "kind": "filing",
+  "yearly": "12-31",
+  "deadline": "by",
+  "appliesTo": "Lessees",
+  "certainty": "confirmed",
+  "text": "Lessees give NUPRC an estimate of the royalty payable on oil, condensate and gas for the next 12 months, and update it every quarter. The regulations are older than the tax Acts of 2025, which moved royalty returns to the Nigeria Revenue Service. This site has not confirmed how NUPRC applies this rule now.",
+  "cites": [
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 39(1)"
+    },
+    {
+      "source": "nigeria-tax-administration-act-2025",
+      "locator": "Sections 18 and 19"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

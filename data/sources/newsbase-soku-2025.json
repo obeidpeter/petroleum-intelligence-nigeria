@@ -1,0 +1,25 @@
+{
+  "id": "newsbase-soku-2025",
+  "title": "Renaissance Africa denies reports of explosion at Rivers State gas plant in Nigeria",
+  "shortLabel": "NewsBase on Soku, March 2025",
+  "publisher": "NewsBase",
+  "publisherId": "newsbase",
+  "kind": "news",
+  "url": "https://newsbase.com/story/renaissance-africa-denies-reports-of-explosion-at-rivers-state-gas-plant-in-nigeria-373092/",
+  "published": "24 March 2025",
+  "publishedOn": "2025-03-24",
+  "geography": "Soku, Rivers State",
+  "gaps": "A news report that quotes the company. It gives no output.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "The terms page gives no reuse terms. Pages read: https://newsbase.com/terms-conditions/. Footer: \"© 2026 IntelliNews Media OÜ. All Rights Reserved\".",
+    "attribution": "NewsBase",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

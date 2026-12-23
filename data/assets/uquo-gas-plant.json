@@ -1,0 +1,46 @@
+{
+  "id": "uquo-gas-plant",
+  "name": "Uquo gas processing plant",
+  "aliases": [
+    "Accugas",
+    "Accugas plant",
+    "Uquo gas plant",
+    "Uquo CPF",
+    "Accugas processing facility"
+  ],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Uquo, Akwa Ibom",
+  "states": ["akwa-ibom"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Drawn just beside the mark of the Uquo field, which supplies it. The source gives no position for the plant.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "sketch"
+  },
+  "point": [8.07, 4.665],
+  "operator": "Accugas",
+  "status": "operating",
+  "statusAsOf": "2026-10-31",
+  "description": "The Accugas plant that treats gas from the Uquo field before it goes to customers. Savannah Energy, which owns most of Accugas, reported on 30 November 2026 that a new Uquo well had been on stream since August. The report does not name the plant itself.",
+  "evidence": [
+    {
+      "source": "savannah-update-2026-11",
+      "supports": "A new well at Uquo on stream since August 2026, in an update for the ten months to 31 October 2026",
+      "locator": "Highlights"
+    },
+    {
+      "source": "savannah-nigeria",
+      "supports": "The Accugas plant, which treats gas from the Uquo field"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Uquo town",
+      "locator": "Entry 2319695"
+    }
+  ],
+  "related": ["uquo", "accugas-pipeline-network"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

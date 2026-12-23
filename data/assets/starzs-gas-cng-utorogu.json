@@ -1,0 +1,41 @@
+{
+  "id": "starzs-gas-cng-utorogu",
+  "name": "Starzs Gas CNG station, Utorogu",
+  "aliases": ["Starzs Gas", "Starzs CNG", "Starzs CNG mother station", "Utorogu CNG"],
+  "layer": "cng",
+  "sector": "Midstream",
+  "geography": "Iwhrekan, Ughelli South, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Drawn just beside the Utorogu mark, because NCDMB puts the site next to a gas plant there. The site itself is not surveyed.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "sketch"
+  },
+  "point": [5.903, 5.427],
+  "operator": "Starzs Gas",
+  "capacity": {
+    "value": 2,
+    "unit": "million standard cubic feet per day",
+    "basis": "Planned first capacity, as NCDMB reports it",
+    "asOf": "2025-02-15",
+    "source": "ncdmb-starzs-cng"
+  },
+  "status": "under-construction",
+  "statusAsOf": "2025-02-15",
+  "description": "A CNG compression station that Starzs Gas is building next to a gas plant at Utorogu. The groundbreaking was in February 2025, and commissioning was planned for the first quarter of 2026. None of the sources listed here says that it has opened.",
+  "evidence": [
+    {
+      "source": "ncdmb-starzs-cng",
+      "supports": "The groundbreaking, the site, the planned capacity and the planned opening"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Utorogu field outline"
+    }
+  ],
+  "related": ["utorogu-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

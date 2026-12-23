@@ -1,0 +1,41 @@
+{
+  "id": "pinnacle-warri-terminal-and-jetty",
+  "name": "Pinnacle Warri terminal and jetty",
+  "aliases": [
+    "Pinnacle Warri",
+    "Pinnacle Warri depot",
+    "Pinnacle Warri storage terminal",
+    "Pinnacle jetty Warri"
+  ],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Warri, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Warri town. The company page says the terminal is next to the Warri refinery and gives no position. The state comes from the position of the town.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.75006, 5.51737],
+  "operator": "Pinnacle Oil and Gas",
+  "capacity": {
+    "value": 100000,
+    "unit": "tonnes",
+    "basis": "Storage as stated by the operator",
+    "asOf": "2026-12-23",
+    "source": "pinnacle-storage"
+  },
+  "status": "not-stated",
+  "description": "A fuel storage terminal and jetty that Pinnacle Oil and Gas says it operates next to the Warri refinery. It stores petrol, diesel, kerosene, aviation fuel and base oil. The company page is undated, so it does not show how the terminal is running today.",
+  "evidence": [
+    {
+      "source": "pinnacle-storage",
+      "supports": "The terminal and jetty, the products, the storage and its place next to the Warri refinery"
+    }
+  ],
+  "related": ["pinnacle-lekki-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

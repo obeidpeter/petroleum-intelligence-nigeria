@@ -1,0 +1,27 @@
+{
+  "id": "about-checking",
+  "guide": "about",
+  "order": 4,
+  "title": "How figures are checked",
+  "summary": "Figures come from the publisher’s own file, are compared with its totals, and pass automatic checks.",
+  "paragraphs": [
+    {
+      "text": "Each figure is taken from the publisher’s own file and stored with its month, unit, status and source. The file itself is identified by a checksum, a code that changes if the file changes.",
+      "cites": []
+    },
+    {
+      "text": "Where a file allows it, the parts are added up and compared with the printed total. For oil, the rows for each terminal are compared with the national figure. For gas, the volumes used, flared and lost to shrinkage are compared with production.",
+      "cites": []
+    },
+    {
+      "text": "Automatic checks run before a change to the data is published. They look for a missing source, months out of order, a part that is larger than its whole, and a change of more than 40% from one month to the next without a note.",
+      "cites": []
+    },
+    {
+      "text": "These checks find copying errors. They cannot show that a publisher measured correctly. When two documents from one publisher disagree, the site shows one figure and describes the other in a note.",
+      "cites": []
+    }
+  ],
+  "related": ["guide/methods-statuses", "sources", "changes"],
+  "reviewedOn": "2026-12-23"
+}

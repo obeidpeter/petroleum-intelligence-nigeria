@@ -1,0 +1,23 @@
+{
+  "id": "about-purpose",
+  "guide": "about",
+  "order": 1,
+  "title": "What this site is and who it is for",
+  "summary": "Published petroleum figures, a map and business guides for Nigeria, each with its source.",
+  "paragraphs": [
+    {
+      "text": "Petroleum Intelligence Nigeria brings together national figures on oil, gas and fuel supply, a map of petroleum facilities, guides to the rules, and the steps for starting a petroleum business. Each figure is shown with its unit, month, status and source.",
+      "cites": []
+    },
+    {
+      "text": "It is for three groups: analysts and officials who need a national figure that they can check and cite; people who are starting or running a petroleum business and need to know which permit applies and what it costs; and journalists and students who need a number or a plain explanation.",
+      "cites": []
+    },
+    {
+      "text": "The assistant looks up the same records that the pages show. It does not search the web. When the site does not hold an answer, it should say so and name the nearest thing that the site does hold.",
+      "cites": []
+    }
+  ],
+  "related": ["guide/about-coverage", "catalogue", "map", "business", "ask"],
+  "reviewedOn": "2026-12-23"
+}

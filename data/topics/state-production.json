@@ -1,16 +1,24 @@
 {
   "id": "state-production",
-  "label": "Production by state",
+  "label": "Production by state or region",
   "aliases": [
-    "oil production by state",
-    "gas production by state",
+    "by state",
     "state production",
-    "state level production",
-    "local government production"
+    "which state",
+    "top producing state",
+    "oil producing states ranking",
+    "Niger Delta production",
+    "production in Rivers State"
   ],
-  "reason": "Terminal and stream groupings in the regulator’s reports cannot provide comparable state estimates, so the site shows national figures only.",
+  "reason": "No comparable official figures for output by state were found. NUPRC reports by terminal and stream, and its 2025 annual report says that output was attributed to states but the reports read do not print those figures.",
   "nearest": [
-    { "label": "Reported national production", "to": "explore/combined" },
-    { "label": "Selected assets by state", "to": "map" }
+    {
+      "label": "State pages",
+      "to": "states"
+    },
+    {
+      "label": "What is left out, and why",
+      "to": "guide/methods-left-out"
+    }
   ]
 }

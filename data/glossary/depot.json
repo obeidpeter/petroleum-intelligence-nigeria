@@ -1,0 +1,26 @@
+{
+  "id": "depot",
+  "term": "Depot",
+  "aliases": [
+    "fuel depot",
+    "tank farm",
+    "petroleum depot",
+    "depots",
+    "bulk storage",
+    "storage terminal",
+    "products depot"
+  ],
+  "category": "business",
+  "definition": "A depot is a site with large tanks where fuel is stored before trucks take it to filling stations and other buyers. It may receive fuel by ship, pipeline or truck. The Petroleum Industry Act splits tank farms by use: those for distribution are downstream.",
+  "related": ["jetty", "truck-out", "bridging", "wholesale-supply", "stock-days"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, bulk storage and wholesale points"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, downstream petroleum products operations"
+    }
+  ]
+}

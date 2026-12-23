@@ -1,0 +1,41 @@
+{
+  "id": "umusadege",
+  "name": "Umusadege field",
+  "aliases": ["Umusadege", "Umusadege marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ndokwa area, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Umusadege field outline in open data from 2014. It is not a surveyed point. Umusadege town is close by.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.42506, 5.69785],
+  "operator": "Midwestern Oil and Gas",
+  "status": "not-stated",
+  "description": "An onshore oil field near Umusadege town. NUPRC’s production forecast for the first half of 2025 lists it, with Midwestern Oil and Gas as operator. It is a forecast from December 2024, so it does not show whether the field produces today.",
+  "evidence": [
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 33"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named UMUSADEGE",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, UMUSADEGE"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Umusadege town, less than 1 km from the mark",
+      "locator": "Entry 2320322"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

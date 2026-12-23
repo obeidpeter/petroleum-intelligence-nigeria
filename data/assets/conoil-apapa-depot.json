@@ -1,0 +1,43 @@
+{
+  "id": "conoil-apapa-depot",
+  "name": "Conoil Apapa depot",
+  "aliases": [
+    "Conoil depot Lagos",
+    "Conoil Lagos depot",
+    "Conoil Apapa",
+    "Conoil Apapa installation"
+  ],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Apapa, Lagos",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the middle of the local government area of Apapa. The company page names only Apapa and gives no position.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "lga-centre"
+  },
+  "point": [3.3493, 6.42926],
+  "operator": "Conoil",
+  "status": "not-stated",
+  "description": "Conoil’s depot in Apapa, for storing, blending and distributing petroleum products, with a laboratory for fuel quality. The company page is undated. Regulator truck-out reports of January and March 2023 list a Conoil depot in Lagos.",
+  "evidence": [
+    {
+      "source": "conoil-depots",
+      "supports": "The depot in Apapa, its functions and its laboratory"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Lists a Conoil depot in Lagos that loaded petrol",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Lists a Conoil depot in Lagos that loaded petrol",
+      "date": "2023-01-20"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

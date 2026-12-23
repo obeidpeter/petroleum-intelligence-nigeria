@@ -1,0 +1,23 @@
+{
+  "id": "asset-activity",
+  "label": "What a facility is doing now",
+  "aliases": [
+    "busy",
+    "throughput",
+    "corrosion",
+    "condition of the pipeline",
+    "is it working today",
+    "shut down today"
+  ],
+  "reason": "Map records give a place, dated milestones and a status with its source. They do not show daily activity, throughput or physical condition.",
+  "nearest": [
+    {
+      "label": "Map of petroleum facilities",
+      "to": "map"
+    },
+    {
+      "label": "What a map status means",
+      "to": "guide/methods-map"
+    }
+  ]
+}

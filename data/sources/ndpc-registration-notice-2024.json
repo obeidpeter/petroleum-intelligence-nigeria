@@ -1,0 +1,26 @@
+{
+  "id": "ndpc-registration-notice-2024",
+  "title": "NDPC guidance notice on registration of data controllers and data processors of major importance",
+  "shortLabel": "NDPC registration notice 2024",
+  "publisher": "Nigeria Data Protection Commission",
+  "publisherId": "ndpc",
+  "kind": "guidance",
+  "url": "https://ndpc.gov.ng/wp-content/uploads/2025/07/Updated-Guidance-Notice-on-Registtration-2024.pdf",
+  "published": "Dated 19 December 2024",
+  "publishedOn": "2024-12-19",
+  "geography": "Nigeria",
+  "gaps": "The notice does not say whether a software supplier to the oil and gas sector counts as an oil and gas company. Confirm the level and the fee with the Commission.",
+  "coverage": "Who must register, in which of three levels, and the registration fees",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://ndpc.gov.ng/, https://ndpc.gov.ng/our-data-privacy-policy/, https://ndpc.gov.ng/faqs/. The footer links \"Terms of use\" at https://ndpc.gov.ng/terms-of-use/, but that page returns HTTP 404. The document itself has no reuse notice.",
+    "attribution": "Nigeria Data Protection Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

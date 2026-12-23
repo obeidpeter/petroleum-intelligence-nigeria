@@ -1,0 +1,58 @@
+{
+  "id": "pia-gas-processing-and-transport",
+  "guide": "petroleum-industry-act",
+  "order": 24,
+  "title": "Gas processing plants, pipelines and networks",
+  "summary": "One type of licence covers gas and LNG plants, another covers pipelines and a third covers pipeline networks. A plant or pipeline licence says whether the owner uses the facility for itself or opens it to others.",
+  "paragraphs": [
+    {
+      "text": "One licence type covers gas conditioning, gas processing, gas to liquids, LNG and ethane extraction plants. The holder runs the plant on its own account or on an open access basis for customers, as the licence states. The Authority weighs the economic case, including likely demand.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 129"
+        }
+      ]
+    },
+    {
+      "text": "A gas pipeline licence gives the exclusive right to build and run a pipeline on a defined route. The holder works either on its own account, with access for third parties, or as a common carrier. A common carrier cannot supply gas to customers on its own account.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 135(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 137(a)"
+        }
+      ]
+    },
+    {
+      "text": "A gas transportation network has a single operator in each defined area. The operator carries gas for others on an open access basis, balances what goes in and out, and charges tariffs set by the Authority. Isolated or dedicated pipelines can be licensed to others.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 138"
+        }
+      ]
+    },
+    {
+      "text": "A pipeline that takes unprocessed gas to a processing plant also needs a gas pipeline licence from the Authority.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 137(h)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "map/pipeline",
+    "map/processing",
+    "map/lng",
+    "assets/akk",
+    "assets/escravos-lagos-pipeline-system",
+    "guide/pia-third-party-access"
+  ],
+  "reviewedOn": "2026-12-23"
+}

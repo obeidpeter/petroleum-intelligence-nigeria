@@ -1,0 +1,21 @@
+{
+  "id": "aipcc-operations",
+  "title": "AIPCC Energy: Assets & Operations",
+  "shortLabel": "AIPCC Energy operations",
+  "publisher": "AIPCC Energy Limited",
+  "publisherId": "aipcc",
+  "kind": "reference",
+  "url": "https://www.aipccenergy.com/operations-projects",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.aipccenergy.com/operations-projects. Footer: \"© 2021 AIPCC Energy Ltd. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "AIPCC Energy Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

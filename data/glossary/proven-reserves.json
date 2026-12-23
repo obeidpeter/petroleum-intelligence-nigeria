@@ -1,0 +1,18 @@
+{
+  "id": "proven-reserves",
+  "term": "Proven reserves",
+  "aliases": ["proved reserves", "1p", "1p reserves", "p1 reserves"],
+  "category": "production",
+  "definition": "The most certain part of reserves: quantities that geological and engineering data show, with reasonable certainty, can be recovered commercially under the prices, methods and rules of that date. A common test is a chance of at least 90%. The short form is 1P.",
+  "related": ["reserves", "probable-reserves", "contingent-resources"],
+  "cites": [
+    {
+      "source": "nuprc-domestic-gas-regulations-2022",
+      "locator": "Regulation 9, proved reserves"
+    },
+    {
+      "source": "nsta-glossary",
+      "locator": "Proven reserves; P90"
+    }
+  ]
+}

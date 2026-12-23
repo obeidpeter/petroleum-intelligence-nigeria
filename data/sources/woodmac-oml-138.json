@@ -1,0 +1,26 @@
+{
+  "id": "woodmac-oml-138",
+  "title": "OML 138 (Usan) asset report: public summary",
+  "shortLabel": "Wood Mackenzie on OML 138",
+  "publisher": "Wood Mackenzie",
+  "publisherId": "wood-mackenzie",
+  "kind": "reference",
+  "url": "https://www.woodmac.com/reports/upstream-oil-and-gas-oml-138-usan-553356/",
+  "published": "2 July 2026",
+  "publishedOn": "2026-07-02",
+  "geography": "Offshore, eastern Niger Delta",
+  "gaps": "Only the short public summary was read, not the paid report. It describes the area in words and gives no coordinates.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "the Materials on the Site may not be stored, copied, reproduced, transmitted or otherwise made available on any network or in any other medium, in whole or in part, without the prior written consent of Wood Mackenzie",
+    "termsUrl": "https://www.woodmac.com/conditions-of-use/",
+    "attribution": "Wood Mackenzie",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

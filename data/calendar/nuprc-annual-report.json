@@ -1,0 +1,20 @@
+{
+  "id": "nuprc-annual-report",
+  "title": "NUPRC annual report and audited accounts",
+  "kind": "publication",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "NUPRC",
+  "certainty": "expected",
+  "text": "The Act requires NUPRC to publish its annual report and audited accounts on its website by this date. Practice can differ: the NUPRC catalogue dates the 2025 report 14 November 2026.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 24(10)(b)"
+    },
+    {
+      "source": "nuprc-annual-report-2025"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

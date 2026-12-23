@@ -1,0 +1,43 @@
+{
+  "id": "methods-rigs",
+  "guide": "methods",
+  "order": 5,
+  "title": "Active rigs",
+  "summary": "Monthly counts from NUPRC, January 2024 to March 2026, with two months not published.",
+  "paragraphs": [
+    {
+      "text": "The count comes from NUPRC’s rig disposition statistics. There are 25 months with figures between January 2024 and March 2026. Nothing later was listed on the day of checking.",
+      "cites": [
+        {
+          "source": "nuprc-rig-disposition"
+        }
+      ]
+    },
+    {
+      "text": "November and December 2025 are printed as zero, and the sheets for those months are empty. The site shows them as not yet published, not as zero rigs.",
+      "cites": [
+        {
+          "source": "nuprc-rig-disposition"
+        }
+      ]
+    },
+    {
+      "text": "Two NUPRC files disagree for August 2025. The statistics file gives 41 active rigs and the workbook that lists each rig gives 42. The site uses the statistics file.",
+      "cites": [
+        {
+          "source": "nuprc-rig-disposition"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC also counts rigs on standby, stacked and on the move, without defining the terms. Stacked rigs are not listed in the same way over time, so totals for different months cannot be compared. Use the active count.",
+      "cites": [
+        {
+          "source": "nuprc-rig-disposition"
+        }
+      ]
+    }
+  ],
+  "related": ["catalogue", "sources/nuprc-rig-disposition", "guide/methods-statuses"],
+  "reviewedOn": "2026-12-23"
+}

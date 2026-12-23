@@ -1,0 +1,36 @@
+{
+  "id": "anoh-ob3-spur-line",
+  "name": "ANOH to OB3 spur line",
+  "aliases": ["ANOH-OB3 spur line", "ANOH spur line", "ANOH-OB3 pipeline", "ANOH to OB3 pipeline"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Ohaji area, Imo, to the Obrikom area, Rivers",
+  "states": ["imo", "rivers"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. It joins the Ohaji area, where the ANOH plant stands, to the start of the OB3 pipeline near Obrikom.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [6.83116, 5.44159],
+  "route": [
+    [6.83116, 5.44159],
+    [6.66853, 5.39482]
+  ],
+  "status": "not-stated",
+  "description": "A gas pipeline from the ANOH gas plant to the metering station on the OB3 pipeline. It was commissioned on 15 May 2024. None of the listed sources says whether gas flows through it today.",
+  "evidence": [
+    {
+      "source": "nnpc-three-gas-projects",
+      "supports": "Commissioning on 15 May 2024 and the two ends of the line"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Positions of Ohaji Farm Settlement and Obrikom",
+      "locator": "Entry 7101317 and 7101344"
+    }
+  ],
+  "related": ["anoh", "ob3"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

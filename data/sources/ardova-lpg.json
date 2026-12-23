@@ -1,0 +1,21 @@
+{
+  "id": "ardova-lpg",
+  "title": "Ardova Plc: AP LPG",
+  "shortLabel": "Ardova LPG",
+  "publisher": "Ardova Plc",
+  "publisherId": "ardova",
+  "kind": "reference",
+  "url": "https://www.ardovaplc.com/subsidiaries/ap-lpg",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Another Ardova page gives a different storage capacity.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.ardovaplc.com/subsidiaries/ap-lpg. Footer: \"© 2026 Ardova Plc. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Ardova Plc",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

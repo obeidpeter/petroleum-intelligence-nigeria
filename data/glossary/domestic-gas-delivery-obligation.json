@@ -1,0 +1,14 @@
+{
+  "id": "domestic-gas-delivery-obligation",
+  "term": "Domestic gas delivery obligation",
+  "aliases": ["DGDO", "domestic gas obligation", "domestic supply obligation", "DSO"],
+  "category": "gas",
+  "definition": "The domestic gas delivery obligation is the amount of gas each holder of a producing lease must supply to the Nigerian market. NUPRC shares it out before 1 March each year, based on the demand that NMDPRA sets. The Petroleum Industry Act puts the penalty for a shortfall at US$3.50 per MMBtu, with exceptions.",
+  "related": ["domestic-base-price", "nuprc", "nmdpra"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 110 and 173"
+    }
+  ]
+}

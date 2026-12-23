@@ -1,0 +1,39 @@
+{
+  "id": "maiduguri-emergency-power-plant",
+  "name": "Maiduguri Emergency Power Plant",
+  "aliases": ["MEPP", "Maiduguri power plant", "Maiduguri Emergency Power Project"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Maiduguri, Borno",
+  "states": ["borno"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Maiduguri. The regulator gives the site as a substation on Baga Road, which is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [13.15712, 11.84692],
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power plant that NNPC built and that was opened on 2 March 2023. The electricity regulator, NERC, says that in the second quarter of 2026 it ran mostly on its own, without a connection to the national grid. These sources do not say how it gets its gas.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "Operation mostly apart from the national grid in the quarter",
+      "date": "2026-06-30",
+      "locator": "Page 2, note 1"
+    },
+    {
+      "source": "nnpc-maiduguri-power",
+      "supports": "NNPC as the builder, gas as the fuel and the opening on 2 March 2023",
+      "date": "2023-03-02"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "MEPP IPP Limited as the licence holder, the site (substation, Baga Road) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

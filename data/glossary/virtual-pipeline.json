@@ -1,0 +1,22 @@
+{
+  "id": "virtual-pipeline",
+  "term": "Virtual pipeline",
+  "aliases": ["virtual pipelines", "virtual transportation", "trucked gas", "gas by truck"],
+  "category": "gas",
+  "definition": "A virtual pipeline is a chain of trucks or vessels that delivers gas or fuel where no pipeline reaches. NMDPRA rules call it virtual transportation, and its fee schedule also uses the name virtual pipeline. For gas, it usually carries CNG or LNG.",
+  "related": ["mother-station", "cng", "small-scale-lng", "gas-distribution"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, virtual transportation"
+    },
+    {
+      "source": "nmdpra-wholesale-supply-guidelines-2024",
+      "locator": "Transport by virtual means"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Seventh Schedule, rows 1 and 2"
+    }
+  ]
+}

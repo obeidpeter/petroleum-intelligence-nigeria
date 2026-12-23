@@ -1,0 +1,33 @@
+{
+  "id": "utm-floating-lng",
+  "name": "UTM floating LNG",
+  "aliases": ["UTM FLNG", "UTM Offshore", "UTM LNG", "Yoho floating LNG"],
+  "layer": "lng",
+  "sector": "Midstream",
+  "geography": "Offshore, near the Yoho field",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand near the Yoho field, which will supply the gas. No source listed here gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.45, 4.1],
+  "operator": "UTM FLNG",
+  "status": "planned",
+  "statusAsOf": "2026-12-22",
+  "description": "A floating LNG plant that will use gas from the Yoho field. NNPC, UTM and Delta State announced the final investment decision on 22 December 2026. None of the sources listed here says that construction has started.",
+  "evidence": [
+    {
+      "source": "nnpc-floating-lng",
+      "supports": "The final investment decision, the partners and the Yoho field as the source of gas"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "The Yoho field in OML 104, south of Akwa Ibom"
+    }
+  ],
+  "related": ["yoho"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

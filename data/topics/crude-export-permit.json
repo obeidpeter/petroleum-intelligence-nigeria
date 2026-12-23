@@ -1,0 +1,22 @@
+{
+  "id": "crude-export-permit",
+  "label": "Permits to export crude oil",
+  "aliases": [
+    "export crude",
+    "export permit",
+    "crude export licence",
+    "crude lifting permit",
+    "how to export crude oil"
+  ],
+  "reason": "The steps for a crude oil export permit are not described on this site. The regulators should be asked directly.",
+  "nearest": [
+    {
+      "label": "NUPRC, the upstream regulator",
+      "to": "sources/nuprc"
+    },
+    {
+      "label": "Permits and business routes",
+      "to": "business"
+    }
+  ]
+}

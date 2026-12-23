@@ -1,0 +1,23 @@
+{
+  "id": "associated-gas",
+  "term": "Associated gas",
+  "aliases": ["ag gas", "solution gas", "gas-cap gas"],
+  "category": "gas",
+  "definition": "Natural gas found together with crude oil, either dissolved in the oil or lying above it in the same reservoir. It comes up when the oil is produced, so it has to be used, put back underground or flared.",
+  "example": "In June 2026 associated gas was 120,285.94 MMSCF, about 49% of all gas produced in Nigeria.",
+  "related": ["non-associated-gas", "gas-flaring", "gas-reinjection", "gas-oil-ratio"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "nuprc-flaring-regulations-2023",
+      "locator": "Regulation 27, routine flaring"
+    }
+  ]
+}

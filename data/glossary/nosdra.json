@@ -1,0 +1,14 @@
+{
+  "id": "nosdra",
+  "term": "National Oil Spill Detection and Response Agency",
+  "aliases": ["NOSDRA", "oil spill agency"],
+  "category": "institutions",
+  "definition": "NOSDRA is the federal agency responsible for monitoring and responding to oil spills in Nigeria. After a spill, the company, the community and government agencies make a joint investigation visit to agree its cause and size.",
+  "related": ["environmental-remediation-fund", "nuprc"],
+  "cites": [
+    {
+      "source": "nosdra-oil-spill-monitor",
+      "locator": "Page \"About oil spills\""
+    }
+  ]
+}

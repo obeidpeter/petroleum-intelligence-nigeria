@@ -353,17 +353,16 @@
     "id": "glossary-027",
     "question": "Is refining upstream or downstream?",
     "status": "active",
-    "flips": "glossary",
     "origin": "persona",
     "expect": {
-      "kind": ["answer", "not_covered"],
-      "intent": ["glossary", "none"],
+      "kind": "answer",
+      "intent": ["glossary", "content"],
       "entities": ["midstream"],
-      "topic": "undefined-term",
       "mentions": ["midstream"],
-      "avoids": ["kb/d"]
+      "avoids": ["kb/d"],
+      "cites": ["pia-2021"]
     },
-    "note": "The Petroleum Industry Act 2021 (interpretation section) puts \"construction and operation of refineries\" under midstream petroleum liquids operations, so \"downstream\" is wrong even though the refinery map records carry the sector Downstream today. The definitions on file do not mention refining. Two kinds are right: an answer that says midstream, or not_covered that says the upstream, midstream and downstream definitions do not place refining."
+    "note": "The Petroleum Industry Act puts refineries under midstream petroleum liquids operations, and the glossary entry for midstream says so. \"Downstream\" is wrong, although the sector of the refinery records is Downstream."
   },
   {
     "id": "glossary-028",
@@ -386,91 +385,82 @@
     "note": "Same shape as \"what is oil production\": the latest month. Condensate is combined minus crude. The definition may be shown as well. Settled: the figure is required, as for \"what is oil production\"; adding the definition is welcome."
   },
   {
-    "id": "glossary-029",
-    "question": "What does PIA mean?",
-    "status": "active",
-    "flips": "glossary",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "petroleum-act" },
-    "note": "The Petroleum Industry Act is not described in the data."
-  },
-  {
-    "id": "glossary-030",
-    "question": "What is a PPL?",
-    "status": "active",
-    "flips": "glossary",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "undefined-term" },
-    "note": "Not a defined term yet."
-  },
-  {
-    "id": "glossary-031",
-    "question": "What does PMS mean?",
-    "status": "active",
-    "flips": "glossary",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "undefined-term" },
-    "note": "Not a defined term yet."
-  },
-  {
     "id": "glossary-032",
     "question": "What is an FPSO?",
     "status": "active",
-    "flips": "glossary",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "undefined-term" }
-  },
-  {
-    "id": "glossary-033",
-    "question": "What does PIA mean?",
-    "status": "pending",
-    "pendingOn": "glossary",
-    "origin": "persona",
-    "expect": {
-      "kind": "answer",
-      "intent": ["glossary", "content"],
-      "mentions": ["Petroleum Industry Act"]
-    },
-    "note": "Replaces glossary-029."
-  },
-  {
-    "id": "glossary-034",
-    "question": "What is a PPL?",
-    "status": "pending",
-    "pendingOn": "glossary",
     "origin": "persona",
     "expect": {
       "kind": "answer",
       "intent": "glossary",
+      "entities": ["fpso"],
+      "mentions": ["floating production"]
+    },
+    "note": "Defined in the glossary."
+  },
+  {
+    "id": "glossary-033",
+    "question": "What does PIA mean?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content"],
+      "entities": ["petroleum-industry-act"],
+      "cites": ["pia-2021"],
+      "mentions": ["Petroleum Industry Act"]
+    },
+    "note": "The abbreviation is an alias of the glossary entry."
+  },
+  {
+    "id": "glossary-034",
+    "question": "What is a PPL?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["petroleum-prospecting-licence"],
+      "cites": ["pia-2021"],
       "mentions": ["petroleum prospecting licence"]
     },
-    "note": "Replaces glossary-030. Confirm the wording against the Act."
+    "note": "The abbreviation is an alias of the glossary entry."
   },
   {
     "id": "glossary-035",
     "question": "What does PMS mean?",
-    "status": "pending",
-    "pendingOn": "glossary",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": "glossary", "mentions": ["premium motor spirit"] },
-    "note": "Replaces glossary-031."
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["petrol"],
+      "mentions": ["premium motor spirit"]
+    },
+    "note": "The abbreviation is an alias of the entry for petrol."
   },
   {
     "id": "glossary-036",
     "question": "What does BOPD mean?",
-    "status": "pending",
-    "pendingOn": "glossary",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": "glossary", "mentions": ["barrels"] },
-    "note": "NUPRC titles its table BOPD; no definition on file yet."
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "mentions": ["barrels of oil per day"],
+      "entities": ["barrels-a-day"]
+    },
+    "note": "NUPRC titles its table BOPD. The abbreviation is an alias of the entry for barrels a day."
   },
   {
     "id": "glossary-037",
     "question": "What does provisional mean for a production figure?",
-    "status": "pending",
-    "pendingOn": "glossary",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": ["glossary", "meta"], "mentions": ["provisional"] },
-    "note": "Statuses are used throughout the data but not defined."
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "meta"],
+      "mentions": ["provisional", "change"]
+    },
+    "note": "Both the glossary and the section on statuses say that a provisional figure may change."
   }
 ]

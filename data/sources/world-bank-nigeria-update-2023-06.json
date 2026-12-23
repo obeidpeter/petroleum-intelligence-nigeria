@@ -1,0 +1,24 @@
+{
+  "id": "world-bank-nigeria-update-2023-06",
+  "title": "Nigeria Development Update, June 2023: Seizing the opportunity",
+  "shortLabel": "World Bank Nigeria update, June 2023",
+  "publisher": "World Bank",
+  "publisherId": "world-bank",
+  "kind": "institutional",
+  "url": "https://documents1.worldbank.org/curated/en/099062623065078024/pdf/P17990608d087c05f0868f041fca331108b.pdf",
+  "published": "June 2023",
+  "geography": "Nigeria",
+  "gaps": "Written just after the petrol subsidy was removed. It does not cover later years.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "stated",
+    "statement": "The material in this work is subject to copyright. Because The World Bank encourages dissemination of its knowledge, this work may be reproduced, in whole or in part, for noncommercial purposes as long as full attribution to this work is given.",
+    "attribution": "World Bank",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

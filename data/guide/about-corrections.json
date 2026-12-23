@@ -1,0 +1,27 @@
+{
+  "id": "about-corrections",
+  "guide": "about",
+  "order": 5,
+  "title": "How to report an error",
+  "summary": "What a useful report contains. This pilot has no public contact address yet.",
+  "paragraphs": [
+    {
+      "text": "This site is a pilot. It has no public contact address yet.",
+      "cites": []
+    },
+    {
+      "text": "A useful report gives the address of the page, the figure or sentence that looks wrong, and the document that shows something different, with its page number.",
+      "cites": []
+    },
+    {
+      "text": "A corrected figure keeps a note that says what changed and why. The page of changes lists it.",
+      "cites": []
+    },
+    {
+      "text": "If the publisher’s own document is wrong, only the publisher can correct it. The source page links to the document.",
+      "cites": []
+    }
+  ],
+  "related": ["changes", "sources"],
+  "reviewedOn": "2026-12-23"
+}

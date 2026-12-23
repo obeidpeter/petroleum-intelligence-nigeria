@@ -1,0 +1,27 @@
+{
+  "id": "nsta-glossary",
+  "title": "NSTA glossary of terms",
+  "shortLabel": "NSTA glossary",
+  "publisher": "North Sea Transition Authority",
+  "publisherId": "nsta",
+  "kind": "reference",
+  "url": "https://www.nstauthority.co.uk/footer/glossary-of-terms/",
+  "published": "No date shown on the page",
+  "geography": "United Kingdom",
+  "method": "Used for the meaning of terms only.",
+  "gaps": "Written for the United Kingdom. Its short descriptions of reserves are simpler than the rules that companies report under.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "Unless otherwise indicated, you may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the NSTA Open User Licence, provided that it is reproduced accurately and not used in a misleading context.",
+    "termsUrl": "https://www.nstauthority.co.uk/footer/terms-and-conditions/",
+    "licence": "NSTA Open User Licence",
+    "attribution": "North Sea Transition Authority, Glossary of Terms",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "gas-venting",
+  "term": "Gas venting",
+  "aliases": ["venting", "vented gas", "vent gas"],
+  "category": "gas",
+  "definition": "Letting natural gas into the air without burning it, on purpose or not. The Petroleum Industry Act treats venting like flaring: it is an offence except in an emergency, under an exemption or as an accepted safety practice.",
+  "example": "The monthly gas table of NUPRC has no column for vented gas.",
+  "related": ["gas-flaring", "natural-gas"],
+  "cites": [
+    {
+      "source": "nuprc-flaring-regulations-2023",
+      "locator": "Regulation 27, vented gas and venting"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 104 (1)"
+    },
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    }
+  ]
+}

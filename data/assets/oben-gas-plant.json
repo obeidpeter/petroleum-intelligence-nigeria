@@ -1,0 +1,48 @@
+{
+  "id": "oben-gas-plant",
+  "name": "Oben gas plant",
+  "aliases": ["Oben", "Oben gas processing plant", "Seplat Oben"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Oben, Edo",
+  "states": ["edo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Oben town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.89705, 5.9945],
+  "operator": "Seplat Energy",
+  "capacity": {
+    "value": 465,
+    "unit": "million standard cubic feet per day",
+    "basis": "Capacity on an undated company page, read on this date",
+    "asOf": "2026-12-23",
+    "source": "seplat-western-assets"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A Seplat Energy gas plant in the OML 4 lease in Edo State. NMDPRA’s network report for 14 December 2026 lists it among the suppliers of the western gas network.",
+  "evidence": [
+    {
+      "source": "nmdpra-gas-network-2026-12-14",
+      "supports": "Gas from Seplat at Oben into the western network on 14 December 2026",
+      "date": "2026-12-14",
+      "locator": "Network suppliers table"
+    },
+    {
+      "source": "seplat-western-assets",
+      "supports": "The operator, the capacity, the lease and the state"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Oben town",
+      "locator": "Entry 2328304"
+    }
+  ],
+  "related": ["ob3", "sapele-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

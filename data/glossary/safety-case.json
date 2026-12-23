@@ -1,0 +1,14 @@
+{
+  "id": "safety-case",
+  "term": "Safety case",
+  "aliases": ["safety cases", "safety clearance", "ALARP", "facility safety case"],
+  "category": "safety",
+  "definition": "A safety case is the operator’s written argument that a facility can run safely and that the remaining risks are as low as reasonably practicable. NMDPRA’s rules require each installation to have an approved safety case or a safety clearance.",
+  "related": ["hazop", "contingency-plan", "permit-to-work"],
+  "cites": [
+    {
+      "source": "lpg-safety",
+      "locator": "Regulations 4(1)(f) and 56"
+    }
+  ]
+}

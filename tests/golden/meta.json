@@ -198,11 +198,15 @@
   {
     "id": "meta-021",
     "question": "Who runs this website?",
-    "status": "pending",
-    "pendingOn": "guide",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": ["meta", "content"] },
-    "note": "Needs the About page. Must not suggest it is an official government site."
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "entities": ["about-independence"],
+      "mentions": ["independent", "not an official publication"]
+    },
+    "note": "The about page says that the site is independent. It names no owner, and the reply must not suggest a government site."
   },
   {
     "id": "meta-022",

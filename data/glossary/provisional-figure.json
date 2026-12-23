@@ -1,0 +1,23 @@
+{
+  "id": "provisional-figure",
+  "term": "Provisional figure",
+  "aliases": ["provisional", "provisional data", "preliminary figure", "provisional status"],
+  "category": "data",
+  "definition": "A figure that is published early and may change when better information arrives. This site calls a figure provisional when the publisher does.",
+  "example": "NUPRC labels its 2026 oil table provisional. It says that gas data for July and August 2026 may change slightly after a quarterly reconciliation.",
+  "related": ["revised-figure", "reported-figure", "reconciliation"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraphs 10.20 and 10.22"
+    },
+    {
+      "source": "oil",
+      "locator": "Page 1, table title"
+    },
+    {
+      "source": "gas",
+      "locator": "Note under the national gas table"
+    }
+  ]
+}

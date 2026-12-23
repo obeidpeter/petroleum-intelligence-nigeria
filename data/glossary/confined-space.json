@@ -1,0 +1,18 @@
+{
+  "id": "confined-space",
+  "term": "Confined space",
+  "aliases": ["confined spaces", "tank entry", "vessel entry", "confined space entry"],
+  "category": "safety",
+  "definition": "A confined space is a mostly closed place, such as a tank or a pit, where a worker could be overcome by gas, fire or lack of air. NMDPRA’s safety rules require a tank to be certified safe, ventilated and tested for gas before a person goes in to inspect or maintain it. They ban people from going in to clean a storage tank.",
+  "related": ["permit-to-work", "depot", "hazop"],
+  "cites": [
+    {
+      "source": "hse-confined-spaces",
+      "locator": "Introduction"
+    },
+    {
+      "source": "lpg-safety",
+      "locator": "Regulation 12"
+    }
+  ]
+}

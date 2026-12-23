@@ -1,0 +1,29 @@
+{
+  "id": "rainoil-calabar-depot",
+  "name": "Rainoil Calabar depot",
+  "aliases": ["Rainoil Calabar", "Rainoil Calabar Free Trade Zone depot"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Calabar Free Trade Zone, Cross River",
+  "states": ["cross-river"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the town of Calabar. The company puts the depot in the Calabar Free Trade Zone and gives no position. The depot itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [8.32695, 4.95893],
+  "operator": "Rainoil",
+  "status": "not-stated",
+  "description": "A Rainoil depot in the Calabar Free Trade Zone for several petroleum products. It is one of three depots named on the company’s website. The page is undated, so it does not show how the depot is running today.",
+  "evidence": [
+    {
+      "source": "rainoil-depots",
+      "supports": "The depot in the Calabar Free Trade Zone, Cross River State"
+    }
+  ],
+  "related": ["rainoil-ijegun-depot", "rainoil-oghara-depot"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

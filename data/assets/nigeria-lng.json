@@ -1,0 +1,47 @@
+{
+  "id": "nigeria-lng",
+  "name": "Nigeria LNG plant, Trains 1 to 6",
+  "aliases": [
+    "NLNG",
+    "Nigeria LNG",
+    "NLNG Bonny",
+    "Bonny LNG",
+    "Bonny Island LNG plant",
+    "NLNG Trains 1 to 6"
+  ],
+  "layer": "lng",
+  "sector": "Midstream",
+  "geography": "Bonny Island, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the Nigeria LNG terminal in open data. Another open dataset puts it about 1 km away.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [7.16157, 4.41836],
+  "operator": "Nigeria LNG Limited",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The gas liquefaction plant on Bonny Island. NMDPRA’s fact sheet for November 2026 reports its six trains processing gas. A seventh train is being built and has its own record.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "Trains 1 to 6 processing gas in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 11"
+    },
+    {
+      "source": "totalenergies-nigeria-projects",
+      "supports": "The liquefaction plant on Bonny Island"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Nigeria LNG terminal"
+    }
+  ],
+  "related": ["nlng-train-7", "oso-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

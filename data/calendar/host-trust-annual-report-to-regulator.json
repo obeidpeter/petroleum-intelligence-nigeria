@@ -1,0 +1,17 @@
+{
+  "id": "host-trust-annual-report-to-regulator",
+  "title": "Host community trust: annual report to the regulator",
+  "kind": "filing",
+  "yearly": "05-31",
+  "deadline": "by",
+  "appliesTo": "Settlors of host community trusts",
+  "certainty": "confirmed",
+  "text": "The Act says that the constitution of each trust must require the settlor to send an annual report, with audited accounts, to NUPRC or NMDPRA. The settlor is the company that set up the trust.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 235(1) and 255(d)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

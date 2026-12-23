@@ -1,0 +1,12 @@
+{
+  "id": "off-topic",
+  "label": "Subjects outside petroleum",
+  "aliases": ["weather", "football", "poem", "music", "recipe", "election"],
+  "reason": "This site covers petroleum in Nigeria only.",
+  "nearest": [
+    {
+      "label": "What the site covers",
+      "to": "guide/about-coverage"
+    }
+  ]
+}

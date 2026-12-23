@@ -1,0 +1,47 @@
+{
+  "id": "methods-licences",
+  "guide": "methods",
+  "order": 9,
+  "title": "Licence counts",
+  "summary": "Counts from NUPRC’s register at 1 November 2026. Single licences are not listed.",
+  "paragraphs": [
+    {
+      "text": "The counts come from NUPRC’s concession situation report. It lists 269 licences and leases at 1 November 2026: 5 petroleum exploration licences, 95 petroleum prospecting licences, 61 petroleum mining leases, 14 oil prospecting licences and 94 oil mining leases.",
+      "cites": [
+        {
+          "source": "nuprc-concession-situation-report"
+        }
+      ]
+    },
+    {
+      "text": "The site counts them by type, terrain, contract type and year of expiry. Basins with few licences are grouped, so that a count does not point to one holder. The register itself is linked, not copied.",
+      "cites": [
+        {
+          "source": "nuprc-concession-situation-report"
+        }
+      ]
+    },
+    {
+      "text": "On 23 December 2026, 16 entries were past the expiry date printed in the register, and 8 had “Conversion in progress” in place of a date. They are counted on lines of their own. The site does not call them expired, because an extension may have been granted since.",
+      "cites": [
+        {
+          "source": "nuprc-concession-situation-report"
+        }
+      ]
+    },
+    {
+      "text": "This is one edition of the register, so it shows no trend. The report does not define the contract types that it uses.",
+      "cites": [
+        {
+          "source": "nuprc-concession-situation-report"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "licensing",
+    "guide/pia-licence-and-lease-duration",
+    "sources/nuprc-concession-situation-report"
+  ],
+  "reviewedOn": "2026-12-23"
+}

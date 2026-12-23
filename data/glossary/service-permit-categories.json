@@ -1,0 +1,21 @@
+{
+  "id": "service-permit-categories",
+  "term": "Service permit categories",
+  "aliases": [
+    "general category",
+    "major category",
+    "specialised category",
+    "specialized category",
+    "general major and specialised",
+    "OGISP categories"
+  ],
+  "category": "licensing",
+  "definition": "NUPRC service permits come in three categories: general, major and specialised. The general category covers minor supplies, works and maintenance that need no special skills. The other two are for services that need proven technical skills, and each category has its own fee.",
+  "related": ["service-permit", "nuprc"],
+  "cites": [
+    {
+      "source": "nuprc-service",
+      "locator": "Sections 3.1 to 3.3 and Table 1"
+    }
+  ]
+}

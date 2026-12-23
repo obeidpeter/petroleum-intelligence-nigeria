@@ -1,0 +1,14 @@
+{
+  "id": "oil-field",
+  "term": "Oil field",
+  "aliases": ["oilfield", "gas field", "oil fields"],
+  "category": "production",
+  "definition": "An area with one or more reservoirs that belong to the same geological feature. The Petroleum Industry Act uses the word for the rock underground and for the surface above it.",
+  "related": ["reservoir", "flow-station", "development-well"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    }
+  ]
+}

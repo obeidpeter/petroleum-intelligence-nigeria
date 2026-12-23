@@ -1,0 +1,24 @@
+{
+  "id": "sulphur-in-fuel",
+  "term": "Sulphur in fuel",
+  "aliases": [
+    "fuel sulphur",
+    "fuel sulfur",
+    "sulphur limit",
+    "sulfur content",
+    "low sulphur fuel",
+    "low sulphur diesel",
+    "sulphur level",
+    "ppm sulphur"
+  ],
+  "category": "products",
+  "definition": "Sulphur occurs naturally in crude oil and stays in petrol and diesel unless a refinery removes it. It adds to air pollution and makes the parts of a car that clean its exhaust work less well. The amount is given in parts per million, or ppm.",
+  "example": "A sulphur content of 10 ppm means 10 parts of sulphur in a million parts of fuel.",
+  "related": ["petrol", "diesel", "sweet-crude", "refining"],
+  "cites": [
+    {
+      "source": "epa-gasoline-sulfur",
+      "locator": "Gasoline Sulfur"
+    }
+  ]
+}

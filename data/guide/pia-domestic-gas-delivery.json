@@ -1,0 +1,77 @@
+{
+  "id": "pia-domestic-gas-delivery",
+  "guide": "petroleum-industry-act",
+  "order": 12,
+  "title": "Gas that producers must supply to Nigeria",
+  "summary": "Each year the Commission allocates to gas producers a volume to deliver to buyers in Nigeria. A producer that falls short pays a penalty, unless one of the listed reasons applies.",
+  "paragraphs": [
+    {
+      "text": "Before 1 March each year, the midstream and downstream Authority works out how much gas the strategic sectors need, and the Commission shares this out among lease holders as the domestic gas delivery obligation. The strategic sectors are power, industries that use gas as a raw material, and other industries that use it for energy.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 173(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 110(1)(a)"
+        },
+        {
+          "source": "nuprc-domestic-gas-regulations-2022",
+          "locator": "Regulation 9, \"strategic sectors\""
+        }
+      ]
+    },
+    {
+      "text": "Lease holders report their gas reserves to the Commission before 1 February. A holder whose own contracts with buyers in these sectors match or exceed its share is treated as having met it.",
+      "cites": [
+        {
+          "source": "nuprc-domestic-gas-regulations-2022",
+          "locator": "Regulation 3(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 110(2)"
+        }
+      ]
+    },
+    {
+      "text": "The penalty for gas not delivered is US$3.50 per MMBtu. If the holder has a sales contract with a supplier of these sectors, the Act applies the penalty in the contract. The 2022 regulations add that this cannot be lower than US$3.50. The Commission can change the amount by regulation. This penalty is separate from the one for gas flaring.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 110(8) and (9)"
+        },
+        {
+          "source": "nuprc-domestic-gas-regulations-2022",
+          "locator": "Regulation 6(1) and (2)"
+        }
+      ]
+    },
+    {
+      "text": "No penalty is due when the shortfall comes from events outside the holder’s control, a buyer that cannot take the gas or does not pay, or a lack of transport that the holder could not prevent.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 110(10)"
+        }
+      ]
+    },
+    {
+      "text": "A holder that does not comply cannot supply gas to new export projects, although sales agreements already made are not affected. The obligation ends once the Authority finds that the gas market has become a full free market.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 110(11), (14) and (15)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "explore/domestic",
+    "glossary/mmscf",
+    "guide/pia-gas-flaring",
+    "sources/nuprc-domestic-gas-regulations-2022"
+  ],
+  "reviewedOn": "2026-12-23"
+}

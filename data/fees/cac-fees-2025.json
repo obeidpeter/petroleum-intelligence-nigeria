@@ -1,0 +1,30 @@
+{
+  "id": "cac-fees-2025",
+  "title": "Corporate Affairs Commission schedule of fees, gazetted 29 May 2025",
+  "authority": "Corporate Affairs Commission (CAC)",
+  "source": "cac-fees",
+  "status": "start-date-unconfirmed",
+  "retrievedOn": "2026-12-23",
+  "rows": [
+    {
+      "id": "company-1-small",
+      "group": "Companies",
+      "item": "Name Reservation: small company",
+      "amount": 1000,
+      "currency": "NGN",
+      "printed": "1,000",
+      "locator": "Companies, item 1, page B625"
+    },
+    {
+      "id": "company-4-small",
+      "group": "Companies",
+      "item": "Incorporation of Company with share capital: small company",
+      "amount": 10000,
+      "currency": "NGN",
+      "printed": "10,000 for every N1,000,000 or part thereof",
+      "per": "N1,000,000 or part thereof",
+      "locator": "Companies, item 4, page B625",
+      "note": "A rate, not a total: multiply by each N1,000,000 or part of it."
+    }
+  ]
+}

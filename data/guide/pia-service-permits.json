@@ -1,0 +1,125 @@
+{
+  "id": "pia-service-permits",
+  "guide": "petroleum-industry-act",
+  "order": 35,
+  "title": "Service permits for contractors and suppliers",
+  "summary": "A company that provides services to oil and gas operators needs a permit. The NUPRC issues it for upstream work and the NMDPRA for midstream and downstream work.",
+  "paragraphs": [
+    {
+      "text": "The 2025 regulations say that no company may provide a service in the midstream and downstream sector without a permit. Licence holders may use only companies with a valid permit for the work.",
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 10(1) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "The upstream permit is called OGISP and the midstream and downstream permit is called MDOGISP. A company registered in Nigeria can apply, on the portal of the regulator concerned. Each permit covers only the work under its own regulator.",
+      "cites": [
+        {
+          "source": "nuprc-service",
+          "locator": "Sections 1.2, 1.3 and 2.1.1"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Sections 1.2, 2.1 and 3.2.1"
+        }
+      ]
+    },
+    {
+      "text": "Both have three categories. General covers minor supplies, works and maintenance that need no special skill. Major and Specialised require technical skills that can be checked. The two regulators do not always put the same service in the same category. Calibration of underground tanks at filling stations, for example, is Specialised in the NUPRC guide and Major in the NMDPRA guide.",
+      "cites": [
+        {
+          "source": "nuprc-service",
+          "locator": "Sections 3.1.1, 3.2.1 and 3.3.1; Table 9, group 47"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Sections 2.2.1 to 2.2.3; Table 6-3, item 5"
+        }
+      ]
+    },
+    {
+      "text": "A permit ends one year after the date it was issued. The amounts below come from the fee pages of the two portals. The 2023 guides of both regulators print different amounts.",
+      "cites": [
+        {
+          "source": "nuprc-service",
+          "locator": "Sections 2.1.2 and 2.3.1"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Section 3.4 and Appendix 1"
+        },
+        {
+          "source": "nmdpra-fees",
+          "locator": "Fee schedule"
+        },
+        {
+          "source": "nuprc-fees",
+          "locator": "Fee schedule"
+        }
+      ]
+    }
+  ],
+  "fees": [
+    {
+      "table": "nuprc-service-permits",
+      "row": "general-category-fee"
+    },
+    {
+      "table": "nuprc-service-permits",
+      "row": "general-category-service-charge"
+    },
+    {
+      "table": "nuprc-service-permits",
+      "row": "major-category-fee"
+    },
+    {
+      "table": "nuprc-service-permits",
+      "row": "major-category-service-charge"
+    },
+    {
+      "table": "nuprc-service-permits",
+      "row": "specialized-category-fee"
+    },
+    {
+      "table": "nuprc-service-permits",
+      "row": "specialized-category-service-charge"
+    },
+    {
+      "table": "nmdpra-service-permits",
+      "row": "general-category-fee"
+    },
+    {
+      "table": "nmdpra-service-permits",
+      "row": "general-category-service-charge"
+    },
+    {
+      "table": "nmdpra-service-permits",
+      "row": "major-category-fee"
+    },
+    {
+      "table": "nmdpra-service-permits",
+      "row": "major-category-service-charge"
+    },
+    {
+      "table": "nmdpra-service-permits",
+      "row": "specialized-category-fee"
+    },
+    {
+      "table": "nmdpra-service-permits",
+      "row": "specialized-category-service-charge"
+    }
+  ],
+  "related": [
+    "glossary/service-permit",
+    "glossary/service-permit-categories",
+    "business/upstream-service-company",
+    "business/oilfield-equipment-maintenance",
+    "business/inspection-and-calibration",
+    "fees/nmdpra-service-permits",
+    "fees/nuprc-service-permits"
+  ],
+  "reviewedOn": "2026-12-23"
+}

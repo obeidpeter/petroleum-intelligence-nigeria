@@ -1,0 +1,46 @@
+{
+  "id": "licensing-round-2025-results",
+  "guide": "licensing-round",
+  "order": 6,
+  "title": "What happened in the 2025 round",
+  "summary": "NUPRC offered 50 blocks. At the conference on 21 July 2026, 37 of them had a winning bidder, and 13 had received no bid.",
+  "paragraphs": [
+    {
+      "text": "NUPRC reported that 143 companies submitted 200 bids for 37 of the 50 blocks. No bids came in for the other 13. The 37 blocks went to 31 winning companies, some of which won two.",
+      "cites": [
+        {
+          "source": "nuprc-news-2025-round-winners"
+        }
+      ]
+    },
+    {
+      "text": "Of the 50 blocks, 16 were onshore in the Niger Delta, 18 were in shallow water and 1 was deep offshore. The other 15 were in the Benin, Anambra and Chad basins and the Benue Trough.",
+      "cites": [
+        {
+          "source": "nuprc-news-2025-round-winners"
+        }
+      ]
+    },
+    {
+      "text": "A winner is not yet a licence holder. NUPRC said that final awards follow payment of the signature bonus and approval by the Minister. This site has not confirmed whether any licence from the 2025 round has been granted.",
+      "cites": [
+        {
+          "source": "nuprc-news-2025-round-winners"
+        }
+      ]
+    },
+    {
+      "text": "The terms of the 2025 portal do not allow its material to be republished. This site links to the portal and takes the results above from NUPRC’s news page.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-round-2025"
+        },
+        {
+          "source": "nuprc-news-2025-round-winners"
+        }
+      ]
+    }
+  ],
+  "related": ["sources/nuprc-news-2025-round-winners", "sources/nuprc-licensing-round-2025"],
+  "reviewedOn": "2026-12-23"
+}

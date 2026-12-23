@@ -1,0 +1,23 @@
+{
+  "id": "nmdpra-fees-regulations-2024",
+  "title": "Midstream and Downstream Petroleum Fees Regulations, 2024 (S.I. No. 40 of 2024)",
+  "shortLabel": "NMDPRA fees 2024",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "fees",
+  "url": "https://alps.blob.core.windows.net/nmdprawebsite/Regulation/Upload-5922fdab-fb0e-4ed5-aef2-d263d3dcd1c1.pdf",
+  "published": "Gazette dated 4 November 2024. In force from 30 October 2024.",
+  "publishedOn": "2024-11-04",
+  "geography": "Nigeria",
+  "units": "Naira and US dollars",
+  "gaps": "A few processing-fee cells are blank in the gazette. Only the rows needed for a business route are shown. A draft amendment was published in January 2026.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

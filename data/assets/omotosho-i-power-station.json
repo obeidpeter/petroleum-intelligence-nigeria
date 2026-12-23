@@ -1,0 +1,36 @@
+{
+  "id": "omotosho-i-power-station",
+  "name": "Omotosho I Power Station",
+  "aliases": ["Omotosho I", "Omotosho 1", "Omotosho Power Plc"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Omotosho, Ondo",
+  "states": ["ondo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Omotosho town. The plant itself is not surveyed: Wikidata gives one point, about 7 km east of the town, for both Omotosho plants, and the map uses it for Omotosho II.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [4.64921, 6.72384],
+  "operator": "Omotosho Power Plc",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station at Omotosho, licensed to Omotosho Power. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Omotosho_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Omotosho Power Plc as the licence holder, the site (Omotosho) and gas as the fuel"
+    }
+  ],
+  "related": ["omotosho-ii-power-station-nipp"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

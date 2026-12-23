@@ -1,0 +1,22 @@
+{
+  "id": "api-gravity",
+  "term": "API gravity",
+  "aliases": ["degrees api", "light crude", "heavy crude"],
+  "category": "units",
+  "definition": "A scale of the American Petroleum Institute, in degrees, that shows how light a crude oil is. The lighter the oil, the higher the number.",
+  "related": ["crude-oil", "sweet-crude", "bonny-light"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.16"
+    },
+    {
+      "source": "jodi-oil-manual",
+      "locator": "Crude oil quality"
+    },
+    {
+      "source": "onrr-reporter-glossary",
+      "locator": "API gravity"
+    }
+  ]
+}

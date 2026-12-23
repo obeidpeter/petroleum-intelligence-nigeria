@@ -1,0 +1,50 @@
+{
+  "id": "sapele-gas-plant",
+  "name": "Sapele gas plant",
+  "aliases": [
+    "Sapele Integrated Gas Plant",
+    "SIGP",
+    "Sapele gas processing plant",
+    "Seplat Sapele"
+  ],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Sapele, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Sapele town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.67666, 5.89405],
+  "operator": "Seplat Energy",
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A Seplat Energy gas plant in the OML 41 lease. NMDPRA’s network report for 14 December 2026 lists it among the suppliers of the western gas network. No capacity is shown because the company’s pages give different figures.",
+  "evidence": [
+    {
+      "source": "nmdpra-gas-network-2026-12-14",
+      "supports": "Gas from Seplat at Sapele into the western network on 14 December 2026",
+      "date": "2026-12-14",
+      "locator": "Network suppliers table"
+    },
+    {
+      "source": "seplat-western-assets",
+      "supports": "The operator, the lease, the state and one capacity figure"
+    },
+    {
+      "source": "seplat-sapele-gas-plant",
+      "supports": "The plant upgrade and a different capacity figure"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Sapele town",
+      "locator": "Entry 2323675"
+    }
+  ],
+  "related": ["oben-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

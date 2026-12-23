@@ -1,0 +1,21 @@
+{
+  "id": "totalenergies-nigeria-projects",
+  "title": "TotalEnergies in Nigeria: Our Projects",
+  "shortLabel": "TotalEnergies Nigeria projects",
+  "publisher": "TotalEnergies",
+  "publisherId": "totalenergies",
+  "kind": "reference",
+  "url": "https://corporate.totalenergies.ng/our-projects",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://corporate.totalenergies.ng/our-projects. The terms page at https://totalenergies.com/legal refused the request (HTTP 403), so this source is linked only.",
+    "attribution": "TotalEnergies",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

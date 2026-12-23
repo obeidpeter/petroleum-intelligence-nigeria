@@ -1,0 +1,503 @@
+{
+  "id": "upstream-service-company",
+  "name": "Oil and gas service company",
+  "aliases": [
+    "upstream service company",
+    "oil service company",
+    "oil servicing company",
+    "oil and gas supplier",
+    "oil and gas vendor",
+    "oil and gas contractor",
+    "supplying oil companies"
+  ],
+  "tier": "Cost depends on the service",
+  "promise": "Supply one defined product or service to oil and gas operators, with the permit that matches it.",
+  "sector": "Upstream",
+  "atlasTarget": "field",
+  "choices": [
+    {
+      "id": "upstream-permit",
+      "label": "Upstream service permit (NUPRC)",
+      "help": "For services to upstream licence and lease holders. General covers artisan work and minor supplies, Major covers work that needs proven skills, and Specialised covers services such as drilling and pipelines. Choose every category you will apply in, or none if you will not work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "general",
+          "label": "General"
+        },
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["general"]
+    },
+    {
+      "id": "downstream-permit",
+      "label": "Midstream and downstream service permit (NMDPRA)",
+      "help": "For services to refineries, gas plants, depots, filling stations and other midstream and downstream sites. Choose every category you will apply in, or none if you will only work upstream. A company may hold permits in more than one category.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "general",
+          "label": "General"
+        },
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": []
+    }
+  ],
+  "costs": [
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      }
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "nu-general",
+      "label": "Upstream permit, General category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "general-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦6,750. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "general"
+      }
+    },
+    {
+      "id": "nu-general-charge",
+      "label": "Upstream permit, General category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "general-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "general"
+      }
+    },
+    {
+      "id": "nu-major",
+      "label": "Upstream permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "major-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nu-major-charge",
+      "label": "Upstream permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nu-specialized",
+      "label": "Upstream permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nu-specialized-charge",
+      "label": "Upstream permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nm-general",
+      "label": "Midstream and downstream permit, General category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "general-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦5,500. The 2023 NMDPRA PDF guide prints ₦8,625. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "general"
+      }
+    },
+    {
+      "id": "nm-general-charge",
+      "label": "Midstream and downstream permit, General category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "general-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "general"
+      }
+    },
+    {
+      "id": "nm-major",
+      "label": "Midstream and downstream permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nm-major-charge",
+      "label": "Midstream and downstream permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nm-specialized",
+      "label": "Midstream and downstream permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nm-specialized-charge",
+      "label": "Midstream and downstream permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "jqs",
+      "label": "Registration on NOGIC JQS",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "note": "The service charter says “No Fees”."
+    },
+    {
+      "id": "equipment-certificate",
+      "label": "Nigerian Content Equipment Certificate",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-15"
+      },
+      "note": "The service charter says “No Fees”. The certificate itself needs proof that the company owns its equipment."
+    },
+    {
+      "id": "professional-registration",
+      "label": "Professional registration and certificates",
+      "basis": "quote",
+      "note": "Ask the body that the permit guide names for your service, such as COREN for engineering or ISPON for safety."
+    },
+    {
+      "id": "insurance",
+      "label": "Insurance the client asks for",
+      "basis": "quote",
+      "note": "Ask a registered insurance broker, with the insurance clause of a real tender or contract in hand."
+    },
+    {
+      "id": "stock-and-equipment",
+      "label": "Stock, tools or equipment for the first order",
+      "basis": "quote",
+      "note": "Ask three suppliers for dated quotes against one written specification."
+    },
+    {
+      "id": "contract-finance",
+      "label": "Money to cover the time between delivery and payment",
+      "basis": "quote",
+      "note": "Ask the client for its payment terms, then ask a bank for the cost of funding that period."
+    }
+  ],
+  "costNote": "Choose the permits you need: the fees of the other categories do not apply to you. The NMDPRA Word edition limits most permits to one or two services, so a company with more services can need more than one permit, each with its own fee. The portals and the printed guides show different totals, so this page uses the portal amounts. Neither portal page has a date. No total is given, because equipment, insurance and contract finance depend on the service.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Upstream operators, their main contractors, and midstream and downstream licence holders. A subcontract from a main contractor is one way to start. Choose one service that appears by name in the permit guide, because the permit is issued for named services."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Ask five procurement or maintenance staff which items or services they buy outside large contracts, who supplies them now, and which documents they check first. Ask to see a recent tender or purchase request. Stop if nobody can show one for your service."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Register the company, collect the tax and social insurance documents, and check them against the list for your permit category before paying. Both guides say that fees are not refunded and that payment does not guarantee a permit."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Offer one small, clearly specified supply or job to a main contractor that already has a contract. Agree the specification, delivery evidence, price and payment date in writing. For upstream work, the NCDMB guideline says that the client deducts 1% of the contract value for the Nigerian Content Development Fund, on contracts and subcontracts of any size."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "Own the equipment that the service depends on if you want an equipment certificate. For procurement, NCDMB asks for a partnership agreement with the manufacturer and keeps a list of items made in Nigeria that its procurement certificate does not cover, such as valves, line pipe, cables, paints, pumps and protective equipment."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "Upstream work needs a NUPRC Oil and Gas Industry Service Permit. Midstream and downstream work needs the NMDPRA permit, known as MDOGISP. A company that serves both sides needs both. General covers minor supplies and artisan work, Major covers work that needs proven technical skills, and Specialised covers services such as drilling, pipelines and facility maintenance. The category of information technology is not settled at NMDPRA. The NUPRC guide and the NMDPRA PDF guide put it in Specialised, but the NMDPRA Word edition puts it in Major. Ask NMDPRA in writing before paying. NOGIC JQS registration comes after the permit."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "The NMDPRA guide asks every service provider for a health, safety and environment policy, safety training, protective equipment, written procedures and a system for reporting incidents. Expect the client to check the same things and to ask for more."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "Use the map to see which operators and facilities are in a region. The map does not show who is buying. Check current tenders with the operators themselves."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. It is not consistent about business names in the Major category.",
+      "order": 1,
+      "apply": "https://icrp.cac.gov.ng/",
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "nuprc-service",
+          "locator": "2.1.13 and Tables 4, 6 and 8"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "3.2.2 and Table 3-2"
+        }
+      ]
+    },
+    {
+      "id": "upstream-service-permit",
+      "title": "Oil and Gas Industry Service Permit (OGISP)",
+      "authority": "NUPRC",
+      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. The fees shown are for the three categories, before the service charge. The guide prints lower totals than the portal, so confirm the invoice.",
+      "order": 2,
+      "validity": "One year. The permit expires on the anniversary of its issue date.",
+      "apply": "https://ogisp.nuprc.gov.ng/",
+      "fees": [
+        {
+          "table": "nuprc-service-permits",
+          "row": "general-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nuprc-service",
+          "locator": "Sections 1.3, 2.1.2, 2.2, 2.5 and 3"
+        },
+        {
+          "source": "nuprc-fees",
+          "locator": "Schedule of Permit Fee"
+        }
+      ]
+    },
+    {
+      "id": "downstream-service-permit",
+      "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
+      "authority": "NMDPRA",
+      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. The fees shown are for the three categories, before the service charge. The PDF guide prints higher totals than the portal, so confirm the invoice.",
+      "order": 3,
+      "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
+      "apply": "https://mdogisp.nmdpra.gov.ng/",
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "general-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 10"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Sections 2.2, 3.4 and 3.5, Table 6-1 and Table 6-4, item 33"
+        },
+        {
+          "source": "nmdpra-service-guidelines-2023",
+          "locator": "Introduction, and the limits in 1.2.1 to 1.3.23; 1.2.3, item 7"
+        },
+        {
+          "source": "nmdpra-fees",
+          "locator": "Schedule of Permit Fee"
+        }
+      ]
+    },
+    {
+      "id": "nogic-jqs",
+      "title": "NOGIC JQS registration",
+      "authority": "NCDMB",
+      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. The charter gives three working days and says “No Fees”.",
+      "order": 4,
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "cites": [
+        {
+          "source": "nogic-jqs"
+        },
+        {
+          "source": "nogic-jqs-service-companies",
+          "locator": "Step 1"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 10"
+        },
+        {
+          "source": "ncdmb-jqs"
+        }
+      ]
+    },
+    {
+      "id": "equipment-certificate",
+      "title": "Nigerian Content Equipment Certificate (NCEC)",
+      "authority": "NCDMB",
+      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. There are eight categories, among them services and support, procurement and supplies, and consultancy. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Legal advice, public relations and event management are exempt. A company with less than 51% Nigerian shareholding can get a certificate for offshore work only, and joins land and swamp work only as technical partner to a Nigerian company with a similar certificate.",
+      "order": 5,
+      "validity": "One or two years, by category",
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-15"
+      },
+      "cites": [
+        {
+          "source": "ncdmb-equipment-certificate",
+          "locator": "Guidance notes, sections 1, 2, 5, 7 and 8, and FAQ 2 and 3"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 15"
+        }
+      ]
+    }
+  ],
+  "stopIf": [
+    "Your service is not in the permit guide and the regulator has not confirmed a category in writing.",
+    "You plan to resell goods without stock, a manufacturer agreement or technical staff. A March 2024 directive tells NCDMB not to approve plans that use intermediaries without the capacity to do the work.",
+    "You cannot pay staff and suppliers until the client pays.",
+    "You have only a business name and the work is in the Specialised category."
+  ],
+  "sources": [
+    "cac",
+    "cac-fees",
+    "nuprc-service",
+    "nuprc-fees",
+    "nmdpra-service",
+    "nmdpra-service-guidelines-2023",
+    "nmdpra-fees",
+    "nmdpra-operations-regulations-2025",
+    "nogic-jqs",
+    "nogic-jqs-service-companies",
+    "ncdmb-jqs",
+    "ncdmb-sla-2026",
+    "ncdmb-equipment-certificate",
+    "ncdmb-fund-guideline"
+  ],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,53 @@
+{
+  "id": "usan",
+  "name": "Usan field",
+  "aliases": ["Usan", "Usan oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Deep offshore Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand beside the mark of the Usan vessel, which is also placed by hand. No open source gives the position of the field.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.4, 3.7],
+  "operator": "Esso Exploration and Production (Offshore East) Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A deepwater oil field in OML 138, run by an Esso company. NUPRC’s forecast for early 2025 names Esso Exploration and Production (Offshore East) as operator of the field, and its lease list of 1 November 2026 names Esso Exploration and Production Nigeria (Deepwater Venture) for the lease. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row USAN"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 23"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "Esso Exploration and Production Nigeria (Deepwater Venture) as operator of OML 138",
+      "date": "2026-11-01",
+      "locator": "OML 138"
+    },
+    {
+      "source": "woodmac-oml-138",
+      "supports": "The Usan field in OML 138"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "Usan among the deepwater fields that produced in 2025",
+      "date": "2025-12-31",
+      "locator": "Table 2"
+    }
+  ],
+  "related": ["usan-fpso"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

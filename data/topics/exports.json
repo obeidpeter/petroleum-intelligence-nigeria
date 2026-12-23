@@ -1,7 +1,23 @@
 {
   "id": "exports",
-  "label": "Oil and gas exports",
-  "aliases": ["exports", "crude exports", "oil exports", "gas exports"],
-  "reason": "The site holds national production and domestic gas sales, not exports.",
-  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
+  "label": "Crude oil exports",
+  "aliases": [
+    "exports",
+    "crude exports",
+    "oil exports",
+    "crude oil export volume",
+    "barrels exported",
+    "crude liftings"
+  ],
+  "reason": "The site has no measured figure for crude oil exports. The Central Bank’s export column is production less a fixed amount every month, so it is not shown.",
+  "nearest": [
+    {
+      "label": "Why the export column is not used",
+      "to": "guide/methods-comparison"
+    },
+    {
+      "label": "Crude oil production",
+      "to": "explore/crude"
+    }
+  ]
 }

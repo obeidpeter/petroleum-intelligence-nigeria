@@ -1,0 +1,22 @@
+{
+  "id": "farm-in",
+  "term": "Farm-in and farm-out",
+  "aliases": [
+    "farm-in",
+    "farm in",
+    "farm-out",
+    "farm out",
+    "farmout",
+    "farmee",
+    "farm-out agreement"
+  ],
+  "category": "licensing",
+  "definition": "A farm-out is an agreement in which the holder of a licence or lease lets another company explore for and produce petroleum in the area. The same deal is called a farm-in by the company that joins. The Petroleum Industry Act defines only the farm-out.",
+  "related": ["marginal-field", "assignment-of-interest", "joint-venture"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 94(8)(b)"
+    }
+  ]
+}

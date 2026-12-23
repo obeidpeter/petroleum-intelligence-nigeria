@@ -1,0 +1,25 @@
+{
+  "id": "eiti-nigeria",
+  "title": "EITI country page: Nigeria",
+  "shortLabel": "EITI on Nigeria",
+  "publisher": "Extractive Industries Transparency Initiative",
+  "publisherId": "eiti",
+  "kind": "institutional",
+  "url": "https://eiti.org/countries/nigeria",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "It does not list the 2024 audit.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://eiti.org/countries/nigeria. No other page of the site was read for terms.",
+    "attribution": "Extractive Industries Transparency Initiative",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23",
+    "note": "An automated check was refused on one attempt (HTTP 403) and allowed on another."
+  }
+}

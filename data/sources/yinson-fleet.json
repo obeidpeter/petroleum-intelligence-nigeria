@@ -1,0 +1,21 @@
+{
+  "id": "yinson-fleet",
+  "title": "Yinson Production: fleet",
+  "shortLabel": "Yinson fleet",
+  "publisher": "Yinson Production Offshore Pte Ltd",
+  "publisherId": "yinson",
+  "kind": "reference",
+  "url": "https://www.yinson-production.com/our-business/fleet/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.yinson-production.com/our-business/fleet/. Footer: \"© 2026 Yinson Production Offshore Pte Ltd (201429097M). All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Yinson Production Offshore Pte Ltd",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "licensing-round-timetable",
+  "guide": "licensing-round",
+  "order": 2,
+  "title": "The timetable",
+  "summary": "Registration closes on 15 January 2027 at 4.30 p.m. Bids are due by 15 April 2027, and winners are to be named on 7 May 2027.",
+  "paragraphs": [
+    {
+      "text": "Registration opened on 20 November 2026, and a conference for bidders took place on 16 December 2026. Applications must reach NUPRC by 4.30 p.m. West Africa Time on 15 January 2027, and their fees must be paid by the same day. The guidelines say that later applications are rejected whatever the reason for the delay.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule A; paragraphs 2.2(d), 11.3, 11.4 and 11.10"
+        },
+        {
+          "source": "nuprc-news-2026-round-timetable"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC plans to check applications from 18 January to 1 February 2027 and to notify the applicants that prequalify on 1 February. Data access and bid submission run from 2 February to 15 April 2027.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule A, items 2.4, 2.5 and 3.1"
+        }
+      ]
+    },
+    {
+      "text": "Technical bids are to be evaluated from 16 to 30 April 2027, and qualified companies notified on 1 May. The commercial bids are to be opened at a public conference on 7 May 2027, where the winning and reserve bidders are announced.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule A, items 3.2 to 4; paragraphs 19.2 and 19.3(c)"
+        }
+      ]
+    },
+    {
+      "text": "A winning bid is not yet a licence. NUPRC sends an offer letter within 14 working days of the conference, and the winner then has 60 days from the date of the letter to meet its conditions, including the signature bonus. After that, NUPRC makes a recommendation and the Minister decides.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 19.3(d), (e), (j) and (k)"
+        }
+      ]
+    }
+  ],
+  "related": ["calendar", "licensing", "guide/licensing-round-changes"],
+  "reviewedOn": "2026-12-23"
+}

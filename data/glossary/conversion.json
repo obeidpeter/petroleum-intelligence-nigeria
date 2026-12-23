@@ -1,0 +1,19 @@
+{
+  "id": "conversion",
+  "term": "Conversion",
+  "aliases": ["voluntary conversion", "conversion contract", "OML conversion"],
+  "category": "licensing",
+  "definition": "Conversion is the change of an oil prospecting licence or oil mining lease into the new titles of the Petroleum Industry Act. It is voluntary and is made by a conversion contract. The date for it was 18 months after the Act took effect, or the expiry of the lease if that came first.",
+  "related": [
+    "oil-prospecting-licence",
+    "oil-mining-lease",
+    "petroleum-prospecting-licence",
+    "petroleum-mining-lease"
+  ],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 92 and 93"
+    }
+  ]
+}

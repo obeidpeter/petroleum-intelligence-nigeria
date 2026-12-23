@@ -1,0 +1,28 @@
+{
+  "id": "cbn-economic-report-2026-q2",
+  "title": "CBN Economic Report, second quarter of 2026",
+  "shortLabel": "CBN economic report Q2 2026",
+  "publisher": "Central Bank of Nigeria",
+  "publisherId": "cbn",
+  "kind": "statistics",
+  "url": "https://www.cbn.gov.ng/Out/2026/RSD/Second%20Quarter%202026%20Economic%20Report.pdf",
+  "published": "No printed date. The file was created on 23 October 2026.",
+  "period": "April to June 2026",
+  "geography": "Nigeria",
+  "method": "Used only to see whom the Central Bank credits for its crude oil price and production charts.",
+  "gaps": "The report credits its charts but does not explain how the monthly table of prices and production on the website is made.",
+  "frequency": "Quarterly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "stated",
+    "statement": "It is permitted to copy material from this Internet address - either electronically or in paper form - provided that CBN is stated expressly as the source. It is however, not permitted to amend or distort the contents of the materials. The cover of this report also says that it is for CBN internal consumption, so this site takes no figures from it.",
+    "termsUrl": "https://www.cbn.gov.ng/Legal.html",
+    "attribution": "Central Bank of Nigeria, www.cbn.gov.ng",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

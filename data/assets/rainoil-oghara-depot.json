@@ -1,0 +1,33 @@
+{
+  "id": "rainoil-oghara-depot",
+  "name": "Rainoil Oghara depot",
+  "aliases": ["Rainoil Oghara", "Rainoil Oghareki depot", "Rainoil Delta depot"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Oghareki, near Oghara, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Oghareki town, which the company gives in the address. The depot itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.6481, 5.94928],
+  "operator": "Rainoil",
+  "status": "not-stated",
+  "description": "A Rainoil depot at Oghareki, near Oghara, for several petroleum products. It is one of three depots named on the company’s website. The page is undated, so it does not show how the depot is running today.",
+  "evidence": [
+    {
+      "source": "rainoil-depots",
+      "supports": "The depot at Oghara in Delta State"
+    },
+    {
+      "source": "rainoil-contact",
+      "supports": "The address at Oghareki"
+    }
+  ],
+  "related": ["rainoil-calabar-depot", "rainoil-ijegun-depot"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

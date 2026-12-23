@@ -1,0 +1,28 @@
+{
+  "id": "ncdmb-sla-2026",
+  "title": "NCDMB service level agreement: fees by service",
+  "authority": "Nigerian Content Development and Monitoring Board (NCDMB)",
+  "source": "ncdmb-sla-2026",
+  "status": "start-date-unconfirmed",
+  "retrievedOn": "2026-12-23",
+  "rows": [
+    {
+      "id": "sla-10",
+      "group": "Service level agreement",
+      "item": "Company Registration on the NOGIC JQS portal /other support services",
+      "amount": 0,
+      "currency": "NGN",
+      "printed": "No Fees",
+      "locator": "Item 10"
+    },
+    {
+      "id": "sla-15",
+      "group": "Service level agreement",
+      "item": "Nigerian Content Equipment Certificate (NCEC)",
+      "amount": 0,
+      "currency": "NGN",
+      "printed": "No Fees",
+      "locator": "Item 15"
+    }
+  ]
+}
