@@ -509,6 +509,10 @@ Can I open a gas shop? -> route/lpg-distribution
 How do I become a petroleum marketer? -> route/filling-station
 I want to buy a fuel tanker for business -> route/petroleum-haulage
 Can I convert cars to CNG? -> route/cng-refuelling
+Requirements for a CNG refueling station -> route/cng-refuelling
+Which deposit does the gas logistics route need? -> route/gas-logistics-software
+Does gas software cost less to start than a filling station? -> route/gas-logistics-software route/filling-station
+Who licenses LPG retail? -> route/lpg-distribution
 Can I use someone else's pipeline? -> guide/pia-third-party-access
 Is there third party access to depots? -> guide/pia-third-party-access layer/depot
 Does Nigeria keep an emergency fuel reserve? -> guide/pia-strategic-stocks -term/reserves

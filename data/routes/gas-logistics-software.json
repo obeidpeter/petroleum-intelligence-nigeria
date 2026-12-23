@@ -6,7 +6,9 @@
     "gas dispatch software",
     "LPG logistics software",
     "gas delivery app",
-    "gas logistics app"
+    "gas logistics app",
+    "gas logistics",
+    "gas software"
   ],
   "tier": "Lower capital",
   "promise": "Help a licensed gas distributor reconcile completed deliveries and invoices from one dispatch office.",

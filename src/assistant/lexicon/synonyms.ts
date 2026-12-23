@@ -162,6 +162,7 @@ export const synonyms: Record<string, string> = {
   // Spelling. Three letters are too few to be corrected.
   gass: 'gas',
   utilization: 'utilisation',
+  refueling: 'refuelling',
   utilized: 'utilised',
   utilize: 'utilise',
   license: 'licence',
