@@ -63,7 +63,7 @@ Pages, assistant taggers and intents, and data extractors are found by folder, s
 2. Give it an `index.ts` or `index.tsx` whose default export describes the feature.
 3. Import the list from `index.gen.ts` in the parent folder. It maps each folder name to that default export, in alphabetical order. A feature that needs another order or a priority says so in its description.
 
-`scripts/generate.ts` writes the `index.gen.ts` files. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
+`scripts/generate.ts` writes the `index.gen.ts` files, and packs the assistant's list of ordinary words into `common-words.gen.ts`. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
 Nothing uses the list of `scripts/ingest/` yet, so a new folder there has no effect until the first extractor arrives.
 
@@ -100,10 +100,11 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 `npm run test:golden` asks the assistant every question in `tests/golden/<category>.json`, prints how many answers are correct in each category, and lists the silent wrong answers. Those are answers that show a figure for another measure, month or operation than the one asked.
 
 - `npm run test:golden:new` asks the new assistant instead of the one on the site. `npm test` runs both.
-- `GOLDEN_ONLY=points,derived` asks only the questions in these files.
+- `GOLDEN_ONLY=points,derived` asks only the questions in these files, and `GOLDEN_INTENT=glossary` only those that belong to an intent. [tests/golden/README.md](../tests/golden/README.md) says which belong to which.
 - `GOLDEN_SHOW=all npm run test:golden` also lists every other wrong answer. A category name shows that category only.
 - `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`. `tests/golden/README.md` says what to look at after a data refresh.
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
-- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for each assistant, and for a run of the new one that is limited to some files.
+- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for each assistant, and for a run of the new one that is limited to some questions.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.
+- `tests/golden/options.test.ts` asks everything that the new assistant offers to ask instead.
 - `tests/golden/subject.ts` loads the assistant to ask. `legacy.ts` translates the answers of the first one until that is replaced.

@@ -1,12 +1,12 @@
 {
   "legacy": {
-    "minimumCases": 545,
-    "minimumAccuracy": 0.187,
-    "maximumSilentWrong": 134
+    "minimumCases": 604,
+    "minimumAccuracy": 0.195,
+    "maximumSilentWrong": 170
   },
   "new": {
-    "minimumCases": 545,
-    "minimumAccuracy": 0.17,
+    "minimumCases": 604,
+    "minimumAccuracy": 0.25,
     "maximumSilentWrong": 0
   },
   "one-file": {

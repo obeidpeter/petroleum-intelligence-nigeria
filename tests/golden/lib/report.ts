@@ -30,17 +30,47 @@ export interface Thresholds {
 
 export type Ask = (question: string, now: string) => GradedResponse;
 
-/** `only` is a list such as "points,derived". Without it, every category stays. */
-export function onlyCategories(categories: Category[], only?: string): Category[] {
-  if (!only) return categories;
-  return only.split(',').map((name) => {
-    const category = categories.find((item) => item.name === name.trim());
-    if (!category) throw new Error(`There is no file ${name.trim()}.json with golden questions`);
-    return category;
-  });
+/** Which questions to ask. Both are lists such as "points,derived", and both have to fit. */
+export interface Selection {
+  files?: string | undefined;
+  /** The intents that own the questions, see ownerOf(). */
+  intents?: string | undefined;
 }
 
-const defaultNow = '2026-12-23';
+/**
+ * The intent that a case belongs to: the first one it expects. So every case has one owner, also
+ * when several intents may answer it. A case that names no intent, such as one about a subject the
+ * site does not cover, belongs to "none".
+ */
+export const ownerOf = ({ expect }: GoldenCase): string =>
+  [expect.intent ?? 'none'].flat()[0] ?? 'none';
+
+const namesIn = (list: string) => list.split(',').map((name) => name.trim());
+
+/** Without a selection, every category stays. */
+export function onlyCategories(categories: Category[], only: Selection = {}): Category[] {
+  const files = only.files
+    ? namesIn(only.files).map((name) => {
+        const category = categories.find((item) => item.name === name);
+        if (!category) throw new Error(`There is no file ${name}.json with golden questions`);
+        return category;
+      })
+    : categories;
+  if (!only.intents) return files;
+  const intents = namesIn(only.intents);
+  const unknown = intents.find(
+    (name) => !categories.some(({ cases }) => cases.some((item) => ownerOf(item) === name)),
+  );
+  if (unknown) throw new Error(`No golden question belongs to the intent "${unknown}"`);
+  return files
+    .map(({ name, cases }) => ({
+      name,
+      cases: cases.filter((item) => intents.includes(ownerOf(item))),
+    }))
+    .filter(({ cases }) => cases.length);
+}
+
+export const defaultNow = '2026-12-23';
 
 export function runCases(categories: Category[], ask: Ask, facts: Facts): Report {
   const report: Report = { results: [], pending: new Map(), broken: [] };

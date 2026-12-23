@@ -1,0 +1,730 @@
+[
+  {
+    "id": "traps-001",
+    "question": "Shell crude oil production, June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-002",
+    "question": "Offshore crude oil production in June 2026 please",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-003",
+    "question": "Companies producing crude oil in June 2026, please",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-004",
+    "question": "crude oil June 2026; offshore",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-005",
+    "question": "Crude oil June 2026. Shell.",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-006",
+    "question": "shell only. crude oil june 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-007",
+    "question": "rivers state. crude oil production june 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-008",
+    "question": "Angola crude oil production, June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A word that narrows the question down stands where only the subject was expected."
+  },
+  {
+    "id": "traps-009",
+    "question": "Reserves of crude oil, please",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "No monthly figure is the reserves."
+  },
+  {
+    "id": "traps-010",
+    "question": "palm oil please",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another kind of oil."
+  },
+  {
+    "id": "traps-011",
+    "question": "My name is Jude, what is crude oil production?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "latest",
+      "measures": ["crude"],
+      "periods": "latest",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "latest"
+        }
+      ]
+    },
+    "note": "\"Jude\" is not June."
+  },
+  {
+    "id": "traps-012",
+    "question": "Thanks Jane, what is crude oil production?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "latest",
+      "measures": ["crude"],
+      "periods": "latest",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "latest"
+        }
+      ]
+    },
+    "note": "\"Jane\" is not June."
+  },
+  {
+    "id": "traps-013",
+    "question": "Kindly share crude oil figures for August 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-08",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "2026-08"
+        }
+      ]
+    },
+    "note": "\"Share\" is a request here."
+  },
+  {
+    "id": "traps-014",
+    "question": "Can you share domestic gas sales for June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["domestic"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "domestic",
+          "period": "2026-06"
+        }
+      ]
+    },
+    "note": "\"Share\" is a request here."
+  },
+  {
+    "id": "traps-015",
+    "question": "Please share production figures for June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "clarify",
+      "options": true
+    },
+    "note": "Oil or gas. \"Share\" is a request here."
+  },
+  {
+    "id": "traps-016",
+    "question": "How much oil does the US produce?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country. \"US\" is not the word \"us\"."
+  },
+  {
+    "id": "traps-017",
+    "question": "what is oil production in the us",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country. \"US\" is not the word \"us\"."
+  },
+  {
+    "id": "traps-018",
+    "question": "UK crude oil production in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country."
+  },
+  {
+    "id": "traps-019",
+    "question": "oil production in the UAE",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country."
+  },
+  {
+    "id": "traps-020",
+    "question": "Crude oil production in Ghana in January 2025",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country."
+  },
+  {
+    "id": "traps-021",
+    "question": "Nigerien crude oil production June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country."
+  },
+  {
+    "id": "traps-022",
+    "question": "🇬🇭 crude oil production June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "Another country."
+  },
+  {
+    "id": "traps-023",
+    "question": "What is each country's oil production in June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "The site has figures for Nigeria only."
+  },
+  {
+    "id": "traps-024",
+    "question": "Which country produces oil?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    }
+  },
+  {
+    "id": "traps-025",
+    "question": "How much oil does Nigeria have?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for the reserves."
+  },
+  {
+    "id": "traps-026",
+    "question": "How much gas does Nigeria need in June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for the demand."
+  },
+  {
+    "id": "traps-027",
+    "question": "How much crude oil can Nigeria produce?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for the capacity."
+  },
+  {
+    "id": "traps-028",
+    "question": "How much oil should Nigeria produce?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for a target or a quota."
+  },
+  {
+    "id": "traps-029",
+    "question": "How much oil did Nigeria find in June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for discoveries."
+  },
+  {
+    "id": "traps-030",
+    "question": "How much did Nigeria get from oil in June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for the income."
+  },
+  {
+    "id": "traps-031",
+    "question": "How much oil will you produce?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks for a forecast."
+  },
+  {
+    "id": "traps-032",
+    "question": "How many Nigerians work in oil?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "\"How many\" asks for people here, not for barrels."
+  },
+  {
+    "id": "traps-033",
+    "question": "I want to sell gas locally in Nigeria",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "This asks how to start a business, not for domestic sales."
+  },
+  {
+    "id": "traps-034",
+    "question": "crude oil production excluding June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "June is left out, and nothing says which months are meant."
+  },
+  {
+    "id": "traps-035",
+    "question": "crude oil production in all but June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "June is the month that is not meant."
+  },
+  {
+    "id": "traps-036",
+    "question": "condensate excluding crude oil in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["condensate"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "condensate",
+          "period": "2026-06"
+        }
+      ]
+    },
+    "note": "The words exclude what condensate does not contain."
+  },
+  {
+    "id": "traps-037",
+    "question": "oil production minus condensate in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "2026-06"
+        }
+      ]
+    },
+    "note": "Oil without the condensate is crude oil."
+  },
+  {
+    "id": "traps-038",
+    "question": "crude oil minus condensate in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "\"Crude oil\" is the figure without condensate, so there is nothing to take away."
+  },
+  {
+    "id": "traps-039",
+    "question": "oil production plus July",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    }
+  },
+  {
+    "id": "traps-040",
+    "question": "What was Shell's crude oil production in December 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"],
+      "mentions": ["Shell"]
+    },
+    "note": "The month is not published either, but the company has to be named as a reason."
+  },
+  {
+    "id": "traps-041",
+    "question": "How much is Nigeria's oil?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "avoids": ["kb/d"]
+    },
+    "note": "This asks for a price, not for an output."
+  },
+  {
+    "id": "traps-042",
+    "question": "how much be gas",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "avoids": ["MMSCF"]
+    },
+    "note": "This asks for a price, not for an output."
+  },
+  {
+    "id": "traps-043",
+    "question": "What was the value of crude oil production in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "avoids": ["kb/d"]
+    },
+    "note": "This asks for an amount of money."
+  },
+  {
+    "id": "traps-044",
+    "question": "the latest value for crude oil production",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "latest",
+      "measures": ["crude"],
+      "periods": "latest",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "latest"
+        }
+      ]
+    },
+    "note": "\"Value\" is another word for the figure here."
+  },
+  {
+    "id": "traps-045",
+    "question": "What was Total's crude oil production in June 2026?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "A company, not a sum."
+  },
+  {
+    "id": "traps-046",
+    "question": "What was Nigeria's record crude output?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["answer", "not_covered", "clarify"],
+      "operation": "max",
+      "measures": ["crude"]
+    },
+    "note": "A record is the highest figure, not the latest."
+  },
+  {
+    "id": "traps-047",
+    "question": "crude oil production in the marsh",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "\"Marsh\" is not March."
+  },
+  {
+    "id": "traps-048",
+    "question": "shale production in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help"]
+    },
+    "note": "\"Shale\" is not a share."
+  },
+  {
+    "id": "traps-049",
+    "question": "Hello Agust, what is crude oil production",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["answer", "not_covered", "clarify"],
+      "operation": "latest",
+      "measures": ["crude"],
+      "periods": "latest"
+    },
+    "note": "A name after a greeting is not the month of August."
+  },
+  {
+    "id": "traps-050",
+    "question": "What was the reported figure for crude oil production in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "2026-06"
+        }
+      ]
+    },
+    "note": "\"Reported figure\" is also a glossary term."
+  },
+  {
+    "id": "traps-051",
+    "question": "natural gas production in June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "gas",
+          "period": "2026-06"
+        }
+      ]
+    }
+  },
+  {
+    "id": "traps-052",
+    "question": "₹ crude oil June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "avoids": ["kb/d"]
+    },
+    "note": "The sign asks for money."
+  },
+  {
+    "id": "traps-053",
+    "question": "🇳🇬 crude oil June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "value",
+          "measure": "crude",
+          "period": "2026-06"
+        }
+      ]
+    }
+  },
+  {
+    "id": "traps-054",
+    "question": "crude oil ↓ June 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "operation": ["difference", "trend", "compare"]
+    },
+    "note": "The arrow asks for a change."
+  },
+  {
+    "id": "traps-055",
+    "question": "What does condensate production mean?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content"],
+      "measures": [],
+      "entities": ["condensate"]
+    },
+    "note": "\"What does X mean\" asks for a meaning, never for an average."
+  },
+  {
+    "id": "traps-056",
+    "question": "What does average mean?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "help", "answer"],
+      "measures": []
+    },
+    "note": "No average is asked for."
+  },
+  {
+    "id": "traps-057",
+    "question": "How much is the flare penalty?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "answer"],
+      "measures": [],
+      "intent": ["content", "regulator", "none"]
+    },
+    "note": "The definition of the penalty does not answer how much it is."
+  },
+  {
+    "id": "traps-058",
+    "question": "why does Nigeria flare gas",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "answer"],
+      "measures": [],
+      "intent": ["content", "none"]
+    },
+    "note": "The definition of flaring does not answer why."
+  },
+  {
+    "id": "traps-059",
+    "question": "Which crude oil production figures are revised?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": ["not_covered", "clarify", "answer"],
+      "operation": ["list", "none"]
+    },
+    "note": "This asks for a list of months, not for the latest figure."
+  }
+]
