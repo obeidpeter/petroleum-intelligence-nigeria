@@ -77,6 +77,8 @@ function makeYear(
     names = months,
     total = totalOf(figures),
     percent = '0%',
+    /** Texts and figures beside the table, by row and column: the headings are row 1. */
+    beside = {} as Record<string, FixtureCell>,
   } = {},
 ): Buffer {
   const row = (name: string, month: Month | undefined): FixtureCell[] => {
@@ -87,19 +89,19 @@ function makeYear(
     const uses = [fieldUse, domestic, exports, utilised, used, flared, share(flared), shrinkage];
     return [null, null, name, associated, other, made, ...uses];
   };
-  return makeWorkbook([
-    {
-      name: year,
-      rows: [
-        [null, null, null, title || null],
-        [null, null, 'MONTHS', ...head],
-        ...names.map((name, index) => row(name, figures[index])),
-        row('TOTAL', total),
-        [],
-        ...notes.map((note) => [null, null, note]),
-      ],
-    },
-  ]);
+  const rows = [
+    [null, null, null, title || null],
+    [null, null, 'MONTHS', ...head],
+    ...names.map((name, index) => row(name, figures[index])),
+    row('TOTAL', total),
+    [],
+    ...notes.map((note) => [null, null, note]),
+  ];
+  for (const [at, cell] of Object.entries(beside)) {
+    const [line = 0, column = 0] = at.split(' ').map(Number);
+    (rows[line] as FixtureCell[])[column] = cell;
+  }
+  return makeWorkbook([{ name: year, rows: rows.map((cells) => Array.from(cells)) }]);
 }
 
 const middles = [90, 160, 230, 300, 370, 440, 510, 575, 635, 695, 760];
@@ -122,6 +124,8 @@ function makeReport(
     cells = {} as Record<string, string>,
     names = [...months, 'TOTAL'],
     watermark = true,
+    /** Rows between the row TOTAL and the note. */
+    below = [] as string[][],
   } = {},
 ): Buffer {
   const heading = head.flatMap((text, column): PrintedText[] => {
@@ -162,12 +166,19 @@ function makeReport(
       }),
     ];
   });
+  const more = below.flatMap(([name = '', ...figures], index) =>
+    [
+      { text: name, x: 10 },
+      ...figures.map((text, at) => ({ text, x: (middles[at] ?? 0) - 15 })),
+    ].map((text) => ({ ...text, y: 280 + index * 9, size: 7 })),
+  );
   return makePdf([
     [
       ...(title ? [{ text: title, x: 200, y: 30, size: 12 }] : []),
       { text: 'MONTHS', x: 10, y: 70, size: 7 },
       ...heading,
       ...rows,
+      ...more,
       ...(watermark ? [{ text: 'NUPRC', x: 300, y: 280, size: 90, angle: 45 }] : []),
       { text: note, x: 10, y: 300, size: 8 },
     ],
@@ -175,7 +186,7 @@ function makeReport(
 }
 
 const provisional = (text: string) =>
-  `Note: ${text} Data is "provisional" and may change slightly after reconciliation for Q3 2032.`;
+  `Note: ${text} Data is "provisional" and may change slightly after Quarterly gas data reconciliation exercise for Q3 2032.`;
 const read = (...contents: Buffer[]) =>
   extractor.read(contents.map((bytes, index) => toInputFile(`file-${index}`, bytes)));
 const stops = (file: Buffer | Buffer[], message: RegExp) =>
@@ -277,20 +288,64 @@ test('a PDF gives the published months, and says which are to come', async () =>
   ]);
 });
 
-test('the note names provisional months one by one or as a span', async () => {
-  const statuses = async (note: string) => {
-    const title = 'GAS PRODUCTION STATUS REPORT: JANUARY TO DECEMBER 2032';
-    const { documents } = await read(makeReport(makeMonths(), { title, note }));
-    return documents[0]?.observations
-      ?.filter(({ series, status }) => series === 'gas' && status === 'provisional')
-      .map(({ period }) => Number(period.slice(5)));
-  };
-  const text = 'data are "Provisional" and may change slightly';
-  assert.deepEqual(await statuses(`Note: October, November & December ${text}`), [10, 11, 12]);
-  assert.deepEqual(await statuses('Note: April to June data may change next month'), [4, 5, 6]);
-  assert.deepEqual(await statuses(`Note: May ${text}`), [5]);
-  assert.deepEqual(await statuses('Note: All Volumes are in MMSCF'), []);
-});
+/** The provisional months that are read from a note under the figures of twelve months. */
+const provisionalMonths = async (note: string) => {
+  const title = 'GAS PRODUCTION STATUS REPORT: JANUARY TO DECEMBER 2032';
+  const { documents } = await read(makeReport(makeMonths(), { title, note }));
+  return documents[0]?.observations
+    ?.filter(({ series, status }) => series === 'gas' && status === 'provisional')
+    .map(({ period }) => Number(period.slice(5)));
+};
+
+const change = 'and may change slightly after';
+const notes: [note: string, months: number[]][] = [
+  // The wording of 2021 to 2023, of 2024, of 2025 and of 2026.
+  ['Note: All Volumes are in MMSCF', []],
+  [
+    `Note: October, November & December data are "Provisional" ${change} Q4 gas data reconciliation exercise`,
+    [10, 11, 12],
+  ],
+  [
+    `Note:October, November & December 2032 Data is "provisional" ${change} Quarterly gas data reconciliation exercise for Q4 2032.`,
+    [10, 11, 12],
+  ],
+  [
+    `Note: July & August Data inlcuding shirnkage is "provisional" ${change} Quarterly gas data reconciliation exercise for Q3 2032.`,
+    [7, 8],
+  ],
+  // The same sentence with one month, another spelling, and months from one to another.
+  ['Note: May 2032 data is provisional.', [5]],
+  ['Note: May and June data including shrinkage are provisional', [5, 6]],
+  ['Note: April to June data is provisional and may change slightly', [4, 5, 6]],
+  [
+    'Note: October 2032 to December 2032 data is "provisional" and may change slightly',
+    [10, 11, 12],
+  ],
+];
+for (const [note, months] of notes)
+  test(`the note is understood: ${note}`, async () =>
+    assert.deepEqual(await provisionalMonths(note), months));
+
+for (const note of [
+  'Note: October, November & December 2032 data may be provisional.',
+  'Note: Oct, Nov & December 2032 data is provisional.',
+  'Note: January to June 2032 has been revised. July & August data is provisional.',
+  'Note: September data revised, October to December 2032 data is provisional',
+  'Note: Except for July & August 2032, all data is provisional',
+  'Note: All 2032 data is final except July & August which is provisional.',
+  'Note: All volumes are in BSCF. July & August 2032 data is provisional.',
+  'Note: July & August 2032 data is provisional. Volumes exclude exports by pipeline.',
+  'Note: January to June 2032 data is no longer provisional',
+  'Note: December to October 2032 data is provisional',
+  'Note: All 2032 data is provisional',
+  'Note: Q3 2032 data is provisional',
+  'Note: All Volumes are in BSCF',
+])
+  test(`the extractor stops at a note it does not know: ${note}`, () =>
+    assert.rejects(provisionalMonths(note), {
+      name: 'LayoutError',
+      message: `file-0: the text under the table is new: "${note}"`,
+    }));
 
 // ---------- PDFs that repeat a workbook ----------
 
@@ -378,8 +433,73 @@ test('shares and totals that do not follow from the volumes fail a check', async
     'The printed share flared follows from the volumes: 2032-06',
   ]);
   assert.deepEqual(await failed({ 'TOTAL 4': '2,802' }), [
-    'The months add up to the total row: domestic 2032',
+    'The months of 2032 add up to the total row: domestic 2032',
   ]);
+});
+
+test('a total may differ from its months by the rounding of the file, and no more', async () => {
+  const total = async (file: Buffer) => {
+    const { ok, at, allowed } = (await read(file)).checks.at(-1)!;
+    return ok ? ['fits', allowed] : [at, allowed];
+  };
+  // Eight months with two decimals and a whole total: 0.5 for the total and 0.005 for each month.
+  const note = provisional('August');
+  const printed = (domestic: number, cell: string) =>
+    makeReport(
+      makeMonths(8, {
+        0: {
+          domestic,
+          utilised: makeMonth(0).utilised + domestic - 400,
+          flared: 879.625 - domestic,
+        },
+      }),
+      { note, cells: { 'TOTAL 4': cell } },
+    );
+  assert.deepEqual(await total(printed(400.47, '3,200')), ['fits', 0.54]);
+  // The months can come to 3200.51 before they are rounded, so nothing shows that this is wrong.
+  assert.deepEqual(await total(printed(400.47, '3,201')), ['fits', 0.54]);
+  assert.deepEqual(await total(printed(400.43, '3,201')), ['domestic 2032', 0.54]);
+  // A total with decimals has to be closer.
+  const all = makeMonths(8);
+  const decimals = Object.fromEntries(
+    Object.entries({
+      0: 9882,
+      1: 7204,
+      2: 17086,
+      3: 4001,
+      4: 3200,
+      5: 5604,
+      6: 12805,
+      8: 4117,
+      10: 164,
+    }).map(([column, value]) => [`TOTAL ${column}`, value.toFixed(2)]),
+  );
+  assert.deepEqual(await total(makeReport(all, { note, cells: decimals })), ['fits', 0.045]);
+
+  const figures = makeMonths();
+  const exact = totalOf(figures);
+  const edited = (domestic: number) =>
+    total(makeYear(figures, { total: { ...exact, domestic: exact.domestic + domestic } }));
+  assert.deepEqual(await edited(0.005), ['fits', 0.01]);
+  assert.deepEqual(await edited(0.5), ['domestic 2031', 0.01]);
+});
+
+test('two years with the same figures in a month are refused', async () => {
+  const figures = makeMonths();
+  const others = makeMonths().map((month) => ({
+    ...month,
+    other: month.other + 50,
+    total: month.total + 50,
+  }));
+  const files = (second: Month[]) => [
+    makeYear(figures, { year: '2031' }),
+    makeYear(second, { year: '2032' }),
+  ];
+  assert.equal((await read(...files(others))).documents.length, 2);
+  const message =
+    /^file-1: (January|March) 2032 has the same figures as \1 2031 in file-0, so one of them has the wrong year$/;
+  await stops(files(figures), message);
+  await stops(files(others.with(2, makeMonth(2))), message);
 });
 
 test('the known faults of 2023 and 2024 are exceptions, and stop being ones when corrected', async () => {
@@ -434,7 +554,50 @@ const layouts: [name: string, file: Buffer, message: RegExp][] = [
   [
     'the title of a workbook has another year than its sheet',
     makeYear(makeMonths(), { title: 'GAS PRODUCTION STATUS REPORT: JANUARY TO JUNE 2030' }),
-    /the sheet is named 2031, and its title says 2030/,
+    /the sheet is named 2031, and the title or the note says 2030/,
+  ],
+  [
+    'the note of a workbook has another year than its sheet',
+    makeYear(makeMonths(), { notes: ['Note: December 2030 data is provisional'] }),
+    /the sheet is named 2031, and the title or the note says 2030/,
+  ],
+  [
+    'the text above a workbook is new',
+    makeYear(makeMonths(), { title: 'ALL VOLUMES IN BSCF' }),
+    /the text above the table is new: "ALL VOLUMES IN BSCF"/,
+  ],
+  [
+    'a workbook has figures right of the table, without a heading',
+    makeYear(makeMonths(), { beside: { '3 14': 123.45 } }),
+    /"123.45" in O4 stands outside the 12 columns of the table/,
+  ],
+  [
+    'a workbook has a figure left of the table',
+    makeYear(makeMonths(), { beside: { '5 1': 99 } }),
+    /"99" in B6 stands outside the 12 columns of the table/,
+  ],
+  [
+    'a workbook has a figure beside the total row',
+    makeYear(makeMonths(), { beside: { '14 15': 0 } }),
+    /"0" in P15 stands outside the 12 columns of the table/,
+  ],
+  [
+    'a workbook has a figure under the table',
+    makeYear(makeMonths(), { beside: { '15 3': 5 } }),
+    /there is a figure under the table, in D16/,
+  ],
+  [
+    'a PDF has a second total row',
+    makeReport(makeMonths(8), {
+      note: provisional('August'),
+      below: [['REVISED TOTAL', '9,882', '7,204', '17,086', '4,001', '3,200', '5,604']],
+    }),
+    /the text under the table is new: "REVISED TOTAL 9,882 7,204 17,086 4,001 3,200 5,604 Note: August/,
+  ],
+  [
+    'a PDF has a row of averages under the total',
+    makeReport(makeMonths(8), { note: provisional('August'), below: [['DAILY AVERAGE', '40.5']] }),
+    /the text under the table is new: "DAILY AVERAGE 40.5 Note: August/,
   ],
   [
     'a month is missing from a workbook',
@@ -496,12 +659,7 @@ const layouts: [name: string, file: Buffer, message: RegExp][] = [
   [
     'the note says something new',
     makeReport(makeMonths(8), { note: 'Note: Figures for August 2032 are estimates' }),
-    /the note under the table is new: "Note: Figures for August 2032 are estimates"/,
-  ],
-  [
-    'the note calls no month provisional by name',
-    makeReport(makeMonths(8), { note: 'Note: All 2032 data is provisional' }),
-    /the note names no month that is provisional/,
+    /the text under the table is new: "Note: Figures for August 2032 are estimates"/,
   ],
   [
     'the note calls a month without figures provisional',

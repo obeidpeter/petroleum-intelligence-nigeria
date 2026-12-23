@@ -69,6 +69,8 @@ interface Report {
   months: Figures[];
   /** The total row. A share that the file could not calculate is absent. */
   total: Partial<Figures>;
+  /** How far the sum of the months may be from the total row, from the decimals that are printed. */
+  totalRounding: number;
   /** The months that the note calls provisional: 10 for October. */
   provisional: number[];
   /** How many decimals a PDF prints in each cell. */
@@ -95,12 +97,33 @@ export default {
           `${report.file.name}: prints no year, so it cannot be loaded. It can only confirm the workbook of its year, given together with it`,
         );
     }
+    expectOwnFigures(main);
     return { documents: main.map(toDocument), checks: [...checkFigures(main), ...confirmed] };
   },
 } satisfies Extractor;
 
 type Dated = Report & { year: number };
 const isDated = (report: Report): report is Dated => report.year !== undefined;
+
+/**
+ * The name of a worksheet can be the only sign of the year, and NUPRC has listed a file under the
+ * wrong one. No two years have a month with the same nine volumes.
+ */
+function expectOwnFigures(reports: readonly Dated[]): void {
+  reports.forEach((report, position) => {
+    for (const other of reports.slice(0, position)) {
+      if (other.year === report.year) continue;
+      const same = report.months.findIndex((figures, index) => {
+        const others = other.months[index];
+        return others && volumeColumns.every((id) => stored(figures[id]) === stored(others[id]));
+      });
+      if (same >= 0)
+        throw new LayoutError(
+          `${report.file.name}: ${formatPeriod(toPeriod(report.year, same + 1))} has the same figures as ${formatPeriod(toPeriod(other.year, same + 1))} in ${other.file.name}, so one of them has the wrong year`,
+        );
+    }
+  });
+}
 
 // ---------- The files ----------
 
@@ -122,14 +145,17 @@ function readYear(file: InputFile): Report {
   const left = head.findIndex((cell) => cell !== undefined);
   expectHeadings(head.slice(left).map(textOf), headings, `the sheet "${sheet.name}"`);
 
-  const above = sheet.rows.slice(0, top).flat().map(textOf).join(' ');
-  const printed = yearsIn(above);
-  expectLayout(
-    printed.every((item) => item === year),
-    `the sheet is named ${year}, and its title says ${printed.join(' and ')}`,
-  );
+  const title = joinTexts(sheet.rows.slice(0, top).flat().map(textOf));
+  expectLayout(!title || titleForm.test(title), `the text above the table is new: "${title}"`);
 
-  const rows = rest.slice(0, 13).map((row) => ({
+  const table = rest.slice(0, 13);
+  const right = left + columns.length;
+  for (const cell of table.flatMap((row) => [...row.slice(0, left), ...row.slice(right + 1)]))
+    expectLayout(
+      cell === undefined,
+      `"${cell?.value}" in ${cell?.at} stands outside the ${headings.length} columns of the table`,
+    );
+  const rows = table.map((row) => ({
     name: textOf(row[left]),
     cells: columns.map((column, index): Printed => {
       const cell = row[left + 1 + index];
@@ -151,12 +177,20 @@ function readYear(file: InputFile): Report {
       cell === undefined || typeof cell.value === 'string',
       `there is a figure under the table, in ${cell?.at}`,
     );
+  const note = joinTexts(below.flat().map(textOf));
+  const printed = [...new Set(yearsIn(`${title} ${note}`))];
+  expectLayout(
+    printed.every((item) => item === year),
+    `the sheet is named ${year}, and the title or the note says ${printed.join(' and ')}`,
+  );
   return {
     file,
     kind: 'workbook',
     year,
     ...readTable(rows, year),
-    provisional: readNotes(below.flat().filter(Boolean).map(textOf).join(' ')),
+    // The total row holds all the decimals, too.
+    totalRounding: 0.01,
+    provisional: readNote(note),
     releaseNotes: printed.length
       ? []
       : ['The year is the name of the worksheet. The table itself prints none.'],
@@ -169,7 +203,7 @@ async function readReport(file: InputFile): Promise<Report> {
   expectLayout(page && !others.length, 'the report should have one page');
   // The watermark of 2025 is turned. Without this it would join the rows that it crosses.
   const upright = page.texts.filter(({ angle }) => angle === 0);
-  const isTitle = ({ text }: PdfText) => /^GAS PRODUCTION STATUS REPORT/i.test(text);
+  const isTitle = ({ text }: PdfText) => titleForm.test(joinTexts([text]));
   const title = upright.filter(isTitle);
   const texts = upright.filter((text) => !isTitle(text));
 
@@ -184,11 +218,12 @@ async function readReport(file: InputFile): Promise<Report> {
   const first = lineOf('JANUARY');
   const last = lineOf('TOTAL');
   const table = texts.filter(({ y, size }) => y <= last + size / 2);
-  const notes = rowsOf(texts.filter((text) => !table.includes(text)))
-    .flat()
-    .map(({ text }) => text)
-    .join(' ');
-  const years = [...new Set(yearsIn([...title.map(({ text }) => text), notes].join(' ')))];
+  const note = joinTexts(
+    rowsOf(texts.filter((text) => !table.includes(text)))
+      .flat()
+      .map(({ text }) => text),
+  );
+  const years = [...new Set(yearsIn([...title.map(({ text }) => text), note].join(' ')))];
   expectLayout(years.length < 2, `the title and the note name two years, ${years.join(' and ')}`);
 
   // Some headings stand beside their figures and not above them, so both make the columns.
@@ -220,16 +255,23 @@ async function readReport(file: InputFile): Promise<Report> {
       return { value, digits: /\.(\d+)/.exec(text)?.[1]?.length ?? 0 };
     }),
   }));
+  const provisional = readNote(note);
+  const read = readTable(rows, years[0]);
+  // A total of whole numbers is up to 0.5 away from the sum, and each month with two decimals adds
+  // up to 0.005.
+  const places = Math.min(...(rows.at(-1)?.cells ?? []).flatMap((cell) => cell?.digits ?? []));
   return {
     file,
     kind: 'PDF',
     year: years[0],
-    ...readTable(rows, years[0]),
-    provisional: readNotes(notes),
+    ...read,
+    totalRounding: 0.5 * 10 ** -places + 0.005 * read.months.length,
+    provisional,
     releaseNotes: [],
   };
 }
 
+const joinTexts = (texts: string[]) => texts.join(' ').replace(/\s+/g, ' ').trim();
 const yearsIn = (text: string) => [...text.matchAll(/\b20\d\d\b/g)].map(([year]) => Number(year));
 
 /** A cell with a figure. Undefined stands for an empty cell, a dash and a share of nothing. */
@@ -279,31 +321,41 @@ function readTable(
   };
 }
 
+const monthForm = `(?:${monthNames.join('|')})(?: 20\\d\\d)?`;
+const titleForm = new RegExp(`^GAS PRODUCTION STATUS REPORT: JANUARY TO ${monthForm}$`, 'i');
+
+// All that NUPRC has printed under its tables so far. The wording changes from year to year, and
+// another one could say something else about the figures, so it is not guessed at.
+const unitNote = /^Note: ?All volumes are in MMSCF\.?$/i;
+const provisionalNote = new RegExp(
+  [
+    '^Note: ?',
+    `(?:(?<from>${monthForm}) to (?<to>${monthForm})|`,
+    `(?<list>${monthForm}(?:(?:, | ?& | and )${monthForm})*))`,
+    // The misspelling is NUPRC's own.
+    ' data(?: (?:including shrinkage|inlcuding shirnkage))?',
+    ' (?:is|are) ["“”]?provisional["“”]?',
+    '(?: and may change slightly',
+    '(?: after (?:Quarterly|Q[1-4]) gas data reconciliation exercise(?: for Q[1-4] 20\\d\\d)?)?)?',
+    '\\.?$',
+  ].join(''),
+  'i',
+);
+
 /**
- * The months that a note calls provisional: "October, November & December data are "Provisional""
- * or "April to June data may change". A note with another message is an error, because it could
- * change what the figures mean.
+ * The months that the note calls provisional. The note is all the text under the row TOTAL, so a
+ * row that stands there is refused as well.
  */
-function readNotes(notes: string): number[] {
-  const [, before] = /^(.*?)(?:provisional|\bmay change\b)/i.exec(notes) ?? [];
-  if (before === undefined) {
-    expectLayout(
-      /^(Note:\s*All volumes are in MMSCF)?\.?$/i.test(notes.trim()),
-      `the note under the table is new: "${notes}"`,
-    );
-    return [];
-  }
-  const named = [...before.matchAll(new RegExp(`\\b(${monthNames.join('|')})\\b`, 'gi'))];
-  const months = named.flatMap(({ 0: name, index }, position): number[] => {
-    const month = readMonth(name) as number;
-    const next = named[position + 1];
-    const between = before.slice(index + name.length, next?.index);
-    if (!next || !/^\s*(to|-|–)\s*$/i.test(between)) return [month];
-    const count = (readMonth(next[0]) as number) - month;
-    return Array.from({ length: Math.max(1, count) }, (_, step) => month + step);
-  });
-  expectLayout(months.length, `the note names no month that is provisional: "${notes}"`);
-  return months;
+function readNote(note: string): number[] {
+  if (!note || unitNote.test(note)) return [];
+  const { from, to, list } = provisionalNote.exec(note)?.groups ?? {};
+  const monthsIn = (text = '') =>
+    (text.match(/[a-z]{3,}/gi) ?? []).flatMap((word) => readMonth(word) ?? []);
+  const months = monthsIn(list);
+  const [first = 0, last = 0] = [...monthsIn(from), ...monthsIn(to)];
+  for (let month = first; from && month <= last; month++) months.push(month);
+  expectLayout(months.length, `the text under the table is new: "${note}"`);
+  return [...new Set(months)].sort((a, b) => a - b);
 }
 
 // ---------- What is loaded ----------
@@ -444,9 +496,9 @@ function checkFigures(reports: readonly Dated[]): Check[] {
     // One decimal and two decimals, as the PDFs print them.
     share('share utilised', 'gas-utilised', 0.051),
     share('share flared', 'gas-flared', 0.0051),
-    compare(
-      'The months add up to the total row',
-      reports.flatMap(({ year, months: all, total }) =>
+    ...reports.map(({ year, months: all, total, totalRounding }) =>
+      compare(
+        `The months of ${year} add up to the total row`,
         volumeColumns.map((column) => {
           const expected = total[column];
           if (expected === undefined)
@@ -454,10 +506,9 @@ function checkFigures(reports: readonly Dated[]): Check[] {
           const found = all.reduce((result, figures) => result + figures[column], 0);
           return { at: `${column} ${year}`, found, expected };
         }),
+        totalRounding,
+        { unit: 'MMSCF' },
       ),
-      // The PDFs print whole totals of months with two decimals.
-      0.6,
-      { unit: 'MMSCF' },
     ),
   ];
 }
