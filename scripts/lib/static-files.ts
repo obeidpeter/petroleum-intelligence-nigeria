@@ -4,6 +4,7 @@ import { extname, join, sep } from 'node:path';
 
 const contentTypes: Record<string, string> = {
   '.css': 'text/css; charset=UTF-8',
+  '.csv': 'text/csv; charset=UTF-8',
   '.geojson': 'application/geo+json; charset=UTF-8',
   '.html': 'text/html; charset=UTF-8',
   '.ico': 'image/x-icon',

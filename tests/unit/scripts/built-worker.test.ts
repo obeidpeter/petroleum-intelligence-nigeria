@@ -65,6 +65,9 @@ test('the worker answers every kind of request without Node', async () => {
     ['/', {}, 200],
     ['/robots.txt', {}, 200],
     ['/data/public.json', {}, 200],
+    ['/data/v1/index.json', {}, 200],
+    ['/data/v1/series/gas.csv', {}, 200],
+    ['/data/v1/series/none.csv', {}, 404],
     ['/data/nigeria-adm1.geojson', { method: 'HEAD' }, 200],
     ['/', { headers: { 'if-none-match': '*' } }, 304],
     ['/api/permissions', {}, 200],
@@ -97,7 +100,14 @@ test('tags name the content that is sent', async () => {
   const page = await (await send('/')).text();
   const assets = [...page.matchAll(/"(\/assets\/[^"]+)"/g)].map(([, path]) => path ?? '');
   assert.equal(assets.length, 2);
-  for (const path of ['/', '/data/public.json', '/data/nigeria-adm1.geojson', ...assets]) {
+  const files = [
+    '/data/public.json',
+    '/data/nigeria-adm1.geojson',
+    '/data/v1/index.json',
+    '/data/v1/series/gas.json',
+    '/data/v1/series/gas.csv',
+  ];
+  for (const path of ['/', ...files, ...assets]) {
     const response = await send(path);
     const tag = response.headers.get('etag') ?? '';
     const immutable = response.headers.get('cache-control')?.includes('immutable');

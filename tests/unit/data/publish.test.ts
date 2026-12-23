@@ -1,0 +1,238 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { siteData } from '../../../src/data/dataset.ts';
+import { creditFor, TermsError } from '../../../src/data/publish/publication.ts';
+import { publishFiles } from '../../../src/data/publish/publish.ts';
+import { validate } from '../../../src/data/validate.ts';
+import type { Entity } from '../../../src/shared/types.ts';
+import { change, makeFiles } from '../../fixtures/data.ts';
+
+const release: Entity.Release = {
+  id: 'gas-q1',
+  source: 'gas',
+  title: 'Gas report, first quarter',
+  fileUrl: 'https://publisher.example/gas-q1.pdf',
+  sha256: 'a'.repeat(64),
+  bytes: 10,
+  mediaType: 'application/pdf',
+  retrievedOn: '2025-04-01',
+  covers: { from: '2025-01', to: '2025-03' },
+  extractor: 'publisher',
+};
+const table: Entity.Table = {
+  id: 'gas-buyers',
+  title: 'Buyers of gas by type',
+  shortTitle: 'Gas buyers',
+  group: 'Test group',
+  aliases: [],
+  source: 'gas',
+  asOf: '2025-03-01',
+  description: 'How many buyers there are.',
+  notes: [],
+  columns: [
+    { id: 'type', label: 'Type', type: 'text' },
+    { id: 'share', label: 'Share', type: 'share', unit: '%' },
+  ],
+  rows: [
+    ['Power', 60],
+    ['Homes "and" shops', null],
+  ],
+  checkedOn: '2025-04-01',
+};
+
+/** The made-up data with a release behind the gas series, a table and a revised figure. */
+function makePublished() {
+  const files = makeFiles();
+  files['releases/gas-q1.json'] = release;
+  files['tables/gas-buyers.json'] = structuredClone(table);
+  change<Entity.Series>(files, 'series/gas.json', ({ observations }) => {
+    for (const row of observations) row.release = release.id;
+    Object.assign(observations[2]!, {
+      status: 'revised',
+      note: 'A plant opened.',
+      revisionNote: 'First published as 219 MMSCF. Settled.',
+    });
+    observations.push({ period: '2025-04', value: null, status: 'not_yet_published' });
+  });
+  const data = siteData(validate(files));
+  return data;
+}
+const json = (files: Map<string, string>, path: string): Record<string, unknown> =>
+  JSON.parse(files.get(`/data/v1/${path}`) ?? '') as Record<string, unknown>;
+
+test('each series and table has a JSON and a CSV file, and the index lists them', () => {
+  const files = publishFiles(makePublished());
+  const { series, tables, checkedOn } = json(files, 'index.json') as {
+    checkedOn: string;
+    series: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
+    tables: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
+  };
+  assert.equal(checkedOn, '2025-04-02');
+  assert.deepEqual(
+    [...files.keys()].toSorted(),
+    [
+      '/data/v1/index.json',
+      ...[...series, ...tables].flatMap((item) => Object.values(item.files)),
+    ].toSorted(),
+  );
+  assert.deepEqual(
+    series.map(({ id }) => id),
+    ['combined', 'crude', 'domestic', 'gas'],
+  );
+  assert.deepEqual(series[3], {
+    id: 'gas',
+    name: 'Gross gas production',
+    unit: 'MMSCF',
+    group: 'Test group',
+    quantity: 'volume',
+    from: '2025-01',
+    to: '2025-03',
+    figures: 3,
+    statuses: { reported: 2, revised: 1, not_yet_published: 1 },
+    lagDays: 10,
+    next: { period: '2025-04', on: '2025-05-10' },
+    rule: 'aggregates',
+    credit: 'Test publisher',
+    files: { json: '/data/v1/series/gas.json', csv: '/data/v1/series/gas.csv' },
+  });
+  assert.deepEqual(tables, [
+    {
+      id: 'gas-buyers',
+      title: 'Buyers of gas by type',
+      group: 'Test group',
+      asOf: '2025-03-01',
+      rows: 2,
+      checkedOn: '2025-04-01',
+      rule: 'aggregates',
+      credit: 'Test publisher',
+      files: { json: '/data/v1/tables/gas-buyers.json', csv: '/data/v1/tables/gas-buyers.csv' },
+    },
+  ]);
+});
+
+test('a CSV file says where each figure is from', () => {
+  const files = publishFiles(makePublished());
+  const lines = files.get('/data/v1/series/gas.csv')?.split('\r\n') ?? [];
+  const from = '"Test publisher, Gas report, first quarter","https://publisher.example/gas-q1.pdf"';
+  assert.deepEqual(
+    [lines[0], lines[1], lines[3], lines[4]],
+    [
+      '"period","value","unit","status","note","source","source_url","checked_on"',
+      `"2025-01","200","MMSCF","reported","",${from},"2025-04-01"`,
+      `"2025-03","220","MMSCF","revised","A plant opened. First published as 219 MMSCF. Settled.",${from},"2025-04-01"`,
+      // A month without a figure names no file, so the source stands in for it.
+      '"2025-04","","MMSCF","not_yet_published","","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
+    ],
+  );
+  assert.equal(
+    files.get('/data/v1/tables/gas-buyers.csv'),
+    [
+      '"Type","Share (%)","source","source_url","checked_on"',
+      '"Power","60","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
+      '"Homes ""and"" shops","","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
+      '',
+    ].join('\r\n'),
+  );
+});
+
+test('a JSON file has the description, the credit and the files of the publisher', () => {
+  const files = publishFiles(makePublished());
+  const { observations, releases, sources, credit, rule, unit } = json(files, 'series/gas.json');
+  assert.deepEqual([credit, rule, unit], ['Test publisher', 'aggregates', 'MMSCF']);
+  assert.equal((observations as unknown[]).length, 4);
+  assert.deepEqual(sources, [
+    {
+      id: 'gas',
+      title: 'Gas report',
+      publisher: 'Test publisher',
+      url: 'https://publisher.example/gas',
+      checkedOn: '2025-04-02',
+    },
+  ]);
+  assert.deepEqual(releases, [
+    {
+      id: 'gas-q1',
+      source: 'gas',
+      title: 'Gas report, first quarter',
+      fileUrl: 'https://publisher.example/gas-q1.pdf',
+      sha256: 'a'.repeat(64),
+      retrievedOn: '2025-04-01',
+      covers: { from: '2025-01', to: '2025-03' },
+    },
+  ]);
+  assert.deepEqual(json(files, 'tables/gas-buyers.json')['rows'], table.rows);
+});
+
+// ---------- What each rule forbids ----------
+
+const withPolicy = (policy: Entity.Source['terms']['policy'], attribution = 'Owner') => {
+  const source = structuredClone(makeFiles()['sources/gas.json']) as Entity.Source;
+  source.terms.policy = policy;
+  source.terms.attribution = attribution;
+  return source;
+};
+
+test('the rule "link" allows no figures at all', () => {
+  const data = { sources: [withPolicy('link')] };
+  assert.throws(() => creditFor(data, ['gas'], 'aggregates'), TermsError);
+  assert.throws(
+    () => creditFor(data, ['gas'], 'rows'),
+    /The terms policy of "gas" is "link", which does not allow single rows/,
+  );
+});
+
+test('the rule "aggregates" allows national figures and no single rows', () => {
+  const data = { sources: [withPolicy('aggregates')] };
+  assert.equal(creditFor(data, ['gas'], 'aggregates').rule, 'aggregates');
+  assert.throws(
+    () => creditFor(data, ['gas'], 'rows'),
+    /The terms policy of "gas" is "aggregates", which does not allow single rows/,
+  );
+});
+
+test('the rule "publish" allows both', () => {
+  const data = { sources: [withPolicy('publish')] };
+  assert.equal(creditFor(data, ['gas'], 'aggregates').rule, 'publish');
+  assert.deepEqual(creditFor(data, ['gas'], 'rows').credit, 'Owner');
+});
+
+test('with several sources, the strictest rule counts and each owner is named once', () => {
+  const sources = [
+    withPolicy('publish'),
+    { ...withPolicy('aggregates', 'Regulator'), id: 'oil' },
+    { ...withPolicy('publish'), id: 'map' },
+  ];
+  const { credit, rule } = creditFor({ sources }, ['gas', 'oil', 'map', 'gas'], 'aggregates');
+  assert.deepEqual([credit, rule], ['Owner; Regulator', 'aggregates']);
+  assert.throws(() => creditFor({ sources }, ['gas', 'oil'], 'rows'), /"oil" is "aggregates"/);
+  assert.throws(() => creditFor({ sources }, ['nobody'], 'aggregates'), /no source "nobody"/);
+  assert.throws(() => creditFor({ sources }, [], 'aggregates'), /need a source/);
+});
+
+test('data that a rule forbids is refused, even when nothing checked it before', () => {
+  const linkOnly = makePublished();
+  linkOnly.sources.find(({ id }) => id === 'gas')!.terms.policy = 'link';
+  assert.throws(
+    () => publishFiles(linkOnly),
+    /TermsError: .*series\/gas\.json, source: the terms policy of "gas" is "link"/s,
+  );
+  const oneRowPerState = makePublished();
+  oneRowPerState.tables[0]!.rows.push(['Rivers', 20]);
+  assert.throws(
+    () => publishFiles(oneRowPerState),
+    /tables\/gas-buyers\.json, rows\[2\]\[0\]: "Rivers" is a single state/,
+  );
+});
+
+test('the name of a file is safe and used once', () => {
+  const data = makePublished();
+  const publish = (...paths: string[]) =>
+    publishFiles(
+      data,
+      Object.fromEntries(paths.map((path, index) => [`p${index}`, () => ({ [path]: 'text' })])),
+    );
+  assert.deepEqual([...publish('a/b.csv')], [['/data/v1/a/b.csv', 'text']]);
+  assert.throws(() => publish('a.csv', 'a.csv'), /Two publications make "a\.csv"/);
+  for (const path of ['../a.json', '/a.json', 'a.html', 'A.json', 'a'])
+    assert.throws(() => publish(path), /is not a file name/, path);
+});

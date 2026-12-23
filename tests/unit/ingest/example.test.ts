@@ -5,10 +5,14 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { LayoutError } from '../../../scripts/ingest/extractor.ts';
 import { ingest, toInputFile } from '../../../scripts/lib/ingest.ts';
+import { siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
+import publications from '../../../src/data/publish/index.gen.ts';
+import { publishFiles } from '../../../src/data/publish/publish.ts';
 import { writeDataFiles } from '../../fixtures/data.ts';
 import { makeExampleFiles } from '../../fixtures/example/data.ts';
 import extractor from '../../fixtures/example/extractor.ts';
+import publication from '../../fixtures/example/publication.ts';
 import { makeReport, makeYear } from '../../fixtures/example/files.ts';
 
 const figures = [
@@ -100,7 +104,7 @@ for (const [name, file, message] of layouts)
       return true;
     }));
 
-test('the command fills the series and the table that were written by hand', async (t) => {
+test('the command fills what was written by hand, and the site publishes it', async (t) => {
   const folder = await mkdtemp(join(tmpdir(), 'example-'));
   t.after(() => rm(folder, { recursive: true }));
   await writeDataFiles(folder, makeExampleFiles());
@@ -149,6 +153,19 @@ test('the command fills the series and the table that were written by hand', asy
     ],
   );
   assert.equal(data.site.checkedOn, '2025-05-01');
+  // What the site then serves: the figures as files, and the small file of the example.
+  const files = publishFiles(siteData(data), { ...publications, 'gas-export-share': publication });
+  assert.match(files.get('/data/v1/series/gas-exports.csv') ?? '', /"2025-03","1180","MMSCF"/);
+  assert.deepEqual(JSON.parse(files.get('/data/v1/gas-export-share.json') ?? ''), {
+    credit: 'Test publisher',
+    rule: 'aggregates',
+    unit: '%',
+    months: [
+      ['2025-01', 95.8],
+      ['2025-02', 96.7],
+      ['2025-03', 95.9],
+    ],
+  });
   assert.match(
     await readFile(join(folder, 'series/gas-exports.json'), 'utf8'),
     /^ {4}\{ "period": "2025-04", "value": null, "status": "not_yet_published" \}/m,

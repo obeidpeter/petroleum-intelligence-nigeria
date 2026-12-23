@@ -1,4 +1,5 @@
-// Writes the index.gen.ts files that list the pages, assistant intents and data extractors.
+// Writes the index.gen.ts files that list the pages, assistant intents, published files and
+// data extractors.
 import { root } from './lib/bundle.ts';
 import { writeIndexes } from './lib/indexes.ts';
 
