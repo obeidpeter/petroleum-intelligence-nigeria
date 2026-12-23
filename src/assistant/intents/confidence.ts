@@ -14,7 +14,7 @@ export const confidence = {
 export const floor = 0.2;
 
 /**
- * When the best intent is stopped by words it did not understand, only intents that fit about as
- * well may answer in its place. Otherwise "oil production by Shell" would get the definition of oil.
+ * When the best intent was stopped, a refusal of another one may take its place if it fits about as
+ * well: "the site does not have the production of single companies".
  */
 export const reach = 0.25;

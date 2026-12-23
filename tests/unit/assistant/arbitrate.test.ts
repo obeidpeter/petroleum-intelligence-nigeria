@@ -26,6 +26,7 @@ interface Made {
   score: number | null;
   priority?: number;
   loose?: true;
+  words?: number[];
   /** The types of span that it uses. */
   types?: SpanType[];
   draft?: Partial<Draft> | null;
@@ -42,6 +43,7 @@ const intent = (name: string, made: Made): IntentModule => ({
           reason: name,
           uses: spans.filter((span) => (made.types ?? ['measure', 'period']).includes(span.type)),
           ...(made.loose ? { loose: made.loose } : {}),
+          ...(made.words ? { words: made.words } : {}),
         },
   run: () => (made.draft === null ? null : draft(name, made.draft)),
 });
@@ -147,12 +149,29 @@ test('a score is a number from 0 to 1', () => {
   assert.throws(() => decide(plain, { a: { score: Number.NaN } }), /not from 0 to 1/);
 });
 
-test('after a stopped intent, only one that fits about as well may answer', () => {
-  const loose = { loose: true } as const;
-  const far = decide(narrowed, { a: { score: 0.9 }, b: { score: 0.5, ...loose } });
-  assert.deepEqual([far.winner, far.stopped], [undefined, 'a']);
-  const near = decide(narrowed, { a: { score: 0.9 }, b: { score: 0.7, ...loose } });
-  assert.deepEqual([near.winner, near.notUsed], ['b', ['by Shell']]);
+test('after a stopped intent, an answer has to understand every word', () => {
+  const words = narrowed.split(' ').map((_, index) => index);
+  const decideWith = (second: Partial<Made>) =>
+    decide(narrowed, { a: { score: 0.9 }, b: { score: 0.3, ...second } });
+  const stopped = decideWith({});
+  assert.deepEqual([stopped.winner, stopped.stopped], [undefined, 'a']);
+  assert.equal(decideWith({ words }).winner, 'b');
+  assert.equal(decideWith({ words, draft: { kind: 'clarify' } }).winner, 'b');
+});
+
+test('after a stopped intent, a refusal has to fit about as well', () => {
+  const second = (score: number) =>
+    decide(narrowed, { a: { score: 0.9 }, b: { score, draft: { kind: 'not_covered' } } }).winner;
+  assert.equal(second(0.7), 'b');
+  assert.equal(second(0.5), undefined);
+});
+
+test('a loose reply comes first or not at all', () => {
+  const alone = decide(narrowed, { b: { score: 0.7, loose: true } });
+  assert.deepEqual([alone.winner, alone.notUsed], ['b', ['by Shell']]);
+  // Here the first intent was stopped by "by Shell", so the second may not pass over it.
+  const second = decide(narrowed, { a: { score: 0.9 }, b: { score: 0.7, loose: true } });
+  assert.deepEqual([second.winner, second.stopped], [undefined, 'a']);
 });
 
 test('a loose reply is accounted for word by word as soon as it has figures', () => {

@@ -42,6 +42,11 @@ export function rankIntents(
     );
 }
 
+/**
+ * Asks the intents in turn. Once one was stopped by a word it did not understand, no other may pass
+ * over that word, or "oil production by Shell" would get the definition of oil. So a later answer
+ * has to account for every word, and a later refusal has to fit about as well.
+ */
 export function arbitrate(
   candidates: readonly Candidate[],
   question: TaggedQuestion,
@@ -50,13 +55,13 @@ export function arbitrate(
   let stopped: Verdict['stopped'];
   for (const candidate of candidates) {
     const { intent, score } = candidate;
-    if (stopped && stopped.candidate.score.score - score.score > reach) break;
     const draft = intent.run(question, context);
     if (!draft) continue;
     checkPromise(candidate.name, score, draft, question, context);
     const hasFigures = isAboutFigures(draft);
-    const { uses, words = [], loose } = score;
-    const own = account(question, { uses, words, ...(loose && !hasFigures ? { loose } : {}) });
+    const { uses, words = [] } = score;
+    const isLoose = score.loose && !hasFigures && !stopped;
+    const own = account(question, { uses, words, ...(isLoose ? { loose: true } : {}) });
     // An answer, and a question back, would hide that something was not understood. So would a
     // refusal that speaks of a measure: "Shell's production in December" is not only missing
     // because December is. A refusal about nothing but a subject does not.
@@ -65,6 +70,7 @@ export function arbitrate(
       stopped ??= { candidate, account: own };
       continue;
     }
+    if (!mayHide && stopped && stopped.candidate.score.score - score.score > reach) continue;
     if (draft.kind === 'answer' && isGuess(score, draft)) continue;
     return { draft, notUsed: own.notUsed };
   }
