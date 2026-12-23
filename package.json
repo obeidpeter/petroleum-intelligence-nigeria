@@ -15,6 +15,7 @@
     "due": "node scripts/due.ts",
     "check:links": "node scripts/check-links.ts",
     "check:releases": "node scripts/check-releases.ts",
+    "weekly": "node scripts/weekly.ts",
     "smoke": "node scripts/smoke.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
