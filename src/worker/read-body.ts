@@ -8,9 +8,7 @@ export async function readJsonObject(
   request: Request,
   maxBytes: number,
 ): Promise<Record<string, unknown>> {
-  // "application/json; charset=utf-8" is fine; "text/plain; note=application/json" is not.
-  const mediaType = request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
-  if (mediaType !== 'application/json')
+  if (mediaType(request) !== 'application/json')
     throw new Refusal('Send the request as JSON, with the content type application/json.', 415);
 
   const text = await readText(request, maxBytes);
@@ -25,6 +23,17 @@ export async function readJsonObject(
     throw new Refusal('The request must be a JSON object.', 400);
   return value as Record<string, unknown>;
 }
+
+/** Reads the fields of a form that a page of this site has sent, of at most `maxBytes`. */
+export async function readForm(request: Request, maxBytes: number): Promise<URLSearchParams> {
+  if (mediaType(request) !== 'application/x-www-form-urlencoded')
+    throw new Refusal('This address accepts only the form on its page.', 415);
+  return new URLSearchParams(await readText(request, maxBytes));
+}
+
+/** "application/json; charset=utf-8" is JSON; "text/plain; note=application/json" is not. */
+const mediaType = (request: Request) =>
+  request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
 
 async function readText(request: Request, maxBytes: number): Promise<string> {
   const tooLarge = () =>

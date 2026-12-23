@@ -1,7 +1,7 @@
 /**
- * Everything the page loads comes from this site, and nothing in the HTML is inline. The page does
- * set a few styles from its script (a colour on a map legend dot). Browsers count that as a change
- * by the script and not as an inline style, so 'unsafe-inline' is not needed.
+ * Everything a page loads comes from this site, and no script or style stands in the HTML. The JSON
+ * beside an island is data, which browsers never run. A script may set the style of an element:
+ * browsers count that as a change by the script, so 'unsafe-inline' is not needed.
  *
  * There is no frame-ancestors, and no X-Frame-Options, on purpose. The host may show the site to
  * its owner inside a frame, and its documentation names neither that frame's address nor what
@@ -34,7 +34,7 @@ export const securityHeaders = {
 export const cacheControl = {
   /** API answers and errors. */
   never: 'no-store',
-  /** Pages. A browser may keep a copy but asks before each use. */
+  /** Pages. A browser may keep a copy but asks before each use, because a page names today. */
   page: 'no-cache',
   /** Data and other files. The same, and not for caches that several people share. */
   revalidate: 'private, max-age=0, must-revalidate',

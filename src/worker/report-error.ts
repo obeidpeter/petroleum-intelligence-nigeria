@@ -1,20 +1,33 @@
-import { json } from './respond.ts';
+import { failure } from './respond.ts';
+import type { Context } from './router.ts';
 
 /**
  * Answers a request that failed for a reason nobody planned for, and logs one line about it.
+ * `route` is the address as the site names it, never as the visitor wrote it.
  *
  * The visitor gets a random id to quote and nothing else. The log line has the same id, the route
  * and the place in the code. It leaves out the error message, because a message can repeat a part
  * of the question, and everything that says who asked: address, headers and identity.
  */
-export function reportError(error: unknown, method: string, route: string): Response {
+export function reportError(error: unknown, context: Context, route: string): Response {
   const requestId = crypto.randomUUID();
   const { name, places } = describe(error);
   console.error(
-    JSON.stringify({ event: 'request-failed', requestId, method, route, error: name, places }),
+    JSON.stringify({
+      event: 'request-failed',
+      requestId,
+      method: context.request.method,
+      route,
+      error: name,
+      places,
+    }),
   );
-  const message = `Something went wrong on the server. Request id: ${requestId}`;
-  return json({ error: message, requestId }, 500);
+  const problem = {
+    title: 'This page could not be made',
+    message: 'Something went wrong on the server. Try again in a few minutes.',
+    requestId,
+  };
+  return failure(context, problem, 500);
 }
 
 /** The kind of error, and the innermost functions it came from as "name line:column". */

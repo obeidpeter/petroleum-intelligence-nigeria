@@ -1,35 +1,120 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { createWorker } from '../../../src/worker/router.ts';
 import { makeDataset } from '../../fixtures/data.ts';
+import { makeWorker, pages } from '../../fixtures/worker.ts';
 
 const image = new Uint8Array([0, 255, 128]);
-const worker = createWorker({
-  dataset: makeDataset(),
-  version: 'test',
+const worker = makeWorker({
   files: {
-    '/': { type: 'text/html; charset=UTF-8', hash: 'a', body: '<p>₦</p>' },
     '/data/public.json': { type: 'application/json; charset=UTF-8', hash: 'd', body: '{}' },
-    '/404.html': { type: 'text/html; charset=UTF-8', hash: 'c', body: '<h1>Not found</h1>' },
     '/image.png': { type: 'image/png', hash: 'b', body: image },
   },
 });
+const asPerson = { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' };
 const send = (path: string, init?: RequestInit) =>
   worker.fetch(new Request('https://site.example' + path, init));
 
-test('text and binary files are served unchanged', async () => {
-  for (const path of ['/', '/index.html', '/?x=1']) {
-    const page = await send(path);
-    assert.equal(page.headers.get('content-type'), 'text/html; charset=UTF-8');
-    assert.equal(await page.text(), '<p>₦</p>');
+test('a page is written for its address and the time of the request', async () => {
+  for (const path of ['/', '/term/a', '/?x=1']) {
+    const response = await send(path);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'text/html; charset=UTF-8');
+    const [name] = path.split('?');
+    assert.equal(await response.text(), `<h1>₦ ${name} 2025-04-02T10:00:00.000Z </h1>`);
   }
+});
+
+test('another spelling of an address leads to the right one, and keeps the method', async () => {
+  for (const [path, init, target] of [
+    ['/Term/A?x=1', {}, '/term/a?x=1'],
+    ['/Term/A', { method: 'HEAD' }, '/term/a'],
+    ['/Form', sentForm('q=1'), '/form'],
+  ] as const) {
+    const response = await send(path, init);
+    // 308 and not 301, with which a browser would drop the form.
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), target);
+    assert.equal(response.headers.get('cache-control'), 'no-cache');
+    assert.equal(await response.text(), '');
+  }
+  const moved = await send('/term/moved');
+  assert.equal(moved.status, 303);
+  assert.equal(moved.headers.get('location'), '/');
+});
+
+const sentForm = (body: string, type = 'application/x-www-form-urlencoded'): RequestInit => ({
+  method: 'POST',
+  headers: { 'content-type': type, ...asPerson },
+  body,
+});
+
+test('a page that accepts a form reads it from the body and is never kept', async () => {
+  const response = await send('/form', sentForm('q=Bonny+%26+Forcados'));
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /Bonny & Forcados/);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(response.headers.get('etag'), null);
+});
+
+test('a form in another form, or one that is too long, is refused with a page', async () => {
+  for (const [init, status] of [
+    [sentForm('{}', 'application/json'), 415],
+    [sentForm('q=1', 'text/plain; note=application/x-www-form-urlencoded'), 415],
+    [sentForm('q=1', 'multipart/form-data; boundary=x'), 415],
+    [sentForm(`q=${'a'.repeat(8000)}`), 413],
+    [sentForm('q=1'), 200],
+    // The longest question, with every letter written as nine.
+    [sentForm(`q=${'%E2%82%A6'.repeat(420)}`), 200],
+  ] as const) {
+    const response = await send('/form', init);
+    assert.equal(response.status, status);
+    assert.match(response.headers.get('content-type') ?? '', /^text\/html/);
+  }
+  // Someone who sends a form to a page without one.
+  const response = await send('/', sentForm('q=1'));
+  assert.equal(response.status, 405);
+  assert.equal(response.headers.get('allow'), 'GET, HEAD, OPTIONS');
+  assert.match(await response.text(), /Problem/);
+});
+
+test('HEAD writes no page', async () => {
+  const never = () => assert.fail('A page was written');
+  const { fetch } = makeWorker({
+    pages: {
+      ...pages,
+      renderNotFound: never,
+      renderPage: (url) =>
+        url.pathname === '/' ? { kind: 'page', html: never } : { kind: 'not-found' },
+    },
+  });
+  for (const [path, status] of [
+    ['/', 200],
+    ['/term/nope', 404],
+    ['/nope', 404],
+  ] as const)
+    assert.equal(
+      (await fetch(new Request(`https://site.example${path}`, { method: 'HEAD' }))).status,
+      status,
+    );
+});
+
+test('text and binary files are served unchanged', async () => {
+  assert.equal(await (await send('/data/public.json')).text(), '{}');
   // Twice, because the bytes are decoded once and shared by every response.
   for (let time = 0; time < 2; time++)
     assert.deepEqual(new Uint8Array(await (await send('/image.png')).arrayBuffer()), image);
 });
 
 test('HEAD answers like GET without the content', async () => {
-  for (const path of ['/', '/image.png', '/data/public.json', '/api/permissions', '/nope']) {
+  for (const path of [
+    '/',
+    '/image.png',
+    '/data/public.json',
+    '/api/permissions',
+    '/feed.xml',
+    '/term/nope',
+    '/nope',
+  ]) {
     const [get, head] = [await send(path), await send(path, { method: 'HEAD' })];
     assert.equal(head.status, get.status, path);
     assert.deepEqual([...head.headers], [...get.headers], path);
@@ -44,6 +129,10 @@ test('a known address refuses other methods and lists the ones it has', async ()
     '/data/public.json': 'GET, HEAD, OPTIONS',
     '/api/permissions': 'GET, HEAD, OPTIONS',
     '/healthz': 'GET, HEAD, OPTIONS',
+    '/feed.xml': 'GET, HEAD, OPTIONS',
+    '/api/find': 'GET, HEAD, OPTIONS',
+    '/term/a': 'GET, HEAD, OPTIONS',
+    '/form': 'GET, HEAD, POST, OPTIONS',
     '/api/ask': 'POST, OPTIONS',
   };
   for (const [path, allow] of Object.entries(allowed)) {
@@ -53,7 +142,7 @@ test('a known address refuses other methods and lists the ones it has', async ()
       'DELETE',
       'PATCH',
       'constructor',
-      path === '/api/ask' ? 'GET' : 'POST',
+      ...(path === '/form' ? [] : [path === '/api/ask' ? 'GET' : 'POST']),
     ]) {
       const response = await send(path, { method });
       assert.equal(response.status, 405, `${method} ${path}`);
@@ -80,6 +169,7 @@ test('OPTIONS lists the methods and allows no other site', async () => {
 test('an unknown address gives a page to visitors and JSON to programs', async () => {
   for (const path of [
     '/nope',
+    '/term/nope',
     '/atlas/lagos',
     '/old.html',
     '/INDEX.HTML',
@@ -87,7 +177,8 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
     '/apiary',
     '/constructor',
     '/__proto__',
-    '/404.html',
+    '/%',
+    '//other.example/',
   ]) {
     const response = await send(path);
     assert.equal(response.status, 404, path);
@@ -117,7 +208,8 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
 
 test('a person who opens an address with a dot in it gets the page', async () => {
   const type = async (path: string, mode: string) => {
-    const response = await send(path, { headers: { 'sec-fetch-mode': mode } });
+    const accept = mode === 'navigate' ? asPerson.accept : '*/*';
+    const response = await send(path, { headers: { 'sec-fetch-mode': mode, accept } });
     assert.equal(response.status, 404, path);
     return response.headers.get('content-type');
   };
@@ -140,12 +232,22 @@ test('the health check names the build and the day the data was checked', async 
   });
 });
 
+/** A worker whose pages fail with this error. */
+const failing = (error: unknown, changes: Partial<typeof pages> = {}) =>
+  makeWorker({
+    pages: {
+      ...pages,
+      renderPage() {
+        throw error;
+      },
+      ...changes,
+    },
+  });
+
 test('a failure gives an id to the visitor and one log line without the question', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
   const secret = 'secret oil production';
-  const broken = createWorker({
-    files: {},
-    version: 'test',
+  const broken = makeWorker({
     dataset: new Proxy(makeDataset(), {
       get() {
         throw new TypeError(`Cannot read ${secret}\n    at ${secret} (secret:1:1)`);
@@ -169,7 +271,7 @@ test('a failure gives an id to the visitor and one log line without the question
   const body = (await response.json()) as { error: string; requestId: string };
   assert.match(body.requestId, /^[0-9a-f-]{36}$/);
   assert.deepEqual(body, {
-    error: `Something went wrong on the server. Request id: ${body.requestId}`,
+    error: 'Something went wrong on the server. Try again in a few minutes.',
     requestId: body.requestId,
   });
 
@@ -187,34 +289,47 @@ test('a failure gives an id to the visitor and one log line without the question
   assert.match(places.join(), /^\S.* \d+:\d+/);
 });
 
-test('a value that is not an error is reported too', async (t) => {
+test('a page that fails gives people a page with the id, and programs JSON', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
-  const broken = createWorker({
-    dataset: makeDataset(),
-    version: 'test',
-    files: {
-      get '/'(): never {
-        throw 'secret';
-      },
-    },
-  });
-  assert.equal((await broken.fetch(new Request('https://site.example/'))).status, 500);
-  assert.match(String(log.mock.calls[0]?.arguments[0]), /"route":"none","error":"string"/);
+  const open = (broken: ReturnType<typeof makeWorker>, headers: Record<string, string>) =>
+    broken.fetch(new Request('https://site.example/term/private', { headers }));
+  const loggedId = () =>
+    (JSON.parse(String(log.mock.calls.at(-1)?.arguments[0])) as { requestId: string }).requestId;
+
+  for (const headers of [asPerson, { ...asPerson, 'sec-fetch-mode': 'navigate' }]) {
+    const response = await open(failing(new Error()), headers);
+    assert.equal(response.status, 500);
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.match(response.headers.get('content-type') ?? '', /^text\/html/);
+    assert.ok((await response.text()).endsWith(` ${loggedId()}`));
+  }
+  for (const headers of [{}, { accept: '*/*' }, { ...asPerson, 'sec-fetch-mode': 'cors' }]) {
+    const response = await open(failing(new Error()), headers as Record<string, string>);
+    assert.equal(response.status, 500);
+    assert.equal(((await response.json()) as { requestId: string }).requestId, loggedId());
+  }
+  // The page for errors can fail as well. The reader still gets words and the id.
+  const renderProblem = () => {
+    throw new Error();
+  };
+  const response = await open(failing(new Error(), { renderProblem }), asPerson);
+  assert.equal(response.status, 500);
+  assert.match(response.headers.get('content-type') ?? '', /^text\/plain/);
+  assert.ok((await response.text()).endsWith(loggedId()));
 });
 
-/** The log line for an error that is thrown while answering an unknown address. */
+test('a value that is not an error is reported too', async (t) => {
+  const log = t.mock.method(console, 'error', () => {});
+  assert.equal((await failing('secret').fetch(new Request('https://site.example/'))).status, 500);
+  assert.match(String(log.mock.calls[0]?.arguments[0]), /"route":"\/","error":"string"/);
+});
+
+/** The log line for an error that is thrown while writing a page. */
 async function logged(t: TestContext, error: unknown) {
   const log = t.mock.method(console, 'error', () => {});
-  const broken = createWorker({
-    dataset: makeDataset(),
-    version: 'test',
-    files: {
-      get '/404.html'(): never {
-        throw error;
-      },
-    },
-  });
-  const response = await broken.fetch(new Request('https://site.example/private-words?q=private'));
+  const response = await failing(error).fetch(
+    new Request('https://site.example/term/private-words?q=private'),
+  );
   assert.equal(response.status, 500);
   assert.ok(response.headers.get('content-security-policy'));
   assert.equal(log.mock.callCount(), 1);
@@ -224,9 +339,9 @@ async function logged(t: TestContext, error: unknown) {
   return JSON.parse(line) as { route: string; error: string; places: string[] };
 }
 
-test('an unknown address is not written to the log', async (t) => {
+test('the log names the kind of page and never the address', async (t) => {
   const { route, places } = await logged(t, new Error('broken'));
-  assert.equal(route, 'none');
+  assert.equal(route, '/term/:id');
   assert.ok(places.length);
 });
 
@@ -262,6 +377,9 @@ test('every response has the security headers', async () => {
     page: await send('/'),
     file: await send('/image.png'),
     data: await send('/data/public.json'),
+    feed: await send('/feed.xml'),
+    redirect: await send('/Term/A'),
+    form: await send('/form', sentForm('q=1')),
     api: await send('/api/permissions'),
     forbidden: await send('/api/restricted-check'),
     'not found': await send('/nope'),

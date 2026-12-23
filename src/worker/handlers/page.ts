@@ -1,0 +1,34 @@
+import { dateInLagos } from '../../shared/today.ts';
+import { cacheControl } from '../headers.ts';
+import { readForm } from '../read-body.ts';
+import { html } from '../respond.ts';
+import type { Handler } from '../router.ts';
+import { hasCurrentCopy, hashOf } from '../tags.ts';
+import { notFound } from './not-found.ts';
+
+/** Room for the longest question, with every character written as an escape. */
+const maxFormBytes = 8000;
+
+/** Answers the address of a page with its HTML. */
+export const page: Handler = async (context) => {
+  const { request, url, data, pages, client, version, now } = context;
+  const form = request.method === 'POST' ? await readForm(request, maxFormBytes) : undefined;
+  const moment = now();
+  const result = pages.renderPage(url, data, moment, { files: client, form });
+
+  if (result.kind === 'redirect')
+    return new Response(null, {
+      // 308 keeps the method and the fields of a form. 303 asks for the other page with GET.
+      status: result.permanent ? 308 : 303,
+      headers: { Location: result.to, 'Cache-Control': cacheControl.page },
+    });
+  if (result.kind === 'not-found') return notFound(context);
+  if (form) return html(result.html());
+
+  // Everything that decides what the page says: the build with its data, the day and the address.
+  const tag = `${version}-${dateInLagos(moment)}-${await hashOf(url.href)}`;
+  const headers = { ETag: `"${tag}"`, 'Cache-Control': cacheControl.page };
+  if (hasCurrentCopy(request, tag)) return new Response(null, { status: 304, headers });
+  // The answer to HEAD has no content, so none is written.
+  return html(request.method === 'HEAD' ? '' : result.html(), 200, headers);
+};

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isReviewer } from '../../../src/worker/reviewer.ts';
 import { createWorker, type Env } from '../../../src/worker/router.ts';
-import { makeDataset } from '../../fixtures/data.ts';
+import { makeWorker } from '../../fixtures/worker.ts';
 
 const request = (identity?: string) =>
   new Request('https://site.example/api/restricted-check', {
@@ -52,7 +52,7 @@ test('the id must match exactly', () => {
     assert.equal(isReviewer(request(identity), env), false, identity);
 });
 
-const worker = createWorker({ dataset: makeDataset(), files: {}, version: 'test' });
+const worker = makeWorker();
 
 test('the reviewer record and role are for a reviewer only', async () => {
   const env: Env = { REVIEWER_USER_IDS: 'ada' };

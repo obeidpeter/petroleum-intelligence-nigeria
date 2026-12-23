@@ -1,5 +1,5 @@
 import { answerQuestion } from '../../assistant/legacy/index.ts';
-import { readJsonObject } from '../read-json.ts';
+import { readJsonObject } from '../read-body.ts';
 import { json, Refusal } from '../respond.ts';
 import { reviewerFixture } from '../reviewer-fixture.ts';
 import { isReviewer } from '../reviewer.ts';

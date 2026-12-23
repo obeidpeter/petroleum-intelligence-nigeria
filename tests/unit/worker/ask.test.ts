@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createWorker } from '../../../src/worker/router.ts';
-import { makeDataset } from '../../fixtures/data.ts';
+import { makeWorker } from '../../fixtures/worker.ts';
 
-const worker = createWorker({ dataset: makeDataset(), files: {}, version: 'test' });
+const worker = makeWorker();
 const send = (body: BodyInit | null, headers: Record<string, string> = {}) =>
   worker.fetch(
     new Request('https://site.example/api/ask', {
