@@ -79,7 +79,7 @@ test('every record that relies on a source is listed with it, and links to its p
 test('the records serve every request, so nothing on a page can change them', () => {
   // @ts-expect-error -- "npm run typecheck" refuses it.
   assert.equal(typeof site.series.sort, 'function');
-  // @ts-expect-error
+  // @ts-expect-error -- the same for a record inside another one.
   assert.equal(typeof site.get('routes', 'lpg-distribution').costs.push, 'function');
 });
 

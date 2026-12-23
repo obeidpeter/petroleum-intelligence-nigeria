@@ -1,17 +1,20 @@
 // Sizes and times. docs/architecture.md has the limits and the reasons for them.
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, before } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { build } from '../../../scripts/lib/bundle.ts';
 import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
-import { makeLargeSiteData } from '../../fixtures/large.ts';
+import { fixed, listsOf, twice } from '../../fixtures/double.ts';
 import { openSite, Page, type Site } from './site.ts';
 
 const kilobyte = 1000;
 const bytes = (text: string) => Buffer.byteLength(text);
+const median = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1] ?? 0;
 
 let folder: string, worker: WorkerModule;
 before(async () => {
@@ -63,19 +66,83 @@ test('the worker takes less than 5 MiB', async () => {
   assert.ok(length < 5 * 1024 * 1024, `${length} bytes`);
 });
 
-// ---------- Every page, also with as many records as the site is expected to hold ----------
+test('the worker is ready within 150 ms and has prepared the first answers', async (t) => {
+  // Each start needs a process of its own, because Node keeps a module that it has loaded.
+  const starts: { start: number; page: number; find: number }[] = [];
+  for (let turn = 0; turn < 5; turn++) {
+    const { stdout } = await run(process.execPath, [
+      '--input-type=module',
+      '--eval',
+      firstAnswers,
+      pathToFileURL(join(folder, 'out/server/index.js')).href,
+    ]);
+    starts.push(JSON.parse(stdout) as (typeof starts)[number]);
+  }
+  const time = (part: 'start' | 'page' | 'find') => median(starts.map((each) => each[part]));
+  t.diagnostic(
+    `start ${time('start').toFixed(0)} ms, page ${time('page').toFixed(1)} ms, search ${time('find').toFixed(1)} ms`,
+  );
+  assert.ok(time('start') < 150, `${time('start')} ms to start`);
+  // Node still has to compile what the first answer uses, so this is more than for a later one.
+  assert.ok(time('page') < 20, `${time('page')} ms for the first page`);
+  assert.ok(time('find') < 10, `${time('find')} ms for the first search`);
+});
+
+const run = promisify(execFile);
+/** The time of the processor for the start of a worker, its first page and its first search. */
+const firstAnswers = `
+  const time = async (task) => {
+    const start = process.cpuUsage();
+    await task();
+    const { user, system } = process.cpuUsage(start);
+    return (user + system) / 1000;
+  };
+  let worker;
+  const open = async (path) =>
+    (await worker.fetch(new Request('https://site.example' + path))).text();
+  await new Response('').text();
+  const start = await time(async () => (worker = (await import(process.argv[1])).default));
+  const page = await time(() => open('/about'));
+  const find = await time(() => open('/api/find?q=condensate'));
+  console.log(JSON.stringify({ start, page, find }));
+`;
+
+// ---------- Every page, also with twice as many records ----------
 
 const real = await openSite();
-const large = await openSite({ data: makeLargeSiteData() });
-const addressesOf = (site: Site) => site.pages.listPages(site.data);
+const double = await openSite({ data: twice(real.data) });
 
-for (const [name, site] of Object.entries({ 'the data': real, 'more data': large }))
+/** The addresses that are measured together: those of one pattern, and each one with a query. */
+function groupsOf(site: Site): Map<string, readonly string[]> {
+  const groups = new Map<string, string[]>();
+  for (const { addresses, examples } of site.pages.listPages(site.data)) {
+    for (const address of addresses) {
+      const pattern = site.pages.findPage(address)?.pattern ?? '';
+      groups.set(pattern, [...(groups.get(pattern) ?? []), address]);
+    }
+    for (const address of examples) groups.set(address, [address]);
+  }
+  return groups;
+}
+
+test('the larger data has more of everything than the real data', () => {
+  const lists = new Map(listsOf(double.data));
+  assert.ok(lists.size > 10);
+  for (const [name, records] of listsOf(real.data)) {
+    const found = lists.get(name) ?? [];
+    if (fixed.includes(name)) assert.deepEqual(found, records);
+    else assert.ok(found.length >= records.length * 2, name);
+    assert.ok(JSON.stringify(found).length >= JSON.stringify(records).length, name);
+  }
+});
+
+const both = { 'the data': real, 'twice the data': double };
+for (const [name, site] of Object.entries(both))
   test(`no page takes more than 200 KB with ${name}`, async () => {
-    for (const { addresses } of addressesOf(site))
-      for (const address of addresses) {
-        const { html } = await site.open(address);
-        assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
-      }
+    for (const address of [...groupsOf(site).values()].flat()) {
+      const { html } = await site.open(address);
+      assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
+    }
   });
 
 /** The time that the processor needs for a task, in milliseconds. Other programs do not count. */
@@ -85,11 +152,11 @@ async function processorTime(task: () => Promise<unknown>): Promise<number> {
   const { user, system } = process.cpuUsage(start);
   return (user + system) / 1000;
 }
-const median = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1] ?? 0;
 
-test('a page is written in less than 10 ms at the median', async (t) => {
-  for (const site of [real, large])
-    for (const { id, addresses } of addressesOf(site)) {
+for (const [name, site] of Object.entries(both))
+  test(`a page is written in less than 10 ms at the median with ${name}`, async (t) => {
+    const slow: string[] = [];
+    for (const [group, addresses] of groupsOf(site)) {
       const times: number[] = [];
       // Every address once, or a few of them several times, after a start that does not count.
       for (let turn = 0; turn < Math.max(40, addresses.length); turn++) {
@@ -98,7 +165,8 @@ test('a page is written in less than 10 ms at the median', async (t) => {
         if (turn >= 10) times.push(time);
       }
       const time = median(times);
-      t.diagnostic(`${id}: ${time.toFixed(2)} ms`);
-      assert.ok(time < 10, `${id} takes ${time.toFixed(1)} ms`);
+      t.diagnostic(`${group}: ${time.toFixed(2)} ms`);
+      if (time >= 10) slow.push(`${group} takes ${time.toFixed(1)} ms`);
     }
-});
+    assert.deepEqual(slow, []);
+  });

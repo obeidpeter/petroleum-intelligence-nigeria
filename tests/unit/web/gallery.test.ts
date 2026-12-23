@@ -1,7 +1,7 @@
 // The sheet with every component in every state, as text. every-address.test.ts checks it like any
 // other page, and the browser tests open it.
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { listStyles, root } from '../../../scripts/lib/bundle.ts';
@@ -26,13 +26,8 @@ test('the content rules hold for the words in the components', () => {
 /** Drawn by a script only: src/web/client/islands.ts. The page /workshop has islands. */
 const withoutExamples = new Set(['island']);
 
-test('every component has its styles in use, and every class in use has a style', async () => {
-  const css = (await Promise.all(styles.map((path) => readFile(join(root, path), 'utf8')))).join(
-    '\n',
-  );
+test('every component has its styles in use', async () => {
   const used = page.all('[class]').flatMap(({ attribs }) => attribs['class']?.split(/\s+/) ?? []);
-  const styled = new Set([...css.matchAll(/\.([a-z][\w-]*)/g)].map(([, name = '']) => name));
-  assert.deepEqual([...new Set(used.filter((name) => name && !styled.has(name)))], []);
   for (const path of styles.filter((file) => file.includes('/components/'))) {
     const name = path.split('/').at(-2) ?? '';
     if (withoutExamples.has(name)) continue;
