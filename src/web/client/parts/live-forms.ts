@@ -1,0 +1,131 @@
+// Filters that work while the reader types. The page that the form leads to is loaded in the
+// background, and its results take the place of the ones on this page. The worker does all the
+// filtering, so a page has no code for it. See components/live-form/live-form.tsx.
+import { startIslands, stopIslands } from '../islands.ts';
+
+/** How long to wait for the next letter. */
+const pause = 200;
+/** After this long without an answer the reader is told that one is on its way. */
+const patience = 600;
+
+export default function startLiveForms(): void {
+  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-live-form]'))
+    startForm(form);
+}
+
+/** The address that the form leads to, without the fields that are empty. */
+function addressOf(form: HTMLFormElement): string {
+  const query = new URLSearchParams();
+  for (const [name, value] of new FormData(form))
+    if (typeof value === 'string' && value.trim()) query.append(name, value.trim());
+  const text = query.toString().replace(/%2C/g, ',');
+  return new URL(form.action).pathname + (text ? `?${text}` : '');
+}
+
+function startForm(form: HTMLFormElement) {
+  const results = () => document.getElementById(form.dataset['liveForm'] ?? '');
+  const part = (name: string, page: ParentNode = form) =>
+    page.querySelector(`[data-live-part="${name}"]`);
+  const problem = form.querySelector<HTMLElement>('[data-live-problem]');
+  if (!results()) return; // The form still works like any other.
+
+  // What the results on the page belong to: the fields as the worker wrote them.
+  const written = form.cloneNode(true) as HTMLFormElement;
+  written.reset();
+  let shown = addressOf(written);
+  let count = part('count')?.textContent ?? '';
+  let request: AbortController | undefined;
+  let timer: number | undefined;
+
+  const update = async () => {
+    clearTimeout(timer);
+    // An older answer must never take the place of a newer one.
+    request?.abort();
+    request = undefined;
+    const wanted = addressOf(form);
+    if (wanted === shown) return settle();
+
+    const current = (request = new AbortController());
+    results()?.setAttribute('aria-busy', 'true');
+    const slow = setTimeout(() => {
+      results()?.setAttribute('data-live-stale', '');
+      say('Updating the list…');
+    }, patience);
+    try {
+      const response = await fetch(wanted, { signal: current.signal });
+      if (!response.ok) throw new Error(`${response.status} for the results`);
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      if (request !== current) return;
+      if (!replaceResults(page)) throw new Error('The answer has no results');
+      shown = wanted;
+      history.replaceState(history.state, '', wanted);
+      document.title = page.title;
+      settle();
+    } catch (error) {
+      if (request !== current) return; // Another change came first.
+      console.warn(error);
+      results()?.removeAttribute('data-live-stale');
+      say('');
+      if (problem) problem.hidden = false;
+    } finally {
+      clearTimeout(slow);
+      if (request === current) {
+        request = undefined;
+        results()?.removeAttribute('aria-busy');
+      }
+    }
+  };
+
+  /** The results fit the fields. */
+  const settle = () => {
+    results()?.removeAttribute('aria-busy');
+    results()?.removeAttribute('data-live-stale');
+    say(count);
+    if (problem) problem.hidden = true;
+  };
+
+  /** Screen readers say each change of this text. */
+  const say = (text: string) => {
+    const place = part('count');
+    if (place && place.textContent !== text) place.textContent = text;
+  };
+
+  const replaceResults = (page: Document): boolean => {
+    const here = results();
+    const there = here && page.getElementById(here.id);
+    if (!here || !there) return false;
+    const hadFocus = here !== document.activeElement && here.contains(document.activeElement);
+    stopIslands(here);
+    here.replaceChildren(...there.childNodes);
+    startIslands(here);
+    if (hadFocus) {
+      // The link that had the focus is gone. The keyboard goes on from the start of the list.
+      here.tabIndex = -1;
+      here.focus({ preventScroll: true });
+    }
+    count = part('count', page)?.textContent ?? '';
+    part('clear')?.replaceChildren(...(part('clear', page)?.childNodes ?? []));
+    return true;
+  };
+
+  const updateSoon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(update, pause) as unknown as number;
+  };
+  form.addEventListener('input', (event) => {
+    // Half a character of a language that is written with several keys is no search word.
+    if (!(event as InputEvent).isComposing) updateSoon();
+  });
+  form.addEventListener('compositionend', updateSoon);
+  form.addEventListener('change', updateSoon);
+  form.addEventListener('submit', (event) => {
+    // After a failure the browser opens the address itself, which says what is wrong.
+    if (event.submitter?.hasAttribute('data-live-retry')) return;
+    event.preventDefault();
+    void update();
+  });
+  // The reader may have typed before this script arrived. And after the Back button the browser
+  // fills in the fields as they were, some time after the page has loaded.
+  addEventListener('pageshow', () => void update());
+  void update();
+}

@@ -1,0 +1,20 @@
+.live-form-fields,
+.live-form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+}
+.live-form-foot {
+  align-items: center;
+  min-height: 44px;
+}
+/* The results stay where they are while newer ones are on their way. */
+[data-live-stale] {
+  opacity: 0.6;
+}
+@media print {
+  .live-form {
+    display: none;
+  }
+}

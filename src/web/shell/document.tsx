@@ -1,0 +1,74 @@
+import type { ComponentChildren } from 'preact';
+import { formatDate } from '../../shared/format.ts';
+import type { ClientFiles } from '../../shared/rendering.ts';
+import { JumpLink } from '../components/link/site-link.tsx';
+import type { NavigationItem } from './navigation.ts';
+import { Footer, Header } from './placeholder.tsx';
+
+export const siteName = 'Petroleum Intelligence Nigeria';
+
+interface Props {
+  title: string;
+  description: string;
+  files: ClientFiles;
+  navigation: readonly NavigationItem[];
+  /** The date in Lagos for which the page was worked out. */
+  today: string;
+  /** The day on which the figures were last checked. */
+  checkedOn: string;
+  /** The complete address, for a printed page. */
+  address: string;
+  children: ComponentChildren;
+}
+
+/** Everything around the content of a page. The worker writes it; no script draws it again. */
+export function Document({
+  title,
+  description,
+  files: { firstPaint, styles, main },
+  navigation,
+  today,
+  checkedOn,
+  address,
+  children,
+}: Props) {
+  const [script, ...needed] = main;
+  return (
+    <html lang="en-NG" data-today={today}>
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="application-name" content={siteName} />
+        <meta name="color-scheme" content="light dark" />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="alternate" type="application/atom+xml" title="What changed" href="/feed.xml" />
+        {/* Before the styles, because a script waits for the styles that stand before it. */}
+        <script src={firstPaint} />
+        <link rel="stylesheet" href={styles} />
+        {needed.map((path) => (
+          <link rel="modulepreload" href={path} key={path} />
+        ))}
+        <script type="module" src={script} />
+      </head>
+      <body>
+        <JumpLink class="skip" to="main">
+          Skip to the page
+        </JumpLink>
+        <Header navigation={navigation} />
+        <main id="main" tabindex={-1} class="page">
+          <p class="print-only note">
+            {siteName}. Independent reference, not a government publication. Sources checked{' '}
+            {formatDate(checkedOn)}. <span data-print-address>{address}</span>
+          </p>
+          {children}
+        </main>
+        <Footer checkedOn={checkedOn} />
+      </body>
+    </html>
+  );
+}

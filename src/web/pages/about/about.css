@@ -1,0 +1,16 @@
+.about-contents > li,
+.about-sources > li {
+  padding-block: 4px;
+}
+.about-sources {
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+.about-citation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
