@@ -23,7 +23,7 @@ test('the summary gives the change with its sign and share', () => {
     return comparisonSummary(changed, comparedFigures(changed, {}));
   };
   assert.equal(summary(1000, 1100), 'Jan 2025 to Feb 2025 · +100.00 kb/d (+10.00%)');
-  assert.equal(summary(1100, 1000), 'Jan 2025 to Feb 2025 · -100.00 kb/d (-9.09%)');
+  assert.equal(summary(1100, 1000), 'Jan 2025 to Feb 2025 · −100.00 kb/d (−9.09%)');
   assert.equal(summary(5, 5), 'Jan 2025 to Feb 2025 · 0.00 kb/d (0.00%)');
   assert.equal(
     summary(0, 5),
