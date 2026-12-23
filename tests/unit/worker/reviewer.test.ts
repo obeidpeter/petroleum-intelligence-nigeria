@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isReviewer } from '../../../src/worker/reviewer.ts';
-import { createWorker, type Env } from '../../../src/worker/router.ts';
+import type { Env } from '../../../src/worker/router.ts';
 import { makeWorker } from '../../fixtures/worker.ts';
 
 const request = (identity?: string) =>

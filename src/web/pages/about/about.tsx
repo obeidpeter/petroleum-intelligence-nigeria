@@ -52,7 +52,13 @@ export function AboutPage({ sections, citation, reviewedOn, contact }: AboutProp
           {section.id === 'about-citing' && (
             <div class="about-citation">
               <p id="about-citation">{citation}</p>
-              <button type="button" class="btn" data-copy="#about-citation" data-needs-script>
+              <button
+                type="button"
+                class="btn"
+                data-copy="#about-citation"
+                data-with-address
+                data-needs-script
+              >
                 Copy this citation
               </button>
               <span role="status" />

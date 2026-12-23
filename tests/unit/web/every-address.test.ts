@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ChildNode, ParentNode } from 'domhandler';
+import { linkAddress, parseSiteLink } from '../../../src/shared/links.ts';
 import { openSite, origin, textOf, type Element, type Page, type Site } from './site.ts';
 
 const site = await openSite({ extraPages: 'tests/fixtures/pages' });
@@ -177,8 +178,17 @@ const textOfScript = (script: Element) =>
 
 // ---------- Links ----------
 
-/** Pages that other pages link to already and that are not built yet. */
+/** Pages of src/shared/links.ts that other pages link to already and that are not built yet. */
 const awaited = new Set<string>();
+
+/** The name of the page at an address, when it is one that nobody has built. */
+function awaitedPage(path: string): string | undefined {
+  const [, name = ''] = path.split('/');
+  // The one page that stands below another.
+  if (path === linkAddress('fees'))
+    return site.pages.pages.some(({ paths }) => paths.includes(path)) ? undefined : 'fees';
+  return parseSiteLink(name) && !site.pages.findPage(`/${name}`) ? name : undefined;
+}
 
 const targets = new Map<string, Promise<{ status: number; type: string; ids: Set<string> }>>();
 function target(address: string) {
@@ -205,8 +215,8 @@ test('every link inside the site leads to a page, a file or a place that exists'
       checked.add(url.href);
       const { status, ids } = await target(url.pathname + url.search);
       const id = decodeURIComponent(url.hash.slice(1));
-      const isBuilt = site.pages.findPage(url.pathname) || /\.\w+$/.test(url.pathname);
-      if (!isBuilt) awaited.add(`/${url.pathname.split('/')[1]}`);
+      const missing = awaitedPage(url.pathname);
+      if (missing) awaited.add(missing);
       else if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
       // "#main" leads to the part of the page after the header.
       else if (id && !ids.has(id)) problems.add(`${address}: ${url.href} has no such place`);

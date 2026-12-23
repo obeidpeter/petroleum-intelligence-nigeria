@@ -1,6 +1,5 @@
-import type { ComponentType } from 'preact';
-import { Island as TypedIsland } from '../../../../src/web/components/island/island.tsx';
 import { LiveForm } from '../../../../src/web/components/live-form/live-form.tsx';
+import { Island } from '../island.tsx';
 
 export interface WorkshopProps {
   today: string;
@@ -12,13 +11,6 @@ export interface WorkshopProps {
   /** What a form sent with POST. */
   note: string | undefined;
 }
-
-// The generated list, and so the type, has only the islands of the real pages.
-const Island = TypedIsland as unknown as ComponentType<{
-  of: string;
-  props: object;
-  when: 'now' | 'visible';
-}>;
 
 export const WorkshopPage = ({ today, q, group, notices, found, total, note }: WorkshopProps) => (
   <>
@@ -60,12 +52,6 @@ export const WorkshopPage = ({ today, q, group, notices, found, total, note }: W
     <h2>Islands</h2>
     <section id="now" aria-label="Now">
       <Island of="workshop/counter" when="now" props={{ label: 'Now', start: 3 }} />
-    </section>
-    <section id="broken" aria-label="Broken">
-      <Island of="workshop/broken" when="now" props={{ text: 'Written by the worker' }} />
-    </section>
-    <section id="fragile" aria-label="Fragile">
-      <Island of="workshop/fragile" when="now" props={{ text: 'Still correct </script>' }} />
     </section>
 
     <h2>A form that is sent</h2>

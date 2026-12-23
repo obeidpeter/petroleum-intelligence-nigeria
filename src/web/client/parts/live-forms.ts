@@ -55,7 +55,6 @@ function startForm(form: HTMLFormElement) {
       const response = await fetch(wanted, { signal: current.signal });
       if (!response.ok) throw new Error(`${response.status} for the results`);
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-      if (request !== current) return;
       if (!replaceResults(page)) throw new Error('The answer has no results');
       shown = wanted;
       history.replaceState(history.state, '', wanted);

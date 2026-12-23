@@ -115,7 +115,7 @@ test('the head of a page names the site, the page and its files', async () => {
 });
 
 test('the JSON beside an island cannot end its element', async () => {
-  const page = await site.open('/workshop');
+  const page = await site.open('/faulty');
   const script = page.one('#fragile script');
   assert.match(page.html, /"Still correct \\u003c\/script\\u003e"/);
   assert.deepEqual(JSON.parse(page.text(script) || '{}'), { text: 'Still correct </script>' });
