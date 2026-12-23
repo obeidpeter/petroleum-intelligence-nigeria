@@ -4,10 +4,16 @@
   "aliases": [
     "field production",
     "output by field",
+    "production by field",
     "field by field",
     "production per field",
     "how much does Bonga produce",
-    "barrels from one field"
+    "barrels from one field",
+    "output of each field",
+    "production by terminal",
+    "production by stream",
+    "production per terminal",
+    "production from each field"
   ],
   "reason": "The site shows national totals. Field records give a location and dated milestones, not output. NUPRC’s 2025 annual report prints output for eight deepwater fields, among them Bonga. No permission to republish that table was found, so the report is linked.",
   "nearest": [

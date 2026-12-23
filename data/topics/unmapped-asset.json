@@ -1,7 +1,17 @@
 {
   "id": "unmapped-asset",
   "label": "A place or facility that is not on the map",
-  "aliases": [],
+  "aliases": [
+    "filling station near me",
+    "nearest filling station",
+    "petrol station near me",
+    "gas shop near me",
+    "nearest gas shop",
+    "nearest gas plant",
+    "gas station near me",
+    "near me",
+    "closest to me"
+  ],
   "reason": "The map holds only records that a published source supports. A missing record says nothing about whether the facility exists.",
   "nearest": [
     {

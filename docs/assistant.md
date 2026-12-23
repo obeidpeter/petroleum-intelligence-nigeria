@@ -157,6 +157,17 @@ A record is found by its name, its aliases and the forms below. All of them foll
 
 `tests/fixtures/names.ts` lists more than 450 questions with the records and places that each one names. Add a line when you change how names are read, and write it before the code.
 
+### Subjects the site does not cover
+
+`taggers/topics/` finds the subjects in `data/topics/`: "how much be fuel now", "which state produces the most oil". It looks for the names of a topic in the data, and for the ways to ask in `taggers/topics/subjects.ts`. The top of that file explains how a pattern is written.
+
+- **It only says what a question is about.** A topic span is always `transparent`, so it removes no measure, record or time. The intent for these subjects decides whether to refuse.
+- **It gives way to what the site has.** A measure or a table with the same words wins. "Gas exports in June" is a topic until a series has that name. "Who buys our gas exports" says more than the name, and stays one. So nothing in the assistant changes when figures arrive, but the reason in `data/topics/` may need a correction.
+- **What a word means is no topic.** "What is crude theft" belongs to the glossary, and "how much crude was stolen" is a topic. For a bare name, such as "oil theft", both spans stay and the intents decide.
+- **An unknown subject has no topic.** "What is a bill of lading" has none, because no file in `data/topics/` is about it.
+
+To add a subject, write its file in `data/topics/` with the names that people use. Often that is enough. When a name would catch questions that the site can answer, leave it out and write a pattern instead. First add questions to `tests/fixtures/subjects.ts`: those that are about the subject, and those that only sound like it.
+
 ## Time
 
 The site has figures for months. Everything that `taggers/periods/` reads is one month, a run of months, or a time for which there is no figure. The list in `tests/unit/assistant/taggers/periods.phrases.ts` shows about 600 phrases with what each one means. Add a phrase there before you change a rule.

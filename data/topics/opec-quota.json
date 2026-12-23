@@ -1,7 +1,19 @@
 {
   "id": "opec-quota",
   "label": "Nigeria’s OPEC quota",
-  "aliases": ["quota", "quota compliance", "Nigeria OPEC allocation", "production ceiling"],
+  "aliases": [
+    "quota compliance",
+    "OPEC quota by month",
+    "OPEC quota history",
+    "Nigeria OPEC allocation",
+    "production ceiling",
+    "OPEC ceiling",
+    "OPEC target",
+    "OPEC limit",
+    "OPEC allocation",
+    "exceed the quota",
+    "meet the quota"
+  ],
   "reason": "The site gives the quota for November 2026 in the glossary and holds no figures for other months. NUPRC prints a comparison with the quota in its monthly table, using crude oil without condensate.",
   "nearest": [
     {

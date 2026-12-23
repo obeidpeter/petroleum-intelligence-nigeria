@@ -10,6 +10,9 @@
 // is found and not listed is a mistake. Layers, routes, terms, guide sections and events have names
 // made of ordinary words. Those listed must be found, and others may be found as well.
 //
+// A glossary term inside a subject that the site does not cover is not listed: "what does AGO cost"
+// asks for a price, and not what AGO is.
+//
 // The real content in data/ is meant. A record that is renamed there changes its line here.
 
 export const plainNames = `
@@ -379,14 +382,14 @@ Are brass valves allowed on a gas cylinder? -> (none)
 # Not on the map, though a part of the name is
 Is Bovas Ibafon depot open today? -> town/ibafon layer/depot
 Where is the Kainji dam power station? -> (none)
-Is Brass LNG going ahead? -> town/brass term/lpg-lng
+Is Brass LNG going ahead? -> town/brass
 Nembe Creek Trunk Line -> (none)
 Where is the Mosimi depot? -> layer/depot
 Is the BUA refinery ready? -> layer/refinery
 Where is Zuma refinery? -> layer/refinery
 Is the Lokoja refinery real? -> town/lokoja layer/refinery
 OML 18 -> term/oil-mining-lease
-Who owns OPL 245? -> term/oil-prospecting-licence
+Who owns OPL 245? -> (none)
 PPL 261 -> term/petroleum-prospecting-licence
 
 # People, companies and ordinary words with the name of a record
@@ -426,8 +429,8 @@ Is a forest reserve open to drilling? -> -term/reserves
 I need this for my assignment -> -term/assignment-of-interest
 What was the output two months ago? -> -term/diesel
 three years ago -> -term/diesel
-What does AGO cost? -> term/diesel
-how much is ago today -> term/diesel
+What does AGO cost? -> (none)
+how much is ago today -> (none)
 My mom sells kerosene -> term/kerosene -term/month-on-month
 What is mom growth? -> term/month-on-month
 Palm oil business -> -route/lubricants-distribution

@@ -19,6 +19,8 @@ interface Tagged {
  * 4. A transparent span, which is a name made of ordinary words, never removes one that is not:
  *    the glossary term "daily average" leaves the operation "average" in place. It is removed by a
  *    longer transparent span and by a longer proper name, and by nothing else.
+ * 5. A topic removes nothing by its length. It says what the whole question is about, and "petrol
+ *    stations in Kano" still names a business route and a state.
  */
 export function resolveOverlaps(
   all: readonly Tagged[],
@@ -46,6 +48,7 @@ export function resolveOverlaps(
     if (settled.get(rival)?.has(span)) return false;
     if (rival.transparent && !span.transparent) return false;
     if (span.transparent && !rival.transparent && !isProperName(rival)) return false;
+    if (rival.type === 'topic') return false;
     return rival.tokens.length > span.tokens.length;
   };
   // A span that lost to a kept one is out. One that lost only to a span that is out itself stays.

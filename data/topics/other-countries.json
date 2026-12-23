@@ -2,14 +2,13 @@
   "id": "other-countries",
   "label": "Other countries",
   "aliases": [
-    "Ghana",
-    "Angola",
-    "Niger Republic",
-    "Libya",
-    "Saudi Arabia",
-    "Africa",
+    "foreign countries",
+    "other African countries",
+    "African producers",
+    "OPEC production",
     "largest producer in Africa",
-    "world production"
+    "world production",
+    "world oil production"
   ],
   "reason": "The site covers Nigeria only. JODI publishes oil figures for many countries.",
   "nearest": [
