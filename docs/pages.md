@@ -144,6 +144,7 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `Amount`, `AmountTotal`, `Steps`                                                     | Money, a sum that says what it leaves out, the steps of a business route                                 |
 | `DatedList`                                                                          | Dates with what happens and the source                                                                   |
 | `LayerShape`, `LayerMark`, `LayerCounts`, `ShapeLegend`, `RecordEntry`, `RecordList` | Kinds of facilities, and a facility in a list                                                            |
+| `MapStill`, `PlacedMap`, `LiveMap`                                                   | Facilities on the map: a picture, one state or one record, and the map of an island. See below           |
 | `LiveForm`, `FilterItem`                                                             | The filters of a list. `FilterBar` for fields in an island                                               |
 | `TextField`, `SelectField`, `CheckBox`, `CheckBoxes`                                 | Fields with a label. `number` for amounts, `problem` for what is wrong with the value                    |
 | `Segmented`, `SegmentedLinks`                                                        | Two to four options of one thing, in an island or as links                                               |
@@ -174,6 +175,17 @@ Write one only for what a form or a link cannot do: a chart to point at, a map, 
 - Without a script the part must still say something true. Make it a form if you can, with a button that has `data-without-script`. Otherwise mark what needs the script with `data-needs-script`.
 - `when="visible"` is the usual choice. `now` is for what stands at the top.
 - Put the calculation into a `.ts` file beside it, and test it there.
+
+## The map
+
+`load()` makes a map from the records, and a component of `map/map.tsx` shows it. This is the whole of it for a state:
+
+```tsx
+load: (({ site }) => ({ map: stateMap(site, 'rivers') }), // index.ts, from map/maps.ts
+  (<PlacedMap {...map} />)); // the page
+```
+
+`recordMap(site, id)` makes the small one for a record. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. For filters, a list or the address, use `LiveMap` in an island of your own: `tests/fixtures/pages/map-trial/` does all of it in one file. Give its place a height, and `height: auto` on paper. The list beside it filters with `filterRecords()`, so that both show the same.
 
 ## Figures and sources
 
