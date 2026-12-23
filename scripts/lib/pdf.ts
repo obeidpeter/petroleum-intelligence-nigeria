@@ -29,6 +29,10 @@ const round = (value: number) => Math.round(value * 100) / 100;
 
 /** Reads every page. A page that is a picture has no texts. */
 export async function readPdf(bytes: Uint8Array): Promise<PdfPage[]> {
+  const file = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (!file.subarray(0, 1024).includes('%PDF-')) throw new Error('is not a PDF');
+  // The reader repairs a file that is cut off, and leaves out the text that is gone.
+  if (!file.subarray(-1100).includes('%%EOF')) throw new Error('is cut off; download it again');
   // The reader keeps what it is given, so it gets a copy.
   const task = getDocument({
     data: new Uint8Array(bytes),

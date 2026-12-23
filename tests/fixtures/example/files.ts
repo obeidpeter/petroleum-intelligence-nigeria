@@ -1,6 +1,7 @@
 // Test files in the layout that the example extractor knows, with made-up figures.
+import { toPeriod } from '../../../src/shared/periods.ts';
 import { makePdf, printTable, type PrintedText } from '../pdf.ts';
-import { makeWorkbook, monthCell } from '../workbook.ts';
+import { makeWorkbook, monthCell, type FixtureCell } from '../workbook.ts';
 
 type Row = readonly string[];
 
@@ -29,28 +30,32 @@ export function makeReport(
   ]);
 }
 
-/** The same figures as a workbook. */
-export const makeYear = (
-  months: readonly (readonly [period: string, domestic: number, exports: number])[],
-): Buffer =>
-  makeWorkbook([
+/** The same figures as a workbook, by month from January. `months` is what the first column holds. */
+export function makeYear(
+  figures: readonly (readonly [domestic: number, exports: number])[],
+  { year = 2025, months = {} as Record<number, FixtureCell> } = {},
+): Buffer {
+  const rows = Array.from({ length: 12 }, (_, index): FixtureCell[] => {
+    const month = index in months ? months[index] : monthCell(toPeriod(year, index + 1));
+    const [domestic, exports] = figures[index] ?? [];
+    if (domestic === undefined || exports === undefined) return [month];
+    const total = domestic + exports;
+    const share = {
+      value: exports / total,
+      format: '0%',
+      formula: `C${index + 3}/D${index + 3}`,
+    };
+    return [month, domestic, exports, total, share];
+  });
+  return makeWorkbook([
     { name: 'OLD', hidden: true, rows: [['Do not use']] },
     {
-      name: '2025',
+      name: String(year),
       rows: [
         ['GAS SALES (MMSCF)'],
         ['Month', 'Domestic', ' Export', 'Total', '% exported'],
-        ...months.map(([period, domestic, exports], index) => [
-          monthCell(period),
-          domestic,
-          exports,
-          domestic + exports,
-          {
-            value: exports / (domestic + exports),
-            format: '0%',
-            formula: `C${index + 3}/D${index + 3}`,
-          },
-        ]),
+        ...rows,
       ],
     },
   ]);
+}

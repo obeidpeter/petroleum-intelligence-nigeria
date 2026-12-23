@@ -89,5 +89,15 @@ test('two texts in one cell are joined, and a text outside the columns stops the
   assert.throws(() => toGrid([at('9', 200, 10)], columns), /"9" at 200, 10 is outside the columns/);
 });
 
-test('a file that is not a PDF is refused', () =>
-  assert.rejects(readPdf(Buffer.from('<html></html>')), /Invalid PDF/));
+test('a file that is not a PDF, or only a part of one, is refused', async () => {
+  await assert.rejects(readPdf(Buffer.from('<html></html>')), /is not a PDF/);
+  const whole = makePdf([
+    [{ text: 'JANUARY 10', x: 40, y: 40 }],
+    [{ text: 'FEBRUARY 20', x: 40, y: 40 }],
+  ]);
+  assert.equal((await readPdf(whole)).length, 2);
+  for (const length of [whole.length - 10, whole.length - 400, 900])
+    await assert.rejects(readPdf(whole.subarray(0, length)), /is cut off; download it again/);
+  // Some programs add a few bytes after the end.
+  assert.equal((await readPdf(Buffer.concat([whole, Buffer.alloc(200)]))).length, 2);
+});

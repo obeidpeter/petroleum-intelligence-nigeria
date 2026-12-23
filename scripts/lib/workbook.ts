@@ -31,7 +31,10 @@ export interface Sheet {
 /** Figures further out than this are a mistake in the file, not a table. */
 const [mostRows, mostColumns] = [100_000, 2000];
 
-/** Reads every sheet, hidden ones too, in the order of the tabs. */
+/**
+ * Reads every sheet, hidden ones too, in the order of the tabs. A formula without a result is an
+ * error, because the cell would look empty.
+ */
 export function readWorkbook(bytes: Buffer): Sheet[] {
   if (bytes.readUInt32BE(0) === 0xd0cf11e0)
     throw new Error('is an old Excel file (.xls) or has a password; save it as .xlsx without one');
@@ -67,6 +70,10 @@ export function readWorkbook(bytes: Buffer): Sheet[] {
       for (const element of childrenOf(row, 'c')) {
         const at = element.attributes.get('r');
         column = at ? columnNumber(at) : column + 1;
+        if (isUncalculated(element))
+          throw new Error(
+            `holds a formula that was never calculated, in ${columnName(column)}${rowNumber} of the sheet "${name}"; open it in Excel or LibreOffice, save a copy, and use the copy for comparison only`,
+          );
         const cell = readCell(element, strings, formats, starts1904);
         if (!cell) continue;
         if (rowNumber > mostRows || column > mostColumns)
@@ -87,6 +94,13 @@ export function readWorkbook(bytes: Buffer): Sheet[] {
     };
   });
 }
+
+/** A program other than Excel wrote the formula. A result that is an empty text is a result. */
+const isUncalculated = (element: XmlElement) => {
+  const result = childOf(element, 'v')?.text;
+  const isText = element.attributes.get('t') === 'str';
+  return childOf(element, 'f') !== undefined && (isText ? result === undefined : !result);
+};
 
 function readCell(
   element: XmlElement,

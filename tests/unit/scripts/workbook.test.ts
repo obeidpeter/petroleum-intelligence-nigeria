@@ -3,7 +3,7 @@ import test from 'node:test';
 import { readWorkbook } from '../../../scripts/lib/workbook.ts';
 import { parseXml } from '../../../scripts/lib/xml.ts';
 import { openZip } from '../../../scripts/lib/zip.ts';
-import { makeWorkbook, makeZip, monthCell } from '../../fixtures/workbook.ts';
+import { makeWorkbook, makeZip, monthCell, type FixtureCell } from '../../fixtures/workbook.ts';
 
 test('sheets come with their names, hidden or not, and merged cells', () => {
   const sheets = readWorkbook(
@@ -56,6 +56,17 @@ test('the number format tells a fraction from a percentage and a day from a numb
   assert.deepEqual([quoted?.percentage, coloured?.date], [undefined, undefined]);
   assert.deepEqual([month?.date, day?.date, days?.date], ['2025-10-01', '1900-03-01', undefined]);
   assert.deepEqual([error?.value, error?.error], ['#DIV/0!', true]);
+});
+
+test('a formula without a result stops the reading, because the cell would look empty', () => {
+  const read = (cell: FixtureCell) =>
+    readWorkbook(makeWorkbook([{ name: '2025', rows: [[], ['x', cell]] }]))[0]?.rows[1]?.[1];
+  assert.throws(
+    () => read({ formula: 'A1+1' }),
+    /holds a formula that was never calculated, in B2 of the sheet "2025"; open it in Excel/,
+  );
+  assert.equal(read({ value: 0, formula: 'A1+1' })?.value, 0);
+  assert.equal(read({ value: '', formula: 'IF(A1,A1,"")' }), undefined);
 });
 
 test('text with signs, line breaks and several looks is read as it is shown', () => {
