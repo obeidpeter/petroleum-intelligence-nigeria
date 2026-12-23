@@ -100,9 +100,7 @@ const Costs = ({ founders, route }: RoadmapProps) => (
           <li key={id}>
             <ExternalLink href={source.url}>{source.title}</ExternalLink>
             <br />
-            <small>
-              {source.date} · {source.caveat}
-            </small>
+            <small>{`${source.date} · ${source.caveat}`}</small>
           </li>
         );
       })}
