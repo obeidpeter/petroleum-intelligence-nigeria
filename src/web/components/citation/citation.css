@@ -1,0 +1,16 @@
+.citation-text {
+  max-width: 46rem;
+  margin-bottom: var(--s2);
+  padding-left: var(--s3);
+  border-left: 1px solid var(--edge);
+  font-size: var(--t-note);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+@media print {
+  .citation {
+    break-inside: avoid;
+  }
+}

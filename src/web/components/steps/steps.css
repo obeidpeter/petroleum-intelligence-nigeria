@@ -1,0 +1,70 @@
+.steps {
+  counter-reset: steps;
+  border-top: 1px solid var(--ink);
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 11.5rem;
+  gap: 0 var(--s4);
+  padding-block: var(--s4);
+  border-bottom: 1px solid var(--rule);
+  counter-increment: steps;
+}
+.steps > li:last-child {
+  border-bottom-color: var(--ink);
+}
+.steps > li::before {
+  content: counter(steps);
+  font-size: var(--t-figure);
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.steps-authority,
+.steps-note {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+.steps-authority {
+  color: var(--ink-2);
+}
+.steps-text,
+.steps-note {
+  max-width: var(--measure);
+  margin-top: var(--s1);
+}
+.steps-fee {
+  text-align: right;
+}
+.steps-fee p + p {
+  margin-top: var(--s1);
+}
+.steps-fee .amount,
+.steps-fee small {
+  display: block;
+}
+.steps-fee .amount {
+  font-size: var(--t-lede);
+}
+.steps-fee .steps-action {
+  margin-top: var(--s2);
+}
+@media (max-width: 719.98px) {
+  .steps > li {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    gap: 0 var(--s2);
+  }
+  .steps-fee {
+    grid-column: 2;
+    margin-top: var(--s2);
+    text-align: left;
+  }
+  .steps-action .button {
+    display: flex;
+  }
+}
+@media print {
+  .steps > li {
+    break-inside: avoid;
+  }
+}

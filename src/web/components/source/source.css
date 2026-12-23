@@ -1,0 +1,28 @@
+.source {
+  overflow-wrap: anywhere;
+}
+.source-list {
+  border-top: 1px solid var(--ink);
+}
+.source-list li {
+  padding-block: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.source-list li:last-child {
+  border-bottom-color: var(--ink);
+}
+.source-list a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.source-about {
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+@media (max-width: 719.98px) {
+  .source-list a {
+    padding-block: 11px;
+    margin-block: -9px;
+  }
+}
