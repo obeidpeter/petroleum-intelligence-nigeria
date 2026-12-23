@@ -106,6 +106,8 @@ test('a term has its whole definition, its example, its related terms and its so
       assert.ok(sources[index]?.startsWith(title ?? '?'), id);
       // Only the first letter of a locator can change.
       assert.ok(sources[index]?.includes(locator.slice(1)), id);
+      // The page about the source says on what terms it is used and what else relies on it.
+      assert.ok(page.all(`#sources a[href="/sources/${source}"]`).length, id);
     }
   }
 });
