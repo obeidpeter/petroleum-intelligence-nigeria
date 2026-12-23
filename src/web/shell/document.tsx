@@ -23,6 +23,8 @@ interface Props {
   checkedOn: string;
   /** The complete address, for a printed page. */
   address: string;
+  /** The page fills the window and has no gutters. */
+  isWide: boolean;
   children: ComponentChildren;
 }
 
@@ -37,6 +39,7 @@ export function Document({
   today,
   checkedOn,
   address,
+  isWide,
   children,
 }: Props) {
   const [script, ...needed] = main;
@@ -67,7 +70,7 @@ export function Document({
           Skip to the page
         </JumpLink>
         <Header navigation={navigation} canSearch={canSearch} />
-        <main id="main" tabindex={-1} class="page">
+        <main id="main" tabindex={-1} class={isWide ? 'page-wide' : 'page'}>
           <p class="print-only note">
             {siteName}. Independent reference, not a government publication. The publishers’ own
             documents are the official record. Sources checked {formatDate(checkedOn)}. Boundaries:{' '}

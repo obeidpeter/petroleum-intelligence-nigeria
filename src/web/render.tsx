@@ -146,7 +146,7 @@ export function renderPage(
     return { kind: 'redirect', to: linkAddress(props.to), permanent: false };
   return {
     kind: 'page',
-    html: () => write(visit, page.head(props), <page.component {...props} />),
+    html: () => write(visit, page.head(props), <page.component {...props} />, page.isWide),
   };
 }
 
@@ -183,6 +183,7 @@ function write(
   { url, data, now, files }: Visit,
   { title, description }: { title: string; description: string },
   content: ComponentChildren,
+  isWide = false,
 ): string {
   return (
     '<!doctype html>' +
@@ -198,6 +199,7 @@ function write(
           today={dateInLagos(now)}
           checkedOn={data.site.checkedOn}
           address={url.href}
+          isWide={isWide}
         >
           {content}
         </Document>

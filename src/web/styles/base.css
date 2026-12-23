@@ -260,6 +260,10 @@ html[data-script] [data-without-script]:not([data-failed] *) {
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
+/* a page that fills the window: only the lines of the site itself keep the gutter */
+.page-wide > p {
+  padding-inline: var(--gutter);
+}
 
 /* 2. row: the work on the left; its month, status, source and method in the margin */
 .row {
