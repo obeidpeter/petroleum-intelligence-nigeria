@@ -1,0 +1,8 @@
+{
+  "id": "gas-use",
+  "title": "Field use, domestic sales and export sales make up the gas utilised",
+  "total": "gas-utilised",
+  "parts": ["gas-field-use", "domestic", "gas-exports"],
+  "tolerance": { "absolute": 0.02 },
+  "exceptions": []
+}
