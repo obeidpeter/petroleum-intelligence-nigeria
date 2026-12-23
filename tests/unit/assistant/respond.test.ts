@@ -52,7 +52,9 @@ test('an answer gets its sources, coverage and links from the calculations', () 
     expected: 1,
     missing: [],
   });
-  assert.deepEqual(response.links, [{ label: 'See crude oil only by month', href: '#overview' }]);
+  assert.deepEqual(response.links, [
+    { label: 'See crude oil only by month', href: '/explore?s=crude' },
+  ]);
   assert.equal(response.interpretation, 'Crude oil, June 2026.');
   assert.equal(response.options, undefined);
 });
@@ -146,7 +148,7 @@ test('links to records and to other sites are allowed', () => {
 
 test('a refusal always leads somewhere', () => {
   const { links, citations } = send({ kind: 'not_covered', query: plain, results: [], blocks: [] });
-  assert.deepEqual(links, [{ label: 'See the sources', href: '#sources' }]);
+  assert.deepEqual(links, [{ label: 'See the sources', href: '/sources' }]);
   assert.deepEqual(citations, []);
 });
 

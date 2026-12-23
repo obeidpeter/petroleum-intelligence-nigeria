@@ -21,6 +21,7 @@ const pages = {
   changes: [],
   about: [],
   ask: [],
+  search: [],
 } as const;
 
 export type PageName = keyof typeof pages;
@@ -45,34 +46,76 @@ export function parseSiteLink(link: string): SiteLink | undefined {
   return isId(id) && pages[page].length ? { page, id } : undefined;
 }
 
-/**
- * Where each page is today: its address, and whether that address takes the id of a record. The
- * pages that do not exist yet lead to the closest one that does.
- */
-const addresses: Record<PageName, { path: string; takesId?: true }> = {
-  home: { path: 'overview' },
-  explore: { path: 'overview' },
-  map: { path: 'atlas', takesId: true },
-  states: { path: 'atlas' },
-  assets: { path: 'atlas', takesId: true },
-  business: { path: 'founders', takesId: true },
-  fees: { path: 'founders' },
-  guide: { path: 'sources' },
-  licensing: { path: 'sources' },
-  calendar: { path: 'sources' },
-  glossary: { path: 'sources' },
-  catalogue: { path: 'sources' },
-  sources: { path: 'sources' },
-  changes: { path: 'sources' },
-  about: { path: 'sources' },
-  ask: { path: 'assistant' },
-};
+/** The layers of the map. An id after "map/" names one of them or a record. */
+export const mapLayers: readonly string[] = [
+  'field',
+  'terminal',
+  'processing',
+  'lng',
+  'cng',
+  'pipeline',
+  'refinery',
+  'depot',
+  'power',
+];
+/** The layers that "map/gas" shows. */
+export const gasLayers: readonly string[] = ['processing', 'lng', 'cng'];
 
-/** The address for a link in the data. An https address is returned as it is. */
-export function linkAddress(link: string): string {
+/** The part of an address after the "?", by name. A list becomes one value with commas. */
+export type Query = Readonly<Record<string, string | number | readonly string[] | undefined>>;
+
+/** Where each page is. Every address has one spelling: lower case, without a slash at the end. */
+const addresses: Record<PageName, (id?: string) => { path: string; query?: Query; hash?: string }> =
+  {
+    home: () => ({ path: '/' }),
+    explore: (id) => ({ path: '/explore', query: { s: id } }),
+    map: (id) => ({ path: '/map', ...(id ? { query: mapQuery(id) } : {}) }),
+    states: (id) => ({ path: below('/states', id) }),
+    // The list of records is a view of the map.
+    assets: (id) => (id ? { path: `/assets/${id}` } : { path: '/map', query: { view: 'list' } }),
+    business: (id) => ({ path: below('/business', id) }),
+    fees: (id) => ({ path: '/business/fees', ...(id ? { hash: id } : {}) }),
+    // The sections about this site stand together on one page.
+    guide: (id) =>
+      id?.startsWith('about-') ? { path: '/about', hash: id } : { path: below('/guide', id) },
+    licensing: () => ({ path: '/licensing' }),
+    calendar: () => ({ path: '/calendar' }),
+    glossary: (id) => ({ path: below('/glossary', id) }),
+    catalogue: (id) => ({ path: below('/catalogue', id) }),
+    sources: (id) => ({ path: below('/sources', id) }),
+    changes: () => ({ path: '/changes' }),
+    about: () => ({ path: '/about' }),
+    ask: () => ({ path: '/ask' }),
+    search: () => ({ path: '/search' }),
+  };
+
+const below = (path: string, id: string | undefined) => (id ? `${path}/${id}` : path);
+
+/** "all" and "gas" are views of the map that a business route can name. */
+function mapQuery(id: string): Query {
+  if (id === 'all') return {};
+  if (id === 'gas') return { layers: gasLayers };
+  return mapLayers.includes(id) ? { layers: id } : { asset: id };
+}
+
+/**
+ * The address for a link in the data, with more values after the "?" if there are any. An https
+ * address is returned as it is.
+ */
+export function linkAddress(link: string, query: Query = {}): string {
   if (link.startsWith('https://')) return link;
   const parsed = parseSiteLink(link);
   if (!parsed) throw new RangeError(`"${link}" is not a page of this site or an https address`);
-  const { path, takesId } = addresses[parsed.page];
-  return takesId && parsed.id ? `#${path}/${parsed.id}` : `#${path}`;
+  const { path, query: own, hash } = addresses[parsed.page](parsed.id);
+  return path + queryText({ ...own, ...query }) + (hash ? `#${hash}` : '');
+}
+
+/** "?s=crude,gas&from=2025-01", or nothing. Empty values are left out. */
+export function queryText(query: Query): string {
+  const parts = Object.entries(query).flatMap(([name, value]) => {
+    const text = typeof value === 'object' ? value.join(',') : String(value ?? '');
+    // A comma may stand in an address as it is, and is easier to read.
+    return text ? `${name}=${encodeURIComponent(text).replaceAll('%2C', ',')}` : [];
+  });
+  return parts.length ? `?${parts.join('&')}` : '';
 }
