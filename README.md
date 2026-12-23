@@ -38,7 +38,7 @@ The build first checks everything in `data/`: the form of each file, the referen
 
 1. Check the regulator publications linked in the files in `data/sources/`. Keep each verified source release in the steward's controlled evidence archive. Record a publication date, reporting period, methodology, geography, units, limitations, reuse and cadence. Retain a copy and checksum under the regulator's reuse terms.
 2. For a new source, add `data/sources/<id>.json`. Keep older sources while a record still names them. Enter only verified national monthly observations. Zero is a figure; a month without one has the value `null` and the status `missing`, or `not_yet_published`. Use the source's stated provisional or reported status and record documented revisions.
-3. Prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
+3. Load the publisher's file with `npm run ingest`, which shows what would change before it writes. [docs/refresh.md](docs/refresh.md) explains it step by step, and how to add a dataset. For figures that no script can read, prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
 
    ```json
    {
