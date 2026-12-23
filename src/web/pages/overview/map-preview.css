@@ -1,0 +1,11 @@
+.mini-map {
+  display: block;
+  background: #eaf3ef;
+  border: 1px solid #dcebe4;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0.8rem 0;
+}
+.mini-map:hover {
+  box-shadow: 0 0 0 2px #a2cab9;
+}

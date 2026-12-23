@@ -51,7 +51,7 @@ test('the page links hashed files that the worker serves, with maps kept apart',
   const links = [...page.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map(([, path]) => path);
   assert.equal(links.length, 2);
   for (const link of links) {
-    assert.match(link ?? '', /^\/assets\/(app|styles)-[A-Z0-9]{8}\.(js|css)$/);
+    assert.match(link ?? '', /^\/assets\/app-[A-Z0-9]{8}\.(js|css)$/);
     assert.equal((await get(link ?? '')).status, 200);
     assert.equal((await get(link + '.map')).status, 404);
     assert.ok(existsSync(join(mapsDir, (link ?? '').replace('/assets/', '') + '.map')));
@@ -60,11 +60,7 @@ test('the page links hashed files that the worker serves, with maps kept apart',
 
 test('neither the worker nor the browser code contains zod or the schemas', async () => {
   const maps = await readdir(mapsDir);
-  assert.deepEqual(maps.map((name) => name.split(/[-.]/)[0]).toSorted(), [
-    'app',
-    'index',
-    'styles',
-  ]);
+  assert.deepEqual(maps.map((name) => name.split(/[-.]/)[0]).toSorted(), ['app', 'app', 'index']);
   for (const name of maps) {
     const { sources } = JSON.parse(await readFile(join(mapsDir, name), 'utf8')) as {
       sources: string[];
@@ -106,6 +102,15 @@ test('one more route, asset and layer and another year of figures are built and 
     }),
   );
   assert.ok((await answer.text()).includes(formatNumber(row.value)));
+});
+
+test('the page shows the navigation before its script has run', async () => {
+  const { default: worker } = (await import(
+    pathToFileURL(join(outDir, 'server/index.js')).href
+  )) as { default: WorkerModule };
+  const page = await (await worker.fetch(new Request('https://site.example/'))).text();
+  assert.match(page, /<nav aria-label="Main navigation">.*Evidence assistant<\/a>/s);
+  assert.match(page, /<main[^>]*><p class="loading" role="status">Loading/);
 });
 
 test('invalid data stops the build and removes the earlier output', async () => {

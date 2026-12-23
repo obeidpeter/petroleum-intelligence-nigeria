@@ -4,7 +4,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 const htmlMessage =
-  'Do not write HTML strings into the page. Build elements so that values are escaped by default.';
+  'Do not write HTML strings into the page. Write JSX, which escapes every value.';
 
 export default defineConfig(
   globalIgnores(['dist/', '.cache/', 'test-results/', 'playwright-report/', '**/*.gen.ts']),
@@ -18,10 +18,8 @@ export default defineConfig(
   },
   {
     rules: {
-      // A warning for now, because the current pages still write HTML strings.
-      // The safe-rendering step removes them and turns this into an error.
       'no-restricted-syntax': [
-        'warn',
+        'error',
         {
           selector: 'MemberExpression[property.name=/^(innerHTML|outerHTML|insertAdjacentHTML)$/]',
           message: htmlMessage,

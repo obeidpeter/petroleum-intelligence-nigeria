@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { publicDataset } from '../../src/data/dataset.ts';
 import { validate, type DataFiles } from '../../src/data/validate.ts';
-import type { Dataset, Entity } from '../../src/shared/types.ts';
+import type { Boundaries, Dataset, Entity } from '../../src/shared/types.ts';
 
 const checkedOn = '2025-04-02';
 
@@ -16,7 +16,10 @@ const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entit
   kind: 'statistics',
   url: `https://publisher.example/${id}`,
   published: '1 April 2025',
+  period: 'January to March 2025',
+  method: 'Test method.',
   gaps: 'Test gaps.',
+  frequency: 'Monthly',
   checkedOn,
   terms: {
     policy,
@@ -238,6 +241,9 @@ export const makeFiles = (): DataFiles =>
 
 /** What the worker serves for the made-up data. */
 export const makeDataset = (): Dataset => publicDataset(validate(makeFiles()));
+
+/** The states of the made-up data, as the worker serves them. */
+export const makeBoundaries = (): Boundaries => validate(makeFiles()).boundaries;
 
 /** Changes one file in place. */
 export function change<Content>(

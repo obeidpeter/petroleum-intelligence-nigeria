@@ -1,0 +1,56 @@
+.chart-frame {
+  margin: 0.9rem -0.25rem 0.15rem;
+  position: relative;
+}
+.chart-frame svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-frame text {
+  fill: #536a70;
+  font:
+    13px system-ui,
+    sans-serif;
+}
+.chart-frame .chart-grid {
+  stroke: #e2e9e7;
+  stroke-width: 1;
+}
+.chart-frame .axis {
+  stroke: #cddbd6;
+}
+.chart-frame .chart-line {
+  fill: none;
+  stroke: #087c64;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart-frame .chart-area {
+  fill: url(#chart-fill);
+}
+.chart-frame .compare-line {
+  stroke: #73988c;
+  stroke-dasharray: 4 5;
+}
+.chart-frame .compare-dot {
+  stroke: #fff;
+  stroke-width: 2;
+  fill: #087c64;
+}
+.chart-frame .historic-dot {
+  fill: #6d9386;
+}
+.chart-frame text.chart-selected {
+  fill: #075843;
+  font-weight: 750;
+}
+.chart-frame .chart-start {
+  fill: #365eaa;
+}
+@media (max-width: 520px) {
+  .chart-frame text {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,27 @@
+.founder-hero {
+  background: #122b30;
+  color: #eaf3ef;
+  border: 1px solid #193f42;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.founder-hero p {
+  max-width: 64ch;
+  color: #d1e3dd;
+  margin-top: 0.4rem;
+}
+.founder-hero .tag {
+  background: #28514d;
+  color: #e5f4ed;
+}
+@media (max-width: 760px) {
+  .founder-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

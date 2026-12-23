@@ -1,0 +1,7 @@
+.swatch {
+  width: 0.57rem;
+  height: 0.57rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  display: inline-block;
+}
