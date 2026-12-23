@@ -8,7 +8,7 @@
     "Lekki refinery"
   ],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Lekki Free Zone, Lagos",
   "states": ["lagos"],
   "offshore": false,

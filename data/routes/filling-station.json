@@ -184,7 +184,7 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and this site has not confirmed who is charged. Ask NMDPRA in writing whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
+  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and the payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
   "steps": [
     {
       "id": "customers",
@@ -224,7 +224,7 @@
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "Use the map to find depots and refineries that could supply the site, then ask each one by phone what it sells and to whom. The map does not show petrol and diesel stations. NBS publishes monthly petrol and diesel price reports. Its terms bar passing its data on without written agreement, so they are linked and no price appears here."
+      "text": "Use the map to find depots and refineries that could supply the site, then ask each one by phone what it sells and to whom. The map does not show petrol and diesel stations. NBS publishes monthly petrol and diesel price reports. Its terms bar passing its data on without written agreement, so they are linked and no price appears here. NMDPRA’s monthly fact sheet prints the lowest and highest petrol prices in several places, and is linked too."
     }
   ],
   "permits": [
@@ -472,7 +472,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a filling station.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a filling station counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 11,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
@@ -527,6 +527,7 @@
     "fmino-weights-measures",
     "nbs-petrol-price-watch",
     "nbs-diesel-price-watch",
+    "nmdpra-monthly-factsheet",
     "nmdpra-decommissioning-regulations-2023",
     "nmdpra-remediation-fund-regulations-2023",
     "ndpc",

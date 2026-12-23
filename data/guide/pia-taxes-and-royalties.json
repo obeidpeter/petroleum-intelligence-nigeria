@@ -38,7 +38,7 @@
       ]
     },
     {
-      "text": "Hydrocarbon tax is charged on profits from crude oil. The rate is 30% for onshore and shallow water leases that came from producing or developing areas of old titles, and 15% for other onshore and shallow water titles. The section on the 30% rate does not name marginal fields that became mining leases, so they fall under the 15%. The section names no separate rate for deep offshore. This tax does not apply to natural gas, or to frontier areas until they are reclassified. Companies also pay the ordinary income tax, and a development levy of 4% on the profits for that tax unless they are small or non-resident.",
+      "text": "Hydrocarbon tax is charged on profits from crude oil. The rate is 30% for onshore and shallow water leases that came from producing or developing areas of old titles, and 15% for other onshore and shallow water titles. Producing marginal fields that became mining leases pay the 15%, because the Petroleum Industry Act converts them on the terms of that rate. This tax does not apply to natural gas, or to frontier areas until they are reclassified. Companies also pay the ordinary income tax, and a development levy of 4% on the profits for that tax unless they are small or non-resident.",
       "cites": [
         {
           "source": "nigeria-tax-act-2025",
@@ -50,11 +50,28 @@
         },
         {
           "source": "pia-2021",
-          "locator": "Section 94(1)"
+          "locator": "Sections 94(1) and 267(b)"
         },
         {
           "source": "nigeria-tax-act-2025",
           "locator": "Section 59(1) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "It is not clear whether a mining lease in deep offshore pays hydrocarbon tax. The Petroleum Industry Act left deep offshore out of it. The Nigeria Tax Act names deep offshore among the areas of the tax, but its section on the rates gives none for a mining lease there. NUPRC’s table of terms for the 2026 licensing round, which calls itself indicative, shows a dash for this tax in deep offshore. This site has not confirmed the answer, so ask the Nigeria Revenue Service or a tax adviser.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 260(3)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Sections 65(1) and (4), 72 and 196(1)"
+        },
+        {
+          "source": "nuprc-licensing-round-2026",
+          "locator": "Terms, at a glance"
         }
       ]
     },

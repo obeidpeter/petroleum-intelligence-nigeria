@@ -19,7 +19,7 @@
     "price of gas cylinder",
     "how much is fuel"
   ],
-  "reason": "The site holds no retail fuel prices. The National Bureau of Statistics publishes monthly surveys, but its data may not be passed on without its written agreement, so the reports are linked.",
+  "reason": "The site holds no retail fuel prices. The National Bureau of Statistics publishes monthly surveys, but its data may not be passed on without its written agreement. NMDPRA’s monthly fact sheet prints the lowest and highest petrol prices in several places since its October 2025 issue, and cooking gas prices by place since its June 2026 issue. No permission to republish them was found. The reports are linked.",
   "nearest": [
     {
       "label": "NBS petrol price reports",
@@ -36,6 +36,10 @@
     {
       "label": "NBS cooking gas price reports",
       "to": "sources/nbs-lpg"
+    },
+    {
+      "label": "NMDPRA monthly fact sheets",
+      "to": "sources/nmdpra-monthly-factsheet"
     }
   ]
 }

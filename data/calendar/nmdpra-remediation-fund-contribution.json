@@ -6,11 +6,11 @@
   "rule": "Once a year; the regulations name both 31 March and 31 December",
   "appliesTo": "Midstream and downstream licensees",
   "certainty": "expected",
-  "text": "Licensees pay into the environmental remediation fund before the licence is granted and then every year. They work out the amount themselves. One regulation names 31 December and another names 31 March, so no date is shown. Ask NMDPRA which date applies.",
+  "text": "Licensees pay into the environmental remediation fund before the licence is granted and then every year. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in, so a holder who has heard nothing can ask for that notice. Holders work out the amount themselves, and it is due whether or not NMDPRA asks for it. One regulation names 31 December and another names 31 March, so no date is shown. Ask NMDPRA which date applies.",
   "cites": [
     {
       "source": "nmdpra-remediation-fund-regulations-2023",
-      "locator": "Regulations 5(1) and 6(1) and (3)"
+      "locator": "Regulations 5(1) and (3) and 6(1) and (3)"
     },
     {
       "source": "pia-2021",

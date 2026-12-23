@@ -160,7 +160,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts a service provider in the oil and gas sector as of major importance if it processes personal data and keeps or has access to a filing system. The Nigeria Data Protection Act gives such a company six months to register, with a named data protection officer, and 60 days to report a change. The notice has three levels: ₦250,000 for oil and gas companies and for more than 5,000 people in six months, ₦100,000 for more than 1,000 people and ₦10,000 for more than 200. It does not say whether a software supplier to the sector counts as an oil and gas company, so ask the Commission which level applies. The lowest level renews each year. The other two register once and file a yearly audit return through a licensed compliance organisation. A new company files the first one within 15 months. The return costs from ₦100,000 at the middle level and from ₦500,000 at the highest, and half as much again if it is late. The Commission can order a penalty of up to ₦10,000,000 or 2% of yearly revenue, whichever is higher.",
+      "text": "The Commission’s 2024 notice counts a service provider in the oil and gas sector as of major importance if it processes personal data and keeps or has access to a filing system. The Nigeria Data Protection Act gives such a company six months to register, with a named data protection officer, and 60 days to report a change. The notice has three levels: ₦250,000 for oil and gas companies and for more than 5,000 people in six months, ₦100,000 for more than 1,000 people and ₦10,000 for more than 200. It does not say whether a software supplier to the sector counts as an oil and gas company, so ask the Commission which level applies. The lowest level renews each year. The other two register once and file a yearly audit return through a licensed compliance organisation. A new company files the first one within 15 months, and should plan for 31 March in the years after that. The return costs from ₦100,000 at the middle level and from ₦500,000 at the highest, and half as much again if it is late. The Commission can order a penalty of up to ₦10,000,000 or 2% of yearly revenue, whichever is higher.",
       "order": 3,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
@@ -189,7 +189,7 @@
         },
         {
           "source": "ndpc-gaid-2025",
-          "locator": "Articles 7(i), 9 and 10, and Schedule 10"
+          "locator": "Articles 7(c) and (i), 9 and 10, and Schedule 10"
         }
       ]
     },

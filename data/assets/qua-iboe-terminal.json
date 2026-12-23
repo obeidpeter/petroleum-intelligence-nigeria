@@ -3,7 +3,7 @@
   "name": "Qua Iboe Terminal",
   "aliases": ["QIT", "Qua Iboe oil terminal", "Qua Iboe", "Qua Ibo terminal"],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Ibeno, Akwa Ibom",
   "states": ["akwa-ibom"],
   "offshore": false,

@@ -33,8 +33,17 @@
       "cites": []
     },
     {
-      "text": "A capacity is shown only when the operator or the project states it on an open page. It is what the facility is designed to handle, not what it produces.",
+      "text": "A capacity is shown only when the operator, the project or a public body states it on an open page, and the record says whose figure it is. It is what the facility is designed to handle, not what it produces.",
       "cites": []
+    },
+    {
+      "text": "The sector follows the definitions in section 318 of the Petroleum Industry Act. Refineries, crude oil pipelines and export terminals are midstream there, although people often call refineries downstream. A vessel that stores crude oil inside a licence area is upstream. “Power” is this site’s own label for power stations.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 318"
+        }
+      ]
     },
     {
       "text": "The state boundaries are simplified from GRID3 data in geoBoundaries, for 2022. They are for reference and settle no boundary question.",

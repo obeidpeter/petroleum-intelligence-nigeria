@@ -10,7 +10,7 @@
     "BOGT"
   ],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Bonny Island, Rivers",
   "states": ["rivers"],
   "offshore": false,
