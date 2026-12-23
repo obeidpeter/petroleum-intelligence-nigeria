@@ -1,0 +1,25 @@
+/* The month that is read stands out from the one that it is compared with. */
+.comparison td:nth-child(2) .nowrap {
+  font-weight: 600;
+}
+.comparison .nowrap > small {
+  font-weight: 400;
+}
+.comparison-none,
+.comparison-status {
+  color: var(--ink-2);
+}
+@media (min-width: 45em) {
+  .comparison-status {
+    display: block;
+    margin-top: 2px;
+  }
+}
+@media (max-width: 44.999em) {
+  .comparison tbody th > a {
+    display: inline-block;
+  }
+  .comparison .table-below {
+    margin-top: 0;
+  }
+}
