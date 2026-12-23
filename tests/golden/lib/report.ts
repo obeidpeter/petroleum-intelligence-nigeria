@@ -30,6 +30,16 @@ export interface Thresholds {
 
 export type Ask = (question: string, now: string) => GradedResponse;
 
+/** `only` is a list such as "points,derived". Without it, every category stays. */
+export function onlyCategories(categories: Category[], only?: string): Category[] {
+  if (!only) return categories;
+  return only.split(',').map((name) => {
+    const category = categories.find((item) => item.name === name.trim());
+    if (!category) throw new Error(`There is no file ${name.trim()}.json with golden questions`);
+    return category;
+  });
+}
+
 const defaultNow = '2026-12-23';
 
 export function runCases(categories: Category[], ask: Ask, facts: Facts): Report {

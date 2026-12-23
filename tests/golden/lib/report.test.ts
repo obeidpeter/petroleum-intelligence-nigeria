@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { loadCases } from './cases.ts';
 import { makeCase, makeFacts, makeResponse } from './made-up.ts';
-import { describeReport, missedThresholds, runCases } from './report.ts';
+import { describeReport, missedThresholds, onlyCategories, runCases } from './report.ts';
 import type { Expectation } from './types.ts';
 
 async function folderWith(t: TestContext, files: Record<string, unknown>) {
@@ -33,6 +33,14 @@ test('case files are read by category, without private files and thresholds', as
     ],
   );
   assert.deepEqual(loadCases(await folderWith(t, {})), []);
+});
+
+test('the suite can be limited to some files', () => {
+  const all = ['compare', 'derived', 'points'].map((name) => ({ name, cases: [] }));
+  const names = (only?: string) => onlyCategories(all, only).map(({ name }) => name);
+  assert.deepEqual(names(), ['compare', 'derived', 'points']);
+  assert.deepEqual(names('points, compare'), ['points', 'compare']);
+  assert.throws(() => names('point'), /no file point\.json/);
 });
 
 test('a broken case file is refused', async (t) => {

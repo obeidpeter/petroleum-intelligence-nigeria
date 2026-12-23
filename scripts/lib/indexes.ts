@@ -7,6 +7,7 @@ import { isId } from '../../src/shared/ids.ts';
 export const featureFolders = [
   'src/web/pages',
   'src/assistant/intents',
+  'src/assistant/taggers',
   'src/data/publish',
   'scripts/ingest',
 ];

@@ -777,7 +777,7 @@ const faults: Fault[] = [
   [
     'an unknown unit',
     crude((series) => (series.unit = 'kbd')),
-    /unit: "kbd" is not one of kb\/d, MMSCF/,
+    /unit: "kbd" is not one of kb\/d, mb\/d, MMSCF/,
   ],
   [
     'a unit of another quantity',
@@ -885,7 +885,10 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
 
 test('dates that lie ahead are not limited', () => {
   const files = makeFiles();
-  withEvent({ yearly: '01-31', date: '2999-01-31' })(files);
+  withEvent((item) => {
+    delete item.yearly;
+    item.date = '2999-01-31';
+  })(files);
   withFees({ effectiveOn: '2999-01-01' })(files);
   alpha((asset) => (asset.reviewBy = '2999-01-01'))(files);
   assert.deepEqual(problemsOf(files, '2025-04-02'), []);

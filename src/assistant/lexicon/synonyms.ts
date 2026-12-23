@@ -1,0 +1,208 @@
+// Words that mean the same, as data. A question and the names in data/ go through the same tables,
+// so it does not matter which form a record uses.
+//
+// Only add a word here when it means the same in every question. A word that means something else
+// in some places belongs to a tagger, which can look at the words around it. A misspelt word needs
+// no entry: lexicon/spelling.ts reads it.
+
+/** Short forms with an apostrophe. "'s" after any other word shows an owner. */
+export const contractions: Record<string, string> = {
+  "what's": 'what is',
+  "who's": 'who is',
+  "where's": 'where is',
+  "when's": 'when is',
+  "how's": 'how is',
+  "that's": 'that is',
+  "there's": 'there is',
+  "here's": 'here is',
+  "it's": 'it is',
+  "he's": 'he is',
+  "she's": 'she is',
+  "let's": 'let us',
+  "i'm": 'i am',
+  "i'd": 'i would',
+  "i'll": 'i will',
+  "i've": 'i have',
+  "you're": 'you are',
+  "you've": 'you have',
+  "we're": 'we are',
+  "we've": 'we have',
+  "we'd": 'we would',
+  "they're": 'they are',
+  "they've": 'they have',
+  "can't": 'can not',
+  "won't": 'will not',
+  "don't": 'do not',
+  "doesn't": 'does not',
+  "didn't": 'did not',
+  "isn't": 'is not',
+  "aren't": 'are not',
+  "wasn't": 'was not',
+  "weren't": 'were not',
+  "hasn't": 'has not',
+  "haven't": 'have not',
+  "couldn't": 'could not',
+  "shouldn't": 'should not',
+  "wouldn't": 'would not',
+};
+
+/** Signs that are read as a word. */
+export const signWords: Record<string, string> = {
+  '%': 'percent',
+  '&': 'and',
+  '+': 'plus',
+  '₦': 'naira',
+  $: 'dollars',
+  '€': 'euros',
+  '£': 'pounds',
+};
+
+/** Units that people write without a space after the number. */
+export const attachedUnits: ReadonlySet<string> = new Set(
+  'kg kgs kb mb bn m k t l km months month years year days day bpd bopd kbpd mbpd naira percent'.split(
+    ' ',
+  ),
+);
+
+/**
+ * One or more words, and the words to read instead. The longest entry that fits is used, and an
+ * entry is not applied to its own result.
+ */
+export const synonyms: Record<string, string> = {
+  // Everyday Nigerian English and light Pidgin
+  wetin: 'what',
+  'wetin be': 'what is',
+  'wetin dey': 'what is',
+  abeg: 'please',
+  abegi: 'please',
+  biko: 'please',
+  ejo: 'please',
+  naija: 'nigeria',
+  '9ja': 'nigeria',
+  naijas: 'nigeria',
+  dey: 'is',
+  una: 'your',
+  dem: 'them',
+  sey: 'that',
+  wey: 'that',
+  'for inside': 'in',
+  // Yoruba for "word" or "matter", put before the subject of a question
+  oro: 'about',
+
+  // Short forms in messages
+  wat: 'what',
+  wats: 'what is',
+  whats: 'what is',
+  whos: 'who is',
+  wheres: 'where is',
+  hw: 'how',
+  whch: 'which',
+  u: 'you',
+  ur: 'your',
+  urs: 'yours',
+  r: 'are',
+  n: 'and',
+  nd: 'and',
+  frm: 'from',
+  btw: 'between',
+  btwn: 'between',
+  pls: 'please',
+  plz: 'please',
+  plse: 'please',
+  thx: 'thanks',
+  tnx: 'thanks',
+  dont: 'do not',
+  doesnt: 'does not',
+  didnt: 'did not',
+  cant: 'can not',
+  isnt: 'is not',
+  wasnt: 'was not',
+  hasnt: 'has not',
+  vs: 'versus',
+  diff: 'difference',
+  avg: 'average',
+  ave: 'average',
+  max: 'maximum',
+  min: 'minimum',
+  pct: 'percent',
+  'per cent': 'percent',
+  yr: 'year',
+  yrs: 'years',
+  mth: 'month',
+  mths: 'months',
+  mnth: 'month',
+  qtr: 'quarter',
+  prod: 'production',
+  govt: 'government',
+  fg: 'federal government',
+  coy: 'company',
+  biz: 'business',
+
+  // Requests. "Will" in any other place asks about the future.
+  'will you': 'please',
+  'i will': 'i',
+
+  // Spelling. Three letters are too few to be corrected.
+  gass: 'gas',
+  utilization: 'utilisation',
+  utilized: 'utilised',
+  utilize: 'utilise',
+  license: 'licence',
+  licenses: 'licences',
+  licenced: 'licensed',
+  licencing: 'licensing',
+  liter: 'litre',
+  liters: 'litres',
+  ton: 'tonne',
+  tons: 'tonnes',
+  center: 'centre',
+  fiber: 'fibre',
+  program: 'programme',
+  sulfur: 'sulphur',
+  liquified: 'liquefied',
+  organization: 'organisation',
+  authorization: 'authorisation',
+};
+
+/**
+ * Words with one meaning in questions about figures. Used to recognise the name of a measure in
+ * another order or form: "how much gas did Nigeria sell locally" has every word of "domestic gas
+ * sales". The first word stands for the others.
+ */
+export const wordFamilies: readonly string[] = [
+  'production produce produces produced producing output outputs',
+  'sales sale sell sells selling sold',
+  'domestic domestically local locally',
+  'imports import imported importing',
+  'exports export exported exporting',
+  'flared flare flares flaring',
+  'consumption consume consumes consumed consuming',
+  'supply supplies supplied supplying',
+  'delivered deliver delivers delivering delivery deliveries',
+  'utilised utilise utilising utilisation',
+  'use uses used using usage',
+];
+
+/** Phrases that mean "domestic" when a measure has that word in its name, and nothing otherwise. */
+export const domesticPhrases: readonly string[] = [
+  'at home',
+  'here at home',
+  'inside nigeria',
+  'within nigeria',
+  'inside the country',
+  'within the country',
+  'in the domestic market',
+  'in the local market',
+  'to the domestic market',
+  'to the local market',
+];
+
+/**
+ * What a product means when a question names nothing else about it: "oil in June" asks for oil
+ * production. The phrase is looked up among the names of measures. Without a match, the word stays
+ * a part of a name, and the visitor is asked.
+ */
+export const bareProducts: Record<string, string> = {
+  oil: 'oil production',
+  gas: 'gas production',
+};
