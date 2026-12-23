@@ -1,5 +1,5 @@
 // What questions mean for the topics tagger: which of them ask about a subject that the site does
-// not cover, and which only sound like it. The list was written before the tagger. "Hard" are the
+// not cover, and which only sound like it. Most of it was written before the tagger; questions that the tagger first read wrongly were added. "Hard" are the
 // questions that a search for the names of the topics would miss or read wrongly.
 
 interface Questions {
@@ -34,6 +34,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'When will the price of fuel come down?',
       'how much be gas',
       'cost of 1 litre of petrol',
+      'NNPC filling station pump price',
+      'dem don increase fuel price again?',
     ],
   },
   'crude-prices': {
@@ -49,6 +51,9 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'What did Bonny Light sell for in June?',
       'crude oil prise trend',
       'How many dollars per barrel did our oil fetch in August?',
+      'how many dollars per barrel',
+      'crude price vs production 2026',
+      'how much does a barrel of Bonny Light cost',
     ],
   },
   'other-crude-prices': {
@@ -76,6 +81,12 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'how many cargoes did Nigeria lift in September',
       'why is the CBN crude export figure always 0.45 below production',
       'Where does Nigerian crude go?',
+      'which countries import Nigerian crude',
+      'how many cargoes left Nigeria in June',
+      'where do they sell our crude oil',
+      'does India still buy Nigerian oil',
+      'how much crude oil una dey send abroad',
+      'nigeria crude exports to europe this year',
     ],
   },
   'crude-export-permit': {
@@ -105,6 +116,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'How much kerosene was brought in from abroad?',
       'Does Dangote import crude oil?',
       'At which ports is petrol discharged?',
+      'who are the companies bringing in diesel',
+      'which country do we buy petrol from',
     ],
   },
   demand: {
@@ -115,6 +128,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Is there enough gas to meet demand?',
       'how much cooking gas do Nigerians require in a year',
       'Is LPG supply keeping up with demand?',
+      'petrol consumption in 2026',
+      'do we have enough gas for power plants',
     ],
   },
   'field-production': {
@@ -135,6 +150,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'What share of national output is Bonga?',
       'rank the oil fields by output',
       'Which of our fields pumped the most in 2025?',
+      'which oil field is the most productive',
+      'how much oil comes from Forcados field',
     ],
   },
   'operator-production': {
@@ -157,6 +174,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'crude output of joint ventures vs PSC',
       'oil from Aiteo in 2026',
       'Did production at Oando rise in July?',
+      "marginal field operators' production",
+      "indigenous companies' share of production",
     ],
   },
   'state-production': {
@@ -179,6 +198,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Offshore crude oil production in June 2026',
       'rank the states by crude output',
       'deepwater oil output for 2025',
+      'Can you break oil production down by state?',
+      'is Akwa Ibom the largest oil producing state',
     ],
   },
   'other-countries': {
@@ -197,6 +218,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Compare Nigerian and Libyan crude output',
       'What is OPEC production this month?',
       'Which country produces the most gas?',
+      'which African country has the most oil',
+      'what is OPEC total production',
     ],
   },
   'refinery-output': {
@@ -215,6 +238,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'How much crude did Dangote refine in October?',
       'warri refinery petrol production',
       'How much fuel do local refineries turn out?',
+      'what volume of petrol does Dangote Refinery supply',
+      'capacity utilisation of Warri refinery in June',
     ],
   },
   'asset-activity': {
@@ -235,6 +260,10 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'how many mscf did ANOH process in august',
       'Is there a queue at NIPCO depot?',
       'How much fuel is left in Suleja depot?',
+      'how much crude went through Forcados terminal in June',
+      'how many ships are at Bonny terminal',
+      'when last did a ship load at Brass terminal',
+      'how much gas did the AKK pipeline carry in June',
     ],
   },
   reserves: {
@@ -270,6 +299,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'How many companies paid gas flaring penalty in 2025 and how much did they pay',
       'How much tax did oil companies pay last year?',
       'What does crude contribute to the federal budget?',
+      'how much tax did Shell pay',
+      'how much did NNPC pay to the federation',
     ],
   },
   'oil-theft': {
@@ -285,6 +316,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'How much do we lose to illegal bunkering?',
       'volume of oil lost to pipeline vandalism',
       'Is oil theft going down?',
+      'barrels lost to thieves in 2026',
+      'crude theft numbers',
     ],
   },
   'opec-quota': {
@@ -298,6 +331,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'What is our quota for 2027?',
       'how many times did we pass opec quota this year',
       'What was the production ceiling in August?',
+      'how many times did we exceed the quota',
     ],
   },
   'flaring-detail': {
@@ -309,6 +343,20 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Which fields still flare gas?',
       'gas flared at Bonga in 2025',
       'Where are the flare stacks in Delta State?',
+    ],
+  },
+  // This subject comes with the page about how spills are counted.
+  'oil-spills': {
+    plain: [
+      'How many oil spills happened in 2026?',
+      'oil spill statistics',
+      'number of oil spills',
+    ],
+    hard: [
+      'how much oil spill for 2025',
+      'What causes most oil spills?',
+      'Do oil spills pollute rivers?',
+      'total spillage last year, any figure?',
     ],
   },
   'spill-detail': {
@@ -325,6 +373,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       "How many of Shell's spills were sabotage?",
       'Where was the last oil spill?',
       'compensation for oil spill victims',
+      'where did oil spill this month',
+      'oil spill in Bodo',
     ],
   },
   'rig-detail': {
@@ -339,7 +389,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
   },
   'licence-holders': {
     plain: [
-      'Who owns OML 29?',
+      'Who owns OML 17?',
       'list of oil block owners',
       'licence holders in Nigeria',
       'Who holds the most oil licences?',
@@ -350,6 +400,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Who are the owners of the marginal fields?',
       'who own oil block for Nigeria',
       'Which companies have an OPL?',
+      'names of companies with oil blocks',
+      'who are the holders of the new PPLs',
     ],
   },
   causes: {
@@ -368,6 +420,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'why crude low like this for february',
       'Explain the fall in gas production in July',
       'How did the new pipeline affect domestic gas sales?',
+      'is the drop in production because of theft',
+      'what happened to gas sales in August',
     ],
   },
   forecasts: {
@@ -413,6 +467,9 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'How much does a filling station owner earn?',
       'Which of these businesses makes the most money?',
       'Will I make money from CNG conversion?',
+      'what margin do marketers make on petrol',
+      'which one dey bring money pass, gas or petrol',
+      'how much can a filling station make in a month',
     ],
   },
   'permit-timelines': {
@@ -428,6 +485,9 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'I don apply for licence since June, when e go come out?',
       'How many weeks does CAC registration take?',
       'Is NMDPRA slow to approve licences?',
+      'I applied for a service permit 6 weeks ago, how much longer',
+      'why is my permit delayed',
+      'approval is taking too long, what is the normal time',
     ],
   },
   'other-business-routes': {
@@ -446,6 +506,10 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'cost to build a mini refinery',
       'I wan start bitumen business',
       'How do I get into jet fuel supply?',
+      'gas processing plant business, how do I start',
+      'how to become a petroleum importer',
+      'what does it cost to build a jetty',
+      'how much does a small refinery cost to build',
     ],
   },
   suppliers: {
@@ -461,6 +525,10 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Recommend a contractor to build my filling station',
       'phone number of a diesel dealer in Lagos',
       'which company makes LPG tanks in Nigeria',
+      'who can sell me a skid plant',
+      'where I fit buy gas tank',
+      'recommend a good tank fabricator',
+      'give me contacts of CNG conversion centres',
     ],
   },
   funding: {
@@ -476,6 +544,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'I no get capital, who fit help me?',
       'How do I raise capital for a CNG station?',
       'Who can invest in my filling station?',
+      'where can i get a loan for gas business',
     ],
   },
   people: {
@@ -492,6 +561,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'NUPRC chief executive name',
       'Who is the minister of state for petroleum?',
       'Who leads Seplat?',
+      'who be oga for NNPC',
+      'current minister of petroleum',
     ],
   },
   jobs: {
@@ -503,6 +574,9 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'internship for chemical engineering students',
       'How much do rig workers earn?',
       'when is nnpc recuitment starting',
+      'I be welder, I need work for refinery',
+      'how can I work with NUPRC',
+      'does Shell have any openings',
     ],
   },
   'off-topic': {
@@ -521,6 +595,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'cooking oil price',
       'How do I renew my passport?',
       'bitcoin price',
+      'how do i cook egusi soup',
     ],
   },
   'unmapped-asset': {
@@ -530,6 +605,8 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'Show me filling stations in Ikeja',
       'Kainji dam power station',
       'nearest cooking gas plant to me',
+      'gas station around Lekki',
+      'where can i refill gas near me',
     ],
   },
 };
@@ -569,7 +646,6 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'How many rigs are active in Nigeria?',
     'rig count for November',
     'How much gas was flared in August?',
-    'How many oil spills happened in 2026?',
     'How many days of petrol stock does Nigeria have?',
     'What was oil production in March 2027?',
     'oil production this month',
@@ -593,6 +669,10 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'pressure test for gas plant tank na how much',
     'How much is the levy on petrol?',
     'What is the penalty for selling petrol without a licence?',
+    'How much is crude oil production?',
+    'how much is gas production',
+    'what is the domestic base price of gas',
+    'what is the reserve price in a bid round',
   ],
   'who sets, regulates or publishes something': [
     'who set fuel price for Nigeria now, government or marketers?',
@@ -610,6 +690,8 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'Who licenses oil exploration?',
     'Who monitors gas flaring?',
     'Who sets the OPEC quota for Nigeria?',
+    'which body represents oil producing countries',
+    'who controls the price of petrol',
   ],
   'the meaning of a word': [
     'What is pump price?',
@@ -642,6 +724,9 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'what is price deregulation',
     'Which activities count as midstream?',
     'What is the API gravity of Bonny Light?',
+    'how is profit oil shared under a production sharing contract',
+    'what is a margin in a pricing template',
+    'what is the difference between a supplier and a wholesaler of gas',
   ],
   'a record on the map': [
     'who operates agbami',
@@ -682,6 +767,10 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'Does any pipeline reach Kano?',
     'Dangote refinery and petrochemicals',
     'Who operates OML 118?',
+    'Who owns OML 29?',
+    'what does Escravos terminal load',
+    'who owns OML 42',
+    'Where are the gas processing plants?',
   ],
   'a business route, a permit or a supplier of the visitor': [
     'How do I register as a supplier to oil companies?',
@@ -704,6 +793,11 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'NMDPRA permit for petroleum haulage',
     'how many months of working capital do I need',
     'How do I get my first customer?',
+    'what do i need to register as vendor with oil companies',
+    'documents needed to supply equipment to an oil company',
+    'how much money do I need to open gas shop',
+    'where can i find the filling station requirements',
+    'which licence for a depot',
   ],
   'the Act, a deadline or a licensing round': [
     'how long does nmdpra have to decide my licence application',
@@ -734,6 +828,11 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'Who appoints the chief executive of the Commission?',
     'What does the law say about gas exports?',
     'How many blocks are on offer in 2026?',
+    'who are the investors in NLNG',
+    'can government sell its shares in NNPC',
+    'how does crude theft affect host communities',
+    'what share of jobs must go to Nigerians',
+    'does the Act allow crude oil to be exported without a permit',
   ],
   'this site and how figures differ': [
     'Why does the gas data stop earlier than the oil data?',
@@ -758,6 +857,8 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'where do u get ur oil numbers from',
     'What data do you cover?',
     'hello',
+    'is this site investment advice',
+    'Where does your gas data come from?',
   ],
 };
 
