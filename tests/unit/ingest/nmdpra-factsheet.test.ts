@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import extractor from '../../../scripts/ingest/nmdpra-factsheet/index.ts';
+import { readChange } from '../../../scripts/ingest/nmdpra-factsheet/page.ts';
 import { LayoutError } from '../../../scripts/ingest/extractor.ts';
 import { toInputFile } from '../../../scripts/lib/input-files.ts';
 import { makePdf, type PrintedText } from '../../fixtures/pdf.ts';
@@ -44,9 +45,13 @@ test('the table gives the month and the one before, and the charts the earlier o
     [
       [44, true],
       [13, true],
-      [26, true],
-      [12, true],
+      [18, true],
+      [10, true],
+      [8, true],
+      [2, true],
+      [2, true],
       [11, true],
+      [0, true],
     ],
   );
   const figure = await readFigures(table);
@@ -102,7 +107,10 @@ test('no figure for the export plant, for propane or for one company is taken', 
 
 test('the cards of September 2026 give the same figures', async () => {
   const { documents, checks } = await read(cards);
-  assert.ok(checks.every(({ ok }) => ok));
+  assert.deepEqual(
+    checks.filter(({ ok }) => !ok),
+    [],
+  );
   assert.equal(documents[0]?.release.covers.from, '2025-09');
   const figure = await readFigures(cards);
   assert.deepEqual(figure('crude-to-refineries', '2026-09'), [0.72, 'provisional']);
@@ -154,7 +162,27 @@ const failures: [name: string, sheet: FactSheet, check: RegExp][] = [
   [
     'a chart has another figure than the highlights',
     { ...table, edit: swap('5.7', '5.9', 5) },
+    /the LPG chart and pages have the same volumes as the highlights/,
+  ],
+  [
+    'the petrol chart has another figure than the highlights',
+    { ...table, edit: swap('48.0', '48.2', 3) },
     /the charts repeat the highlights/,
+  ],
+  [
+    'an LPG volume differs by as little as 0.1',
+    { ...table, edit: swap('5.7', '5.8', 5) },
+    /the LPG chart and pages have the same volumes as the highlights/,
+  ],
+  [
+    'the gas supply in the highlights is wrong by 0.05',
+    { ...table, edit: swap(print('gas', 12), (Number(print('gas', 12)) + 0.05).toFixed(3), 2) },
+    /^November 2026: the gas chart has the same supply as the highlights$/,
+  ],
+  [
+    'the crude oil in the highlights is not that of the whole month',
+    { ...table, edit: swap('0.720', '0.722', 2) },
+    /^November 2026: the crude oil of the month, divided by its days, is the daily average$/,
   ],
   [
     'the page of stock has another figure than the highlights',
@@ -178,6 +206,38 @@ for (const [name, sheet, check] of failures)
     const failed = checks.filter(({ ok }) => !ok).map((item) => item.name);
     assert.match(failed.join(), check);
   });
+
+test('the gas use of a group is compared with the change that the issue prints', async () => {
+  const october: FactSheet = { ...table, month: '2026-10' };
+  const last = async (...sheets: FactSheet[]) =>
+    (await read(...sheets)).checks.filter(({ name }) => /gas use by sector/.test(name));
+  const [november, before] = await last(october, table);
+  assert.deepEqual([november?.compared, november?.ok, november?.exceptions], [3, true, []]);
+  // October has no September beside it, and the output says so.
+  assert.deepEqual([before?.compared, before?.ok], [0, true]);
+  assert.match(
+    before?.exceptions.join() ?? '',
+    /^gas-to-power, gas-to-commercial, gas-to-industry: not compared, because the issue of September 2026 is not among the files\. Check them by eye$/,
+  );
+  for (const [figure, wrong] of [
+    ['0.512', '0.612'],
+    ['0.623', '0.629'],
+    ['0.534', '0.524'],
+  ] as const) {
+    const [check] = await last(october, { ...table, edit: swap(figure, wrong, 9) });
+    assert.equal(check?.ok, false, `${figure} read as ${wrong}`);
+  }
+  // An issue two months older does not help.
+  const [gap] = await last({ ...table, month: '2026-09' }, table);
+  assert.equal(gap?.compared, 0);
+});
+
+test('the printed change has the sign of its arrow', () => {
+  assert.equal(readChange('▲', '16%', 'gas'), 16);
+  assert.equal(readChange('▼', '4%', 'gas'), -4);
+  assert.equal(readChange('▼', '<1%', 'gas'), -0.5);
+  assert.throws(() => readChange('', 'new', 'gas to power'), /gas to power: "new" is not a change/);
+});
 
 const move =
   (matches: (text: PrintedText, page: number) => boolean, x: number, y = 0): Edit =>
@@ -332,6 +392,15 @@ const layouts: [name: string, sheet: FactSheet, message: RegExp][] = [
     'a group of gas users is missing',
     { ...table, edit: swap('Gas to commercial', 'Gas to homes') },
     /the list of gas use by sector has no figure for gas to commercial/,
+  ],
+  [
+    'the chart of crude oil is in another unit',
+    {
+      ...cards,
+      edit: (text, page) =>
+        page === 10 ? { ...text, text: text.text.replace('BARRELS', 'TONNES') } : text,
+    },
+    /the chart of crude oil receipts is not in the expected unit/,
   ],
 ];
 for (const [name, sheet, message] of layouts)

@@ -7,6 +7,16 @@ export const centreOf = ({ x, width }: PdfText): number => x + width / 2;
 
 export const isFigure = ({ text }: PdfText): boolean => /^\d+(\.\d+)?$/.test(text);
 
+/**
+ * The printed change against the month before, in percent: "▼" and "4%" give -4. "<1%" stands for
+ * less than one, so half a percent is the closest.
+ */
+export function readChange(arrow: string, printed: string, where: string): number {
+  const [, less, size] = /^(<?)(\d+)%$/.exec(printed) ?? [];
+  expectLayout(size !== undefined, `${where}: "${printed}" is not a change in percent`);
+  return (less ? 0.5 : Number(size)) * (arrow === '▼' ? -1 : 1);
+}
+
 /** One line for each row, with the texts of a row joined. */
 export const linesOf = (texts: readonly PdfText[]): string[] =>
   rowsOf(texts).map((row) => row.map(({ text }) => text).join(' '));

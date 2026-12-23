@@ -1,6 +1,12 @@
 // Writes a small fact sheet in the two layouts of the publisher, with made-up figures.
 import { makePdf, type PrintedText } from '../../fixtures/pdf.ts';
-import { addMonths, daysInMonth, formatPeriod, periodRange } from '../../../src/shared/periods.ts';
+import {
+  addMonths,
+  monthsBetween,
+  daysInMonth,
+  formatPeriod,
+  periodRange,
+} from '../../../src/shared/periods.ts';
 
 export type Style = 'cards' | 'table';
 
@@ -51,8 +57,13 @@ export function print(name: string, at: number): string {
   return parts.reduce((sum, part) => sum + figures[part](at), 0).toFixed(digits);
 }
 
-/** The gas use by sector, which an issue prints for its own month only. */
-export const sectors = { 'Gas-to-Power': '0.512', Commercial: '0.623', Industries: '0.534' };
+/** The gas use by sector in November 2026. Each group gets 0.02 more every month. */
+const sectors = { power: 0.512, commercial: 0.623, industry: 0.534 };
+/** The figure of the month, and the change against the month before without its sign. */
+function printSector(name: keyof typeof sectors, month: string): [string, string] {
+  const now = sectors[name] + 0.02 * monthsBetween('2026-11', month);
+  return [now.toFixed(3), `${Math.round((0.02 / (now - 0.02)) * 100)}%`];
+}
 
 // ---------- Texts ----------
 
@@ -70,27 +81,31 @@ interface Chart {
   months: string[];
   /** The figure at the top of the axis. */
   highest: number;
+  /** The total and the two parts, when they are not those of `name`. */
+  bar?: (own: number, month: string) => [string, string, string];
 }
 
-function drawChart({ title, subtitle, top, name, months, highest }: Chart): PrintedText[] {
+function drawChart({ title, subtitle, top, name, months, highest, bar }: Chart): PrintedText[] {
   const zero = top + 230;
   const scale = 180 / highest;
   const x = (index: number) => 95 + index * 34.5;
   const first = 13 - months.length;
   const [lower, upper] = totals[name] ?? [];
-  const bars = months.flatMap((_, index): PrintedText[] => {
+  const bars = months.flatMap((month, index): PrintedText[] => {
     const own = index + first;
-    const total = print(name, own);
+    const [total, low, high] = bar?.(own, month) ?? [
+      print(name, own),
+      ...([lower, upper].map((part) => (part ? print(part, own) : '')) as [string, string]),
+    ];
     const label = (text: string, middle: number, size = 9) =>
       centred(text, x(index), zero - middle * scale, size);
-    const [low, high] = [lower, upper].map((part) => (part ? print(part, own) : '0'));
     return [
       // The September issue prints the totals twice.
       label(total, Number(total) + 8 / scale),
       label(total, Number(total) + 8 / scale),
-      ...(lower ? [label(low ?? '', Number(low) / 2, 8)] : []),
+      ...(low ? [label(low, Number(low) / 2, 8)] : []),
       // A part that is too small has no figure.
-      ...(upper && Number(high) >= 1 ? [label(high ?? '', Number(low) + Number(high) / 2, 8)] : []),
+      ...(Number(high) >= 1 ? [label(high, Number(low) + Number(high) / 2, 8)] : []),
     ];
   });
   return [
@@ -367,16 +382,34 @@ export function makeFactSheet({ month, style, edit }: FactSheet): Buffer {
       at(`DAILY AVERAGE · BCF/D · VS ${before.toUpperCase()}`, 71, 379, 7),
       at('Gas Export', 343, 367, 10.9),
       ...[
-        [isTable ? 'Gas-to-Power' : 'Gas-to-power', sectors['Gas-to-Power']],
-        ['Gas to commercial', sectors.Commercial],
-        [isTable ? 'Gas Based Industries' : 'Gas-based industries', sectors.Industries],
-      ].flatMap(([name = '', value = ''], index) => [
+        [isTable ? 'Gas-to-Power' : 'Gas-to-power', ...printSector('power', month)],
+        ['Gas to commercial', ...printSector('commercial', month)],
+        [
+          isTable ? 'Gas Based Industries' : 'Gas-based industries',
+          ...printSector('industry', month),
+        ],
+      ].flatMap(([name = '', value = '', change = ''], index) => [
         at(name, 68, 406 + index * 24),
         at(value, 200, 406.8 + index * 24, 10.9),
         at('^', 250, 405.5 + index * 24),
-        at('4%', 261, 405.5 + index * 24),
+        at(change, 261, 405.5 + index * 24),
       ]),
     ],
+    drawChart({
+      title: isTable
+        ? 'Crude Oil Received by Domestic Refineries'
+        : 'Crude receipt by refineries: domestic and import',
+      subtitle: `${isTable ? 'CRUDE RECEIPT BY REFINERIES: DOMESTIC AND IMPORT (MB)' : 'MILLION BARRELS PER MONTH'} · JAN - ${short(month)} ${year}`,
+      top: 90,
+      name: 'crude',
+      months: gas,
+      highest: 25,
+      // The chart has the barrels of the whole month.
+      bar: (own, period) => {
+        const total = figures.crude(own) * daysInMonth(period);
+        return [total.toFixed(2), (total * 0.8).toFixed(2), (total * 0.2).toFixed(2)];
+      },
+    }),
   ];
   const cover = [
     at('Fact Sheet', 39, 262, 20),

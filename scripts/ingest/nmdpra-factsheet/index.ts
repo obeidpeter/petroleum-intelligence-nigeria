@@ -1,6 +1,6 @@
 // The monthly fact sheet of the NMDPRA, in the layout with text that started in September 2026.
 // docs/refresh/nmdpra-factsheet.md tells how to load an issue, and what the older issues need.
-import { addMonths, formatPeriod } from '../../../src/shared/periods.ts';
+import { addMonths, daysInMonth, formatPeriod } from '../../../src/shared/periods.ts';
 import { readPdf, rowsOf, type PdfText } from '../../lib/pdf.ts';
 import {
   compare,
@@ -15,7 +15,15 @@ import {
 } from '../extractor.ts';
 import { readChart, type Bar } from './chart.ts';
 import { products, readHighlights, type Highlights, type Product } from './highlights.ts';
-import { centreOf, cleanTexts, findText, isFigure, linesOf, readIssueMonth } from './page.ts';
+import {
+  centreOf,
+  cleanTexts,
+  findText,
+  isFigure,
+  linesOf,
+  readChange,
+  readIssueMonth,
+} from './page.ts';
 
 /** Which row of the highlights belongs to which series. */
 const highlightSeries: Record<string, string> = {
@@ -117,7 +125,11 @@ export default {
         })),
       };
     });
-    return { documents, checks: issues.flatMap(({ checks }) => checks) };
+    const checks = issues.flatMap(({ checks: own, ...issue }, index) => [
+      ...own,
+      compareSectors(issue, issues[index + 1]),
+    ]);
+    return { documents, checks };
   },
 } satisfies Extractor;
 
@@ -125,6 +137,8 @@ interface Issue {
   file: InputFile;
   month: string;
   observations: ExtractedObservation[];
+  /** The gas use of each group in the month of the issue. */
+  sectors: Sector[];
   checks: Check[];
 }
 
@@ -157,12 +171,13 @@ async function readIssue(file: InputFile): Promise<Issue> {
   const repeated: Pair[] = [];
   const sums: Pair[] = [];
   const stockSums: Pair[] = [];
-  /** Compares a figure of a chart with the one in the highlights, when both are there. */
-  const confirm = (key: string, period: string, value: number | undefined) => {
+  /** Pairs a figure of a chart with the one in the highlights, when both are there. */
+  const confirm = (key: string, period: string, found: number | undefined): Pair[] => {
     const highlight = highlights.get(key);
     const expected = period === month ? highlight?.now : highlight?.before;
-    if (period >= before && expected !== undefined && value !== undefined)
-      repeated.push({ at: `${key}, ${period}`, found: value, expected });
+    return period < before || expected === undefined || found === undefined
+      ? []
+      : [{ at: `${key}, ${period}`, found, expected }];
   };
   for (const chart of charts) {
     const [lowerKey, upperKey] = 'parts' in chart ? chart.parts : [];
@@ -176,7 +191,7 @@ async function readIssue(file: InputFile): Promise<Issue> {
       ];
       for (const [key, value] of parts) {
         if (key === undefined) continue;
-        confirm(key, period, value);
+        repeated.push(...confirm(key, period, value));
         add(highlightSeries[key], period, value);
       }
       if (lower !== undefined && upper !== undefined)
@@ -189,18 +204,24 @@ async function readIssue(file: InputFile): Promise<Issue> {
   }
 
   const gas = readGasChart(pages, month);
-  for (const { period, total } of gas) {
-    confirm('gas', period, total);
-    add('gas-supply', period, total);
-  }
+  for (const { period, total } of gas) add('gas-supply', period, total);
   const sectors = readSectors(pages, before);
-  for (const [series, value] of Object.entries(sectors)) add(series, month, value);
+  for (const { series, value } of sectors) add(series, month, value);
+
+  const onPages = [
+    ...pairUp('supply', readReceipts(pages), highlights),
+    ...pairUp('stock', days, highlights),
+    ...pairUp('consumption', readConsumption(pages), highlights),
+  ];
+  // The volumes of LPG are so small that 0.1 would be a large mistake.
+  const isLpgVolume = ({ at }: Pair) => at.startsWith('LPG') && !at.startsWith('LPG stock');
 
   const observations = [...found.values()];
   return {
     file,
     month,
     observations,
+    sectors,
     checks: [
       compare(
         `${formatPeriod(month)}: domestic supply and imports make up the receipts`,
@@ -219,18 +240,38 @@ async function readIssue(file: InputFile): Promise<Issue> {
         0.1,
         { unit: 'days' },
       ),
-      compare(`${formatPeriod(month)}: the charts repeat the highlights`, repeated, 0.1, {
-        unit: 'in the unit of each row',
-      }),
+      compare(
+        `${formatPeriod(month)}: the charts repeat the highlights`,
+        repeated.filter((pair) => !isLpgVolume(pair)),
+        0.1,
+        { unit: 'million litres a day or days' },
+      ),
       compare(
         `${formatPeriod(month)}: the pages of receipts, stock and consumption repeat the highlights`,
-        [
-          ...pairUp('supply', readReceipts(pages), highlights),
-          ...pairUp('stock', days, highlights),
-          ...pairUp('consumption', readConsumption(pages), highlights),
-        ],
+        onPages.filter((pair) => !isLpgVolume(pair)),
         0.1,
-        { unit: 'in the unit of each row' },
+        { unit: 'million litres a day or days' },
+      ),
+      compare(
+        `${formatPeriod(month)}: the LPG chart and pages have the same volumes as the highlights`,
+        [...repeated, ...onPages].filter(isLpgVolume),
+        0,
+        { unit: 'thousand tonnes a day' },
+      ),
+      compare(
+        `${formatPeriod(month)}: the gas chart has the same supply as the highlights`,
+        gas.flatMap(({ period, total }) => confirm('gas', period, total)),
+        0,
+        { unit: 'billion cubic feet a day' },
+      ),
+      // The highlights have a day of the month on average, and the chart has the whole month.
+      compare(
+        `${formatPeriod(month)}: the crude oil of the month, divided by its days, is the daily average`,
+        readCrudeChart(pages, month).flatMap(({ period, total }) =>
+          confirm('crude', period, total / daysInMonth(period)),
+        ),
+        0.001,
+        { unit: 'million barrels a day' },
       ),
       compare(
         `${formatPeriod(month)}: domestic gas and gas for export plants make up the gas supply`,
@@ -343,6 +384,20 @@ function readConsumption(pages: PdfText[][]): Map<Product, number> {
   return readByProduct(area, figures, name);
 }
 
+// ---------- Crude oil ----------
+
+/** The crude oil that refineries received in each month of the year, in million barrels. */
+const readCrudeChart = (pages: PdfText[][], month: string): Bar[] =>
+  readChart(pages, {
+    name: 'crude oil receipts',
+    title:
+      /^(Crude receipt by refineries: domestic and import|Crude Oil Received by Domestic Refineries)$/,
+    unit: /MILLION BARRELS PER MONTH|DOMESTIC AND IMPORT \(MB\)/,
+    from: `${month.slice(0, 4)}-01`,
+    to: month,
+    hasParts: true,
+  });
+
 // ---------- Gas ----------
 
 const gasTitle = /^Natural gas utilisation in Nigeria/i;
@@ -367,8 +422,15 @@ const sectorNames: Record<string, RegExp> = {
   'gas-to-industry': /^gas[- ]based[- ]industries$/i,
 };
 
+interface Sector {
+  series: string;
+  value: number;
+  /** The change against the month before that the issue prints, in percent. */
+  change: number;
+}
+
 /** The gas delivered to three groups of users. The issue prints only its own month. */
-function readSectors(pages: PdfText[][], before: string): Record<string, number> {
+function readSectors(pages: PdfText[][], before: string): Sector[] {
   const name = 'list of gas use by sector';
   const { texts, title } = findText(pages, /^Sectoral gas utilisation$/i, name);
   const start = linesOf(
@@ -380,15 +442,49 @@ function readSectors(pages: PdfText[][], before: string): Record<string, number>
     `the ${name} should be a daily average in Bcf/d against ${month}, not "${start}"`,
   );
   const rows = rowsOf(texts.filter(({ y }) => y > title.y + 16 && y < title.y + 160));
-  return Object.fromEntries(
-    Object.entries(sectorNames).map(([series, pattern]) => {
-      const row = rows.find(([first]) => first && pattern.test(first.text));
-      const figure = row?.[1];
-      expectLayout(
-        figure && isFigure(figure) && centreOf(figure) < 240,
-        `the ${name} has no figure for ${series.replaceAll('-', ' ')}`,
-      );
-      return [series, readNumber(figure.text, series)];
-    }),
-  );
+  return Object.entries(sectorNames).map(([series, pattern]) => {
+    const row = rows.find(([first]) => first && pattern.test(first.text));
+    const [, figure, arrow, change] = row ?? [];
+    const where = series.replaceAll('-', ' ');
+    expectLayout(
+      figure && isFigure(figure) && centreOf(figure) < 240,
+      `the ${name} has no figure for ${where}`,
+    );
+    return {
+      series,
+      value: readNumber(figure.text, series),
+      change: readChange(arrow?.text ?? '', change?.text ?? '', `the ${name}, ${where}`),
+    };
+  });
+}
+
+/**
+ * An issue prints the gas use of a group once. The only thing to compare it with is the change
+ * against the month before, which needs the issue of that month.
+ */
+function compareSectors(issue: Omit<Issue, 'checks'>, older: Issue | undefined): Check {
+  const { month, sectors } = issue;
+  const name = `${formatPeriod(month)}: the gas use by sector changed by the printed percentage`;
+  const unit = 'percentage points';
+  const before = addMonths(month, -1);
+  // Percentages are printed without decimals, and the figures behind them are rounded too.
+  const allowed = 0.7;
+  if (older?.month !== before) {
+    const missing = `${sectors.map(({ series }) => series).join(', ')}: not compared, because the issue of ${formatPeriod(before)} is not among the files. Check them by eye`;
+    return {
+      name,
+      compared: 0,
+      difference: 0,
+      at: '',
+      allowed,
+      unit,
+      ok: true,
+      exceptions: [missing],
+    };
+  }
+  const pairs = sectors.flatMap(({ series, value, change }) => {
+    const last = older.sectors.find((sector) => sector.series === series)?.value;
+    return last ? [{ at: series, found: (value / last - 1) * 100, expected: change }] : [];
+  });
+  return compare(name, pairs, allowed, { unit });
 }
