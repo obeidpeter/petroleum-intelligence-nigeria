@@ -17,10 +17,17 @@ test('text stays text and binary content keeps every byte', async () => {
   const text = Buffer.from('<p>"₦" \\ ` ${x} \u2028</p>');
   const binary = Buffer.from(Array.from({ length: 256 }, (_, byte) => byte));
   const files = new FileCollection();
-  files.add('/', text, 'index.html');
+  files.add('/', text, { name: 'index.html' });
+  files.add('/app-ABCD2345.js', text, { hashedPath: true });
   files.add('/icon.png', binary);
   assert.deepEqual(await load(files), {
     '/': { type: 'text/html; charset=UTF-8', hash: sha256(text), body: text.toString('utf8') },
+    '/app-ABCD2345.js': {
+      type: 'text/javascript; charset=UTF-8',
+      hash: sha256(text),
+      body: text.toString('utf8'),
+      hashedPath: true,
+    },
     '/icon.png': { type: 'image/png', hash: sha256(binary), body: new Uint8Array(binary) },
   });
 });
@@ -30,11 +37,14 @@ test('a folder is added at the same paths, and an absent folder is empty', async
   t.after(() => rm(folder, { recursive: true }));
   await mkdir(join(folder, 'images'));
   await writeFile(join(folder, 'robots.txt'), 'User-agent: *\n');
-  await writeFile(join(folder, 'images/logo.svg'), '<svg/>');
+  // Looks like a name with a hash, but nothing says that its content stays the same.
+  await writeFile(join(folder, 'images/logo-20261223.svg'), '<svg/>');
   const files = new FileCollection();
   await files.addFolder(folder);
   await files.addFolder(join(folder, 'absent'));
-  assert.deepEqual(Object.keys(await load(files)).toSorted(), ['/images/logo.svg', '/robots.txt']);
+  const loaded = await load(files);
+  assert.deepEqual(Object.keys(loaded).toSorted(), ['/images/logo-20261223.svg', '/robots.txt']);
+  for (const file of Object.values(loaded)) assert.equal(file.hashedPath, undefined);
 });
 
 test('an unknown extension and a repeated path are refused', () => {

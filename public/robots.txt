@@ -1,0 +1,3 @@
+# No crawler may read this site for now. Change this when the site is meant to be found in searches.
+User-agent: *
+Disallow: /

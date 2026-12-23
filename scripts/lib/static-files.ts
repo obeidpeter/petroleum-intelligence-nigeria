@@ -9,6 +9,7 @@ const contentTypes: Record<string, string> = {
   '.ico': 'image/x-icon',
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript; charset=UTF-8',
+  '.json': 'application/json; charset=UTF-8',
   '.png': 'image/png',
   '.svg': 'image/svg+xml; charset=UTF-8',
   '.txt': 'text/plain; charset=UTF-8',
@@ -17,17 +18,23 @@ const contentTypes: Record<string, string> = {
   '.xml': 'application/xml; charset=UTF-8',
 };
 
+interface AddOptions {
+  /** A file name with the extension that sets the type, for a path that has none. */
+  name?: string;
+  /** True when the path contains a hash of the content. Browsers then keep the file for a year. */
+  hashedPath?: boolean;
+}
+
 /** The files the worker will serve, by URL path. */
 export class FileCollection {
-  readonly #files = new Map<string, { type: string; content: Buffer }>();
+  readonly #files = new Map<string, { type: string; content: Buffer; hashedPath: boolean }>();
 
-  /** The type comes from the extension of `name`, or of the path when there is no name. */
-  add(path: string, content: Buffer, name = path): void {
+  add(path: string, content: Buffer, { name = path, hashedPath = false }: AddOptions = {}): void {
     const type = contentTypes[extname(name)];
     if (!type)
       throw new Error(`${name}: no content type is set for this extension in ${import.meta.url}`);
     if (this.#files.has(path)) throw new Error(`Two files would be served at ${path}`);
-    this.#files.set(path, { type, content });
+    this.#files.set(path, { type, content, hashedPath });
   }
 
   /** Adds every file under a folder at the same path on the site. The folder may be absent. */
@@ -48,13 +55,14 @@ export class FileCollection {
 
   /** A module whose default export is the worker's StaticFiles. */
   toModule(): string {
-    const entries = [...this.#files].map(([path, { type, content }]) => {
+    const entries = [...this.#files].map(([path, { type, content, hashedPath }]) => {
       const hash = createHash('sha256').update(content).digest('hex');
       // Text is stored as it is. Anything else is decoded once, when the worker starts.
       const body = type.includes('charset=')
         ? JSON.stringify(content.toString('utf8'))
         : `bytes("${content.toString('base64')}")`;
-      return `${JSON.stringify(path)}: { type: ${JSON.stringify(type)}, hash: "${hash}", body: ${body} }`;
+      const flag = hashedPath ? ', hashedPath: true' : '';
+      return `${JSON.stringify(path)}: { type: ${JSON.stringify(type)}, hash: "${hash}", body: ${body}${flag} }`;
     });
     return [
       'const bytes = (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));',
