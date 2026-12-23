@@ -9,9 +9,9 @@
   "frequency": "monthly",
   "geography": "NG",
   "grain": "national",
-  "source": "gas",
+  "source": "nuprc-gas-production-status",
   "description": "Gas put to a use in the month and not flared: field use, domestic sales and export sales together.",
-  "method": "NUPRC prints this total, and it equals the sum of the three uses in every month. NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "method": "NUPRC publishes a table for each year. The table prints this total, which equals the sum of the three uses in every month. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas",
   "display": {
     "unit": "Bscf/d",

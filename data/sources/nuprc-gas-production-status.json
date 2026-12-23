@@ -12,7 +12,7 @@
   "geography": "Nigeria, national",
   "units": "Million standard cubic feet per month (MMSCF)",
   "method": "Nine volumes are read from the workbooks for 2021 to 2024 and the PDFs for 2025 and 2026, and kept to two decimals. Shares are calculated from the volumes. NUPRC notes that provisional figures may change after a quarterly reconciliation.",
-  "gaps": "September to December 2026 were not published on the day of checking. October to December of 2024 and of 2025 are still marked provisional. There is no split by company, terrain or state. The 2025 annual report gives more flaring for October to December 2025, by 13.5% to 33.5%. The PDF listed as 2022 holds January to June 2024, so the 2022 workbook is used. The workbooks for 2021 to 2023 show their year only in the name of the worksheet.",
+  "gaps": "September to December 2026 were not published on the day of checking. October to December of 2024 and of 2025 are still marked provisional. There is no split by company, terrain or state. The 2025 annual report gives more flaring for October to December 2025, by 13.5% to 33.5%. The 2024 annual report gives 5.1% less flaring for October 2024. The PDF listed as 2022 holds January to June 2024, so the 2022 workbook is used. The workbooks for 2021 to 2023 show their year only in the name of the worksheet.",
   "frequency": "Monthly table, updated irregularly",
   "checkedOn": "2026-12-23",
   "terms": {

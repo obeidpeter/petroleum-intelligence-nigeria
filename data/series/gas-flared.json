@@ -9,9 +9,9 @@
   "frequency": "monthly",
   "geography": "NG",
   "grain": "national",
-  "source": "gas",
+  "source": "nuprc-gas-production-status",
   "description": "Gas burnt off in the month instead of being used or sold. The table has no column for gas that is vented without burning.",
-  "method": "NUPRC’s 2025 annual report gives more flaring for every month of 2025: 0.2% to 2.7% more from January to September and 13.5% to 33.5% more from October to December. NUPRC does not say which figures are final. NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. NUPRC’s annual reports give other figures for flaring. The report for 2025 gives more for every month: 0.2% to 2.7% more from January to September, and 13.5% to 33.5% more from October to December. The reports for 2023 and 2024 are within 1% for most months, and give up to 4.0% less in 2023 and 5.1% less in 2024. NUPRC does not say which figures are final.",
   "partOf": "gas",
   "display": {
     "unit": "Bscf/d",
@@ -114,7 +114,7 @@
       "value": 15445.19,
       "status": "provisional",
       "release": "nuprc-gas-2025",
-      "note": "NUPRC’s 2025 annual report gives 20,618 MMSCF, which is 33.5% more. NUPRC does not say which figure is final."
+      "note": "NUPRC’s 2025 annual report gives 20,618 MMSCF, which is 33.5% more. It puts the rise in December down to problems with gas re-injection compressors at one offshore field after maintenance. NUPRC does not say which figure is final."
     },
     {
       "period": "2026-01",

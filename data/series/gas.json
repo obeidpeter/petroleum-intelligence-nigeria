@@ -9,9 +9,9 @@
   "frequency": "monthly",
   "geography": "NG",
   "grain": "national",
-  "source": "gas",
+  "source": "nuprc-gas-production-status",
   "description": "Monthly gross gas production recorded by NUPRC before allocation to domestic sales and other dispositions.",
-  "method": "NUPRC’s annual reports give more for the last quarter: 1.4% to 3.0% more in 2023 and 2.3% to 3.1% more in 2025. NUPRC does not say which figures are final. NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. NUPRC’s annual reports give a larger production for the last quarter: 1.4% to 3.0% larger in 2023 and 2.3% to 3.1% larger in 2025. NUPRC does not say which figures are final.",
   "display": {
     "unit": "Bscf/d",
     "divisor": 1000,
