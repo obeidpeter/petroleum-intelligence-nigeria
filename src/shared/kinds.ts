@@ -12,7 +12,7 @@ export type Collection = {
 /** What a record is called, and its other names. */
 interface Names {
   names: readonly string[];
-  aliases?: readonly string[];
+  aliases?: readonly string[] | undefined;
   /** Its longer texts. They are spelt correctly, so no word in them is a misspelt name. */
   texts?: readonly string[];
 }
@@ -69,7 +69,7 @@ export const namedKinds = {
   }),
   layer: kind<Entity.Layer>({
     from: 'layers',
-    read: ({ label, singular }) => ({ names: [label, singular] }),
+    read: ({ label, singular, aliases }) => ({ names: [label, singular], aliases }),
     isCommon: true,
     page: 'map',
     noun: 'map layer',
@@ -103,8 +103,9 @@ export const namedKinds = {
   }),
   guide: kind<Entity.Guide>({
     from: 'guide',
-    read: ({ title, summary, paragraphs }) => ({
+    read: ({ title, aliases, summary, paragraphs }) => ({
       names: [title],
+      aliases,
       texts: [summary, ...paragraphs.map(({ text }) => text)],
     }),
     isCommon: true,
@@ -114,7 +115,7 @@ export const namedKinds = {
   }),
   event: kind<Entity.Event>({
     from: 'calendar',
-    read: ({ title, text }) => ({ names: [title], texts: [text] }),
+    read: ({ title, aliases, text }) => ({ names: [title], aliases, texts: [text] }),
     isCommon: true,
     mayRepeat: true,
     page: 'calendar',
