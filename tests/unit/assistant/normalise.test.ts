@@ -107,6 +107,14 @@ test('everyday Nigerian English and short forms are read', () => {
   );
 });
 
+test('short forms of time are read, also without a space', () => {
+  assert.deepEqual(read('oil 3months 2wks 4qtrs'), 'oil 3 months 2 weeks 4 quarters'.split(' '));
+  assert.deepEqual(
+    read('prev mnths thru nxt wk, til the lastest'),
+    'previous months through next week till the latest'.split(' '),
+  );
+});
+
 test('a misspelt word is corrected and remembered', () => {
   const { tokens } = readQuestion('Crde oil prodction in Agust', largeContext.lexicon);
   assert.deepEqual(

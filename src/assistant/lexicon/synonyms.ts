@@ -68,9 +68,10 @@ export const meaningfulSigns =
 
 /** Units that people write without a space after the number. */
 export const attachedUnits: ReadonlySet<string> = new Set(
-  'kg kgs kb mb bn m k t l km months month years year days day bpd bopd kbpd mbpd naira percent'.split(
-    ' ',
-  ),
+  [
+    'kg kgs kb mb bn m k t l km bpd bopd kbpd mbpd naira percent',
+    'day days week weeks wks month months mths mnths quarter quarters qtrs year years yrs',
+  ].flatMap((line) => line.split(' ')),
 );
 
 /**
@@ -140,7 +141,15 @@ export const synonyms: Record<string, string> = {
   mth: 'month',
   mths: 'months',
   mnth: 'month',
+  mnths: 'months',
   qtr: 'quarter',
+  qtrs: 'quarters',
+  wk: 'week',
+  wks: 'weeks',
+  til: 'till',
+  thru: 'through',
+  nxt: 'next',
+  prev: 'previous',
   prod: 'production',
   govt: 'government',
   fg: 'federal government',
@@ -152,6 +161,8 @@ export const synonyms: Record<string, string> = {
 
   // Spelling. Three letters are too few to be corrected.
   gass: 'gas',
+  // "Last" with an ending, so it counts as a known word.
+  lastest: 'latest',
   utilization: 'utilisation',
   utilized: 'utilised',
   utilize: 'utilise',
