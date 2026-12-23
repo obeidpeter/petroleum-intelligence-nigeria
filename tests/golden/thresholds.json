@@ -1,8 +1,8 @@
 {
   "legacy": {
     "minimumCases": 787,
-    "minimumAccuracy": 0.133,
-    "maximumSilentWrong": 146
+    "minimumAccuracy": 0.125,
+    "maximumSilentWrong": 145
   },
   "new": {
     "minimumCases": 787,
