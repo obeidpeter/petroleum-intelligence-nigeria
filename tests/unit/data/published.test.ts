@@ -41,8 +41,9 @@ const faults: [name: string, edit: (files: DataFiles) => void, problem: string][
   ],
   [
     'a glossary entry that cites an unknown source',
-    (files) => change<Entity.Term>(files, paths.term, (item) => (item.sources = ['nope'])),
-    `${paths.term}, sources[0]: unknown source "nope"`,
+    (files) =>
+      change<Entity.Term>(files, paths.term, (item) => (item.cites = [{ source: 'nope' }])),
+    `${paths.term}, cites[0].source: unknown source "nope"`,
   ],
   [
     'an asset with no coordinates',
@@ -134,24 +135,18 @@ test('no figure of any published series can be one billion', () => {
   }
 });
 
-test('one more route, asset and layer and another year of figures pass', () => {
+test('one more route and asset and another year of figures pass', () => {
   const count = (files: DataFiles) => {
     const { founders, gis, metrics } = publicDataset(validate(files));
     const months = Object.values(metrics).map((metric) => metric.rows.length);
-    return [founders.routes.length, gis.assets.length, gis.layers.length, ...months];
+    return [founders.routes.length, gis.assets.length, ...months];
   };
   const files = structuredClone(published);
   grow(files);
-  const [routes, assets, layers, ...months] = count(structuredClone(published)) as [
-    number,
+  const [routes, assets, ...months] = count(structuredClone(published)) as [
     number,
     number,
     ...number[],
   ];
-  assert.deepEqual(count(files), [
-    routes + 1,
-    assets + 1,
-    layers + 1,
-    ...months.map((length) => length + 12),
-  ]);
+  assert.deepEqual(count(files), [routes + 1, assets + 1, ...months.map((length) => length + 12)]);
 });

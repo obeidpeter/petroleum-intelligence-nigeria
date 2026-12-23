@@ -1,0 +1,61 @@
+import type { Series } from '../schema.ts';
+import { fileOf, type Ids, type Parsed, type Report } from './shared.ts';
+
+/** A larger change from one published figure to the next needs a note. */
+const largestJump = 0.4;
+/** The dashboard and the first assistant name these series in their code. */
+const neededSeries = ['combined', 'crude', 'gas', 'domestic'];
+
+export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, report: Report) {
+  for (const series of all) {
+    checkMonths(series);
+    checkPart(series);
+  }
+  for (const id of neededSeries)
+    if (!ids.series.has(id)) report(`series/${id}.json`, '', 'the dashboard needs this series');
+
+  function checkMonths(series: Series) {
+    const file = fileOf('series', series);
+    const usesReleases = series.observations.some((row) => row.release !== undefined);
+    const seen = new Set<string>();
+    let previous = '';
+    let published: number | undefined;
+    for (const { period, value, note, release: id } of series.observations) {
+      if (seen.has(period)) report(file, period, 'the month appears twice');
+      else if (period < previous) report(file, period, 'the months are not in order');
+      seen.add(period);
+      previous = period;
+      if (value === null) continue;
+
+      if (site && period > site.checkedOn.slice(0, 7))
+        report(file, period, `has a figure, but the data was checked on ${site.checkedOn}`);
+      if (usesReleases && id === undefined) report(file, period, 'the figure names no release');
+      const release = releases.find((item) => item.id === id);
+      if (release && (period < release.covers.from || period > release.covers.to))
+        report(file, period, `the release "${id}" does not cover this month`);
+      const jump = published === undefined ? 0 : Math.abs(value - published) / published;
+      if (jump > largestJump && !note)
+        report(
+          file,
+          period,
+          `${value} differs by more than ${largestJump * 100}% from the figure before it (${published}); correct it or add a note`,
+        );
+      published = value;
+    }
+  }
+
+  function checkPart(part: Series) {
+    if (part.partOf === undefined) return;
+    const file = fileOf('series', part);
+    if (part.partOf === part.id) report(file, 'partOf', 'a series cannot be part of itself');
+    const whole = all.find((series) => series.id === part.partOf);
+    if (!whole) return;
+    if (whole.unit !== part.unit)
+      report(file, 'partOf', `${whole.id} is in ${whole.unit}, not ${part.unit}`);
+    for (const { period, value } of part.observations) {
+      const total = whole.observations.find((row) => row.period === period)?.value;
+      if (value !== null && total != null && value > total)
+        report(file, period, `${value} is larger than ${whole.id} (${total}), which includes it`);
+    }
+  }
+}

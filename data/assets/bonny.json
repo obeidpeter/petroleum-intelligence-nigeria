@@ -8,16 +8,14 @@
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",
-  "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility. The source names Rivers State. The Bonny area comes from the name of the terminal.",
+  "location": { "method": "sketch" },
   "point": [7.2, 4.5],
   "status": "not-stated",
   "description": "Seplat Energy reported the first domestic LPG supply from the Bonny River Terminal in Rivers State in August 2025. A terminal listing does not imply access to wholesale supply or a vendor contract.",
   "evidence": [
     {
-      "name": "Seplat Energy",
-      "url": "https://seplatpetroleum.com/news-media/news/seplat-energy-lifts-first-domestic-cooking-gas-lpg-boosts-nigeria-s-energy-security/",
-      "period": "August 2025 first domestic LPG supply",
-      "date": "2025-08-18",
+      "source": "seplat-bonny-lpg",
       "supports": "The first domestic LPG supply from the terminal in August 2025"
     }
   ],

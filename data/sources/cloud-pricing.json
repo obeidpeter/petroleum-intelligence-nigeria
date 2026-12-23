@@ -11,9 +11,10 @@
   "coverage": "Example managed database pricing in US dollars",
   "checkedOn": "2026-12-23",
   "terms": {
-    "policy": "link",
+    "policy": "aggregates",
     "status": "not-found",
-    "statement": "Linked only. No reuse terms are recorded for this page.",
+    "statement": "No reuse terms found. The page https://supabase.com/terms covers customers of the service, not the reuse of published prices.",
+    "termsUrl": "https://supabase.com/terms",
     "attribution": "Supabase",
     "decidedOn": "2026-12-23"
   },

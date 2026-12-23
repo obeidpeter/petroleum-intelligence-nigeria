@@ -31,6 +31,15 @@ const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entit
   link: { status: 'ok', checkedOn },
 });
 
+const operator: Entity.Source = {
+  ...source('operator', 'Alpha terminal', 'link'),
+  publisher: 'Operator',
+  publisherId: 'operator',
+  kind: 'news',
+  url: 'https://operator.example/alpha',
+  period: '2025',
+};
+
 /** One value per month from January 2025. Null means missing. */
 const series = (
   id: string,
@@ -70,6 +79,7 @@ const site: Entity.Site = {
     mapCoverage: 'Test coverage.',
     routeEstimates: 'Test estimate.',
   },
+  listedSources: [],
 };
 
 const states: Entity.State[] = [
@@ -89,6 +99,7 @@ const layers: Entity.Layer[] = [
     id: 'terminal',
     label: 'Terminals',
     singular: 'Terminal',
+    group: 'production',
     colour: '#336699',
     shape: 'circle',
     order: 1,
@@ -144,18 +155,11 @@ const alpha: Entity.Asset = {
   offshore: false,
   precision: 'locality',
   precisionNote: 'Test precision.',
+  location: { method: 'sketch' },
   point: [7, 4.5],
   status: 'not-stated',
   description: 'A test terminal.',
-  evidence: [
-    {
-      name: 'Operator',
-      url: 'https://operator.example/alpha',
-      period: '2025',
-      date: null,
-      supports: 'Existence',
-    },
-  ],
+  evidence: [{ source: 'operator', supports: 'Existence' }],
   lastVerified: checkedOn,
   reviewBy: '2025-07-02',
 };
@@ -192,7 +196,8 @@ const shop: Entity.Route = {
       title: 'Registration',
       authority: 'Registry',
       text: 'Register.',
-      source: 'registry',
+      order: 1,
+      cites: [{ source: 'registry' }],
     },
   ],
   sources: ['registry'],
@@ -203,10 +208,10 @@ const mmscf: Entity.Term = {
   id: 'mmscf',
   term: 'MMSCF',
   aliases: ['mmscf'],
-  category: 'Units',
+  category: 'units',
   definition: 'A gas volume.',
   related: [],
-  sources: ['gas'],
+  cites: [{ source: 'gas' }],
 };
 
 const prices: Entity.Topic = {
@@ -214,7 +219,7 @@ const prices: Entity.Topic = {
   label: 'Prices',
   aliases: ['price'],
   reason: 'The site holds no prices.',
-  nearest: [{ label: 'Alpha terminal', href: '#atlas/alpha' }],
+  nearest: [{ label: 'Alpha terminal', to: 'map/alpha' }],
 };
 
 /** Valid data. Every call returns a new copy, so a test may change it. */
@@ -229,6 +234,7 @@ export const makeFiles = (): DataFiles =>
     'sources/gas.json': source('gas', 'Gas report', 'aggregates'),
     'sources/borders.json': source('borders', 'Borders', 'link'),
     'sources/registry.json': source('registry', 'Registry', 'link'),
+    'sources/operator.json': operator,
     'series/combined.json': series('combined', 'Oil and condensate', 1, [1000, 1100, null]),
     'series/crude.json': series('crude', 'Crude oil only', 2, [900, 950, null], 'combined'),
     'series/domestic.json': series('domestic', 'Domestic gas sales', 3, [50, 40, 50], 'gas'),

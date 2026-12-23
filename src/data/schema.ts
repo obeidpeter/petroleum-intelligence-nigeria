@@ -2,6 +2,7 @@
 // worker and the browser use the types, through src/shared/types.ts, and never load zod.
 import { z } from 'zod';
 import { isId } from '../shared/ids.ts';
+import { parseSiteLink } from '../shared/links.ts';
 import { isPeriod } from '../shared/periods.ts';
 
 // ---------- Building blocks ----------
@@ -19,12 +20,27 @@ const text = z
 export const id = z.string().refine(isId, 'is not an id (lower-case words joined by hyphens)');
 export const date = z.iso.date('is not a date (YYYY-MM-DD)');
 const period = z.string().refine(isPeriod, 'is not a month (YYYY-MM)');
+const months = z
+  .strictObject({ from: period, to: period })
+  .refine(({ from, to }) => from <= to, 'ends before it starts');
+/** A day that comes round every year. 29 February is allowed. */
+const dayOfYear = z
+  .string()
+  .refine(
+    (value) => z.iso.date().safeParse(`2024-${value}`).success,
+    'is not a day of the year (MM-DD)',
+  );
 const url = z
   .string()
   .refine(
     (value) => /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value),
     'is not an https address',
   );
+
+/** A page of this site, or a page and the record it shows. */
+const siteLink = z
+  .string()
+  .refine((value) => parseSiteLink(value), 'is not a page of this site, such as "map/bonny"');
 
 /** Letters, spaces and hyphens. Names of states are matched against questions. */
 const placeName = z
@@ -36,9 +52,14 @@ const count = z.int().min(0);
 const position = z.tuple([z.number(), z.number()]);
 
 const naira = z.int('is not a whole number of naira').min(0);
-const lowToHigh = ({ low, high }: { low: number; high: number }) => low <= high;
-const lowAboveHigh = 'the low amount is above the high amount';
-const amountRange = z.strictObject({ low: naira, high: naira }).refine(lowToHigh, lowAboveHigh);
+const amountRange = z
+  .strictObject({ low: naira, high: naira })
+  .refine(({ low, high }) => low <= high, 'the low amount is above the high amount');
+
+/** A source and the place in it: a page, a section or a table. */
+const cite = z.strictObject({ source: id, locator: optional(text) });
+/** A row of a fee table, so that each amount is kept in one place. */
+const feeRow = z.strictObject({ table: id, row: id });
 
 export const zones = [
   'north-central',
@@ -64,6 +85,8 @@ export const siteSchema = z.strictObject({
     /** How the costs of the business routes were estimated. */
     routeEstimates: text,
   }),
+  /** Sources that the Sources page lists although no record cites them. */
+  listedSources: z.array(id),
 });
 
 export const stateSchema = z.strictObject({
@@ -81,6 +104,8 @@ export const layerSchema = z.strictObject({
   id,
   label: text,
   singular: text,
+  /** The layers of a group share a colour. Each layer has its own shape. */
+  group: z.enum(['production', 'gas', 'pipelines', 'fuels', 'power']),
   colour: z.string().regex(/^#[0-9a-f]{6}$/, 'is not a colour such as #257358'),
   shape: z.enum([
     'circle',
@@ -196,9 +221,7 @@ export const releaseSchema = z.strictObject({
   mediaType: text,
   retrievedOn: date,
   publisherDate: optional(date),
-  covers: z
-    .strictObject({ from: period, to: period })
-    .refine(({ from, to }) => from <= to, 'ends before it starts'),
+  covers: months,
   /** The folder in scripts/ingest/ that reads the file. */
   extractor: id,
   notes: optional(text),
@@ -266,6 +289,22 @@ export const assetSchema = z.strictObject({
   offshore: z.boolean(),
   precision: z.enum(['site', 'locality', 'region', 'corridor']),
   precisionNote: text,
+  /** How the position was chosen. */
+  location: z.strictObject({
+    source: optional(id),
+    method: z.enum([
+      /** The source gives the position. */
+      'stated',
+      /** The position is a point in open geodata. */
+      'open-data-point',
+      'nearest-town',
+      /** The middle of a local government area. */
+      'lga-centre',
+      'region',
+      /** Drawn by hand from a description. */
+      'sketch',
+    ]),
+  }),
   /** Longitude, then latitude. */
   point: position,
   route: optional(z.array(position).min(2)),
@@ -295,15 +334,17 @@ export const assetSchema = z.strictObject({
   evidence: z
     .array(
       z.strictObject({
-        source: optional(id),
-        name: text,
-        url,
-        period: text,
-        date: date.nullable(),
+        source: id,
+        /** What the source says that the record relies on. */
         supports: text,
+        /** The day the source reports on, when it is not the day of publication. */
+        date: optional(date),
+        locator: optional(text),
       }),
     )
     .min(1),
+  /** Other records on the map that belong with this one. */
+  related: optional(z.array(id).min(1)),
   lastVerified: date,
   reviewBy: date,
 });
@@ -317,25 +358,31 @@ export const routeSchema = z.strictObject({
   sector,
   /** What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all". */
   atlasTarget: id,
-  /** The sum of the costs, in naira. */
-  startup: amountRange,
-  workingCapital: amountRange,
+  /** The sum of the costs, in naira. Left out when the amount of a cost is not known. */
+  startup: optional(amountRange),
+  workingCapital: optional(amountRange),
+  workingCapitalBasis: optional(text),
   costs: z
     .array(
-      z
-        .strictObject({
-          id,
-          label: text,
-          low: naira,
-          high: naira,
-          basis: z.enum(['statutory', 'published-price', 'assumption']),
-          source: optional(id),
-          note: optional(text),
-        })
-        .refine(lowToHigh, lowAboveHigh),
+      z.strictObject({
+        id,
+        label: text,
+        basis: z.enum([
+          /** A fee set by a regulator. The amount is in a fee table. */
+          'statutory',
+          'published-price',
+          'assumption',
+          /** The amount is not known. The note says whom to ask. */
+          'quote',
+        ]),
+        low: optional(naira),
+        high: optional(naira),
+        fee: optional(feeRow.extend({ quantity: optional(z.int().positive()) })),
+        source: optional(id),
+        note: optional(text),
+      }),
     )
     .min(1),
-  workingCapitalBasis: text,
   costNote: text,
   steps: z.array(z.strictObject({ id, title: text, text })).min(1),
   permits: z.array(
@@ -344,57 +391,86 @@ export const routeSchema = z.strictObject({
       title: text,
       authority: text,
       text,
-      /** A row of a fee table, so that the amount is kept in one place. */
-      fee: optional(z.strictObject({ table: id, row: id })),
-      source: id,
+      /** The place of the permit in the sequence. */
+      order: count,
+      validity: optional(text),
+      /** Where to apply. */
+      apply: optional(url),
+      fee: optional(feeRow),
+      cites: z.array(cite).min(1),
     }),
   ),
+  /** Plain reasons not to choose this route. */
+  stopIf: optional(z.array(text).min(1)),
   sources: z.array(id).min(1),
   reviewedOn: date,
 });
 
-export const feeTableSchema = z.strictObject({
+export const feeRowSchema = z.strictObject({
   id,
-  title: text,
-  authority: text,
-  source: id,
-  effectiveOn: optional(date),
-  retrievedOn: date,
-  currency: z.literal('NGN'),
-  rows: z
-    .array(
-      z.strictObject({
-        id,
-        group: text,
-        item: text,
-        amount: z.number().min(0).nullable(),
-        per: optional(text),
-        note: optional(text),
-      }),
-    )
-    .min(1),
+  group: text,
+  item: text,
+  /** Null when there is no single amount. Then the printed text says what applies. */
+  amount: z.number().min(0).nullable(),
+  currency: z.enum(['NGN', 'USD']),
+  /** The amount as the schedule prints it. */
+  printed: text,
+  per: optional(text),
+  /** The page or section of the schedule. */
+  locator: text,
+  note: optional(text),
 });
+
+/** Holds only the rows that another record refers to. */
+export const feeTableSchema = z
+  .strictObject({
+    id,
+    title: text,
+    authority: text,
+    source: id,
+    status: z.enum(['in-force', 'start-date-unconfirmed']),
+    effectiveOn: optional(date),
+    retrievedOn: date,
+    rows: z.array(feeRowSchema).min(1),
+  })
+  .refine(({ status, effectiveOn }) => (status === 'in-force') === (effectiveOn !== undefined), {
+    path: ['effectiveOn'],
+    error: 'goes with the status "in-force", and only with that status',
+  });
 
 export const termSchema = z.strictObject({
   id,
   term: text,
   aliases: z.array(text),
-  category: text,
+  category: z.enum([
+    'production',
+    'gas',
+    'products',
+    'units',
+    'licensing',
+    'fiscal',
+    'institutions',
+    'safety',
+    'business',
+    'data',
+  ]),
   definition: text,
+  example: optional(text),
   related: z.array(id),
-  sources: z.array(id).min(1),
+  cites: z.array(cite).min(1),
 });
 
 export const guideSchema = z.strictObject({
   id,
   /** The guide this section belongs to. */
-  guide: id,
+  guide: z.enum(['petroleum-industry-act', 'licensing-round', 'about', 'methods']),
   order: count,
   title: text,
   summary: text,
-  paragraphs: z
-    .array(z.strictObject({ text, cites: z.array(z.strictObject({ source: id, locator: text })) }))
-    .min(1),
+  paragraphs: z.array(z.strictObject({ text, cites: z.array(cite) })).min(1),
+  /** Rows of fee tables that the section speaks of. */
+  fees: optional(z.array(feeRow).min(1)),
+  related: optional(z.array(siteLink).min(1)),
   reviewedOn: date,
 });
 
@@ -404,22 +480,41 @@ export const eventSchema = z
     title: text,
     kind: z.enum(['publication', 'licensing', 'filing', 'levy']),
     date: optional(date),
-    /** How the date is set when it recurs, in words. */
+    /** The last day of an event that takes several. */
+    endDate: optional(date),
+    /** The day of an event that comes round every year. */
+    yearly: optional(dayOfYear),
+    /** With "before", the last safe day is the day before the date. */
+    deadline: z.enum(['on', 'by', 'before']),
+    /** How the date is set, in words, when it is not a fixed day. */
     rule: optional(text),
+    /** Who has to act. */
+    appliesTo: optional(text),
     certainty: z.enum(['confirmed', 'expected']),
     text,
-    source: id,
+    /** Rows of fee tables that the event speaks of. */
+    fees: optional(z.array(feeRow).min(1)),
+    cites: z.array(cite).min(1),
     reviewedOn: date,
   })
-  .refine((event) => event.date ?? event.rule, { path: ['date'], error: 'needs a date or a rule' });
+  .refine((event) => event.date ?? event.yearly ?? event.rule, {
+    path: ['date'],
+    error: 'needs a date, a day of the year or a rule',
+  })
+  .refine(({ date, endDate }) => endDate === undefined || (date !== undefined && date <= endDate), {
+    path: ['endDate'],
+    error: 'needs a date, and is not before it',
+  })
+  .refine(({ date, yearly }) => !date || !yearly || date.endsWith(yearly), {
+    path: ['yearly'],
+    error: 'is another day than the date',
+  });
 
 export const blockSchema = z.strictObject({
   id,
   name: text,
   round: text,
   terrain: text,
-  basin: text,
-  areaSqKm: optional(z.number().positive()),
   status: text,
   source: id,
   note: optional(text),
@@ -431,19 +526,52 @@ export const topicSchema = z.strictObject({
   aliases: z.array(text),
   /** Why the site does not cover the subject. */
   reason: text,
-  /** The closest thing it does cover. A link is a page of this site or an https address. */
+  /** The closest thing it does cover. */
   nearest: z
     .array(
       z.strictObject({
         label: text,
-        href: z.union(
-          [z.string().regex(/^#[a-z0-9-]+(\/[a-z0-9-]+)*$/), url],
-          'is not a page of this site or an https address',
-        ),
+        to: z.union([siteLink, url], 'is not a page of this site or an https address'),
       }),
     )
     .min(1),
 });
+
+/** A national snapshot that is not a series of months. */
+export const tableSchema = z
+  .strictObject({
+    id,
+    title: text,
+    shortTitle: text,
+    group: text,
+    aliases: z.array(text),
+    source: id,
+    release: optional(id),
+    /** The day the figures describe, or the months they cover. */
+    asOf: optional(date),
+    covers: optional(months),
+    description: text,
+    method: optional(text),
+    notes: z.array(text),
+    /** The first column names the row. A share is a percentage. */
+    columns: z
+      .array(
+        z.strictObject({
+          id,
+          label: text,
+          type: z.enum(['text', 'number', 'share', 'year']),
+          unit: optional(text),
+        }),
+      )
+      .min(2),
+    /** Null where the source gives no figure. */
+    rows: z.array(z.array(z.union([text, z.number(), z.null()]))).min(1),
+    checkedOn: date,
+  })
+  .refine(({ asOf, covers }) => (asOf === undefined) !== (covers === undefined), {
+    path: ['asOf'],
+    error: 'needs either a day (asOf) or the months it covers (covers), not both',
+  });
 
 // ---------- Where the files are ----------
 
@@ -460,6 +588,7 @@ export const folders = {
   calendar: eventSchema,
   blocks: blockSchema,
   topics: topicSchema,
+  tables: tableSchema,
 };
 
 /** Files of data/ that hold a list of records. */
@@ -477,11 +606,13 @@ export type Series = z.infer<typeof seriesSchema>;
 export type Asset = z.infer<typeof assetSchema>;
 export type Route = z.infer<typeof routeSchema>;
 export type FeeTable = z.infer<typeof feeTableSchema>;
+export type FeeRow = z.infer<typeof feeRowSchema>;
 export type Term = z.infer<typeof termSchema>;
 export type Guide = z.infer<typeof guideSchema>;
 export type Event = z.infer<typeof eventSchema>;
 export type Block = z.infer<typeof blockSchema>;
 export type Topic = z.infer<typeof topicSchema>;
+export type Table = z.infer<typeof tableSchema>;
 
 type Records = { [Name in keyof typeof folders]: z.infer<(typeof folders)[Name]>[] } & {
   [Name in keyof typeof lists]: z.infer<(typeof lists)[Name]>[];

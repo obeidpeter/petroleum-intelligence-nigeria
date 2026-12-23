@@ -45,9 +45,16 @@ test('the public dataset holds every record in data/ and the months without a fi
     );
   const sameIds = (records, expected) =>
     assert.deepEqual(records.map((item) => item.id).sort(), expected.map((item) => item.id).sort());
-  sameIds(data.gis.assets, readAll('assets'));
-  sameIds(data.gis.layers, read('layers.json'));
-  sameIds(data.founders.routes, readAll('routes'));
+  const assets = readAll('assets');
+  sameIds(data.gis.assets, assets);
+  sameIds(
+    data.gis.layers,
+    read('layers.json').filter((layer) => assets.some((asset) => asset.layer === layer.id)),
+  );
+  sameIds(
+    data.founders.routes,
+    readAll('routes').filter((route) => route.startup),
+  );
   assert.equal(JSON.stringify(data).includes('QA-FIXTURE-047'), false);
   const boundaries = await (await get('/data/nigeria-adm1.geojson')).json();
   assert.deepEqual(
@@ -89,7 +96,7 @@ test('assistant produces chart parameters, a briefing, a definition and asset ev
     answer.sources.map((source) => source.url).sort(),
     readAll('assets')
       .filter((asset) => asset.layer === 'processing')
-      .map((asset) => asset.evidence[0].url)
+      .map((asset) => read(`sources/${asset.evidence[0].source}.json`).url)
       .sort(),
   );
 });

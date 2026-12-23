@@ -3,5 +3,5 @@
   "label": "Oil and gas exports",
   "aliases": ["exports", "crude exports", "oil exports", "gas exports"],
   "reason": "The site holds national production and domestic gas sales, not exports.",
-  "nearest": [{ "label": "Reported national production", "href": "#overview" }]
+  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
 }

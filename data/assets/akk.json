@@ -14,7 +14,8 @@
   "states": ["kogi", "fct", "kaduna", "kano"],
   "offshore": false,
   "precision": "corridor",
-  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline.",
+  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline. It also crosses Niger State, which the source does not mention.",
+  "location": { "method": "sketch" },
   "point": [7.2, 9],
   "route": [
     [6.7, 7.5],
@@ -26,10 +27,7 @@
   "description": "NNPC announced first gas in Abuja on 14 December 2026, with Kaduna and Kano deliveries expected in 2027. Mapped segments depict the named corridor; delivery status varies along it.",
   "evidence": [
     {
-      "name": "NNPC Limited",
-      "url": "https://www.nnpcgroup.com/insights/press-release-akk-nnpc-delivers-first-gas-to-abuja",
-      "period": "December 2026 milestone",
-      "date": "2026-12-16",
+      "source": "nnpc-akk-first-gas",
       "supports": "First gas in Abuja on 14 December 2026, and deliveries to Kaduna and Kano expected in 2027"
     }
   ],

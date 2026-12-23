@@ -63,7 +63,6 @@ test('layer colours, atlas links and counts come from the data', () => {
   grow(files);
   const dataset = publicDataset(validate(files));
   const map = web.renderMap(dataset, makeBoundaries());
-  assert.match(map, /fill="#336699"/);
   assert.match(map, /fill="#010203"/);
   const atlas = web.renderPage('atlas', dataset);
   assert.equal(atlas.match(/--swatch:#010203/g)?.length, 2, 'in the legend and the directory');

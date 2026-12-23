@@ -3,7 +3,7 @@
   "title": "GRID3 via geoBoundaries · Nigeria ADM1",
   "shortLabel": "geoBoundaries Nigeria states",
   "publisher": "GRID3 via geoBoundaries gbOpen",
-  "publisherId": "grid3",
+  "publisherId": "geoboundaries",
   "kind": "geodata",
   "url": "https://www.geoboundaries.org/api/current/gbOpen/NGA/ADM1/",
   "published": "2 November 2026 release metadata",
@@ -17,10 +17,10 @@
   "terms": {
     "policy": "publish",
     "status": "open-licence",
-    "statement": "CC BY 4.0. Attribution retained. Geometry generalisation disclosed.",
-    "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "statement": "\"boundaryLicense\": \"Creative Commons Attribution 4.0 International (CC BY 4.0)\" [...] Attribution to geoBoundaries is required.",
+    "termsUrl": "https://www.geoboundaries.org/",
     "licence": "CC BY 4.0",
-    "attribution": "GRID3 via geoBoundaries gbOpen, Nigeria ADM1 (2022), CC BY 4.0. Generalised for the pilot.",
+    "attribution": "GRID3 via geoBoundaries (www.geoboundaries.org), Nigeria ADM1, 2022. Simplified for this site. Licensed CC BY 4.0.",
     "decidedOn": "2026-12-23"
   },
   "link": { "status": "ok", "checkedOn": "2026-12-23" }
