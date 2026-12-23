@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { importWebModule } from '../../../scripts/lib/bundle.ts';
-import { publicDataset } from '../../../src/data/dataset.ts';
+import { toPublicShape } from '../../../src/data/dataset.ts';
 import { validate } from '../../../src/data/validate.ts';
 import type { Dataset } from '../../../src/shared/types.ts';
 import { makeBoundaries, makeDataset, makeFiles } from '../../fixtures/data.ts';
@@ -61,7 +61,7 @@ test('every page folder is one page, and the address and place of each are its o
 test('layer colours, atlas links and counts come from the data', () => {
   const files = makeFiles();
   grow(files);
-  const dataset = publicDataset(validate(files));
+  const dataset = toPublicShape(validate(files));
   const map = web.renderMap(dataset, makeBoundaries());
   assert.match(map, /fill="#010203"/);
   const atlas = web.renderPage('atlas', dataset);

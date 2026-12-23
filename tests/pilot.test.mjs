@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import worker from '../dist/server/index.js';
+import { publicScope } from './fixtures/public-scope.ts';
 
 const read = (path) =>
   JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), 'utf8'));
@@ -10,6 +11,8 @@ const readAll = (folder) =>
   readdirSync(new URL(`../data/${folder}`, import.meta.url)).map((file) =>
     read(`${folder}/${file}`),
   );
+/** The records that the public dataset holds. */
+const readPublic = (folder) => readAll(folder).filter(({ id }) => publicScope[folder].includes(id));
 const series = Object.fromEntries(readAll('series').map((item) => [item.id, item]));
 const published = (id) => series[id].observations.filter((row) => row.value !== null);
 const monthName = (period) =>
@@ -35,26 +38,25 @@ const ask = async (question, auth = {}, env = {}) => {
   return result.json();
 };
 
-test('the public dataset holds every record in data/ and the months without a figure', async () => {
+test('the public dataset holds the first records and the months without a figure', async () => {
   const data = await (await get('/data/public.json')).json();
-  assert.deepEqual(Object.keys(data.metrics).sort(), Object.keys(series).sort());
+  assert.deepEqual(Object.keys(data.metrics).sort(), publicScope.series);
   for (const [id, { rows }] of Object.entries(data.metrics))
     assert.deepEqual(
       rows.map((row) => [row.period, row.value]),
-      series[id].observations.map((row) => [row.period, row.value]),
+      series[id].observations
+        .filter((row) => row.period >= publicScope.month)
+        .map((row) => [row.period, row.value]),
     );
   const sameIds = (records, expected) =>
     assert.deepEqual(records.map((item) => item.id).sort(), expected.map((item) => item.id).sort());
-  const assets = readAll('assets');
+  const assets = readPublic('assets');
   sameIds(data.gis.assets, assets);
   sameIds(
     data.gis.layers,
     read('layers.json').filter((layer) => assets.some((asset) => asset.layer === layer.id)),
   );
-  sameIds(
-    data.founders.routes,
-    readAll('routes').filter((route) => route.startup),
-  );
+  sameIds(data.founders.routes, readPublic('routes'));
   assert.equal(JSON.stringify(data).includes('QA-FIXTURE-047'), false);
   const boundaries = await (await get('/data/nigeria-adm1.geojson')).json();
   assert.deepEqual(
@@ -94,7 +96,7 @@ test('assistant produces chart parameters, a briefing, a definition and asset ev
   assert.equal(answer.atlas, 'processing');
   assert.deepEqual(
     answer.sources.map((source) => source.url).sort(),
-    readAll('assets')
+    readPublic('assets')
       .filter((asset) => asset.layer === 'processing')
       .map((asset) => read(`sources/${asset.evidence[0].source}.json`).url)
       .sort(),

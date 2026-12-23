@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { publicDataset, siteData } from '../../../src/data/dataset.ts';
+import { siteData, toPublicShape } from '../../../src/data/dataset.ts';
 import { validate, type DataFiles } from '../../../src/data/validate.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles } from '../../fixtures/data.ts';
 
-const oldShape = (files: DataFiles) => publicDataset(validate(files));
+const oldShape = (files: DataFiles) => toPublicShape(validate(files));
 
 test('the public dataset keeps its shape', () => {
   const { founders, gis, glossary, metrics, sources, stateNames } = oldShape(makeFiles());
@@ -110,7 +110,7 @@ test('a route without totals comes last in the site data and is not in the publi
   const data = validate(files);
   const ids = (items: { id: string }[]) => items.map((item) => item.id);
   assert.deepEqual(ids(siteData(data).routes), ['shop', 'a-yard']);
-  assert.deepEqual(ids(publicDataset(data).founders.routes), ['shop']);
+  assert.deepEqual(ids(toPublicShape(data).founders.routes), ['shop']);
 });
 
 test('a layer without assets is not in the public dataset', () => {
@@ -121,7 +121,7 @@ test('a layer without assets is not in the public dataset', () => {
   const data = validate(files);
   assert.equal(siteData(data).layers.length, 2);
   assert.deepEqual(
-    publicDataset(data).gis.layers.map((layer) => layer.id),
+    toPublicShape(data).gis.layers.map((layer) => layer.id),
     ['terminal'],
   );
 });

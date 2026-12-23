@@ -43,8 +43,14 @@ const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>
 // ---------- /data/public.json ----------
 // The shape the page and the first assistant read. It goes when both read SiteData.
 
-/** These come first, in this order. The first assistant answers with the first match it finds. */
+/**
+ * The records and the first month that /data/public.json holds, whatever else data/ has. The first
+ * assistant answers with the first match it finds, so the order counts as well.
+ */
 const firstRecords = {
+  month: '2026-01',
+  series: ['combined', 'crude', 'domestic', 'gas'],
+  routes: ['gas-logistics-software', 'oilfield-equipment-maintenance', 'lpg-distribution'],
   sources: ['oil', 'gas', 'oil-october', 'mpr', 'nuprc', 'nmdpra', 'neiti', 'nbs', 'nnpc', 'gis'],
   assets: ['bonga', 'akk', 'ob3', 'anoh', 'ahl', 'bonny', 'dangote', 'port-harcourt'],
   glossary: [
@@ -73,7 +79,35 @@ function firstThenRest<Item extends { id: string }>(items: readonly Item[], ids:
   ];
 }
 
-export function publicDataset(data: Data): Dataset {
+/** What the worker serves at /data/public.json. */
+export const publicDataset = (data: Data): Dataset => toPublicShape(keepFirstRecords(data));
+
+function keepFirstRecords(data: Data): Data {
+  const keep = <Item extends { id: string }>(items: readonly Item[], ids: readonly string[]) =>
+    items.filter((item) => ids.includes(item.id));
+  const series = keep(data.series, firstRecords.series).map((item) => ({
+    ...item,
+    observations: item.observations.filter(({ period }) => period >= firstRecords.month),
+  }));
+  const releases = series.flatMap(({ observations }) =>
+    observations.flatMap(({ release }) => release ?? []),
+  );
+  return {
+    ...data,
+    series,
+    releases: keep(data.releases, releases),
+    assets: keep(data.assets, firstRecords.assets),
+    routes: keep(data.routes, firstRecords.routes),
+    glossary: keep(data.glossary, firstRecords.glossary),
+    site: {
+      ...data.site,
+      listedSources: data.site.listedSources.filter((id) => firstRecords.sources.includes(id)),
+    },
+  };
+}
+
+/** The old shape of every record. The tests use it with made-up data. */
+export function toPublicShape(data: Data): Dataset {
   const { site, boundary } = data;
   const stateNames = new Map(data.states.map((state) => [state.id, state.boundaryName]));
   const releaseSources = new Map(data.releases.map((release) => [release.id, release.source]));

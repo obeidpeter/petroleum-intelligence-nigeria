@@ -8,9 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { build, root } from '../../../scripts/lib/bundle.ts';
 import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
-import { formatNumber } from '../../../src/shared/format.ts';
-import { formatPeriod } from '../../../src/shared/periods.ts';
-import type { Dataset } from '../../../src/shared/types.ts';
+import type { Entity } from '../../../src/shared/types.ts';
 import { writeDataFiles } from '../../fixtures/data.ts';
 import { grow } from '../../fixtures/grow.ts';
 
@@ -75,7 +73,7 @@ test('neither the worker nor the browser code contains zod or the schemas', asyn
   assert.doesNotMatch(await readFile(join(outDir, 'server/index.js'), 'utf8'), /ZodError|_zod/);
 });
 
-test('one more route and asset and another year of figures are built and served', async () => {
+test('another year of figures is built and served, and the public dataset stays the same', async () => {
   const dataDir = join(folder, 'grown-data');
   const grown = { outDir: join(folder, 'grown'), mapsDir: join(folder, 'grown-maps'), dataDir };
   const files = await readDataFiles(join(root, 'data'));
@@ -83,26 +81,33 @@ test('one more route and asset and another year of figures are built and served'
   await writeDataFiles(dataDir, files);
   await build(grown);
 
-  const { default: worker } = (await import(
-    pathToFileURL(join(grown.outDir, 'server/index.js')).href
-  )) as { default: WorkerModule };
-  const response = await worker.fetch(new Request('https://site.example/data/public.json'));
-  const { founders, gis, metrics } = (await response.json()) as Dataset;
-  assert.ok(founders.routes.some((route) => route.id === 'test-route'));
-  const added = gis.assets.find((asset) => asset.id === 'test-asset');
-  assert.ok(added);
-  assert.ok(gis.layers.some((layer) => layer.id === added.layer));
-
-  const row = metrics['combined']?.rows[0];
-  assert.ok(row?.value);
-  const answer = await worker.fetch(
-    new Request('https://site.example/api/ask', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ question: `Oil production in ${formatPeriod(row.period)}` }),
-    }),
+  const load = async (dir: string) =>
+    ((await import(pathToFileURL(join(dir, 'server/index.js')).href)) as { default: WorkerModule })
+      .default;
+  const [worker, before] = [await load(grown.outDir), await load(outDir)];
+  const get = (path: string, from = worker) =>
+    from.fetch(new Request(`https://site.example${path}`));
+  assert.equal(
+    await (await get('/data/public.json')).text(),
+    await (await get('/data/public.json', before)).text(),
   );
-  assert.ok((await answer.text()).includes(formatNumber(row.value)));
+
+  const { observations } = files['series/combined.json'] as Entity.Series;
+  const [row] = observations;
+  assert.ok(row?.value);
+  const { series } = (await (await get('/data/v1/index.json')).json()) as {
+    series: { id: string; from: string; files: { json: string; csv: string } }[];
+  };
+  const combined = series.find(({ id }) => id === 'combined');
+  assert.ok(combined);
+  assert.equal(combined.from, row.period);
+  assert.deepEqual(
+    ((await (await get(combined.files.json)).json()) as Entity.Series).observations,
+    observations,
+  );
+  const csv = await get(combined.files.csv);
+  assert.equal(csv.headers.get('content-type'), 'text/csv; charset=UTF-8');
+  assert.ok((await csv.text()).includes(`"${row.period}","${row.value}"`));
 });
 
 test('the page shows the navigation before its script has run', async () => {

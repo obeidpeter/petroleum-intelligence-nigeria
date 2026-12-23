@@ -1,7 +1,7 @@
 // A small made-up data folder. The figures are round so that expected results are easy to check.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { publicDataset } from '../../src/data/dataset.ts';
+import { toPublicShape } from '../../src/data/dataset.ts';
 import { validate, type DataFiles } from '../../src/data/validate.ts';
 import type { Boundaries, Dataset, Entity } from '../../src/shared/types.ts';
 
@@ -245,8 +245,8 @@ export const makeFiles = (): DataFiles =>
     'topics/prices.json': prices,
   });
 
-/** What the worker serves for the made-up data. */
-export const makeDataset = (): Dataset => publicDataset(validate(makeFiles()));
+/** The made-up data in the shape of /data/public.json. */
+export const makeDataset = (): Dataset => toPublicShape(validate(makeFiles()));
 
 /** The states of the made-up data, as the worker serves them. */
 export const makeBoundaries = (): Boundaries => validate(makeFiles()).boundaries;
