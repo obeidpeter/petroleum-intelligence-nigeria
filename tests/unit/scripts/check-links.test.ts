@@ -537,6 +537,7 @@ test('without --write the command changes no file', async (t) => {
   const { exitCode, output = '' } = await runLinkCheck(['--json'], folder, policy);
   assert.equal(exitCode, 1);
   const report = JSON.parse(output) as Record<string, unknown[]>;
+  assert.equal(report['connected'], true);
   assert.deepEqual(report['newlyDead'], ['sources/oil.json']);
   assert.deepEqual(report['written'], []);
   assert.equal(report['results']?.length, 9);

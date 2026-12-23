@@ -46,7 +46,7 @@ export async function runLinkCheck(
     if (dead.length) lines.push(`Worked at the last check and dead now: ${dead.join(', ')}.`);
     if (connected && write) lines.push(`Updated ${written.length} files in data/sources/.`);
     const output = json
-      ? JSON.stringify({ checkedOn, newlyDead: dead, written, results }, null, 2)
+      ? JSON.stringify({ checkedOn, connected, newlyDead: dead, written, results }, null, 2)
       : lines.join('\n\n');
     if (!connected) return { exitCode: 2, output, error: noConnection };
     return { exitCode: dead.length ? 1 : 0, output };
