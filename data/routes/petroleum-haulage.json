@@ -20,7 +20,7 @@
     {
       "id": "permit-category",
       "label": "Category of the NMDPRA service permit",
-      "help": "The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. It does not say where one ends and the other begins, so ask NMDPRA which one covers your trucks.",
+      "help": "Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks before you pay.",
       "pick": "one",
       "options": [
         {
@@ -216,7 +216,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "The Safety Regulations require vehicles to be certified fit and approved, inspected and maintained, with records and written steps for loading, driving and unloading. Use an approved journey plan, and connect the earthing cable before unloading. Do not unload in a thunderstorm. Never move product between trucks on the road: that carries a penalty of ₦10,000,000. Keep people away from a leaking or fallen tanker, and call the emergency services. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours."
+      "text": "The Safety Regulations require vehicles to be certified fit and approved, inspected and maintained, with records and written steps for loading, driving and unloading. Use an approved journey plan, and connect the earthing cable before unloading. Do not unload in a thunderstorm. Never move product between trucks on the road: that carries a penalty of ₦10,000,000. Keep people away from a leaking or fallen tanker, and call the emergency services. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours. The Environmental Regulations also ask licence and permit holders to send NMDPRA their current spill contingency plan in the last three months of every year. Ask how this applies to a haulier."
     },
     {
       "id": "intelligence",
@@ -254,7 +254,7 @@
       "id": "service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP), haulage",
       "authority": "NMDPRA",
-      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. Ask NMDPRA which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The PDF guide also prints higher totals than the portal, so confirm the invoice.",
+      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. Working without it carries a penalty of up to ₦1,000,000, a suspension of up to one year, or both. Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The PDF guide also prints higher totals than the portal, so confirm the invoice.",
       "order": 2,
       "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
@@ -271,7 +271,7 @@
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 10, pages B2118 to B2119"
+          "locator": "Regulation 10, pages B2118 to B2119, and Schedule, item 8, page B2174"
         },
         {
           "source": "nmdpra-service",
@@ -291,7 +291,7 @@
       "id": "truck-approval",
       "title": "Transport approval, truck approval and tank calibration",
       "authority": "NMDPRA",
-      "text": "For midstream operations, the Act requires a licence for the bulk transport of petroleum liquids by rail, barge or other means, and the term includes liquid petroleum products. The 2025 regulations require a licence, permit or authorisation to move petroleum liquids by vehicle, with registration of the “mode of transportation”. Road vehicles also have to be certified fit for the purpose and approved by NMDPRA, with inspection records shown on demand. No page that names the form, the documents or a fee for petrol and diesel transport was found, so ask the field office. The fee shown is for calibration, for each truck.",
+      "text": "For midstream operations, the Act requires a licence for the bulk transport of petroleum liquids by rail, barge or other means, and the term includes liquid petroleum products. The 2025 regulations require a licence, permit or authorisation to move petroleum liquids by vehicle, with registration of the “mode of transportation”. Road vehicles also have to be certified fit for the purpose and approved by NMDPRA, with inspection records shown on demand. NMDPRA’s gas portal has a “Truck tankers” section for integrity tests and calibration, but it does not say whether petrol and diesel trucks use it. No page that names the form, the documents or a fee for petrol and diesel transport was found, so ask the field office. The fee shown is for calibration, for each truck.",
       "order": 3,
       "validity": "Not stated in the documents read. Ask for the date of the next calibration.",
       "fee": {
@@ -314,6 +314,10 @@
         {
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Third Schedule, item 8, page B880"
+        },
+        {
+          "source": "lpg-plant",
+          "locator": "Truck tankers"
         }
       ]
     },
@@ -416,7 +420,8 @@
     "nmdpra-mistdo",
     "frsc-rtsss",
     "nan-tanker-limits-2025",
-    "nan-safe-to-load-2026"
+    "nan-safe-to-load-2026",
+    "lpg-plant"
   ],
   "reviewedOn": "2026-12-23"
 }

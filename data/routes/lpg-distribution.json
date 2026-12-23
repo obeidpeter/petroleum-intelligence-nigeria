@@ -89,7 +89,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Have the regulator and competent advisers confirm operating, training, fire safety, emergency response, cylinder condition and transport requirements. Launch only after approvals and inspection. Keep filling, storage and transport within the scope of the appropriate licence. The Safety Regulations ask for a manager appointed in writing, trained staff, fire equipment checked every month, no smoking in restricted areas, and a report to NMDPRA within 24 hours of a death, serious injury, fire or explosion."
+      "text": "Have the regulator and competent advisers confirm operating, training, fire safety, emergency response, cylinder condition and transport requirements. Launch only after approvals and inspection. Keep filling, storage and transport within the scope of the appropriate licence. The Safety Regulations ask for a manager appointed in writing, trained staff, fire equipment checked every month, no smoking in restricted areas, and a report to NMDPRA within 24 hours of a death, serious injury, fire or explosion. The Environmental Regulations set the same 24 hours for a gas release or spill."
     },
     {
       "id": "intelligence",
@@ -157,7 +157,7 @@
       "id": "lpg-category-d",
       "title": "LPG Category D and micro-scale distribution licence",
       "authority": "NMDPRA",
-      "text": "Use NMDPRA’s Category D and micro-scale portal to confirm your licence route, existing supplier licences and authorised activities. The fee covers a new licence or a renewal for an outlet that holds no more than 500 kilograms. LPG retailing without a licence is barred.",
+      "text": "Use NMDPRA’s Category D and micro-scale portal to confirm your licence route, existing supplier licences and authorised activities. The fee covers a new licence or a renewal for an outlet that holds no more than 500 kilograms. LPG retailing without a licence is barred. The penalty can be up to ₦50,000,000, with the premises sealed.",
       "order": 4,
       "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires.",
       "apply": "https://lpgretailer.nmdpra.gov.ng/",
@@ -175,7 +175,7 @@
         },
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 3, page B2112, and regulation 8(1)(h) and (i), page B2116"
+          "locator": "Regulation 3, page B2112, regulation 8(1)(h) and (i), page B2116, and Schedule, item 1, page B2174"
         }
       ]
     },
@@ -239,7 +239,8 @@
     "nmdpra-mistdo",
     "son-lpg-cylinder-notice",
     "nbs-lpg",
-    "ncdmb-jqs"
+    "ncdmb-jqs",
+    "nmdpra-environmental-regulations-2023"
   ],
   "reviewedOn": "2026-12-23",
   "stopIf": [

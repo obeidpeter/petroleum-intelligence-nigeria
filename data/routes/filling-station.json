@@ -64,6 +64,17 @@
       }
     },
     {
+      "id": "decommissioning-plan",
+      "label": "Decommissioning and abandonment plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-5-downstream"
+      },
+      "optional": true,
+      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate."
+    },
+    {
       "id": "tank-calibration",
       "label": "Calibration authorisation for two storage tanks",
       "basis": "statutory",
@@ -82,6 +93,18 @@
         "table": "nmdpra-fees-2024",
         "row": "second-13-10"
       }
+    },
+    {
+      "id": "safety-equipment",
+      "label": "Certification of safety equipment in a downstream facility",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-10-downstream",
+        "quantity": 1
+      },
+      "optional": true,
+      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it."
     },
     {
       "id": "lto",
@@ -158,7 +181,7 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product.",
+  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and this site has not confirmed who is charged. Ask NMDPRA in writing whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
   "steps": [
     {
       "id": "customers",
@@ -183,17 +206,17 @@
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "Tanks with calibration charts, pumps, a tank gauge or dipstick, an earthing cable for trucks, fire equipment, a price board and a stock logbook. Compare the tank, pump and sales records every day, because losses hide there. Contractors also need a permit: licence holders may use only service companies with a valid NMDPRA permit. A distributor that sells to an unlicensed outlet faces a penalty, so expect a supplier to ask for your licence."
+      "text": "Tanks with calibration charts, pumps, a tank gauge or dipstick, an earthing cable for trucks, fire equipment, a price board and a stock logbook. Compare the tank, pump and sales records every day, because losses hide there. Contractors also need a permit: licence holders may use only service companies with a valid NMDPRA permit. Using a service company that NMDPRA has not accredited carries a penalty of ₦15,000,000 and a suspension of the licence for up to one year. A distributor that sells to an unlicensed outlet faces a penalty, so expect a supplier to ask for your licence."
     },
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "The order is site approval, environmental assessment, licence to establish, licence to construct, tank tests, safety clearance, then licence to operate. A licence to establish does not allow building, and a licence to construct does not allow sales. NMDPRA lists the Retail Outlet Monitoring System (ROMS) as its portal for outlets. The gazetted penalties are ₦10,000,000 or loss of the facility for building without a licence, and ₦2,000,000 for operating without one. Working without a licence is also an offence under the Act. If you also bid for oil and gas industry contracts, check which NCDMB documents they ask for."
+      "text": "The order is site approval, environmental assessment, licence to establish, licence to construct, tank tests, safety clearance, then licence to operate. A licence to establish does not allow building, and a licence to construct does not allow sales. NMDPRA lists the Retail Outlet Monitoring System (ROMS) as its portal for outlets. The gazetted penalties are ₦10,000,000 or loss of the facility for building without a licence, and ₦2,000,000 for operating without one. A general penalty of up to ₦50,000,000, with the premises sealed, also covers any operation without a required licence. Under the Act it is an offence as well, with up to one year in prison or a fine. If you also bid for oil and gas industry contracts, check which NCDMB documents they ask for."
     },
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Appoint a manager and a compliance officer in writing. The Safety Regulations give 72 hours to tell NMDPRA about the manager. The later Operations Regulations give five working days for each appointment. Keep an approved safety clearance, and train all staff under MISTDO. Check fire equipment every month, with a competent person’s check twice a year. Keep a cleared strip of three metres around the fence. Stop sales while a truck is unloading, connect the earthing cable first, and never unload in a thunderstorm. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours. File sales returns every month. Nobody under 18 may work in a dangerous area."
+      "text": "Appoint a manager and a compliance officer in writing. The Safety Regulations give 72 hours to tell NMDPRA about the manager. The later Operations Regulations give five working days for each appointment. Keep an approved safety clearance, and train all staff under MISTDO. Check fire equipment every month, with a competent person’s check twice a year. Keep a cleared strip of three metres around the fence. Stop sales while a truck is unloading, connect the earthing cable first, and never unload in a thunderstorm. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours. The Environmental Regulations also ask licence holders to send NMDPRA their current spill contingency plan in the last three months of every year, and to carry out an environmental evaluation study every five years. File sales returns every month. Nobody under 18 may work in a dangerous area."
     },
     {
       "id": "intelligence",
@@ -240,7 +263,7 @@
       "id": "environmental-assessment",
       "title": "Mandatory Environmental Site Assessment (MESA)",
       "authority": "NMDPRA",
-      "text": "Required for an outlet with less than 270,000 litres of combined storage. An outlet with 270,000 litres or more needs an environmental management plan instead, and that fee is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. They do not say at which step the MESA is due. Ask NMDPRA which studies your outlet needs, and when. A person accredited by NMDPRA has to prepare each study.",
+      "text": "Required for an outlet with less than 270,000 litres of combined storage. An outlet with 270,000 litres or more needs an environmental management plan instead, and that fee is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. They do not say at which step the MESA is due. Ask NMDPRA which studies your outlet needs, and when. A person accredited by NMDPRA has to prepare each study. Not doing a required study, or building before it is approved, carries a penalty of ₦5,000,000.",
       "order": 3,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -249,7 +272,7 @@
       "cites": [
         {
           "source": "nmdpra-environmental-regulations-2023",
-          "locator": "Regulations 10, 11 and 12(1)(e), page B805"
+          "locator": "Regulations 10, 11 and 12(1)(e), page B805, and Second Schedule, part B, page B820"
         },
         {
           "source": "nmdpra-fees-regulations-2024",
@@ -291,7 +314,7 @@
       "id": "licence-to-construct",
       "title": "Licence to construct (LTC)",
       "authority": "NMDPRA",
-      "text": "Needed before building starts. It does not allow sales. Building without it carries a penalty of ₦10,000,000 or loss of the facility.",
+      "text": "Needed before building starts. It does not allow sales. Building without it carries a penalty of ₦10,000,000 or loss of the facility. The Act requires the application to include a plan for closing the outlet and clearing the site, called a decommissioning and abandonment plan. The fee schedule lists ₦200,000 for the plan, charged as required, and the penalty for not submitting one is ₦2,500,000. NMDPRA may leave some licence holders out of this rule, so ask whether it applies to your outlet.",
       "order": 5,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Ask what applies if the building work runs into a new year.",
       "apply": "https://roms.nmdpra.gov.ng/",
@@ -306,7 +329,15 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 13, page B875"
+          "locator": "Second Schedule, Table 13, page B875; Fourth Schedule, Table 4, item 5, page B884"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(4)(c)"
+        },
+        {
+          "source": "nmdpra-decommissioning-regulations-2023",
+          "locator": "Regulations 6, 10(2), 30(1) and 31(a), pages B832 and B843"
         }
       ]
     },
@@ -395,7 +426,7 @@
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulations 3(2) and (4), 9 and 157, and Schedule, items 128, 131 and 133"
+          "locator": "Regulations 3(2) to (4), 9 and 157, and Schedule, items 128, 131 and 133"
         },
         {
           "source": "pia-2021",
@@ -406,7 +437,15 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 13, page B875"
+          "locator": "Second Schedule, Table 13, page B875; Fourth Schedule, Tables 2 and 4, pages B882 and B884"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },
@@ -447,7 +486,9 @@
     "nmdpra-mistdo",
     "fmino-weights-measures",
     "nbs-petrol-price-watch",
-    "nbs-diesel-price-watch"
+    "nbs-diesel-price-watch",
+    "nmdpra-decommissioning-regulations-2023",
+    "nmdpra-remediation-fund-regulations-2023"
   ],
   "reviewedOn": "2026-12-23"
 }
