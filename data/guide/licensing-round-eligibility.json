@@ -41,7 +41,7 @@
       ]
     },
     {
-      "text": "The documents also differ on what the amount covers. The guidelines and the prequalification criteria set it for each category applied for. Only the explanatory notes count it for each block, and they say that the same funds cannot be counted twice. By their example, two blocks in category B need US$170 million. An applicant that shows the higher amount once for each block meets the amounts in all three documents. Ask NUPRC before you apply for two blocks. A parent company or a financier may supply the funding, on conditions set in the guidelines.",
+      "text": "The documents also differ on what the amount covers. The guidelines and the prequalification criteria set it for each category applied for. Only the explanatory notes count it for each block, and they say that the same funds cannot be counted twice. By their example, two blocks in category B need US$170 million. The guidelines and the notes write their count for applicants that prove their funding with bank letters, loan agreements or equity commitments. The prequalification criteria ask every applicant for the minimum in its category. An applicant that shows the higher amount once for each block meets the amounts in all three documents. Ask NUPRC before you apply for two blocks.",
       "cites": [
         {
           "source": "nuprc-round-explanatory-notes-2026",
@@ -49,11 +49,24 @@
         },
         {
           "source": "nuprc-licensing-guidelines-2026",
-          "locator": "Paragraph 12.3(e) and (f)"
+          "locator": "Paragraph 12.3(e)"
         },
         {
           "source": "nuprc-prequalification-criteria-2026",
-          "locator": "Section C.1"
+          "locator": "Sections C.1 and C.2"
+        }
+      ]
+    },
+    {
+      "text": "Applicants that use audited accounts also have to pass a test of financial viability, based on financial ratios or on shareholders’ funds. A parent company or a financier may supply the funding, on conditions set in the guidelines.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.3(f) and (g)"
+        },
+        {
+          "source": "nuprc-prequalification-criteria-2026",
+          "locator": "Sections C.2 and C.3"
         }
       ]
     },

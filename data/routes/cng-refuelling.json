@@ -441,7 +441,7 @@
       "id": "station-licence-to-construct",
       "title": "Station: licence to construct (LTC)",
       "authority": "NMDPRA",
-      "text": "Needed before building starts. The penalties for building a CNG facility without it include confiscation of the facility. The Act requires the application to include a plan for closing the station and clearing the site, called a decommissioning and abandonment plan. The fee for the plan is ₦200,000 for a downstream facility, charged as required. A station that refuels vehicles is downstream. A midstream facility pays US$300 and also has to set up a fund for this work within 120 days after operations begin. The Act and the fee schedule mostly point to downstream for a mother station too, but ask NMDPRA for its class in writing. Ask also whether your station needs the plan. Under a retail gas supply licence the fee is per MMSCFD of capacity, in dollars or naira. The fee of a mother station does not depend on its capacity.",
+      "text": "Needed before building starts. The penalties for building a CNG facility without it include confiscation of the facility. The Act requires the application to include a plan for closing the station and clearing the site, called a decommissioning and abandonment plan. The fee for the plan is ₦200,000 for a downstream facility, charged as required. A station that refuels vehicles is downstream. A midstream facility pays US$300 and also has to set up a fund for this work within 120 days after operations begin. A downstream facility pays into such a fund only if NMDPRA names it. The Act and the fee schedule mostly point to downstream for a mother station too, but ask NMDPRA for its class in writing. Ask also whether your station needs the plan. Under a retail gas supply licence the fee is per MMSCFD of capacity, in dollars or naira. The fee of a mother station does not depend on its capacity.",
       "order": 4,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
@@ -457,7 +457,7 @@
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Tables 17A and 17B, pages B877 and B878"
+          "locator": "Second Schedule, Tables 17A and 17B, pages B877 and B878; Fourth Schedule, Table 4, item 5, page B884"
         },
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -614,7 +614,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small station or workshop.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a station or a workshop counts as a trader or artisan, or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 11,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
