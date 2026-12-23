@@ -12,7 +12,7 @@ The site still uses the first assistant, in `src/assistant/legacy/`. This page i
 | -------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1. Read the words    | `normalise/`         | The text becomes tokens. Each keeps its place in the original. Misspelt words are corrected, then synonyms replaced                                            |
 | 2. Tag               | `taggers/<name>/`    | Each tagger returns spans: words with a meaning, such as a measure or a month                                                                                  |
-| 3. Settle overlaps   | `taggers/resolve.ts` | Where spans of several taggers cover the same words, the longer one stays. See [Names of ordinary words](#names-of-ordinary-words) for the exception           |
+| 3. Settle overlaps   | `taggers/resolve.ts` | Where spans of several taggers cover the same words, the longer one stays. The top of the file has all seven rules                                             |
 | 4. Score             | `intents/<name>/`    | Every intent says how well the question fits and which spans its reply takes into account. The highest score goes first, then the higher priority              |
 | 5. Reply             | `intents/<name>/`    | The intent works out the reply with `engine/` and hands over a draft                                                                                           |
 | 6. Check the promise | `intents/promise.ts` | Every measure and month that the intent said it uses must be in the draft, and every figure must come from a calculation. Anything else is thrown as a mistake |
@@ -77,7 +77,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Every form of time: quarters, years, spans, "last three months". Finished     | `taggers/periods/`                                            |          |
 | Words that ask for a calculation, other units, greetings. Finished            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
-What the finished taggers say about a question is under [Time](#time) and [What a question asks for](#what-a-question-asks-for).
+What the taggers say about a question is under [What the taggers hand over](#what-the-taggers-hand-over).
 
 The priority settles two intents with the same score: calculations before lookups, and lookups before definitions. The numbers are fixed: a test compares every intent with this table. For everything else use the step in `intents/confidence.ts` that is true.
 
@@ -118,8 +118,62 @@ The operations tagger says what is to be worked out. It answers nothing, and the
 - **A unit span has the name that `convert()` reads.** It is `unsupported` when no figure of the site can be shown in it. `whyNotConverted()` has the reason as a sentence: tonnes of crude oil need a density, which the records do not have.
 - **"Per day"** has a span only in a sentence about a figure. A figure in kb/d already is per day. A monthly volume has to be divided by the days, so there the reply has to use the span.
 - **Millions.** "Mb/d" is a million barrels a day, as in Nigeria. "Mscf", "Mbbl" and "Mboe" are thousands.
-- **"Minus" and "less" before a date** never leave it out, because "July minus June" is a difference. "Not in June and July" leaves both out, and "why does it not match" leaves out no month.
+- **"Minus" and "less" before a date** are a difference, as in "July minus June". Only a month after a year is left out: "2026 less January". "Not in June and July" leaves both out, and "why does it not match" leaves out no month.
 - **Small talk** counts only as a complete part of the message: "how far" greets, "how far below the average" does not.
+
+## What the taggers hand over
+
+`spansOf(question, 'period')` gives the spans of one type in their order. `contract.ts` explains every field. `tests/fixtures/mixed.ts` has 200 questions with everything that each one says, so look there first when you wonder what you will get. `trace(question, context).question.spans` shows it for any other one.
+
+### Measures
+
+- **One id is a figure, several are a question back.** "Gas sales" fits domestic sales and exports, so the span has both ids. An answer about only one of them is dropped.
+- **`partial` is a guess.** The words are only a part of names: "production", "petrol". It has every measure with that word, the most important first. Ask back, show all of them, or leave the question to another intent.
+- **"Oil" and "gas" alone are their production.** They are measures in "oil company" and "natural gas reserves" too. An intent that replies without a figure may list such a span in `uses`, because the promise is only checked for replies with figures.
+- **Figures share their words.** "Petrol and diesel imports" is two spans, "petrol" and "diesel imports". "Petrol supply compared to imports" is about imports of petrol. In "crude and gas exports", "crude" is left over, because nobody publishes that figure.
+- **The word for a figure belongs to its product.** In "how much oil does Shell produce", the span is "oil" and "produce".
+- **A share that is a measure is one span**: "gas flared as a share of gas production" is `gas-flared-share`, without an operation. The operation `share` is left when the part is no measure: "what share of oil production does NNPC own".
+
+### Times, calculations and units
+
+- **Each time is a span of its own.** "June and July" is two, "from June to July" one with `ends`. They stand in the order of the question. A difference is the later one minus the earlier one, whichever comes first.
+- **A question can have several operations.** "Highest and lowest" is `max` and `min`, "above average" is `mean` and `compare`, "average by quarter" is `mean` and `list`. Use all of them, or the one that is left stops the reply.
+- **`sum` of a daily rate is a volume**, for a year and for a single month: "total oil production in June". No name of a figure has the word "total" in it, so it always arrives as an operation.
+- **A limit can be an average, a figure with a unit, or a bare number.** Its unit is one that `convert()` reads, `days` for "stock under 20 days" and `US$` for "oil price over $100". It has none for "more than 40 rigs".
+- **What is left out has a `polarity` span and one of its own.** In "every month except June", June is a time and its token is in `negates`. Put both into `uses`, and leave June out of the months. The time alone would be read as the month asked for. "No figure for June" negates "figure": something is missing.
+- **`unit` and `per` never stand together.** "In litres a day" is a unit, "per day" alone is `per`. A figure that cannot be shown in the unit needs a refusal with the sentence from `whyNotConverted()`.
+- **"Is" and "was" at the start** are free when the reply uses a measure and a calculation: "was oil below 1.6 million barrels a day in May". Otherwise they stop it, because a figure alone does not say yes or no.
+
+### Records, places and subjects
+
+- **A name has a span for each kind it fits.** `namedRecords()` picks the one that is meant, see [Names of records](#names-of-records).
+- **A town is no record.** "Is the Dangote refinery bigger than Port Harcourt" has the town, and only the refinery before it says that the one in Port Harcourt is meant.
+- **A place or a company beside a measure** is left to the intent that covers it. The spans of "how much oil did Rivers State produce in June" are a measure, a time, a state and the topic `state-production`. An intent about figures does not use the state, so accounting stops it.
+- **A topic stands beside everything else.** It wins by its priority and not by its span. It is gone when the question rules it out, "sold locally, not exported", or when figures have all its words: "petrol imports in June" is a figure, and "petrol imports by NNPC" a topic and a figure.
+- **Several topics are possible**: "price of petrol and who owns OML 40". Each word belongs to one only.
+
+### Words without a span
+
+Whatever no tagger takes is still there as a token. An intent that understands such a word claims it in `Score.words`: "start" and "requirements" for a business route, "carrying" and "opened" for a map record. "By", "from" and "to" before a name belong to the name. A word that you cannot use stays unclaimed, and accounting decides.
+
+### Helpers
+
+| Helper                                                                        | What it is for                                                                                |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `spansOf()` in `taggers/span.ts`                                              | The spans of one type                                                                         |
+| `namedRecords()` in `intents/named.ts`                                        | The records that a question names, each with the kind that is meant                           |
+| `monthsAskedFor()`, `describeAbsence()` in `engine/`                          | From a time to months, and why a month has no figure                                          |
+| `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts` | A figure in another unit, or the reason why not                                               |
+| `inDisplayUnit()` in `respond/blocks.ts`                                      | A result in the unit that is usual for it                                                     |
+| `readAmount()`, `readUnitAt()`, `readPer()` in `taggers/units/read.ts`        | "12.5 kg", "a 10 tonne plant", "$80 per barrel" at a token. No span has these                 |
+| `numberIn()`, `placeIn()` in `taggers/numbers.ts`                             | 3 for "three", 2 for "second"                                                                 |
+| `sentencesOf()` in `taggers/sentence.ts`                                      | Questions about the words around one: `isAboutFigures()`, `startsFigure()`, `isMonthSought()` |
+| `readLimit()` in `taggers/units/limit.ts`                                     | The figure and unit after "above", which `threshold` already holds                            |
+| `phraseList()` in `taggers/phrases.ts`                                        | Finds phrases that are written as data: `'how\|what do\|does it cost'`                        |
+| `namesQuantity()`, `isActivity()`, `rootOf()` in `lexicon/roots.ts`           | Whether a word says what is measured, and what "sold" and "sales" have in common              |
+| `isPartOfWhole()` in `taggers/requests.ts`                                    | Tells "a share of" from "please share"                                                        |
+| `context.lexicon.find()`, `.entries()`                                        | Names of any kind in the question, and all names of a kind                                    |
+| `townsOf()` in `lexicon/towns.ts`                                             | The towns of the records with their states                                                    |
 
 ## Names of things
 
@@ -161,8 +215,8 @@ A record is found by its name, its aliases and the forms below. All of them foll
 
 `taggers/topics/` finds the subjects in `data/topics/`: "how much be fuel now", "which state produces the most oil". It looks for the names of a topic in the data, and for the ways to ask in `taggers/topics/subjects.ts`. The top of that file explains how a pattern is written.
 
-- **It only says what a question is about.** A topic span is always `transparent`, so it removes no measure, record or time. The intent for these subjects decides whether to refuse.
-- **It gives way to what the site has.** A measure or a table with the same words wins. "Gas exports in June" is a topic until a series has that name. "Who buys our gas exports" says more than the name, and stays one. So nothing in the assistant changes when figures arrive, but the reason in `data/topics/` may need a correction.
+- **It only says what a question is about.** A topic span is always `transparent`, so it removes no measure, record or time. Only a guess goes, such as "price" in "the price of petrol". The intent for these subjects decides whether to refuse.
+- **It gives way to what the site has.** Measures or a table with the same words win. "Gas exports in June" is a topic until a series has that name. "Who buys our gas exports" says more than the name, and stays one. So nothing in the assistant changes when figures arrive, but the reason in `data/topics/` may need a correction.
 - **What a word means is no topic.** "What is crude theft" belongs to the glossary, and "how much crude was stolen" is a topic. For a bare name, such as "oil theft", both spans stay and the intents decide.
 - **An unknown subject has no topic.** "What is a bill of lading" has none, because no file in `data/topics/` is about it.
 
@@ -300,19 +354,22 @@ A module is finished when the questions that belong to its intent are 95% right,
 
 - `tests/fixtures/large.ts` makes a dataset of the size expected later, with made-up names and figures. `tests/fixtures/assistant.ts` has it ready to ask as `largeContext`, next to `realContext` with the records of the site. `tagged()` returns the spans of one type.
 - `answer.test.ts` asks for one figure with 140 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
+- `tests/fixtures/mixed.ts` has 200 questions that mix parts, with every span they should give. Add a line when you change a tagger, and decide what it should say before you look.
 - `tests/golden/traps.json` has questions that look like another one. Add to it when you find one that gets a figure for something else.
 
 ## Time and size
 
-Measured with Node 22 on the build machine while other programs kept it busy, for the golden questions and for 27 hostile texts of 420 characters, the longest the worker accepts. The first two columns are processor time and go from the best to the median of 20 runs in one process. The others are the best of three.
+Measured with Node 22 on the build machine while other programs kept it busy, for the golden questions and for 75 hostile texts of 420 characters, the longest the worker accepts. The first two columns are processor time and go from the best to the median of 20 runs in one process. The others are the best of three.
 
-| Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
-| --------------------- | ----------- | -------------- | ------------------------ | --------------- | ---------------- |
-| Today's records       | 11 to 38 ms | 4 to 12 ms     | 0.2 to 0.3 ms            | 0.4 to 0.6 ms   | 4 to 11 ms       |
-| The large made-up set | 6 to 16 ms  | 1 to 2 ms      | 0.1 to 0.2 ms            | 0.3 to 0.5 ms   | 3 to 4 ms        |
+| Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, median | Hostile, slowest |
+| --------------------- | ----------- | -------------- | ------------------------ | --------------- | --------------- | ---------------- |
+| Today's records       | 17 to 37 ms | 3 to 8 ms      | 0.6 to 0.7 ms            | 1.0 to 1.2 ms   | 3.4 to 3.7 ms   | 6 to 8 ms        |
+| The large made-up set | 6 to 16 ms  | 1 to 3 ms      | 0.3 to 0.4 ms            | 0.6 to 0.8 ms   | 2.1 to 2.2 ms   | 3 to 5 ms        |
 
-A new process needs more, because nothing in it has run before: 23 to 41 ms for preparing today's records and 10 to 25 ms for the first question, which prepares the towns and the words of the map records.
+A new process needs more, because nothing in it has run before. Preparing today's records takes 28 to 42 ms on the clock, from the best to the median of 20 processes, so it passes the aim of 40 ms when the machine is busy. That is about 6 ms more than before the figures of several years arrived, because there are 2,885 names to read now and there were 2,236. No single step stands out any more.
+
+The first question in a new process takes 60 to 80 ms, the second and third 10 to 17 ms, and the later ones 1 to 4 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern.
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
-The code is 99 KB when it is fully minified, and 129 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,765 words comes close to a name in the data, so it can be shortened.
+The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/` and `operations/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
