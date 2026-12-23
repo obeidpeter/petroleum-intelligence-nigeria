@@ -2,6 +2,9 @@
   "id": "monthly-flare-logs",
   "title": "Monthly flare and vent logs (unconfirmed text)",
   "kind": "filing",
+  "monthly": {
+    "day": 21
+  },
   "deadline": "by",
   "rule": "Within 21 days of the end of each month",
   "appliesTo": "Licensees, lessees, gas producers and flare gas permit holders",

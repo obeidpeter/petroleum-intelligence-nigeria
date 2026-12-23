@@ -2,6 +2,9 @@
   "id": "monthly-royalty-return",
   "title": "Monthly royalty return",
   "kind": "filing",
+  "monthly": {
+    "day": 14
+  },
   "deadline": "by",
   "rule": "By the 14th of the following month",
   "appliesTo": "Licensees and lessees in petroleum operations",

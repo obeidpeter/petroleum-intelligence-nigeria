@@ -2,6 +2,9 @@
   "id": "levy-authority-fund",
   "title": "0.5% levy on petroleum products, NMDPRA Authority Fund",
   "kind": "levy",
+  "monthly": {
+    "day": 21
+  },
   "deadline": "by",
   "rule": "By the 21st of the month after the sale",
   "appliesTo": "Wholesale suppliers of petroleum products",
