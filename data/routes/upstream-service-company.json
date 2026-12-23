@@ -87,7 +87,7 @@
         "table": "nuprc-service-permits",
         "row": "general-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦6,750. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying.",
+      "note": "Portal amount. With the service charge the total is ₦6,750 for one year. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying.",
       "when": {
         "choice": "upstream-permit",
         "option": "general"
@@ -114,7 +114,7 @@
         "table": "nuprc-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
+      "note": "Portal amount. With the service charge the total is ₦33,750 for one year. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
       "when": {
         "choice": "upstream-permit",
         "option": "major"
@@ -141,7 +141,7 @@
         "table": "nuprc-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
+      "note": "Portal amount. With the service charge the total is ₦320,000 for one year. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
       "when": {
         "choice": "upstream-permit",
         "option": "specialised"
@@ -168,7 +168,7 @@
         "table": "nmdpra-service-permits",
         "row": "general-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦5,500. The 2023 NMDPRA PDF guide prints ₦8,625. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦5,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦8,625.",
       "when": {
         "choice": "downstream-permit",
         "option": "general"
@@ -195,7 +195,7 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
       "when": {
         "choice": "downstream-permit",
         "option": "major"
@@ -222,7 +222,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
       "when": {
         "choice": "downstream-permit",
         "option": "specialised"
@@ -286,7 +286,7 @@
       "note": "Ask the client for its payment terms, then ask a bank for the cost of funding that period."
     }
   ],
-  "costNote": "Choose the permits you need: the fees of the other categories do not apply to you. The NMDPRA Word edition limits most permits to one or two services, so a company with more services can need more than one permit, each with its own fee. The portals and the printed guides show different totals, so this page uses the portal amounts. Neither portal page has a date. No total is given, because equipment, insurance and contract finance depend on the service.",
+  "costNote": "Choose the permits you need: the fees of the other categories do not apply to you. The NMDPRA Word edition limits most permits to one or two services, so a company with more services can need more than one permit, each with its own fee. The NMDPRA amounts are the ones in the 2024 Fees Regulations, in force since 30 October 2024. The NUPRC amounts come from its portal, which has no date, and its 2023 guide prints lower ones. Confirm the invoice before paying. No total is given, because equipment, insurance and contract finance depend on the service.",
   "steps": [
     {
       "id": "customers",
@@ -301,12 +301,12 @@
     {
       "id": "launch",
       "title": "Prepare to launch",
-      "text": "Register the company, collect the tax and social insurance documents, and check them against the list for your permit category before paying. Both guides say that fees are not refunded and that payment does not guarantee a permit."
+      "text": "Register the company, collect the tax and social insurance documents, and check them against the list for your permit category before paying. Both guides say that fees are not refunded and that payment does not guarantee a permit. A payment to NUPRC stays valid for 12 months. The NMDPRA PDF guide gives only three months, so have every paper ready before you pay."
     },
     {
       "id": "first-customer",
       "title": "Pursue a first paid engagement",
-      "text": "Offer one small, clearly specified supply or job to a main contractor that already has a contract. Agree the specification, delivery evidence, price and payment date in writing. For upstream work, the NCDMB guideline says that the client deducts 1% of the contract value for the Nigerian Content Development Fund, on contracts and subcontracts of any size."
+      "text": "Offer one small, clearly specified supply or job to a main contractor that already has a contract. Agree the specification, delivery evidence, price and payment date in writing. For upstream work, the NCDMB guideline says that the client deducts 1% of the contract value for the Nigerian Content Development Fund, on contracts and subcontracts of any size. If you give part of the work to a subcontractor, you deduct 1% from that subcontract in the same way and pay it to the fund."
     },
     {
       "id": "equipment",
@@ -321,7 +321,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "The NMDPRA guide asks every service provider for a health, safety and environment policy, safety training, protective equipment, written procedures and a system for reporting incidents. Expect the client to check the same things and to ask for more."
+      "text": "The NMDPRA guide asks every service provider for a health, safety and environment policy, safety training, protective equipment, written procedures and a system for reporting incidents. Expect the client to check the same things and to ask for more. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
     },
     {
       "id": "intelligence",
@@ -334,7 +334,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. It is not consistent about business names in the Major category.",
+      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. In the Major category both guides accept a business name only for some services, such as legal work, architecture, accounting and QA/QC, and a note in the NUPRC guide asks for a company for all of them.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "cites": [
@@ -343,7 +343,7 @@
         },
         {
           "source": "nuprc-service",
-          "locator": "2.1.13 and Tables 4, 6 and 8"
+          "locator": "2.1.13 and Tables 4, 6, 7 and 8"
         },
         {
           "source": "nmdpra-service",
@@ -388,9 +388,9 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. The fees shown are for the three categories, before the service charge. The PDF guide prints higher totals than the portal, so confirm the invoice.",
+      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. The fees shown are for the three categories, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones.",
       "order": 3,
-      "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
+      "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
         {
@@ -409,7 +409,7 @@
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 10"
+          "locator": "Regulations 3(4) and 10, and Schedule, item 8, page B2174"
         },
         {
           "source": "nmdpra-service",
@@ -422,6 +422,10 @@
         {
           "source": "nmdpra-fees",
           "locator": "Schedule of Permit Fee"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 19, page B879"
         }
       ]
     },
@@ -429,7 +433,7 @@
       "id": "nogic-jqs",
       "title": "NOGIC JQS registration",
       "authority": "NCDMB",
-      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. The charter gives three working days and says “No Fees”.",
+      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. NCDMB opens the account on request: send the letter of intent, the CAC papers and the permit to support@nogicjqs.com. The charter gives three working days and says “No Fees”.",
       "order": 4,
       "apply": "https://nogicjqs.gov.ng/",
       "fee": {
@@ -442,7 +446,7 @@
         },
         {
           "source": "nogic-jqs-service-companies",
-          "locator": "Step 1"
+          "locator": "Steps 1 and 2"
         },
         {
           "source": "ncdmb-sla-2026",
@@ -457,7 +461,7 @@
       "id": "equipment-certificate",
       "title": "Nigerian Content Equipment Certificate (NCEC)",
       "authority": "NCDMB",
-      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. There are eight categories, among them services and support, procurement and supplies, and consultancy. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Legal advice, public relations and event management are exempt. A company with less than 51% Nigerian shareholding can get a certificate for offshore work only, and joins land and swamp work only as technical partner to a Nigerian company with a similar certificate.",
+      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. There are eight categories, among them services and support, procurement and supplies, and consultancy. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Renewal can start 30 days before the certificate ends. Legal advice, public relations and event management are exempt. A company with less than 51% Nigerian shareholding can get a certificate for offshore work only, and joins land and swamp work only as technical partner to a Nigerian company with a similar certificate.",
       "order": 5,
       "validity": "One or two years, by category",
       "apply": "https://nogicjqs.gov.ng/",
@@ -468,11 +472,48 @@
       "cites": [
         {
           "source": "ncdmb-equipment-certificate",
-          "locator": "Guidance notes, sections 1, 2, 5, 7 and 8, and FAQ 2 and 3"
+          "locator": "Guidance notes, sections 1 to 3, 5, 6, 7 and 8, and FAQ 2, 3, 7 and 17"
         },
         {
           "source": "ncdmb-sla-2026",
           "locator": "Item 15"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small service company.",
+      "order": 6,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
         }
       ]
     }
@@ -481,7 +522,7 @@
     "Your service is not in the permit guide and the regulator has not confirmed a category in writing.",
     "You plan to resell goods without stock, a manufacturer agreement or technical staff. A March 2024 directive tells NCDMB not to approve plans that use intermediaries without the capacity to do the work.",
     "You cannot pay staff and suppliers until the client pays.",
-    "You have only a business name and the work is in the Specialised category."
+    "You have only a business name, and the work is Specialised or is Major work that the guides do not open to business names."
   ],
   "sources": [
     "cac",
@@ -497,7 +538,12 @@
     "ncdmb-jqs",
     "ncdmb-sla-2026",
     "ncdmb-equipment-certificate",
-    "ncdmb-fund-guideline"
+    "ncdmb-fund-guideline",
+    "nmdpra-fees-regulations-2024",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025",
+    "nmdpra-mistdo"
   ],
   "reviewedOn": "2026-12-23"
 }

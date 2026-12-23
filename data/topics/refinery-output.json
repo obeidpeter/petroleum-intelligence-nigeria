@@ -6,11 +6,14 @@
     "refinery production",
     "utilisation of a refinery",
     "how much does Dangote produce",
-    "how much petrol does Dangote produce",
-    "refinery run rate"
+    "how much petrol does Dangote produce"
   ],
-  "reason": "The site holds no output or utilisation figure for a single refinery. Records on the map can give a design capacity, which is not output. National fuel receipts come from the downstream regulator.",
+  "reason": "The site holds no output or utilisation figure for a single refinery. NMDPRA’s monthly fact sheets print them, among others for Dangote, and are linked. Records on the map can give a design capacity, which is not output.",
   "nearest": [
+    {
+      "label": "NMDPRA monthly fact sheets",
+      "to": "sources/nmdpra-monthly-factsheet"
+    },
     {
       "label": "Refineries on the map",
       "to": "map/refinery"

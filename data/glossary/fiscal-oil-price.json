@@ -3,7 +3,7 @@
   "term": "Fiscal oil price",
   "aliases": ["fiscal price", "official fiscal price"],
   "category": "fiscal",
-  "definition": "The fiscal oil price is the price used to work out royalty on crude oil, and as a minimum value for hydrocarbon tax. NUPRC sets it for each field at the measurement point, based on export value, with adjustments for quality and transport.",
+  "definition": "The fiscal oil price is the price used to work out royalty on crude oil. For hydrocarbon tax it is a minimum value when oil is sold to a connected company or handed over without a sale. NUPRC sets it for each field at the measurement point, based on export value, with adjustments for quality and transport.",
   "related": ["royalty", "hydrocarbon-tax", "nuprc"],
   "cites": [
     {

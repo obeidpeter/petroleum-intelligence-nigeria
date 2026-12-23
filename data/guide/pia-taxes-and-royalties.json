@@ -19,7 +19,7 @@
       ]
     },
     {
-      "text": "For converted and new titles, the royalty on oil and condensate is 15% onshore, 12.5% in shallow water, and 7.5% in deep offshore and frontier basins. Smaller fields pay less: for deep offshore fields it is 5% on production up to 50,000 barrels a day.",
+      "text": "For converted and new titles, the royalty on oil and condensate is 15% onshore, 12.5% in shallow water, and 7.5% in deep offshore and frontier basins. Lower rates apply to the first part of a field’s output. Onshore and in shallow water it is 5% on the first 5,000 barrels a day and 7.5% on the next 5,000. In deep offshore it is 5% on the first 50,000.",
       "cites": [
         {
           "source": "nigeria-tax-act-2025",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "text": "Hydrocarbon tax is charged on profits from crude oil. The rate is 30% for onshore and shallow water leases that came from producing or developing areas of old titles, and 15% for other onshore and shallow water titles. The section names no separate rate for deep offshore. This tax does not apply to natural gas, or to frontier areas until they are reclassified. Companies also pay the ordinary income tax.",
+      "text": "Hydrocarbon tax is charged on profits from crude oil. The rate is 30% for onshore and shallow water leases that came from producing or developing areas of old titles, and 15% for other onshore and shallow water titles. The section on the 30% rate does not name marginal fields that became mining leases, so they fall under the 15%. The section names no separate rate for deep offshore. This tax does not apply to natural gas, or to frontier areas until they are reclassified. Companies also pay the ordinary income tax, and a development levy of 4% on the profits for that tax unless they are small or non-resident.",
       "cites": [
         {
           "source": "nigeria-tax-act-2025",
@@ -46,6 +46,14 @@
         {
           "source": "nigeria-tax-act-2025",
           "locator": "Section 72"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 94(1)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Section 59(1) and (4)"
         }
       ]
     },

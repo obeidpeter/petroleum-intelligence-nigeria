@@ -10,7 +10,7 @@
     "supply gap",
     "unmet demand"
   ],
-  "reason": "The site holds no measured figure for demand. Domestic gas sales show what was sold. The fuel figures of the downstream regulator show volumes trucked out, not what people needed.",
+  "reason": "The site holds no measured figure for demand. Domestic gas sales show what was sold. The fuel figures of the downstream regulator show volumes trucked out, not what people needed. Its fact sheets compare them with a demand benchmark, such as 50 million litres of petrol a day, which is not a measurement.",
   "nearest": [
     {
       "label": "Domestic gas sales",
@@ -19,6 +19,10 @@
     {
       "label": "How fuel supply figures are read",
       "to": "guide/methods-fuel-supply"
+    },
+    {
+      "label": "NMDPRA monthly fact sheets",
+      "to": "sources/nmdpra-monthly-factsheet"
     }
   ]
 }

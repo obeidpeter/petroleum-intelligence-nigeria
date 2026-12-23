@@ -3,14 +3,14 @@
   "guide": "methods",
   "order": 2,
   "title": "Averages, totals and shares",
-  "summary": "Every published month has the same weight in an average. Daily rates are never added together.",
+  "summary": "An average of daily rates is weighted by the days in each month. Daily rates are never added together.",
   "paragraphs": [
     {
-      "text": "The average of several months is the simple mean of the monthly figures. Each published month has the same weight, whatever its number of days. The result says how many months it covers.",
+      "text": "The average of a daily rate, such as oil output in barrels a day, is weighted by days: the total volume is divided by the total number of days. The average of volumes, counts, prices or days of stock is the simple mean of the months. The result says which method was used and how many months it covers.",
       "cites": []
     },
     {
-      "text": "Weighting by days gives a slightly different result. For January to November 2026, oil and condensate average 1,657.02 kb/d as a simple mean and 1,657.97 kb/d when weighted by days. This site uses the simple mean.",
+      "text": "The two methods give slightly different results. For January to November 2026, oil and condensate average 1,657.97 kb/d when weighted by days and 1,657.02 kb/d as a simple mean. This site uses the weighted figure.",
       "cites": [
         {
           "source": "oil",
@@ -23,7 +23,7 @@
       "cites": []
     },
     {
-      "text": "A share for several months is one total divided by the other. It is not the average of the monthly percentages.",
+      "text": "A share that this site works out from two series, such as the share of gas flared, is one total divided by the other when it covers several months. It is not the average of the monthly percentages. When a publisher prints only the share, the average is the simple mean of the months.",
       "cites": []
     },
     {

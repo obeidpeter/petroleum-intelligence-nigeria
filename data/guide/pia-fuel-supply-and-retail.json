@@ -6,7 +6,7 @@
   "summary": "Bulk supply, bulk storage, distribution and retail sale of petroleum products each have their own licence under the Act.",
   "paragraphs": [
     {
-      "text": "A wholesale petroleum liquids supply licence allows sales to bulk customers in Nigeria or for export. Producers of crude oil and holders of a refining licence qualify to apply. Under the 2025 regulations, wholesale supply takes place only at licensed wholesale points.",
+      "text": "A wholesale petroleum liquids supply licence allows sales to bulk customers in Nigeria or for export. Producers of crude oil and holders of a refining licence qualify to apply. The 2024 guidelines of the Authority also accept independent companies, such as traders in bulk products, and some wholesale customers and distributors that buy directly from a producer. Under the 2025 regulations, wholesale supply takes place only at licensed wholesale points.",
       "cites": [
         {
           "source": "pia-2021",
@@ -15,6 +15,19 @@
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Regulation 12(2) and (3)"
+        },
+        {
+          "source": "nmdpra-wholesale-supply-guidelines-2024",
+          "locator": "Section 1.4, qualified persons"
+        }
+      ]
+    },
+    {
+      "text": "The supplier and the wholesale customer agree the price between themselves, at arm’s length. Within 14 days of each bulk sale of petroleum products, the supplier must give the Authority the details of the sale and, where it applies, its own costs.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 206(1) and (3)"
         }
       ]
     },

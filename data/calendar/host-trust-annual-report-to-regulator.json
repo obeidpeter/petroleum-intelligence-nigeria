@@ -6,11 +6,19 @@
   "deadline": "by",
   "appliesTo": "Settlors of host community trusts",
   "certainty": "confirmed",
-  "text": "The Act says that the constitution of each trust must require the settlor to send an annual report, with audited accounts, to NUPRC or NMDPRA. The settlor is the company that set up the trust.",
+  "text": "The settlor sends NUPRC or NMDPRA an annual report on the trust for the year before, with audited accounts. The Act says that the constitution of each trust must require it, and the regulations set the same date. NUPRC’s regulations also ask the settlor for the reports of the management committee and the trustees, within 30 days of their own deadlines. That is by 30 March, 30 April and 30 September. A late report can cost up to US$250,000 under NUPRC’s regulations. Under NMDPRA’s it costs ₦100,000 and the same again for each further day. The settlor is the company that set up the trust.",
   "cites": [
     {
       "source": "pia-2021",
       "locator": "Sections 235(1) and 255(d)"
+    },
+    {
+      "source": "nuprc-host-community-regulations-2022",
+      "locator": "Regulations 35(1) and (2) and 36(2)(f)"
+    },
+    {
+      "source": "nmdpra-host-community-regulations-2024",
+      "locator": "Regulations 31(1), 36(1) and 37(5)"
     }
   ],
   "reviewedOn": "2026-12-23"

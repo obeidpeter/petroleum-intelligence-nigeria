@@ -23,19 +23,32 @@
       ]
     },
     {
-      "text": "Holders of oil mining leases and facilities that existed on 16 August 2021 had 12 months. A new facility needs its trust before commercial operations start. Midstream licence holders got 12 months from 30 October 2024 under later regulations. Failure to set up a trust after a written warning can cost the holder its licence or lease.",
+      "text": "The deadline depends on the asset. Holders of oil mining leases and facilities that existed on 16 August 2021 had 12 months. Under a prospecting licence, or a mining lease granted under the Act, the trust must exist before the company applies for approval of a field development plan. A new facility needs its trust before commercial operations start. Midstream licence holders got 12 months from 30 October 2024 under later regulations.",
       "cites": [
         {
           "source": "pia-2021",
           "locator": "Section 236"
         },
         {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 6"
+        }
+      ]
+    },
+    {
+      "text": "The regulator approves the trust documents before the trust is registered. The NUPRC requires them at least 60 days before the deadline and has 30 days to answer. The NMDPRA has 60 days to answer. A company that still has no trust after a written warning can be fined and can lose its licence or lease.",
+      "cites": [
+        {
           "source": "pia-2021",
           "locator": "Section 238"
         },
         {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulations 7, 8(1) and 9"
+        },
+        {
           "source": "nmdpra-host-community-regulations-2024",
-          "locator": "Regulation 6"
+          "locator": "Regulations 7, 8(1), 9 and 37(2) and (3)"
         }
       ]
     },
@@ -70,7 +83,7 @@
       ]
     },
     {
-      "text": "Before the trust begins, the company must assess the needs of the communities and consult women, youth and community leaders. The development plan is based on that work.",
+      "text": "Before the trust begins, the company must assess the needs of the communities and consult women, youth and community leaders. The regulations give six months from the grant of a licence or lease for this, and ask for a new assessment every five years. The development plan is based on that work. Midstream companies send it to the Authority within 30 days of the assessment.",
       "cites": [
         {
           "source": "pia-2021",
@@ -79,6 +92,14 @@
         {
           "source": "pia-2021",
           "locator": "Section 252"
+        },
+        {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulation 20(1) to (3)"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 20(1) to (3) and (7)"
         }
       ]
     }

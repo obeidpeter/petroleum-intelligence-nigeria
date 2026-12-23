@@ -7,11 +7,11 @@
   "rule": "Within two months of the start of the accounting period",
   "appliesTo": "Companies in petroleum operations",
   "certainty": "confirmed",
-  "text": "The company estimates its profit or loss for the accounting period that has just begun. The Act gives no calendar date. This site worked out the date shown for a period that starts on 1 January. Another start date gives another deadline.",
+  "text": "The company estimates its profit or loss for the accounting period that has just begun. The Act gives no calendar date. This site worked out the date shown for a period that starts on 1 January. Another start date gives another deadline. The tax is paid in monthly instalments: the first by the end of the third month, the others by the last day of each month, and the final one by the date of the yearly return. If prices, costs or volumes change, revised estimates follow every month. A late return costs ₦10,000,000 on the first day and ₦2,000,000 for each further day.",
   "cites": [
     {
       "source": "nigeria-tax-administration-act-2025",
-      "locator": "Section 16(1)"
+      "locator": "Sections 16(1) and (4), 50(1) to (4) and 128(1)"
     }
   ],
   "reviewedOn": "2026-12-23"

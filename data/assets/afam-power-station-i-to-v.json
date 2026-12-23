@@ -32,7 +32,7 @@
   },
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "A gas-fired power station at Okoloma village, run by Transafam Power, a company of the Transcorp group. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with less than 5% of its installed capacity available on average.",
+  "description": "A gas-fired power station at Okoloma village, run by Transafam Power, a company of the Transcorp group. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with very little of its installed capacity available on average.",
   "evidence": [
     {
       "source": "transafam-about",
@@ -40,7 +40,7 @@
     },
     {
       "source": "nerc-q2-2026",
-      "supports": "On the national grid in the second quarter of 2026, listed as Afam_1, with an availability factor under 5%",
+      "supports": "On the national grid in the second quarter of 2026, listed as Afam_1, with a very low availability factor",
       "date": "2026-06-30",
       "locator": "Section 2.1, Table 1"
     },

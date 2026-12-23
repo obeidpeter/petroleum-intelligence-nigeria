@@ -8,12 +8,12 @@
   "states": ["ondo"],
   "offshore": false,
   "precision": "locality",
-  "precisionNote": "Placed at Omotosho town. The plant itself is not surveyed: Wikidata gives one point, about 7 km east of the town, for both Omotosho plants, and the map uses it for Omotosho II.",
+  "precisionNote": "On the same point as Omotosho II, because Wikidata gives one point for both plants and no origin for it. It lies about 7 km east of Omotosho town. Read it as the area of the plant, not the exact site.",
   "location": {
-    "source": "geonames-ng",
-    "method": "nearest-town"
+    "source": "wikidata",
+    "method": "open-data-point"
   },
-  "point": [4.64921, 6.72384],
+  "point": [4.71061, 6.73569],
   "operator": "Omotosho Power Plc",
   "status": "operating",
   "statusAsOf": "2026-06-30",

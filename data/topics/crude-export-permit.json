@@ -8,7 +8,7 @@
     "crude lifting permit",
     "how to export crude oil"
   ],
-  "reason": "The steps for a crude oil export permit are not described on this site. The regulators should be asked directly.",
+  "reason": "The steps for a crude oil export permit are not described on this site. NUPRC handles these permits: its 2025 annual report counts 571 applications for crude oil, condensate and gas. Ask NUPRC directly.",
   "nearest": [
     {
       "label": "NUPRC, the upstream regulator",
@@ -17,6 +17,10 @@
     {
       "label": "Permits and business routes",
       "to": "business"
+    },
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "sweet-crude",
   "term": "Sweet crude",
-  "aliases": ["sweet crude oil", "sour crude", "light sweet crude", "sulphur content"],
+  "aliases": ["sweet crude oil", "sour crude", "light sweet crude", "crude oil sulphur"],
   "category": "products",
   "definition": "Crude oil with little or no sulphur. Crude with a lot of sulphur is called sour.",
   "example": "NNPC describes Bonny Light and Cawthorne crude as light and sweet.",

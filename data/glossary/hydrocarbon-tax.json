@@ -3,7 +3,7 @@
   "term": "Hydrocarbon tax",
   "aliases": ["HT", "petroleum tax", "hydrocarbon tax rate"],
   "category": "fiscal",
-  "definition": "Hydrocarbon tax is a tax on profits from crude oil, paid in addition to companies income tax. For onshore and shallow water areas the Nigeria Tax Act 2025 sets it at 30% for petroleum mining leases that come from the conversion of an older title, and at 15% for other leases and for petroleum prospecting licences. Older titles that were not converted pay petroleum profits tax instead, and the tax Act is cited from a copy hosted by a broadcaster.",
+  "definition": "Hydrocarbon tax is a tax on profits from crude oil, paid in addition to companies income tax. For onshore and shallow water areas the Nigeria Tax Act 2025 sets it at 30% for petroleum mining leases that were the producing or developing areas of an older oil mining lease or oil prospecting licence, and at 15% for petroleum prospecting licences and other leases. The 30% rate does not name converted marginal fields, so they fall under the 15%. Older titles that were not converted pay petroleum profits tax instead, and the tax Act is cited from a copy hosted by a broadcaster.",
   "related": ["companies-income-tax", "royalty", "development-levy"],
   "cites": [
     {
@@ -13,6 +13,10 @@
     {
       "source": "pia-2021",
       "locator": "Section 93(6) and (7)"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 94(1)"
     }
   ]
 }

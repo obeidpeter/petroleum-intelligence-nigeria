@@ -8,12 +8,12 @@
   "states": ["kogi"],
   "offshore": false,
   "precision": "locality",
-  "precisionNote": "Placed at Geregu town. The plant itself is not surveyed: Wikidata gives one point, about 11 km south of the town, for both Geregu plants, and the map uses it for Geregu I.",
+  "precisionNote": "On the same point as Geregu I, because Wikidata gives one point for both plants and no origin for it. It lies about 10 km south of Ajaokuta town. Read it as the area of the plant, not the exact site.",
   "location": {
-    "source": "geonames-ng",
-    "method": "nearest-town"
+    "source": "wikidata",
+    "method": "open-data-point"
   },
-  "point": [6.6926, 7.5647],
+  "point": [6.66086, 7.47106],
   "operator": "Geregu Generation Company Limited (NDPHC)",
   "status": "operating",
   "statusAsOf": "2026-06-30",

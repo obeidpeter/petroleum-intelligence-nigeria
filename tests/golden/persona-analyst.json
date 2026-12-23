@@ -441,7 +441,7 @@
     "status": "active",
     "origin": "persona",
     "expect": { "kind": "not_covered", "notEntities": ["niger"], "topic": "state-production" },
-    "note": "No regulator publishes production by state. Niger Delta is a region, not Niger State."
+    "note": "The site holds no production by state. NUPRC’s annual report prints it for 2025, without permission to reuse. Niger Delta is a region, not Niger State."
   },
   {
     "id": "persona-analyst-019",

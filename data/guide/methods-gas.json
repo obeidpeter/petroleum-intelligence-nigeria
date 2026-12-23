@@ -6,7 +6,7 @@
   "summary": "Monthly national volumes from NUPRC since January 2021. Flaring for late 2025 differs between two NUPRC documents.",
   "paragraphs": [
     {
-      "text": "The figures come from NUPRC’s gas production status reports, in million standard cubic feet (MMSCF) a month, from January 2021 to August 2026. They cover production, field use, domestic sales, exports, flaring and shrinkage. Shrinkage is the volume left after gas used and gas flared are taken from production.",
+      "text": "The figures come from NUPRC’s gas production status reports, in million standard cubic feet (MMSCF) a month, from January 2021 to August 2026. They cover production, field use, domestic sales, exports, flaring and shrinkage. Shrinkage is the volume left after gas used and gas flared are taken from production. It is much larger in 2026 than in 2025: 1,946 to 4,525 MMSCF a month from January to June 2026, against 10 to 276 in the months of 2025. The files do not explain the change.",
       "cites": [
         {
           "source": "nuprc-gas-production-status"

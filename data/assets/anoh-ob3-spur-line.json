@@ -8,13 +8,13 @@
   "states": ["imo", "rivers"],
   "offshore": false,
   "precision": "corridor",
-  "precisionNote": "The line is a sketch through named places, not a surveyed route. It joins the Ohaji area, where the ANOH plant stands, to the start of the OB3 pipeline near Obrikom.",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. It joins Asa town, where the map marks the ANOH plant, to Obrikom, at the start of the OB3 pipeline.",
   "location": {
     "method": "sketch"
   },
-  "point": [6.83116, 5.44159],
+  "point": [6.66853, 5.39482],
   "route": [
-    [6.83116, 5.44159],
+    [6.77597, 5.38277],
     [6.66853, 5.39482]
   ],
   "status": "not-stated",
@@ -26,8 +26,8 @@
     },
     {
       "source": "geonames-ng",
-      "supports": "Positions of Ohaji Farm Settlement and Obrikom",
-      "locator": "Entry 7101317 and 7101344"
+      "supports": "Positions of Asa and Obrikom",
+      "locator": "Entries 2349284 and 7101344"
     }
   ],
   "related": ["anoh", "ob3"],

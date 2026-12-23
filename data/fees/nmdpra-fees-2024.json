@@ -568,6 +568,26 @@
       "note": "Frequency as printed: as per requirement."
     },
     {
+      "id": "fourth-2-8",
+      "group": "Fourth Schedule, Table 2: Environmental, downstream facilities",
+      "item": "Petroleum Products Retail Facilities: Environmental Management Plan",
+      "amount": 100000,
+      "currency": "NGN",
+      "printed": "NGN 100,000",
+      "locator": "Fourth Schedule, Table 2, page B882",
+      "note": "Frequency as printed: as per requirement."
+    },
+    {
+      "id": "fourth-4-5-downstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Decommissioning and Abandonment Plan (downstream facilities)",
+      "amount": 200000,
+      "currency": "NGN",
+      "printed": "NGN 200,000",
+      "locator": "Fourth Schedule, Table 4, page B884",
+      "note": "Frequency as printed: as per requirement."
+    },
+    {
       "id": "fourth-4-8-downstream",
       "group": "Fourth Schedule, Table 4: HSEC general",
       "item": "Leak test (storage tanks, BRV tanks etc.) (downstream facilities)",

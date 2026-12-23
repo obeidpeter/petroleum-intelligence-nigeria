@@ -30,7 +30,7 @@
   },
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "An open-cycle gas power station with four turbines at Sapele, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with less than 5% of its installed capacity available on average.",
+  "description": "An open-cycle gas power station with four turbines at Sapele, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with very little of its installed capacity available on average.",
   "evidence": [
     {
       "source": "ndphc-sapele",
@@ -38,7 +38,7 @@
     },
     {
       "source": "nerc-q2-2026",
-      "supports": "On the national grid in the second quarter of 2026, listed as Sapele_2, with an availability factor under 5%",
+      "supports": "On the national grid in the second quarter of 2026, listed as Sapele_2, with a very low availability factor",
       "date": "2026-06-30",
       "locator": "Section 2.1, Table 1"
     },

@@ -73,6 +73,17 @@
       "optional": true
     },
     {
+      "id": "decommissioning-plan",
+      "label": "Decommissioning and abandonment plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-5-downstream"
+      },
+      "optional": true,
+      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate."
+    },
+    {
       "id": "lte-t1",
       "label": "Licence to establish, plant of 0.1 to 5 tonnes",
       "basis": "statutory",
@@ -224,6 +235,21 @@
       }
     },
     {
+      "id": "emp-t3",
+      "label": "Environmental management plan, plant of 10.1 to 60 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-8"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-60-tonnes"
+      },
+      "optional": true,
+      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not say whether an LPG plant counts as a retail outlet, so ask NMDPRA. The consultant’s fee is separate."
+    },
+    {
       "id": "lte-t4",
       "label": "Licence to establish, plant of 60.1 to 300 tonnes",
       "basis": "statutory",
@@ -278,6 +304,21 @@
         "choice": "plant-size",
         "option": "up-to-300-tonnes"
       }
+    },
+    {
+      "id": "emp-t4",
+      "label": "Environmental management plan, plant of 60.1 to 300 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-8"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-300-tonnes"
+      },
+      "optional": true,
+      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not say whether an LPG plant counts as a retail outlet, so ask NMDPRA. The consultant’s fee is separate."
     },
     {
       "id": "pressure-test",
@@ -337,7 +378,7 @@
       "id": "consultants",
       "label": "Engineering design, environmental and safety studies",
       "basis": "quote",
-      "note": "Ask consultants that hold the matching NMDPRA service permit."
+      "note": "Ask consultants that NMDPRA has accredited for environmental studies, and engineering firms that hold an NMDPRA service permit."
     },
     {
       "id": "plant",
@@ -382,7 +423,7 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The licence fees depend on the size of the plant, so choose the band that you plan. The licence to operate is charged for each year and renewed every two years. Fees are not refundable, and paying one does not grant a licence.",
+  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The licence fees depend on the size of the plant, so choose the band that you plan. The licence to operate is charged for each year and renewed every two years. Changing the plant later needs an authorisation, which costs ₦150,000. A change of storage capacity also ends the licence, and NMDPRA issues a new one on payment of the licence fees. Fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and this site has not confirmed who is charged. Ask NMDPRA in writing whether your licence pays.",
   "steps": [
     {
       "id": "customers",
@@ -407,17 +448,17 @@
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "A storage tank with safety valves, a pump, scales, dispensers, gas detection and fire protection. Check that each contractor holds an NMDPRA service permit: licence holders may hire only companies that have one. Refill only cylinders that meet the rules of the Standards Organisation of Nigeria: a life of 15 years for steel cylinders, requalification every five years, and the maker and year of manufacture on the metal."
+      "text": "A storage tank with safety valves, a pump, scales, dispensers, gas detection and fire protection. Check that each contractor holds an NMDPRA service permit: licence holders may hire only companies that have one. Using a service company that NMDPRA has not accredited carries a penalty of ₦15,000,000 and a suspension of the licence for up to one year. Refill only cylinders that meet the rules of the Standards Organisation of Nigeria: a life of 15 years for steel cylinders, requalification every five years, and the maker and year of manufacture on the metal."
     },
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "The order is site approval, licence to establish, licence to construct, tests, then licence to operate. The Operations Regulations set penalties for building or running a plant without these licences and for changing it without approval. NCDMB rules matter only if you bid for oil and gas industry contracts."
+      "text": "The order is site approval, licence to establish, licence to construct, tests, then licence to operate. The Operations Regulations set a penalty of ₦2,500,000 for building a plant without the licence to construct, ₦5,000,000 for running it without the licence to operate and ₦1,000,000 for changing it without approval. A general penalty of up to ₦50,000,000, with the premises sealed, also covers any operation without a required licence. NCDMB rules matter only if you bid for oil and gas industry contracts."
     },
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Appoint a manager and a compliance officer in writing. The Safety Regulations give 72 hours to tell NMDPRA about the manager. The later Operations Regulations give five working days for each appointment. Pass a safety audit before start-up and keep an approved safety case or clearance. Check fire equipment monthly, with a competent person’s inspection twice a year. Have relief valves inspected at least every 18 months. Keep a cleared strip of at least three metres around the fence. Report a death, serious injury, fire or explosion to NMDPRA within 24 hours. Nobody under 18 may work in a dangerous area. The Operations Regulations also penalise selling while a truck is unloading, short measure, and vehicle repairs inside the plant."
+      "text": "Appoint a manager and a compliance officer in writing. The Safety Regulations give 72 hours to tell NMDPRA about the manager. The later Operations Regulations give five working days for each appointment. Pass a safety audit before start-up and keep an approved safety case or clearance. Check fire equipment monthly, with a competent person’s inspection twice a year. Have relief valves inspected at least every 18 months. Keep a cleared strip of at least three metres around the fence. Report a death, serious injury, fire, explosion, gas release or spill to NMDPRA within 24 hours. The Environmental Regulations also ask licence holders to send NMDPRA their current spill or release contingency plan in the last three months of every year. Nobody under 18 may work in a dangerous area. The Operations Regulations also penalise selling while a truck is unloading, short measure, and vehicle repairs inside the plant."
     },
     {
       "id": "intelligence",
@@ -451,7 +492,7 @@
       "id": "site-approval",
       "title": "Site, planning, fire and environmental requirements",
       "authority": "NMDPRA, state planning authority and fire service",
-      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The fee schedule lists an environmental site assessment for petroleum products retail facilities. It does not name LPG plants there, so ask whether it applies. The local rules differ by state and are not covered here.",
+      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The Environmental Regulations ask for an environmental management plan from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence is granted. The fee listed for retail facilities is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. For smaller plants, the fee schedule lists an environmental site assessment for petroleum products retail facilities, but it does not name LPG plants there. Ask NMDPRA which studies your plant needs, and when. A person accredited by NMDPRA has to prepare each study. Not doing a required study, or building before it is approved, carries a penalty of ₦5,000,000. The local rules differ by state and are not covered here.",
       "order": 2,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -460,11 +501,15 @@
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Fourth Schedule, Table 2, item 6, page B882"
+          "locator": "Fourth Schedule, Table 2, items 6 and 8, page B882"
         },
         {
           "source": "lpg-safety",
           "locator": "Regulation 4, page B776"
+        },
+        {
+          "source": "nmdpra-environmental-regulations-2023",
+          "locator": "Regulations 10 to 13, pages B805 and B806, and Second Schedule, part B, page B820"
         }
       ]
     },
@@ -472,7 +517,7 @@
       "id": "licence-to-establish",
       "title": "Licence to establish (LTE)",
       "authority": "NMDPRA",
-      "text": "The first NMDPRA licence for the plant. LPG plant applications go through a separate approval pathway from Category D shops, on the Automated Gas Systems portal. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
+      "text": "The first NMDPRA licence for the plant. LPG plant applications go through a separate approval pathway from Category D shops. The Automated Gas Systems portal takes them, and NMDPRA’s portal list also names a separate LPG refilling plant portal, lpgplant.nmdpra.gov.ng. Ask which one is in use before you apply or pay. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
       "order": 3,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
@@ -508,6 +553,9 @@
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Regulation 8(1)(a)(vii), page B2116"
+        },
+        {
+          "source": "nmdpra-portals"
         }
       ]
     },
@@ -515,7 +563,7 @@
       "id": "licence-to-construct",
       "title": "Licence to construct or install (LTC)",
       "authority": "NMDPRA",
-      "text": "Needed before building starts. The 2025 Operations Regulations penalise building a plant without it. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
+      "text": "Needed before building starts. The 2025 Operations Regulations penalise building a plant without it. The Act requires the application to include a plan for closing the plant and clearing the site, called a decommissioning and abandonment plan. The fee schedule lists ₦200,000 for the plan, charged as required, and the penalty for not submitting one is ₦2,500,000. NMDPRA may leave some licence holders out of this rule, so ask whether it applies to your plant. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
       "order": 4,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
@@ -539,11 +587,19 @@
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 16, item 2, page B877"
+          "locator": "Second Schedule, Table 16, item 2, page B877; Fourth Schedule, Table 4, item 5, page B884"
         },
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Schedule, item 143, page B2183"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(4)(c)"
+        },
+        {
+          "source": "nmdpra-decommissioning-regulations-2023",
+          "locator": "Regulations 6, 10(2), 30(1) and 31(a), pages B832 and B843"
         }
       ]
     },
@@ -638,11 +694,19 @@
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 16, items 4 and 7, page B877"
+          "locator": "Second Schedule, Table 16, items 4, 5 and 7, page B877"
         },
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 3, page B2112, and Schedule, item 142, page B2183"
+          "locator": "Regulation 3, page B2112, and Schedule, items 1, 142 and 146, pages B2174 and B2183"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },
@@ -670,6 +734,43 @@
           "locator": "Second Schedule, Table 21, item 1, page B879"
         }
       ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small plant.",
+      "order": 10,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
+        }
+      ]
     }
   ],
   "stopIf": [
@@ -692,7 +793,14 @@
     "pia-2021",
     "nmdpra-service",
     "nbs-lpg",
-    "ncdmb-jqs"
+    "ncdmb-jqs",
+    "nmdpra-decommissioning-regulations-2023",
+    "nmdpra-remediation-fund-regulations-2023",
+    "nmdpra-environmental-regulations-2023",
+    "nmdpra-portals",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025"
   ],
   "reviewedOn": "2026-12-23"
 }

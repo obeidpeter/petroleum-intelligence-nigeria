@@ -7,11 +7,11 @@
   "rule": "Within five months of a period that ends on 31 December",
   "appliesTo": "Companies in upstream petroleum operations",
   "certainty": "confirmed",
-  "text": "Upstream companies file audited accounts and returns within five months of a period that ends on 31 December. A newly incorporated company has 18 months from the date of incorporation.",
+  "text": "Upstream companies file audited accounts and returns within five months of a period that ends on 31 December. The final instalment of the tax is due by the same date. A newly incorporated company has 18 months from the date of incorporation.",
   "cites": [
     {
       "source": "nigeria-tax-administration-act-2025",
-      "locator": "Section 17(1)"
+      "locator": "Sections 17(1) and 50(4)"
     }
   ],
   "reviewedOn": "2026-12-23"

@@ -1,0 +1,21 @@
+{
+  "id": "data-protection-audit-return",
+  "title": "Yearly data protection audit return to the NDPC",
+  "kind": "filing",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "Companies set up before 12 June 2023 that are registered at the two higher levels of the data protection notice, such as oil and gas companies",
+  "certainty": "confirmed",
+  "text": "The return goes through a compliance organisation licensed by the Nigeria Data Protection Commission. A company set up after 12 June 2023 files the first return within 15 months, and then every year. The filing fee is ₦100,000 to ₦250,000 at the middle level and ₦500,000 to ₦1,000,000 at the highest. A late return costs half as much again.",
+  "cites": [
+    {
+      "source": "ndpc-gaid-2025",
+      "locator": "Articles 7(c) and 10(6) to (10) and (14), and Schedule 10"
+    },
+    {
+      "source": "ndpc-registration-notice-2024",
+      "locator": "Paragraph 3"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

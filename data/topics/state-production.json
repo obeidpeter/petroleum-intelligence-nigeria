@@ -10,8 +10,12 @@
     "Niger Delta production",
     "production in Rivers State"
   ],
-  "reason": "No comparable official figures for output by state were found. NUPRC reports by terminal and stream, and its 2025 annual report says that output was attributed to states but the reports read do not print those figures.",
+  "reason": "The site shows national totals, not output by state. NUPRC’s 2025 annual report prints oil and gas output for 2025 by state, with deepwater fields in a separate table. No permission to republish those tables was found, so the report is linked. The monthly table groups output by terminal and stream, which cannot show what a state produces.",
   "nearest": [
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
+    },
     {
       "label": "State pages",
       "to": "states"

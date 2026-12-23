@@ -45,11 +45,15 @@
       ]
     },
     {
-      "text": "The supplier collects both levies from the wholesale customer and pays them over by the 21st day after the month of the sale. A supplier that does not pay owes a further 10% of the unpaid amount for each month or part of a month.",
+      "text": "The supplier collects both levies from the wholesale customer and pays them over by the 21st day of the month after the sale, unless the Authority directs otherwise. The Act and the regulations also say that the levy for this fund falls due within 21 days of the sale, which can be earlier. A report on wholesale sales is due by the 30th of each month. A supplier that does not pay owes a further 10% of the unpaid amount for each month or part of a month, and its licence can be suspended.",
       "cites": [
         {
+          "source": "pia-2021",
+          "locator": "Section 52(9)"
+        },
+        {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 7(4), (5) and (10)"
+          "locator": "Regulation 7(4), (5), (7), (10) and (11)"
         }
       ]
     },

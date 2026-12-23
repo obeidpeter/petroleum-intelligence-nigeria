@@ -3,7 +3,7 @@
   "term": "Decommissioning and abandonment fund",
   "aliases": ["decommissioning fund", "abandonment fund", "D&A fund"],
   "category": "safety",
-  "definition": "A decommissioning and abandonment fund holds money to close down wells and facilities at the end of their life. The Petroleum Industry Act requires each licence or lease holder to keep it in an escrow account at an independent financial institution. It can be used only for decommissioning and abandonment costs.",
+  "definition": "A decommissioning and abandonment fund holds money to close down wells and facilities at the end of their life. The Petroleum Industry Act requires licence and lease holders to keep it in an escrow account at an independent financial institution. For midstream facilities, the yearly payment is due by 31 December. Downstream facilities pay into a fund only if NMDPRA names them. The money can be used only for decommissioning and abandonment costs.",
   "related": ["environmental-remediation-fund", "petroleum-mining-lease"],
   "cites": [
     {
@@ -13,6 +13,10 @@
     {
       "source": "nuprc-decommissioning-regulations-2026",
       "locator": "Regulation 19"
+    },
+    {
+      "source": "nmdpra-decommissioning-regulations-2023",
+      "locator": "Regulations 2(2) and (3), 24(1) and 25(5)"
     }
   ]
 }

@@ -15,6 +15,19 @@
       ]
     },
     {
+      "text": "An application comes with the fee and the documents that the regulations ask for. If the company will build pipelines, storage tanks, a processing plant or other facilities, it also includes a decommissioning and abandonment plan. A midstream licence also needs an acceptable environmental management plan, a decommissioning fund and a programme to recruit and train Nigerians.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(3) and (4)"
+        },
+        {
+          "source": "nmdpra-decommissioning-regulations-2023",
+          "locator": "Regulation 6"
+        }
+      ]
+    },
+    {
       "text": "The Authority publishes a notice of each licence application, and interested parties may comment. It informs the applicant of its decision within 90 days of the application. A refusal comes with reasons, and the applicant can ask the Federal High Court to review it.",
       "cites": [
         {
@@ -28,11 +41,15 @@
       ]
     },
     {
-      "text": "A holder needs prior written consent from the Authority to assign or transfer a licence or permit. If the Authority does not answer within the time set by regulation, the request counts as approved.",
+      "text": "A holder needs prior written consent from the Authority to assign or transfer a licence or permit. Under the 2025 regulations a merger or a sale of shares also counts as a transfer. The holder first notifies the Authority, which has 30 days to say whether the parties may go on. It then decides on the application within 90 days of getting all documents. If it does not answer in that time, the request counts as approved, but the fees are still due.",
       "cites": [
         {
           "source": "pia-2021",
           "locator": "Section 117(1) and (5)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 84(1), 85(1), (3) and (4), and 87(1) and (4)"
         }
       ]
     },

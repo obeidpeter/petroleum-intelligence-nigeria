@@ -47,9 +47,9 @@
       "kind": "answer",
       "intent": ["content", "meta", "reconciliation"],
       "entities": ["methods-averages"],
-      "mentions": ["simple mean"]
+      "mentions": ["weighted", "simple mean"]
     },
-    "note": "Asks for the method, not for a figure. Nigerian Pidgin wording."
+    "note": "Asks for the method, not for a figure. Nigerian Pidgin wording. Daily rates are weighted by days, everything else is a simple mean, and the answer gives both."
   },
   {
     "id": "site-pages-005",

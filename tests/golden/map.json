@@ -451,7 +451,7 @@
     "expect": {
       "kind": "answer",
       "intent": "asset",
-      "entities": ["bonny"],
+      "entities": ["bonny-oil-terminal"],
       "mentions": ["Bonny", "Rivers"]
     }
   },

@@ -20,7 +20,7 @@
     {
       "id": "permit-category",
       "label": "Category of the NMDPRA service permit",
-      "help": "The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. It does not say where one ends and the other begins, so ask NMDPRA which one covers your trucks.",
+      "help": "Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks before you pay.",
       "pick": "one",
       "options": [
         {
@@ -64,7 +64,7 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
       "when": {
         "choice": "permit-category",
         "option": "major"
@@ -91,7 +91,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
       "when": {
         "choice": "permit-category",
         "option": "specialised"
@@ -216,7 +216,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "The Safety Regulations require vehicles to be certified fit and approved, inspected and maintained, with records and written steps for loading, driving and unloading. Use an approved journey plan, and connect the earthing cable before unloading. Do not unload in a thunderstorm. Never move product between trucks on the road: that carries a penalty of ₦10,000,000. Keep people away from a leaking or fallen tanker, and call the emergency services. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours."
+      "text": "The Safety Regulations require vehicles to be certified fit and approved, inspected and maintained, with records and written steps for loading, driving and unloading. Use an approved journey plan, and connect the earthing cable before unloading. Do not unload in a thunderstorm. Never move product between trucks on the road: that carries a penalty of ₦10,000,000. Keep people away from a leaking or fallen tanker, and call the emergency services. Report a death, serious injury, fire, explosion or spill to NMDPRA within 24 hours. The Environmental Regulations also ask licence and permit holders to send NMDPRA their current spill contingency plan in the last three months of every year. Ask how this applies to a haulier."
     },
     {
       "id": "intelligence",
@@ -229,7 +229,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. NMDPRA’s guide also asks for a tax clearance certificate, proof of registration with the Nigeria Social Insurance Trust Fund, and a list of equipment.",
+      "text": "Reserve a name, then register the company. The NMDPRA guide does not accept a business name for the Specialised category. In the Major category it accepts one only for some services, such as legal work and accounting, and does not name haulage. NMDPRA’s guide also asks for a tax clearance certificate, proof of registration with the Nigeria Social Insurance Trust Fund, and a list of equipment.",
       "order": 1,
       "apply": "https://cac.gov.ng/services/company-registration",
       "fee": {
@@ -254,9 +254,9 @@
       "id": "service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP), haulage",
       "authority": "NMDPRA",
-      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. Ask NMDPRA which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The PDF guide also prints higher totals than the portal, so confirm the invoice.",
+      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. Working without it carries a penalty of up to ₦1,000,000, a suspension of up to one year, or both. Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 2,
-      "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
+      "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
         {
@@ -271,11 +271,11 @@
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 10, pages B2118 to B2119"
+          "locator": "Regulation 3(4), page B2112, regulation 10, pages B2118 to B2119, and Schedule, item 8, page B2174"
         },
         {
           "source": "nmdpra-service",
-          "locator": "Table 6-3, item 14, and Table 6-4, item 19"
+          "locator": "Section 2.4(iv); Table 6-3, item 14, and Table 6-4, item 19"
         },
         {
           "source": "nmdpra-service-guidelines-2023",
@@ -284,6 +284,10 @@
         {
           "source": "nmdpra-fees",
           "locator": "Schedule of Permit Fee"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 19, page B879"
         }
       ]
     },
@@ -291,7 +295,7 @@
       "id": "truck-approval",
       "title": "Transport approval, truck approval and tank calibration",
       "authority": "NMDPRA",
-      "text": "For midstream operations, the Act requires a licence for the bulk transport of petroleum liquids by rail, barge or other means, and the term includes liquid petroleum products. The 2025 regulations require a licence, permit or authorisation to move petroleum liquids by vehicle, with registration of the “mode of transportation”. Road vehicles also have to be certified fit for the purpose and approved by NMDPRA, with inspection records shown on demand. No page that names the form, the documents or a fee for petrol and diesel transport was found, so ask the field office. The fee shown is for calibration, for each truck.",
+      "text": "For midstream operations, the Act requires a licence for the bulk transport of petroleum liquids by rail, barge or other means, and the term includes liquid petroleum products. The 2025 regulations require a licence, permit or authorisation to move petroleum liquids by vehicle, with registration of the “mode of transportation”. Road vehicles also have to be certified fit for the purpose and approved by NMDPRA, with inspection records shown on demand. NMDPRA’s gas portal has a “Truck tankers” section for integrity tests and calibration, but it does not say whether petrol and diesel trucks use it. No page that names the form, the documents or a fee for petrol and diesel transport was found, so ask the field office. The fee shown is for calibration, for each truck.",
       "order": 3,
       "validity": "Not stated in the documents read. Ask for the date of the next calibration.",
       "fee": {
@@ -314,6 +318,10 @@
         {
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Third Schedule, item 8, page B880"
+        },
+        {
+          "source": "lpg-plant",
+          "locator": "Truck tankers"
         }
       ]
     },
@@ -391,6 +399,43 @@
         }
       ],
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date."
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as driver records. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small haulier.",
+      "order": 8,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
+        }
+      ]
     }
   ],
   "stopIf": [
@@ -416,7 +461,11 @@
     "nmdpra-mistdo",
     "frsc-rtsss",
     "nan-tanker-limits-2025",
-    "nan-safe-to-load-2026"
+    "nan-safe-to-load-2026",
+    "lpg-plant",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025"
   ],
   "reviewedOn": "2026-12-23"
 }

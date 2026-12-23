@@ -1,64 +1,71 @@
 {
   "id": "nmdpra-service-permits",
-  "title": "MDOGISP service permit fees, as shown on the NMDPRA portal",
+  "title": "MDOGISP service permit fees",
   "authority": "Nigerian Midstream and Downstream Petroleum Regulatory Authority (NMDPRA)",
-  "source": "nmdpra-fees",
-  "status": "start-date-unconfirmed",
+  "source": "nmdpra-fees-regulations-2024",
+  "status": "in-force",
+  "effectiveOn": "2024-10-30",
   "retrievedOn": "2026-12-23",
   "rows": [
     {
       "id": "general-category-fee",
       "group": "Service permit fees",
-      "item": "General Category, fee",
+      "item": "General Purpose Category, processing fee",
       "amount": 5000,
       "currency": "NGN",
-      "printed": "₦ 5,000",
-      "locator": "Schedule of Permit Fee"
+      "printed": "NGN5,000",
+      "locator": "Second Schedule, Table 19, page B879",
+      "note": "The portal calls this amount the fee."
     },
     {
       "id": "general-category-service-charge",
       "group": "Service permit fees",
-      "item": "General Category, service charge",
+      "item": "General Purpose Category, application fee",
       "amount": 500,
       "currency": "NGN",
-      "printed": "₦ 500",
-      "locator": "Schedule of Permit Fee"
+      "printed": "NGN 500",
+      "locator": "Second Schedule, Table 19, page B879",
+      "note": "The portal calls this amount the service charge."
     },
     {
       "id": "major-category-fee",
       "group": "Service permit fees",
-      "item": "Major Category, fee",
+      "item": "Major Purpose Category, processing fee",
       "amount": 25000,
       "currency": "NGN",
-      "printed": "₦ 25,000",
-      "locator": "Schedule of Permit Fee"
+      "printed": "NGN25,000",
+      "locator": "Second Schedule, Table 19, page B879",
+      "note": "The portal calls this amount the fee."
     },
     {
       "id": "major-category-service-charge",
       "group": "Service permit fees",
-      "item": "Major Category, service charge",
+      "item": "Major Purpose Category, application fee",
       "amount": 2500,
       "currency": "NGN",
-      "printed": "₦ 2,500",
-      "locator": "Schedule of Permit Fee"
+      "printed": "NGN 2,500",
+      "locator": "Second Schedule, Table 19, page B879",
+      "note": "The portal calls this amount the service charge."
     },
     {
       "id": "specialized-category-fee",
       "group": "Service permit fees",
-      "item": "Specialized Category, fee",
+      "item": "Specialised Purpose Category, processing fee",
       "amount": 250000,
       "currency": "NGN",
-      "printed": "₦ 250,000",
-      "locator": "Schedule of Permit Fee"
+      "printed": "NGN250,000",
+      "locator": "Second Schedule, Table 19, page B879",
+      "note": "The portal calls this amount the fee."
     },
     {
       "id": "specialized-category-service-charge",
       "group": "Service permit fees",
-      "item": "Specialized Category, service charge",
+      "item": "Specialised Purpose Category, application fee",
       "amount": 7500,
       "currency": "NGN",
-      "printed": "₦ 7,500",
-      "locator": "Schedule of Permit Fee"
+      "printed": "NGN 7,500",
+      "locator": "Second Schedule, Table 19, page B879",
+      "note": "The portal calls this amount the service charge."
     }
   ]
 }

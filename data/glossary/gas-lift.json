@@ -1,7 +1,7 @@
 {
   "id": "gas-lift",
   "term": "Gas lift",
-  "aliases": ["gaslift", "gas lifting", "gas-lift", "artificial lift"],
+  "aliases": ["gaslift", "gas lifting", "gas-lift"],
   "category": "production",
   "definition": "Sending gas down a well to make the column of oil lighter, so that it rises more easily. It is one kind of artificial lift. NUPRC counts gas used this way as utilised.",
   "related": ["gas-utilisation", "field-use", "gas-reinjection", "workover"],
