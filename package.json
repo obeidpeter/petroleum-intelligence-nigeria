@@ -9,6 +9,7 @@
     "build": "node scripts/build.ts",
     "dev": "node scripts/dev.ts",
     "generate": "node scripts/generate.ts",
+    "gallery": "node scripts/gallery.ts",
     "validate": "node scripts/validate.ts",
     "import": "node scripts/import.ts",
     "ingest": "node scripts/generate.ts && node scripts/ingest.ts",
