@@ -36,6 +36,10 @@ const release: Entity.Release = {
   covers: { from: '2025-01', to: '2025-01' },
   extractor: 'publisher',
 };
+const march: Entity.Release = {
+  ...release,
+  ...{ id: 'oil-march', sha256: 'b'.repeat(64), covers: { from: '2025-03', to: '2025-03' } },
+};
 const withRelease = (edit: Partial<Entity.Release>) => (files: DataFiles) =>
   (files['releases/oil-2025.json'] = { ...release, ...edit });
 const feeTable: Entity.FeeTable = {
@@ -131,6 +135,17 @@ const withTable =
     files['releases/oil-2025.json'] ??= release;
     withRecord('tables', table)(edit)(files);
   };
+/** Makes a table by month, with the figures of a series, from two releases. */
+function byMonth(item: Entity.Table) {
+  delete item.asOf;
+  item.covers = { from: '2025-01', to: '2025-03' };
+  item.otherReleases = ['oil-march'];
+  item.columns = [
+    { id: 'month', label: 'Month', type: 'text' },
+    { id: 'crude', label: 'Crude', type: 'number', series: 'crude' },
+  ];
+  item.rows = [['2025-01', 1400]];
+}
 /** The fee table, with terms that allow it and a permit that refers to its row. */
 const withFees =
   (edit: Partial<Entity.FeeTable> | ((item: Entity.FeeTable) => unknown) = {}) =>
@@ -797,6 +812,43 @@ const faults: Fault[] = [
     }),
     /covers: is outside the months that "oil-2025" covers/,
   ],
+  [
+    'a table with a month that none of its releases covers',
+    (files) => {
+      withRelease({})(files);
+      files['releases/oil-march.json'] = march;
+      withTable(byMonth)(files);
+    },
+    /covers: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\) and "oil-march" covers/,
+  ],
+  [
+    'another release of another source',
+    (files) => {
+      files['releases/oil-march.json'] = { ...march, source: 'gas' };
+      withTable({ otherReleases: ['oil-march'] })(files);
+    },
+    /otherReleases: "oil-march" is a file of "gas", not of "oil"/,
+  ],
+  [
+    'an unknown release beside the first',
+    withTable({ otherReleases: ['nope'] }),
+    /otherReleases\[0\]: unknown release "nope"/,
+  ],
+  [
+    'a release that is named twice',
+    withTable({ otherReleases: [release.id] }),
+    /otherReleases: "oil-2025" is named twice/,
+  ],
+  [
+    'a column that repeats an unknown series',
+    withTable((item) => (item.columns[1]!.series = 'nope')),
+    /columns\[1\]\.series: unknown series "nope"/,
+  ],
+  [
+    'a column that repeats a series in rows that are not months',
+    withTable((item) => (item.columns[1]!.series = 'crude')),
+    /columns\[1\]\.series: needs rows that are named by months/,
+  ],
 
   // Releases
   [
@@ -1074,6 +1126,37 @@ test('one record of every kind passes', () => {
     evidence(asset).date = '2025-01-31';
   })(files);
   assert.deepEqual(problemsOf(files), []);
+});
+
+test('the releases of a table cover its months together', () => {
+  const files = makeFiles();
+  withRelease({ covers: { from: '2025-01', to: '2025-02' } })(files);
+  files['releases/oil-march.json'] = march;
+  withTable(byMonth)(files);
+  assert.deepEqual(problemsOf(files), []);
+});
+
+test('a series with stricter terms makes a table strict that repeats it', () => {
+  const files = makeFiles();
+  for (const [id, policy] of [
+    ['gas', 'aggregates'],
+    ['oil', 'publish'],
+  ] as const)
+    change<Entity.Source>(files, `sources/${id}.json`, ({ terms }) =>
+      Object.assign(terms, { policy, status: 'stated', statement: 'Reuse is allowed.' }),
+    );
+  withRelease({ covers: { from: '2025-01', to: '2025-03' } })(files);
+  files['releases/oil-march.json'] = march;
+  const named = (series: string) =>
+    withTable((item) => {
+      byMonth(item);
+      item.title = 'Oil of Rivers';
+      item.columns[1]!.series = series;
+    });
+  named('crude')(files);
+  assert.deepEqual(problemsOf(files), []);
+  named('gas')(files);
+  assert.match(problemsOf(files).join(), /title: "Oil of Rivers" names a single state/);
 });
 
 test('the site may name a web page or a mail address as its contact', () => {

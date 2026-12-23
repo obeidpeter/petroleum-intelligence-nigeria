@@ -179,10 +179,16 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
 
   // Tables.
   const tables: TableChange[] = [];
+  const tableReleases: string[] = [];
   const givenTables = new Map<string, string>();
   for (const document of documents)
     for (const table of document.tables ?? []) {
       const release = releases.get(document) as Entity.Release;
+      const otherReleases = (table.otherFiles ?? []).map((file) => {
+        const other = documents.find((item) => item.file === file);
+        if (!other) throw new Error(`${table.table} names ${file.name}, which has no document`);
+        return (releases.get(other) as Entity.Release).id;
+      });
       const path = `tables/${table.table}.json`;
       const other = givenTables.get(path);
       if (other) report(`${other} and ${document.file.name} both give the table ${table.table}`);
@@ -198,19 +204,17 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
         if (!isSameTable(before, table)) keep(document, newer).tables.push(table.table);
         continue;
       }
-      const result = settleTable(table, before, { release, today, reason });
+      const result = settleTable(table, before, { release, otherReleases, today, reason });
       if (typeof result === 'string') report(result);
       if (typeof result !== 'object') continue;
       if (result.isCorrected) revised = true;
       changed.set(path, result.content);
       tables.push(result.change);
+      tableReleases.push(release.id, ...otherReleases);
     }
 
   // A new release is recorded when something in data/ now comes from it.
-  const used = new Set([
-    ...changes.map(({ after }) => after.release),
-    ...tables.map(({ release }) => release),
-  ]);
+  const used = new Set([...changes.map(({ after }) => after.release), ...tableReleases]);
   let { checkedOn } = site;
   for (const { state, release } of listed)
     if (state === 'new' && release && used.has(release.id)) {
@@ -270,8 +274,11 @@ function identify(
   );
   const taken = new Set(known.map((release) => release.id));
   const releases = new Map<ExtractedDocument, Entity.Release>();
-  const isUsed = ({ observations = [], tables = [] }: ExtractedDocument) =>
-    observations.length + tables.length > 0;
+  const besides = documents.flatMap(({ tables = [] }) =>
+    tables.flatMap(({ otherFiles = [] }) => otherFiles),
+  );
+  const isUsed = ({ file, observations = [], tables = [] }: ExtractedDocument) =>
+    observations.length + tables.length > 0 || besides.includes(file);
   const isKnown = ({ sha256 }: InputFile) => known.some((release) => release.sha256 === sha256);
   const newFiles = inputs.filter(
     (file) => !isKnown(file) && documents.some((item) => item.file === file && isUsed(item)),
@@ -483,7 +490,12 @@ const describeSnapshot = ({ asOf, covers }: Pick<Entity.Table, 'asOf' | 'covers'
 function settleTable(
   { table: id, rows, asOf, covers }: ExtractedTable,
   before: Partial<Entity.Table> | undefined,
-  own: { release: Entity.Release; today: string; reason: string | undefined },
+  own: {
+    release: Entity.Release;
+    otherReleases: string[];
+    today: string;
+    reason: string | undefined;
+  },
 ): { content: object; change: TableChange; isCorrected: boolean } | string | undefined {
   if (!before) return `there is no data/tables/${id}.json; write it by hand, with "rows": []`;
   const oldRows = Array.isArray(before.rows) ? before.rows : [];
@@ -503,6 +515,8 @@ function settleTable(
   const content = { ...before, release: own.release.id };
   delete content.asOf;
   delete content.covers;
+  delete content.otherReleases;
+  if (own.otherReleases.length) content.otherReleases = own.otherReleases;
   return {
     isCorrected,
     content: Object.assign(content, period, { notes, rows, checkedOn: own.release.retrievedOn }),

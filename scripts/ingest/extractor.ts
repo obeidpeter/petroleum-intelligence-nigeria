@@ -50,6 +50,11 @@ export type ExtractedObservation = Omit<Entity.Observation, 'release'> & {
 export interface ExtractedTable extends Pick<Entity.Table, 'rows' | 'asOf' | 'covers'> {
   /** The name of a file in data/tables/, which also has the columns. */
   table: string;
+  /**
+   * More files that gave some of the months, such as those of earlier years. Each needs an entry in
+   * documents, for its release record.
+   */
+  otherFiles?: InputFile[];
 }
 
 export interface Check {
