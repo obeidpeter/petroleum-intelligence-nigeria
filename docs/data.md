@@ -48,7 +48,9 @@ Records name a source by its id. The title, the publisher and the address are ke
 
 The status `not-applicable` also allows `link` only. It is for a page that the site only links to.
 
-`terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement. With any other status the build leaves the statement out of the worker, so no page can show it.
+`terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
+
+Only a statement with the status `stated` is in the worker. The build leaves out the others, so no page can show them.
 
 `link.status` says what the last check of the address found: `ok`, `dead` or `unreachable`. It is `by-hand` where the publisher asks automated tools to stay out, and `checkedOn` is then the day on which a person last opened the address. A test compares these sources with the list in `scripts/check-links.config.ts`.
 

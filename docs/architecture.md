@@ -176,9 +176,11 @@ From `siteData()`, the publications in `src/data/publish/` make the files under 
 | `series/<id>.json` and `tables/<id>.json` | The description, the figures, the sources and the files of the publisher that they are from                                |
 | `series/<id>.csv` and `tables/<id>.csv`   | The figures, with the notes and the source of each row                                                                     |
 
-A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`. A publication can also make `.geojson`, `.ics` and `.xml` files. [pages.md](pages.md#files-that-a-page-offers) has an example.
+A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
 
 `src/shared/csv.ts` writes every CSV file, also those that a page makes. They are UTF-8 and start with a byte order mark, without which Excel shows signs such as ₦ wrongly. A program may have to skip the mark: Python reads such a file with the encoding `utf-8-sig`. A text that a spreadsheet would run as a formula starts with an apostrophe.
+
+A publication can also make `.geojson`, `.ics` and `.xml` files. [pages.md](pages.md#files-that-a-page-offers) has an example.
 
 Whether a series is up to date depends on today's date. A page works it out with `freshnessOf()` in `src/shared/freshness.ts`, and nothing stores it.
 
