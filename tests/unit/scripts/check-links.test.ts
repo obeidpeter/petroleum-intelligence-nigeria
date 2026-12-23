@@ -524,7 +524,7 @@ function redirectWeb(t: TestContext, originFor: (url: URL) => string) {
   );
 }
 
-/** The made-up data uses eight addresses, and four of them are the sources of one publisher. */
+/** The made-up data uses eight addresses. Five of them are sources, four from one publisher. */
 const allPages = {
   ...Object.fromEntries(
     ['oil', 'gas', 'borders', 'registry'].map((id) => [`/${id}`, answer(200)] as const),
@@ -551,7 +551,7 @@ test('the command ends with 1 only when a link that worked is dead now', async (
   assert.equal(first.exitCode, 1);
   assert.match(first.output ?? '', /1 dead, 0 unreachable, 0 not checked, 7 ok\./);
   assert.match(first.output ?? '', /dead now: sources\/oil\.json\./);
-  assert.match(first.output ?? '', /Updated 4 files/);
+  assert.match(first.output ?? '', /Updated 5 files/);
   assert.equal((await linkOf(folder, 'oil')).status, 'dead');
   // The next run finds the same link dead, which is no news.
   const second = await runLinkCheck([], folder, policy);
