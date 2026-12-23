@@ -44,7 +44,10 @@ test('the assistant needs nothing but itself and src/shared', async () => {
   );
 });
 
-/** For a folder that is not listed here. Ten such modules fit into the whole, see the last test. */
+/**
+ * For a folder that is not listed here, in the form the worker has. That is about 3.5 KB fully
+ * minified, and all modules together have to fit into what the last test leaves them.
+ */
 const ownBudget = 5_000;
 const budgets: Record<string, number> = { 'taggers/measures': 13_000, 'intents/figure': 6_500 };
 

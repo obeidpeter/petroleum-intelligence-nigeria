@@ -202,18 +202,18 @@ A module is finished when the questions that belong to its intent are 95% right,
 **A unit test of an intent asks that intent alone**: `trace(question, context, { intents: { glossary } })`. What the whole assistant replies goes into the golden questions. Otherwise a new module breaks the tests of another one by answering a question that nobody answered before.
 
 - `tests/fixtures/large.ts` makes a dataset of the size expected later, with made-up names and figures. `tests/fixtures/assistant.ts` has it ready to ask as `largeContext`, next to `realContext` with the records of the site. `tagged()` returns the spans of one type.
-- `answer.test.ts` asks for one figure with 72 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
+- `answer.test.ts` asks for one figure with 73 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
 - `tests/golden/traps.json` has questions that look like another one. Add to it when you find one that gets a figure for something else.
 
 ## Time and size
 
 Measured with Node 22 on the build machine, for the 649 golden questions and for 700 hostile texts of 420 characters, the longest the worker accepts.
 
-| Data                  | Preparing | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
-| --------------------- | --------- | -------------- | ------------------------ | --------------- | ---------------- |
-| Today's records       | 15 ms     | 10 ms          | 0.1 ms                   | 0.3 ms          | 4 ms             |
-| The large made-up set | 20 ms     | 11 ms          | 0.1 ms                   | 0.3 ms          | 4 ms             |
+| Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
+| --------------------- | ----------- | -------------- | ------------------------ | --------------- | ---------------- |
+| Today's records       | 8 to 16 ms  | 8 to 12 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
+| The large made-up set | 17 to 26 ms | 8 to 13 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing and at a generous limit for each question.
 
-The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 120 KB fully minified, at 5 KB in the worker's form for the folder of a module, and at any import from outside `src/assistant/` and `src/shared/`. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened if space runs out.
+The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. That leaves 35 KB for all modules together. `size.test.ts` stops at 120 KB fully minified, at 5 KB in the worker's form for the folder of a module, which is about 3.5 KB fully minified, and at any import from outside `src/assistant/` and `src/shared/`. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened if space runs out.
