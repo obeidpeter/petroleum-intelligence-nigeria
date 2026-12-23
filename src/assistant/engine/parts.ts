@@ -1,0 +1,90 @@
+// Which measure is a part of another, and which ones may be added up. Two figures have a sum only
+// when they are different parts of the same whole, as the balances in data/balances/ and the
+// formulas in src/shared/measures.ts say. Petrol imports and gas flared have none.
+import type { Entity } from '../../shared/types.ts';
+import type { Context } from '../contract.ts';
+
+/** What something is made up of. */
+export interface Composition {
+  whole: string;
+  parts: readonly string[];
+  /** The months in which the source's own total is not the sum of the parts, and why. */
+  exceptions: Entity.Balance['exceptions'];
+}
+
+type Given = Pick<Context, 'data' | 'measures'>;
+
+/** Every way in which a measure is made up of others: gross gas by use, and by kind of gas. */
+export const compositionsOf = (whole: string, context: Given): Composition[] =>
+  compositions(context).filter((item) => item.whole === whole);
+
+function compositions({ data, measures }: Given): Composition[] {
+  const formulas = [...measures.values()].flatMap(({ measure: { id, formula } }): Composition[] =>
+    formula?.kind === 'difference'
+      ? [{ whole: formula.from, parts: [formula.minus, id], exceptions: [] }]
+      : [],
+  );
+  const balances = data.balances.map(({ total, parts, exceptions }) => ({
+    whole: total,
+    parts,
+    exceptions,
+  }));
+  return [...formulas, ...balances].filter(({ whole, parts }) =>
+    [whole, ...parts].every((id) => measures.has(id)),
+  );
+}
+
+/** Whether one measure is included in another: crude oil in oil and condensate. */
+export function isPartOf(part: string, whole: string, context: Given): boolean {
+  if (part === whole) return false;
+  const stored = context.measures.get(part)?.measure.partOf;
+  const wholes = [
+    ...(stored === undefined ? [] : [stored]),
+    ...compositions(context)
+      .filter(({ parts }) => parts.includes(part))
+      .map((item) => item.whole),
+  ];
+  return wholes.some((id) => id === whole || isPartOf(id, whole, context));
+}
+
+export interface Whole {
+  /** The smallest measure that includes all of them. */
+  whole: string;
+  /** They are all of its parts, so their sum is the whole. */
+  isComplete: boolean;
+  exceptions: Composition['exceptions'];
+}
+
+/**
+ * What these measures are parts of, when none of them includes or overlaps another. Undefined when
+ * they must not be added up.
+ */
+export function wholeOf(ids: readonly string[], context: Given): Whole | undefined {
+  const all = compositions(context);
+  const isIn = (id: string, whole: string) => id === whole || isPartOf(id, whole, context);
+  const areApart = (a: string, b: string) =>
+    all.some(({ parts }) =>
+      parts.some((x) => isIn(a, x) && parts.some((y) => y !== x && isIn(b, y))),
+    );
+  if (ids.length < 2 || ids.some((a, at) => ids.slice(at + 1).some((b) => !areApart(a, b))))
+    return undefined;
+  const common = [...new Set(all.map(({ whole }) => whole))].filter((whole) =>
+    ids.every((id) => isPartOf(id, whole, context)),
+  );
+  const whole = common.find((id) => !common.some((other) => isPartOf(other, id, context)));
+  if (whole === undefined) return undefined;
+  const used: Composition[] = [];
+  const covers = (id: string): boolean =>
+    ids.includes(id) ||
+    all.some((item) => {
+      if (item.whole !== id || !item.parts.every(covers)) return false;
+      used.push(item);
+      return true;
+    });
+  const isComplete = covers(whole);
+  return {
+    whole,
+    isComplete,
+    exceptions: isComplete ? used.flatMap((item) => item.exceptions) : [],
+  };
+}
