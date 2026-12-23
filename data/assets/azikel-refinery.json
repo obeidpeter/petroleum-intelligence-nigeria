@@ -3,7 +3,7 @@
   "name": "Azikel refinery",
   "aliases": ["Azikel", "Azikel modular refinery", "Gbarain refinery"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Gbarain, Yenagoa, Bayelsa",
   "states": ["bayelsa"],
   "offshore": false,

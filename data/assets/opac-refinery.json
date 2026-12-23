@@ -9,7 +9,7 @@
     "Umuseti refinery"
   ],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Umuseti, Ndokwa West, Delta",
   "states": ["delta"],
   "offshore": false,

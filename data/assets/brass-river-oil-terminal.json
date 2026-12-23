@@ -3,7 +3,7 @@
   "name": "Brass River Oil Terminal",
   "aliases": ["Brass terminal", "Brass oil terminal", "Brass export terminal"],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Brass, Bayelsa",
   "states": ["bayelsa"],
   "offshore": false,
