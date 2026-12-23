@@ -64,6 +64,10 @@ function withoutSupports(css: string): string {
   return css.slice(0, start) + withoutSupports(css.slice(end));
 }
 
+test('the layout follows the text size of the reader', () => {
+  for (const { path, css } of files) assert.doesNotMatch(css, /@media[^{]*width: [\d.]+px/, path);
+});
+
 test('every colour and size has its name in tokens.css', () => {
   const [tokens] = files;
   assert.ok(tokens?.name === 'tokens');
