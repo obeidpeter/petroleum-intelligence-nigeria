@@ -20,7 +20,7 @@ test('a link names a page, or a page and a record', () => {
     'map/',
     'map/Bonny',
     'map/bonny/more',
-    'calendar/2026',
+    'about/method',
     'https://site.example/map',
   ])
     assert.equal(parseSiteLink(link), undefined, link);
@@ -48,7 +48,9 @@ test('every kind of link has an address', () => {
     'guide/pia-overview': '/guide/pia-overview',
     'guide/about-citing': '/about#about-citing',
     licensing: '/licensing',
+    'licensing/ppl-201': '/licensing#ppl-201',
     calendar: '/calendar',
+    'calendar/filing-day': '/calendar#filing-day',
     'glossary/mmscf': '/glossary/mmscf',
     'catalogue/crude': '/catalogue/crude',
     'sources/gas': '/sources/gas',

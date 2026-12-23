@@ -100,28 +100,11 @@ const Uses = ({ uses }: Pick<TermProps, 'uses'>) => (
       {uses.map(({ place, uses: pages }) => (
         <div key={place}>
           <h3>{places[place]}</h3>
-          {place === 'calendar' ? (
-            // The dates stand together on one page.
-            <p>
-              <SiteLink to="calendar">
-                {pages.length} {pages.length === 1 ? 'date' : 'dates'}
-              </SiteLink>
-              :{' '}
-              {pages
-                .slice(0, 3)
-                .map(({ label }) => label)
-                .join('; ')}
-              {pages.length > 3 && '; and others'}
-            </p>
-          ) : (
-            <>
-              <LinkList links={pages.slice(0, most)} />
-              {pages.length > most && (
-                <Fold summary={`${pages.length - most} more`}>
-                  <LinkList links={pages.slice(most)} />
-                </Fold>
-              )}
-            </>
+          <LinkList links={pages.slice(0, most)} />
+          {pages.length > most && (
+            <Fold summary={`${pages.length - most} more`}>
+              <LinkList links={pages.slice(most)} />
+            </Fold>
           )}
         </div>
       ))}

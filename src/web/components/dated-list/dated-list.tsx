@@ -4,6 +4,7 @@ import { formatDate, formatDateRange, formatDaysAway } from '../../../shared/for
 import { CertaintyWord } from '../status/status.tsx';
 
 export interface DatedItem {
+  /** Links lead to the entry by it: "calendar/annual-return" leads to #annual-return. */
   id: string;
   /**
    * One day (YYYY-MM-DD), a date of the calendar, or words for an event that has only a rule:
@@ -33,7 +34,7 @@ interface Props {
 export const DatedList = ({ items, today }: Props) => (
   <ol class="dated-list" role="list">
     {items.map(({ id, when, time, title, note, certainty, sources, important }) => (
-      <li class={important ? 'dated-list-important' : undefined} key={id}>
+      <li id={id} class={important ? 'dated-list-important' : undefined} key={id}>
         <p class="dated-list-when">
           {describeWhen(when)}
           {time && <span class="dated-list-time">{time}</span>}

@@ -43,6 +43,12 @@ test('every component has its styles in use, and every class in use has a style'
   }
 });
 
+test('a link can lead to one entry of a list of dates', () => {
+  const entries = page.all('.dated-list > li');
+  assert.ok(entries.length > 3);
+  for (const { attribs } of entries) assert.ok(attribs['id']);
+});
+
 test('each file of examples stands beside its component', async () => {
   for (const folder of await readdir(join(root, 'src/web/components'))) {
     const files = await readdir(join(root, 'src/web/components', folder));

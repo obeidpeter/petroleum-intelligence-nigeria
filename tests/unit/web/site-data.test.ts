@@ -59,6 +59,8 @@ test('every record that relies on a source is listed with it, and links to its p
   for (const { id } of data.sources) {
     const seen = new Set<string>();
     for (const { kind, name, to, locator } of site.citing(id)) {
+      // The link leads to this record, not only to the page with all of them.
+      if (kind !== 'boundary') assert.equal(linkLabel(site, to), name, to);
       assert.doesNotThrow(() => linkAddress(to), to);
       const key = `${kind} ${to} ${name} ${locator}`;
       assert.ok(!seen.has(key), `${id}: ${key} is listed twice`);

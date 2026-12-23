@@ -13,8 +13,8 @@ const pages = {
   business: ['routes'],
   fees: ['fees'],
   guide: ['guide'],
-  licensing: [],
-  calendar: [],
+  licensing: ['blocks'],
+  calendar: ['calendar'],
   glossary: ['glossary'],
   catalogue: ['series', 'tables'],
   sources: ['sources'],
@@ -32,6 +32,9 @@ export interface SiteLink {
   /** The record that the page shows. Without it, the link leads to the page itself. */
   id?: string;
 }
+
+/** Every page that a link can name, in this order. */
+export const pageNames = Object.keys(pages) as readonly PageName[];
 
 const isPage = (name: string): name is PageName => Object.hasOwn(pages, name);
 
@@ -64,30 +67,36 @@ export const gasLayers: readonly string[] = ['processing', 'lng', 'cng'];
 /** The part of an address after the "?", by name. A list becomes one value with commas. */
 export type Query = Readonly<Record<string, string | number | readonly string[] | undefined>>;
 
+interface Address {
+  path: string;
+  query?: Query;
+  /** The id of an element on the page. */
+  hash?: string | undefined;
+}
+
 /** Where each page is. Every address has one spelling: lower case, without a slash at the end. */
-const addresses: Record<PageName, (id?: string) => { path: string; query?: Query; hash?: string }> =
-  {
-    home: () => ({ path: '/' }),
-    explore: (id) => ({ path: '/explore', query: { s: id } }),
-    map: (id) => ({ path: '/map', ...(id ? { query: mapQuery(id) } : {}) }),
-    states: (id) => ({ path: below('/states', id) }),
-    // The list of records is a view of the map.
-    assets: (id) => (id ? { path: `/assets/${id}` } : { path: '/map', query: { view: 'list' } }),
-    business: (id) => ({ path: below('/business', id) }),
-    fees: (id) => ({ path: '/business/fees', ...(id ? { hash: id } : {}) }),
-    // The sections about this site stand together on one page.
-    guide: (id) =>
-      id?.startsWith('about-') ? { path: '/about', hash: id } : { path: below('/guide', id) },
-    licensing: () => ({ path: '/licensing' }),
-    calendar: () => ({ path: '/calendar' }),
-    glossary: (id) => ({ path: below('/glossary', id) }),
-    catalogue: (id) => ({ path: below('/catalogue', id) }),
-    sources: (id) => ({ path: below('/sources', id) }),
-    changes: () => ({ path: '/changes' }),
-    about: () => ({ path: '/about' }),
-    ask: () => ({ path: '/ask' }),
-    search: () => ({ path: '/search' }),
-  };
+const addresses: Record<PageName, (id?: string) => Address> = {
+  home: () => ({ path: '/' }),
+  explore: (id) => ({ path: '/explore', query: { s: id } }),
+  map: (id) => ({ path: '/map', ...(id ? { query: mapQuery(id) } : {}) }),
+  states: (id) => ({ path: below('/states', id) }),
+  // The list of records is a view of the map.
+  assets: (id) => (id ? { path: `/assets/${id}` } : { path: '/map', query: { view: 'list' } }),
+  business: (id) => ({ path: below('/business', id) }),
+  fees: (id) => ({ path: '/business/fees', hash: id }),
+  // The sections about this site stand together on one page.
+  guide: (id) =>
+    id?.startsWith('about-') ? { path: '/about', hash: id } : { path: below('/guide', id) },
+  licensing: (id) => ({ path: '/licensing', hash: id }),
+  calendar: (id) => ({ path: '/calendar', hash: id }),
+  glossary: (id) => ({ path: below('/glossary', id) }),
+  catalogue: (id) => ({ path: below('/catalogue', id) }),
+  sources: (id) => ({ path: below('/sources', id) }),
+  changes: () => ({ path: '/changes' }),
+  about: () => ({ path: '/about' }),
+  ask: () => ({ path: '/ask' }),
+  search: () => ({ path: '/search' }),
+};
 
 const below = (path: string, id: string | undefined) => (id ? `${path}/${id}` : path);
 
