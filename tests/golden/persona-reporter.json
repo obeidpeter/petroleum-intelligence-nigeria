@@ -243,9 +243,22 @@
       "kind": "answer",
       "intent": "asset",
       "operation": "list",
-      "entities": ["dangote", "port-harcourt"]
+      "entities": [
+        "african-refinery-port-harcourt",
+        "aipcc-koko-refinery",
+        "aradel-refinery",
+        "azikel-refinery",
+        "dangote",
+        "duport-refinery",
+        "edo-refinery",
+        "kaduna-refinery",
+        "opac-refinery",
+        "port-harcourt",
+        "waltersmith-refinery",
+        "warri-refinery"
+      ]
     },
-    "note": "Typo for refineries. More may be added later; these two must stay in the list while their records are kept. The Port Harcourt record stays: the link survey found an official page that supports Eleme, Rivers."
+    "note": "Typo for refineries. Every refinery on the map."
   },
   {
     "id": "persona-reporter-017",

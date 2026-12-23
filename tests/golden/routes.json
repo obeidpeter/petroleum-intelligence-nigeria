@@ -53,7 +53,6 @@
     "id": "routes-004",
     "question": "Which business route needs the least capital?",
     "status": "active",
-    "flips": "routes",
     "origin": "audit",
     "expect": {
       "kind": "answer",
@@ -65,7 +64,7 @@
         { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
       ]
     },
-    "note": "Lowest startup.low and lowest startup.high of the routes on file. Recheck the entity if a cheaper route is added."
+    "note": "The lowest range on file. Three routes have a cost range. The reply says that the others have none, because their costs need quotes, and does not call them cheaper or dearer."
   },
   {
     "id": "routes-005",
@@ -127,43 +126,31 @@
     "note": "Target customers of the named route."
   },
   {
-    "id": "routes-009",
-    "question": "How much does it cost to open a filling station?",
-    "status": "active",
-    "flips": "routes",
-    "origin": "audit",
-    "expect": {
-      "kind": "not_covered",
-      "topic": "other-business-routes",
-      "avoids": ["25,000,000", "8,000,000"]
-    },
-    "note": "No filling station route. LPG distribution costs must not be offered as filling station costs."
-  },
-  {
     "id": "routes-010",
     "question": "How much does it cost to start a filling station?",
     "status": "active",
-    "flips": "routes",
     "origin": "verifier",
     "expect": {
-      "kind": "not_covered",
-      "topic": "other-business-routes",
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["filling-station"],
+      "notEntities": ["lpg-distribution"],
+      "mentions": ["NMDPRA", "quote"],
       "avoids": ["25,000,000", "8,000,000"]
     },
-    "note": "Same as the previous case with the other verb. Deliberate variant: \"start\" and \"open\" must reach the same place."
+    "note": "Same as routes-035 with the other verb. Deliberate variant: \"start\" and \"open\" must reach the same place."
   },
   {
     "id": "routes-011",
     "question": "What licences do I need for a modular refinery?",
     "status": "active",
-    "flips": "routes",
     "origin": "verifier",
     "expect": {
       "kind": "not_covered",
       "notEntities": ["dangote", "port-harcourt"],
       "topic": "other-business-routes"
     },
-    "note": "A licence question. Listing refineries on the map does not answer it."
+    "note": "A licence question. Listing refineries on the map does not answer it, and there is no route for a modular refinery."
   },
   {
     "id": "routes-012",
@@ -182,7 +169,6 @@
     "id": "routes-013",
     "question": "Which route is the most expensive to start?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -194,7 +180,7 @@
         { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
       ]
     },
-    "note": "Highest startup.low and startup.high of the routes on file today."
+    "note": "The highest range on file. Three routes have a cost range. The reply says that the others have none, because their costs need quotes, and does not call them cheaper or dearer."
   },
   {
     "id": "routes-014",
@@ -375,7 +361,6 @@
     "id": "routes-025",
     "question": "What business can I start with 5 million naira?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -386,7 +371,7 @@
         { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
       ]
     },
-    "note": "At the low ends, start-up plus working capital is 2.1m for software, 8m for maintenance and 12m for LPG, so only software fits. Others may be shown only as above the budget."
+    "note": "At the low ends, start-up plus working capital is ₦2.2 million for software, ₦8 million for maintenance and ₦12 million for LPG distribution, so only software fits. Others may be shown only as above the budget or without a total."
   },
   {
     "id": "routes-026",
@@ -424,7 +409,6 @@
     "id": "routes-028",
     "question": "What is the cheapest way to enter the oil and gas business?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -436,57 +420,62 @@
         { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
       ]
     },
-    "note": "Business wording with \"oil and gas\" in it must not trigger a series prompt."
+    "note": "Business wording with \"oil and gas\" in it must not trigger a series prompt. Three routes have a cost range. The reply says that the others have none, because their costs need quotes, and does not call them cheaper or dearer."
   },
   {
     "id": "routes-029",
     "question": "What approval does an LPG filling plant need?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
     "expect": {
       "kind": "answer",
       "intent": ["route", "regulator"],
+      "entities": ["lpg-refilling-plant"],
+      "notEntities": ["lpg-distribution"],
       "cites": ["lpg-plant"],
-      "mentions": ["separate approval pathway"]
+      "mentions": ["licence to establish", "licence to construct", "licence to operate"]
     },
-    "note": "The LPG route says a filling plant has its own pathway and cites the NMDPRA gas portal."
+    "note": "The route for a refilling plant lists the three licences and cites the NMDPRA gas portal."
   },
   {
     "id": "routes-030",
     "question": "How much does it cost to build an LPG filling plant?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "other-business-routes", "avoids": ["25,000,000"] },
-    "note": "The LPG route excludes filling plant construction, so its range is not the answer."
-  },
-  {
-    "id": "routes-031",
-    "question": "How do I open a CNG conversion centre?",
-    "status": "active",
-    "flips": "routes",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "other-business-routes" },
-    "note": "No such route on file."
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-refilling-plant"],
+      "notEntities": ["lpg-distribution"],
+      "mentions": ["quote"],
+      "avoids": ["25,000,000"]
+    },
+    "note": "The route gives the fees by size of plant and no total, because land and equipment need quotes. The range of LPG distribution is not the answer."
   },
   {
     "id": "routes-032",
     "question": "How do I start a petroleum haulage business?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "other-business-routes" },
-    "note": "No such route. Software for gas logistics is a different business."
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["petroleum-haulage"],
+      "notEntities": ["gas-logistics-software"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Software for gas logistics is a different business."
   },
   {
     "id": "routes-033",
     "question": "How long does it take to get an LPG licence?",
     "status": "active",
-    "flips": "routes",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "permit-timelines" },
-    "note": "No processing time is recorded for any permit. The nearest thing is the LPG route."
+    "expect": {
+      "kind": "not_covered",
+      "topic": "permit-timelines"
+    },
+    "note": "No waiting time is on file for any permit. The nearest thing is the LPG route."
   },
   {
     "id": "routes-034",
@@ -499,33 +488,30 @@
   {
     "id": "routes-035",
     "question": "How much does it cost to open a filling station?",
-    "status": "pending",
-    "pendingOn": "routes",
-    "origin": "persona",
-    "expect": { "kind": "answer", "intent": "route", "mentions": ["NMDPRA"] },
-    "note": "Replaces routes-009 when a filling station route lands. Add its entity id and startup value rules then."
-  },
-  {
-    "id": "routes-036",
-    "question": "What licences do I need for a modular refinery?",
-    "status": "pending",
-    "pendingOn": "routes",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
       "intent": "route",
-      "notEntities": ["dangote", "port-harcourt"],
-      "mentions": ["NMDPRA"]
+      "entities": ["filling-station"],
+      "notEntities": ["lpg-distribution"],
+      "mentions": ["NMDPRA", "quote"],
+      "avoids": ["25,000,000", "8,000,000"]
     },
-    "note": "Replaces routes-011 when a modular refinery route lands."
+    "note": "The route gives the fees and says which costs need a quote. It has no total, and the cost of LPG distribution must not stand in for it."
   },
   {
     "id": "routes-037",
     "question": "How do I open a CNG conversion centre?",
-    "status": "pending",
-    "pendingOn": "routes",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": "route" },
-    "note": "Replaces routes-031 when the route lands."
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["cng-refuelling"],
+      "cites": ["naddc-cng-ev-portal"],
+      "mentions": ["accredit"]
+    },
+    "note": "The workshop part of the CNG route starts with accreditation by NADDC."
   }
 ]
