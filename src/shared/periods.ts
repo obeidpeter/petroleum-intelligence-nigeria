@@ -52,7 +52,8 @@ export function formatPeriods(
     if (run && monthsBetween(run[1], period) === 1) run[1] = period;
     else runs.push([period, period]);
   }
-  // A year is written once, after the last month in it.
+  // A year is written once, after the last month in it, and always at the end of a run that began
+  // in another year.
   const parts = runs.flatMap(([first, last]) =>
     monthsBetween(first, last) === 1
       ? [[first], [last]]
@@ -67,7 +68,9 @@ export function formatPeriods(
       .map((period) => {
         const next = flat[++position];
         const name = formatPeriod(period, style);
-        return next?.slice(0, 4) === period.slice(0, 4) ? name.slice(0, -5) : name;
+        // "August 2024 to September" would leave open which September it is.
+        const endsLater = period.slice(0, 4) !== part[0]?.slice(0, 4);
+        return next?.slice(0, 4) === period.slice(0, 4) && !endsLater ? name.slice(0, -5) : name;
       })
       .join(' to '),
   );
