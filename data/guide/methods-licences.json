@@ -14,7 +14,7 @@
       ]
     },
     {
-      "text": "The site counts them by type, terrain, contract type and year of expiry. Basins with few licences are grouped, so that a count does not point to one holder. The register itself is linked, not copied.",
+      "text": "The site counts them by type, terrain, contract type and year of expiry. Very small groups are put together, so that a count does not point to one holder. The register itself is linked, not copied.",
       "cites": [
         {
           "source": "nuprc-concession-situation-report"

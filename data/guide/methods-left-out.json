@@ -6,14 +6,14 @@
   "summary": "Some figures are not published, some may not be republished, and some are not measurements.",
   "paragraphs": [
     {
-      "text": "Production by state. NUPRC groups output by terminal and stream, which cannot be turned into comparable state figures. Its 2025 annual report says that output was attributed to fields and states each month, but the reports read for this site do not print the state figures.",
+      "text": "Production by state. NUPRC’s 2025 annual report prints oil and gas output for 2025 by state and lists the deepwater fields in a separate table. No permission to republish these tables was found, so this site links to the report. NUPRC’s monthly table groups output by terminal and stream, which cannot be turned into state figures.",
       "cites": [
         {
           "source": "oil"
         },
         {
           "source": "nuprc-annual-report-2025",
-          "locator": "Page 10, section 1.3.1"
+          "locator": "Page 11, Tables 1 and 2"
         }
       ]
     },

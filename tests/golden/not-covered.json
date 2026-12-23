@@ -218,7 +218,7 @@
       "notEntities": ["niger", "delta"],
       "topic": "state-production"
     },
-    "note": "A region. Regional production is not published; same topic as states."
+    "note": "A region. The site holds no regional production; same topic as states."
   },
   {
     "id": "not-covered-028",
