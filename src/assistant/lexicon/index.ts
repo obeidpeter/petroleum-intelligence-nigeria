@@ -94,12 +94,12 @@ export function buildLexicon(
   // Other forms of these names. They have the same words, or a number such as "2A139", so a
   // misspelt word is not compared with them. The short form of a body never takes a name from a map
   // record or from another body: "Dangote" is the refinery.
+  const addForms = (kind: Kind, id: string, forms: readonly string[]) => {
+    for (const words of forms.map(wordsOf)) exact.add(words, { kind, id, words, by: 'alias' });
+  };
   for (const [id, forms] of Object.entries(stateForms))
-    for (const form of data.states.some((state) => state.id === id) ? forms : [])
-      exact.add(wordsOf(form), { kind: 'state', id, words: wordsOf(form), by: 'alias' });
-  for (const { id, name } of data.blocks)
-    for (const form of blockForms(name))
-      exact.add(wordsOf(form), { kind: 'block', id, words: wordsOf(form), by: 'alias' });
+    if (data.states.some((state) => state.id === id)) addForms('state', id, forms);
+  for (const { id, name } of data.blocks) addForms('block', id, blockForms(name));
   for (const { id, name } of bodies.values())
     for (const form of bodyForms(id, name)) {
       const words = wordsOf(form);
