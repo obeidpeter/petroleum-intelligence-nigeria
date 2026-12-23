@@ -1,0 +1,372 @@
+[
+  {
+    "id": "regulators-001",
+    "question": "What does NUPRC regulate?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nuprc"],
+      "cites": ["nuprc"],
+      "mentions": ["upstream"]
+    },
+    "note": "Mandate entry: upstream technical and commercial regulation."
+  },
+  {
+    "id": "regulators-002",
+    "question": "What is NUPRC?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "glossary"],
+      "entities": ["nuprc"],
+      "cites": ["nuprc"],
+      "mentions": ["Nigerian Upstream Petroleum Regulatory Commission"]
+    },
+    "note": "Full name and role."
+  },
+  {
+    "id": "regulators-003",
+    "question": "How do I register with NCDMB?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route"],
+      "entities": ["ncdmb"],
+      "cites": ["ncdmb-jqs"],
+      "mentions": ["NOGIC JQS"]
+    },
+    "note": "The register holds the NCDMB services and procedures page for NOGIC JQS."
+  },
+  {
+    "id": "regulators-004",
+    "question": "How do I get an NMDPRA licence?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "intent": ["regulator", "route"],
+      "entities": ["nmdpra"],
+      "mentions": ["LPG"]
+    },
+    "note": "Several NMDPRA licences and permits are on file. Listing them by activity or asking which activity are both right; asking for a production measure is not. Two kinds are right."
+  },
+  {
+    "id": "regulators-005",
+    "question": "Who is the regulator for downstream?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nmdpra"],
+      "notEntities": ["nuprc"],
+      "cites": ["nmdpra"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Mandate entry and glossary both name NMDPRA."
+  },
+  {
+    "id": "regulators-006",
+    "question": "Who regulates upstream oil and gas?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nuprc"],
+      "notEntities": ["nmdpra"],
+      "cites": ["nuprc"],
+      "mentions": ["NUPRC"]
+    },
+    "note": "\"Oil and gas\" must not trigger a measure prompt."
+  },
+  {
+    "id": "regulators-007",
+    "question": "Which agency oversees midstream operations?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nmdpra"],
+      "cites": ["nmdpra"],
+      "mentions": ["NMDPRA"]
+    }
+  },
+  {
+    "id": "regulators-008",
+    "question": "What is the difference between NUPRC and NMDPRA?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nuprc", "nmdpra"],
+      "cites": ["nuprc", "nmdpra"],
+      "mentions": ["upstream", "midstream", "downstream"]
+    },
+    "note": "\"Difference\" here is not a calculation."
+  },
+  {
+    "id": "regulators-009",
+    "question": "What does NMDPRA stand for?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "glossary"],
+      "entities": ["nmdpra"],
+      "cites": ["nmdpra"],
+      "mentions": ["Nigerian Midstream and Downstream Petroleum Regulatory Authority"]
+    }
+  },
+  {
+    "id": "regulators-010",
+    "question": "What does NEITI do?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["neiti"],
+      "cites": ["neiti"],
+      "mentions": ["transparency"]
+    }
+  },
+  {
+    "id": "regulators-011",
+    "question": "What is the role of the Ministry of Petroleum Resources?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["mpr"],
+      "cites": ["mpr"],
+      "mentions": ["policy"]
+    }
+  },
+  {
+    "id": "regulators-012",
+    "question": "Who sets petroleum policy in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["mpr"],
+      "cites": ["mpr"],
+      "mentions": ["Federal Ministry of Petroleum Resources"]
+    },
+    "note": "Source method: role and policy mandate of the ministry."
+  },
+  {
+    "id": "regulators-013",
+    "question": "Is NNPC a regulator?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nnpc"],
+      "cites": ["nnpc"],
+      "mentions": ["company"]
+    },
+    "note": "The register treats NNPC Limited as a company source. The answer must not call it a regulator."
+  },
+  {
+    "id": "regulators-014",
+    "question": "Where do I register a company in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route"],
+      "entities": ["cac"],
+      "cites": ["cac"],
+      "mentions": ["Corporate Affairs Commission"]
+    }
+  },
+  {
+    "id": "regulators-015",
+    "question": "What is CAC?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "glossary"],
+      "entities": ["cac"],
+      "cites": ["cac"],
+      "mentions": ["Corporate Affairs Commission"]
+    }
+  },
+  {
+    "id": "regulators-016",
+    "question": "What does NCDMB stand for?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "glossary"],
+      "entities": ["ncdmb"],
+      "mentions": ["Nigerian Content Development and Monitoring Board"]
+    },
+    "note": "Full name is on the Port Harcourt map record."
+  },
+  {
+    "id": "regulators-017",
+    "question": "Which body handles data protection?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["ndpc"],
+      "cites": ["ndpc"],
+      "mentions": ["Nigeria Data Protection Act"]
+    }
+  },
+  {
+    "id": "regulators-018",
+    "question": "Who publishes cooking gas prices?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "meta", "content"],
+      "entities": ["nbs"],
+      "cites": ["nbs"],
+      "mentions": ["National Bureau of Statistics"]
+    },
+    "note": "Asks who publishes, not what the price is, so a price refusal is wrong."
+  },
+  {
+    "id": "regulators-019",
+    "question": "Which regulator licenses LPG retail?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route"],
+      "entities": ["nmdpra"],
+      "cites": ["lpg-category-d"],
+      "mentions": ["NMDPRA", "Category D"]
+    }
+  },
+  {
+    "id": "regulators-020",
+    "question": "Who issues service permits for oilfield contractors?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "route"],
+      "entities": ["nuprc"],
+      "cites": ["nuprc-service"],
+      "mentions": ["Oil and Gas Industry Service Permit"]
+    },
+    "note": "Upstream scope is NUPRC. Adding NMDPRA for downstream work is fine."
+  },
+  {
+    "id": "regulators-021",
+    "question": "who dey regulate petrol station",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nmdpra"],
+      "cites": ["nmdpra"],
+      "mentions": ["retail"]
+    },
+    "note": "Light Pidgin. The glossary places retail downstream, which NMDPRA oversees."
+  },
+  {
+    "id": "regulators-022",
+    "question": "who regulates pipelines?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "entities": ["nmdpra"],
+      "cites": ["nmdpra"],
+      "mentions": ["midstream"]
+    },
+    "note": "The glossary places transport in midstream under NMDPRA. A list of pipelines does not answer this."
+  },
+  {
+    "id": "regulators-023",
+    "question": "What is NUPCR?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "glossary"],
+      "entities": ["nuprc"],
+      "mentions": ["Nigerian Upstream Petroleum Regulatory Commission"]
+    },
+    "note": "Two swapped letters. Count a swap of neighbours as one edit, so this has one candidate. The interpretation shows NUPRC."
+  },
+  {
+    "id": "regulators-024",
+    "question": "How much are CAC registration fees?",
+    "status": "active",
+    "flips": "fees",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["CAC"] },
+    "note": "The fee schedule is linked but no amounts are held."
+  },
+  {
+    "id": "regulators-025",
+    "question": "How much is the NUPRC service permit fee?",
+    "status": "active",
+    "flips": "fees",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["NUPRC"] },
+    "note": "The fee schedule is linked but no amounts are held. The cost allowances of a route are not the fee."
+  },
+  {
+    "id": "regulators-026",
+    "question": "What is the NMDPRA general category permit fee?",
+    "status": "active",
+    "flips": "fees",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["NMDPRA"] }
+  },
+  {
+    "id": "regulators-027",
+    "question": "How much is the NUPRC service permit fee?",
+    "status": "pending",
+    "pendingOn": "fees",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": ["regulator", "content"], "cites": ["nuprc-fees"] },
+    "note": "Replaces regulators-025 when fee tables land. Add a data rule on the fee row then."
+  },
+  {
+    "id": "regulators-028",
+    "question": "How much are CAC registration fees?",
+    "status": "pending",
+    "pendingOn": "fees",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": ["regulator", "content"], "cites": ["cac-fees"] },
+    "note": "Replaces regulators-024 when fee tables land."
+  },
+  {
+    "id": "regulators-029",
+    "question": "What replaced the DPR?",
+    "status": "pending",
+    "pendingOn": "guide",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "glossary"],
+      "entities": ["nuprc", "nmdpra"]
+    },
+    "note": "Nothing in the data mentions the former Department of Petroleum Resources yet."
+  }
+]
