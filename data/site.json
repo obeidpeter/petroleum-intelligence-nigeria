@@ -6,5 +6,5 @@
     "routeEstimates": "The amounts are planning allowances in naira, except published prices and fees taken from a schedule. Where every cost has an amount, the range is the sum of the items listed. Where a cost needs a local quote, no total is given. Get three dated quotes and check the regulator’s current fees before you commit money."
   },
   "listedSources": ["oil-october", "mpr", "neiti", "nnpc"],
-  "awaitingRelease": ["combined", "crude", "domestic", "gas"]
+  "awaitingRelease": ["domestic", "gas"]
 }
