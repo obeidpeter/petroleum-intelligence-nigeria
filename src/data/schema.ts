@@ -263,6 +263,11 @@ export const seriesSchema = z.strictObject({
   partOf: optional(id),
   /** True when another series is the main record of the same measure. */
   secondary: optional(z.boolean()),
+  /**
+   * A change of this size or less, in the unit of the series, needs no note. It is meant for small
+   * counts and remainders, where a few more or less is a large percentage.
+   */
+  smallChange: optional(z.number().positive()),
   /** The headline figure: the value divided by the divisor, and by the days when perDay is set. */
   display: z.strictObject({
     unit: text,
@@ -573,6 +578,42 @@ export const tableSchema = z
     error: 'needs either a day (asOf) or the months it covers (covers), not both',
   });
 
+/** Series that add up to another one in every month. */
+export const balanceSchema = z.strictObject({
+  id,
+  title: text,
+  total: id,
+  parts: z.array(id).min(2),
+  /** How far the sum of the parts may be from the total. A month passes when it meets either. */
+  tolerance: z
+    .strictObject({
+      /** In the unit of the series. */
+      absolute: optional(z.number().min(0)),
+      /** As a fraction of the total: 0.001 is 0.1%. */
+      relative: optional(z.number().min(0).max(0.1)),
+    })
+    .refine(({ absolute, relative }) => (absolute ?? relative) !== undefined, 'gives no limit'),
+  /** Months in which the publisher's own figures do not add up. */
+  exceptions: z.array(z.strictObject({ period, note: text })),
+});
+
+/** Something that changed on the site and that a reader would want to know. */
+export const changeSchema = z
+  .strictObject({
+    /** The date and a few words: 2026-12-23-oil-history. */
+    id,
+    date,
+    /** data: new figures. correction: a figure or text was wrong. content: guides, terms, map. */
+    kind: z.enum(['data', 'correction', 'content', 'site']),
+    title: text,
+    text,
+    links: optional(z.array(siteLink).min(1)),
+  })
+  .refine(({ id, date }) => id.startsWith(`${date}-`), {
+    path: ['id'],
+    error: 'does not start with the date of the change',
+  });
+
 // ---------- Where the files are ----------
 
 /** Folders of data/ that hold one record per file. The name of the file is the id. */
@@ -589,6 +630,8 @@ export const folders = {
   blocks: blockSchema,
   topics: topicSchema,
   tables: tableSchema,
+  balances: balanceSchema,
+  changes: changeSchema,
 };
 
 /** Files of data/ that hold a list of records. */
@@ -613,6 +656,8 @@ export type Event = z.infer<typeof eventSchema>;
 export type Block = z.infer<typeof blockSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Table = z.infer<typeof tableSchema>;
+export type Balance = z.infer<typeof balanceSchema>;
+export type Change = z.infer<typeof changeSchema>;
 
 type Records = { [Name in keyof typeof folders]: z.infer<(typeof folders)[Name]>[] } & {
   [Name in keyof typeof lists]: z.infer<(typeof lists)[Name]>[];

@@ -9,6 +9,8 @@ Every published fact is in `data/`, one file per record. `src/data/schema.ts` li
 | `releases/<id>.json` | A downloaded publisher file: address, checksum, size and the months it covers                             |
 | `series/<id>.json`   | One measure by month                                                                                      |
 | `tables/<id>.json`   | A national snapshot that is not a series of months, such as licence counts                                |
+| `balances/<id>.json` | Series that add up to another one, how exactly, and the months in which they do not                       |
+| `changes/<id>.json`  | Something that changed on the site and that a reader would want to know                                   |
 | `states.json`        | The 36 states and the Federal Capital Territory                                                           |
 | `layers.json`        | The layers of the map. Each has its own shape, and a group shares one colour                              |
 | `assets/<id>.json`   | A record on the map                                                                                       |
@@ -42,6 +44,37 @@ Records name a source by its id. The title, the publisher and the address are ke
 | `aggregates` | National and zone figures, averages, rankings and shares, and the rows of fee tables |
 | `link`       | A link and our own words, no figures. The only policy for the status `restricted`    |
 
+## Figures and where they come from
+
+Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.
+
+Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A `note` explains an unusual figure to readers.
+
+`release` of a figure names the publisher's file in `data/releases/`. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.
+
+`smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
+
+## Balances
+
+A balance names a `total`, its `parts`, and a `tolerance`: `absolute` in the unit of the series, `relative` as a fraction of the total (0.001 is 0.1%), or both. A month passes when it meets either.
+
+```json
+{
+  "id": "gas-use",
+  "title": "Field use, domestic sales and exports make up the gas that was used",
+  "total": "gas-utilised",
+  "parts": ["gas-field-use", "domestic", "gas-exports"],
+  "tolerance": { "absolute": 0.05 },
+  "exceptions": [{ "period": "2024-05", "note": "The publisher's own total is 12.4 higher." }]
+}
+```
+
+Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then.
+
+## Changes
+
+`changes/<date>-<a few words>.json` has the same `id`, the `date`, a `kind` (`data` for new figures, `correction`, `content` or `site`), a `title`, a `text` and `links` to pages of the site. Add one for each load of figures and each correction that a reader would care about.
+
 ## Links between pages
 
 A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing`, `calendar`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.
@@ -67,7 +100,9 @@ A row of a fee table keeps the amount and the text as the schedule prints it. An
 - **Use.** Something cites every source and refers to every fee row.
 - **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
 - **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A table from an `aggregates` source has no row or column for a single company, licence, incident, terminal, state or asset.
-- **Figures.** Months are in order and appear once, and none is later than `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it needs a `note`. Once one figure of a series names its release, all of them must, and the release must cover the month.
+- **Figures.** Months are in order and appear once, and none is later than `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every series has a figure. Once one figure of a series names its release, all of them must, and the release must cover the month.
+- **Balances.** The parts add up to the total in every month that has all the figures, except in the months listed as exceptions, and there they do not. Parts and total have the same unit.
+- **Releases.** The extractor of a release is a folder in `scripts/ingest/`.
 - **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. An offshore record lists no state. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.

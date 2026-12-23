@@ -16,6 +16,8 @@ const words: Record<Kind, string> = {
   blocks: 'block',
   topics: 'topic',
   tables: 'table',
+  balances: 'balance',
+  changes: 'change',
   states: 'state',
   layers: 'layer',
 };
@@ -76,6 +78,15 @@ export function findReferences(data: Parsed): References {
     const { refer } = from(fileOf('tables', table));
     refer('sources', table.source, 'source');
     refer('releases', table.release, 'release');
+  }
+  for (const balance of data.balances) {
+    const { refer, referToAll } = from(fileOf('balances', balance));
+    refer('series', balance.total, 'total');
+    referToAll('series', balance.parts, 'parts');
+  }
+  for (const change of data.changes) {
+    const { link } = from(fileOf('changes', change));
+    change.links?.forEach((to, index) => link(to, `links[${index}]`));
   }
   for (const asset of data.assets) {
     const { refer, referToAll } = from(fileOf('assets', asset));

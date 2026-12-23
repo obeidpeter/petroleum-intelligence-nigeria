@@ -28,6 +28,8 @@ export function siteData(data: Data): SiteData {
       permits: route.permits.toSorted((a, b) => a.order - b.order),
     })),
     guide: data.guide.toSorted((a, b) => a.order - b.order),
+    // The id starts with the date, so the newest change comes first.
+    changes: data.changes.toReversed(),
   };
 }
 
