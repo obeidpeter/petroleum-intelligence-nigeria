@@ -7,9 +7,9 @@ import { SeriesChart } from '../../components/chart/series-chart.tsx';
 import { ExternalLink } from '../../components/external-link/external-link.tsx';
 import { Icon } from '../../components/icon/icon.tsx';
 import { DataTable } from '../../components/table/data-table.tsx';
+import type { Pair } from '../../lib/comparison.ts';
 import { download } from '../../lib/download.ts';
 import { metricById, sourceFor } from '../../lib/records.ts';
-import type { Pair } from './comparison.ts';
 import { briefingText, comparisonEvidence, comparisonSummary, seriesCsv } from './exports.ts';
 import './trend-figures.css';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Metric } from '../../../../../src/shared/types.ts';
-import { comparedFigures } from '../../../../../src/web/pages/overview/comparison.ts';
+import { comparedFigures } from '../../../../../src/web/lib/comparison.ts';
 import {
   briefingText,
   comparisonSummary,

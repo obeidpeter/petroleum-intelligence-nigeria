@@ -1,7 +1,7 @@
-import { isPublished } from '../../../shared/observation.ts';
-import type { Metric, PublishedObservation } from '../../../shared/types.ts';
-import type { Memory } from '../../lib/memory.ts';
-import { latestFigures } from '../../lib/records.ts';
+import { isPublished } from '../../shared/observation.ts';
+import type { Metric, PublishedObservation } from '../../shared/types.ts';
+import type { Memory } from './memory.ts';
+import { latestFigures } from './records.ts';
 
 /** What the visitor chose above the chart. */
 export interface Comparison {

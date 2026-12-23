@@ -3,8 +3,8 @@ import { toCsv } from '../../../shared/csv.ts';
 import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Dataset, Metric, Source } from '../../../shared/types.ts';
+import type { Pair } from '../../lib/comparison.ts';
 import { sourceFor } from '../../lib/records.ts';
-import type { Pair } from './comparison.ts';
 
 /** "Oct 2026 to Nov 2026 · +54.08 kb/d (+3.25%)" */
 export function comparisonSummary(metric: Metric, { start, end }: Pair): string {

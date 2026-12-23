@@ -2,9 +2,9 @@ import type { Answer, Dataset } from '../../../shared/types.ts';
 import { SeriesChart } from '../../components/chart/series-chart.tsx';
 import { DocumentList } from '../../components/document-list/document-list.tsx';
 import { ExternalLink } from '../../components/external-link/external-link.tsx';
+import { comparison } from '../../lib/comparison.ts';
 import { download } from '../../lib/download.ts';
 import { latestFigures, metricById } from '../../lib/records.ts';
-import { comparison } from '../overview/comparison.ts';
 import { answerText } from './briefing.ts';
 
 export function AnswerView({ dataset, answer }: { dataset: Dataset; answer: Answer }) {

@@ -1,9 +1,9 @@
 import { isPublished } from '../../../shared/observation.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Dataset } from '../../../shared/types.ts';
+import { comparedFigures, comparison, type Comparison } from '../../lib/comparison.ts';
 import { useMemory } from '../../lib/memory.ts';
 import { metricById } from '../../lib/records.ts';
-import { comparedFigures, comparison, type Comparison } from './comparison.ts';
 import { TrendFigures } from './trend-figures.tsx';
 import './trend.css';
 
