@@ -322,76 +322,45 @@
   "glossary": [
     {
       "term": "Condensate",
-      "keywords": [
-        "condensate"
-      ],
+      "keywords": ["condensate"],
       "definition": "A light liquid hydrocarbon associated with natural gas production. The NUPRC table reports crude oil separately and also combines crude and condensate.",
-      "sources": [
-        "oil"
-      ]
+      "sources": ["oil"]
     },
     {
       "term": "MMSCF and Bscf",
-      "keywords": [
-        "mmscf",
-        "bscf"
-      ],
+      "keywords": ["mmscf", "bscf"],
       "definition": "MMSCF is one million standard cubic feet. One Bscf is one billion standard cubic feet, or 1,000 MMSCF. Divide a monthly MMSCF figure by the number of days and by 1,000 to obtain Bscf per day.",
-      "sources": [
-        "gas"
-      ]
+      "sources": ["gas"]
     },
     {
       "term": "Gas flaring",
-      "keywords": [
-        "flaring"
-      ],
+      "keywords": ["flaring"],
       "definition": "Flaring is the combustion of gas, for example at a production facility. It is listed as a separate category in the gas production report.",
-      "sources": [
-        "gas"
-      ]
+      "sources": ["gas"]
     },
     {
       "term": "Upstream",
-      "keywords": [
-        "upstream"
-      ],
+      "keywords": ["upstream"],
       "definition": "Upstream covers exploration, development and production of petroleum. NUPRC regulates upstream operations in Nigeria.",
-      "sources": [
-        "nuprc"
-      ]
+      "sources": ["nuprc"]
     },
     {
       "term": "Midstream",
-      "keywords": [
-        "midstream"
-      ],
+      "keywords": ["midstream"],
       "definition": "Midstream includes activities such as processing, transport and storage. NMDPRA oversees midstream operations in Nigeria.",
-      "sources": [
-        "nmdpra"
-      ]
+      "sources": ["nmdpra"]
     },
     {
       "term": "Downstream",
-      "keywords": [
-        "downstream"
-      ],
+      "keywords": ["downstream"],
       "definition": "Downstream includes activities such as product distribution, marketing and retail. NMDPRA oversees downstream operations in Nigeria.",
-      "sources": [
-        "nmdpra"
-      ]
+      "sources": ["nmdpra"]
     },
     {
       "term": "LPG and LNG",
-      "keywords": [
-        "lpg",
-        "lng"
-      ],
+      "keywords": ["lpg", "lng"],
       "definition": "LPG is liquefied petroleum gas, typically propane, butane or both. LNG is liquefied natural gas, primarily methane. The Entrepreneur Hub’s distribution roadmap covers LPG.",
-      "sources": [
-        "nmdpra",
-        "nbs"
-      ]
+      "sources": ["nmdpra", "nbs"]
     }
   ],
   "reconciliation": "For October 2026, the latest NUPRC table records 1,687.71 thousand barrels per day for crude oil plus condensate, equivalent to 1,687,710 barrels per day. The October narrative attached “million barrels” to 1,687,710, which is inconsistent with the table. The pilot uses the table."

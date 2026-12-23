@@ -47,10 +47,7 @@
       "geography": "Deep offshore Niger Delta",
       "states": [],
       "precision": "Approximate region",
-      "point": [
-        4.4,
-        4.0
-      ],
+      "point": [4.4, 4.0],
       "description": "Shell and TotalEnergies identify Bonga as a deepwater oil field offshore Nigeria within the OML 118 production sharing contract.",
       "sourcePeriod": "2025 partner announcement",
       "sourceDate": "2025-05-29",
@@ -63,34 +60,14 @@
       "layer": "pipeline",
       "sector": "Midstream",
       "geography": "Kogi to northern demand centres via the FCT area",
-      "states": [
-        "Kogi",
-        "FCT",
-        "Kaduna",
-        "Kano"
-      ],
+      "states": ["Kogi", "FCT", "Kaduna", "Kano"],
       "precision": "Schematic corridor",
-      "point": [
-        7.2,
-        9.0
-      ],
+      "point": [7.2, 9.0],
       "route": [
-        [
-          6.7,
-          7.5
-        ],
-        [
-          7.2,
-          9.0
-        ],
-        [
-          7.5,
-          10.6
-        ],
-        [
-          8.6,
-          12.1
-        ]
+        [6.7, 7.5],
+        [7.2, 9.0],
+        [7.5, 10.6],
+        [8.6, 12.1]
       ],
       "description": "NNPC announced first gas in Abuja on 14 December 2026, with Kaduna and Kano deliveries expected in 2027. Mapped segments depict the named corridor; delivery status varies along it.",
       "sourcePeriod": "December 2026 milestone",
@@ -104,29 +81,13 @@
       "layer": "pipeline",
       "sector": "Midstream",
       "geography": "Southern gas network, Rivers to Edo via Delta",
-      "states": [
-        "Rivers",
-        "Delta",
-        "Edo"
-      ],
+      "states": ["Rivers", "Delta", "Edo"],
       "precision": "Schematic corridor",
-      "point": [
-        6.4,
-        5.9
-      ],
+      "point": [6.4, 5.9],
       "route": [
-        [
-          6.7,
-          5.3
-        ],
-        [
-          6.4,
-          5.9
-        ],
-        [
-          5.9,
-          6.3
-        ]
+        [6.7, 5.3],
+        [6.4, 5.9],
+        [5.9, 6.3]
       ],
       "description": "NNPC identifies OB3 as a link between the eastern and western gas networks. NNPC reported completing the pipeline in August 2026. The map shows a schematic corridor.",
       "sourcePeriod": "November 2026 operator announcement",
@@ -140,14 +101,9 @@
       "layer": "processing",
       "sector": "Midstream",
       "geography": "Ohaji area, Imo",
-      "states": [
-        "Imo"
-      ],
+      "states": ["Imo"],
       "precision": "Approximate locality",
-      "point": [
-        6.9,
-        5.4
-      ],
+      "point": [6.9, 5.4],
       "description": "Seplat Energy reported the plant’s commissioning on 15 May 2024. This event confirms commissioning, while actual throughput needs a period-specific operating source.",
       "sourcePeriod": "May 2024 commissioning",
       "sourceDate": "2024-05-15",
@@ -160,14 +116,9 @@
       "layer": "processing",
       "sector": "Midstream",
       "geography": "Kwale area, Delta",
-      "states": [
-        "Delta"
-      ],
+      "states": ["Delta"],
       "precision": "Approximate locality",
-      "point": [
-        6.3,
-        5.7
-      ],
+      "point": [6.3, 5.7],
       "description": "NNPC reported the commissioning of the AHL Gas Processing Plant expansion among three gas projects in May 2024.",
       "sourcePeriod": "May 2024 commissioning",
       "sourceDate": "2024-05-15",
@@ -180,14 +131,9 @@
       "layer": "terminal",
       "sector": "Midstream",
       "geography": "Bonny area, Rivers",
-      "states": [
-        "Rivers"
-      ],
+      "states": ["Rivers"],
       "precision": "Approximate locality",
-      "point": [
-        7.2,
-        4.5
-      ],
+      "point": [7.2, 4.5],
       "description": "Seplat Energy reported the first domestic LPG supply from the Bonny River Terminal in Rivers State in August 2025. A terminal listing does not imply access to wholesale supply or a vendor contract.",
       "sourcePeriod": "August 2025 first domestic LPG supply",
       "sourceDate": "2025-08-18",
@@ -200,14 +146,9 @@
       "layer": "refinery",
       "sector": "Downstream",
       "geography": "Lekki area, Lagos",
-      "states": [
-        "Lagos"
-      ],
+      "states": ["Lagos"],
       "precision": "Approximate locality",
-      "point": [
-        4.0,
-        6.5
-      ],
+      "point": [4.0, 6.5],
       "description": "Dangote identifies its integrated refining and petrochemicals facility in the Lekki Free Zone in Lagos.",
       "sourcePeriod": "Operator profile checked December 2026",
       "sourceDate": null,
@@ -220,14 +161,9 @@
       "layer": "refinery",
       "sector": "Downstream",
       "geography": "Eleme area, Rivers",
-      "states": [
-        "Rivers"
-      ],
+      "states": ["Rivers"],
       "precision": "Approximate locality",
-      "point": [
-        7.2,
-        4.8
-      ],
+      "point": [7.2, 4.8],
       "description": "NNPC’s December 2026 statement describes a rehabilitation partnership and planned 2027 mobilisation. The map entry does not indicate current production.",
       "sourcePeriod": "December 2026 rehabilitation update",
       "sourceDate": "2026-12-15",
