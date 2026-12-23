@@ -210,6 +210,11 @@ export const sourceSchema = z.strictObject({
   gaps: text,
   coverage: optional(text),
   frequency: optional(text),
+  /**
+   * No newer issue comes under this record: the publisher has stopped, or the next one has a record
+   * of its own. The tables from it then wait for nothing.
+   */
+  ended: optional(z.literal(true)),
   checkedOn: date,
   terms: z.strictObject({
     /**
