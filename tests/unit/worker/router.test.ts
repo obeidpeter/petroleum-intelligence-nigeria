@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWorker, type Env } from '../../../src/worker/router.ts';
-import { makeData } from '../../fixtures/dataset.ts';
+import { makeDataset } from '../../fixtures/data.ts';
 
 const image = new Uint8Array([0, 255, 128]);
 const worker = createWorker({
-  dataset: makeData().dataset,
+  dataset: makeDataset(),
   files: {
     '/': { type: 'text/html; charset=UTF-8', hash: 'a', body: '<p>₦</p>' },
     '/image.png': { type: 'image/png', hash: 'b', body: image },

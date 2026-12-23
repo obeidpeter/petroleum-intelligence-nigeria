@@ -1,0 +1,118 @@
+{
+  "id": "oilfield-equipment-maintenance",
+  "name": "Oilfield equipment maintenance",
+  "aliases": ["oilfield maintenance", "equipment maintenance", "oilfield services"],
+  "tier": "Medium capital",
+  "promise": "Win a small subcontract for documented bench maintenance of isolated, non-safety-critical equipment.",
+  "sector": "Upstream",
+  "atlasTarget": "terminal",
+  "startup": { "low": 5000000, "high": 15000000 },
+  "workingCapital": { "low": 3000000, "high": 9000000 },
+  "costs": [
+    {
+      "id": "tools-and-ppe",
+      "label": "Hand tools, diagnostic tools, calibration and PPE",
+      "low": 1800000,
+      "high": 5500000,
+      "basis": "assumption"
+    },
+    {
+      "id": "workshop-access",
+      "label": "Shared workshop access, benches and power",
+      "low": 900000,
+      "high": 2500000,
+      "basis": "assumption"
+    },
+    {
+      "id": "training-and-compliance",
+      "label": "Training, insurance, mobilisation and compliance allowance",
+      "low": 1000000,
+      "high": 3000000,
+      "basis": "assumption"
+    },
+    {
+      "id": "spares-and-contingency",
+      "label": "Initial spares, outsourced checks and contingency",
+      "low": 1300000,
+      "high": 4000000,
+      "basis": "assumption"
+    }
+  ],
+  "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m per month for technicians, transport, consumables and receivables buffer. Assumes shared workshop, outsourced specialist tests and no offshore mobilisation or owned test plant.",
+  "costNote": "Use the NUPRC or NMDPRA schedule for the applicable permit category. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Established maintenance contractors, OEM-authorised service partners and workshops serving upstream operators, initially through a prime contractor."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Interview five maintenance supervisors or prime contractors. Ask which equipment regularly waits for repair, typical turnaround and the required vendor documents. Select one service the team can demonstrate competently."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Assemble a capability pack with technician CVs, qualification records, equipment and calibration register, job method summary, insurance and one sample inspection report."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Ask a prime contractor for one approved low-risk work order for a clearly defined set of isolated assets. Agree inspection records, turnaround, price and payment milestones before taking the order."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "A competent technician, shared workshop, appropriate diagnostic tools, trained supervision, approved spares and a calibration or specialist-testing partner."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "Confirm the NUPRC Oil and Gas Industry Service Permit category for the written upstream scope, or NMDPRA MDOGISP for downstream work. Confirm bid-specific professional credentials, NOGIC JQS prequalification and Nigerian content documentation with the prime contractor and NCDMB."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "Use a buyer-approved quality and HSE plan, competent staff and calibrated equipment. Agree job acceptance criteria, isolation and handover records. Refer pressure-boundary, hazardous-area and live-plant work to qualified providers."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "Use the asset map to orient outreach, then check which contractors actually hold maintenance work and how vendor onboarding operates."
+    }
+  ],
+  "permits": [
+    {
+      "id": "upstream-service-permit",
+      "title": "Oil and Gas Industry Service Permit, upstream",
+      "authority": "NUPRC",
+      "text": "Confirm the NUPRC Oil and Gas Industry Service Permit category for the written upstream scope.",
+      "source": "nuprc-service"
+    },
+    {
+      "id": "downstream-service-permit",
+      "title": "MDOGISP service permit, downstream",
+      "authority": "NMDPRA",
+      "text": "Confirm NMDPRA MDOGISP for downstream work.",
+      "source": "nmdpra-service"
+    },
+    {
+      "id": "nogic-jqs",
+      "title": "NOGIC JQS prequalification and Nigerian content",
+      "authority": "NCDMB",
+      "text": "Confirm bid-specific professional credentials, NOGIC JQS prequalification and Nigerian content documentation with the prime contractor and NCDMB.",
+      "source": "ncdmb-jqs"
+    }
+  ],
+  "sources": [
+    "cac",
+    "nuprc-service",
+    "nmdpra-service",
+    "ncdmb-jqs",
+    "cac-fees",
+    "nuprc-fees",
+    "nmdpra-fees"
+  ],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "nuprc",
+  "title": "NUPRC · Upstream regulatory mandate",
+  "shortLabel": "NUPRC mandate",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "institutional",
+  "url": "https://www.nuprc.gov.ng/about/mandate",
+  "published": "Live institutional page, checked 23 December 2026",
+  "period": "Current institutional reference",
+  "geography": "Nigeria",
+  "units": "Regulatory reference",
+  "method": "Upstream technical and commercial regulation and national production reporting.",
+  "gaps": "See oil and gas report catalogues for specific statistics.",
+  "frequency": "When remit changes",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "Link to public institutional page.",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

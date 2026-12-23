@@ -9,6 +9,8 @@
     "build": "node scripts/build.ts",
     "dev": "node scripts/dev.ts",
     "generate": "node scripts/generate.ts",
+    "validate": "node scripts/validate.ts",
+    "import": "node scripts/import.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "npm run generate && eslint .",
@@ -32,7 +34,8 @@
     "globals": "^17.15.1",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.77.0"
+    "typescript-eslint": "^8.77.0",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "playwright-core": "1.63.0"

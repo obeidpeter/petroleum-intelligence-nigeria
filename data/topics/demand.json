@@ -1,0 +1,7 @@
+{
+  "id": "demand",
+  "label": "Fuel and gas demand",
+  "aliases": ["demand", "total demand", "consumption", "gas demand", "gas supply gap"],
+  "reason": "Domestic gas sales are one indicator of supply. They do not measure total demand or a supply gap.",
+  "nearest": [{ "label": "Domestic gas sales", "href": "#overview" }]
+}

@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import type { PeriodRule, ValueRule } from './types.ts';
 
 export interface Measure {
@@ -43,38 +43,20 @@ export function readFacts(folder: string): Facts {
   const read = (name: string): unknown =>
     JSON.parse(readFileSync(join(folder, `${name}.json`), 'utf8'));
 
-  const { metrics } = read('series') as {
-    metrics: Record<string, { unit: string; rows: { period: string; value: number | null }[] }>;
-  };
   const measures: Record<string, Measure> = {};
-  for (const [id, { unit, rows }] of Object.entries(metrics))
+  for (const file of readdirSync(join(folder, 'series'))) {
+    const { id, unit, observations } = read(`series/${basename(file, '.json')}`) as {
+      id: string;
+      unit: string;
+      observations: { period: string; value: number | null }[];
+    };
+    const published = observations.filter((row) => row.value !== null);
     measures[id] = {
       unit,
-      values: new Map(rows.flatMap((row) => (row.value === null ? [] : [[row.period, row.value]]))),
+      values: new Map(published.map((row) => [row.period, row.value as number])),
     };
-
-  // The cases name one file per business route. Until data/ has them, build them from founders.json.
-  type Range = [low: number, high: number];
-  const { routes } = read('founders') as {
-    routes: {
-      id: string;
-      startup_ngn: Range;
-      working_capital_ngn: Range;
-      startup_items_m_ngn: [name: string, low: number, high: number][];
-    }[];
-  };
-  const range = ([low, high]: Range) => ({ low, high });
-  const routeFiles = new Map(
-    routes.map((route) => [
-      `routes/${route.id}`,
-      {
-        startup: range(route.startup_ngn),
-        workingCapital: range(route.working_capital_ngn),
-        costs: route.startup_items_m_ngn.map(([, low, high]) => range([low * 1e6, high * 1e6])),
-      },
-    ]),
-  );
-  return { measures: withDerived(measures), file: (name) => routeFiles.get(name) ?? read(name) };
+  }
+  return { measures: withDerived(measures), file: read };
 }
 
 const measureOf = (facts: Facts, id: string): Measure => {

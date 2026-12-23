@@ -22,23 +22,35 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 
 - `src/web/` is the browser code. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
-- `src/data/` reads and checks the files in `data/`.
+- `data/` holds every published fact, one file per record. `src/data/` describes and checks those files.
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
 [docs/architecture.md](docs/architecture.md) explains the folders, how pages and question types are added, and which files are generated.
 
-The build validates the source, status, period and value of each series, checks crude and combined oil consistency, verifies the gas relationship, and checks atlas and founder references. A problem stops the build and is listed with its file and record. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
+The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. [docs/data.md](docs/data.md) describes the files and the rules. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
 `npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=any-name npm run dev`.
 
 ## Refresh public data
 
-1. Check the regulator publications linked in `data/sources.json`. Keep each verified source release in the steward's controlled evidence archive. Record a publication date, reporting period, methodology, geography, units, limitations, reuse and cadence. Retain a copy and checksum under the regulator's reuse terms.
-2. Add a new source entry with a unique ID. Keep older source entries where observations still reference them. Enter only verified national monthly observations. Keep records with zero separate from `null` and status `missing`. Use the source's stated provisional or reported status and record documented revisions.
-3. Prepare a reviewed JSON file containing `checkedOn` and an `observations` array. Each observation has `metric`, `period` (YYYY-MM), `value`, `status` and `source` (source ID). If a previously reported number changes, add `revisionNote`. Run `node scripts/import-series.ts /absolute/path/reviewed-observations.json`.
-4. Review the change list and Git diff. Compare values and units against the original table. Repeat the build, update snapshot expectations in tests when the verified values change, and test filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
-5. Check GIS assets and founder permit or estimate sources on their own schedules. Edit the cited asset profile in `data/gis.json` and verify its geographic precision. Review regulator guidance and dated quotes before changing founder cost or permit assumptions.
+1. Check the regulator publications linked in the files in `data/sources/`. Keep each verified source release in the steward's controlled evidence archive. Record a publication date, reporting period, methodology, geography, units, limitations, reuse and cadence. Retain a copy and checksum under the regulator's reuse terms.
+2. For a new source, add `data/sources/<id>.json`. Keep older sources while a record still names them. Enter only verified national monthly observations. Zero is a figure; a month without one has the value `null` and the status `missing`, or `not_yet_published`. Use the source's stated provisional or reported status and record documented revisions.
+3. Prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
+
+   ```json
+   {
+     "checkedOn": "2027-01-15",
+     "observations": [
+       { "series": "combined", "period": "2026-12", "value": 1700.5, "status": "provisional" }
+     ]
+   }
+   ```
+
+   `series` is the name of a file in `data/series/`. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. The command prints each change. If anything is wrong, it lists every problem and changes no file.
+
+4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`; the tests take their expected values from `data/`, so they need no edits. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
+5. Check the files in `data/assets/` and `data/routes/` on their own schedule. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.
 
 ## Permissions and AI
 

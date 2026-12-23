@@ -3,7 +3,7 @@
 The site is one worker file. It holds the page, the data and the code that answers questions. Nothing is stored at runtime and no other service is called.
 
 ```
-data/  ->  src/data (read and check)  ->  scripts/build.ts  ->  dist/server/index.js
+data/  ->  src/data (read, check, assemble)  ->  scripts/build.ts  ->  dist/server/index.js
 ```
 
 ## Folders
@@ -12,9 +12,9 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 
 | Folder                          | Holds                                                                           | May import                        |
 | ------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
-| `data/`                         | The only place for published facts                                              |                                   |
-| `src/shared/`                   | Types, months, units, number formats, CSV and ids. No page and no Node          | nothing outside the folder        |
-| `src/data/`                     | Reads `data/` and checks it. Runs in Node only, at build time                   | `shared`                          |
+| `data/`                         | The only place for published facts, one file per record. See [data.md](data.md) |                                   |
+| `src/shared/`                   | Types, months, units, number formats, CSV and ids. No page and no Node          | types from `src/data/schema.ts`   |
+| `src/data/`                     | Describes, reads and checks `data/`. Runs at build time only, never in a bundle | `shared`                          |
 | `src/assistant/contract.ts`     | The response of the new assistant                                               | nothing                           |
 | `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
 | `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
@@ -44,6 +44,13 @@ To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 ## Adding a route to the worker
 
 Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/router.ts`. A GET route also answers HEAD. A path without a route is looked up among the static files. Build JSON responses with `respond.ts`, so that they carry the headers in `headers.ts`.
+
+## The two forms of the data
+
+`src/data/dataset.ts` assembles the records in two ways:
+
+- `publicDataset()` gives `/data/public.json`, which the page and the first assistant read. Its shape is older than the files in `data/` and stays the same until nothing reads it. Its types are in `src/shared/types.ts`.
+- `siteData()` gives every record in full, in the order to show it. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
 
 ## Golden questions
 

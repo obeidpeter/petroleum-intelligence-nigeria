@@ -1,0 +1,27 @@
+{
+  "id": "gas",
+  "title": "NUPRC · Monthly Gas Data, August 2026 release",
+  "shortLabel": "NUPRC monthly gas data",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "statistics",
+  "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/2026-Monthly-Gas-Data-for-Publication_August_46490a9de3f62ee37af80de1.pdf",
+  "catalogue": "https://www.nuprc.gov.ng/reports/gas-production-status-report",
+  "published": "14 September 2026",
+  "publishedOn": "2026-09-14",
+  "period": "January–August 2026",
+  "geography": "Nigeria, national",
+  "units": "Million standard cubic feet per month (MMSCF)",
+  "method": "Take the Gas Produced and Gas Domestic Sales rows from the national gas table. Bscf/d, where shown, divides MMSCF by calendar days and by 1,000.",
+  "gaps": "July and August are provisional. Later cells have no reported observations. Domestic sales do not measure total delivered supply or consumption.",
+  "frequency": "Monthly publication series. The latest verifiable release can lag the reporting month.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "Public report. Pilot republishes attributed factual extracts. Confirm bulk redistribution terms before wider release.",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

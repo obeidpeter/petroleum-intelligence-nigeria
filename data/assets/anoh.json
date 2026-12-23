@@ -1,0 +1,27 @@
+{
+  "id": "anoh",
+  "name": "ANOH Gas Processing Plant",
+  "aliases": ["ANOH", "ANOH plant", "ANOH gas plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Ohaji area, Imo",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "point": [6.9, 5.4],
+  "status": "commissioning",
+  "statusAsOf": "2024-05-15",
+  "description": "Seplat Energy reported the plant’s commissioning on 15 May 2024. This event confirms commissioning, while actual throughput needs a period-specific operating source.",
+  "evidence": [
+    {
+      "name": "Seplat Energy",
+      "url": "https://seplatpetroleum.com/news-media/news/president-bola-tinubu-commissions-anoh-gas-processing-plant/",
+      "period": "May 2024 commissioning",
+      "date": "2024-05-15",
+      "supports": "Commissioning of the plant on 15 May 2024"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

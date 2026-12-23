@@ -1,0 +1,119 @@
+{
+  "id": "gas-logistics-software",
+  "name": "Gas logistics software",
+  "aliases": ["gas delivery software", "gas dispatch software", "LPG logistics software"],
+  "tier": "Lower capital",
+  "promise": "Help a licensed gas distributor reconcile completed deliveries and invoices from one dispatch office.",
+  "sector": "Downstream",
+  "atlasTarget": "gas",
+  "startup": { "low": 1200000, "high": 4500000 },
+  "workingCapital": { "low": 900000, "high": 3000000 },
+  "costs": [
+    {
+      "id": "prototype",
+      "label": "Prototype, development and integration",
+      "low": 700000,
+      "high": 2700000,
+      "basis": "assumption"
+    },
+    {
+      "id": "devices-and-onboarding",
+      "label": "Devices, field onboarding and test environments",
+      "low": 250000,
+      "high": 800000,
+      "basis": "assumption"
+    },
+    {
+      "id": "administration-and-contingency",
+      "label": "Company administration, privacy review and contingency",
+      "low": 250000,
+      "high": 1000000,
+      "basis": "assumption"
+    }
+  ],
+  "workingCapitalBasis": "Three months at ₦0.3m–₦1m per month for hosting, maintenance, onboarding and support. Assumes a founder-led build with limited contractor time, no fleet and no commodity inventory.",
+  "costNote": "Use CAC and NMDPRA fee schedules for statutory items and vendor pricing for hosting. The remaining prototype, device and field support allowances are illustrative.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Licensed LPG or industrial gas distributors and the dispatch, finance and fleet managers who reconcile orders and proof of delivery."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Interview dispatch and finance staff at five licensed distributors. Ask for a redacted sample of orders, delivery confirmations and invoices. Measure the time used to close a delivery and how often orders remain unresolved."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Prototype one dispatch-to-invoice workflow with synthetic data. Agree a pilot scope, data handling terms and the baseline metric before connecting to live operations."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Offer a fixed-price four-week pilot to one distributor with one dispatch team. Agree weekly reconciliation time and unresolved delivery counts as the before-and-after measures, then propose a subscription if the pilot meets the agreed target."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "One developer, mobile-friendly workflow, offline data capture, audit trail and CSV export. Partner with a dispatcher at a licensed distributor and a privacy adviser."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "Register the company with CAC. Confirm applicable NMDPRA service permit classification before offering services to licensees. Where driver, customer or delivery records contain personal data, clarify controller and processor responsibilities under the Nigeria Data Protection Act and define access and retention. Check tender-specific Nigerian content and qualification requirements against NCDMB guidance. Confirm any separate licensing with NMDPRA before taking on gas trading, storage or carriage."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "For the initial workflow, keep vehicle and safety decisions with the licensed operator. Agree operator-approved exception escalation and keep driver-facing updates for safe stops."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "Explore gas-related facilities to identify areas for interviews. Verify actual customer operations, shipment volumes and current workflow costs directly."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Register the company with CAC.",
+      "source": "cac"
+    },
+    {
+      "id": "service-permit",
+      "title": "Midstream and downstream service permit",
+      "authority": "NMDPRA",
+      "text": "Confirm applicable NMDPRA service permit classification before offering services to licensees.",
+      "source": "nmdpra-service"
+    },
+    {
+      "id": "data-protection",
+      "title": "Personal data responsibilities",
+      "authority": "NDPC",
+      "text": "Where driver, customer or delivery records contain personal data, clarify controller and processor responsibilities under the Nigeria Data Protection Act and define access and retention.",
+      "source": "ndpc"
+    },
+    {
+      "id": "nigerian-content",
+      "title": "Nigerian content and qualification",
+      "authority": "NCDMB",
+      "text": "Check tender-specific Nigerian content and qualification requirements against NCDMB guidance.",
+      "source": "ncdmb-jqs"
+    }
+  ],
+  "sources": [
+    "cac",
+    "ndpc",
+    "nmdpra-service",
+    "ncdmb-ict",
+    "ncdmb-jqs",
+    "cac-fees",
+    "nmdpra-fees",
+    "cloud-pricing"
+  ],
+  "reviewedOn": "2026-12-23"
+}

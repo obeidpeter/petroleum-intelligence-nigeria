@@ -7,6 +7,12 @@ import test, { after, before } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { build, root } from '../../../scripts/lib/bundle.ts';
 import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
+import { readDataFiles } from '../../../src/data/load.ts';
+import { formatNumber } from '../../../src/shared/format.ts';
+import { formatPeriod } from '../../../src/shared/periods.ts';
+import type { Dataset } from '../../../src/shared/types.ts';
+import { writeDataFiles } from '../../fixtures/data.ts';
+import { grow } from '../../fixtures/grow.ts';
 
 let folder: string, outDir: string, mapsDir: string;
 before(async () => {
@@ -52,17 +58,67 @@ test('the page links hashed files that the worker serves, with maps kept apart',
   }
 });
 
+test('neither the worker nor the browser code contains zod or the schemas', async () => {
+  const maps = await readdir(mapsDir);
+  assert.deepEqual(maps.map((name) => name.split(/[-.]/)[0]).toSorted(), [
+    'app',
+    'index',
+    'styles',
+  ]);
+  for (const name of maps) {
+    const { sources } = JSON.parse(await readFile(join(mapsDir, name), 'utf8')) as {
+      sources: string[];
+    };
+    assert.ok(sources.length);
+    assert.deepEqual(
+      sources.filter((path) => /node_modules\/zod|src\/data\//.test(path)),
+      [],
+      name,
+    );
+  }
+  assert.doesNotMatch(await readFile(join(outDir, 'server/index.js'), 'utf8'), /ZodError|_zod/);
+});
+
+test('one more route, asset and layer and another year of figures are built and served', async () => {
+  const dataDir = join(folder, 'grown-data');
+  const grown = { outDir: join(folder, 'grown'), mapsDir: join(folder, 'grown-maps'), dataDir };
+  const files = await readDataFiles(join(root, 'data'));
+  grow(files);
+  await writeDataFiles(dataDir, files);
+  await build(grown);
+
+  const { default: worker } = (await import(
+    pathToFileURL(join(grown.outDir, 'server/index.js')).href
+  )) as { default: WorkerModule };
+  const response = await worker.fetch(new Request('https://site.example/data/public.json'));
+  const { founders, gis, metrics } = (await response.json()) as Dataset;
+  assert.ok(founders.routes.some((route) => route.id === 'test-route'));
+  assert.ok(gis.assets.some((asset) => asset.id === 'test-asset'));
+  assert.ok(gis.layers.some((layer) => layer.id === 'test-layer'));
+
+  const row = metrics['combined']?.rows[0];
+  assert.ok(row?.value);
+  const answer = await worker.fetch(
+    new Request('https://site.example/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question: `Oil production in ${formatPeriod(row.period)}` }),
+    }),
+  );
+  assert.ok((await answer.text()).includes(formatNumber(row.value)));
+});
+
 test('invalid data stops the build and removes the earlier output', async () => {
   const dataDir = join(folder, 'data');
   const failingOut = join(folder, 'failing');
   await cp(join(root, 'data'), dataDir, { recursive: true });
   await cp(outDir, failingOut, { recursive: true });
-  await writeFile(join(dataDir, 'gis.json'), '{ "layers": [');
+  await writeFile(join(dataDir, 'layers.json'), '[{');
   await assert.rejects(
     build({ outDir: failingOut, mapsDir: join(folder, 'failing-maps'), dataDir }),
     {
       name: 'DataError',
-      message: /gis\.json is not valid JSON/,
+      message: /layers\.json: is not valid JSON/,
     },
   );
   assert.equal(existsSync(failingOut), false);

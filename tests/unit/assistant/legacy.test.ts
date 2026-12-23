@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answerQuestion } from '../../../src/assistant/legacy/index.ts';
-import { makeData } from '../../fixtures/dataset.ts';
+import { makeDataset } from '../../fixtures/data.ts';
 
 const ask = (question: string, reviewerRecord?: string) =>
-  answerQuestion(makeData().dataset, question, reviewerRecord);
+  answerQuestion(makeDataset(), question, reviewerRecord);
 
 test('a question without a month uses the latest published month', () => {
   const answer = ask('What is oil production?');
@@ -36,7 +36,7 @@ test('a change question about one month compares it with the month before', () =
 });
 
 test('each month cites its own source', () => {
-  const { dataset } = makeData();
+  const dataset = makeDataset();
   const january = dataset.metrics['gas']?.rows[0];
   assert.ok(january);
   january.source = 'oil';
@@ -60,7 +60,7 @@ test('a month without a figure is reported as unavailable', () => {
 });
 
 test('a series without any figure says so', () => {
-  const { dataset } = makeData();
+  const dataset = makeDataset();
   for (const row of dataset.metrics['gas']?.rows ?? []) row.value = null;
   assert.equal(
     answerQuestion(dataset, 'Gross gas production').title,

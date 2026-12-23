@@ -1,0 +1,27 @@
+{
+  "id": "gis",
+  "title": "GRID3 via geoBoundaries · Nigeria ADM1",
+  "shortLabel": "geoBoundaries Nigeria states",
+  "publisher": "GRID3 via geoBoundaries gbOpen",
+  "publisherId": "grid3",
+  "kind": "geodata",
+  "url": "https://www.geoboundaries.org/api/current/gbOpen/NGA/ADM1/",
+  "published": "2 November 2026 release metadata",
+  "period": "2022 boundary vintage",
+  "geography": "Nigeria, 36 states and FCT",
+  "units": "WGS84 longitude and latitude",
+  "method": "Source simplified ADM1 boundaries, generalised further for the national overview. FCT name shortened.",
+  "gaps": "Regional reference geometry. Asset provenance and precision appear individually.",
+  "frequency": "Irregular",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "CC BY 4.0. Attribution retained. Geometry generalisation disclosed.",
+    "termsUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "licence": "CC BY 4.0",
+    "attribution": "GRID3 via geoBoundaries gbOpen, Nigeria ADM1 (2022), CC BY 4.0. Generalised for the pilot.",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}
