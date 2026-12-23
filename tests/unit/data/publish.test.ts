@@ -221,7 +221,7 @@ test('data that a rule forbids is refused, even when nothing checked it before',
   oneRowPerState.tables[0]!.rows.push(['Rivers', 20]);
   assert.throws(
     () => publishFiles(oneRowPerState),
-    /tables\/gas-buyers\.json, rows\[2\]\[0\]: "Rivers" is a single state/,
+    /tables\/gas-buyers\.json, rows\[2\]\[0\]: "Rivers" names a single state/,
   );
 });
 

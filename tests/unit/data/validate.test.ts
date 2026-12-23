@@ -359,17 +359,82 @@ const faults: Fault[] = [
   [
     'a table with a row for a state',
     withTable((item) => (item.rows[1]![0] = 'Rivers')),
-    /rows\[1\]\[0\]: "Rivers" is a single state/,
+    /rows\[1\]\[0\]: "Rivers" names a single state/,
   ],
   [
     'a table with a row for a lease',
     withTable((item) => (item.rows[1]![0] = 'OML 118')),
-    /rows\[1\]\[0\]: "OML 118" is a single/,
+    /rows\[1\]\[0\]: "OML 118" names a single/,
   ],
   [
     'a table with a column for an asset',
     withTable((item) => (item.columns[1]!.label = 'Alpha')),
-    /columns\[1\]\.label: "Alpha" is a single/,
+    /columns\[1\]\.label: "Alpha" names a single/,
+  ],
+  [
+    'a table with a row for a state under a longer name',
+    withTable((item) => (item.rows[1]![0] = 'RIVERS STATE')),
+    /rows\[1\]\[0\]: "RIVERS STATE" names a single .* \("Rivers"\), which the terms/,
+  ],
+  [
+    'a table with a row for a company',
+    withTable((item) => (item.rows[1]![0] = 'Delta Drilling Ltd')),
+    /rows\[1\]\[0\]: "Delta Drilling Ltd" names a single state, asset, licence or company/,
+  ],
+  [
+    'a table with a heading in the plural',
+    withTable((item) => (item.columns[0]!.label = 'Terminals and streams')),
+    /columns\[0\]\.label: "Terminals and streams" means one row for each/,
+  ],
+  [
+    'a table with the operator in another column',
+    withTable((item) => Object.assign(item.columns[3]!, { label: 'Main operator', type: 'text' })),
+    /columns\[3\]\.label: "Main operator" means one row for each/,
+  ],
+  [
+    'a table about one state',
+    withTable({ title: 'Licences in Rivers' }),
+    /licences-by-type\.json, title: "Licences in Rivers" names a single/,
+  ],
+  [
+    'a series for one asset',
+    gas((series) => (series.name = 'Petrol from the Alpha terminal')),
+    /gas\.json, name: "Petrol from the Alpha terminal" names a single .* \("Alpha terminal"\)/,
+  ],
+  [
+    'a series that is known by the name of an asset',
+    gas((series) => series.aliases.push('alpha output')),
+    /gas\.json, aliases\[0\]: "alpha output" names a single .* \("Alpha"\)/,
+  ],
+  [
+    'a series for one state',
+    gas((series) => (series.shortName = 'Rivers')),
+    /gas\.json, shortName: "Rivers" names a single/,
+  ],
+  [
+    'a series for one lease',
+    (files) => {
+      const own = { id: 'oml-118', name: 'A', shortName: 'B' };
+      files['series/oml-118.json'] = { ...(files['series/gas.json'] as Entity.Series), ...own };
+    },
+    /oml-118\.json, id: "oml-118" names a single/,
+  ],
+  [
+    'a series with figures from another source, for one asset',
+    (files) => {
+      files['sources/open.json'] = {
+        ...(files['sources/gas.json'] as Entity.Source),
+        id: 'open',
+        url: 'https://publisher.example/open',
+        terms: { ...(files['sources/gas.json'] as Entity.Source).terms, policy: 'publish' },
+      };
+      withRelease({ covers: { from: '2025-01', to: '2025-03' } })(files);
+      gas((series) => {
+        Object.assign(series, { source: 'open', name: 'Alpha' });
+        for (const item of series.observations) item.release = release.id;
+      })(files);
+    },
+    /gas\.json, name: "Alpha" names a single/,
   ],
   [
     'a capacity from a link-only source',

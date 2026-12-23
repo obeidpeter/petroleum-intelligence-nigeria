@@ -263,30 +263,41 @@ export function change<Content>(
   edit(files[path] as Content);
 }
 
-/** Gives the figures that name no release one, as if each series had been loaded from a file. */
+/** Gives each series and table without a release one, as if it had been loaded from a file. */
 export function addReleases(files: DataFiles): DataFiles {
   const { checkedOn: retrievedOn } = files['site.json'] as Entity.Site;
-  for (const path of Object.keys(files).filter((item) => item.startsWith('series/')))
-    change<Entity.Series>(files, path, ({ id, source: from, observations }) => {
+  const add = (id: string, source: string, covers: Entity.Release['covers']) => {
+    const release: Entity.Release = {
+      id: `test-${id}`,
+      source,
+      title: `Test file of ${id}`,
+      fileUrl: `https://publisher.example/${id}.pdf`,
+      sha256: createHash('sha256').update(id).digest('hex'),
+      bytes: 1,
+      mediaType: 'application/pdf',
+      retrievedOn,
+      covers,
+      extractor: 'test',
+    };
+    files[`releases/${release.id}.json`] = release;
+    return release.id;
+  };
+  for (const [path, content] of Object.entries(files)) {
+    if (path.startsWith('series/')) {
+      const { id, source: from, observations } = content as Entity.Series;
       const figures = observations.filter((row) => row.value !== null && !row.release);
-      const [first, last] = [figures[0]?.period, figures.at(-1)?.period];
-      if (!first || !last) return;
-      const release: Entity.Release = {
-        id: `test-${id}`,
-        source: from,
-        title: `Test file of ${id}`,
-        fileUrl: `https://publisher.example/${id}.pdf`,
-        sha256: createHash('sha256').update(id).digest('hex'),
-        bytes: 1,
-        mediaType: 'application/pdf',
-        retrievedOn,
-        covers: { from: first, to: last },
-        extractor: 'test',
-      };
-      files[`releases/${release.id}.json`] = release;
-      for (const row of figures) row.release = release.id;
-    });
-  change<Entity.Site>(files, 'site.json', (site) => delete site.awaitingRelease);
+      const [first, last] = [figures[0], figures.at(-1)];
+      if (!first || !last) continue;
+      const release = add(id, from, { from: first.period, to: last.period });
+      for (const row of figures) row.release = release;
+    }
+    if (path.startsWith('tables/')) {
+      const table = content as Entity.Table;
+      const month = table.asOf?.slice(0, 7) ?? '';
+      table.release ??= add(table.id, table.source, table.covers ?? { from: month, to: month });
+    }
+  }
+  change<Entity.Site>(files, 'site.json', (item) => delete item.awaitingRelease);
   return files;
 }
 
