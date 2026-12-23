@@ -250,6 +250,21 @@ export function difference(first: Calculation, second: Calculation): Calculation
   };
 }
 
+/**
+ * The figures of several measures together, for the same months. Only for measures that wholeOf()
+ * finds a whole for: petrol imports and diesel imports have no sum.
+ */
+export function add(results: readonly Calculation[]): Calculation {
+  const [first, ...others] = results;
+  if (!first) throw new RangeError('There is nothing to add up');
+  return others.reduce((sum, result): Calculation => {
+    const basis = join(sum, result);
+    const refusal = mismatch(sum, result);
+    if (refusal !== undefined) return { ...basis, value: null, refusal };
+    return { ...basis, value: withoutNoise((sum.value as number) + (result.value as number)) };
+  }, first);
+}
+
 /** The first divided by the second, or that in percent. */
 export function ratio(
   first: Calculation,

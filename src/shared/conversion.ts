@@ -96,25 +96,52 @@ function splitRate(text: string): [unit: string, per: string | undefined] {
   return unit === undefined ? [text, undefined] : [unit, day ? 'day' : other];
 }
 
-/** A scale alone, such as "million", with the unit that the figure has without its own scale. */
-function completed(from: string, to: string): UnitMeaning | undefined {
-  const scale = scales[to];
-  const own = scale === undefined ? undefined : readUnit(from);
-  if (!own || scale === undefined) return readUnit(to);
-  const base = Object.values(bases).find(
-    ({ dimension, substance, name, size }) =>
-      dimension === own.dimension &&
-      substance === own.substance &&
-      name === own.name &&
-      isPowerOfTen(own.size / size),
-  );
-  return base ? { ...own, size: base.size * scale } : undefined;
-}
+/** The name of the unit without a scale: "barrels" for kb/d. */
+const baseOf = ({ dimension, substance, name, size }: UnitMeaning): string | undefined =>
+  Object.entries(bases).find(
+    ([, base]) =>
+      dimension === base.dimension &&
+      substance === base.substance &&
+      name === base.name &&
+      isPowerOfTen(size / base.size),
+  )?.[0];
 
 const isPowerOfTen = (value: number) => {
   const power = Math.log10(value);
   return power >= 0 && Math.abs(power - Math.round(power)) < 1e-9;
 };
+
+/** "Million barrels a day", and "Bscf/d" for a billion cubic feet a day. */
+const written = (scale: string, base: string, per?: string): string => {
+  const unit = (base === 'cubic feet' ? shortGasUnits[scale] : undefined) ?? `${scale} ${base}`;
+  return per === 'day' ? perDay(unit) : per ? `${unit}/${per}` : unit;
+};
+
+/** The daily rate of a volume: "litres a day", "Bscf/d". */
+export const perDay = (unit: string): string =>
+  Object.values(shortGasUnits).includes(unit) ? `${unit}/d` : `${unit} a day`;
+
+/**
+ * The name of a unit to convert to. A scale alone takes the rest from the unit of the figure, so
+ * "million" for a figure in kb/d is "million barrels a day".
+ */
+export function fullUnit(from: string, to: string): string {
+  const own = scales[to] === undefined ? undefined : readUnit(from);
+  const base = own && baseOf(own);
+  return base ? written(to, base, own.per) : to;
+}
+
+/** From here on a number is hard to read: 1,716,740 barrels are not, and 272,939,000 litres are. */
+const large = 1e7;
+
+/** A unit with a scale, when the figures would be too long without: "million litres a day". */
+export function readableUnit(unit: string, largest: number): string {
+  const meaning = readUnit(unit);
+  const base = meaning && baseOf(meaning);
+  if (!base || meaning.size !== bases[base]?.size || Math.abs(largest) < large) return unit;
+  const size = Math.abs(largest);
+  return written(size < 1e9 ? 'million' : size < 1e12 ? 'billion' : 'trillion', base, meaning.per);
+}
 
 /** Why two units do not convert, for the replies. */
 const reasons = {
@@ -142,7 +169,7 @@ export function convert(
   to: string,
   days?: number,
 ): number | undefined {
-  const [a, b] = [readUnit(from), completed(from, to)];
+  const [a, b] = [readUnit(from), readUnit(fullUnit(from, to))];
   if (!a || !b || obstacleBetween(a, b)) return undefined;
   const factor = a.per === b.per ? 1 : a.per === 'day' ? days : days && 1 / days;
   return factor ? withoutNoise((value * a.size * factor) / b.size) : undefined;
@@ -169,7 +196,7 @@ function obstacleBetween(
 
 /** Why a figure cannot be converted, as a sentence. Undefined when it can. */
 export function whyNotConverted(from: string, to: string, days?: number): string | undefined {
-  const [a, b] = [readUnit(from), completed(from, to)];
+  const [a, b] = [readUnit(from), readUnit(fullUnit(from, to))];
   if (!a || !b)
     return `This site cannot convert "${a ? to : from}", because it is not a unit it knows.`;
   const obstacle = obstacleBetween(a, b);
