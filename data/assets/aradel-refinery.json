@@ -10,7 +10,7 @@
     "NDPR refinery"
   ],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Ogbele, Rivers",
   "states": ["rivers"],
   "offshore": false,

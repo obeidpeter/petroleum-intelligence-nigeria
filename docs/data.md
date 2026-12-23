@@ -83,6 +83,10 @@ A balance names a `total`, its `parts`, and a `tolerance`: `absolute` in the uni
 
 Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then.
 
+## Sector of a map record
+
+`sector` follows the definitions in section 318 of the Petroleum Industry Act. A refinery, a pipeline that carries crude oil to a terminal and an export terminal on land are `Midstream`. A production or storage vessel in a licence area is `Upstream`, and an export vessel outside it is `Midstream`. Depots and filling stations are `Downstream`. The Act has no power sector, so `Power` is this site’s own label.
+
 ## Changes
 
 `changes/<date>-<a few words>.json` has the same `id`, the `date`, a `kind` (`data` for new figures, `correction`, `content` or `site`), a `title`, a `text` and `links` to pages of the site. Add one for each load of figures and each correction that a reader would care about.

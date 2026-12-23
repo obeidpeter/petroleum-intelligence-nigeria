@@ -3,7 +3,7 @@
   "name": "Duport modular refinery",
   "aliases": ["Duport", "Duport refinery", "Duport Midstream", "Egbokor refinery"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Egbokor, Edo",
   "states": ["edo"],
   "offshore": false,

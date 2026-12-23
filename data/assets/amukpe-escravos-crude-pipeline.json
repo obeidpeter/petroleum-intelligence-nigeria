@@ -9,7 +9,7 @@
     "Amukpe-Escravos crude pipeline"
   ],
   "layer": "pipeline",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Amukpe to Escravos, Delta",
   "states": ["delta"],
   "offshore": false,

@@ -8,7 +8,7 @@
     "Otakikpo oil terminal"
   ],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Otakikpo area, Rivers",
   "states": ["rivers"],
   "offshore": false,

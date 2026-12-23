@@ -3,7 +3,7 @@
   "name": "African Refinery Port Harcourt",
   "aliases": ["ARPHL", "African Refinery", "African Refinery Port Harcourt Limited"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Alesa Eleme, Rivers",
   "states": ["rivers"],
   "offshore": false,

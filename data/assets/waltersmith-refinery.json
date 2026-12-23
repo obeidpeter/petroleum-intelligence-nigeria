@@ -3,7 +3,7 @@
   "name": "Waltersmith refinery",
   "aliases": ["Waltersmith", "Waltersmith modular refinery", "Ibigwe refinery", "Ohaji refinery"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Ibigwe, Ohaji/Egbema, Imo",
   "states": ["imo"],
   "offshore": false,

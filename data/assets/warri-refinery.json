@@ -3,7 +3,7 @@
   "name": "Warri Refining and Petrochemical Company",
   "aliases": ["WRPC", "Warri refinery", "Warri Refining"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Warri area, Delta",
   "states": ["delta"],
   "offshore": false,
@@ -40,6 +40,7 @@
       "supports": "Position: the Warri refinery"
     }
   ],
+  "related": ["pinnacle-warri-terminal-and-jetty"],
   "lastVerified": "2026-12-23",
   "reviewBy": "2027-06-23"
 }

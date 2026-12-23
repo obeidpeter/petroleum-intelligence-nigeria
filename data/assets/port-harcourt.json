@@ -3,7 +3,7 @@
   "name": "Port Harcourt Refining Company",
   "aliases": ["PHRC", "Port Harcourt refinery", "Port Harcourt refineries"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Eleme, Rivers",
   "states": ["rivers"],
   "offshore": false,
