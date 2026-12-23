@@ -1,4 +1,5 @@
 import { linkAddress } from '../../shared/links.ts';
+import { FindBox } from '../components/find-box/find-box.tsx';
 import { SiteLink } from '../components/link/site-link.tsx';
 import { searchLabel } from '../components/search-form/search-form.tsx';
 import type { NavigationItem } from './navigation.ts';
@@ -39,19 +40,8 @@ export const Header = ({ navigation, canSearch }: Props) => (
               role="search"
               aria-label="Find from any page"
               action={linkAddress('search')}
-              data-find
             >
-              <label class="sr" for="header-find">
-                {searchLabel}
-              </label>
-              <input
-                class="field-input"
-                id="header-find"
-                name="q"
-                type="search"
-                placeholder="Figure, place or permit"
-                autocomplete="off"
-              />
+              <FindBox id="header-find" label={searchLabel} placeholder="Figure, place or permit" />
             </form>
             <SiteLink class="button header-find-link" to="search">
               Find

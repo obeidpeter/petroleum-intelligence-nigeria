@@ -1,5 +1,6 @@
 import { linkAddress } from '../../../shared/links.ts';
 import { Button } from '../button/button.tsx';
+import { FindBox } from '../find-box/find-box.tsx';
 
 export const searchLabel = 'Find a figure, place, permit or term';
 
@@ -11,17 +12,11 @@ export const SearchForm = ({ id, value }: { id: string; value?: string }) => (
     aria-label="Search this site"
     action={linkAddress('search')}
   >
-    <label class="sr" for={id}>
-      {searchLabel}
-    </label>
-    <input
-      class="field-input"
+    <FindBox
       id={id}
-      name="q"
-      type="search"
-      value={value}
+      label={searchLabel}
       placeholder="Figure, place, permit or term"
-      autocomplete="off"
+      value={value}
     />
     <Button type="submit" main>
       Search

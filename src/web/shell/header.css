@@ -60,43 +60,16 @@
   gap: var(--s2);
 }
 .header-find {
-  position: relative;
   width: 14rem;
 }
 .header-find-link {
   display: none;
 }
-/* what the find box suggests while the reader types; a script writes it */
-.header-hits {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  z-index: 25;
+/* the suggestions are wider than the field and end where it ends */
+.header-find .find-box-hits {
+  left: auto;
   width: 24rem;
   max-width: calc(100vw - 2 * var(--gutter));
-  border: 1px solid var(--ink);
-  background: var(--paper);
-}
-.header-hits [role='option'] {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s4);
-  min-height: 2.5rem;
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--rule);
-  cursor: pointer;
-}
-.header-hits [role='option']:last-child {
-  border-bottom: 0;
-}
-.header-hits [role='option']:hover,
-.header-hits [aria-selected='true'] {
-  background: var(--wash);
-  box-shadow: inset 4px 0 0 var(--here);
-}
-.header-hits small {
-  color: var(--ink-2);
-  white-space: nowrap;
 }
 
 .header-to-light {
@@ -295,8 +268,7 @@
   .header-nav a[aria-current] {
     border-bottom-color: Highlight;
   }
-  .header-drawer a[aria-current],
-  .header-hits [aria-selected='true'] {
+  .header-drawer a[aria-current] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
