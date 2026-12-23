@@ -25,7 +25,7 @@ const parameters = {
 export default {
   id: 'workshop',
   paths: ['/workshop', '/workshop/:id'],
-  load({ params, query, form, today }) {
+  load({ params, query, form, today, fileSize }) {
     if (params['id'] === 'moved') return new Redirect('about');
     if (params['id'] === 'broken') throw new Error('A page that cannot be made');
     if (params['id']) return new NotFound();
@@ -36,6 +36,7 @@ export default {
       ...values,
       note: form?.get('note') ?? undefined,
       total: tools.length,
+      catalogueSize: fileSize('/data/v1/index.json'),
       found: tools.filter(
         ({ name, group }) =>
           name.toLowerCase().includes(values.q.toLowerCase()) &&

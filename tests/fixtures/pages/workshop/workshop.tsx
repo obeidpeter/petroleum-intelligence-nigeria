@@ -1,3 +1,4 @@
+import { Downloads } from '../../../../src/web/components/downloads/downloads.tsx';
 import { LiveForm } from '../../../../src/web/components/live-form/live-form.tsx';
 import { Island } from '../island.tsx';
 
@@ -8,11 +9,22 @@ export interface WorkshopProps {
   notices: string[];
   found: { name: string; group: string }[];
   total: number;
+  /** The bytes of a published file. */
+  catalogueSize: number;
   /** What a form sent with POST. */
   note: string | undefined;
 }
 
-export const WorkshopPage = ({ today, q, group, notices, found, total, note }: WorkshopProps) => (
+export const WorkshopPage = ({
+  today,
+  q,
+  group,
+  notices,
+  found,
+  total,
+  catalogueSize,
+  note,
+}: WorkshopProps) => (
   <>
     <h1>Workshop on {today}</h1>
     {notices.map((notice) => (
@@ -60,6 +72,13 @@ export const WorkshopPage = ({ today, q, group, notices, found, total, note }: W
       <input id="note-field" name="note" />
       <button type="submit">Send</button>
     </form>
+
+    <h2>A file</h2>
+    <Downloads
+      files={[
+        { name: 'Catalogue', format: 'JSON', href: '/data/v1/index.json', bytes: catalogueSize },
+      ]}
+    />
 
     <h2>Copying</h2>
     <p id="citation">Words to copy.</p>

@@ -5,13 +5,14 @@
 //   const page = await open('/glossary?q=gas');
 //   page.text('h1');  page.all('tbody tr');  page.one('main a[href="/sources"]');
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 import { selectAll } from 'css-select';
 import type { Document, Element, ParentNode } from 'domhandler';
 import { textContent } from 'domutils';
 import { parse } from 'parse5';
 import { adapter } from 'parse5-htmlparser2-tree-adapter';
 import { importModule, root } from '../../../scripts/lib/bundle.ts';
+import { contentTypes } from '../../../scripts/lib/static-files.ts';
 import { publicDataset, siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import type { ClientFiles } from '../../../src/shared/rendering.ts';
@@ -79,7 +80,15 @@ async function publishedFiles(data: SiteData): Promise<StaticFiles> {
     typeof import('../../../src/data/publish/publish.ts')
   >('src/data/publish/publish.ts');
   return Object.fromEntries(
-    [...publishFiles(data)].map(([path, body]) => [path, { type: 'text/plain', hash: path, body }]),
+    [...publishFiles(data)].map(([path, body]) => [
+      path,
+      {
+        type: contentTypes[extname(path)] ?? '',
+        hash: path,
+        size: Buffer.byteLength(body),
+        body,
+      },
+    ]),
   );
 }
 

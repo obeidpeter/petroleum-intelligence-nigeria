@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { makeWorker, pages } from '../../fixtures/worker.ts';
 
-const text = (type: string, hash: string) => ({ type: `${type}; charset=UTF-8`, hash, body: hash });
+const text = (type: string, hash: string) => ({
+  type: `${type}; charset=UTF-8`,
+  hash,
+  size: hash.length,
+  body: hash,
+});
 // Named as the build would, but without its mark. A date is enough to look like a hash.
 const lookalike = '/assets/map-20261223.svg';
 const worker = makeWorker({

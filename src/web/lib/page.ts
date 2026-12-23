@@ -38,6 +38,8 @@ export interface PageRequest {
   today: string;
   /** The site search, for the page with its results. */
   find: Search;
+  /** The size in bytes of a file that this site serves, such as "/data/v1/series/gas.csv". */
+  fileSize: (path: string) => number;
 }
 
 export interface SearchEntry {

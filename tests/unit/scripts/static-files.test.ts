@@ -4,7 +4,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { FileCollection } from '../../../scripts/lib/static-files.ts';
+import { contentTypes, FileCollection } from '../../../scripts/lib/static-files.ts';
+import { publishedTypes } from '../../../src/data/publish/publish.ts';
 import type { StaticFiles } from '../../../src/worker/static-files.ts';
 
 const load = async (files: FileCollection) => {
@@ -21,14 +22,25 @@ test('text stays text and binary content keeps every byte', async () => {
   files.add('/app-ABCD2345.js', text, { hashedPath: true });
   files.add('/icon.png', binary);
   assert.deepEqual(await load(files), {
-    '/': { type: 'text/html; charset=UTF-8', hash: sha256(text), body: text.toString('utf8') },
+    '/': {
+      type: 'text/html; charset=UTF-8',
+      hash: sha256(text),
+      size: text.length,
+      body: text.toString('utf8'),
+    },
     '/app-ABCD2345.js': {
       type: 'text/javascript; charset=UTF-8',
       hash: sha256(text),
+      size: text.length,
       body: text.toString('utf8'),
       hashedPath: true,
     },
-    '/icon.png': { type: 'image/png', hash: sha256(binary), body: new Uint8Array(binary) },
+    '/icon.png': {
+      type: 'image/png',
+      hash: sha256(binary),
+      size: 256,
+      body: new Uint8Array(binary),
+    },
   });
 });
 
@@ -45,6 +57,10 @@ test('a folder is added at the same paths, and an absent folder is empty', async
   const loaded = await load(files);
   assert.deepEqual(Object.keys(loaded).toSorted(), ['/images/logo-20261223.svg', '/robots.txt']);
   for (const file of Object.values(loaded)) assert.equal(file.hashedPath, undefined);
+});
+
+test('every type of file that a publication may make can be served as text', () => {
+  for (const type of publishedTypes) assert.match(contentTypes[`.${type}`] ?? '', /charset=/, type);
 });
 
 test('an unknown extension and a repeated path are refused', () => {

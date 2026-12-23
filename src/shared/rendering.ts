@@ -15,6 +15,8 @@ export interface ClientFiles {
 
 export interface PageOptions {
   files: ClientFiles;
+  /** The size in bytes of a file that the site serves, or undefined when there is no such file. */
+  sizeOf?: ((path: string) => number | undefined) | undefined;
   /** The fields that were sent with POST. Only for a page that accepts a form. */
   form?: URLSearchParams | undefined;
 }

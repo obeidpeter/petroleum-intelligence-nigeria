@@ -6,8 +6,13 @@ import { makeWorker, pages } from '../../fixtures/worker.ts';
 const image = new Uint8Array([0, 255, 128]);
 const worker = makeWorker({
   files: {
-    '/data/public.json': { type: 'application/json; charset=UTF-8', hash: 'd', body: '{}' },
-    '/image.png': { type: 'image/png', hash: 'b', body: image },
+    '/data/public.json': {
+      type: 'application/json; charset=UTF-8',
+      hash: 'd',
+      size: 2,
+      body: '{}',
+    },
+    '/image.png': { type: 'image/png', hash: 'b', size: image.length, body: image },
   },
 });
 const asPerson = { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' };

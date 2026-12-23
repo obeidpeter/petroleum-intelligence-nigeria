@@ -1,6 +1,7 @@
 // What the frame does for every page, with the pages that only test builds have.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { formatFileSize } from '../../../src/shared/format.ts';
 import { openSite, Page } from './site.ts';
 
 const site = await openSite({ extraPages: 'tests/fixtures/pages', today: '2026-02-03' });
@@ -22,6 +23,12 @@ test('a page knows its request: the day, the query and the form', async () => {
   });
   assert.equal(sent.text('#note'), 'You wrote: <b>₦ & "quotes"</b>');
   assert.equal(sent.all('#note b').length, 0);
+});
+
+test('a page knows the size of a file that it offers', async () => {
+  const content = await (await site.fetch('/data/v1/index.json')).arrayBuffer();
+  const page = await site.open('/workshop');
+  assert.equal(page.text('.downloads-format'), `JSON, ${formatFileSize(content.byteLength)}`);
 });
 
 test('one address has one spelling, and never leads to another site', async () => {

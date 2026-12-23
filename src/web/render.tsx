@@ -114,7 +114,7 @@ export function renderPage(
   url: URL,
   data: SiteData,
   now: Date,
-  { files, form }: PageOptions,
+  { files, form, sizeOf }: PageOptions,
 ): PageResult {
   const visit = { url, data, now, files };
   const place = findPlace(url.pathname);
@@ -129,6 +129,11 @@ export function renderPage(
     ...(form ? { form } : {}),
     today: dateInLagos(now),
     find: searchOf(data),
+    fileSize(file) {
+      const size = sizeOf?.(file);
+      if (size === undefined) throw new RangeError(`This site has no file ${file}`);
+      return size;
+    },
   });
   if (props instanceof NotFound) return { kind: 'not-found' };
   if (props instanceof Redirect)
