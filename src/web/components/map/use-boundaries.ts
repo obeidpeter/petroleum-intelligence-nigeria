@@ -6,8 +6,14 @@ import { fetchJson } from '../../lib/fetch-json.ts';
 let loaded: Boundaries | undefined;
 let request: Promise<Boundaries> | undefined;
 
+async function fetchBoundaries(): Promise<Boundaries> {
+  const boundaries = await fetchJson<Boundaries>('/data/nigeria-adm1.geojson');
+  if (!Array.isArray(boundaries.features)) throw new Error('The boundary file has another form');
+  return boundaries;
+}
+
 async function load(): Promise<Boundaries> {
-  request ??= fetchJson<Boundaries>('/data/nigeria-adm1.geojson');
+  request ??= fetchBoundaries();
   try {
     return (loaded = await request);
   } catch (error) {
