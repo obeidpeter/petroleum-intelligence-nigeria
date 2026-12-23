@@ -16,7 +16,7 @@ import { tokenise } from '../../../src/assistant/normalise/tokenise.ts';
 import { allKinds, recordsOf } from '../../../src/shared/kinds.ts';
 import { listMeasures } from '../../../src/shared/measures.ts';
 import type { Entity, SiteData } from '../../../src/shared/types.ts';
-import { largeContext, largeData } from '../../fixtures/assistant.ts';
+import { largeContext, largeData, realContext } from '../../fixtures/assistant.ts';
 
 const { lexicon } = largeContext;
 
@@ -54,13 +54,19 @@ test('every name of every kind of record is found by its words', () => {
 });
 
 test('plain names take a short cut, and come out the same', () => {
-  for (const [kind] of allKinds)
-    for (const { names, aliases } of recordsOf(largeData, kind))
-      for (const name of [...names, ...aliases]) {
-        const long = applySynonyms(tokenise(name)).map(({ text, surface }) => ({ text, surface }));
-        const short = readName(name).map(({ text, surface }) => ({ text, surface }));
-        assert.deepEqual(short, long, name);
-      }
+  for (const data of [largeData, realContext.data]) {
+    const names = [
+      ...allKinds.flatMap(([kind]) =>
+        recordsOf(data, kind).flatMap(({ names: own, aliases }) => [...own, ...aliases]),
+      ),
+      ...data.assets.flatMap(({ geography, operator = '' }) => [geography, operator]),
+    ];
+    for (const name of names) {
+      const long = applySynonyms(tokenise(name)).map(({ text, surface }) => ({ text, surface }));
+      const short = readName(name).map(({ text, surface }) => ({ text, surface }));
+      assert.deepEqual(short, long, name);
+    }
+  }
 });
 
 test('names are found at every length, the longest first', () => {
