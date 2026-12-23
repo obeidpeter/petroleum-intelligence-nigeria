@@ -8,12 +8,13 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "dev": "node scripts/dev.ts",
+    "generate": "node scripts/generate.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint .",
-    "typecheck": "tsc && tsc -p src/web && tsc -p src/worker",
+    "lint": "npm run generate && eslint .",
+    "typecheck": "npm run generate && tsc && tsc -p src/web && tsc -p src/worker",
     "test": "npm run build && npm run test:unit",
-    "test:unit": "node --test \"tests/*.test.mjs\" \"tests/unit/**/*.test.ts\"",
+    "test:unit": "npm run generate && node --test \"tests/*.test.mjs\" \"tests/unit/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:e2e"
   },

@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 import { loadData } from '../../src/data/load.ts';
 import { validate } from '../../src/data/validate.ts';
+import { writeIndexes } from './indexes.ts';
 import { FileCollection } from './static-files.ts';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -38,6 +39,7 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   JSON.parse(manifest); // Stops the build if the file is broken.
   const data = await loadData(dataDir);
   validate(data);
+  await writeIndexes(root);
 
   const client = await bundleClient();
   const files = new FileCollection();
