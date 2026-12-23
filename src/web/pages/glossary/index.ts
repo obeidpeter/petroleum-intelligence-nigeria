@@ -1,6 +1,7 @@
 import { oncePer } from '../../../shared/once.ts';
 import { firstSentence, shorten, toDescription, toTitle } from '../../lib/text.ts';
 import { citedSource, listedSource } from '../../lib/cites.ts';
+import { entriesOf } from '../../lib/entries.ts';
 import { NotFound, type PageModule, type PageRequest } from '../../lib/page.ts';
 import { readQuery } from '../../lib/query.ts';
 import type { Site } from '../../lib/site.ts';
@@ -11,9 +12,6 @@ import { TermPage, type TermProps } from './term.tsx';
 import { usesOf } from './uses.ts';
 
 type Props = ({ page: 'list' } & GlossaryProps) | ({ page: 'term' } & TermProps);
-
-/** How the site search calls these pages. */
-const kind = 'Term';
 
 const byName = oncePer((site: Site) =>
   [...site.glossary].sort((a, b) => a.term.localeCompare(b.term, 'en')),
@@ -27,7 +25,7 @@ function loadList({ site, query, find }: PageRequest): GlossaryProps {
   // The site search ranks the terms and forgives small mistakes in the spelling.
   const { entries, readAs } = q ? find(q) : {};
   const matching = entries
-    ? entries.filter((entry) => entry.kind === kind).map(({ to }) => termOf(site, to))
+    ? entries.filter((entry) => entry.kind === 'Term').map(({ to }) => termOf(site, to))
     : byName(site);
   const found = matching.filter(inCategory);
   return {
@@ -120,12 +118,5 @@ export default {
   },
   component: (props) => (props.page === 'term' ? TermPage(props) : GlossaryPage(props)),
   addresses: (site) => ['/glossary', ...site.glossary.map(({ id }) => `/glossary/${id}`)],
-  search: (site) =>
-    site.glossary.map(({ id, term, aliases, definition }) => ({
-      kind,
-      name: term,
-      aliases,
-      to: `glossary/${id}`,
-      text: firstSentence(definition),
-    })),
+  search: (site) => entriesOf(site, 'glossary'),
 } satisfies PageModule<Props>;

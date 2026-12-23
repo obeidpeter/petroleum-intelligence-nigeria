@@ -1,4 +1,6 @@
 import type { ComponentType } from 'preact';
+import type { Query } from '../../shared/links.ts';
+import type { ResultKind } from './result-kinds.ts';
 import type { Search } from './search.ts';
 import type { Site } from './site.ts';
 
@@ -40,16 +42,23 @@ export interface PageRequest {
   find: Search;
 }
 
+/** Something that the site search finds. entriesOf() in entries.ts makes them for every record. */
 export interface SearchEntry {
-  /** What it is, in the words of a reader: "Term", "Map record". Results are grouped by it. */
-  kind: string;
+  /** What it is. The results are grouped by it. */
+  kind: ResultKind;
   name: string;
   /** Other names that a reader may type. */
   aliases: readonly string[];
   /** A site link, such as "glossary/condensate". */
   to: string;
-  /** A sentence about it. */
+  /** What follows the "?" in its address. */
+  query?: Query;
+  /** The id of its place on that page: on a page with many records, the id of the record. */
+  place?: string;
+  /** What it is or says, in a sentence or two. */
   text: string;
+  /** Longer texts of its page. They are searched, and shown when only they have the words. */
+  more?: readonly string[];
 }
 
 /** What load() returns when there is no such record. The reader gets the not-found page. */

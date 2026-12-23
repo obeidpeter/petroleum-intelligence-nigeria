@@ -51,7 +51,7 @@ export default {
   addresses: () => ['/workshop'],
   search: () =>
     tools.map(({ name }) => ({
-      kind: 'Tool',
+      kind: 'Page',
       name,
       aliases: [],
       to: 'about',

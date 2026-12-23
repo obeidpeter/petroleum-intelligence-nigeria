@@ -1,5 +1,6 @@
 import { formatDate } from '../../../shared/format.ts';
 import { citedSource } from '../../lib/cites.ts';
+import { entriesOf } from '../../lib/entries.ts';
 import { linkLabel } from '../../lib/link-label.ts';
 import type { PageModule } from '../../lib/page.ts';
 import type { Site } from '../../lib/site.ts';
@@ -39,12 +40,5 @@ export default {
   }),
   component: AboutPage,
   addresses: () => ['/about'],
-  search: (site) =>
-    sections(site).map(({ id, title, summary }) => ({
-      kind: 'About this site',
-      name: title,
-      aliases: [],
-      to: `guide/${id}`,
-      text: summary,
-    })),
+  search: (site) => entriesOf(site, 'about'),
 } satisfies PageModule<AboutProps>;

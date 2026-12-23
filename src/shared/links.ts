@@ -33,6 +33,8 @@ export interface SiteLink {
   id?: string;
 }
 
+export const pageNames = Object.keys(pages) as readonly PageName[];
+
 const isPage = (name: string): name is PageName => Object.hasOwn(pages, name);
 
 /** The kinds of record that an id on this page can name. */

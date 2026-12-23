@@ -1,0 +1,56 @@
+// How the site search reads words, in a question and in the texts of the site alike: without
+// capitals, accents, signs and the "s" of a plural.
+
+/** Lower-case words without accents and signs, with one space between them. */
+export function simplify(text: string): string {
+  const plain = text
+    .normalize('NFKD')
+    .replace(/[\p{Mark}'’]/gu, '')
+    .toLowerCase();
+  // The second one is ten times as fast, and all but a few texts have no other letters.
+  const words = plain.match(/[^\0-\x7f]/.test(plain) ? /[\p{L}\p{N}]+/gu : /[a-z0-9]+/g);
+  return (words ?? []).map(singular).join(' ');
+}
+
+function singular(word: string): string {
+  // Most words end here, and the search reads every text of the site when the worker starts.
+  if (word.length < 4 || !word.endsWith('s') || /[^s]ss$|us$|is$/.test(word)) return word;
+  return word.replace(/ies$/, 'y').replace(/s$/, '');
+}
+
+/** Words that say nothing about what is wanted. */
+const fillers = new Set(
+  'a about all an and any are at be by can come do does find for from get give go have how i in is it list me my need of on or please show tell that the there this to want was we what when where which who will with would you'.split(
+    ' ',
+  ),
+);
+
+/** The words that say what is wanted, or all of them when none does. */
+export function tellingWords(words: readonly string[]): string[] {
+  const telling = words.filter((word) => !fillers.has(word));
+  return [...new Set(telling.length ? telling : words)];
+}
+
+/** True when a word of a text is one that was looked for, or begins with one. */
+export function isWanted(word: string, wanted: readonly string[]): boolean {
+  const simple = simplify(word);
+  // "in" is no part of "independent": two letters have to be the whole word.
+  return wanted.some((item) => (item.length > 2 ? simple.startsWith(item) : simple === item));
+}
+
+/** A text in pieces. The words that were looked for stand in pieces of their own. */
+export function markWords(
+  text: string,
+  wanted: readonly string[],
+): { text: string; wanted: boolean }[] {
+  const pieces: { text: string; wanted: boolean }[] = [];
+  let rest = 0;
+  for (const { 0: word, index } of text.matchAll(/[\p{L}\p{N}][\p{L}\p{N}\p{Mark}'’]*/gu)) {
+    if (!isWanted(word, wanted)) continue;
+    if (index > rest) pieces.push({ text: text.slice(rest, index), wanted: false });
+    pieces.push({ text: word, wanted: true });
+    rest = index + word.length;
+  }
+  if (rest < text.length) pieces.push({ text: text.slice(rest), wanted: false });
+  return pieces;
+}

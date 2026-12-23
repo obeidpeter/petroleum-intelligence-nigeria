@@ -1,0 +1,53 @@
+// What people call things in everyday speech, by the site link of the record that they mean. The
+// records in data/ hold the names that documents use, and the assistant reads those. These words
+// are for the site search alone: a search that finds a little too much does no harm. The search
+// reads a plural like its singular.
+export const everydayWords: Readonly<Record<string, readonly string[]>> = {
+  // "Light" is electricity, and NEPA and PHCN are old names of the company that sold it.
+  'map/power': ['light', 'NEPA', 'PHCN', 'electricity', 'power supply', 'power plants', 'GenCo'],
+  'explore/gas-to-power': ['light', 'NEPA', 'PHCN', 'electricity', 'gas for light'],
+
+  'glossary/petrol': ['fuel', 'premium'],
+  'glossary/diesel': ['generator fuel'],
+  'glossary/natural-gas': ['gas'],
+  'glossary/subsidy': ['fuel subsidy removal'],
+  'glossary/crude-theft': ['kpo fire', 'kpofire', 'illegal refining', 'bush refinery'],
+  'glossary/bridging': ['equalisation', 'equalization'],
+  'glossary/nmdpra': ['petroleum regulator', 'downstream regulator'],
+  'glossary/service-permit': ['DPR licence', 'NUPRC licence', 'oil service licence'],
+
+  'explore/combined': ['oil'],
+  'explore/petrol-supply': ['fuel', 'fuel scarcity'],
+  'explore/petrol-stock-days': ['fuel queue'],
+
+  'map/refinery': ['refinery list', 'refineries in Nigeria'],
+  'map/depot': ['tank farm'],
+
+  'business/filling-station': [
+    'petrol station licence',
+    'petrol licence',
+    'fuel licence',
+    'diesel licence',
+    'AGO licence',
+    'kerosene licence',
+    'filling station licence',
+    'mega station',
+  ],
+  'business/lpg-refilling-plant': [
+    'gas plant',
+    'gas plant licence',
+    'cooking gas plant licence',
+    'gas station licence',
+  ],
+  'business/lpg-distribution': [
+    'cooking gas licence',
+    'gas shop',
+    'gas cylinder business',
+    'gas retail',
+    'LPG licence',
+  ],
+  'business/lubricants-distribution': ['engine oil licence', 'lubricant licence'],
+  'business/petroleum-haulage': ['tanker licence', 'truck licence', 'fuel tanker', 'petrol tanker'],
+  'business/cng-refuelling': ['CNG licence', 'CNG kit', 'CNG conversion licence'],
+  'business/upstream-service-company': ['oil servicing licence', 'contractor registration'],
+};
