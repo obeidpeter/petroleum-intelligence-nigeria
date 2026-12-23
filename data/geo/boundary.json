@@ -1,0 +1,16 @@
+{
+  "source": "gis",
+  "name": "Nigeria states and Federal Capital Territory (ADM1)",
+  "publisher": "GRID3 via geoBoundaries gbOpen",
+  "vintage": "2022",
+  "release": "2026-11-02",
+  "unitCount": 37,
+  "boundaryId": "NGA-ADM1-27671186",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://www.geoboundaries.org/api/current/gbOpen/NGA/ADM1/",
+  "sourceDownload": "https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/NGA/ADM1/geoBoundaries-NGA-ADM1_simplified.geojson",
+  "localFile": "nga-adm1-pilot.geojson",
+  "adaptations": "Generalised to 0.025 degrees for a national overview and coordinates rounded to three decimal places. Federal Capital Territory display name shortened to FCT.",
+  "credit": "GRID3 via geoBoundaries gbOpen, Nigeria ADM1 (2022), CC BY 4.0. Generalised for the pilot."
+}

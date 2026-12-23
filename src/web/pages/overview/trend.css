@@ -1,0 +1,29 @@
+.controls {
+  display: flex;
+  gap: 0.55rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+.brief-box {
+  margin-top: 0.7rem;
+  padding: 0.85rem;
+  background: #f1f7f4;
+  border-radius: 8px;
+}
+.brief-box p + p {
+  margin-top: 0.5rem;
+}
+.controls .field:first-child {
+  flex-grow: 2;
+  flex-basis: 10rem;
+}
+.controls .field:not(:first-child) {
+  flex-basis: 6rem;
+}
+@media (max-width: 520px) {
+  .controls .field:first-child,
+  .controls .field:not(:first-child) {
+    flex: 1 1 calc(50% - 0.35rem);
+  }
+}

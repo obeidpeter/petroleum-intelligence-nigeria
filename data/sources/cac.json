@@ -1,0 +1,21 @@
+{
+  "id": "cac",
+  "title": "Corporate Affairs Commission company registration",
+  "shortLabel": "CAC company registration",
+  "publisher": "Corporate Affairs Commission",
+  "publisherId": "cac",
+  "kind": "guidance",
+  "url": "https://cac.gov.ng/services/company-registration",
+  "published": "Live guidance checked 23 Dec 2026",
+  "gaps": "Check current filing and stamp duty charges.",
+  "coverage": "Registration process in Nigeria",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.cac.gov.ng/, https://www.cac.gov.ng/foi-portal, https://news.cac.gov.ng/, https://news.cac.gov.ng/wp-content/uploads/2025/06/New-Schedule-of-Fees-29th-May-2025.pdf. Footers: \"© 2026 Powered by CAC Corporate Affairs Commission Nigeria\" and \"© Corporate Affairs Commission 2026\".",
+    "attribution": "Corporate Affairs Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

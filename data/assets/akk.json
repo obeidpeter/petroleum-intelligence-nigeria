@@ -1,0 +1,36 @@
+{
+  "id": "akk",
+  "name": "Ajaokuta–Kaduna–Kano pipeline",
+  "aliases": [
+    "AKK",
+    "AKK pipeline",
+    "AKK gas pipeline",
+    "Ajaokuta-Kaduna-Kano pipeline",
+    "Ajaokuta-Kaduna-Kano"
+  ],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Kogi to northern demand centres via the FCT area",
+  "states": ["kogi", "fct", "kaduna", "kano"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline. It also crosses Niger State, which the source does not mention.",
+  "location": { "method": "sketch" },
+  "point": [7.2, 9],
+  "route": [
+    [6.7, 7.5],
+    [7.2, 9],
+    [7.5, 10.6],
+    [8.6, 12.1]
+  ],
+  "status": "not-stated",
+  "description": "NNPC announced first gas in Abuja on 14 December 2026, with Kaduna and Kano deliveries expected in 2027. Mapped segments depict the named corridor; delivery status varies along it.",
+  "evidence": [
+    {
+      "source": "nnpc-akk-first-gas",
+      "supports": "First gas in Abuja on 14 December 2026, and deliveries to Kaduna and Kano expected in 2027"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

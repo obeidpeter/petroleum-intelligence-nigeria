@@ -1,0 +1,39 @@
+{
+  "id": "domestic",
+  "name": "Domestic gas sales",
+  "shortName": "Domestic gas",
+  "group": "Gas",
+  "aliases": ["domestic sales", "domestic gas supply", "gas sold locally"],
+  "unit": "MMSCF",
+  "quantity": "volume",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "gas",
+  "description": "Monthly domestic gas sales recorded by NUPRC, one indicator of domestic supply. The series does not measure all deliveries or demand.",
+  "partOf": "gas",
+  "display": {
+    "unit": "Bscf/d",
+    "divisor": 1000,
+    "digits": 3,
+    "perDay": true,
+    "order": 3,
+    "kpi": true,
+    "icon": "gas"
+  },
+  "cadence": { "lagDays": 14 },
+  "observations": [
+    { "period": "2026-01", "value": 64765.46, "status": "reported" },
+    { "period": "2026-02", "value": 56925.03, "status": "reported" },
+    { "period": "2026-03", "value": 60728.67, "status": "reported" },
+    { "period": "2026-04", "value": 64718.89, "status": "reported" },
+    { "period": "2026-05", "value": 70320.67, "status": "reported" },
+    { "period": "2026-06", "value": 67577.97, "status": "reported" },
+    { "period": "2026-07", "value": 65548.78, "status": "provisional" },
+    { "period": "2026-08", "value": 66195, "status": "provisional" },
+    { "period": "2026-09", "value": null, "status": "missing" },
+    { "period": "2026-10", "value": null, "status": "missing" },
+    { "period": "2026-11", "value": null, "status": "missing" },
+    { "period": "2026-12", "value": null, "status": "missing" }
+  ]
+}

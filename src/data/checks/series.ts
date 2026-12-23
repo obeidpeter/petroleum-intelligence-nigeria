@@ -1,0 +1,103 @@
+import { periodRange } from '../../shared/periods.ts';
+import type { Series } from '../schema.ts';
+import { fileOf, type Ids, type Parsed, type Report } from './shared.ts';
+import { units, type Display } from './units.ts';
+
+/** A larger change from one published figure to the next needs a note. */
+const largestJump = 0.4;
+/** The dashboard and the first assistant name these series in their code. */
+const neededSeries = ['combined', 'crude', 'gas', 'domestic'];
+
+export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, report: Report) {
+  for (const series of all) {
+    checkMonths(series);
+    checkUnit(series);
+    checkPart(series);
+  }
+  for (const id of neededSeries)
+    if (!ids.series.has(id)) report(`series/${id}.json`, '', 'the dashboard needs this series');
+
+  function checkMonths(series: Series) {
+    const file = fileOf('series', series);
+    const usesReleases = series.observations.some((row) => row.release !== undefined);
+    const seen = new Set<string>();
+    let previous = '';
+    let published: number | undefined;
+    for (const { period, value, note, release: id } of series.observations) {
+      if (seen.has(period)) report(file, period, 'the month appears twice');
+      else if (period < previous) report(file, period, 'the months are not in order');
+      else if (previous)
+        for (const absent of periodRange(previous, period).slice(1, -1))
+          report(file, absent, 'the month is not listed; add it with the value null');
+      seen.add(period);
+      previous = period;
+      if (value === null) continue;
+
+      if (site && period > site.checkedOn.slice(0, 7))
+        report(file, period, `has a figure, but the data was checked on ${site.checkedOn}`);
+      if (usesReleases && id === undefined) report(file, period, 'the figure names no release');
+      const release = releases.find((item) => item.id === id);
+      if (release && (period < release.covers.from || period > release.covers.to))
+        report(file, period, `the release "${id}" does not cover this month`);
+      const jump = published === undefined ? 0 : Math.abs(value - published) / published;
+      if (jump > largestJump && !note)
+        report(
+          file,
+          period,
+          `${value} differs by more than ${largestJump * 100}% from the figure before it (${published}); correct it or add a note`,
+        );
+      published = value;
+    }
+    if (published === undefined)
+      report(file, 'observations', 'no month has a figure; add the series once one is published');
+  }
+
+  function checkUnit({ id, unit, quantity, display, observations }: Series) {
+    const file = fileOf('series', { id });
+    const known = Object.hasOwn(units, unit) ? units[unit] : undefined;
+    if (!known) {
+      report(
+        file,
+        'unit',
+        `"${unit}" is not one of ${Object.keys(units).join(', ')}; correct it, or add the unit to src/data/checks/units.ts`,
+      );
+      return;
+    }
+    if (quantity !== known.quantity)
+      report(file, 'quantity', `a figure in ${unit} is a ${known.quantity}, not a ${quantity}`);
+    if (
+      !known.displays.some(
+        ({ unit, divisor, perDay = false }) =>
+          unit === display.unit &&
+          divisor === display.divisor &&
+          perDay === (display.perDay ?? false),
+      )
+    )
+      report(
+        file,
+        'display',
+        `${unit} is shown as ${known.displays.map(describeDisplay).join(' or ')}`,
+      );
+    for (const { period, value } of observations)
+      if (value !== null && value > known.largest)
+        report(file, period, `${value} is too large for a national figure in ${unit}`);
+  }
+
+  function checkPart(part: Series) {
+    if (part.partOf === undefined) return;
+    const file = fileOf('series', part);
+    if (part.partOf === part.id) report(file, 'partOf', 'a series cannot be part of itself');
+    const whole = all.find((series) => series.id === part.partOf);
+    if (!whole) return;
+    if (whole.unit !== part.unit)
+      report(file, 'partOf', `${whole.id} is in ${whole.unit}, not ${part.unit}`);
+    for (const { period, value } of part.observations) {
+      const total = whole.observations.find((row) => row.period === period)?.value;
+      if (value !== null && total != null && value > total)
+        report(file, period, `${value} is larger than ${whole.id} (${total}), which includes it`);
+    }
+  }
+}
+
+const describeDisplay = ({ unit, divisor, perDay }: Display) =>
+  `"${unit}" with the divisor ${divisor}${perDay ? ' and perDay' : ''}`;

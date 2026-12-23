@@ -1,0 +1,23 @@
+{
+  "id": "lpg-safety",
+  "title": "Midstream and Downstream Petroleum Safety Regulations, S.I. No. 33 of 2023",
+  "shortLabel": "Petroleum Safety Regulations 2023",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "legal",
+  "url": "https://faolex.fao.org/docs/pdf/nig218790.pdf",
+  "published": "10 May 2023",
+  "publishedOn": "2023-05-10",
+  "gaps": "Ask NMDPRA and competent local authorities for site-specific conditions.",
+  "coverage": "Official gazette on Nigerian midstream and downstream petroleum safety, archived by FAOLEX",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "(b) official texts of a legislative or administrative nature as well as any official translations, except their compilations",
+    "termsUrl": "https://www.copyright.gov.ng/CopyrightAct/CopyrightAct2023FinalPublication1.pdf",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority, copy held by FAOLEX",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

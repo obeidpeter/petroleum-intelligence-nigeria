@@ -1,0 +1,21 @@
+{
+  "id": "lpg-plant",
+  "title": "NMDPRA Automated Gas Systems",
+  "shortLabel": "NMDPRA Automated Gas Systems portal",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "guidance",
+  "url": "https://ags.nmdpra.gov.ng/Home/",
+  "published": "Live portal checked 23 Dec 2026",
+  "gaps": "Confirm the correct regulator process before applying.",
+  "coverage": "Separate LPG plant, retail and other gas application pathways",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

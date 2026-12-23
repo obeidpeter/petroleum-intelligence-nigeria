@@ -1,0 +1,7 @@
+{
+  // The browser: no Node globals, and of the language only what the oldest supported browsers have.
+  // docs/architecture.md names them.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": [] },
+  "include": [".", "../shared"]
+}

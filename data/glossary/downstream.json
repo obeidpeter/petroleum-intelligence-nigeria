@@ -1,0 +1,9 @@
+{
+  "id": "downstream",
+  "term": "Downstream",
+  "aliases": ["downstream"],
+  "category": "business",
+  "definition": "Downstream includes activities such as product distribution, marketing and retail. NMDPRA oversees downstream operations in Nigeria.",
+  "related": ["upstream", "midstream"],
+  "cites": [{ "source": "nmdpra" }]
+}

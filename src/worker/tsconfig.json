@@ -1,0 +1,12 @@
+{
+  // The worker, the assistant and shared code: no page and no Node globals.
+  "extends": "../../tsconfig.json",
+  // The JSX settings are off because they would load Preact's types, and the page's with them.
+  "compilerOptions": {
+    "lib": ["ES2023", "WebWorker"],
+    "types": [],
+    "jsx": null,
+    "jsxImportSource": null
+  },
+  "include": [".", "../assistant", "../shared"]
+}

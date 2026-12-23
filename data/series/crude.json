@@ -1,0 +1,38 @@
+{
+  "id": "crude",
+  "name": "Crude oil only",
+  "shortName": "Crude oil",
+  "group": "Oil",
+  "aliases": ["crude", "crude only", "crude oil excluding condensate", "crude oil production"],
+  "unit": "kb/d",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "oil",
+  "description": "Crude oil, excluding condensate, as a monthly average daily rate. This series is national.",
+  "partOf": "combined",
+  "display": {
+    "unit": "m b/d",
+    "divisor": 1000,
+    "digits": 3,
+    "order": 2,
+    "kpi": true,
+    "icon": "oil"
+  },
+  "cadence": { "lagDays": 11 },
+  "observations": [
+    { "period": "2026-01", "value": 1459.24, "status": "provisional" },
+    { "period": "2026-02", "value": 1313.69, "status": "provisional" },
+    { "period": "2026-03", "value": 1382.84, "status": "provisional" },
+    { "period": "2026-04", "value": 1488.54, "status": "provisional" },
+    { "period": "2026-05", "value": 1530.35, "status": "provisional" },
+    { "period": "2026-06", "value": 1555.22, "status": "provisional" },
+    { "period": "2026-07", "value": 1505.25, "status": "provisional" },
+    { "period": "2026-08", "value": 1500.19, "status": "provisional" },
+    { "period": "2026-09", "value": 1529.79, "status": "provisional" },
+    { "period": "2026-10", "value": 1513.43, "status": "provisional" },
+    { "period": "2026-11", "value": 1522.42, "status": "provisional" },
+    { "period": "2026-12", "value": null, "status": "missing" }
+  ]
+}

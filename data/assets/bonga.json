@@ -1,0 +1,24 @@
+{
+  "id": "bonga",
+  "name": "Bonga field",
+  "aliases": ["Bonga", "Bonga oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Deep offshore Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "The mark shows the broad offshore region, not the position of the field.",
+  "location": { "method": "region" },
+  "point": [4.4, 4],
+  "status": "not-stated",
+  "description": "TotalEnergies describes Bonga as a field deep offshore Nigeria within the OML 118 production sharing contract, which produces mainly oil.",
+  "evidence": [
+    {
+      "source": "totalenergies-bonga",
+      "supports": "A field deep offshore Nigeria within the OML 118 production sharing contract, which produces mainly oil"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

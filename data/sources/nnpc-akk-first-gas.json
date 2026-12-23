@@ -1,0 +1,24 @@
+{
+  "id": "nnpc-akk-first-gas",
+  "title": "AKK: NNPC Delivers First Gas to Abuja",
+  "shortLabel": "NNPC AKK first gas",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "news",
+  "url": "https://www.nnpcgroup.com/insights/press-release-akk-nnpc-delivers-first-gas-to-abuja",
+  "published": "16 December 2026",
+  "publishedOn": "2026-12-16",
+  "period": "December 2026 milestone",
+  "geography": "Nigeria",
+  "gaps": "A company announcement. It does not show how the site is running today.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

@@ -1,0 +1,9 @@
+{
+  "id": "mmscf",
+  "term": "MMSCF and Bscf",
+  "aliases": ["mmscf", "bscf"],
+  "category": "units",
+  "definition": "MMSCF is one million standard cubic feet. One Bscf is one billion standard cubic feet, or 1,000 MMSCF. Divide a monthly MMSCF figure by the number of days and by 1,000 to obtain Bscf per day.",
+  "related": [],
+  "cites": [{ "source": "gas" }]
+}

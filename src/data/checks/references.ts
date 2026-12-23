@@ -1,0 +1,199 @@
+// Which record names which. Every id must lead to a record, and nothing may be left unused.
+import { findFee } from '../../shared/costs.ts';
+import { kindsOn, parseSiteLink } from '../../shared/links.ts';
+import { fileOf, type Ids, type Kind, type Parsed, type Report } from './shared.ts';
+
+const words: Record<Kind, string> = {
+  sources: 'source',
+  releases: 'release',
+  series: 'series',
+  assets: 'asset',
+  routes: 'business route',
+  fees: 'fee table',
+  glossary: 'glossary term',
+  guide: 'guide section',
+  calendar: 'event',
+  blocks: 'block',
+  topics: 'topic',
+  tables: 'table',
+  states: 'state',
+  layers: 'layer',
+};
+
+/** Views of the map that a business route may name besides an asset or a layer. */
+export const mapViews = ['all', 'gas'];
+
+interface Place {
+  file: string;
+  field: string;
+}
+interface References {
+  records: (Place & { kind: Kind; id: string })[];
+  feeRows: (Place & { table: string; row: string })[];
+  /** Links to pages of this site. */
+  links: (Place & { to: string })[];
+}
+
+type Cited = { cites: readonly { source: string }[] };
+
+export function findReferences(data: Parsed): References {
+  const found: References = { records: [], feeRows: [], links: [] };
+
+  /** Collects what one file refers to. An id that is left out is skipped. */
+  const from = (file: string) => {
+    const refer = (kind: Kind, id: string | undefined, field: string) => {
+      if (id !== undefined) found.records.push({ kind, id, file, field });
+    };
+    return {
+      refer,
+      referToAll: (kind: Kind, ids: readonly string[] = [], field: string) =>
+        ids.forEach((id, index) => refer(kind, id, `${field}[${index}]`)),
+      cite: ({ cites }: Cited, before = '') =>
+        cites.forEach(({ source }, index) =>
+          refer('sources', source, `${before}cites[${index}].source`),
+        ),
+      referToFee: (fee: { table: string; row: string } | undefined, field: string) => {
+        if (!fee) return;
+        refer('fees', fee.table, `${field}.table`);
+        found.feeRows.push({ table: fee.table, row: fee.row, file, field: `${field}.row` });
+      },
+      link: (to: string, field: string) => found.links.push({ to, file, field }),
+    };
+  };
+
+  from('geo/boundary.json').refer('sources', data.boundary?.source, 'source');
+  from('site.json').referToAll('sources', data.site?.listedSources, 'listedSources');
+  for (const release of data.releases)
+    from(fileOf('releases', release)).refer('sources', release.source, 'source');
+  for (const series of data.series) {
+    const { refer } = from(fileOf('series', series));
+    refer('sources', series.source, 'source');
+    refer('series', series.partOf, 'partOf');
+    for (const { period, release } of series.observations)
+      refer('releases', release, `${period}, release`);
+  }
+  for (const table of data.tables) {
+    const { refer } = from(fileOf('tables', table));
+    refer('sources', table.source, 'source');
+    refer('releases', table.release, 'release');
+  }
+  for (const asset of data.assets) {
+    const { refer, referToAll } = from(fileOf('assets', asset));
+    refer('layers', asset.layer, 'layer');
+    referToAll('states', asset.states, 'states');
+    referToAll('assets', asset.related, 'related');
+    refer('sources', asset.location.source, 'location.source');
+    refer('sources', asset.capacity?.source, 'capacity.source');
+    asset.evidence.forEach(({ source }, index) =>
+      refer('sources', source, `evidence[${index}].source`),
+    );
+  }
+  for (const route of data.routes) {
+    const { refer, referToAll, referToFee, cite } = from(fileOf('routes', route));
+    referToAll('sources', route.sources, 'sources');
+    route.costs.forEach(({ source, fee }, index) => {
+      refer('sources', source, `costs[${index}].source`);
+      referToFee(fee, `costs[${index}].fee`);
+    });
+    route.permits.forEach((permit, index) => {
+      cite(permit, `permits[${index}].`);
+      referToFee(permit.fee, `permits[${index}].fee`);
+    });
+  }
+  for (const table of data.fees)
+    from(fileOf('fees', table)).refer('sources', table.source, 'source');
+  for (const term of data.glossary) {
+    const { referToAll, cite } = from(fileOf('glossary', term));
+    cite(term);
+    referToAll('glossary', term.related, 'related');
+  }
+  for (const section of data.guide) {
+    const { cite, link, referToFee } = from(fileOf('guide', section));
+    section.paragraphs.forEach((item, index) => cite(item, `paragraphs[${index}].`));
+    section.fees?.forEach((fee, index) => referToFee(fee, `fees[${index}]`));
+    section.related?.forEach((to, index) => link(to, `related[${index}]`));
+  }
+  for (const event of data.calendar) {
+    const { cite, referToFee } = from(fileOf('calendar', event));
+    cite(event);
+    event.fees?.forEach((fee, index) => referToFee(fee, `fees[${index}]`));
+  }
+  for (const block of data.blocks)
+    from(fileOf('blocks', block)).refer('sources', block.source, 'source');
+  for (const topic of data.topics) {
+    const { link } = from(fileOf('topics', topic));
+    topic.nearest.forEach(({ to }, index) => link(to, `nearest[${index}].to`));
+  }
+  return found;
+}
+
+export function checkReferences(data: Parsed, found: References, ids: Ids, report: Report) {
+  for (const { kind, id, file, field } of found.records)
+    if (!ids[kind].has(id)) report(file, field, `unknown ${words[kind]} "${id}"`);
+
+  for (const { table, row, file, field } of found.feeRows)
+    // A table that is absent or could not be read has been reported already.
+    if (data.fees.some((item) => item.id === table) && !findFee(data.fees, { table, row }))
+      report(file, field, `${table} has no row "${row}"`);
+
+  for (const { to, file, field } of found.links) {
+    const link = parseSiteLink(to);
+    const { id } = link ?? {};
+    if (link && id && !kindsOn(link.page).some((kind) => ids[kind].has(id)))
+      report(
+        file,
+        field,
+        `"${to}" leads nowhere: there is no ${kindsOn(link.page)
+          .map((kind) => words[kind])
+          .join(' or ')} "${id}"`,
+      );
+  }
+
+  for (const asset of data.assets)
+    if (ids.layers.has(asset.id) || mapViews.includes(asset.id))
+      report(
+        fileOf('assets', asset),
+        'id',
+        `"${asset.id}" already names a layer or view of the map`,
+      );
+  data.layers.forEach(({ id }, index) => {
+    if (mapViews.includes(id))
+      report('layers.json', `[${index}].id`, `"${id}" already names a view of the map`);
+  });
+  for (const route of data.routes)
+    if (![ids.assets, ids.layers, new Set(mapViews)].some((set) => set.has(route.atlasTarget)))
+      report(
+        fileOf('routes', route),
+        'atlasTarget',
+        `"${route.atlasTarget}" is not an asset, a layer, "all" or "gas"`,
+      );
+  for (const table of data.tables)
+    if (ids.series.has(table.id))
+      report(
+        fileOf('tables', table),
+        'id',
+        `"${table.id}" already names a series; the catalogue holds both`,
+      );
+}
+
+/** Reports the sources and the fee rows that no record refers to. */
+export function checkUse(data: Parsed, { records, feeRows, links }: References, report: Report) {
+  const cited = new Set(records.flatMap(({ kind, id }) => (kind === 'sources' ? id : [])));
+  for (const { to } of links) {
+    const link = parseSiteLink(to);
+    if (link?.page === 'sources' && link.id) cited.add(link.id);
+  }
+  for (const source of data.sources)
+    if (!cited.has(source.id)) report(fileOf('sources', source), '', 'no record cites this source');
+
+  const used = new Set(feeRows.map(({ table, row }) => `${table}/${row}`));
+  for (const table of data.fees)
+    table.rows.forEach((row, index) => {
+      if (!used.has(`${table.id}/${row.id}`))
+        report(
+          fileOf('fees', table),
+          `rows[${index}]`,
+          `no route, guide section or event refers to "${row.id}"`,
+        );
+    });
+}

@@ -1,0 +1,21 @@
+{
+  "id": "lpg-category-d",
+  "title": "NMDPRA LPG Category D and micro-scale distribution",
+  "shortLabel": "NMDPRA LPG Category D portal",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "guidance",
+  "url": "https://lpgretailer.nmdpra.gov.ng/",
+  "published": "Live portal checked 23 Dec 2026",
+  "gaps": "The portal does not establish approval of a particular site, transport model or activity.",
+  "coverage": "Licence application and verification for this pathway",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

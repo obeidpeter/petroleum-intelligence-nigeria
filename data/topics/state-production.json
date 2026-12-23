@@ -1,0 +1,16 @@
+{
+  "id": "state-production",
+  "label": "Production by state",
+  "aliases": [
+    "oil production by state",
+    "gas production by state",
+    "state production",
+    "state level production",
+    "local government production"
+  ],
+  "reason": "Terminal and stream groupings in the regulator’s reports cannot provide comparable state estimates, so the site shows national figures only.",
+  "nearest": [
+    { "label": "Reported national production", "to": "explore/combined" },
+    { "label": "Selected assets by state", "to": "map" }
+  ]
+}

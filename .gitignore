@@ -1,2 +1,8 @@
-dist/
+# No trailing slash: a symlinked node_modules is ignored too.
+node_modules
+dist
+.cache
+test-results
+playwright-report
+*.gen.ts
 .env

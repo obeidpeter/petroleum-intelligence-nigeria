@@ -1,0 +1,279 @@
+// A small made-up data folder. The figures are round so that expected results are easy to check.
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { publicDataset } from '../../src/data/dataset.ts';
+import { validate, type DataFiles } from '../../src/data/validate.ts';
+import type { Boundaries, Dataset, Entity } from '../../src/shared/types.ts';
+
+const checkedOn = '2025-04-02';
+
+const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entity.Source => ({
+  id,
+  title,
+  shortLabel: title,
+  publisher: 'Test publisher',
+  publisherId: 'publisher',
+  kind: 'statistics',
+  url: `https://publisher.example/${id}`,
+  published: '1 April 2025',
+  period: 'January to March 2025',
+  method: 'Test method.',
+  gaps: 'Test gaps.',
+  frequency: 'Monthly',
+  checkedOn,
+  terms: {
+    policy,
+    status: 'not-found',
+    statement: 'No reuse terms found.',
+    attribution: 'Test publisher',
+    decidedOn: checkedOn,
+  },
+  link: { status: 'ok', checkedOn },
+});
+
+const operator: Entity.Source = {
+  ...source('operator', 'Alpha terminal', 'link'),
+  publisher: 'Operator',
+  publisherId: 'operator',
+  kind: 'news',
+  url: 'https://operator.example/alpha',
+  period: '2025',
+};
+
+/** One value per month from January 2025. Null means missing. */
+const series = (
+  id: string,
+  name: string,
+  order: number,
+  values: (number | null)[],
+  partOf?: string,
+): Entity.Series => ({
+  id,
+  name,
+  shortName: name,
+  group: 'Test group',
+  aliases: [],
+  unit: order < 3 ? 'kb/d' : 'MMSCF',
+  quantity: order < 3 ? 'rate' : 'volume',
+  frequency: 'monthly',
+  geography: 'NG',
+  grain: 'national',
+  source: order < 3 ? 'oil' : 'gas',
+  description: `${name} for tests.`,
+  ...(partOf ? { partOf } : {}),
+  display:
+    order < 3
+      ? { unit: 'm b/d', divisor: 1000, digits: 3, order }
+      : { unit: 'Bscf/d', divisor: 1000, perDay: true, digits: 3, order },
+  cadence: { lagDays: 10 },
+  observations: values.map((value, index) => ({
+    period: `2025-${String(index + 1).padStart(2, '0')}`,
+    value,
+    status: value === null ? 'missing' : 'reported',
+  })),
+});
+
+const step = (id: string) => ({ id, title: `Step ${id}`, text: `Test ${id}.` });
+
+const site: Entity.Site = {
+  checkedOn,
+  notes: {
+    reconciliation: 'The two reports agree.',
+    mapCoverage: 'Test coverage.',
+    routeEstimates: 'Test estimate.',
+  },
+  listedSources: [],
+};
+
+const states: Entity.State[] = [
+  {
+    id: 'rivers',
+    code: 'NG-RI',
+    name: 'Rivers',
+    aliases: [],
+    capital: 'Port Harcourt',
+    zone: 'south-south',
+    boundaryName: 'Rivers',
+  },
+];
+
+const layers: Entity.Layer[] = [
+  {
+    id: 'terminal',
+    label: 'Terminals',
+    singular: 'Terminal',
+    group: 'production',
+    colour: '#336699',
+    shape: 'circle',
+    order: 1,
+  },
+];
+
+const boundary: Entity.Boundary = {
+  source: 'borders',
+  name: 'Test boundaries',
+  publisher: 'Test publisher',
+  vintage: '2022',
+  release: '2025-01-01',
+  unitCount: 1,
+  boundaryId: 'TEST',
+  license: 'CC BY 4.0',
+  licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  url: 'https://boundaries.example/',
+  sourceDownload: 'https://boundaries.example/file',
+  localFile: 'states.geojson',
+  adaptations: 'None.',
+  credit: 'Test credit.',
+};
+
+const boundaries: Entity.Boundaries = {
+  type: 'FeatureCollection',
+  features: [
+    {
+      type: 'Feature',
+      properties: { name: 'Rivers' },
+      geometry: {
+        type: 'Polygon',
+        coordinates: [
+          [
+            [6, 4],
+            [8, 4],
+            [8, 6],
+            [6, 4],
+          ],
+        ],
+      },
+    },
+  ],
+};
+
+const alpha: Entity.Asset = {
+  id: 'alpha',
+  name: 'Alpha terminal',
+  aliases: ['Alpha'],
+  layer: 'terminal',
+  sector: 'Downstream',
+  geography: 'Rivers coast',
+  states: ['rivers'],
+  offshore: false,
+  precision: 'locality',
+  precisionNote: 'Test precision.',
+  location: { method: 'sketch' },
+  point: [7, 4.5],
+  status: 'not-stated',
+  description: 'A test terminal.',
+  evidence: [
+    { source: 'operator', supports: 'Existence' },
+    { source: 'registry', supports: 'Ownership', date: '2024-02-01' },
+  ],
+  lastVerified: checkedOn,
+  reviewBy: '2025-07-02',
+};
+
+const shop: Entity.Route = {
+  id: 'shop',
+  name: 'Test shop',
+  aliases: [],
+  tier: 'Lower capital',
+  promise: 'Test promise.',
+  sector: 'Downstream',
+  atlasTarget: 'alpha',
+  startup: { low: 1_000_000, high: 2_500_000 },
+  workingCapital: { low: 500_000, high: 900_000 },
+  costs: [
+    { id: 'rent', label: 'Rent', low: 400_000, high: 1_000_000, basis: 'assumption' },
+    { id: 'stock', label: 'Stock', low: 600_000, high: 1_500_000, basis: 'assumption' },
+  ],
+  workingCapitalBasis: 'Test basis.',
+  costNote: 'Test note.',
+  steps: [
+    'customers',
+    'validation',
+    'launch',
+    'first-customer',
+    'equipment',
+    'permits',
+    'safety',
+    'intelligence',
+  ].map(step),
+  permits: [
+    {
+      id: 'registration',
+      title: 'Registration',
+      authority: 'Registry',
+      text: 'Register.',
+      order: 1,
+      cites: [{ source: 'registry' }],
+    },
+  ],
+  sources: ['registry'],
+  reviewedOn: '2025-04-01',
+};
+
+const mmscf: Entity.Term = {
+  id: 'mmscf',
+  term: 'MMSCF',
+  aliases: ['mmscf'],
+  category: 'units',
+  definition: 'A gas volume.',
+  related: [],
+  cites: [{ source: 'gas' }],
+};
+
+const prices: Entity.Topic = {
+  id: 'prices',
+  label: 'Prices',
+  aliases: ['price'],
+  reason: 'The site holds no prices.',
+  nearest: [{ label: 'Alpha terminal', to: 'map/alpha' }],
+};
+
+/** Valid data. Every call returns a new copy, so a test may change it. */
+export const makeFiles = (): DataFiles =>
+  structuredClone({
+    'site.json': site,
+    'states.json': states,
+    'layers.json': layers,
+    'geo/boundary.json': boundary,
+    'geo/states.geojson': boundaries,
+    'sources/oil.json': {
+      ...source('oil', 'Oil report', 'aggregates'),
+      catalogue: 'https://catalogue.example/reports',
+    },
+    'sources/gas.json': source('gas', 'Gas report', 'aggregates'),
+    'sources/borders.json': source('borders', 'Borders', 'link'),
+    'sources/registry.json': source('registry', 'Registry', 'link'),
+    'sources/operator.json': operator,
+    'series/combined.json': series('combined', 'Oil and condensate', 1, [1000, 1100, null]),
+    'series/crude.json': series('crude', 'Crude oil only', 2, [900, 950, null], 'combined'),
+    'series/domestic.json': series('domestic', 'Domestic gas sales', 3, [50, 40, 50], 'gas'),
+    'series/gas.json': series('gas', 'Gross gas production', 4, [200, 210, 220]),
+    'assets/alpha.json': alpha,
+    'routes/shop.json': shop,
+    'glossary/mmscf.json': mmscf,
+    'topics/prices.json': prices,
+  });
+
+/** What the worker serves for the made-up data. */
+export const makeDataset = (): Dataset => publicDataset(validate(makeFiles()));
+
+/** The states of the made-up data, as the worker serves them. */
+export const makeBoundaries = (): Boundaries => validate(makeFiles()).boundaries;
+
+/** Changes one file in place. */
+export function change<Content>(
+  files: DataFiles,
+  path: string,
+  edit: (content: Content) => unknown,
+): void {
+  if (!Object.hasOwn(files, path)) throw new Error(`There is no ${path}`);
+  edit(files[path] as Content);
+}
+
+export async function writeDataFiles(folder: string, files: DataFiles): Promise<void> {
+  for (const [path, content] of Object.entries(files)) {
+    const file = join(folder, path);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(content, null, 2) + '\n');
+  }
+}

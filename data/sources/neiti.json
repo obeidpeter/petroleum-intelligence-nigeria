@@ -1,0 +1,29 @@
+{
+  "id": "neiti",
+  "title": "NEITI · 2024 oil and gas industry audit",
+  "shortLabel": "NEITI 2024 oil and gas audit",
+  "publisher": "Nigeria Extractive Industries Transparency Initiative",
+  "publisherId": "neiti",
+  "kind": "statistics",
+  "url": "https://www.neiti.gov.ng/audits/oil-and-gas?period=2024",
+  "published": "Publication date not known; the website could not be read on 23 December 2026",
+  "period": "2024",
+  "geography": "Nigeria",
+  "units": "Audit and reconciliation reference",
+  "method": "Extractive sector transparency, reconciliation and audit context. Keep audit vintages separate from monthly regulatory releases.",
+  "gaps": "Different reporting period and audit coverage.",
+  "frequency": "Audit release cycle",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "The NEITI website failed certificate checking, so its pages could not be read and its terms are unknown.",
+    "attribution": "Nigeria Extractive Industries Transparency Initiative",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "unreachable",
+    "checkedOn": "2026-12-23",
+    "note": "The server does not send its full certificate chain, so an automated check cannot confirm the page. Open it in a browser."
+  }
+}

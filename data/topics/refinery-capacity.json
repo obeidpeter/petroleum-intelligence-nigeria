@@ -1,0 +1,13 @@
+{
+  "id": "refinery-capacity",
+  "label": "Refinery capacity and utilisation",
+  "aliases": [
+    "refining capacity",
+    "capacity utilisation",
+    "capacity utilization",
+    "refinery utilisation",
+    "refinery utilization"
+  ],
+  "reason": "The map lists selected refineries without capacity or utilisation figures.",
+  "nearest": [{ "label": "Refineries on the map", "to": "map/refinery" }]
+}

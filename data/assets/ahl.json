@@ -1,0 +1,25 @@
+{
+  "id": "ahl",
+  "name": "AHL Gas Processing Plant expansion",
+  "aliases": ["AHL", "AHL plant", "AHL gas plant", "AHL Gas Processing Plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Kwale area, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility. NNPC places its three projects at Ohaji-Egbema in Imo and at Kwale in Delta without saying which is where, so Kwale follows by elimination.",
+  "location": { "method": "sketch" },
+  "point": [6.3, 5.7],
+  "status": "commissioning",
+  "statusAsOf": "2024-05-15",
+  "description": "NNPC reported the commissioning of the AHL Gas Processing Plant expansion among three gas projects in May 2024.",
+  "evidence": [
+    {
+      "source": "nnpc-three-gas-projects",
+      "supports": "Commissioning of the plant expansion in May 2024"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

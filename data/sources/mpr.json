@@ -1,0 +1,25 @@
+{
+  "id": "mpr",
+  "title": "Federal Ministry of Petroleum Resources · Mandate",
+  "shortLabel": "Ministry mandate",
+  "publisher": "Federal Ministry of Petroleum Resources",
+  "publisherId": "mpr",
+  "kind": "institutional",
+  "url": "https://petroleumresources.gov.ng/about-mpr/",
+  "published": "Live institutional page, checked 23 December 2026",
+  "period": "Current institutional reference",
+  "geography": "Nigeria",
+  "units": "Policy reference",
+  "method": "Read role and policy mandate from the ministry’s published institutional overview.",
+  "gaps": "Institutional reference, without a production series.",
+  "frequency": "When remit or policy changes",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://petroleumresources.gov.ng/, https://petroleumresources.gov.ng/policies/, https://petroleumresources.gov.ng/publications/, https://petroleumresources.gov.ng/wp-sitemap-posts-page-1.xml, https://petroleumresources.gov.ng/?s=copyright. Footer: \"All rights reserved\".",
+    "attribution": "Federal Ministry of Petroleum Resources",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

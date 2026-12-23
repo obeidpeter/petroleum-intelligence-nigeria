@@ -1,0 +1,26 @@
+{
+  "id": "port-harcourt",
+  "name": "Port Harcourt Refining Company",
+  "aliases": ["PHRC", "Port Harcourt refinery", "Port Harcourt refineries"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Eleme area, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "location": { "method": "sketch" },
+  "point": [7.2, 4.8],
+  "status": "rehabilitation",
+  "statusAsOf": "2026-12-15",
+  "description": "NNPC’s December 2026 statement describes a rehabilitation partnership and planned 2027 mobilisation. The map entry does not indicate current production.",
+  "evidence": [
+    {
+      "source": "nnpc-refinery-partnership",
+      "supports": "A rehabilitation partnership and mobilisation planned for 2027"
+    },
+    { "source": "ncdmb-refinery-equity", "supports": "Broad Eleme, Rivers geography" }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

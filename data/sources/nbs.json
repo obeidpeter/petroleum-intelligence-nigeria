@@ -1,0 +1,26 @@
+{
+  "id": "nbs",
+  "title": "NBS · Liquefied Petroleum Gas Price Watch",
+  "shortLabel": "NBS LPG Price Watch",
+  "publisher": "National Bureau of Statistics",
+  "publisherId": "nbs",
+  "kind": "statistics",
+  "url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160",
+  "published": "Live catalogue, checked 23 December 2026",
+  "period": "Monthly releases",
+  "geography": "Nigeria, state and national aggregates where published",
+  "units": "Naira per standard retail refill",
+  "method": "Retail price survey benchmark for household LPG.",
+  "gaps": "Retail benchmark. Founder wholesale input prices require supplier quotes.",
+  "frequency": "Monthly statistical series",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "The data and other materials provided by the National Bureau of Statistics will not be redistributed or sold to other individuals, institutions, or organizations with out the written agreement of the National Bureau of Statistics. [...] The data will be used for statistical and scientific research purposes only. They will be used solely for reporting of aggregated information, and not for investigation of specific individuals or organizations. [...] Any books, articles, conference papers, theses, dissertations, reports, or other publications that employ data obtained from the National Bureau of Statistics will cite the source of data in accordance with the Citation Requirement provided with each dataset. [...] An electronic copy of all reports and publications based on the requested data will be sent to the National Bureau of Statistics.",
+    "termsUrl": "https://nigerianstat.gov.ng/page/terms",
+    "attribution": "National Bureau of Statistics",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

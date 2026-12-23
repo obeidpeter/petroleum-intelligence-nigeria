@@ -1,0 +1,43 @@
+/**
+ * Everything the page loads comes from this site, and nothing in the HTML is inline. The page does
+ * set a few styles from its script (a colour on a map legend dot). Browsers count that as a change
+ * by the script and not as an inline style, so 'unsafe-inline' is not needed.
+ *
+ * There is no frame-ancestors, and no X-Frame-Options, on purpose. The host may show the site to
+ * its owner inside a frame, and its documentation names neither that frame's address nor what
+ * happens when a site refuses it. Being framed can do little harm here: no page changes anything on
+ * the server. Once a published version shows that no frame is used, add "frame-ancestors 'none'".
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'self'",
+].join('; ');
+
+/** The router adds these to every response, so handlers do not. */
+export const securityHeaders = {
+  'Content-Security-Policy': contentSecurityPolicy,
+  // A year. The names below a custom domain belong to its owner, so they are not included.
+  'Strict-Transport-Security': 'max-age=31536000',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
+export const cacheControl = {
+  /** API answers and errors. */
+  never: 'no-store',
+  /** Pages. A browser may keep a copy but asks before each use. */
+  page: 'no-cache',
+  /** Data and other files. The same, and not for caches that several people share. */
+  revalidate: 'private, max-age=0, must-revalidate',
+  /** Files that the build named after their content. They hold code and styles, never data. */
+  forever: 'public, max-age=31536000, immutable',
+};

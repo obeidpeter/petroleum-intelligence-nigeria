@@ -1,0 +1,944 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { check, DataError, validate, type DataFiles } from '../../../src/data/validate.ts';
+import type { Entity } from '../../../src/shared/types.ts';
+import { change, makeFiles } from '../../fixtures/data.ts';
+
+type Fault = [name: string, edit: (files: DataFiles) => unknown, problem: RegExp];
+
+const inFile =
+  <Content>(path: string) =>
+  (edit: (content: Content) => unknown) =>
+  (files: DataFiles) =>
+    change<Content>(files, path, edit);
+const crude = inFile<Entity.Series>('series/crude.json');
+const gas = inFile<Entity.Series>('series/gas.json');
+const alpha = inFile<Entity.Asset>('assets/alpha.json');
+const shop = inFile<Entity.Route>('routes/shop.json');
+const oilReport = inFile<Entity.Source>('sources/oil.json');
+const registry = inFile<Entity.Source>('sources/registry.json');
+const mmscf = inFile<Entity.Term>('glossary/mmscf.json');
+const prices = inFile<Entity.Topic>('topics/prices.json');
+const rivers = inFile<[Entity.State]>('states.json');
+const terminal = inFile<Entity.Layer[]>('layers.json');
+const row = (series: Entity.Series, index = 0) => series.observations[index] as Entity.Observation;
+const cost = (route: Entity.Route) => route.costs[0] as Entity.Route['costs'][number];
+
+const release: Entity.Release = {
+  id: 'oil-2025',
+  source: 'oil',
+  title: 'Oil report',
+  fileUrl: 'https://publisher.example/oil.pdf',
+  sha256: 'a'.repeat(64),
+  bytes: 10,
+  mediaType: 'application/pdf',
+  retrievedOn: '2025-04-02',
+  covers: { from: '2025-01', to: '2025-01' },
+  extractor: 'publisher',
+};
+const feeTable: Entity.FeeTable = {
+  id: 'registry-fees',
+  title: 'Fees',
+  authority: 'Registry',
+  source: 'registry',
+  status: 'in-force',
+  effectiveOn: '2025-01-01',
+  retrievedOn: '2025-04-02',
+  rows: [
+    {
+      id: 'basic',
+      group: 'All',
+      item: 'Registration',
+      amount: 10_000,
+      currency: 'NGN',
+      printed: 'N10,000',
+      locator: 'page 1',
+    },
+  ],
+};
+const block: Entity.Block = {
+  id: 'block-1',
+  name: 'Block 1',
+  round: '2025',
+  terrain: 'Onshore',
+  status: 'Open',
+  source: 'oil',
+};
+const event: Entity.Event = {
+  id: 'annual-return',
+  title: 'Annual return',
+  kind: 'filing',
+  yearly: '01-31',
+  deadline: 'by',
+  certainty: 'confirmed',
+  text: 'File the return.',
+  cites: [{ source: 'registry', locator: 'section 1' }],
+  reviewedOn: '2025-04-02',
+};
+const section: Entity.Guide = {
+  id: 'act-overview',
+  guide: 'petroleum-industry-act',
+  order: 1,
+  title: 'The Act',
+  summary: 'What the Act does.',
+  paragraphs: [{ text: 'The Act sets up a regulator.', cites: [{ source: 'registry' }] }],
+  related: ['glossary/mmscf', 'licensing'],
+  reviewedOn: '2025-04-02',
+};
+const table: Entity.Table = {
+  id: 'licences-by-type',
+  title: 'Licences by type',
+  shortTitle: 'Licences',
+  group: 'Licences',
+  aliases: [],
+  source: 'oil',
+  asOf: '2025-01-01',
+  description: 'Test table.',
+  notes: [],
+  columns: [
+    { id: 'type', label: 'Licence type', type: 'text' },
+    { id: 'number', label: 'Number', type: 'number' },
+    { id: 'share', label: 'Share', type: 'share', unit: '%' },
+    { id: 'since', label: 'First year', type: 'year' },
+  ],
+  rows: [
+    ['Leases', 30, 75, 2023],
+    ['Prospecting licences', 10, 25, null],
+  ],
+  checkedOn: '2025-04-02',
+};
+
+/** Puts a copy of a record in its folder, with some fields changed. */
+const withRecord =
+  <Item extends { id: string }>(folder: string, record: Item) =>
+  (edit: Partial<Item> | ((item: Item) => unknown) = {}) =>
+  (files: DataFiles) => {
+    const copy = structuredClone(record);
+    if (typeof edit === 'function') edit(copy);
+    else Object.assign(copy, edit);
+    files[`${folder}/${record.id}.json`] = copy;
+  };
+const withBlock = withRecord('blocks', block);
+const withEvent = withRecord('calendar', event);
+const withSection = withRecord('guide', section);
+const withTable = withRecord('tables', table);
+/** The fee table, with terms that allow it and a permit that refers to its row. */
+const withFees =
+  (edit: Partial<Entity.FeeTable> | ((item: Entity.FeeTable) => unknown) = {}) =>
+  (files: DataFiles) => {
+    withRecord('fees', feeTable)(edit)(files);
+    registry((source) => (source.terms.policy = 'aggregates'))(files);
+    shop((route) => (route.permits[0]!.fee = { table: 'registry-fees', row: 'basic' }))(files);
+  };
+/** The first cost becomes a fee, and the totals are corrected. */
+const withStatutoryCost =
+  (edit: (cost: Entity.Route['costs'][number]) => unknown = () => {}) =>
+  (files: DataFiles) => {
+    withFees()(files);
+    shop((route) => {
+      route.costs[0] = {
+        id: 'rent',
+        label: 'Registration',
+        basis: 'statutory',
+        fee: { table: 'registry-fees', row: 'basic', quantity: 2 },
+      };
+      route.startup = { low: 620_000, high: 1_520_000 };
+      edit(route.costs[0]);
+    })(files);
+  };
+const evidence = (asset: Entity.Asset) => asset.evidence[0]!;
+const capacity = { value: 5, unit: 'kb/d', basis: 'Design', asOf: '2025-01-01', source: 'oil' };
+
+const faults: Fault[] = [
+  // Files
+  ['an unknown file', (files) => (files['extra.json'] = {}), /^extra\.json: data\/ has no place/],
+  ['an unknown folder', (files) => (files['wells/a.json'] = {}), /^wells\/a\.json: data\/ has no/],
+  ['an absent file', (files) => delete files['layers.json'], /^layers\.json: the file is missing/],
+  ['an absent map', (files) => delete files['geo/states.geojson'], /states\.geojson: the file is/],
+  [
+    'a list that is not one',
+    (files) => (files['states.json'] = {}),
+    /^states\.json: is not a list/,
+  ],
+  [
+    'an id unlike the file name',
+    alpha((asset) => (asset.id = 'beta')),
+    /alpha\.json, id: is "beta"/,
+  ],
+  ['a field with a typo', alpha((asset) => Object.assign(asset, { nme: 1 })), /key: "nme"/],
+  [
+    'a fault in a list',
+    terminal((layers) => (layers[0]!.label = '')),
+    /^layers\.json, \[0\]\.label/,
+  ],
+
+  // Text, dates and ids
+  ['an empty text', crude((series) => (series.unit = '')), /crude\.json, unit: is empty/],
+  [
+    'a stray space',
+    crude((series) => (series.unit = ' kb/d')),
+    /unit: starts or ends with a space/,
+  ],
+  [
+    'two spaces in a row',
+    mmscf((term) => term.aliases.push('gas  volume')),
+    /mmscf\.json, aliases\[1\]: contains two spaces in a row/,
+  ],
+  ...['gas\u200bvolume', 'gas\u00advolume', '\ufeffgas', 'gas\u00a0volume'].map((alias): Fault => [
+    `the characters ${JSON.stringify(alias)}`,
+    mmscf((term) => term.aliases.push(alias)),
+    /mmscf\.json, aliases\[1\]: contains an invisible character or an unusual space/,
+  ]),
+  ['a line break', crude((series) => (series.method = 'a\nb')), /method: contains a line break/],
+  [
+    'an unclosed tag',
+    shop((route) => (route.promise = 'x <img src=x')),
+    /promise: contains an HTML/,
+  ],
+  ['a closing tag', shop((route) => (route.promise = '</b>')), /promise: contains an HTML tag/],
+  ['a tag in a link', oilReport((s) => (s.url = 'https://a.example/<b>')), /url: is not an https/],
+  ...['https://a.example@b.example/', 'https://a:b@b.example', 'https:///a@b.example/'].map(
+    (url): Fault => [
+      `the user name in ${url}`,
+      oilReport((source) => (source.url = url)),
+      /oil\.json, url: has a user name before the host/,
+    ],
+  ),
+  [
+    'an impossible date',
+    oilReport((s) => (s.checkedOn = '2025-02-30')),
+    /checkedOn: is not a date/,
+  ],
+  [
+    'a future check of a source',
+    oilReport((s) => (s.checkedOn = '2999-01-01')),
+    /oil\.json, checkedOn: 2999-01-01 is in the future/,
+  ],
+  [
+    'a future decision about terms',
+    oilReport((s) => (s.terms.decidedOn = '2999-01-01')),
+    /oil\.json, terms\.decidedOn: 2999-01-01 is in the future/,
+  ],
+  [
+    'a future check of an asset',
+    alpha((asset) => Object.assign(asset, { lastVerified: '2999-01-01', reviewBy: '2999-02-01' })),
+    /alpha\.json, lastVerified: 2999-01-01 is in the future/,
+  ],
+  [
+    'evidence from the future',
+    alpha((asset) => (evidence(asset).date = '2999-01-01')),
+    /alpha\.json, evidence\[0\]\.date: 2999-01-01 is in the future/,
+  ],
+  [
+    'a future review of a route',
+    shop((route) => (route.reviewedOn = '2999-01-01')),
+    /shop\.json, reviewedOn: 2999-01-01 is in the future/,
+  ],
+  ['an id with capitals', crude((series) => (series.source = 'Oil')), /source: is not an id/],
+
+  // References
+  ['the source of a series', crude((series) => (series.source = 'nope')), /unknown source "nope"/],
+  ['a prototype name', crude((s) => (s.source = 'constructor')), /unknown source "constructor"/],
+  ['the whole of a part', crude((series) => (series.partOf = 'nope')), /unknown series "nope"/],
+  ['a release', crude((series) => (row(series).release = 'nope')), /2025-01, release: unknown rel/],
+  ['a layer', alpha((asset) => (asset.layer = 'nope')), /layer: unknown layer "nope"/],
+  ['the target on the map', shop((r) => (r.atlasTarget = 'nope')), /atlasTarget: "nope" is not an/],
+  [
+    'the source of a permit',
+    shop((r) => (r.permits[0]!.cites[0]!.source = 'nope')),
+    /permits\[0\]\.cites\[0\]\.source: unknown source/,
+  ],
+  [
+    'a fee table',
+    shop((route) => (route.permits[0]!.fee = { table: 'nope', row: 'basic' })),
+    /permits\[0\]\.fee\.table: unknown fee table/,
+  ],
+  [
+    'a related term',
+    mmscf((term) => term.related.push('nope')),
+    /related\[0\]: unknown glossary term/,
+  ],
+  [
+    'the source of a definition',
+    mmscf((term) => (term.cites[0]!.source = 'nope')),
+    /cites\[0\]\.source: unknown source "nope"/,
+  ],
+  [
+    'the evidence for an asset',
+    alpha((asset) => (evidence(asset).source = 'nope')),
+    /evidence\[0\]\.source: unknown source "nope"/,
+  ],
+  [
+    'the source of a position',
+    alpha((asset) => (asset.location.source = 'nope')),
+    /location\.source: unknown source "nope"/,
+  ],
+  ['a related asset', alpha((asset) => (asset.related = ['nope'])), /related\[0\]: unknown asset/],
+  [
+    'a source to list',
+    inFile<Entity.Site>('site.json')((site) => site.listedSources.push('nope')),
+    /site\.json, listedSources\[0\]: unknown source "nope"/,
+  ],
+  ['the row of a fee', withFees((fees) => (fees.rows[0]!.id = 'other')), /has no row "basic"/],
+  [
+    'the fee of a guide section',
+    withSection({ fees: [{ table: 'nope', row: 'basic' }] }),
+    /act-overview\.json, fees\[0\]\.table: unknown fee table "nope"/,
+  ],
+  [
+    'the fee of an event',
+    withEvent({ fees: [{ table: 'nope', row: 'basic' }] }),
+    /annual-return\.json, fees\[0\]\.table: unknown fee table "nope"/,
+  ],
+  [
+    'a link to an asset',
+    prices((topic) => (topic.nearest[0]!.to = 'map/x')),
+    /nearest\[0\]\.to: "map\/x" leads nowhere: there is no asset or layer "x"/,
+  ],
+  [
+    'a link of a guide section',
+    withSection({ related: ['catalogue/x'] }),
+    /related\[0\]: "catalogue\/x" leads nowhere: there is no series or table "x"/,
+  ],
+  [
+    'a link in the old form',
+    prices((topic) => (topic.nearest[0]!.to = '#atlas/alpha')),
+    /nearest\[0\]\.to: is not a page of this site or an https address/,
+  ],
+  [
+    'an id on a page that shows no records',
+    withSection({ related: ['licensing/alpha'] }),
+    /related\[0\]: is not a page of this site/,
+  ],
+
+  // Use
+  [
+    'a source that nothing cites',
+    alpha((asset) => (evidence(asset).source = 'oil')),
+    /sources\/operator\.json: no record cites this source/,
+  ],
+  [
+    'a fee row that nothing refers to',
+    withFees((fees) => fees.rows.push({ ...fees.rows[0]!, id: 'spare' })),
+    /registry-fees\.json, rows\[1\]: .* refers to "spare"/,
+  ],
+
+  // Names
+  [
+    'an alias listed twice',
+    alpha((asset) => asset.aliases.push('ALPHA')),
+    /"alpha" is listed twice/,
+  ],
+  ['a shared name', crude((s) => s.aliases.push('gross gas production')), /is also a name of/],
+  [
+    'an asset named like a layer',
+    (files) => {
+      files['assets/terminal.json'] = { ...(files['assets/alpha.json'] as object), id: 'terminal' };
+    },
+    /assets\/terminal\.json, id: "terminal" already names a layer/,
+  ],
+  [
+    'a layer named like a view of the map',
+    terminal((layers) => layers.push({ ...layers[0]!, id: 'gas', shape: 'star' })),
+    /layers\.json, \[1\]\.id: "gas" already names a view of the map/,
+  ],
+  [
+    'a table named like a series',
+    (files) => (files['tables/crude.json'] = { ...table, id: 'crude' }),
+    /tables\/crude\.json, id: "crude" already names a series/,
+  ],
+  [
+    'two names for one publisher',
+    oilReport((source) => (source.publisher = 'Another')),
+    /sources\/oil\.json, publisher: "publisher" is "Test publisher" in another source/,
+  ],
+  [
+    'one address under two ids',
+    registry((source) => (source.url = 'https://www.publisher.example/oil/#page=2')),
+    /sources\/registry\.json, url: is also the address of "oil"/,
+  ],
+
+  // Terms
+  [
+    'figures from a link-only source',
+    oilReport((source) => (source.terms.policy = 'link')),
+    /series\/crude\.json, source: the terms policy of "oil" is "link"/,
+  ],
+  [
+    'a fee table without permission',
+    (files) => (files['fees/registry-fees.json'] = feeTable),
+    /fees\/registry-fees\.json, source: .* "link", which does not allow figures/,
+  ],
+  [
+    'single rows from an aggregates-only source',
+    withBlock(),
+    /blocks\/block-1\.json, source: .* "aggregates", which does not allow single rows/,
+  ],
+  [
+    'rows to publish without permission',
+    oilReport((source) => (source.terms.policy = 'publish')),
+    /oil\.json, terms\.policy: "publish" needs an open licence/,
+  ],
+  [
+    'figures from a restricted source',
+    oilReport((source) => (source.terms.status = 'restricted')),
+    /oil\.json, terms\.policy: the status "restricted" allows "link" only/,
+  ],
+  [
+    'figures from a source without terms to apply',
+    oilReport((source) => (source.terms.status = 'not-applicable')),
+    /oil\.json, terms\.policy: the status "not-applicable" allows "link" only/,
+  ],
+  [
+    'a list of pages in the words of the publisher',
+    registry((source) =>
+      Object.assign(source.terms, {
+        status: 'stated',
+        statement: 'Copying is allowed. Pages read: https://publisher.example/',
+      }),
+    ),
+    /registry\.json, terms\.statement: readers see this text/,
+  ],
+  [
+    'a table from a link-only source',
+    withTable({ source: 'registry' }),
+    /licences-by-type\.json, source: .* does not allow figures/,
+  ],
+  [
+    'a table with one row for each company',
+    withTable((item) => (item.columns[0]!.label = 'Company')),
+    /columns\[0\]\.label: "Company" means one row for each/,
+  ],
+  [
+    'a table with a row for a state',
+    withTable((item) => (item.rows[1]![0] = 'Rivers')),
+    /rows\[1\]\[0\]: "Rivers" is a single state/,
+  ],
+  [
+    'a table with a row for a lease',
+    withTable((item) => (item.rows[1]![0] = 'OML 118')),
+    /rows\[1\]\[0\]: "OML 118" is a single/,
+  ],
+  [
+    'a table with a column for an asset',
+    withTable((item) => (item.columns[1]!.label = 'Alpha')),
+    /columns\[1\]\.label: "Alpha" is a single/,
+  ],
+  [
+    'a capacity from a link-only source',
+    alpha((asset) => (asset.capacity = { ...capacity, source: 'operator' })),
+    /capacity\.source: .* does not allow figures/,
+  ],
+  [
+    'a capacity from a table of statistics',
+    alpha((asset) => (asset.capacity = capacity)),
+    /capacity\.source: "oil" is a table of statistics/,
+  ],
+  [
+    'a point from data without an open licence',
+    alpha((asset) => (asset.location = { method: 'open-data-point', source: 'oil' })),
+    /location\.source: .* does not allow single rows/,
+  ],
+
+  // States and layers
+  ['a state without an area', rivers(([s]) => (s.boundaryName = 'River')), /no area named "River"/],
+  [
+    'an area without a state',
+    rivers((states) => states.pop()),
+    /no state has the boundaryName "Riv/,
+  ],
+  [
+    'the number of areas',
+    inFile<Entity.Boundary>('geo/boundary.json')((boundary) => (boundary.unitCount = 2)),
+    /boundary\.json, unitCount: is 2, but geo\/states\.geojson has 1 areas/,
+  ],
+  [
+    'two layers of one shape',
+    terminal((layers) => layers.push({ ...layers[0]!, id: 'field' })),
+    /layers\.json, \[1\]\.shape: is the same as for terminal/,
+  ],
+  [
+    'two groups of one colour',
+    terminal((layers) => layers.push({ ...layers[0]!, id: 'lng', shape: 'star', group: 'gas' })),
+    /layers\.json, \[1\]\.colour: is the same as for terminal, which is in another group/,
+  ],
+  [
+    'two colours in one group',
+    terminal((layers) =>
+      layers.push({ ...layers[0]!, id: 'field', shape: 'star', colour: '#000000' }),
+    ),
+    /layers\.json, \[1\]\.colour: differs from terminal, which is in its group/,
+  ],
+
+  // Assets
+  [
+    'a far-off point',
+    alpha((asset) => (asset.point = [7, 9])),
+    /point: \[7, 9\] is 3\.\d+ degrees out/,
+  ],
+  [
+    'a corridor abroad',
+    alpha(
+      (a) =>
+        (a.route = [
+          [7, 5],
+          [1, 5],
+        ]),
+    ),
+    /route\[1\]: .* outside Nigeria/,
+  ],
+  [
+    'an offshore point on land',
+    alpha((asset) => Object.assign(asset, { offshore: true, states: [], point: [7.4, 4.8] })),
+    /point: \[7\.4, 4\.8\] lies in Rivers, but the record is offshore/,
+  ],
+  ...(['region', 'corridor'] as const).map((precision): Fault => [
+    `the mark of a ${precision} in another state`,
+    alpha((asset) => Object.assign(asset, { precision, point: [7, 3.4] })),
+    /point: \[7, 3\.4\] is 0\.60 degrees outside Rivers/,
+  ]),
+  ['an onshore asset without a state', alpha((asset) => (asset.states = [])), /needs a state/],
+  [
+    'an offshore asset with a state',
+    alpha((asset) => (asset.offshore = true)),
+    /states: an offshore record lies in no state/,
+  ],
+  [
+    'a stated position without its source',
+    alpha((asset) => (asset.location.method = 'stated')),
+    /location\.source: the method "stated" needs a source/,
+  ],
+  [
+    'a site drawn by hand',
+    alpha((asset) => (asset.precision = 'site')),
+    /precision: a position found by "sketch" is not a site/,
+  ],
+  [
+    'an asset related to itself',
+    alpha((asset) => (asset.related = ['alpha'])),
+    /related\[0\]: a record cannot be related to itself/,
+  ],
+  [
+    'an operating asset without a recent source',
+    alpha((asset) => {
+      Object.assign(asset, { status: 'operating', statusAsOf: '2025-01-31' });
+      evidence(asset).date = '2024-12-31';
+    }),
+    /evidence: the status "operating" needs a source dated 2025 or later/,
+  ],
+  ['a status without a date', alpha((asset) => (asset.status = 'idle')), /"idle" needs a date/],
+  ['a date without a status', alpha((a) => (a.statusAsOf = '2025-01-01')), /has no status to date/],
+  [
+    'a review in the past',
+    alpha((asset) => (asset.reviewBy = '2025-01-01')),
+    /reviewBy: is not after/,
+  ],
+
+  // Business routes
+  [
+    'a wrong total',
+    shop((r) => (r.startup!.low = 1)),
+    /startup\.low: is 1, but the costs add up to 1,0/,
+  ],
+  [
+    'a reversed range',
+    shop((r) => (r.workingCapital!.low = 1e9)),
+    /workingCapital: the low amount is/,
+  ],
+  [
+    'a reversed cost',
+    shop((r) => (cost(r).low = 1e9)),
+    /costs\[0\]: the low amount is above the high amount/,
+  ],
+  [
+    'a statutory cost without a fee',
+    shop((r) => (cost(r).basis = 'statutory')),
+    /costs\[0\]\.fee: a statutory cost needs the row of a fee table/,
+  ],
+  [
+    'a statutory cost with an amount of its own',
+    withStatutoryCost((item) => Object.assign(item, { low: 1, high: 1 })),
+    /costs\[0\]: a statutory cost takes its amount from the fee table/,
+  ],
+  [
+    'a rate without a quantity',
+    (files) => {
+      withStatutoryCost((item) => delete item.fee!.quantity)(files);
+      change<Entity.FeeTable>(files, 'fees/registry-fees.json', (fees) => {
+        fees.rows[0]!.per = 'year';
+      });
+    },
+    /costs\[0\]\.fee\.quantity: the fee is charged per year/,
+  ],
+  [
+    'a fee beside an assumption',
+    (files) => {
+      withFees()(files);
+      shop((r) => (cost(r).fee = { table: 'registry-fees', row: 'basic' }))(files);
+    },
+    /costs\[0\]\.fee: only a statutory cost has a fee/,
+  ],
+  [
+    'an assumption without an amount',
+    shop((r) => delete cost(r).high),
+    /costs\[0\]: the basis "assumption" needs a low and a high amount/,
+  ],
+  [
+    'a published price without a source',
+    shop((r) => (cost(r).basis = 'published-price')),
+    /costs\[0\]\.source: a published price needs a source/,
+  ],
+  [
+    'a quote with an amount',
+    shop((r) => (cost(r).basis = 'quote')),
+    /costs\[0\]: the amount of a quote is not known/,
+  ],
+  [
+    'a quote without a note',
+    shop((r) => (r.costs[0] = { id: 'rent', label: 'Rent', basis: 'quote' })),
+    /costs\[0\]\.note: a quote needs a note that says whom to ask/,
+  ],
+  [
+    'a total with an unknown cost',
+    shop((r) => (r.costs[0] = { id: 'rent', label: 'Rent', basis: 'quote', note: 'Ask owners.' })),
+    /startup: costs\[0\] has no amount in naira/,
+  ],
+  [
+    'a total with a fee in dollars',
+    (files) => {
+      withStatutoryCost()(files);
+      change<Entity.FeeTable>(files, 'fees/registry-fees.json', (fees) => {
+        fees.rows[0]!.currency = 'USD';
+      });
+    },
+    /startup: costs\[0\] has no amount in naira/,
+  ],
+  [
+    'working capital without a total',
+    shop((r) => delete r.startup),
+    /startup: a route has both startup and workingCapital, or neither/,
+  ],
+  [
+    'two permits in one place',
+    shop((r) => r.permits.push({ ...r.permits[0]!, id: 'other' })),
+    /permits\[1\]\.order: the place 1 is taken twice/,
+  ],
+  ['an absent step', shop((route) => route.steps.pop()), /needs a step with the id "intelligence"/],
+  [
+    'two costs with one id',
+    shop((route) => (cost(route).id = 'stock')),
+    /costs\[1\]\.id: "stock" is/,
+  ],
+
+  // Fee tables, tables, guides and events
+  [
+    'a schedule in force from an unknown day',
+    withFees((fees) => delete fees.effectiveOn),
+    /registry-fees\.json, effectiveOn: goes with the status "in-force"/,
+  ],
+  [
+    'two fee rows with one id',
+    withFees((fees) => fees.rows.push(fees.rows[0]!)),
+    /registry-fees\.json, rows\[1\]\.id: "basic" is used twice/,
+  ],
+  [
+    'a table without a day or months',
+    withTable((item) => delete item.asOf),
+    /asOf: needs either a day/,
+  ],
+  ['a short row', withTable((item) => item.rows[0]!.pop()), /rows\[0\]: has 3 cells for 4 columns/],
+  [
+    'a text in a column of numbers',
+    withTable((item) => (item.rows[0]![1] = 'thirty')),
+    /rows\[0\]\[1\]: "thirty" is not a number, as "number" asks/,
+  ],
+  [
+    'a number in a column of text',
+    withTable((item) => (item.rows[0]![0] = 7)),
+    /rows\[0\]\[0\]: 7 is not a text, as "type" asks/,
+  ],
+  [
+    'a share above the whole',
+    withTable((item) => (item.rows[0]![2] = 101)),
+    /rows\[0\]\[2\]: 101 is not a percentage/,
+  ],
+  [
+    'a year that is not one',
+    withTable((item) => (item.rows[0]![3] = 23)),
+    /rows\[0\]\[3\]: 23 is not a year/,
+  ],
+  [
+    'a row without a name',
+    withTable((item) => (item.rows[0]![0] = null)),
+    /rows\[0\]\[0\]: names no row/,
+  ],
+  [
+    'two rows of one name',
+    withTable((item) => (item.rows[1]![0] = 'Leases')),
+    /rows\[1\]\[0\]: "Leases" already names a row/,
+  ],
+  [
+    'the release of another source',
+    (files) => {
+      files['releases/oil-2025.json'] = { ...release, source: 'gas' };
+      withTable({ release: release.id })(files);
+    },
+    /release: "oil-2025" is a file of "gas", not of "oil"/,
+  ],
+  [
+    'a section of the law without a source',
+    withSection((item) => (item.paragraphs[0]!.cites = [])),
+    /act-overview\.json, paragraphs: a section of "petroleum-industry-act" cites a source/,
+  ],
+  [
+    'two sections in one place',
+    (files) => {
+      withSection()(files);
+      files['guide/act-aims.json'] = { ...section, id: 'act-aims' };
+    },
+    /act-overview\.json, order: 1 is also the place of act-aims/,
+  ],
+  [
+    'an event without a day',
+    withEvent((item) => delete item.yearly),
+    /annual-return\.json, date: needs a date, a day of the year or a rule/,
+  ],
+  ['a day that no year has', withEvent({ yearly: '02-30' }), /yearly: is not a day of the year/],
+  [
+    'an event on two days',
+    withEvent({ date: '2025-01-30' }),
+    /yearly: is another day than the date/,
+  ],
+  [
+    'an event that ends before it starts',
+    withEvent({ date: '2025-01-31', endDate: '2025-01-01' }),
+    /endDate: needs a date, and is not before it/,
+  ],
+
+  // Figures
+  [
+    'the month',
+    crude((series) => (row(series).period = '2025-13')),
+    /\[0\]\.period: is not a month/,
+  ],
+  [
+    'the order',
+    crude((series) => series.observations.reverse()),
+    /2025-02: the months are not in or/,
+  ],
+  [
+    'a repeat',
+    crude((s) => s.observations.unshift({ ...row(s) })),
+    /2025-01: the month appears twice/,
+  ],
+  [
+    'a negative figure',
+    crude((series) => (row(series).value = -5)),
+    /observations\[0\]\.value: Too/,
+  ],
+  [
+    'an absent month',
+    gas((series) => series.observations.splice(1, 1)),
+    /gas\.json, 2025-02: the month is not listed; add it with the value null/,
+  ],
+  [
+    'an unknown unit',
+    crude((series) => (series.unit = 'kbd')),
+    /unit: "kbd" is not one of kb\/d, MMSCF/,
+  ],
+  [
+    'a unit of another quantity',
+    crude((series) => (series.unit = 'MMSCF')),
+    /quantity: a figure in MMSCF is a volume, not a rate/,
+  ],
+  [
+    'a wrong divisor',
+    gas((series) => (series.display.divisor = 1)),
+    /display: MMSCF is shown as "Bscf\/d" with the divisor 1000 and perDay/,
+  ],
+  [
+    'figures a thousand times too large',
+    gas((series) => series.observations.forEach((item) => (item.value! *= 10_000))),
+    /gas\.json, 2025-01: 2000000 is too large for a national figure in MMSCF/,
+  ],
+  ['no figure', crude((series) => (row(series).value = null)), /value: does not fit the status/],
+  [
+    'a series without months',
+    crude((series) => (series.observations = [])),
+    /crude\.json, observations: no month has a figure/,
+  ],
+  [
+    'a series without a figure',
+    crude((series) => {
+      for (const item of series.observations)
+        Object.assign(item, { value: null, status: 'missing' });
+    }),
+    /crude\.json, observations: no month has a figure/,
+  ],
+  ['a figure marked missing', crude((s) => (row(s).status = 'missing')), /value: does not fit the/],
+  [
+    'a figure from the future',
+    gas((s) => (row(s, 2).period = '2025-05')),
+    /2025-05: has a figure, but/,
+  ],
+  [
+    'a part above its whole',
+    crude((s) => (row(s).value = 1001)),
+    /1001 is larger than combined \(1000/,
+  ],
+  [
+    'a sudden change',
+    gas((series) => (row(series, 1).value = 281)),
+    /281 differs by more than 40%/,
+  ],
+  ['a needed series', (files) => delete files['series/gas.json'], /gas\.json: the dashboard needs/],
+  [
+    'a month outside the release',
+    (files) => {
+      files['releases/oil-2025.json'] = release;
+      crude((series) => series.observations.forEach((item) => (item.release = release.id)))(files);
+    },
+    /crude\.json, 2025-02: the release "oil-2025" does not cover this month/,
+  ],
+  [
+    'a figure without its release',
+    (files) => {
+      files['releases/oil-2025.json'] = release;
+      crude((series) => (row(series).release = release.id))(files);
+    },
+    /crude\.json, 2025-02: the figure names no release/,
+  ],
+];
+
+const problemsOf = (files: DataFiles, today?: string): string[] => {
+  try {
+    validate(files, today);
+    return [];
+  } catch (error) {
+    if (error instanceof DataError) return error.problems;
+    throw error;
+  }
+};
+
+test('the made-up data is valid', () => {
+  assert.deepEqual(problemsOf(makeFiles()), []);
+});
+
+for (const [name, edit, problem] of faults)
+  test(`a fault is named with its file: ${name}`, () => {
+    const files = makeFiles();
+    edit(files);
+    const problems = problemsOf(files);
+    assert.ok(
+      problems.some((item) => problem.test(item)),
+      problems.join('\n') || 'no problem was found',
+    );
+  });
+
+test('a mistyped year in checkedOn does not let in a figure for a month to come', () => {
+  const files = makeFiles();
+  change<Entity.Site>(files, 'site.json', (site) => (site.checkedOn = '2026-04-02'));
+  gas((series) =>
+    series.observations.push(
+      { period: '2025-04', value: null, status: 'not_yet_published' },
+      { period: '2025-05', value: 230, status: 'reported' },
+    ),
+  )(files);
+  assert.deepEqual(problemsOf(files, '2025-04-03'), [
+    'site.json, checkedOn: 2026-04-02 is in the future',
+  ]);
+  assert.deepEqual(problemsOf(files, '2026-04-02'), []);
+});
+
+test('dates that lie ahead are not limited', () => {
+  const files = makeFiles();
+  withEvent({ yearly: '01-31', date: '2999-01-31' })(files);
+  withFees({ effectiveOn: '2999-01-01' })(files);
+  alpha((asset) => (asset.reviewBy = '2999-01-01'))(files);
+  assert.deepEqual(problemsOf(files, '2025-04-02'), []);
+});
+
+test('a permitted exception passes', () => {
+  const files = makeFiles();
+  gas((series) => Object.assign(row(series, 1), { value: 290, note: 'A plant opened.' }))(files);
+  alpha((asset) => Object.assign(asset, { status: 'idle', statusAsOf: '2025-01-01' }))(files);
+  alpha((asset) => (asset.point = [6.9, 5.05]))(files); // Just outside the simplified border.
+  files['assets/beta.json'] = {
+    ...(files['assets/alpha.json'] as Entity.Asset),
+    ...{ id: 'beta', name: 'Beta', aliases: [], states: [], offshore: true },
+    point: [7.9, 4.1], // At the mouth of a river, just inside the simplified border.
+  };
+  shop((route) => (route.promise = 'Costs < 5 and > 3 are fine.'))(files);
+  assert.deepEqual(problemsOf(files), []);
+});
+
+test('one record of every kind passes', () => {
+  const files = makeFiles();
+  withStatutoryCost()(files);
+  withEvent()(files);
+  withSection()(files);
+  withTable({ covers: { from: '2025-01', to: '2025-03' } })(files);
+  change<Entity.Table>(files, 'tables/licences-by-type.json', (item) => delete item.asOf);
+  files['releases/oil-2025.json'] = release;
+  files['sources/rounds.json'] = {
+    ...(files['sources/oil.json'] as Entity.Source),
+    id: 'rounds',
+    url: 'https://publisher.example/rounds',
+    terms: {
+      ...(files['sources/oil.json'] as Entity.Source).terms,
+      policy: 'publish',
+      status: 'stated',
+      statement: 'Reuse is allowed with a link to https://publisher.example/terms',
+    },
+  };
+  withBlock({ source: 'rounds' })(files);
+  alpha((asset) => {
+    Object.assign(asset, { status: 'operating', statusAsOf: '2025-01-31' });
+    evidence(asset).date = '2025-01-31';
+  })(files);
+  assert.deepEqual(problemsOf(files), []);
+});
+
+test('a route may leave out its totals when a cost is a quote', () => {
+  const files = makeFiles();
+  shop((route) => {
+    route.costs[0] = { id: 'rent', label: 'Rent of a yard', basis: 'quote', note: 'Ask owners.' };
+    delete route.startup;
+    delete route.workingCapital;
+    delete route.workingCapitalBasis;
+  })(files);
+  assert.deepEqual(problemsOf(files), []);
+});
+
+test('sources and fee rows without a use are listed apart from the problems', () => {
+  const files = makeFiles();
+  alpha((asset) => (evidence(asset).source = 'oil'))(files);
+  assert.deepEqual(check(files).problems, []);
+  assert.deepEqual(check(files).unused, [
+    { file: 'sources/operator.json', field: '', message: 'no record cites this source' },
+  ]);
+  // The broken record may be the one that cites the source.
+  alpha((asset) => (asset.name = ''))(files);
+  assert.deepEqual(check(files).unused, []);
+});
+
+test('a shared name is reported for both records', () => {
+  const files = makeFiles();
+  crude((series) => series.aliases.push('gross gas production'))(files);
+  assert.deepEqual(problemsOf(files), [
+    'series/gas.json, aliases: "gross gas production" is also a name of crude',
+    'series/crude.json, aliases: "gross gas production" is also a name of gas',
+  ]);
+});
+
+test('every problem is listed at once, and a broken record causes no others', () => {
+  const files = makeFiles();
+  crude((series) => (series.unit = ''))(files);
+  alpha((asset) => (asset.layer = 'nope'))(files);
+  oilReport((source) => Reflect.deleteProperty(source, 'gaps'))(files);
+  assert.deepEqual(problemsOf(files), [
+    'series/crude.json, unit: is empty',
+    'sources/oil.json, gaps: is missing',
+    'assets/alpha.json, layer: unknown layer "nope"',
+  ]);
+});

@@ -1,0 +1,44 @@
+{
+  "id": "combined",
+  "name": "Oil and condensate",
+  "shortName": "Oil and condensate",
+  "group": "Oil",
+  "aliases": [
+    "oil production",
+    "oil output",
+    "crude oil and condensate",
+    "crude and condensate",
+    "crude plus condensate",
+    "liquids"
+  ],
+  "unit": "kb/d",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "oil",
+  "description": "Crude oil and condensate combined, as a monthly average daily rate. This series is national.",
+  "display": {
+    "unit": "m b/d",
+    "divisor": 1000,
+    "digits": 3,
+    "order": 1,
+    "kpi": true,
+    "icon": "oil"
+  },
+  "cadence": { "lagDays": 11 },
+  "observations": [
+    { "period": "2026-01", "value": 1627.46, "status": "provisional" },
+    { "period": "2026-02", "value": 1483.95, "status": "provisional" },
+    { "period": "2026-03", "value": 1546.09, "status": "provisional" },
+    { "period": "2026-04", "value": 1663.41, "status": "provisional" },
+    { "period": "2026-05", "value": 1700.8, "status": "provisional" },
+    { "period": "2026-06", "value": 1735.4, "status": "provisional" },
+    { "period": "2026-07", "value": 1670.89, "status": "provisional" },
+    { "period": "2026-08", "value": 1677.77, "status": "provisional" },
+    { "period": "2026-09", "value": 1717.03, "status": "provisional" },
+    { "period": "2026-10", "value": 1687.71, "status": "provisional" },
+    { "period": "2026-11", "value": 1716.74, "status": "provisional" },
+    { "period": "2026-12", "value": null, "status": "missing" }
+  ]
+}

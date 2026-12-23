@@ -1,0 +1,29 @@
+{
+  "id": "anoh",
+  "name": "ANOH Gas Processing Plant",
+  "aliases": ["ANOH", "ANOH plant", "ANOH gas plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Ohaji area, Imo",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark shows the broad locality, not the position of the facility.",
+  "location": { "method": "sketch" },
+  "point": [6.9, 5.4],
+  "status": "operating",
+  "statusAsOf": "2026-01-20",
+  "description": "Seplat Energy reported first gas from the plant on 16 January 2026, supplied to Indorama. The commissioning ceremony was on 15 May 2024. Throughput in any later period needs a source for that period.",
+  "evidence": [
+    {
+      "source": "seplat-anoh-first-gas",
+      "supports": "First gas on 16 January 2026, supplied to Indorama"
+    },
+    {
+      "source": "seplat-anoh-commissioning",
+      "supports": "Commissioning of the plant at Ohaji, Imo, on 15 May 2024"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-03-23"
+}

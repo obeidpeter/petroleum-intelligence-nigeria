@@ -1,0 +1,10 @@
+{
+  "id": "revenue",
+  "label": "Oil and gas revenue",
+  "aliases": ["revenue", "oil revenue", "government revenue", "earnings"],
+  "reason": "The site holds volumes, not revenue. The Sources page links the NEITI industry audit.",
+  "nearest": [
+    { "label": "NEITI industry audit", "to": "sources/neiti" },
+    { "label": "Reported national production", "to": "explore/combined" }
+  ]
+}

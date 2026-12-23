@@ -1,0 +1,83 @@
+[
+  {
+    "id": "field",
+    "label": "Oil & gas fields",
+    "singular": "Oil or gas field",
+    "group": "production",
+    "colour": "#257358",
+    "shape": "circle",
+    "order": 1
+  },
+  {
+    "id": "terminal",
+    "label": "Terminals",
+    "singular": "Terminal",
+    "group": "production",
+    "colour": "#257358",
+    "shape": "triangle",
+    "order": 2
+  },
+  {
+    "id": "processing",
+    "label": "Gas processing plants",
+    "singular": "Gas processing plant",
+    "group": "gas",
+    "colour": "#137f99",
+    "shape": "square",
+    "order": 3
+  },
+  {
+    "id": "lng",
+    "label": "LNG plants",
+    "singular": "LNG plant",
+    "group": "gas",
+    "colour": "#137f99",
+    "shape": "pentagon",
+    "order": 4
+  },
+  {
+    "id": "cng",
+    "label": "CNG stations",
+    "singular": "CNG station",
+    "group": "gas",
+    "colour": "#137f99",
+    "shape": "cross",
+    "order": 5
+  },
+  {
+    "id": "pipeline",
+    "label": "Pipelines",
+    "singular": "Pipeline",
+    "group": "pipelines",
+    "colour": "#6c509f",
+    "shape": "diamond",
+    "order": 6
+  },
+  {
+    "id": "refinery",
+    "label": "Refineries",
+    "singular": "Refinery",
+    "group": "fuels",
+    "colour": "#b24f4d",
+    "shape": "hexagon",
+    "order": 7
+  },
+  {
+    "id": "depot",
+    "label": "Fuel depots",
+    "singular": "Fuel depot",
+    "group": "fuels",
+    "colour": "#b24f4d",
+    "shape": "triangle-down",
+    "order": 8
+  },
+  {
+    "id": "power",
+    "label": "Gas power plants",
+    "singular": "Gas power plant",
+    "group": "power",
+    "colour": "#7a5c00",
+    "shape": "star",
+    "order": 9
+  }
+]

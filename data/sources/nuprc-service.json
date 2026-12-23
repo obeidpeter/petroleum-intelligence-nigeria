@@ -1,0 +1,21 @@
+{
+  "id": "nuprc-service",
+  "title": "NUPRC upstream service permit guidelines",
+  "shortLabel": "NUPRC service permit guidelines",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "guidance",
+  "url": "https://ogisp.nuprc.gov.ng/Content/ApplicationGuideLines/OGISPGUIDELINE2024.pdf",
+  "published": "2023",
+  "gaps": "Different maintenance scopes have different categories and credentials.",
+  "coverage": "Oil and Gas Industry Service Permit, Nigerian upstream",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "The use of any part of this document as a quote or in any publication shall be acknowledged and/or referenced.",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

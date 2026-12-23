@@ -1,0 +1,122 @@
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--nav);
+  color: #d6e3e5;
+  padding: 1.65rem 0.9rem 1rem;
+  z-index: 4;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0 0.4rem;
+  color: #fff;
+  font-size: 0.94rem;
+  font-weight: 720;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand-mark {
+  height: 2.42rem;
+  width: 2.42rem;
+  border-radius: 10px;
+  background: #3dc794;
+  color: #0d302b;
+  padding: 0.38rem;
+}
+.brand-country {
+  display: block;
+  color: #a9c3c7;
+  font-size: 0.71rem;
+  letter-spacing: 0.17em;
+  margin-top: 0.29rem;
+}
+.sidebar nav {
+  margin-top: 2rem;
+}
+.nav-group {
+  margin: 1.15rem 0 0.45rem 0.63rem;
+  color: #a0b8bd;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.sidebar nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.62rem;
+  border-radius: 8px;
+  color: #dce7e9;
+  font-size: 0.9rem;
+  font-weight: 580;
+  margin: 0.15rem 0;
+}
+.sidebar nav a:hover {
+  background: #213841;
+  text-decoration: none;
+}
+.sidebar nav a[aria-current='page'] {
+  background: #21443e;
+  color: #aaf2d0;
+}
+.sidebar nav a[aria-current='page'] .icon {
+  color: #76e8b7;
+}
+.sidebar-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding: 0.85rem;
+  background: var(--nav-deep);
+  border: 1px solid #29404a;
+  border-radius: 10px;
+  color: #e1ebeb;
+  font-size: 0.8rem;
+  font-weight: 680;
+}
+.sidebar-foot small {
+  display: block;
+  color: #a4bac0;
+  margin-top: 0.15rem;
+  font-weight: 450;
+}
+.pulse {
+  width: 0.47rem;
+  height: 0.47rem;
+  border-radius: 50%;
+  background: #62d7a8;
+  margin-top: 0.42rem;
+  flex: none;
+}
+@media (max-width: 1160px) {
+  .sidebar {
+    padding-left: 0.68rem;
+    padding-right: 0.68rem;
+  }
+}
+@media (max-width: 980px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: min(255px, 80vw);
+    transform: translateX(-108%);
+    transition: transform 0.18s ease;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar:not(.open) {
+    visibility: hidden;
+  }
+}

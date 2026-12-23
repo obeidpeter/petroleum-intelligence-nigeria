@@ -1,0 +1,26 @@
+.chart-note {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  padding: 0.62rem 0.7rem;
+  border-radius: 8px;
+  background: #eef6f2;
+  font-size: 0.87rem;
+  margin-bottom: 0.6rem;
+}
+.chart-note .icon {
+  margin-top: 0.13rem;
+  color: var(--accent-dark);
+}
+.chart-source {
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin: 0.45rem 0;
+}
+.chart-source a {
+  text-decoration: underline;
+}
+details.text-details {
+  font-size: 0.88rem;
+  margin-top: 0.6rem;
+}
