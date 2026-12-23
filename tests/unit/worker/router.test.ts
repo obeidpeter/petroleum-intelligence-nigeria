@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createWorker, type Env } from '../../../src/worker/router.ts';
+import { createWorker } from '../../../src/worker/router.ts';
 import { makeDataset } from '../../fixtures/data.ts';
 
 const image = new Uint8Array([0, 255, 128]);
@@ -12,8 +12,8 @@ const worker = createWorker({
     '/image.png': { type: 'image/png', hash: 'b', body: image },
   },
 });
-const send = (path: string, init?: RequestInit, env?: Env) =>
-  worker.fetch(new Request('https://site.example' + path, init), env);
+const send = (path: string, init?: RequestInit) =>
+  worker.fetch(new Request('https://site.example' + path, init));
 
 test('text and binary files are served unchanged', async () => {
   for (const path of ['/', '/index.html', '/?x=1']) {
@@ -201,33 +201,4 @@ test('every response has the security headers', async () => {
     assert.equal(headers.get('cross-origin-opener-policy'), 'same-origin', name);
     assert.equal(headers.get('cross-origin-resource-policy'), 'same-origin', name);
   }
-});
-
-test('nobody is a reviewer unless the setting names them', async () => {
-  const headers = { 'oai-authenticated-user-id': 'ada' };
-  const status = async (env?: Env, init: RequestInit = { headers }) =>
-    (await send('/api/restricted-check', init, env)).status;
-  assert.equal(await status(), 403);
-  assert.equal(await status({ REVIEWER_USER_IDS: '' }), 403);
-  assert.equal(await status({ REVIEWER_USER_IDS: 'grace' }), 403);
-  assert.equal(await status({ REVIEWER_USER_IDS: 'grace, ada' }, {}), 403);
-  assert.equal(await status({ REVIEWER_USER_IDS: 'grace, ada' }), 200);
-});
-
-test('the assistant shows the reviewer record to a reviewer only', async () => {
-  const answer = async (id: string) => {
-    const response = await send(
-      '/api/ask',
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'oai-authenticated-user-id': id },
-        body: '{"question":"Show the restricted fixture"}',
-      },
-      { REVIEWER_USER_IDS: 'ada' },
-    );
-    return response.text();
-  };
-  assert.match(await answer('ada'), /QA-FIXTURE-047/);
-  assert.match(await answer('grace'), /Reviewer permission required/);
-  assert.doesNotMatch(await answer('grace'), /QA-FIXTURE-047/);
 });

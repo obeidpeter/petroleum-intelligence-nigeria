@@ -10,8 +10,9 @@ import { reportError } from './report-error.ts';
 import { failure, Refusal } from './respond.ts';
 import { fileAt, type StaticFiles } from './static-files.ts';
 
+/** Settings of the published site. Their values come from outside, so each reader checks its own. */
 export interface Env {
-  REVIEWER_USER_IDS?: string;
+  REVIEWER_USER_IDS?: unknown;
 }
 
 /** What the worker serves. */
