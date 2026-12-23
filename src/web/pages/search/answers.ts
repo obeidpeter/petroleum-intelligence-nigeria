@@ -1,14 +1,14 @@
 // The answer in one line for each kind of thing that the words can name: the newest figure, the
 // definition, the place, the licences, the next date.
 import { nextDates } from '../../../shared/calendar.ts';
-import { formatDate, formatDateRange, formatDaysAway, formatList } from '../../../shared/format.ts';
+import { formatDateRange, formatDaysAway, formatList } from '../../../shared/format.ts';
 import { labelInText } from '../../../shared/words.ts';
 import type { CitedSource } from '../../components/source/source.tsx';
 import type {
   NamedThingProps,
   NotCoveredProps,
 } from '../../components/search-results/search-results.tsx';
-import { statusNames } from '../../components/layer-shape/shapes.ts';
+import { describeStatus } from '../../components/layer-shape/shapes.ts';
 import { citedSource, type Cite } from '../../lib/cites.ts';
 import type { SearchEntry } from '../../lib/page.ts';
 import type { ResultKind } from '../../lib/result-kinds.ts';
@@ -56,15 +56,12 @@ const answers: Record<Exclude<ResultKind, 'Not on this site'>, Answer> = {
   Place(site, entry) {
     const asset = site.get('assets', recordId(entry));
     const { id, geography, status, statusAsOf, operator, description, evidence } = asset;
-    const state = statusAsOf
-      ? `${statusNames[status]} on ${formatDate(statusAsOf)}`
-      : statusNames[status];
     return {
       place: {
         mark: markOf(site, asset),
         text: [
           `${site.get('layers', asset.layer).singular}, ${geography}`,
-          state,
+          describeStatus(status, statusAsOf),
           ...(operator ? [`Operator: ${operator}`] : []),
         ].join('. '),
       },

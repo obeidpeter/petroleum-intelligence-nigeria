@@ -1,0 +1,19 @@
+.record-facts-more {
+  display: block;
+  color: var(--ink-2);
+}
+.record-facts-evidence > li + li {
+  margin-top: var(--s2);
+}
+/* A link on a line of its own is high enough for a finger. */
+.record-facts-evidence > li > .source > a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .record-facts-evidence > li > .source > a {
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+}

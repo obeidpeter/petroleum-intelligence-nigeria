@@ -1,5 +1,6 @@
 // The shape of each map layer and the form of each status. The map, its legend, the lists and the
 // records draw them from here, so a mark looks the same everywhere.
+import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 
 export type Shape = Entity.Layer['shape'];
@@ -40,6 +41,10 @@ export const statusNames: Record<AssetStatus, string> = {
   idle: 'Not running',
   'not-stated': 'Status not stated',
 };
+
+/** "Planned, as of 9 March 2025": a status is what a source reported for that day. */
+export const describeStatus = (status: AssetStatus, asOf?: string | undefined): string =>
+  asOf ? `${statusNames[status]}, as of ${formatDate(asOf)}` : statusNames[status];
 
 /** True for a mark that stands for an area. It has a broken ring and is never a place to go to. */
 export const isApproximate = (precision: Entity.Asset['precision']): boolean =>
