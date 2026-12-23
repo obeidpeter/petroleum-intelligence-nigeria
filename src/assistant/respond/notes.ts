@@ -4,8 +4,12 @@ import { formatPeriods } from '../../shared/periods.ts';
 import type { Block, Calculation, Context, SeriesView } from '../contract.ts';
 import { storedInputs } from './inputs.ts';
 
-/** More notes than this are not read by anybody. The page of the figure has them all. */
+/** More notes than this are not read by anybody. */
 const shown = 4;
+
+/** "There are 3 more notes on these months." The page of the figure has them all. */
+const countOf = (notes: number, more: string, months: string) =>
+  `There ${notes === 1 ? `is one ${more}note` : `are ${notes} ${more}notes`} on ${months} months.`;
 
 /** "June and July 2026: ...", once for each text. */
 export function notesOn(results: readonly Calculation[], { measures }: Context): Block[] {
@@ -16,20 +20,28 @@ export function notesOn(results: readonly Calculation[], { measures }: Context):
       ['Revisions', 'revisionNote'],
     ] as const
   ).flatMap(([label, field]): Block[] => {
-    const lines = views.flatMap(({ view, months }) => {
+    const lines = views.flatMap(({ view, months, main }) => {
       const byText = new Map<string, string[]>();
       for (const month of months) {
         const text = view.points.get(month)?.[field];
         if (text) byText.set(text, [...(byText.get(text) ?? []), month]);
       }
-      return [...byText].map(([text, own]) =>
-        [views.length > 1 ? `${view.measure.name}, ` : '', formatPeriods(own), ': ', text].join(''),
-      );
+      const name = views.length > 1 ? `${view.measure.name}, ` : '';
+      return [...byText].map(([text, own]) => ({
+        isMain: own.some((month) => main.has(month)),
+        text: `${name}${formatPeriods(own)}: ${text}`,
+      }));
     });
-    if (!lines.length) return [];
-    const more =
-      lines.length > shown ? [`There are ${lines.length - shown} more notes on these months.`] : [];
-    return [{ type: 'text', label, text: [...lines.slice(0, shown), ...more].join(' ') }];
+    const texts = lines
+      .filter(({ isMain }) => isMain)
+      .slice(0, shown)
+      .map(({ text }) => text);
+    const others = lines.length - texts.length;
+    if (others)
+      texts.push(
+        texts.length ? countOf(others, 'more ', 'these') : countOf(others, '', 'the other'),
+      );
+    return texts.length ? [{ type: 'text', label, text: texts.join(' ') }] : [];
   });
 }
 
@@ -43,17 +55,19 @@ export function methodOf(results: readonly Calculation[], { measures }: Context)
   return texts.length ? [{ type: 'text', label: 'Method', text: texts.join(' ') }] : [];
 }
 
-/** The measures behind the results, each with the months that went into them. */
+/**
+ * The measures behind the results, each with the months that went into them, and the main ones
+ * among these: the months of the highest figure, and otherwise all.
+ */
 function viewsIn(
   results: readonly Calculation[],
   measures: Context['measures'],
-): { view: SeriesView; months: string[] }[] {
-  const months = new Map<string, Set<string>>();
-  for (const result of results)
-    for (const id of result.measures)
-      months.set(id, new Set([...(months.get(id) ?? []), ...result.used]));
-  return [...months].flatMap(([id, own]) => {
+): { view: SeriesView; months: string[]; main: ReadonlySet<string> }[] {
+  return [...new Set(results.flatMap((result) => result.measures))].flatMap((id) => {
     const view = measures.get(id);
-    return view ? [{ view, months: [...own].sort() }] : [];
+    const own = results.filter((result) => result.measures.includes(id));
+    const months = [...new Set(own.flatMap(({ used }) => used))].sort();
+    const main = new Set(own.flatMap(({ used, months: these = used }) => these));
+    return view ? [{ view, months, main }] : [];
   });
 }
