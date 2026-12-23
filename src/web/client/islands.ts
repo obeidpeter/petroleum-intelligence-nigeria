@@ -61,7 +61,7 @@ function start(host: HTMLElement) {
 
   const run = async () => {
     const name = host.dataset['island'] ?? '';
-    const load = (loaders as Record<string, Load | undefined>)[name];
+    const load = (loaders as unknown as Record<string, Load | undefined>)[name];
     if (!load) throw new RangeError(`There is no island ${name}`);
     const props = JSON.parse(host.nextElementSibling?.textContent ?? '') as object;
     const [{ default: part }, preact] = await Promise.all([

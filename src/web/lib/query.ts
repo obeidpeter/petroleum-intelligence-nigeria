@@ -14,7 +14,7 @@ export interface Parameter<Value> {
 }
 
 /** Any kind of parameter, by its name in the address. */
-type Parameters = Readonly<
+export type Parameters = Readonly<
   Record<
     string,
     {

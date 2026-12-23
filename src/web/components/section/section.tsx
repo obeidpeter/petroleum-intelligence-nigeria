@@ -4,6 +4,8 @@ interface Props {
   /** Different for every section of the page. Links can lead to it. */
   id: string;
   title: ComponentChildren;
+  /** For a section whose purpose is plain without a title. Screen readers still say it. */
+  hideTitle?: boolean;
   /** A sentence or two below the title. */
   intro?: ComponentChildren;
   /**
@@ -17,10 +19,10 @@ interface Props {
 }
 
 /** A part of a page: the work in the wide column, and what belongs to it in the margin. */
-export const Section = ({ id, title, intro, side, sideLabel, children }: Props) => (
+export const Section = ({ id, title, hideTitle, intro, side, sideLabel, children }: Props) => (
   <section class="sec row" id={id} aria-labelledby={`${id}-title`}>
     <div class="body">
-      <div class="sec-head">
+      <div class={hideTitle ? 'sr' : 'sec-head'}>
         <h2 id={`${id}-title`}>{title}</h2>
         {intro && <p>{intro}</p>}
       </div>

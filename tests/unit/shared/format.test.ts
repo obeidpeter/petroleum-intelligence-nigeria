@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   daysBetween,
+  formatAnySize,
   formatChange,
   formatCount,
   formatDate,
@@ -28,6 +29,18 @@ test('numbers have separators and a fixed number of decimals', () => {
   assert.equal(formatNumber(1234567, 0), '1,234,567');
   assert.equal(formatNumber(0, 3), '0.000');
   assert.equal(formatNumber(-0.001), '0.00');
+});
+
+test('a result of any size keeps its digits and gets no others', () => {
+  assert.equal(formatAnySize(273_000_000), '273 million');
+  assert.equal(formatAnySize(1_716_740), '1.71674 million');
+  assert.equal(formatAnySize(43_500), '43,500');
+  assert.equal(formatAnySize(1e9), '1 billion');
+  assert.equal(formatAnySize(1e12), '1 trillion');
+  assert.equal(formatAnySize(0.00629), '0.00629');
+  assert.equal(formatAnySize(-7.33), '−7.33');
+  assert.equal(formatAnySize(0), '0');
+  assert.equal(formatAnySize(1e-15), 'less than 0.000000000001');
 });
 
 test('a unit follows its number, and a percent sign touches it', () => {

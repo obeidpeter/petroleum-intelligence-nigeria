@@ -44,23 +44,26 @@ interface TextFieldProps extends Common {
   type?: 'text' | 'search';
   value?: string | undefined;
   placeholder?: string;
-  /** What stands before the text, such as "₦". Then the field is for a number. */
+  /** For a number. Phones show digits, and the number stands on the right. */
+  number?: boolean;
+  /** What stands before a number, such as "₦". */
   sign?: string;
   /** For an island. A plain form needs none. */
   onType?: (value: string) => void;
 }
 
-/** One line of text, or a number when it has a sign before it. */
+/** One line of text, or a number. */
 export function TextField({
   type = 'text',
   value,
   placeholder,
   sign,
+  number = sign !== undefined,
   onType,
   ...field
 }: TextFieldProps) {
   const attributes = {
-    class: sign ? 'field-input field-input-number' : 'field-input',
+    class: number ? 'field-input field-input-number' : 'field-input',
     id: field.id,
     name: field.name,
     value,
@@ -80,7 +83,7 @@ export function TextField({
       <input {...attributes} type="search" />
     ) : (
       // A number field would drop "2,000" without a word, so this one is for text.
-      <input {...attributes} type="text" inputmode={sign ? 'decimal' : undefined} />
+      <input {...attributes} type="text" inputmode={number ? 'decimal' : undefined} />
     );
   return (
     <Around {...field}>

@@ -7,11 +7,10 @@
 }
 .live-form-fields {
   display: flex;
-  flex: 1 1 24rem;
+  flex: 1 1 100%;
   flex-wrap: wrap;
   align-items: end;
   gap: var(--s3) var(--s4);
-  max-width: 40rem;
 }
 .live-form-foot {
   display: flex;
@@ -21,9 +20,13 @@
   gap: 0 var(--s4);
   min-height: var(--control);
 }
+.live-form-foot span:empty {
+  display: none;
+}
 .live-form-foot a {
   display: inline-block;
   padding-block: 11px;
+  margin-block: -4px;
 }
 .live-form-problem {
   display: flex;
@@ -33,9 +36,20 @@
   gap: var(--s2) var(--s4);
   padding-block: var(--s2);
 }
-@media (max-width: 44.999em) {
+/* room for the longest count, so that the fields keep their width while the reader types */
+@media (min-width: 80em) {
   .live-form-fields {
-    flex-basis: 100%;
+    flex-basis: 24rem;
+  }
+  .live-form-foot {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    min-width: 16rem;
+  }
+}
+@media (max-width: 44.999em) {
+  .live-form {
+    row-gap: var(--s2);
   }
 }
 @media print {

@@ -13,13 +13,31 @@ export default function startLiveForms(): void {
     startForm(form);
 }
 
+const keptNames = (form: HTMLFormElement) =>
+  new Set([...form.querySelectorAll<HTMLInputElement>('[data-live-kept]')].map(({ name }) => name));
+
 /** The address that the form leads to, without the fields that are empty. */
 function addressOf(form: HTMLFormElement): string {
+  const kept = keptNames(form);
   const query = new URLSearchParams();
   for (const [name, value] of new FormData(form))
-    if (typeof value === 'string' && value.trim()) query.append(name, value.trim());
+    if (typeof value === 'string' && value.trim() && !kept.has(name))
+      query.append(name, value.trim());
+  return new URL(form.action).pathname + toText(query);
+}
+
+/** The same address with what other parts of the page have put into it. */
+function withKept(address: string, form: HTMLFormElement): string {
+  const kept = keptNames(form);
+  const { pathname, searchParams } = new URL(address, location.origin);
+  for (const [name, value] of new URLSearchParams(location.search))
+    if (kept.has(name)) searchParams.append(name, value);
+  return pathname + toText(searchParams);
+}
+
+function toText(query: URLSearchParams): string {
   const text = query.toString().replace(/%2C/g, ',');
-  return new URL(form.action).pathname + (text ? `?${text}` : '');
+  return text && `?${text}`;
 }
 
 function startForm(form: HTMLFormElement) {
@@ -57,7 +75,7 @@ function startForm(form: HTMLFormElement) {
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (!replaceResults(page)) throw new Error('The answer has no results');
       shown = wanted;
-      history.replaceState(history.state, '', wanted);
+      history.replaceState(history.state, '', withKept(wanted, form));
       document.title = page.title;
       settle();
     } catch (error) {

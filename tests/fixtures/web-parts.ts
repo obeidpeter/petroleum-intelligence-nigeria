@@ -9,7 +9,7 @@ export * from '../../src/web/render.tsx';
 
 /** What the browser draws first for an island with these props. */
 export function drawIsland(name: string, props: object): string {
-  const part = (islands as Record<string, ComponentType<object> | undefined>)[name];
+  const part = (islands as unknown as Record<string, ComponentType<object> | undefined>)[name];
   if (!part) throw new RangeError(`There is no island ${name}`);
   return renderToString(h(part, props));
 }

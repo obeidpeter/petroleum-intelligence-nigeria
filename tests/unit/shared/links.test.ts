@@ -74,6 +74,9 @@ test('a link can carry more than its record', () => {
     '/search?q=oil%20%26%20gas,%20%22Bonny%22',
   );
   assert.equal(linkAddress('fees/a', { x: 1 }), '/business/fees?x=1#a');
+  assert.equal(linkAddress('glossary', { q: 'gas' }, 'converter'), '/glossary?q=gas#converter');
+  // A record that has a place of its own on a page keeps it.
+  assert.equal(linkAddress('fees/a', {}, 'top'), '/business/fees#a');
   assert.equal(queryText({ a: '', b: undefined, c: [], d: 0 }), '?d=0');
   assert.equal(queryText({}), '');
 });

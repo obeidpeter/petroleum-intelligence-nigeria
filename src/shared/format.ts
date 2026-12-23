@@ -48,6 +48,24 @@ export function formatFileSize(bytes: number): string {
   return `${formatNumber(bytes / 1_000_000, 1)} MB`;
 }
 
+const scales: readonly (readonly [size: number, name: string])[] = [
+  [1e12, 'trillion'],
+  [1e9, 'billion'],
+  [1e6, 'million'],
+];
+
+/**
+ * A figure of any size with all of its digits and no more: "273 million", "43,500", "0.00629". It
+ * is for a result that is already rounded to what is known. A published figure has formatNumber().
+ */
+export function formatAnySize(value: number): string {
+  const size = Math.abs(value);
+  if (size > 0 && size < 1e-12) return 'less than 0.000000000001';
+  const [scale, name] = scales.find(([least]) => size >= least) ?? [1, ''];
+  const text = (size / scale).toLocaleString('en-NG', { maximumFractionDigits: 12 });
+  return `${value < 0 ? '−' : ''}${text}${name && ` ${name}`}`;
+}
+
 // ---------- Amounts of money ----------
 
 const signs = { NGN: '₦', USD: 'US$' };

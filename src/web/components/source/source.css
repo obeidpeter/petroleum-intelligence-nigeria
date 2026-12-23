@@ -11,10 +11,9 @@
 .source-list li:last-child {
   border-bottom-color: var(--ink);
 }
+/* an inline link, so that the place in the document follows its last word */
 .source-list a {
-  display: inline-block;
   padding-block: 4px;
-  margin-block: -4px;
 }
 .source-about {
   font-size: var(--t-note);
@@ -23,6 +22,5 @@
 @media (max-width: 44.999em) {
   .source-list a {
     padding-block: 11px;
-    margin-block: -9px;
   }
 }

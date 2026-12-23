@@ -99,14 +99,14 @@ function mapQuery(id: string): Query {
 }
 
 /**
- * The address for a link in the data, with more values after the "?" if there are any. An https
- * address is returned as it is.
+ * The address for a link in the data, with more values after the "?" if there are any, and with the
+ * id of an element on that page. An https address is returned as it is.
  */
-export function linkAddress(link: string, query: Query = {}): string {
+export function linkAddress(link: string, query: Query = {}, place?: string): string {
   if (link.startsWith('https://')) return link;
   const parsed = parseSiteLink(link);
   if (!parsed) throw new RangeError(`"${link}" is not a page of this site or an https address`);
-  const { path, query: own, hash } = addresses[parsed.page](parsed.id);
+  const { path, query: own, hash = place } = addresses[parsed.page](parsed.id);
   return path + queryText({ ...own, ...query }) + (hash ? `#${hash}` : '');
 }
 

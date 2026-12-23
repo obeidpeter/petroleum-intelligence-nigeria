@@ -14,6 +14,11 @@ interface Props {
   /** True when a filter is set. Then a link leads back to the whole list. */
   filtered: boolean;
   /**
+   * Values in the address that belong to another part of the page, such as a calculator. They stay
+   * there when a filter changes.
+   */
+  keep?: Readonly<Record<string, string>>;
+  /**
    * The fields, each in a FilterItem. They have names from the parameters of the page, and a field
    * for "everything" has the empty text as its value, which is left out of the address.
    */
@@ -26,7 +31,15 @@ interface Props {
  * for the same address while the reader types and puts the new results in place, so a page needs no
  * filter code of its own.
  */
-export const LiveForm = ({ results, action, label, count, filtered, children }: Props) => (
+export const LiveForm = ({
+  results,
+  action,
+  label,
+  count,
+  filtered,
+  keep = {},
+  children,
+}: Props) => (
   <form
     class="live-form"
     method="get"
@@ -35,6 +48,9 @@ export const LiveForm = ({ results, action, label, count, filtered, children }: 
     data-live-form={results}
     autocomplete="off"
   >
+    {Object.entries(keep).map(([name, value]) => (
+      <input type="hidden" name={name} value={value} data-live-kept key={name} />
+    ))}
     <div class="live-form-fields">{children}</div>
     <div class="live-form-foot">
       <Button type="submit" data-without-script>

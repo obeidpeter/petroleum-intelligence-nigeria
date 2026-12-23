@@ -24,7 +24,7 @@ interface Props<Name extends keyof Islands> {
  */
 export function Island<Name extends keyof Islands>({ of, props, when, ...look }: Props<Name>) {
   const name = String(of);
-  const Part = (islands as Record<string, ComponentType<object> | undefined>)[name];
+  const Part = (islands as unknown as Record<string, ComponentType<object> | undefined>)[name];
   const scripts = useContext(IslandScripts)[name] ?? [];
   if (!Part) throw new RangeError(`There is no island ${name}`);
   const given = props as object;

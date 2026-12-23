@@ -1,0 +1,31 @@
+// Cuts texts of the records to the length that a list, a title or a description has room for.
+
+/** Points that end no sentence: "U.S. Geological Survey", "No. 6", "e.g. diesel". */
+const abbreviation =
+  /(?:^|[\s(])(?:\p{Lu}|(?:\p{Lu}\.)+\p{Lu}|Nos?|St|Dr|Mr|Mrs|Ltd|e\.g|i\.e|cf)\.$/u;
+
+/** The first sentence of a text, with its full stop. */
+export function firstSentence(text: string): string {
+  for (const { index, 0: end } of text.matchAll(/[.?!][”"’)]?(?=\s+[\p{Lu}\p{N}“"‘(])/gu)) {
+    const sentence = text.slice(0, index + end.length);
+    if (!abbreviation.test(sentence)) return sentence;
+  }
+  return text;
+}
+
+/** The text itself when it is short enough. Otherwise it ends after a whole word, with "…". */
+export function shorten(text: string, most: number): string {
+  if (text.length <= most) return text;
+  const cut = text.slice(0, most);
+  const end = cut.lastIndexOf(' ');
+  return `${cut.slice(0, end > most / 2 ? end : most - 1).replace(/[\s,;:.(–-]+$/, '')}…`;
+}
+
+/** As much of a text as fits into the description of a page. */
+export const toDescription = (text: string): string => shorten(text, 160);
+
+/** The name of a record with the first of the endings that fits into the title of a page. */
+export function toTitle(name: string, ...endings: readonly string[]): string {
+  const ending = endings.find((item) => name.length + item.length <= 65) ?? '';
+  return shorten(name + ending, 65);
+}

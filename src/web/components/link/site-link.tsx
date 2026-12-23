@@ -14,11 +14,17 @@ export interface LinkLook {
 /**
  * A link to a page of this site: <SiteLink to="glossary/condensate">. It is the only way to write
  * one, so that src/shared/links.ts alone knows the addresses. `query` adds to what follows the "?",
- * as in <SiteLink to="explore" query={{ s: ['crude', 'gas'] }}>.
+ * as in <SiteLink to="explore" query={{ s: ['crude', 'gas'] }}>, and `place` is the id of an element
+ * on that page.
  */
-export function SiteLink({ to, query, ...look }: LinkLook & { to: string; query?: Query }) {
+export function SiteLink({
+  to,
+  query,
+  place,
+  ...look
+}: LinkLook & { to: string; query?: Query; place?: string }) {
   if (to.startsWith('https:')) throw new RangeError(`${to} is another site. Use ExternalLink.`);
-  return <a {...look} href={linkAddress(to, query)} />;
+  return <a {...look} href={linkAddress(to, query, place)} />;
 }
 
 /**
