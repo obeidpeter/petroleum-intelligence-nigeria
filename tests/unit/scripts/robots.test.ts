@@ -50,6 +50,7 @@ test('wildcards, the end sign, queries and escaped characters', () => {
     ['/*?q=', '/search?q=oil', false],
     ['/upload/', '/%75pload/x', false],
     ['/caf%C3%A9', '/café', false],
+    ['/café', '/caf%C3%A9', false],
     ['/', '/%', false],
     ['/my%20files/', '/my%20files/a%E9.pdf', false],
     ['/my%20files/%ZZ', '/my%20files/%ZZ', false],

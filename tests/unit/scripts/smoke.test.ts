@@ -149,6 +149,7 @@ test('the answer of the new assistant is understood too', async (t) => {
     ],
     [stats({ value: 5, unit: 'kb/d' }, 'February 2025 recorded 1,100.00 kb/d.'), 1],
     [stats('February 2025 recorded 1,100.00 kb/d.'), 0],
+    [stats('After 1,000.00 kb/d in January, February 2025 recorded 1,100.00 kb/d.'), 0],
   ] as const) {
     const address = await serve(t, (request) =>
       request.method === 'POST' && request.url === '/api/ask' ? json(body) : goodSite(request),

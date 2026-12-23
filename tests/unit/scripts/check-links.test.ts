@@ -258,6 +258,23 @@ test('requests to a host come one at a time, with a pause after each', async (t)
   for (const pause of pauses(times)) assert.ok(pause >= pauseMs - 5, `a pause of ${pause} ms`);
 });
 
+test('requests to a host also wait for each other when they come from several places', async (t) => {
+  let open = 0;
+  let most = 0;
+  const slowly: Page = (_, response) => {
+    most = Math.max(most, ++open);
+    setTimeout(() => {
+      open--;
+      response.end();
+    }, 30);
+  };
+  // Two ports are visited side by side, but they belong to one host.
+  const sites = [await site(t, { '/a': slowly }), await site(t, { '/a': slowly })];
+  const results = await check(sites.map(({ origin }) => `${origin}/a`));
+  assert.ok(results.every(({ outcome }) => outcome === 'ok'));
+  assert.equal(most, 1);
+});
+
 test('the pause is kept after a lost connection too', async (t) => {
   const { origin, times } = await site(t, { '/lost': ({ socket }) => void socket.destroy() });
   await checkOne(`${origin}/lost`, { pauseMs: 60 });
@@ -362,6 +379,7 @@ test('the list closes the places that asked for it, however the address is writt
     'https://www.nuprc.gov.ng/x/..%2fupload/report.pdf',
     'https://www.nuprc.gov.ng/x/%252e%252e%252fupload/report.pdf',
     'https://www.nuprc.gov.ng/upload/..%2freport.pdf',
+    'https://www.nuprc.gov.ng/%75pload/..%2freport.pdf',
     'https://www.nuprc.gov.ng//upload/report.pdf',
     'https://www.nuprc.gov.ng/about/../api/reports',
     'https://br2025.nuprc.gov.ng/',
