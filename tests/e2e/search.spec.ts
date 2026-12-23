@@ -1,5 +1,6 @@
 // What a reader does with the search: the suggestions below the field, and the page of results. What
 // is found for which words is checked in tests/unit/web/pages/search.test.ts.
+import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, expectNoSidewaysScrolling, test } from './fixtures.ts';
 import { readAll } from './site-data.ts';
@@ -206,6 +207,34 @@ test('a reader narrows the results to one kind and comes back', async ({ page })
   await expect(page).toHaveURL('/search?q=gas');
   expect(await page.locator('#results h3').count()).toBeGreaterThan(3);
 });
+
+for (const colorScheme of ['light', 'dark'] as const)
+  test(`results and suggestions in the ${colorScheme} theme can be used by everybody`, async ({
+    page,
+  }) => {
+    test.slow();
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    const problems = async () => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.target.join(' ')}`);
+    };
+    for (const words of ['condensate', 'dangoti refinery', 'petrol price', 'kilishi']) {
+      await page.goto(`/search?q=${encodeURIComponent(words)}`);
+      expect(await problems(), words).toEqual([]);
+      await page.setViewportSize({ width: 320, height: 640 });
+      await expectNoSidewaysScrolling(page);
+      await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+      await page.setViewportSize({ width: 640, height: 640 });
+      await expectNoSidewaysScrolling(page);
+    }
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/search');
+    await field(page).pressSequentially('condesate');
+    await expect(options(page).first()).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    expect(await problems(), 'suggestions').toEqual([]);
+    await expectNoSidewaysScrolling(page);
+  });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
