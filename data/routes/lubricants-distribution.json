@@ -89,7 +89,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -417,7 +418,8 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      }
+      },
+      "step": "blending-plant"
     },
     {
       "id": "plant-operate",
@@ -432,7 +434,8 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      }
+      },
+      "step": "blending-plant"
     },
     {
       "id": "plant-operate-processing",
@@ -445,7 +448,8 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      }
+      },
+      "step": "blending-plant"
     },
     {
       "id": "plant-costs",

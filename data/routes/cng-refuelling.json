@@ -45,7 +45,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",

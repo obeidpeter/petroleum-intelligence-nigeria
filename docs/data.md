@@ -139,6 +139,7 @@ Some costs are alternatives, such as the classes of a licence, and some come lat
 - `start` holds the options to begin with: the smallest usual way to start, not a guess about the reader.
 - A cost with `when: { "choice": "licence-class", "option": "nationwide" }` counts only when that option is picked. A cost without `when` applies to everyone.
 - A cost with `optional: true` is one that the regulator or its fee schedule asks for only in some cases. Its `note` says when.
+- A cost with `step` is explained at that permit, although the permit does not name its fee: the reservation of a name belongs to the registration of the company. Leave it out when no permit explains the fee.
 
 A route with choices has no `startup`. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
 

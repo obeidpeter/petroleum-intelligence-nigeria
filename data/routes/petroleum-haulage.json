@@ -43,7 +43,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -130,7 +131,8 @@
         "row": "fourth-4-8-downstream"
       },
       "note": "The schedule lists this fee for “storage tanks, BRV tanks etc.”, payable as required. It does not explain BRV, which is read here as bulk road vehicle. An integrity test authorisation, at ₦100,000 a tank, is listed for storage, vessel and pressure tanks. Ask NMDPRA which one your truck needs, and how often.",
-      "optional": true
+      "optional": true,
+      "step": "truck-approval"
     },
     {
       "id": "truck",

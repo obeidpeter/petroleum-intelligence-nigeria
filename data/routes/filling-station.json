@@ -22,7 +22,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -104,7 +105,8 @@
         "quantity": 1
       },
       "optional": true,
-      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it."
+      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it.",
+      "step": "safety-clearance"
     },
     {
       "id": "lto",

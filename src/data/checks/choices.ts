@@ -41,12 +41,17 @@ function checkOptions({ choices = [], costs, startup }: Route, tell: Tell) {
   });
 }
 
-function checkCosts({ choices = [], costs, startup }: Route, tell: Tell) {
-  costs.forEach(({ when, optional, note }, index) => {
+function checkCosts({ choices = [], costs, permits, startup }: Route, tell: Tell) {
+  costs.forEach(({ when, optional, note, step }, index) => {
     const field = `costs[${index}]`;
     if (optional && startup) tell(`${field}.optional`, 'a route with a total counts every cost');
     if (optional && !note) tell(`${field}.note`, 'an optional cost needs a note that says when');
     if (when) checkOption(when, choices, `${field}.when`, tell);
+    if (!step) return;
+    const permit = permits.find(({ id }) => id === step);
+    if (!permit) tell(`${field}.step`, `there is no permit "${step}"`);
+    else if (permit.when && !(when && permit.when.some((option) => isSame(option, when))))
+      tell(`${field}.step`, `"${step}" does not belong to every option that this cost belongs to`);
   });
 }
 
@@ -92,6 +97,7 @@ function checkSteps({ choices = [], costs, permits }: Route, tell: Tell) {
   });
 }
 
+const isSame = (a: Option, b: Option) => a.choice === b.choice && a.option === b.option;
 const nameOf = ({ choice, option }: Option) => `${choice}/${option}`;
 
 function checkCharges({ costs }: Route, fees: FeeTable[], tell: Tell) {

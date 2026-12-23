@@ -435,6 +435,8 @@ export const routeSchema = z.strictObject({
         when: optional(optionSchema),
         /** The regulator asks for it only in some cases. The note says when. */
         optional: optional(z.literal(true)),
+        /** The permit whose text explains this fee, when the permit does not name the fee itself. */
+        step: optional(id),
       }),
     )
     .min(1),

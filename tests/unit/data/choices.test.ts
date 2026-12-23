@@ -94,6 +94,16 @@ test('several options may apply, or none', () => {
     );
 });
 
+test('a cost can stand at a step that does not name its fee', () => {
+  assert.deepEqual(
+    problemsAfter(({ costs }) => {
+      costs[4]!.step = 'registration';
+      costs[2]!.step = 'visit';
+    }),
+    [],
+  );
+});
+
 const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, problem: RegExp][] =
   [
     [
@@ -140,6 +150,16 @@ const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, p
       'a cost of no option',
       ({ costs }) => (costs[4]!.when = { choice: 'size', option: 'huge' }),
       /costs\[4\]\.when\.option: "size" has no option "huge"/,
+    ],
+    [
+      'a cost at no step',
+      ({ costs }) => (costs[4]!.step = 'visa'),
+      /costs\[4\]\.step: there is no permit "visa"/,
+    ],
+    [
+      'a cost for everyone at a step for some',
+      ({ costs }) => (costs[4]!.step = 'visit'),
+      /costs\[4\]\.step: "visit" does not belong to every option/,
     ],
     [
       'an optional cost without a note',

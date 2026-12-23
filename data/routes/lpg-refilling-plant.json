@@ -48,7 +48,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -81,7 +82,8 @@
         "row": "fourth-4-5-downstream"
       },
       "optional": true,
-      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate."
+      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate.",
+      "step": "licence-to-construct"
     },
     {
       "id": "lte-t1",
@@ -246,7 +248,8 @@
         "choice": "plant-size",
         "option": "up-to-60-tonnes"
       },
-      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not define a retail outlet, but the 2024 Fees Regulations list LPG refilling plants under gas retailing. So plan for the plan and its fee, and ask NMDPRA to confirm. The consultant’s fee is separate."
+      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not define a retail outlet, but the 2024 Fees Regulations list LPG refilling plants under gas retailing. So plan for the plan and its fee, and ask NMDPRA to confirm. The consultant’s fee is separate.",
+      "step": "site-approval"
     },
     {
       "id": "lte-t4",
@@ -316,7 +319,8 @@
         "choice": "plant-size",
         "option": "up-to-300-tonnes"
       },
-      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not define a retail outlet, but the 2024 Fees Regulations list LPG refilling plants under gas retailing. So plan for the plan and its fee, and ask NMDPRA to confirm. The consultant’s fee is separate."
+      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not define a retail outlet, but the 2024 Fees Regulations list LPG refilling plants under gas retailing. So plan for the plan and its fee, and ask NMDPRA to confirm. The consultant’s fee is separate.",
+      "step": "site-approval"
     },
     {
       "id": "pressure-test",
@@ -337,7 +341,8 @@
         "row": "second-16-6"
       },
       "note": "Only for a buried tank.",
-      "optional": true
+      "optional": true,
+      "step": "tank-tests"
     },
     {
       "id": "safety-equipment",

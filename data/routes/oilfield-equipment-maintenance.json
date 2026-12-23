@@ -108,7 +108,11 @@
           "source": "nmdpra-service",
           "locator": "3.2.2 and Table 3-2"
         }
-      ]
+      ],
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      }
     },
     {
       "id": "upstream-service-permit",
@@ -180,7 +184,8 @@
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Second Schedule, Table 19, page B879"
         }
-      ]
+      ],
+      "optional": true
     },
     {
       "id": "nogic-jqs",
