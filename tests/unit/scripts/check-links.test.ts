@@ -384,6 +384,12 @@ test('the list closes the places that asked for it, however the address is writt
     'https://www.nuprc.gov.ng/about/../api/reports',
     'https://br2025.nuprc.gov.ng/',
     'https://br2025.nuprc.gov.ng/robots.txt',
+    'https://ncdmb.gov.ng/',
+    'https://www.ncdmb.gov.ng/services',
+    'https://cms1977.nnpcgroup.com/',
+    'https://download.geonames.org/export/dump/NG.zip',
+    'https://opacrefineries.com/',
+    'https://www.yinson.com/',
   ];
   for (const url of closed) assert.equal(isKeptOut(new URL(url), keepOut), true, url);
   const open = [
