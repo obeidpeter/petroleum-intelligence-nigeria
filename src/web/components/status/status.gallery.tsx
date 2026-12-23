@@ -9,7 +9,7 @@ const statuses = ['reported', 'provisional', 'revised', 'missing', 'not_yet_publ
 export default {
   title: 'Status and lines',
   about:
-    'A mark and its word, always both. A month that the publisher printed without a figure is not the same as one that is not published yet.',
+    'A mark and its word, always both. A month whose file has no usable figure is not the same as one that is not published yet.',
   examples: [
     {
       name: 'The five statuses',
