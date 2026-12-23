@@ -30,6 +30,6 @@ export const page: Handler = async (context) => {
   const tag = `${version}-${dateInLagos(moment)}-${await hashOf(url.href)}`;
   const headers = { ETag: `"${tag}"`, 'Cache-Control': cacheControl.page };
   if (hasCurrentCopy(request, tag)) return new Response(null, { status: 304, headers });
-  // The answer to HEAD has no content, so none is written.
-  return html(request.method === 'HEAD' ? '' : result.html(), 200, headers);
+  // Written for HEAD as well: only then does a check with HEAD see that a page fails.
+  return html(result.html(), 200, headers);
 };
