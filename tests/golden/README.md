@@ -14,6 +14,7 @@ Expected figures are rules, such as "the highest month of crude oil in 2026". Th
 
 `npm run test:golden` may miss its thresholds after new figures, although no code has changed. Run it with `GOLDEN_SHOW=all` before and after, and compare the lists.
 
+- Many cases name the source of a series in `cites`. They fail when the series has a source with another id, so update the existing source file where you can, as the main README describes. After a change of id, correct `cites`.
 - A case marked `flips` may expect the old state, for example that a month is not published. Correct what it expects.
 - The first assistant answers some questions with the latest month whatever was asked. Such an answer is right only while that month is the latest. It also reads a month without a year as one in the year of the latest figure. If nothing else has changed, set `thresholds.json` to the new result, and say so in the commit.
 

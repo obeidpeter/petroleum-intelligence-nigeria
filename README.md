@@ -47,7 +47,13 @@ The build first checks everything in `data/`: the form of each file, the referen
 ## Refresh public data
 
 1. Check the regulator publications linked in the files in `data/sources/`. Keep each verified source release in the steward's controlled evidence archive. Record a publication date, reporting period, methodology, geography, units, limitations, reuse and cadence. Retain a copy and checksum under the regulator's reuse terms.
-2. For a new source, add `data/sources/<id>.json`. Keep older sources while a record still names them. Enter only verified national monthly observations. List every month from the first to the last. Zero is a figure; a month without one has the value `null` and the status `missing`, or `not_yet_published`. Use the source's stated provisional or reported status and record documented revisions.
+2. Correct the source before the import. The site credits every figure of a series to the `source` in its file in `data/series/`, and the import does not change that.
+
+   - When the publisher replaces the document, for example with one that adds a month, update the file in `data/sources/` that the series names: `title`, `url`, `published`, `period`, `method`, `gaps`, `checkedOn` and `link`. This is the usual case, and the id stays the same.
+   - For a source of another kind, add `data/sources/<id>.json` and set `source` to its id in each series that now comes from it. The import refuses a source that no record names. Keep the older one while a record still names it.
+
+   Enter only verified national monthly observations. List every month from the first to the last. Zero is a figure; a month without one has the value `null` and the status `missing`, or `not_yet_published`. Use the source's stated provisional or reported status and record documented revisions.
+
 3. Prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
 
    ```json
