@@ -15,7 +15,7 @@ Give all the years together, because the table is replaced as a whole. A file th
 npm run ingest -- world-bank-flaring 2020.xlsx 2021.xlsx --url <address of the new file> --retrieved 2027-01-15
 ```
 
-A table names one release, the one of the newest file. To get a release record for an earlier year as well, load the files one after the other: first 2020, then 2020 and 2021 together.
+Each row of the table names the release of its own file, and each file gets a release record.
 
 The files for 2017 to 2019 have not been opened. The extractor knows the sheets and headings of 2020 and 2021, and stops at others. Look at an older file first, and then add its layout to `layouts` with a test.
 
@@ -23,6 +23,8 @@ The files for 2017 to 2019 have not been opened. The extractor knows the sheets 
 
 - The name and the code of the country give the same volume.
 - The flares of 2020 add up to the volume and the number that the file prints for Nigeria. The file for 2021 prints no totals.
+- The files for 2020 and 2021 give the volume and the number of flares that were added up by hand (`reviewed` in the extractor). If the World Bank replaces one of them, find out what changed and correct the numbers there.
+- A file for another year that prints no totals is compared with the year before: the volume and the number of flares may differ by 25%. Add its figures to `reviewed` once a second person or script has confirmed them.
 - Every flare has a known type, a volume and a place in Nigeria or its waters, and none is listed twice.
 - There is no gap between the years.
 

@@ -47,6 +47,15 @@ const layouts: { flares: string; countries?: string; other?: string[]; headings:
   ],
 ];
 
+/**
+ * What a person added up, with a second script, from the file of each year. Another file for one of
+ * these years has to give the same, or somebody has to find out why it does not.
+ */
+const reviewed: Record<number, { volume: number; count: number }> = {
+  2020: { volume: 7.196122, count: 197 },
+  2021: { volume: 6.637464, count: 181 },
+};
+
 interface Flare {
   volume: number;
   type: string;
@@ -60,6 +69,8 @@ interface Year {
   total: number;
   production: number;
   count: number;
+  /** The file has a total for each country, which the flares were compared with. */
+  hasTotals: boolean;
   checks: Check[];
 }
 
@@ -78,7 +89,6 @@ export default {
     });
     const last = years.at(-1);
     return {
-      // A table names one release. That is the newest file, and the files before it only add rows.
       documents: years.map(({ file, year }) => ({
         file,
         release: {
@@ -91,7 +101,8 @@ export default {
           tables: [
             {
               table: 'flaring-satellite',
-              asOf: `${year}-12-31`,
+              covers: { from: `${years[0]?.year}-01`, to: `${year}-12` },
+              rowFiles: years.map((row) => row.file),
               rows: years.map((row) => [
                 row.year,
                 roundTo(row.total, 4),
@@ -103,10 +114,50 @@ export default {
           ],
         }),
       })),
-      checks: years.flatMap(({ checks }) => checks),
+      checks: years.flatMap((row, index) => [...row.checks, ...compareYear(row, years[index - 1])]),
     };
   },
 } satisfies Extractor;
+
+/**
+ * A file that prints no totals cannot show that a flare is missing or that the unit has changed. So
+ * its figures are compared with those a person added up, or else with the year before.
+ */
+function compareYear({ file, year, total, count, hasTotals }: Year, before?: Year): Check[] {
+  const known = reviewed[year];
+  if (known)
+    return [
+      compare(
+        `${year}: the flares give the volume that was added up by hand`,
+        [{ at: 'Nigeria', found: roundTo(total, 6), expected: known.volume }],
+        0,
+        { unit: 'billion cubic metres' },
+      ),
+      compare(
+        `${year}: there are as many flares as were counted by hand`,
+        [{ at: 'Nigeria', found: count, expected: known.count }],
+        0,
+        { unit: 'flares' },
+      ),
+    ];
+  if (hasTotals) return [];
+  expectLayout(
+    before,
+    `${file.name}: the file prints no totals, so give the file for ${year - 1} too, to compare them`,
+  );
+  const ofBefore = (now: number, then: number) => (then ? roundTo((100 * now) / then, 1) : 0);
+  return [
+    compare(
+      `${year}: the volume and the number of flares are near those of ${before.year}`,
+      [
+        { at: 'volume', found: ofBefore(total, before.total), expected: 100 },
+        { at: 'flares', found: ofBefore(count, before.count), expected: 100 },
+      ],
+      25,
+      { unit: `% of ${before.year}` },
+    ),
+  ];
+}
 
 function readYear(file: InputFile): Year {
   const sheets = readWorkbook(file.bytes).filter(({ hidden }) => !hidden);
@@ -170,7 +221,6 @@ function readYear(file: InputFile): Year {
   const all = parts.flatMap(({ own }) => own);
   expectLayout(all.length, 'there are no flares in Nigeria');
   const total = sumOf(all);
-  // The file of 2021 prints no totals, so the two columns with the country are all it can confirm.
   const checks = [
     compare(
       `${year}: the name and the code of the country give the same volume`,
@@ -218,6 +268,7 @@ function readYear(file: InputFile): Year {
     total,
     production: sumOf(all.filter(({ type }) => isProduction[type])),
     count: all.length,
+    hasTotals: printed.length > 0,
     checks,
   };
 }

@@ -17,6 +17,7 @@ interface Flare {
   volume?: FixtureCell;
   type?: string;
 }
+// The years are made up too, because the figures of 2020 and 2021 are known to the extractor.
 let nextId = 1;
 const flare = (type: string, volume: FixtureCell, more: Flare = {}): Required<Flare> => ({
   country: 'Nigeria',
@@ -34,7 +35,7 @@ const abroad = flare('refinery', 9, { country: 'Exampleland', code: 'EXA', lat: 
 const listOnly = (
   flares: readonly Required<Flare>[],
   {
-    year = 2021,
+    year = 2031,
     headings = ['Country', 'ISO Code', 'ID #', 'Latitude', 'Longitude', 'BCM #', 'Type'],
   } = {},
 ): FixtureSheet[] => [
@@ -63,7 +64,7 @@ type Part = (typeof parts)[number];
 function withTotals(
   lists: Partial<Record<Part, Required<Flare>[]>>,
   totals: Partial<Record<Part, FixtureCell[]>>,
-  year = 2020,
+  year = 2030,
 ): FixtureSheet[] {
   const flares =
     'Country|ISO Code|Catalog ID|ID #|Latitude|Longitude|BCM #|Avg. temp., K|Ellipticity|Detection frequency #|Clear Obs.|Type';
@@ -102,42 +103,37 @@ const upstream = () => [
   flare('upstream gas', 0.5),
   flare('upstream oil', 0),
 ];
-const file2021 = () =>
-  listOnly([
-    abroad,
-    ...upstream(),
-    flare('lng', 0.125),
-    flare('gpp', 0.00004),
-    flare('refinery', 0),
-  ]);
-const file2020 = (volume = 2.75, count = 3) =>
+const listFile = () =>
+  listOnly([abroad, ...upstream(), flare('lng', 0.125), flare('refinery', 0.00004)]);
+const totalsFile = (volume = 2.75, count = 3) =>
   withTotals(
     { upstream: upstream(), 'gas downstream': [flare('gpp', 0.25)], 'oil downstream': [abroad] },
     { upstream: [volume, count], 'gas downstream': [0.25, 1] },
   );
 
-test('the flares in Nigeria are added up by year, and the newest file gives the table', async () => {
+test('the flares in Nigeria are added up by year, and each row names its file', async () => {
   // The order of the files does not matter.
-  const { documents, checks } = await read(file2021(), file2020());
+  const { documents, checks } = await read(listFile(), totalsFile());
   assert.deepEqual(
     documents.map(({ release, tables }) => [release, tables?.length ?? 0]),
-    [2020, 2021].map((year) => [
+    [2030, 2031].map((year) => [
       {
         id: `wb-gas-flaring-${year}`,
         source: 'wb-gas-flaring-catalog',
         title: `World Bank gas flaring volumes, ${year}`,
         covers: { from: `${year}-01`, to: `${year}-12` },
       },
-      year === 2021 ? 1 : 0,
+      year === 2031 ? 1 : 0,
     ]),
   );
   assert.deepEqual(documents[1]?.tables, [
     {
       table: 'flaring-satellite',
-      asOf: '2021-12-31',
+      covers: { from: '2030-01', to: '2031-12' },
+      rowFiles: documents.map(({ file }) => file),
       rows: [
-        [2020, 3, 2.75, 0.25, 4],
-        [2021, 2.875, 2.75, 0.125, 6],
+        [2030, 3, 2.75, 0.25, 4],
+        [2031, 2.875, 2.75, 0.125, 5],
       ],
     },
   ]);
@@ -148,6 +144,7 @@ test('the flares in Nigeria are added up by year, and the newest file gives the 
       [4, true],
       [4, true],
       [1, true],
+      [2, true],
     ],
   );
 });
@@ -155,26 +152,58 @@ test('the flares in Nigeria are added up by year, and the newest file gives the 
 test('a total or a number of flares that differs from the printed one fails', async () => {
   const results = async (workbook: FixtureSheet[]) =>
     (await read(workbook)).checks.map(({ ok }) => ok);
-  assert.deepEqual(await results(file2020(2.76)), [true, false, true]);
-  assert.deepEqual(await results(file2020(2.75, 2)), [true, true, false]);
+  assert.deepEqual(await results(totalsFile(2.76)), [true, false, true]);
+  assert.deepEqual(await results(totalsFile(2.75, 2)), [true, true, false]);
   // Nigeria is not in the list of countries, and has flares all the same.
   assert.deepEqual(await results(withTotals({ upstream: upstream() }, {})), [true, false, false]);
 });
 
 test('a flare whose country and code differ fails the check', async () => {
   const { checks } = await read(
+    totalsFile(),
     listOnly([...upstream(), flare('upstream oil', 0.5, { code: 'EXA' })]),
   );
-  assert.deepEqual(
-    checks.map(({ difference, ok }) => [difference, ok]),
-    [[0.5, false]],
-  );
+  assert.deepEqual([checks[3]?.difference, checks[3]?.ok], [0.5, false]);
 });
 
 test('a hidden sheet is not read', async () =>
-  assert.deepEqual(await rowsOf([...file2021(), { name: 'Draft', hidden: true, rows: [['x']] }]), [
-    [2021, 2.875, 2.75, 0.125, 6],
-  ]));
+  assert.deepEqual(
+    await rowsOf(totalsFile(), [...listFile(), { name: 'Draft', hidden: true, rows: [['x']] }]),
+    await rowsOf(totalsFile(), listFile()),
+  ));
+
+const lastCheck = async (...workbooks: FixtureSheet[][]) =>
+  (await read(...workbooks)).checks.at(-1);
+
+test('without printed totals, a year far from the one before it fails', async () => {
+  // Of 4 flares with 3 billion cubic metres in 2030.
+  const like = (flares: number, volume: number) =>
+    listOnly(Array.from({ length: flares }, () => flare('upstream oil', volume / flares)));
+  const near = await lastCheck(totalsFile(), like(5, 2.4));
+  assert.deepEqual([near?.ok, near?.difference], [true, 25]);
+  // Half of the flares are gone.
+  assert.equal((await lastCheck(totalsFile(), like(2, 3)))?.ok, false);
+  // Billion cubic feet instead of metres.
+  assert.equal((await lastCheck(totalsFile(), like(4, 3 * 35.3)))?.ok, false);
+  await assert.rejects(
+    read(listFile()),
+    /^LayoutError: file-0: the file prints no totals, so give the file for 2030 too/,
+  );
+});
+
+test('2020 and 2021 have to give what was added up by hand', async () => {
+  const like = (year: number, count: number, volume: number) =>
+    listOnly(
+      Array.from({ length: count }, () => flare('upstream oil', volume / count)),
+      { year },
+    );
+  const results = async (workbook: FixtureSheet[]) =>
+    (await read(workbook)).checks.slice(1).map(({ ok }) => ok);
+  assert.deepEqual(await results(like(2020, 197, 7.196122)), [true, true]);
+  assert.deepEqual(await results(like(2021, 181, 6.637464)), [true, true]);
+  assert.deepEqual(await results(like(2021, 182, 6.637464)), [true, false]);
+  assert.deepEqual(await results(like(2021, 181, 6.637564)), [false, true]);
+});
 
 const only = (type: string, volume: FixtureCell, more?: Flare) => () => [
   listOnly([flare(type, volume, more)]),
@@ -187,7 +216,7 @@ const layouts: [name: string, files: () => FixtureSheet[][], message: RegExp][] 
         headings: ['Country', 'ISO Code', 'ID #', 'Latitude', 'Longitude', 'BCM #', 'Kind'],
       }),
     ],
-    /^file-0: the sheet "2021 Global Gas Flaring Volumes": column 7 is "Kind", not "Type"$/,
+    /^file-0: the sheet "2031 Global Gas Flaring Volumes": column 7 is "Kind", not "Type"$/,
   ],
   [
     'a column is missing',
@@ -209,15 +238,15 @@ const layouts: [name: string, files: () => FixtureSheet[][], message: RegExp][] 
   ],
   [
     'the headings give two years',
-    () => [[...file2021(), ...file2020()]],
-    /the headings give several years: 2021, 2020$/,
+    () => [[...listFile(), ...totalsFile()]],
+    /the headings give several years: 2031, 2030$/,
   ],
   [
     'a sheet is new',
-    () => [[...file2021(), { name: 'Notes', rows: [['x']] }]],
+    () => [[...listFile(), { name: 'Notes', rows: [['x']] }]],
     /these sheets are not those of 2020 or 2021: ReadMe, .*, Notes$/,
   ],
-  ['a sheet is missing', () => [file2020().slice(0, -1)], /these sheets are not those of/],
+  ['a sheet is missing', () => [totalsFile().slice(0, -1)], /these sheets are not those of/],
   [
     'the type of a flare is new',
     only('offshore', 1),
@@ -245,13 +274,13 @@ const layouts: [name: string, files: () => FixtureSheet[][], message: RegExp][] 
   ],
   [
     'two files are for the same year',
-    () => [file2021(), listOnly(upstream())],
-    /^file-0 and file-1 are both for 2021$/,
+    () => [listFile(), listOnly(upstream())],
+    /^file-0 and file-1 are both for 2031$/,
   ],
   [
     'a year between two files is missing',
-    () => [file2020(), listOnly(upstream(), { year: 2022 })],
-    /^there is no file for 2021$/,
+    () => [totalsFile(), listOnly(upstream(), { year: 2032 })],
+    /^there is no file for 2031$/,
   ],
 ];
 for (const [name, files, message] of layouts)
@@ -279,4 +308,13 @@ test('the note that compares 2021 with NUPRC agrees with the series and with the
   const months = flared.observations.filter(({ period }) => period.startsWith('2021-'));
   assert.equal(months.length, 12);
   assert.equal(Math.round(months.reduce((sum, { value }) => sum + (value ?? 0), 0)), volume);
+});
+
+test('each published year names the file of that year', async () => {
+  const { tables, releases } = await loadData(join(root, 'data'));
+  const table = tables.find(({ id }) => id === 'flaring-satellite');
+  assert.deepEqual(
+    table?.rowReleases?.map((id) => releases.find((item) => item.id === id)?.covers.from),
+    table?.rows.map(([year]) => `${year}-01`),
+  );
 });
