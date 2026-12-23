@@ -2,14 +2,15 @@
   "id": "combined",
   "name": "Oil and condensate",
   "shortName": "Oil and condensate",
-  "group": "Oil",
+  "group": "Oil production",
   "aliases": [
     "oil production",
     "oil output",
     "crude oil and condensate",
     "crude and condensate",
     "crude plus condensate",
-    "liquids"
+    "liquids",
+    "total oil production"
   ],
   "unit": "kb/d",
   "quantity": "rate",
@@ -17,7 +18,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "oil",
-  "description": "Crude oil and condensate combined, as a monthly average daily rate. This series is national.",
+  "description": "Crude oil and condensate produced in Nigeria, together, as an average for each day of the month. It is a national figure for all the terminals and streams in NUPRC’s monthly table, which has no figures by state.",
+  "method": "The national daily average that NUPRC prints as the total in its monthly table. It is not added up again. NUPRC heads the table for 2026 “provisional”, so the site marks those months as provisional. For 2025, NUPRC’s annual report later gave reconciled figures. This series is 0.2% to 3.6% above them in single months and 1.7% above them for the year, and the note on each month gives the reconciled figure. For 2024 the report gives reconciled figures for the year only, and this series is 1.8% above the total.",
   "display": {
     "unit": "m b/d",
     "divisor": 1000,
@@ -28,17 +30,168 @@
   },
   "cadence": { "lagDays": 11 },
   "observations": [
-    { "period": "2026-01", "value": 1627.46, "status": "provisional" },
-    { "period": "2026-02", "value": 1483.95, "status": "provisional" },
-    { "period": "2026-03", "value": 1546.09, "status": "provisional" },
-    { "period": "2026-04", "value": 1663.41, "status": "provisional" },
-    { "period": "2026-05", "value": 1700.8, "status": "provisional" },
-    { "period": "2026-06", "value": 1735.4, "status": "provisional" },
-    { "period": "2026-07", "value": 1670.89, "status": "provisional" },
-    { "period": "2026-08", "value": 1677.77, "status": "provisional" },
-    { "period": "2026-09", "value": 1717.03, "status": "provisional" },
-    { "period": "2026-10", "value": 1687.71, "status": "provisional" },
-    { "period": "2026-11", "value": 1716.74, "status": "provisional" },
-    { "period": "2026-12", "value": null, "status": "missing" }
+    { "period": "2024-01", "value": 1643.671, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-02", "value": 1539.609, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-03", "value": 1438.129, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-04", "value": 1447.435, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-05", "value": 1468.57, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-06", "value": 1500.199, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-07", "value": 1533.698, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-08", "value": 1570.681, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-09", "value": 1544.29, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-10", "value": 1538.129, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-11", "value": 1690.485, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-12", "value": 1667.56, "status": "reported", "release": "nuprc-oil-2024" },
+    {
+      "period": "2025-01",
+      "value": 1737.48,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,677.45 kb/d for this month. It puts condensate at 144.31 kb/d, against 198.78 kb/d here."
+    },
+    {
+      "period": "2025-02",
+      "value": 1671.953,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,631.96 kb/d for this month. It puts condensate at 157.33 kb/d, against 206.95 kb/d here."
+    },
+    {
+      "period": "2025-03",
+      "value": 1603.776,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,548.97 kb/d for this month. It puts condensate at 152.33 kb/d, against 202.99 kb/d here."
+    },
+    {
+      "period": "2025-04",
+      "value": 1683.307,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,628.60 kb/d for this month. It puts condensate at 145.78 kb/d, against 197.61 kb/d here."
+    },
+    {
+      "period": "2025-05",
+      "value": 1657.435,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,642.33 kb/d for this month. It puts condensate at 154.03 kb/d, against 204.49 kb/d here."
+    },
+    {
+      "period": "2025-06",
+      "value": 1697.045,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,688.17 kb/d for this month. It puts condensate at 137.77 kb/d, against 191.57 kb/d here."
+    },
+    {
+      "period": "2025-07",
+      "value": 1712.282,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,701.77 kb/d for this month. It puts condensate at 147.79 kb/d, against 204.86 kb/d here."
+    },
+    {
+      "period": "2025-08",
+      "value": 1631.613,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,623.47 kb/d for this month. It puts condensate at 143.63 kb/d, against 197.23 kb/d here."
+    },
+    {
+      "period": "2025-09",
+      "value": 1581.181,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,577.89 kb/d for this month. It puts condensate at 150.51 kb/d, against 191.37 kb/d here."
+    },
+    {
+      "period": "2025-10",
+      "value": 1597.199,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,565.54 kb/d for this month. It puts condensate at 151.22 kb/d, against 196.03 kb/d here."
+    },
+    {
+      "period": "2025-11",
+      "value": 1599.054,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,578.60 kb/d for this month. It puts condensate at 110.12 kb/d, against 163.05 kb/d here."
+    },
+    {
+      "period": "2025-12",
+      "value": 1544.345,
+      "status": "reported",
+      "release": "nuprc-oil-2025",
+      "note": "After reconciliation, NUPRC’s 2025 annual report gives 1,521.38 kb/d for this month. It puts condensate at 80.03 kb/d, against 122.39 kb/d here."
+    },
+    {
+      "period": "2026-01",
+      "value": 1627.46,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-02",
+      "value": 1483.95,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-03",
+      "value": 1546.09,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-04",
+      "value": 1663.41,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-05",
+      "value": 1700.8,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-06",
+      "value": 1735.4,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-07",
+      "value": 1670.89,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-08",
+      "value": 1677.77,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-09",
+      "value": 1717.03,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-10",
+      "value": 1687.71,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 1716.74,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    { "period": "2026-12", "value": null, "status": "not_yet_published" }
   ]
 }

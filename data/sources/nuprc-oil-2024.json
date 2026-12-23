@@ -11,8 +11,8 @@
   "period": "January to December 2024",
   "geography": "Nigeria, national",
   "units": "Barrels per month and barrels per day",
-  "method": "National daily averages are read from page 2 of the file.",
-  "gaps": "The annual report gives a different, reconciled total for 2024. Output is grouped by terminal and stream, not by state.",
+  "method": "The site takes the national daily averages on page 2 and divides them by 1,000.",
+  "gaps": "NUPRC’s 2025 annual report gives reconciled figures for the whole of 2024. Against them, crude oil in this file is 2.2% higher, condensate is 1.1% lower and the total is 1.8% higher. Output is grouped by terminal and stream, not by state.",
   "frequency": "Monthly table, one file a year",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -22,5 +22,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

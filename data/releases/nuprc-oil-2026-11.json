@@ -1,0 +1,13 @@
+{
+  "id": "nuprc-oil-2026-11",
+  "source": "oil",
+  "title": "NUPRC oil production, January to November 2026",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/UPDATED_JAN_TO_NOVEMBER_BOPD_Copy_fc83ddfad4a9778f1a512911.pdf",
+  "sha256": "b782f4de00411862876afefc07f36937c8bdd8972e7cf1b63df6eba3a4b8fee4",
+  "bytes": 341940,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2026-01", "to": "2026-11" },
+  "extractor": "nuprc-oil",
+  "notes": "NUPRC heads this table “provisional”."
+}
