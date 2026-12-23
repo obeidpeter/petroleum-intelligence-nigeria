@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { units } from '../../../src/data/checks/units.ts';
+import { convert, digitsFor, readUnit, whyNotConverted } from '../../../src/shared/conversion.ts';
+
+const close = (found: number | undefined, expected: number, text: string) =>
+  assert.ok(
+    found !== undefined && Math.abs(found - expected) <= Math.abs(expected) * 1e-9,
+    `${text}: ${found}, expected ${expected}`,
+  );
+
+test('units of the same kind convert exactly', () => {
+  const cases: [number, string, string, number][] = [
+    [1716.74, 'kb/d', 'barrels a day', 1_716_740],
+    [1716.74, 'kb/d', 'million barrels a day', 1.71674],
+    [1716.74, 'kb/d', 'm b/d', 1.71674],
+    [1.6, 'mb/d', 'kb/d', 1600],
+    // The Petroleum Industry Act and the trade use 42 US gallons of 231 cubic inches.
+    [1, 'barrels', 'gallons', 42],
+    [1, 'barrels', 'litres', 158.987294928],
+    [1, 'thousand barrels a day', 'cubic metres a day', 158.987294928],
+    [1, 'million litres a day', 'barrels a day', 6289.8107704],
+    [250_000, 'MMSCF', 'Bscf', 250],
+    [250_000, 'MMSCF', 'Tscf', 0.25],
+    [1, 'Mscf', 'cubic feet', 1000],
+    // A foot is exactly 0.3048 metres.
+    [1, 'Bscf', 'million cubic metres', 28.316846592],
+    [2, 'billion cubic feet a day', 'Bscf/d', 2],
+    [3, 'thousand tonnes a day', 'kilograms a day', 3_000_000],
+    [35, 'rigs', 'rigs', 35],
+    [75, 'US$/barrel', 'US$/barrel', 75],
+    [38, '%', '%', 38],
+  ];
+  for (const [value, from, to, expected] of cases) {
+    close(convert(value, from, to), expected, `${value} ${from} to ${to}`);
+    close(convert(expected, to, from), value, `${expected} ${to} to ${from}`);
+  }
+});
+
+test('a daily rate and a volume convert with the number of days only', () => {
+  close(convert(1700, 'kb/d', 'million barrels', 30), 51, 'a month of oil');
+  close(convert(260_400, 'MMSCF', 'Bscf/d', 31), 8.4, 'a day of gas');
+  close(convert(260_400, 'MMSCF', 'cubic metres a day', 31), 237_861_511.37, 'in metres');
+  assert.equal(convert(1700, 'kb/d', 'million barrels'), undefined);
+  assert.match(whyNotConverted('kb/d', 'million barrels') ?? '', /number of days/);
+  assert.equal(convert(1700, 'kb/d', 'million barrels', 0), undefined);
+});
+
+test('a scale alone keeps the unit of the figure', () => {
+  close(convert(1700, 'kb/d', 'million'), 1.7, 'millions');
+  close(convert(250_000, 'MMSCF', 'billion'), 250, 'billions');
+});
+
+test('what cannot be converted has a reason', () => {
+  const cases: [string, string, RegExp][] = [
+    ['kb/d', 'tonnes a day', /density/],
+    ['kb/d', 'tonnes', /density/],
+    ['thousand tonnes a day', 'barrels a day', /density/],
+    ['MMSCF', 'barrels of oil equivalent', /energy/],
+    ['MMSCF', 'million BTU', /energy/],
+    ['MMSCF', 'barrels', /liquid/],
+    ['kb/d', 'cubic feet a day', /gas/],
+    ['kb/d', 'US$', /money/],
+    ['US$/barrel', 'naira/barrel', /exchange rate/],
+    ['US$/barrel', 'US$/litre', /./],
+    ['rigs', 'barrels', /./],
+    ['days', 'barrels a day', /./],
+    ['kb/d', 'firkins', /firkins/],
+  ];
+  for (const [from, to, reason] of cases) {
+    assert.equal(convert(1, from, to, 30), undefined, `${from} to ${to}`);
+    const text = whyNotConverted(from, to) ?? '';
+    assert.match(text, reason, `${from} to ${to}`);
+    assert.match(text, /^[A-Z].*\.$/, text);
+  }
+  assert.equal(whyNotConverted('kb/d', 'barrels a day'), undefined);
+});
+
+test('every unit that a series may have, and may be shown in, is known', () => {
+  for (const [unit, { displays }] of Object.entries(units))
+    for (const { unit: shown, divisor, perDay } of displays) {
+      assert.ok(readUnit(unit), unit);
+      // The page divides in its own way, and must come to the same.
+      close(convert(1, unit, shown, 30), 1 / divisor / (perDay ? 30 : 1), `${unit} in ${shown}`);
+    }
+});
+
+test('a converted figure keeps about four digits', () => {
+  assert.deepEqual(
+    [1.71674, 0.0271, 55.38, 1_716_740, 254.76, 0].map(digitsFor),
+    [3, 4, 2, 0, 1, 0],
+  );
+});

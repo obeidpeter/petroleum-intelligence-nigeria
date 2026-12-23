@@ -2,7 +2,8 @@ import { oncePer } from '../../shared/once.ts';
 import type { Lexicon, Token } from '../contract.ts';
 import { applySynonyms, startsSynonym } from '../normalise/synonyms.ts';
 import { tokenise } from '../normalise/tokenise.ts';
-import { linkingWords, smallWords } from './words.ts';
+import { namesQuantity } from './roots.ts';
+import { figureWords, linkingWords, smallWords } from './words.ts';
 
 type Word = Pick<Token, 'text' | 'surface'>;
 
@@ -26,13 +27,23 @@ export function readName(name: string): Word[] {
 /** The same without the way they were written. */
 export const wordsOf = (name: string): string[] => readName(name).map(({ text }) => text);
 
-/** The words in the names of measures, except the small ones: "crude", "production", "rigs". */
+/** "Production" and "stock", but not "figure". */
+const isKey = (word = '') => namesQuantity(word) && !figureWords.has(word);
+
+/**
+ * The words in the names of measures that speak of a figure wherever they stand: what is measured,
+ * "production", and what it is measured of, "crude" and "petrol". A name of one word, such as
+ * "liquids", counts too. The others only tell two figures apart. "Gas to industry" does not make
+ * "industry" a word for a figure, nor does "rigs at work" make one of "work".
+ */
 export const measureWords = oncePer(
   (lexicon: Lexicon): ReadonlySet<string> =>
     new Set(
       lexicon
         .entries('measure')
-        .flatMap(({ words }) => words)
+        .flatMap(({ words }) =>
+          words.filter((word, at) => words.length === 1 || isKey(word) || isKey(words[at + 1])),
+        )
         .filter((word) => !smallWords.has(word) && !linkingWords.has(word)),
     ),
 );

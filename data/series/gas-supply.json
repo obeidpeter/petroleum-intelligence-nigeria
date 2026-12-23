@@ -3,7 +3,7 @@
   "name": "Gas supply",
   "shortName": "Gas supply",
   "group": "Gas use",
-  "aliases": ["total gas supply", "natural gas supply", "wholesale gas supply"],
+  "aliases": ["natural gas supply", "wholesale gas supply"],
   "unit": "billion cubic feet a day",
   "quantity": "rate",
   "frequency": "monthly",

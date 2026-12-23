@@ -46,6 +46,8 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                         |
 | `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                      |
 | `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                            |
+| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                    |
+| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                  |
 | `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both  |
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
@@ -73,9 +75,9 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | The site itself, its data and its limits                                      | `intents/site/`                                               | 25       |
 | Greetings, thanks and help                                                    | `intents/help/`                                               | 15       |
 | Every form of time: quarters, years, spans, "last three months". Finished     | `taggers/periods/`                                            |          |
-| Words that ask for a calculation, other units, greetings                      | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
+| Words that ask for a calculation, other units, greetings. Finished            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
-`taggers/operations/` holds a small first version. It knows single words, and marks the rest as `unsupported`. Its owner replaces the files and keeps the types in `contract.ts`. `taggers/units/` and `taggers/smalltalk/` do not exist yet; their types do.
+What the finished taggers say about a question is under [Time](#time) and [What a question asks for](#what-a-question-asks-for).
 
 The priority settles two intents with the same score: calculations before lookups, and lookups before definitions. The numbers are fixed: a test compares every intent with this table. For everything else use the step in `intents/confidence.ts` that is true.
 
@@ -86,6 +88,38 @@ The priority settles two intents with the same score: calculations before lookup
 - **"How much" and "how many"** ask for an amount. The glossary declines them, because a definition does not say how much: "How much is the flare penalty?" is a question for the content or for a refusal. The one exception is how many of one unit are in another, "how many litres are in a barrel": there the definition of the unit is the answer, and the intent uses the question span. A loose reply that does not use such a span is stopped.
 - **"How much is petrol"** is a question span `how-much-is` and asks for a price. "How much gas is sold" asks for a figure.
 - **A name that several kinds of record have** goes to one intent, see [Names of records](#names-of-records).
+
+### What a question asks for
+
+The operations tagger says what is to be worked out. It answers nothing, and the figures may turn out the other way: "why did it fall" has the direction `down`, also in a month when it rose. The fields are explained in `contract.ts`.
+
+| Words                                                              | Operation                                                    |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| which month had the highest, peak, oil high pass                   | `max`                                                        |
+| the second highest month                                           | `rank`, `place` 2                                            |
+| top three months, 3 lowest months                                  | `rank`, `count` 3                                            |
+| rank the months, from highest to lowest                            | `rank` without a place and a count                           |
+| did it fall, by how much, how big was the drop                     | `difference`, with the `direction` that the question assumes |
+| by what percentage, growth rate, as a percentage                   | `difference`, `percent`                                      |
+| month on month, yoy, the monthly change                            | `difference`, `against`                                      |
+| July minus June                                                    | `difference`                                                 |
+| the biggest drop, grew the most                                    | `largest-change`                                             |
+| higher than, versus, which is higher                               | `compare`                                                    |
+| twice, how many times higher, ratio of                             | `ratio`                                                      |
+| how many months were above 1.7 million barrels, at least, ever hit | `threshold`, with `side` and `limit`                         |
+| above average                                                      | `mean` and `compare`                                         |
+| is it rising, how is it doing, over time                           | `trend`                                                      |
+| the gap between the highest and the lowest                         | `range`                                                      |
+| by month, monthly, per year, quarterly                             | `list`, `by`. "The monthly average" is one `mean`            |
+| the best quarter                                                   | `list` by quarter and `max`                                  |
+| median, forecast, moving average, average growth                   | `unsupported`                                                |
+
+- **An amount is no unit.** "A 10 tonne plant" and "above 1.7 million barrels" have no unit span. A module that needs an amount reads it with `readAmount()` from `taggers/units/read.ts`.
+- **A unit span has the name that `convert()` reads.** It is `unsupported` when no figure of the site can be shown in it. `whyNotConverted()` has the reason as a sentence: tonnes of crude oil need a density, which the records do not have.
+- **"Per day"** has a span only in a sentence about a figure. A figure in kb/d already is per day. A monthly volume has to be divided by the days, so there the reply has to use the span.
+- **Millions.** "Mb/d" is a million barrels a day, as in Nigeria. "Mscf", "Mbbl" and "Mboe" are thousands.
+- **"Minus" and "less" before a date** never leave it out, because "July minus June" is a difference. "Not in June and July" leaves both out, and "why does it not match" leaves out no month.
+- **Small talk** counts only as a complete part of the message: "how far" greets, "how far below the average" does not.
 
 ## Names of things
 
@@ -156,7 +190,7 @@ Every word of every sentence is treated alike. It is harmless only in one of the
 
 Every other word stops the reply. Few words are free anywhere, such as "the" and "please". "Have", "can", "need", "us" and "from" are not, because they change a question: "how much oil does Nigeria have" asks for the reserves. The top of `filler.ts` explains how phrases are written. Before you add one, think of the worst case: with these words left out, could a figure answer another question?
 
-**Loose replies.** An intent whose reply holds no figure can set `loose`. Words that nobody understood, and names that it does not use, are then mentioned as "Not used" and do not stop it. Use it for a reply that stays right whatever the other words are, such as a definition. A time, a calculation, "how much" and question words such as "why" and "who" stop a loose reply too, unless the intent uses them. `loose` has no effect
+**Loose replies.** An intent whose reply holds no figure can set `loose`. Words that nobody understood, and names that it does not use, are then mentioned as "Not used" and do not stop it. Use it for a reply that stays right whatever the other words are, such as a definition. A time, a calculation, "how much" and question words such as "why" and "who" stop a loose reply too, unless the intent uses them. A word that only sometimes asks for a calculation, such as "minimum" in "the minimum distance", does not when the operations tagger left it alone. These are the `looseOperationWords` in `lexicon/words.ts`. `loose` has no effect
 
 - on a reply with figures: a measure in the query, a result, a `stat` or `calc` block, or a table with a column of numbers,
 - after another intent was stopped by a word.
@@ -169,9 +203,10 @@ Every other word stops the reply. Few words are free anywhere, such as "the" and
 2. List in `words` every word it knows that is not a name in the data, written the way it should be shown. Those words are then corrected when misspelt, and are never "corrected" into something else.
 3. Find names with `context.lexicon.find(question, ['asset'])`. It returns every match at every length. Several entries of one kind mean that the name is ambiguous. Report that in the span, and never choose.
 4. Make spans with `spanOf()` from `taggers/span.ts`. Compare `token.text`, which is in lower case, corrected and with synonyms replaced. Use `token.capitalised`, `token.gap` and `token.possessive` for the form of the original.
-5. A span takes its own words only, wherever they stand, and not the words between them. In "which month had the highest crude oil production", the operation is "which", "month" and "highest", and the measure stays free for the measures tagger. Joining words such as "between" and "and" need no span; `lexicon/filler.ts` has them.
-6. Mark a span as `optional` only when an answer may ignore it without a mention, such as "what is". Mark it as `transparent` when it is a name made of ordinary words.
-7. Take a word with a second meaning only where the words around it allow it. "May" is a month in a date position only. To decide against another tagger, add `settle()`, which gets both spans. Return `undefined` when you have no opinion.
+5. Write phrases as data with `phraseList()` from `taggers/phrases.ts`: `'thank you very? much?'`, `'go|goes up'`. Longer ones are tried first. For the words around a phrase, go through `sentencesOf()` and ask the `Sentence`: `startsFigure()`, `isClosed()`, `isTime()`.
+6. A span takes its own words only, wherever they stand, and not the words between them. In "which month had the highest crude oil production", the operation is "which", "month" and "highest", and the measure stays free for the measures tagger. Joining words such as "between" and "and" need no span; `lexicon/filler.ts` has them.
+7. Mark a span as `optional` only when an answer may ignore it without a mention, such as "what is". Mark it as `transparent` when it is a name made of ordinary words.
+8. Take a word with a second meaning only where the words around it allow it. "May" is a month in a date position only. To decide against another tagger, add `settle()`, which gets both spans. Return `undefined` when you have no opinion.
 
 Mark what you recognise and cannot use as well, as the periods tagger does with `unread` and the operations tagger with `unsupported`. The refusal can then say what stood in the way.
 
@@ -253,7 +288,7 @@ A module is finished when the questions that belong to its intent are 95% right,
 **A unit test of an intent asks that intent alone**: `trace(question, context, { intents: { glossary } })`. What the whole assistant replies goes into the golden questions. Otherwise a new module breaks the tests of another one by answering a question that nobody answered before.
 
 - `tests/fixtures/large.ts` makes a dataset of the size expected later, with made-up names and figures. `tests/fixtures/assistant.ts` has it ready to ask as `largeContext`, next to `realContext` with the records of the site. `tagged()` returns the spans of one type.
-- `answer.test.ts` asks for one figure with 73 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
+- `answer.test.ts` asks for one figure with 140 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
 - `tests/golden/traps.json` has questions that look like another one. Add to it when you find one that gets a figure for something else.
 
 ## Time and size

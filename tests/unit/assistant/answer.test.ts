@@ -32,6 +32,15 @@ compared with demand | and refining | why | who | in Q3 | in the first half | mi
 in the US | US | in us | the UK | in the UAE | UAE | Ghanaian | for America | 🇬🇭 | in ₹
 Shell | Angola | offshore Lagos | reserves | price | each country | which company | needed
 growth | as a percentage | Total's | record | can | should | from | mean
+by how much | in percent | month by month | monthly | annual | per month | a year | by quarter
+peak | best | worst | top three | the second highest | on average | rising | fell
+up or down | e don fall | above average | at least 1,000 | exceeded 2 million | how often | how many
+how many months | which month | the share | doubled | range | rolling average | volatile | trend | chart
+from highest to lowest | month-on-month | yoy | less than May | higher | is it high | too low
+in litres | in cubic metres | in million barrels | in Bscf | per barrel | in naira | in millions
+how come | what caused it | what does it mean | defined | not counted | excluding June | not in June
+except May and June | neither | no June | ignoring June | w/o June | leaving out June | but not June
+minus May | less May | plus July | per annum | times 30 | sans June | how far below target
 `
   .split(/[|\n]/)
   .map((item) => item.trim())
@@ -56,7 +65,7 @@ const showsFigure = ({ kind, blocks }: AskResponse) =>
   kind === 'answer' || blocks.some(({ type }) => type === 'stat' || type === 'calc');
 
 test('a question with a dimension that nobody understood is never answered', () => {
-  assert.ok(dimensions.length > 60);
+  assert.ok(dimensions.length > 130);
   const answered = dimensions.flatMap((dimension) =>
     shapes.map((shape) => shape(dimension)).filter((question) => showsFigure(ask(question))),
   );
