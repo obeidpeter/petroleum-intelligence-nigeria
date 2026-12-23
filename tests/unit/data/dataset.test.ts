@@ -15,6 +15,9 @@ test('the public dataset keeps its shape', () => {
     { period: '2025-03', value: null, status: 'missing' },
   ]);
   assert.equal(metrics['crude']?.geography, 'Nigeria');
+  assert.deepEqual(gis.layers, [
+    { id: 'terminal', label: 'Terminals', singular: 'Terminal', colour: '#a16a28' },
+  ]);
   assert.deepEqual(stateNames, ['Rivers']);
   assert.deepEqual(glossary[0]?.keywords, ['mmscf']);
   assert.equal(sources['oil']?.reuse, 'Test reuse.');
@@ -35,11 +38,7 @@ test('guidance that only a business route uses is not listed as a source of figu
 });
 
 test('evidence is listed with its asset, under the name and address of its source', () => {
-  const files = makeFiles();
-  change<Entity.Asset>(files, 'assets/alpha.json', (asset) =>
-    asset.evidence.push({ source: 'registry', supports: 'Ownership', date: '2025-02-01' }),
-  );
-  const { gis, sources } = oldShape(files);
+  const { gis, sources } = oldShape(makeFiles());
   assert.equal('operator' in sources, false);
   const [alpha] = gis.assets;
   assert.equal(alpha?.sourceName, 'Operator');

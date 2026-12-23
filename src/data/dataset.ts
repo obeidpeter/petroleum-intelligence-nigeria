@@ -226,8 +226,9 @@ const precisionLabels: Record<Asset['precision'], string> = {
   corridor: 'Schematic corridor',
 };
 
-function publicLayer({ id, label, singular, colour, shape }: Layer) {
-  return { id, label, singular, colour: publicColours[id] ?? colour, shape };
+/** Without the shape, because this map draws every pin as a circle. */
+function publicLayer({ id, label, singular, colour }: Layer) {
+  return { id, label, singular, colour: publicColours[id] ?? colour };
 }
 
 function publicAsset(
