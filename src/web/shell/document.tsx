@@ -1,8 +1,9 @@
 import type { ComponentChildren } from 'preact';
 import { formatDate } from '../../shared/format.ts';
 import type { ClientFiles } from '../../shared/rendering.ts';
+import { TextButton } from '../components/button/button.tsx';
 import { JumpLink } from '../components/link/site-link.tsx';
-import { Footer } from './footer.tsx';
+import { boundaryCredit, Footer } from './footer.tsx';
 import { Header } from './header.tsx';
 import type { FooterLink, NavigationItem } from './navigation.ts';
 
@@ -68,8 +69,14 @@ export function Document({
         <Header navigation={navigation} canSearch={canSearch} />
         <main id="main" tabindex={-1} class="page">
           <p class="print-only note">
-            {siteName}. Independent reference, not a government publication. Sources checked{' '}
-            {formatDate(checkedOn)}. <span data-print-address>{address}</span>
+            {siteName}. Independent reference, not a government publication. The publishers’ own
+            documents are the official record. Sources checked {formatDate(checkedOn)}. Boundaries:{' '}
+            {boundaryCredit}. <span data-print-address>{address}</span>
+          </p>
+          {/* parts/kept-pages.ts shows it when the page is from yesterday. */}
+          <p class="no-print" role="status" data-new-day hidden>
+            A new day has begun since this page was opened.{' '}
+            <TextButton data-load-again>Load it again to see the dates of today</TextButton>
           </p>
           {children}
         </main>

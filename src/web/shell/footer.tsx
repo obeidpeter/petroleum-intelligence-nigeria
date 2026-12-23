@@ -3,6 +3,8 @@ import { TextButton } from '../components/button/button.tsx';
 import { SiteLink } from '../components/link/site-link.tsx';
 import type { FooterLink } from './navigation.ts';
 
+export const boundaryCredit = 'geoBoundaries (GRID3), CC BY 4.0';
+
 interface Props {
   /** The day on which the sources were last checked: YYYY-MM-DD. */
   checkedOn: string;
@@ -35,7 +37,7 @@ export const Footer = ({ checkedOn, links }: Props) => (
         <p>
           Sources checked <b>{formatDate(checkedOn)}</b>
         </p>
-        <p class="quiet">Boundaries: geoBoundaries (GRID3), CC BY 4.0</p>
+        <p class="quiet">Boundaries: {boundaryCredit}</p>
       </div>
     </div>
   </footer>

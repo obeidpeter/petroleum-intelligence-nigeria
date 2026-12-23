@@ -109,6 +109,9 @@ function fail(host: HTMLElement, error: unknown) {
   again.className = 'button';
   again.textContent = 'Load the page again';
   again.addEventListener('click', () => location.reload());
-  note.append('The controls of this part did not load. What it shows is still correct. ', again);
+  note.append(
+    'The script of this part did not load, so it does not follow what you change here. ',
+    again,
+  );
   host.append(note);
 }

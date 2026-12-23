@@ -11,3 +11,5 @@ for (const start of Object.values<() => void>(parts)) {
   }
 }
 startIslands(document);
+// From here on the page follows the reader. first-paint.ts looks for this.
+document.documentElement.dataset['script'] = 'runs';

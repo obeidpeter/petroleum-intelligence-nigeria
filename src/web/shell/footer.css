@@ -17,10 +17,8 @@
   min-height: var(--control);
 }
 @media print {
+  /* The first line of a printed page says the same. This would often stand alone on a last sheet. */
   .footer {
-    break-inside: avoid;
-  }
-  .footer-links {
     display: none;
   }
 }

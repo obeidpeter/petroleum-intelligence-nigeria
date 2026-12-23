@@ -20,6 +20,10 @@ function isChanged(field: Field): boolean {
     : field.value !== field.defaultValue;
 }
 
+/** True when a field below an element has something that the reader typed or chose. */
+export const hasTyped = (root: ParentNode): boolean =>
+  [...root.querySelectorAll<Field>('input, textarea, select')].some(isChanged);
+
 /**
  * Notes what the reader has changed in the fields below an element. The result puts it back after
  * the element was drawn again, and tells the part about it as if it had just been typed.
