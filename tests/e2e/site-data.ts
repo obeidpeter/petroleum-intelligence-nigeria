@@ -63,7 +63,10 @@ export const metrics = Object.fromEntries(
     series.id,
     {
       ...series,
-      observations: series.observations.filter(({ period }) => period >= publicScope.month),
+      observations: series.observations
+        .filter(({ period }) => period >= publicScope.month)
+        // The public dataset is older than the status for a month that is still to come.
+        .map((row) => (row.status === 'not_yet_published' ? { ...row, status: 'missing' } : row)),
     },
   ]),
 );
