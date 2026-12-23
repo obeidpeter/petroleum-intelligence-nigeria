@@ -113,7 +113,7 @@ export default {
 
 The page works now, with and without JavaScript, and the general tests open it. Three fields are left out here:
 
-- `nav: { label, order, place }` puts the page into the header. `bar` is for the six that are always seen, `menu` for the others.
+- `nav: { label, order, place }` puts the page into the header. `bar` is for Explore, Map, Business and Ask, which stand there on every screen but a phone's. `menu` is for the others. The orders are Explore 10, Map 20, Business 30, Ask 40, Licensing 50, Calendar 60, Guide 70, Glossary 80 and Sources 90. A page that is reached in another way has none.
 - `search(site)` gives the entries for the site search. Its `kind` is a word for the reader.
 - A page for each record has a second path, `/documents/:id`, and lists every address in `addresses()`. `load()` returns `new NotFound()` when `site.find()` finds nothing.
 
