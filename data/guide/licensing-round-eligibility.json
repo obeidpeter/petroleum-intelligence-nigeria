@@ -3,7 +3,7 @@
   "guide": "licensing-round",
   "order": 3,
   "title": "Who may bid",
-  "summary": "Nigerian and foreign companies may apply, alone or in a consortium. The guidelines set minimum committed funding of US$20 million to US$200 million, by category, and another NUPRC document asks for more in two categories.",
+  "summary": "Nigerian and foreign companies may apply, alone or in a consortium. The guidelines set minimum committed funding of US$20 million to US$200 million, by category. Two other NUPRC documents ask for more for shallow water and onshore blocks.",
   "paragraphs": [
     {
       "text": "A company registered in Nigeria or abroad may apply. The licence itself can be granted only to a company incorporated in Nigeria, so a foreign winner has to set up a wholly owned Nigerian subsidiary first.",
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "text": "NUPRC’s documents do not agree on the committed funding that an applicant has to show. The guidelines, a file of 17 December 2026, say at least US$200 million for category A (deep offshore), US$75 million for B (shallow water), US$50 million for C (onshore) and US$20 million for D (frontier). The prequalification criteria on the portal, a file of 22 December 2026, ask for more in categories B and C and the same in A and D. Read both files and ask NUPRC which amount applies before you apply.",
+      "text": "NUPRC’s documents do not agree on the committed funding that an applicant has to show. The guidelines, a file of 17 December 2026, say at least US$200 million for category A (deep offshore), US$75 million for B (shallow water), US$50 million for C (onshore) and US$20 million for D (frontier). The prequalification criteria on the portal, a file of 22 December 2026, say US$85 million for B and US$70 million for C, and the same for A and D. The explanatory notes also give the higher amounts. An applicant that can show the higher amount meets both. Ask NUPRC which one applies before you apply.",
       "cites": [
         {
           "source": "nuprc-licensing-guidelines-2026",
@@ -33,11 +33,15 @@
         {
           "source": "nuprc-prequalification-criteria-2026",
           "locator": "Section C.1"
+        },
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Item 5"
         }
       ]
     },
     {
-      "text": "NUPRC’s explanatory notes add that the amount counts for each block applied for, and that the same funds cannot be counted twice. A parent company or a financier may supply the funding, on conditions set in the guidelines.",
+      "text": "NUPRC’s explanatory notes add that the amount counts for each block applied for, and that the same funds cannot be counted twice. By their example, two blocks in category B need US$170 million. A parent company or a financier may supply the funding, on conditions set in the guidelines.",
       "cites": [
         {
           "source": "nuprc-round-explanatory-notes-2026",
@@ -50,7 +54,7 @@
       ]
     },
     {
-      "text": "Applicants also show upstream experience, or an agreement with a partner that has it. The guidelines let a technical partner support no more than two applicants, and later applications that rely on it are disqualified. The explanatory notes set a different limit. For categories B to D, a new company, or one without that experience, may rely on its management team if the team has at least five years in exploration and production. This does not apply to category A.",
+      "text": "Applicants also show upstream experience, or an agreement with a partner that has it. The guidelines let a technical partner support no more than two applicants, and later applications that rely on it are disqualified. The explanatory notes say three. For categories B to D, a new company, or one without that experience, may rely on its management team if the team has at least five years in exploration and production. This does not apply to category A.",
       "cites": [
         {
           "source": "nuprc-licensing-guidelines-2026",

@@ -43,6 +43,8 @@ Records name a source by its id. The title, the publisher and the address are ke
 | `aggregates` | National and zone figures, averages, rankings and shares, and the rows of fee tables |
 | `link`       | A link and our own words, no figures. The only policy for the status `restricted`    |
 
+A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule that readers have to meet, not a figure of a dataset. A route, a guide section or an event may state it in our own words, with the section, whatever the policy. Sources with the status `restricted` are the exception: no amount is taken from them.
+
 ## Links between pages
 
 A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing`, `calendar`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.
