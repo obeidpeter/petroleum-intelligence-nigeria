@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createWorker } from '../../../src/worker/router.ts';
+import { makeDataset } from '../../fixtures/data.ts';
+
+const worker = createWorker({ dataset: makeDataset(), files: {} });
+const send = (body: BodyInit | null, headers: Record<string, string> = {}) =>
+  worker.fetch(
+    new Request('https://site.example/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body,
+      ...({ duplex: 'half' } as object), // Node needs this for a stream.
+    }),
+  );
+const refusal = async (response: Response) => {
+  assert.equal(response.headers.get('content-type'), 'application/json');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  return `${response.status} ${((await response.json()) as { error: string }).error}`;
+};
+const question = '{"question":"What does oil mean?"}';
+
+/** A body that arrives in parts without an end, and notes how much of it was read. */
+function endless(part: string) {
+  const state = { read: 0, cancelled: false };
+  const stream = new ReadableStream<Uint8Array<ArrayBuffer>>(
+    {
+      pull(controller) {
+        state.read += part.length;
+        controller.enqueue(new TextEncoder().encode(part));
+      },
+      cancel() {
+        state.cancelled = true;
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  return { state, stream };
+}
+
+test('JSON is accepted however its media type is written', async () => {
+  for (const type of [
+    'application/json',
+    'Application/JSON',
+    'application/json; charset=utf-8',
+    'application/json ;charset="UTF-8"; x=y',
+  ])
+    assert.equal((await send(question, { 'content-type': type })).status, 200, type);
+});
+
+test('other media types are refused, even when they mention JSON', async () => {
+  for (const type of [
+    '',
+    'text/plain',
+    'text/plain; note=application/json',
+    'application/jsonp',
+    'application/json-seq',
+    'application/problem+json',
+    'xapplication/json',
+    'application/json, text/plain',
+    'application /json',
+  ])
+    assert.match(
+      await refusal(await send(question, { 'content-type': type })),
+      /^415 .*JSON/,
+      type,
+    );
+});
+
+test('a body that says it is too large is refused before it is read', async () => {
+  const { state, stream } = endless('x');
+  const response = await send(stream, { 'content-length': '3001' });
+  assert.match(await refusal(response), /^413 .*3000 bytes/);
+  assert.equal(state.read, 0);
+});
+
+test('a missing or wrong length does not let a large body in', async () => {
+  for (const headers of [{}, { 'content-length': '10' }, { 'content-length': 'ten' }]) {
+    const { state, stream } = endless('x'.repeat(1000));
+    assert.match(await refusal(await send(stream, headers)), /^413 /);
+    assert.equal(state.read, 4000);
+    assert.equal(state.cancelled, true);
+  }
+});
+
+test('the limit counts bytes and not characters', async () => {
+  const pad = (body: string, bytes: number) => body + ' '.repeat(bytes - Buffer.byteLength(body));
+  assert.equal((await send(pad(question, 3000))).status, 200);
+  assert.equal((await send(pad(question, 3001))).status, 413);
+  assert.equal((await send(`{"question":"${'₦'.repeat(1000)}"}`)).status, 413);
+});
+
+test('a character split between two parts of the body is read whole', async () => {
+  const bytes = new TextEncoder().encode('{"question":"Define ₦"}');
+  const stream = new ReadableStream({
+    start(controller) {
+      for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    },
+  });
+  assert.equal((await send(stream)).status, 200);
+});
+
+test('each kind of unusable input gets its own reason', async () => {
+  const cases: [body: BodyInit | null, reason: RegExp][] = [
+    [null, /^400 The request is empty/],
+    ['', /^400 The request is empty/],
+    [' \n', /^400 The request is empty/],
+    ['{oil}', /^400 .*not valid JSON/],
+    ['{"question":', /^400 .*not valid JSON/],
+    [Uint8Array.of(0x22, 0xff, 0x22), /^400 .*UTF-8/],
+    ['null', /^400 .*must be a JSON object/],
+    ['[]', /^400 .*must be a JSON object/],
+    ['"oil"', /^400 .*must be a JSON object/],
+    ['7', /^400 .*must be a JSON object/],
+    ['{}', /^400 Enter a question/],
+    ['{"question":7}', /^400 Enter a question/],
+    ['{"question":["oil"]}', /^400 Enter a question/],
+    ['{"question":"  "}', /^400 Enter a question/],
+    [JSON.stringify({ question: 'x'.repeat(421) }), /^400 The question is too long.*420/],
+  ];
+  for (const [body, reason] of cases) assert.match(await refusal(await send(body)), reason);
+});
+
+test('the longest question fits, even when every character is escaped', async () => {
+  for (const character of ['x', '₦', '\\u20a6'])
+    assert.equal((await send(`{"question":"${character.repeat(420)}"}`)).status, 200, character);
+});
+
+test('a broken connection is not reported as a server error', async (t) => {
+  const log = t.mock.method(console, 'error', () => {});
+  const stream = new ReadableStream({
+    start: (controller) => controller.error(new Error('gone')),
+  });
+  assert.match(await refusal(await send(stream)), /^400 /);
+  assert.equal(log.mock.callCount(), 0);
+});

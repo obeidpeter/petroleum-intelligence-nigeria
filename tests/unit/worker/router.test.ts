@@ -14,8 +14,6 @@ const worker = createWorker({
 });
 const send = (path: string, init?: RequestInit, env?: Env) =>
   worker.fetch(new Request('https://site.example' + path, init), env);
-const ask = (body: string, type = 'application/json') =>
-  send('/api/ask', { method: 'POST', headers: { 'content-type': type }, body });
 
 test('text and binary files are served unchanged', async () => {
   for (const path of ['/', '/index.html', '/?x=1']) {
@@ -203,15 +201,6 @@ test('every response has the security headers', async () => {
     assert.equal(headers.get('cross-origin-opener-policy'), 'same-origin', name);
     assert.equal(headers.get('cross-origin-resource-policy'), 'same-origin', name);
   }
-});
-
-test('a question that cannot be used is refused with a reason', async () => {
-  assert.equal((await ask('{"question":"oil"}', 'text/plain')).status, 415);
-  assert.equal((await ask('{"question":"oil"}'.padEnd(3001))).status, 413);
-  for (const body of ['', 'null', '{oil}', '{}', '{"question":7}', '{"question":"  "}'])
-    assert.equal((await ask(body)).status, 400, body);
-  assert.equal((await ask(JSON.stringify({ question: 'x'.repeat(421) }))).status, 400);
-  assert.equal((await ask(JSON.stringify({ question: 'x'.repeat(420) }))).status, 200);
 });
 
 test('nobody is a reviewer unless the setting names them', async () => {
