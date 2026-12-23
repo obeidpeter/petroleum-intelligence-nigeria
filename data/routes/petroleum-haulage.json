@@ -16,6 +16,25 @@
   "promise": "Carry petrol and diesel from depots to licensed buyers for a transport fee, with one approved truck and a signed contract before any second truck.",
   "sector": "Downstream",
   "atlasTarget": "depot",
+  "choices": [
+    {
+      "id": "permit-category",
+      "label": "Category of the NMDPRA service permit",
+      "help": "The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. It does not say where one ends and the other begins, so ask NMDPRA which one covers your trucks.",
+      "pick": "one",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["major"]
+    }
+  ],
   "costs": [
     {
       "id": "name-reservation",
@@ -45,7 +64,11 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦27,500. NMDPRA’s 2023 PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised, which costs ₦257,500. Ask which one applies before you pay."
+      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying.",
+      "when": {
+        "choice": "permit-category",
+        "option": "major"
+      }
     },
     {
       "id": "service-permit-charge",
@@ -54,6 +77,37 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "permit-category",
+        "option": "major"
+      }
+    },
+    {
+      "id": "service-permit-specialised",
+      "label": "NMDPRA service permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "when": {
+        "choice": "permit-category",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "service-permit-specialised-charge",
+      "label": "NMDPRA service permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "permit-category",
+        "option": "specialised"
       }
     },
     {
@@ -75,7 +129,8 @@
         "table": "nmdpra-fees-2024",
         "row": "fourth-4-8-downstream"
       },
-      "note": "The schedule lists this fee for “storage tanks, BRV tanks etc.”, payable as required. It does not explain BRV, which is read here as bulk road vehicle. An integrity test authorisation, at ₦100,000 a tank, is listed for storage, vessel and pressure tanks. Ask NMDPRA which one your truck needs, and how often."
+      "note": "The schedule lists this fee for “storage tanks, BRV tanks etc.”, payable as required. It does not explain BRV, which is read here as bulk road vehicle. An integrity test authorisation, at ₦100,000 a tank, is listed for storage, vessel and pressure tanks. Ask NMDPRA which one your truck needs, and how often.",
+      "optional": true
     },
     {
       "id": "truck",
@@ -199,14 +254,20 @@
       "id": "service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP), haulage",
       "authority": "NMDPRA",
-      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. Ask NMDPRA which one covers your trucks. The PDF guide also prints higher totals than the portal, so confirm the invoice.",
+      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. The PDF guide lists petroleum product haulage under Major and “Bulk Haulage” under Specialised. Ask NMDPRA which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The PDF guide also prints higher totals than the portal, so confirm the invoice.",
       "order": 2,
       "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-service-permits",
-        "row": "major-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",

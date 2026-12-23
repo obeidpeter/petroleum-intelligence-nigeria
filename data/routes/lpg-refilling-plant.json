@@ -13,6 +13,33 @@
   "promise": "Refill customers’ cylinders by weight from a small licensed plant, after supply and site approval are confirmed in writing.",
   "sector": "Downstream",
   "atlasTarget": "depot",
+  "choices": [
+    {
+      "id": "plant-size",
+      "label": "Storage of the plant",
+      "help": "The licence fees rise with the size of the plant. Choose the band that holds the storage you plan. A larger truckload of gas needs a larger tank.",
+      "pick": "one",
+      "options": [
+        {
+          "id": "up-to-5-tonnes",
+          "label": "0.1 to 5 tonnes"
+        },
+        {
+          "id": "up-to-10-tonnes",
+          "label": "5.1 to 10 tonnes"
+        },
+        {
+          "id": "up-to-60-tonnes",
+          "label": "10.1 to 60 tonnes"
+        },
+        {
+          "id": "up-to-300-tonnes",
+          "label": "60.1 to 300 tonnes"
+        }
+      ],
+      "start": ["up-to-5-tonnes"]
+    }
+  ],
   "costs": [
     {
       "id": "name-reservation",
@@ -42,24 +69,214 @@
         "table": "nmdpra-fees-2024",
         "row": "fourth-2-6"
       },
-      "note": "The schedule charges it “as per requirement”. Ask NMDPRA whether your plant needs it. The consultant’s fee is separate."
+      "note": "The schedule charges it “as per requirement”. Ask NMDPRA whether your plant needs it. The consultant’s fee is separate.",
+      "optional": true
     },
     {
-      "id": "lte",
-      "label": "Licence to establish, plant up to 5 tonnes",
+      "id": "lte-t1",
+      "label": "Licence to establish, plant of 0.1 to 5 tonnes",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-16-1-t1"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-5-tonnes"
       }
     },
     {
-      "id": "ltc",
-      "label": "Licence to construct or install, plant up to 5 tonnes",
+      "id": "ltc-t1",
+      "label": "Licence to construct or install, plant of 0.1 to 5 tonnes",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-16-2-t1"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-5-tonnes"
+      }
+    },
+    {
+      "id": "lto-t1",
+      "label": "Licence to operate for two years, plant of 0.1 to 5 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t1",
+        "quantity": 2
+      },
+      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted. The processing fee for larger plants begins at 5 tonnes, so ask NMDPRA whether a plant of exactly 5 tonnes pays it.",
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-5-tonnes"
+      }
+    },
+    {
+      "id": "lte-t2",
+      "label": "Licence to establish, plant of 5.1 to 10 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-1-t2"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-10-tonnes"
+      }
+    },
+    {
+      "id": "ltc-t2",
+      "label": "Licence to construct or install, plant of 5.1 to 10 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-2-t2"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-10-tonnes"
+      }
+    },
+    {
+      "id": "lto-t2",
+      "label": "Licence to operate for two years, plant of 5.1 to 10 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t2",
+        "quantity": 2
+      },
+      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted.",
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-10-tonnes"
+      }
+    },
+    {
+      "id": "lto-t2-processing",
+      "label": "Licence to operate for two years, plant of 5.1 to 10 tonnes: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t2-processing",
+        "quantity": 2
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-10-tonnes"
+      }
+    },
+    {
+      "id": "lte-t3",
+      "label": "Licence to establish, plant of 10.1 to 60 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-1-t3"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-60-tonnes"
+      }
+    },
+    {
+      "id": "ltc-t3",
+      "label": "Licence to construct or install, plant of 10.1 to 60 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-2-t3"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-60-tonnes"
+      }
+    },
+    {
+      "id": "lto-t3",
+      "label": "Licence to operate for two years, plant of 10.1 to 60 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t3",
+        "quantity": 2
+      },
+      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted.",
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-60-tonnes"
+      }
+    },
+    {
+      "id": "lto-t3-processing",
+      "label": "Licence to operate for two years, plant of 10.1 to 60 tonnes: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t3-processing",
+        "quantity": 2
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-60-tonnes"
+      }
+    },
+    {
+      "id": "lte-t4",
+      "label": "Licence to establish, plant of 60.1 to 300 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-1-t4"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-300-tonnes"
+      }
+    },
+    {
+      "id": "ltc-t4",
+      "label": "Licence to construct or install, plant of 60.1 to 300 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-2-t4"
+      },
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-300-tonnes"
+      }
+    },
+    {
+      "id": "lto-t4",
+      "label": "Licence to operate for two years, plant of 60.1 to 300 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t4",
+        "quantity": 2
+      },
+      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted.",
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-300-tonnes"
+      }
+    },
+    {
+      "id": "lto-t4-processing",
+      "label": "Licence to operate for two years, plant of 60.1 to 300 tonnes: processing fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t4-processing",
+        "quantity": 2
+      },
+      "note": "Shown for a plant up to 100 tonnes. Above that, add ₦5,000 a year for each further 10 tonnes, or part of it.",
+      "when": {
+        "choice": "plant-size",
+        "option": "up-to-300-tonnes"
       }
     },
     {
@@ -74,12 +291,14 @@
     },
     {
       "id": "tank-burial",
-      "label": "Tank burial authorisation, only for a buried tank",
+      "label": "Tank burial authorisation",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-16-6"
-      }
+      },
+      "note": "Only for a buried tank.",
+      "optional": true
     },
     {
       "id": "safety-equipment",
@@ -90,7 +309,8 @@
         "row": "fourth-4-10-downstream",
         "quantity": 1
       },
-      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your plant needs it."
+      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your plant needs it.",
+      "optional": true
     },
     {
       "id": "calibration",
@@ -100,17 +320,6 @@
         "table": "nmdpra-fees-2024",
         "row": "second-16-7"
       }
-    },
-    {
-      "id": "lto",
-      "label": "Licence to operate for two years, plant up to 5 tonnes",
-      "basis": "statutory",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-16-4-t1",
-        "quantity": 2
-      },
-      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted."
     },
     {
       "id": "land",
@@ -173,7 +382,7 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The fees shown are for the smallest band, 0.1 to 5 tonnes. Each licence costs ₦200,000 for 5.1 to 10 tonnes, ₦300,000 for 10.1 to 60 tonnes and ₦500,000 for 60.1 to 300 tonnes. The licence to operate is charged at that rate for each year, and plants of 5 to 100 tonnes also pay a ₦50,000 processing fee a year, with more above 100 tonnes. Fees are not refundable, and paying one does not grant a licence.",
+  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The licence fees depend on the size of the plant, so choose the band that you plan. The licence to operate is charged for each year and renewed every two years. Fees are not refundable, and paying one does not grant a licence.",
   "steps": [
     {
       "id": "customers",
@@ -263,13 +472,27 @@
       "id": "licence-to-establish",
       "title": "Licence to establish (LTE)",
       "authority": "NMDPRA",
-      "text": "The first NMDPRA licence for the plant. LPG plant applications go through a separate approval pathway from Category D shops, on the Automated Gas Systems portal. The fee shown is for a plant up to 5 tonnes.",
+      "text": "The first NMDPRA licence for the plant. LPG plant applications go through a separate approval pathway from Category D shops, on the Automated Gas Systems portal. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
       "order": 3,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-16-1-t1"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-1-t1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-1-t2"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-1-t3"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-1-t4"
+        }
+      ],
       "cites": [
         {
           "source": "lpg-plant",
@@ -292,13 +515,27 @@
       "id": "licence-to-construct",
       "title": "Licence to construct or install (LTC)",
       "authority": "NMDPRA",
-      "text": "Needed before building starts. The 2025 Operations Regulations penalise building a plant without it. The fee shown is for a plant up to 5 tonnes.",
+      "text": "Needed before building starts. The 2025 Operations Regulations penalise building a plant without it. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
       "order": 4,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-16-2-t1"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-2-t1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-2-t2"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-2-t3"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-2-t4"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
@@ -376,14 +613,28 @@
       "id": "licence-to-operate",
       "title": "Licence to operate (LTO)",
       "authority": "NMDPRA",
-      "text": "Needed before the first sale, together with calibrated scales or dispensers. The fee shown is for one year and a plant up to 5 tonnes.",
+      "text": "Needed before the first sale, together with calibrated scales or dispensers. The fees shown are for one year and the four size bands: up to 5, 10, 60 and 300 tonnes. Plants of 5 to 100 tonnes also pay a processing fee of ₦50,000 a year, with more above 100 tonnes.",
       "order": 8,
       "validity": "The fee schedule sets renewal every two years. The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires. Follow the date on the licence.",
       "apply": "https://ags.nmdpra.gov.ng/Home/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-16-4-t1"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-4-t1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-4-t2"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-4-t3"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-16-4-t4"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",

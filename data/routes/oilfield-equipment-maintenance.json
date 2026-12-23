@@ -114,14 +114,20 @@
       "id": "upstream-service-permit",
       "title": "Oil and Gas Industry Service Permit (OGISP), upstream",
       "authority": "NUPRC",
-      "text": "Mechanical and electrical maintenance is in job group 7 of the Major category and needs a COREN certificate. Facility maintenance and heavy equipment, including LP and HP pumps, are Specialised and need more certificates. The fee shown is for Major, before the service charge. The guide prints a lower total than the portal, so confirm the invoice.",
+      "text": "Mechanical and electrical maintenance is in job group 7 of the Major category and needs a COREN certificate. Facility maintenance and heavy equipment, including LP and HP pumps, are Specialised and need more certificates. The fees shown are for Major and Specialised, before the service charge. The guide prints a lower total than the portal, so confirm the invoice.",
       "order": 2,
       "validity": "One year. The permit expires on the anniversary of its issue date.",
       "apply": "https://ogisp.nuprc.gov.ng/",
-      "fee": {
-        "table": "nuprc-service-permits",
-        "row": "major-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nuprc-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nuprc-service",
@@ -137,14 +143,20 @@
       "id": "downstream-service-permit",
       "title": "MDOGISP service permit, midstream and downstream",
       "authority": "NMDPRA",
-      "text": "Mechanical and electrical installation and maintenance is in the Major category. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fee shown is for Major, before the service charge. The PDF guide prints a higher total than the portal, so confirm the invoice. Leave this permit out if all the work is upstream.",
+      "text": "Mechanical and electrical installation and maintenance is in the Major category. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fees shown are for Major and Specialised, before the service charge. The PDF guide prints a higher total than the portal, so confirm the invoice. Leave this permit out if all the work is upstream.",
       "order": 3,
       "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-service-permits",
-        "row": "major-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-service",

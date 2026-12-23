@@ -37,13 +37,13 @@
     },
     {
       "id": "site-assessment",
-      "label": "Environmental site assessment of a retail outlet",
+      "label": "Environmental site assessment, outlet with less than 270,000 litres of storage",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "fourth-2-6"
       },
-      "note": "For an outlet with less than 270,000 litres of storage. The consultant’s fee is separate."
+      "note": "The consultant’s fee is separate. An outlet with 270,000 litres or more needs an environmental management plan instead, and that fee is ₦100,000."
     },
     {
       "id": "lte",
@@ -85,13 +85,23 @@
     },
     {
       "id": "lto",
-      "label": "Licence to operate (LTO), new outlet",
+      "label": "Licence to operate (LTO), new outlet: first 20,000 litres of storage",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
-        "row": "second-13-3a"
+        "row": "second-13-3a-t1"
+      }
+    },
+    {
+      "id": "lto-further-storage",
+      "label": "Licence to operate (LTO), new outlet: further storage, example of 60,000 litres in all",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-3a-t2",
+        "quantity": 2
       },
-      "note": "The fee depends on total storage. By this rule an outlet with 60,000 litres pays ₦200,000. Renewal costs ₦110,000 for the same outlet."
+      "note": "The fee rises for each further 20,000 litres of storage, or part of it. An outlet with 60,000 litres pays for two such steps, so its licence costs ₦200,000. Renewal costs ₦110,000 for the same outlet."
     },
     {
       "id": "land",
@@ -372,10 +382,16 @@
       "order": 9,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date, and penalise renewal after 31 March.",
       "apply": "https://roms.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-13-3a"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-13-3a-t1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-13-3a-t2"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",

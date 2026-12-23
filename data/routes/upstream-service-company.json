@@ -14,6 +14,50 @@
   "promise": "Supply one defined product or service to oil and gas operators, with the permit that matches it.",
   "sector": "Upstream",
   "atlasTarget": "field",
+  "choices": [
+    {
+      "id": "upstream-permit",
+      "label": "Upstream service permit (NUPRC)",
+      "help": "For services to upstream licence and lease holders. General covers artisan work and minor supplies, Major covers work that needs proven skills, and Specialised covers services such as drilling and pipelines. Choose every category you will apply in, or none if you will not work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "general",
+          "label": "General"
+        },
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["general"]
+    },
+    {
+      "id": "downstream-permit",
+      "label": "Midstream and downstream service permit (NMDPRA)",
+      "help": "For services to refineries, gas plants, depots, filling stations and other midstream and downstream sites. Choose every category you will apply in, or none if you will only work upstream. A company may hold permits in more than one category.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "general",
+          "label": "General"
+        },
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": []
+    }
+  ],
   "costs": [
     {
       "id": "name-reservation",
@@ -43,7 +87,11 @@
         "table": "nuprc-service-permits",
         "row": "general-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦6,750. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦6,750. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "general"
+      }
     },
     {
       "id": "nu-general-charge",
@@ -52,6 +100,10 @@
       "fee": {
         "table": "nuprc-service-permits",
         "row": "general-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "general"
       }
     },
     {
@@ -62,7 +114,11 @@
         "table": "nuprc-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
     },
     {
       "id": "nu-major-charge",
@@ -71,6 +127,10 @@
       "fee": {
         "table": "nuprc-service-permits",
         "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
       }
     },
     {
@@ -81,7 +141,11 @@
         "table": "nuprc-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
     },
     {
       "id": "nu-specialized-charge",
@@ -90,6 +154,10 @@
       "fee": {
         "table": "nuprc-service-permits",
         "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
       }
     },
     {
@@ -100,7 +168,11 @@
         "table": "nmdpra-service-permits",
         "row": "general-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦5,500. The 2023 NMDPRA PDF guide prints ₦8,625. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦5,500. The 2023 NMDPRA PDF guide prints ₦8,625. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "general"
+      }
     },
     {
       "id": "nm-general-charge",
@@ -109,6 +181,10 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "general-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "general"
       }
     },
     {
@@ -119,7 +195,11 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
     },
     {
       "id": "nm-major-charge",
@@ -128,6 +208,10 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
       }
     },
     {
@@ -138,7 +222,11 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
     },
     {
       "id": "nm-specialized-charge",
@@ -147,6 +235,10 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
       }
     },
     {
@@ -194,7 +286,7 @@
       "note": "Ask the client for its payment terms, then ask a bank for the cost of funding that period."
     }
   ],
-  "costNote": "A company pays only for the categories it applies in. It can hold more than one permit. The portals and the printed guides show different totals, so this page uses the portal amounts. Neither portal page has a date. No total is given, because equipment, insurance and contract finance depend on the service.",
+  "costNote": "Choose the permits you need: the fees of the other categories do not apply to you. The NMDPRA Word edition limits most permits to one or two services, so a company with more services can need more than one permit, each with its own fee. The portals and the printed guides show different totals, so this page uses the portal amounts. Neither portal page has a date. No total is given, because equipment, insurance and contract finance depend on the service.",
   "steps": [
     {
       "id": "customers",
@@ -263,14 +355,24 @@
       "id": "upstream-service-permit",
       "title": "Oil and Gas Industry Service Permit (OGISP)",
       "authority": "NUPRC",
-      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. The fee shown here is for Major; the other categories are in the costs. The guide prints lower totals than the portal, so confirm the invoice.",
+      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. The fees shown are for the three categories, before the service charge. The guide prints lower totals than the portal, so confirm the invoice.",
       "order": 2,
       "validity": "One year. The permit expires on the anniversary of its issue date.",
       "apply": "https://ogisp.nuprc.gov.ng/",
-      "fee": {
-        "table": "nuprc-service-permits",
-        "row": "major-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nuprc-service-permits",
+          "row": "general-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nuprc-service",
@@ -286,14 +388,24 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The fee shown here is for Major. The PDF guide prints higher totals than the portal, so confirm the invoice.",
+      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. The fees shown are for the three categories, before the service charge. The PDF guide prints higher totals than the portal, so confirm the invoice.",
       "order": 3,
       "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-service-permits",
-        "row": "major-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "general-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -305,7 +417,7 @@
         },
         {
           "source": "nmdpra-service-guidelines-2023",
-          "locator": "1.2.3, item 7"
+          "locator": "Introduction, and the limits in 1.2.1 to 1.3.23; 1.2.3, item 7"
         },
         {
           "source": "nmdpra-fees",

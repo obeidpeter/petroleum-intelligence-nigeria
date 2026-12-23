@@ -15,6 +15,42 @@
   "promise": "Test or calibrate one type of petroleum equipment, with traceable reference standards and records that a client and a regulator can check.",
   "sector": "Downstream",
   "atlasTarget": "all",
+  "choices": [
+    {
+      "id": "downstream-permit",
+      "label": "Midstream and downstream service permit (NMDPRA)",
+      "help": "For work at filling stations, depots, gas plants and refineries, and on truck tankers. The PDF guide puts the tanks of filling stations and truck tankers in Major. For other equipment the two guidelines can disagree, so get the category in writing. Choose none if you will only work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["major"]
+    },
+    {
+      "id": "upstream-permit",
+      "label": "Upstream service permit (NUPRC)",
+      "help": "For work at upstream facilities. NUPRC puts all calibration and non-destructive testing in Specialised, and integrity tests of storage tanks and truck tanks in Major. Choose none if you will not work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": []
+    }
+  ],
   "costs": [
     {
       "id": "name-reservation",
@@ -44,7 +80,11 @@
         "table": "nuprc-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
     },
     {
       "id": "nu-major-charge",
@@ -53,6 +93,10 @@
       "fee": {
         "table": "nuprc-service-permits",
         "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
       }
     },
     {
@@ -63,7 +107,11 @@
         "table": "nuprc-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
     },
     {
       "id": "nu-specialized-charge",
@@ -72,6 +120,10 @@
       "fee": {
         "table": "nuprc-service-permits",
         "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
       }
     },
     {
@@ -82,7 +134,11 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦27,500. The 2023 NMDPRA PDF guide prints ₦36,250. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
     },
     {
       "id": "nm-major-charge",
@@ -91,6 +147,10 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
       }
     },
     {
@@ -101,7 +161,11 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying."
+      "note": "Portal amount. With the service charge the total is ₦257,500. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
     },
     {
       "id": "nm-specialized-charge",
@@ -110,6 +174,10 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
       }
     },
     {
@@ -160,7 +228,8 @@
       "id": "radioactive-sources",
       "label": "Licence for radioactive test sources, if used",
       "basis": "quote",
-      "note": "Ask the Nigerian Nuclear Regulatory Authority. Leave this out if you use only methods without a radioactive source."
+      "note": "Only if a test method uses a radioactive source. Ask the Nigerian Nuclear Regulatory Authority.",
+      "optional": true
     },
     {
       "id": "insurance",
@@ -169,7 +238,7 @@
       "note": "Ask a registered insurance broker, with a sample of the reports that you will sign."
     }
   ],
-  "costNote": "A company pays only for the categories that match its services. The portals and the printed guides show different totals, so this page uses the portal amounts. Neither portal page has a date. No total is given, because the price of reference equipment depends on the method.",
+  "costNote": "Choose the permits you need: the fees of the other categories do not apply to you. The NMDPRA Word edition limits most permits to one or two services, so a company with more services can need more than one permit, each with its own fee. The portals and the printed guides show different totals, so this page uses the portal amounts. Neither portal page has a date. No total is given, because the price of reference equipment depends on the method.",
   "steps": [
     {
       "id": "customers",
@@ -236,16 +305,22 @@
     },
     {
       "id": "upstream-service-permit",
-      "title": "Oil and Gas Industry Service Permit (OGISP), Specialised",
+      "title": "Oil and Gas Industry Service Permit (OGISP)",
       "authority": "NUPRC",
-      "text": "Calibration services are job group 47 of the Specialised category and cover storage tanks, truck tankers, laboratory equipment, custody transfer equipment and relief valves. Most need a COREN certificate, and laboratory equipment needs ISO 17025. A company that only does integrity tests of storage tanks applies in the Major category. Petroleum and environmental testing laboratories also need NUPRC accreditation after the permit. The guide gives up to two weeks and prints a lower total than the portal, so confirm the invoice.",
+      "text": "Calibration services are job group 47 of the Specialised category and cover storage tanks, truck tankers, laboratory equipment, custody transfer equipment and relief valves. Most need a COREN certificate, and laboratory equipment needs ISO 17025. A company that only does integrity tests of storage tanks applies in the Major category. Petroleum and environmental testing laboratories also need NUPRC accreditation after the permit. The fees shown are for Major and Specialised, before the service charge. The guide gives up to two weeks and prints a lower total than the portal, so confirm the invoice.",
       "order": 2,
       "validity": "One year. The permit expires on the anniversary of its issue date.",
       "apply": "https://ogisp.nuprc.gov.ng/",
-      "fee": {
-        "table": "nuprc-service-permits",
-        "row": "specialized-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nuprc-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nuprc-service",
@@ -261,14 +336,20 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "Required before any service in the midstream and downstream sector. The fee shown here is for Major, which covers the tanks of filling stations, truck tankers and laboratory equipment. The PDF guide lists non-destructive testing in both Major and Specialised. The two 2023 NMDPRA guidelines disagree on other work. The PDF guide puts petroleum storage tanks, custody transfer equipment and relief valves in Specialised. The Word edition puts them in Major. Tests with a radioactive source also need permits from the Nigerian Nuclear Regulatory Authority. The PDF guide prints higher totals than the portal, so confirm the invoice.",
+      "text": "Required before any service in the midstream and downstream sector. The fees shown are for Major and Specialised, before the service charge. Major covers the tanks of filling stations, truck tankers and laboratory equipment. The PDF guide lists non-destructive testing in both Major and Specialised. The two 2023 NMDPRA guidelines disagree on other work. The PDF guide puts petroleum storage tanks, custody transfer equipment and relief valves in Specialised. The Word edition puts them in Major. It also allows only one or two services on most permits. Tests with a radioactive source also need permits from the Nigerian Nuclear Regulatory Authority. The PDF guide prints higher totals than the portal, so confirm the invoice.",
       "order": 3,
       "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-service-permits",
-        "row": "major-category-fee"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -280,7 +361,7 @@
         },
         {
           "source": "nmdpra-service-guidelines-2023",
-          "locator": "1.2.12"
+          "locator": "1.2.12, and the limits in 1.2.1 to 1.3.23"
         },
         {
           "source": "nmdpra-fees",

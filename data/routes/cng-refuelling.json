@@ -14,6 +14,29 @@
   "promise": "Supply compressed natural gas to vehicle fleets, or convert vehicles to use it, starting from one fleet with a written commitment.",
   "sector": "Downstream",
   "atlasTarget": "cng",
+  "choices": [
+    {
+      "id": "business",
+      "label": "What you want to run",
+      "help": "The two stations and the workshop are licensed separately. A mother station usually means a plant that compresses gas for other stations. The page begins with the workshop because its known fees are the lowest and it needs no gas connection. Ask NMDPRA before you put a workshop on a station site.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "workshop",
+          "label": "Conversion workshop"
+        },
+        {
+          "id": "retail-station",
+          "label": "Refuelling station under a retail gas supply licence"
+        },
+        {
+          "id": "mother-station",
+          "label": "Mother station"
+        }
+      ],
+      "start": ["workshop"]
+    }
+  ],
   "costs": [
     {
       "id": "name-reservation",
@@ -42,56 +65,140 @@
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-17b-1"
+      },
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
       }
     },
     {
       "id": "retail-ltc",
-      "label": "Station under a retail gas supply licence: licence to construct",
+      "label": "Station under a retail gas supply licence: licence to construct, for one MMSCFD of capacity",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-17b-2",
         "quantity": 1
       },
-      "note": "Shown for a capacity of one MMSCFD, a million standard cubic feet of gas a day. Multiply by the design capacity."
+      "note": "One MMSCFD is a million standard cubic feet of gas a day. Multiply by the design capacity.",
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      }
     },
     {
       "id": "retail-lto",
-      "label": "Station under a retail gas supply licence: licence to operate",
+      "label": "Station under a retail gas supply licence: licence to operate, for one MMSCFD of capacity",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-17b-3",
         "quantity": 1
       },
-      "note": "Shown for a capacity of one MMSCFD. Multiply by the design capacity. The schedule does not say how long the fee covers."
+      "note": "Multiply by the design capacity. The schedule does not say how long the fee covers.",
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      }
+    },
+    {
+      "id": "retail-gas-supply",
+      "label": "Station under a retail gas supply licence: gas connection, or gas delivered by trailer",
+      "basis": "quote",
+      "note": "Ask the gas distributor or wholesale supplier for the area for price, pressure, smallest volume, security deposit and connection cost.",
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      }
+    },
+    {
+      "id": "retail-equipment",
+      "label": "Station under a retail gas supply licence: compressor, storage cylinders, dispensers and installation",
+      "basis": "quote",
+      "note": "Ask three suppliers for the same flow rate and pressure, with commissioning and spare parts.",
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      }
+    },
+    {
+      "id": "retail-studies",
+      "label": "Station under a retail gas supply licence: engineering, environmental and safety studies and approvals",
+      "basis": "quote",
+      "note": "Ask consultants with the matching NMDPRA service permit. The environmental fees depend on whether NMDPRA treats the station as a midstream or a downstream facility, so ask for the class in writing.",
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      }
     },
     {
       "id": "mother-lte",
-      "label": "Mother station instead: licence to establish",
+      "label": "Mother station: licence to establish",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-17a-1"
       },
-      "note": "The schedule does not define a mother station. The term usually means a plant that compresses gas for other stations. The two sets of fees sit in separate tables, so ask NMDPRA which one applies."
+      "note": "The schedule does not define a mother station. The term usually means a plant that compresses gas for other stations. The two sets of fees sit in separate tables, so ask NMDPRA which one applies.",
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
+      }
     },
     {
       "id": "mother-ltc",
-      "label": "Mother station instead: licence to construct",
+      "label": "Mother station: licence to construct",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-17a-2"
+      },
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
       }
     },
     {
       "id": "mother-lto",
-      "label": "Mother station instead: licence to operate",
+      "label": "Mother station: licence to operate",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-17a-3"
+      },
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
+      }
+    },
+    {
+      "id": "mother-gas-supply",
+      "label": "Mother station: gas connection",
+      "basis": "quote",
+      "note": "Ask the gas distributor or wholesale supplier for the area for price, pressure, smallest volume, security deposit and connection cost.",
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
+      }
+    },
+    {
+      "id": "mother-equipment",
+      "label": "Mother station: compressors, trailer filling points, trailers and installation",
+      "basis": "quote",
+      "note": "Ask three suppliers for the same flow rate and pressure, with commissioning and spare parts.",
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
+      }
+    },
+    {
+      "id": "mother-studies",
+      "label": "Mother station: engineering, environmental and safety studies and approvals",
+      "basis": "quote",
+      "note": "Ask consultants with the matching NMDPRA service permit. The environmental fees depend on whether NMDPRA treats the station as a midstream or a downstream facility, so ask for the class in writing.",
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
       }
     },
     {
@@ -102,7 +209,11 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500. The portal and the 2024 Fees Regulations agree on it. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying."
+      "note": "With the service charge the total is ₦257,500. The portal and the 2024 Fees Regulations agree on it. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "when": {
+        "choice": "business",
+        "option": "workshop"
+      }
     },
     {
       "id": "workshop-permit-charge",
@@ -111,53 +222,51 @@
       "fee": {
         "table": "nmdpra-service-permits",
         "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "business",
+        "option": "workshop"
       }
     },
     {
       "id": "workshop-accreditation",
       "label": "Conversion workshop: accreditation by NADDC",
       "basis": "quote",
-      "note": "Ask the National Automotive Design and Development Council for the current requirements and fee."
+      "note": "Ask the National Automotive Design and Development Council for the current requirements and fee.",
+      "when": {
+        "choice": "business",
+        "option": "workshop"
+      }
     },
     {
       "id": "workshop-equipment",
       "label": "Conversion workshop: lifts, tools, leak and pressure test equipment",
       "basis": "quote",
-      "note": "Ask equipment suppliers, using the list that the accreditation requires."
+      "note": "Ask equipment suppliers, using the list that the accreditation requires.",
+      "when": {
+        "choice": "business",
+        "option": "workshop"
+      }
     },
     {
       "id": "conversion-kits",
       "label": "Conversion workshop: conversion kits and cylinders",
       "basis": "quote",
-      "note": "Ask importers or makers for prices with proof of SON certification for each kit and cylinder."
+      "note": "Ask importers or makers for prices with proof of SON certification for each kit and cylinder.",
+      "when": {
+        "choice": "business",
+        "option": "workshop"
+      }
     },
     {
       "id": "land",
-      "label": "Land or lease",
+      "label": "Land or lease of the site",
       "basis": "quote",
-      "note": "Ask the landowner and a solicitor. Make the agreement conditional on NMDPRA accepting the site."
-    },
-    {
-      "id": "gas-supply",
-      "label": "Gas supply and connection, or trailer delivery",
-      "basis": "quote",
-      "note": "Ask the gas distributor or wholesale supplier for the area for price, pressure, smallest volume, security deposit and connection cost."
-    },
-    {
-      "id": "station-equipment",
-      "label": "Compressor, storage cylinders, dispensers and installation",
-      "basis": "quote",
-      "note": "Ask three suppliers for the same flow rate and pressure, with commissioning and spare parts."
-    },
-    {
-      "id": "studies",
-      "label": "Engineering, environmental and safety studies and approvals",
-      "basis": "quote",
-      "note": "Ask consultants with the matching NMDPRA service permit. The environmental fees depend on whether NMDPRA treats the station as a midstream or a downstream facility, so ask for the class in writing."
+      "note": "Ask the landowner and a solicitor. For a station, make the agreement conditional on NMDPRA accepting the site."
     },
     {
       "id": "power",
-      "label": "Grid connection and standby power for the compressor",
+      "label": "Grid connection and standby power",
       "basis": "quote",
       "note": "Ask the electricity distribution company and a generator supplier."
     },
@@ -171,10 +280,10 @@
       "id": "insurance",
       "label": "Fire, public liability, workmanship and staff cover",
       "basis": "quote",
-      "note": "Ask an insurance broker for a quote for the station and for the workshop."
+      "note": "Ask an insurance broker for a quote for the business you choose."
     }
   ],
-  "costNote": "This page covers two businesses. A workshop does not pay the station fees, and a station does not pay the workshop fees. No total is given, because gas connection, compression and land need local quotes. The fee schedule has no row that names a refuelling station fed by trailer or a CNG pump added to a filling station, so ask NMDPRA which fees apply. Its gas portal files CNG refuelling under “Auto gas”, and a third table prices autogas plants by storage weight. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. Fees are not refundable.",
+  "costNote": "This page covers separate businesses, so choose the ones you want to run. A workshop does not pay the station fees, and a station does not pay the workshop fees. No total is given, because gas connection, compression and land need local quotes. The fee schedule has no row that names a refuelling station fed by trailer or a CNG pump added to a filling station, so ask NMDPRA which fees apply. Its gas portal files CNG refuelling under “Auto gas”, and a third table prices autogas plants by storage weight. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. Fees are not refundable.",
   "steps": [
     {
       "id": "customers",
@@ -247,13 +356,19 @@
       "id": "station-licence-to-establish",
       "title": "Station: licence to establish (LTE)",
       "authority": "NMDPRA",
-      "text": "The 2025 Operations Regulations bar anyone from building or running a gas refuelling facility without a licence, and penalise a CNG facility set up without this one. The gas portal takes applications for CNG compression, for CNG refuelling, and for CNG added to an existing outlet. The fee shown is for a retail gas supply licence. A mother station pays ₦500,000.",
+      "text": "The 2025 Operations Regulations bar anyone from building or running a gas refuelling facility without a licence, and penalise a CNG facility set up without this one. The gas portal takes applications for CNG compression, for CNG refuelling, and for CNG added to an existing outlet. The fees shown are for a retail gas supply licence and then for a mother station.",
       "order": 2,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-17b-1"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-17b-1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-17a-1"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -273,13 +388,19 @@
       "id": "station-licence-to-construct",
       "title": "Station: licence to construct (LTC)",
       "authority": "NMDPRA",
-      "text": "Needed before building starts. The penalties for building a CNG facility without it include confiscation of the facility. The fee shown is per MMSCFD of capacity, in dollars or naira. A mother station pays ₦1,000,000.",
+      "text": "Needed before building starts. The penalties for building a CNG facility without it include confiscation of the facility. Under a retail gas supply licence the fee is per MMSCFD of capacity, in dollars or naira. The fee of a mother station does not depend on its capacity.",
       "order": 3,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-17b-2"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-17b-2"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-17a-2"
+        }
+      ],
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
@@ -327,14 +448,20 @@
       "id": "station-licence-to-operate",
       "title": "Station: licence to operate (LTO)",
       "authority": "NMDPRA",
-      "text": "Needed before the first sale. The Act lets the holder of a retail gas supply licence buy natural gas and sell it compressed to customers. It requires the holder to publish its prices, unless NMDPRA directs otherwise. The fee shown is per MMSCFD of capacity, in dollars or naira. A mother station pays ₦2,000,000. A mobile refuelling unit also needs approval.",
+      "text": "Needed before the first sale. The Act lets the holder of a retail gas supply licence buy natural gas and sell it compressed to customers. It requires the holder to publish its prices, unless NMDPRA directs otherwise. Under a retail gas supply licence the fee is per MMSCFD of capacity, in dollars or naira. The fee of a mother station does not depend on its capacity. A mobile refuelling unit also needs approval.",
       "order": 6,
       "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires. A penalty applies to a CNG facility licence renewed after 31 March.",
       "apply": "https://ags.nmdpra.gov.ng/Home/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-17b-3"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-17b-3"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-17a-3"
+        }
+      ],
       "cites": [
         {
           "source": "pia-2021",
@@ -351,11 +478,24 @@
       ]
     },
     {
+      "id": "gas-by-road",
+      "title": "Station: permission to move gas by road, only if you do so",
+      "authority": "NMDPRA",
+      "text": "The 2025 Operations Regulations bar anyone from delivering gas by vehicle in place of a pipeline without a licence, permit or authorisation. They ask for the means of transport to be registered. This matters to a mother station that sends out trailers, and to a station that fetches its own gas. The fee schedule has no row that names gas moved by road, so ask NMDPRA for the form and the fee.",
+      "order": 7,
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 8(1)(g), page B2116, and regulation 157, \"virtual transportation\""
+        }
+      ]
+    },
+    {
       "id": "workshop-accreditation",
       "title": "Workshop: accreditation as a CNG conversion workshop",
       "authority": "NADDC",
       "text": "The Council accredits conversion workshops and publishes a register of them. The Presidential CNG Initiative tells vehicle owners to use only accredited centres. The page gives no requirements, fee or processing time, and its application button leads to a separate site. On 23 December 2026 that site carried links unrelated to the Council, so contact the Council before entering company details there.",
-      "order": 7,
+      "order": 8,
       "apply": "https://naddc.gov.ng/portals/cng-ev",
       "cites": [
         {
@@ -375,7 +515,7 @@
       "title": "Workshop: NMDPRA service permit, Specialised category",
       "authority": "NMDPRA",
       "text": "The NMDPRA guide lists a CNG conversion centre among Specialised services and asks for a list of equipment. It does not say whether a workshop that serves only motorists needs the permit, so ask NMDPRA. The PDF guide prints a higher total than the portal and the 2024 Fees Regulations.",
-      "order": 8,
+      "order": 9,
       "validity": "One year. The permit expires on the anniversary of its issue date. Renewal opens four weeks before.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fee": {
