@@ -7,6 +7,7 @@ import {
   parsePeriod,
   periodRange,
 } from '../../../shared/periods.ts';
+import { upperFirst } from '../../../shared/words.ts';
 
 const size = 8;
 const height = 16;
@@ -70,10 +71,9 @@ function describe(months: readonly CoveredMonth[]): string {
   const others = groupByStatus(months).filter(({ status }) => status !== 'reported');
   return [
     formatPeriodSpan(first.period, last.period),
-    ...others.map(({ status, periods }) => {
-      const word = statusWords[status];
-      return `${word.charAt(0).toUpperCase()}${word.slice(1)}: ${formatPeriods(periods)}`;
-    }),
+    ...others.map(
+      ({ status, periods }) => `${upperFirst(statusWords[status])}: ${formatPeriods(periods)}`,
+    ),
   ].join('. ');
 }
 

@@ -14,6 +14,7 @@ import {
   formatComparison,
   headline,
   missingWords,
+  labelInText,
   nameInText,
   questionFor,
   stateFigure,
@@ -33,6 +34,10 @@ test('a name keeps its capital inside a sentence when it is an abbreviation or a
     names.map((shortName) => nameInText({ shortName })),
     ['crude oil', 'LPG supply', 'Bonny Light price', 'condensate', 'gas (NUPRC)'],
   );
+  assert.deepEqual(['Oil & gas fields', 'LNG plants'].map(labelInText), [
+    'oil & gas fields',
+    'LNG plants',
+  ]);
   assert.equal(upperFirst('gas flared'), 'Gas flared');
   assert.equal(upperFirst(''), '');
   assert.equal(headline('gas flared', 'August 2026'), 'Gas flared, August 2026');

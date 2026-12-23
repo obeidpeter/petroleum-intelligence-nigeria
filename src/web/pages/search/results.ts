@@ -1,10 +1,7 @@
 // Turns what the search found into what the page shows: the results of each kind, with the newest
 // figure of a measure and the mark of a place.
-import { dailyAverage } from '../../../shared/units.ts';
-import { latestPeriod } from '../../../shared/freshness.ts';
-import { listMeasures, type Measure } from '../../../shared/measures.ts';
-import { oncePer } from '../../../shared/once.ts';
 import { formatPeriodSpan } from '../../../shared/periods.ts';
+import { hasFigure, shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import type { MarkProps } from '../../components/layer-shape/layer-shape.tsx';
 import { isApproximate, shapeState } from '../../components/layer-shape/shapes.ts';
 import type { NewestFigure, ResultProps } from '../../components/search-results/search-results.tsx';
@@ -14,31 +11,18 @@ import type { RecordOf, Site } from '../../lib/site.ts';
 import { markWords } from '../../lib/words.ts';
 import { beginning, countWanted, sentenceWith } from './excerpt.ts';
 
-const measuresOf = oncePer(
-  (site: Site) => new Map(listMeasures(site).map((measure) => [measure.id, measure])),
-);
-
 /** The id of the record that an entry leads to: "condensate" for "glossary/condensate". */
 export const recordId = ({ to }: SearchEntry): string => to.split('/')[1] ?? '';
 
-export const measureOf = (site: Site, entry: SearchEntry): Measure | undefined =>
-  measuresOf(site).get(recordId(entry));
+export const measureOf = (site: Site, entry: SearchEntry): ShownMeasure | undefined =>
+  shownMeasures(site).get(recordId(entry));
 
-/** The newest month with a figure. A volume of a month is shown as a daily rate, as elsewhere. */
-export function newestFigure({ months, unit, digits, display }: Measure): NewestFigure | undefined {
-  const period = latestPeriod(months);
-  const month = months.find((item) => item.period === period);
-  if (!month || month.value === null) return undefined;
-  const { value, status } = month;
-  return display?.perDay
-    ? {
-        value: dailyAverage(value / display.divisor, month.period),
-        unit: display.unit,
-        digits: display.digits,
-        period: month.period,
-        status,
-      }
-    : { value, unit, digits, period: month.period, status };
+/** The newest month with a figure. */
+export function newestFigure({ months, unit, digits }: ShownMeasure): NewestFigure | undefined {
+  const newest = months.filter(hasFigure).at(-1);
+  return (
+    newest && { value: newest.value, unit, digits, period: newest.period, status: newest.status }
+  );
 }
 
 export function markOf(site: Site, asset: RecordOf<'assets'>): MarkProps {
@@ -83,5 +67,5 @@ export function toResult(site: Site, entry: SearchEntry, wanted: readonly string
   };
 }
 
-const monthsOf = ({ months }: Measure, last: string): string =>
-  formatPeriodSpan(months.find(({ value }) => value !== null)?.period ?? last, last);
+const monthsOf = ({ months }: ShownMeasure, last: string): string =>
+  formatPeriodSpan(months.find(hasFigure)?.period ?? last, last);

@@ -6,7 +6,7 @@
 // so the names, the texts and the everyday words of each kind of record are written once, here.
 import { formatDate } from '../../shared/format.ts';
 import type { PageName } from '../../shared/links.ts';
-import { listMeasures } from '../../shared/measures.ts';
+import { shownMeasures } from '../../shared/shown.ts';
 import { statusNames } from '../components/layer-shape/shapes.ts';
 import { everydayWords } from './everyday-words.ts';
 import { linkLabel } from './link-label.ts';
@@ -113,14 +113,16 @@ const pageEntry = (site: Site, page: PageName): SearchEntry => ({
 const records: Record<PageName, (site: Site) => SearchEntry[]> = {
   home: () => [],
   explore: (site) =>
-    listMeasures(site).map(({ id, name, shortName, aliases, description, method }) => ({
-      kind: 'Figure',
-      name,
-      aliases: [shortName, ...aliases],
-      to: `explore/${id}`,
-      text: description,
-      ...(method ? { more: [method] } : {}),
-    })),
+    [...shownMeasures(site).values()].map(
+      ({ id, name, shortName, aliases, description, method }) => ({
+        kind: 'Figure',
+        name,
+        aliases: [shortName, ...aliases],
+        to: `explore/${id}`,
+        text: description,
+        ...(method ? { more: [method] } : {}),
+      }),
+    ),
   map: (site) =>
     site.layers.map(({ id, label, singular }) => {
       const own = site.assets.filter(({ layer }) => layer === id);

@@ -2,6 +2,7 @@
 // definition, the place, the licences, the next date.
 import { nextDates } from '../../../shared/calendar.ts';
 import { formatDate, formatDateRange, formatDaysAway, formatList } from '../../../shared/format.ts';
+import { labelInText } from '../../../shared/words.ts';
 import type { CitedSource } from '../../components/source/source.tsx';
 import type {
   NamedThingProps,
@@ -82,13 +83,11 @@ const answers: Record<Exclude<ResultKind, 'Not on this site'>, Answer> = {
     const own = site.inState(id);
     const counts = site.layers.flatMap(({ id: layer, label, singular }) => {
       const count = own.filter((asset) => asset.layer === layer).length;
-      return count ? [`${count} ${count === 1 ? singular : label}`.toLowerCase()] : [];
+      return count ? [`${count} ${labelInText(count === 1 ? singular : label)}`] : [];
     });
     return {
       text: `The capital is ${capital}. ${
-        counts.length
-          ? `On the map: ${formatList(counts).replace(/\b(lng|cng|lpg)\b/g, (name) => name.toUpperCase())}.`
-          : 'The map has no facility here.'
+        counts.length ? `On the map: ${formatList(counts)}.` : 'The map has no facility here.'
       }`,
       pages: [{ to: entry.to, label: 'What is in the state' }],
       term: '',

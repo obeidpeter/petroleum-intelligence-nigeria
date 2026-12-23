@@ -9,9 +9,9 @@ import {
   formatPercentChange,
   formatQuantity,
 } from '../../../shared/format.ts';
-import { withoutNoise, type Measure, type MonthStatus } from '../../../shared/measures.ts';
+import { withoutNoise, type MeasureMonth, type MonthStatus } from '../../../shared/measures.ts';
 import { addMonths, monthsBetween, periodRange } from '../../../shared/periods.ts';
-import { dailyAverage } from '../../../shared/units.ts';
+import type { ShownMeasure } from '../../../shared/shown.ts';
 import { lineOf, linesOf, type LineNumber } from '../line-key/lines.ts';
 
 /** Values that stay the same for a while, each with the number of months in a row that have it. */
@@ -54,23 +54,19 @@ export interface ChartMonth {
   sources: readonly string[];
 }
 
-/** What a chart needs to know about a measure. */
-export type Charted = Pick<Measure, 'id' | 'name' | 'shortName' | 'unit' | 'digits' | 'months'> &
-  Partial<Pick<Measure, 'quantity' | 'display' | 'formula'>>;
+/** What a chart needs to know about a measure of shownMeasures(). */
+export type Charted = Pick<ShownMeasure, 'id' | 'name' | 'shortName' | 'unit' | 'digits'> &
+  Partial<Pick<ShownMeasure, 'published' | 'formula'>> & { months: readonly MeasureMonth[] };
 
 const perDay = 'Daily averages: the volume of the month divided by its days.';
 const workedOut = 'Calculated by this site from the published figures.';
 
-/**
- * A measure for a chart. The volume of a month becomes a daily average in the larger unit, because
- * months differ in length. Everything else keeps the unit in which it is published.
- */
+/** A measure for a chart, with the unit and the digits that it has on every page. */
 export function toChartMeasure(measure: Charted, line = lineOf(measure.id)): ChartMeasure {
-  const { id, name, shortName, unit, digits, quantity, display, formula, months } = measure;
+  const { id, name, shortName, unit, digits, published, formula, months } = measure;
   const [first] = months;
   const last = months.at(-1);
   if (!first || !last) throw new RangeError(`${id} has no months`);
-  const daily = quantity === 'volume' && display?.perDay ? display : undefined;
   const known = new Map(months.map((month) => [month.period, month]));
   const values: (number | null)[] = [];
   const statuses: [MonthStatus, number][] = [];
@@ -78,17 +74,14 @@ export function toChartMeasure(measure: Charted, line = lineOf(measure.id)): Cha
   for (const period of periodRange(first.period, last.period)) {
     const month = known.get(period);
     const value = month?.value ?? null;
-    values.push(
-      value === null || !daily ? value : shorten(dailyAverage(value / daily.divisor, period)),
-    );
+    values.push(value === null || !published ? value : shorten(value));
     count(statuses, month?.status ?? 'missing');
     count(sources, value === null ? '' : (month?.sources.join(' ') ?? ''));
   }
-  const method = daily ? perDay : formula && workedOut;
+  const method = published ? perDay : formula && workedOut;
   return {
-    ...{ id, name, shortName, line, start: first.period, values, statuses, sources },
-    unit: daily?.unit ?? unit,
-    digits: daily?.digits ?? digits,
+    ...{ id, name, shortName, unit, digits, line },
+    ...{ start: first.period, values, statuses, sources },
     ...(method ? { method } : {}),
   };
 }
@@ -107,7 +100,7 @@ export function toChartMeasures(measures: readonly Charted[]): ChartMeasure[] {
   return measures.map((measure, index) => toChartMeasure(measure, lines[index]));
 }
 
-/** Seven digits are more than any publisher prints, and keep the page small. */
+/** Seven digits of a calculated figure are more than any page shows, and keep the page small. */
 const shorten = (value: number) => Number(value.toPrecision(7));
 
 /** Only the months that a chart needs, so that a page does not send the others. */

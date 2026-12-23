@@ -1,8 +1,7 @@
 // Makes the props of the charts from the records. It runs in the worker, in load() of a page.
 import { latestPeriod } from '../../../shared/freshness.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
-import { listMeasures, type Measure } from '../../../shared/measures.ts';
-import { oncePer } from '../../../shared/once.ts';
+import { shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import { citedSource } from '../../lib/cites.ts';
 import type { Site } from '../../lib/site.ts';
 import { lineOf } from '../line-key/lines.ts';
@@ -20,13 +19,8 @@ import {
 } from './figures.ts';
 import { namesOf, summarize } from './words.ts';
 
-/** Every measure of the site by its id. */
-const measuresOf = oncePer(
-  (site: Site) => new Map(listMeasures(site).map((measure) => [measure.id, measure])),
-);
-
-function measureOf(site: Site, id: string): Measure {
-  const measure = measuresOf(site).get(id);
+function measureOf(site: Site, id: string): ShownMeasure {
+  const measure = shownMeasures(site).get(id);
   if (!measure) throw new RangeError(`There is no measure "${id}"`);
   return measure;
 }
@@ -78,7 +72,7 @@ export function chartProps(site: Site, wish: ChartWish): ChartIslandProps {
   };
 }
 
-const lastMonth = (measures: readonly Measure[]): string =>
+const lastMonth = (measures: readonly ShownMeasure[]): string =>
   measures.reduce((last, { months }) => {
     const own = months.at(-1)?.period ?? '';
     return own > last ? own : last;
@@ -102,11 +96,15 @@ export function partsProps(
   const total = measureOf(site, wish.total);
   const newest = latestPeriod(total.months);
   const month = wish.month ?? newest;
-  const whole = total.months.find(({ period }) => period === month);
+  const monthOf = ({ months }: ShownMeasure) => {
+    const own = months.find(({ period }) => period === month);
+    return own && { ...own, value: own.published ?? own.value };
+  };
+  const whole = monthOf(total);
   if (!month || !whole || whole.value === null) return undefined;
   const measures = wish.parts.map((name) => measureOf(site, name));
-  const parts = measures.map(({ months }) => months.find(({ period }) => period === month));
-  const { unit, digits } = total;
+  const parts = measures.map(monthOf);
+  const { unit, digits } = total.published ?? total;
   const rest = restOf(
     parts.map((part) => part?.value ?? 0),
     whole.value,

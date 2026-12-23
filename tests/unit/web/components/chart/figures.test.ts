@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { siteData } from '../../../../../src/data/dataset.ts';
 import { loadData } from '../../../../../src/data/load.ts';
-import { listMeasures } from '../../../../../src/shared/measures.ts';
+import { shownMeasures } from '../../../../../src/shared/shown.ts';
 import {
   cutMeasure,
   monthsWithFigures,
@@ -12,47 +12,50 @@ import {
   toChartMeasure,
   toChartMeasures,
 } from '../../../../../src/web/components/chart/figures.ts';
+import { makeShown } from '../../../../fixtures/shown.ts';
 import { charted, example, monthsFrom } from './examples.ts';
 
 const data = siteData(await loadData('data'));
-const measures = listMeasures(data);
 
 const valuesOf = (shown: ReturnType<typeof showMeasures>, index = 0) =>
   shown.measures[index]?.months.map(({ value }) => value);
 const statusesOf = (shown: ReturnType<typeof showMeasures>, index = 0) =>
   shown.measures[index]?.months.map(({ status }) => status);
 
-test('every month of every measure comes out as it went in, except volumes', () => {
-  for (const measure of measures) {
+test('every month of every measure comes out as it went in', () => {
+  for (const measure of shownMeasures(data).values()) {
     const [first] = measure.months;
     const last = measure.months.at(-1);
     assert.ok(first && last, measure.id);
     const shown = showMeasures([toChartMeasure(measure)], first.period, last.period).measures[0];
     assert.ok(shown);
+    assert.deepEqual([shown.unit, shown.digits], [measure.unit, measure.digits]);
     const found = new Map(shown.months.map((month) => [month.period, month]));
     for (const { period, value, status, sources } of measure.months) {
       const month = found.get(period);
       assert.equal(month?.status, status, `${measure.id} ${period}`);
       if (value === null) assert.equal(month.value, null);
-      else assert.deepEqual(month.sources, sources);
-      if (value !== null && !measure.display?.perDay)
+      else {
+        assert.deepEqual(month.sources, sources);
         assert.ok(Math.abs((month.value ?? NaN) - value) <= Math.abs(value) * 1e-6, measure.id);
+      }
     }
   }
 });
 
-test('the volume of a month becomes a daily average', () => {
-  const display = { unit: 'Bscf/d', divisor: 1000, digits: 3, perDay: true, order: 1 };
-  const months = monthsFrom('2024-01', [62_000, 58_000, 'missing']);
-  const more = { unit: 'MMSCF', digits: 2, display };
-  const gas = charted('gas', months, { ...more, quantity: 'volume' });
+test('a daily average says how it follows from the volume of the month', () => {
+  const rows = [62_000, 58_000, null];
+  const more = { from: '2024-01', rows, unit: 'MMSCF', digits: 3 };
+  const perDay = { unit: 'Bscf/d', divisor: 1000 };
+  const gas = toChartMeasure(makeShown({ ...more, quantity: 'volume', perDay }));
   // January has 31 days, and February had 29 in 2024.
   assert.deepEqual(gas.values, [2, 2, null]);
   assert.deepEqual([gas.unit, gas.digits], ['Bscf/d', 3]);
   assert.match(gas.method ?? '', /divided by its days/);
-  // A measure that is a daily average already is not divided again.
-  const rate = charted('gas', months, { ...more, quantity: 'rate' });
-  assert.deepEqual(rate.values, [62_000, 58_000, null]);
+  // A measure that is a daily rate already is not divided again.
+  const rate = toChartMeasure(makeShown({ ...more, quantity: 'rate' }));
+  assert.deepEqual(rate.values, rows);
+  assert.equal(rate.method, undefined);
 });
 
 test('two measures of one chart have different lines, and the first keeps its own', () => {

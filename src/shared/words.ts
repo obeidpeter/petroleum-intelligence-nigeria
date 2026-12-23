@@ -28,6 +28,10 @@ export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
     ? shortName.charAt(0).toLowerCase() + shortName.slice(1)
     : shortName;
 
+/** "oil & gas fields": the label of a map layer inside a sentence. "LNG plants" stays as it is. */
+export const labelInText = (label: string): string =>
+  label.replace(/^\p{Lu}(?!\p{Lu})/u, (sign) => sign.toLowerCase());
+
 export const upperFirst = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "Oil and condensate, November 2026": what a figure is about, and for which months. */

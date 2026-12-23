@@ -1,6 +1,7 @@
 // What the map says. Marks and rings are pictures, so each has a label with everything it shows.
 import { formatList } from '../../../shared/format.ts';
 import type { MapLayer, MapRecord } from '../../../shared/map-records.ts';
+import { labelInText } from '../../../shared/words.ts';
 import { statusNames } from '../layer-shape/shapes.ts';
 import { shareOnePoint, type Group, type Placed } from './cluster.ts';
 
@@ -30,14 +31,10 @@ export interface Names {
   states: ReadonlyMap<string, string>;
 }
 
-/** "Oil & gas fields" inside a sentence. "LNG plants" stays as it is. */
-const inSentence = (label: string) =>
-  label.replace(/^\p{Lu}(?!\p{Lu})/u, (sign) => sign.toLowerCase());
-
 export function markLabel({ record }: Placed, { layers }: Names, isChosen: boolean): string {
   const layer = layers.find(({ id }) => id === record.layer);
   return [
-    `${record.name}${isChosen ? ', chosen' : ''}${layer ? `, ${inSentence(layer.singular)}` : ''}`,
+    `${record.name}${isChosen ? ', chosen' : ''}${layer ? `, ${labelInText(layer.singular)}` : ''}`,
     statusNames[record.status],
     `Position: ${precisionWords[record.precision]}`,
   ].join('. ');
@@ -65,7 +62,7 @@ export function groupLabel(group: Group, names: Names, opensList: boolean): stri
   if (members.length === 1 && first) return markLabel(first, names, group.isChosen);
   const kinds = names.layers.flatMap(({ id, label, singular }) => {
     const count = members.filter(({ record }) => record.layer === id).length;
-    return count ? [`${count} ${inSentence(count === 1 ? singular : label)}`] : [];
+    return count ? [`${count} ${labelInText(count === 1 ? singular : label)}`] : [];
   });
   const running = members.filter(({ record }) => record.status === 'operating').length;
   return [

@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { EventDate } from '../../../shared/calendar.ts';
 import { formatDate, formatDateRange, formatDaysAway } from '../../../shared/format.ts';
+import { upperFirst } from '../../../shared/words.ts';
 import { SiteLink } from '../link/site-link.tsx';
 import { Sources, type CitedSource } from '../source/source.tsx';
 import { CertaintyWord } from '../status/status.tsx';
@@ -119,7 +120,4 @@ function DaysAway({
   );
 }
 
-const inFull = (date: string, today: string) => {
-  const text = formatDaysAway(date, today);
-  return text.charAt(0).toUpperCase() + text.slice(1);
-};
+const inFull = (date: string, today: string) => upperFirst(formatDaysAway(date, today));

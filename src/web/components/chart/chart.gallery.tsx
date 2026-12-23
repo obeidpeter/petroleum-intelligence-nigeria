@@ -1,5 +1,6 @@
-import type { MonthStatus } from '../../../shared/measures.ts';
+import { withoutNoise, type MonthStatus } from '../../../shared/measures.ts';
 import { addMonths } from '../../../shared/periods.ts';
+import { dailyAverage } from '../../../shared/units.ts';
 import type { GalleryEntry } from '../../gallery/entry.ts';
 import {
   factsheet,
@@ -96,16 +97,17 @@ const crude = measure(
 const activeRigs = measure('rigs-active', 'Active rigs', 'rigs', 0, rigs);
 const petrol = measure('petrol-stock-days', 'Petrol stock', 'days', 1, petrolStock);
 
-/** Volumes of a month in MMSCF, shown as a daily average. */
+/** Volumes of a month in MMSCF, shown as a daily average like those of shownMeasures(). */
 const gas = (id: string, name: string, shortName: string, values: readonly number[]) =>
   measure(
-    ...([id, name, 'MMSCF', 2] as const),
-    row('2025-01', values, (period) => (period < '2026-07' ? 'reported' : 'provisional'), 4),
-    {
-      shortName,
-      quantity: 'volume',
-      display: { unit: 'Bscf/d', divisor: 1000, digits: 3, perDay: true, order: 1 },
-    },
+    ...([id, name, 'Bscf/d', 3] as const),
+    row('2025-01', values, (period) => (period < '2026-07' ? 'reported' : 'provisional'), 4).map(
+      ({ value, ...month }) => ({
+        ...month,
+        value: value && withoutNoise(dailyAverage(value / 1000, month.period)),
+      }),
+    ),
+    { shortName, published: { unit: 'MMSCF', digits: 2 } },
   );
 const gasExports = gas(
   'gas-exports',

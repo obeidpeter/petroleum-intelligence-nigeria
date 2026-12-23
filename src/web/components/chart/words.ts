@@ -4,6 +4,7 @@ import { statusWords } from '../../../shared/coverage.ts';
 import { formatList } from '../../../shared/format.ts';
 import type { MonthStatus } from '../../../shared/measures.ts';
 import { formatPeriod, formatPeriods, formatPeriodSpan } from '../../../shared/periods.ts';
+import { upperFirst } from '../../../shared/words.ts';
 import type { ChartFigures, ChartMode, ChartMonth, PlottedMeasure } from './figures.ts';
 import type { Frame } from './plan.ts';
 
@@ -111,7 +112,6 @@ export function summarize(figures: ChartFigures): string {
   return [...about[mode], ...own].join(' ');
 }
 
-const upperFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const endsOf = ({ periods }: ChartFigures) => [periods[0] ?? '', periods.at(-1) ?? ''] as const;
 
 /** What a reader has to know to read the lines right, as sentences. */
