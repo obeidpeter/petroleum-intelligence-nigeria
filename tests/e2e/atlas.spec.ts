@@ -1,0 +1,73 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+import { assets } from './site-data.ts';
+
+const map = (page: Page) => page.getByRole('group', { name: /Nigeria map/ });
+const pin = (page: Page, name: string) => map(page).getByRole('button', { name });
+const profile = (page: Page) => page.getByRole('article', { name: 'Selected asset profile' });
+const entry = (page: Page, name: string) =>
+  page
+    .getByRole('region', { name: 'Asset directory' })
+    .getByRole('button')
+    .filter({ hasText: name });
+
+test('a map pin is selected with Enter or Space and keeps the focus', async ({ page }) => {
+  await page.goto('/#atlas');
+  const [first, second] = assets;
+  for (const [asset, key] of [
+    [first, 'Enter'],
+    [second, 'Space'],
+  ] as const) {
+    const name = asset?.name ?? '';
+    await expect(pin(page, name)).toHaveAttribute('aria-pressed', 'false');
+    await pin(page, name).focus();
+    await page.keyboard.press(key);
+    await expect(pin(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(pin(page, name)).toBeFocused();
+    await expect(map(page).getByRole('button', { pressed: true })).toHaveCount(1);
+    await expect(entry(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expect(profile(page).getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+});
+
+test('the selected pin is the last one, so that it is drawn on top', async ({ page }) => {
+  await page.goto('/#atlas');
+  const name = assets[0]?.name ?? '';
+  await expect(map(page).getByRole('button').first()).toHaveAccessibleName(new RegExp(name));
+  await entry(page, name).click();
+  await expect(map(page).getByRole('button').last()).toHaveAccessibleName(new RegExp(name));
+  await expect(entry(page, name)).toBeFocused();
+});
+
+test('zooming keeps the focus on the zoom controls', async ({ page }) => {
+  await page.goto('/#atlas');
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  const zoomOut = page.getByRole('button', { name: 'Zoom out' });
+  await expect(zoomOut).toBeDisabled();
+  await zoomIn.focus();
+  await page.keyboard.press('Enter');
+  await expect(zoomOut).toBeEnabled();
+  await expect(zoomIn).toBeFocused();
+  for (let presses = 0; presses < 10 && (await zoomIn.isEnabled()); presses++)
+    await page.keyboard.press('Enter');
+  // The button that was pressed is disabled now.
+  await expect(zoomIn).toBeDisabled();
+  await expect(zoomOut).toBeFocused();
+});
+
+test('the atlas stays as it was left', async ({ page }) => {
+  await page.goto('/#atlas');
+  const name = assets[0]?.name ?? '';
+  await page.getByLabel('Find by asset, state or area').fill(name);
+  await entry(page, name).click();
+  await page.getByRole('button', { name: 'List only' }).click();
+  await page.evaluate(() => (location.hash = '#sources'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Sources & methods' })).toBeVisible();
+  await page.evaluate(() => (location.hash = '#atlas'));
+  await expect(page.getByLabel('Find by asset, state or area')).toHaveValue(name);
+  await expect(profile(page).getByRole('heading', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show map' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
