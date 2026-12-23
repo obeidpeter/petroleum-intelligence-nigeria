@@ -270,35 +270,67 @@ export interface OperationValue {
   name:
     | 'compare'
     | 'difference'
+    /** The month with the largest change: "biggest drop", "when did it grow the most". */
+    | 'largest-change'
     | 'max'
     | 'min'
     | 'rank'
     | 'mean'
     | 'sum'
+    /** From the lowest to the highest: "the gap between the highest and the lowest month". */
     | 'range'
     | 'trend'
     | 'share'
+    /** How many times as much: "ratio of", "twice", "how many times higher". */
+    | 'ratio'
+    /** The months above or below a figure: "how many months were above 1.7 million barrels". */
+    | 'threshold'
+    /** What something is made up of: "breakdown of gas production". */
+    | 'parts'
+    /** One result for each month, quarter or year: "monthly", "by quarter". See `by`. */
     | 'list'
     /** A calculation the site does not offer, such as a median. It blocks every answer. */
     | 'unsupported';
   /** For rank: 2 for "second highest". */
   place?: number;
-  /** For rank: 3 for "top three". */
+  /** For rank: 3 for "top three". Without a place and a count, every month in order. */
   count?: number;
   /** For rank. */
   order?: 'highest' | 'lowest';
-  /** For difference and trend: the direction the question assumes. The figures may say otherwise. */
+  /** For everything that compares: the direction the question assumes. The figures may say otherwise. */
   direction?: 'up' | 'down';
   /** For difference: what to compare with when the question does not name a second month. */
   against?: 'month-before' | 'year-before';
   /** For difference: the change was asked for in percent. */
   percent?: true;
+  /**
+   * For list: one result for each of these. "Average oil production by quarter" has two spans, an
+   * average and this one. Absent for "list the refineries".
+   */
+  by?: 'month' | 'quarter' | 'year';
+  /** For threshold: which side of the limit counts. */
+  side?: 'above' | 'below';
+  /** For threshold: a month that is equal to the limit counts too, as in "at least". */
+  orEqual?: true;
+  /**
+   * For threshold: the figure as it was written, or the average of the months asked for. The unit is
+   * one that src/shared/conversion.ts reads. Without one, the reply has to say how it took the figure.
+   */
+  limit?: 'average' | { value: number; unit?: string };
+  /** For trend: a chart was asked for. */
+  chart?: true;
 }
 
-/** The unit in which the visitor wants the figure. */
+/** The unit in which the visitor wants the figure. An amount such as "10 tonnes" is none. */
 export interface UnitValue {
-  /** The way to write it: "Bscf/d", "million barrels a day". */
-  unit: string;
+  /**
+   * The way to write it: "Bscf/d", "million barrels a day". src/shared/conversion.ts reads and
+   * converts it. A scale alone, such as "million", keeps the unit of the figure. Absent when the
+   * words only say per what: "how much oil per day".
+   */
+  unit?: string;
+  /** "day" for "per day" and "daily", "barrel" for "the price per barrel". Only without a unit. */
+  per?: string;
   /** Set for a unit that no figure here can be converted to, such as tonnes of crude oil. */
   unsupported?: true;
 }
@@ -353,6 +385,7 @@ export interface PolarityValue {
   negates: readonly number[];
 }
 
+/** An answer may always leave small talk out, so these spans are optional. */
 export interface SmalltalkValue {
   act: 'greeting' | 'thanks' | 'farewell' | 'capabilities' | 'courtesy';
 }

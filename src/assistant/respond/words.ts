@@ -82,6 +82,7 @@ export const headline = (subject: string, period: string): string =>
 const operationNames: Record<Exclude<OperationValue['name'], 'unsupported'>, string> = {
   compare: 'Comparison of',
   difference: 'Change in',
+  'largest-change': 'Largest change in',
   max: 'Highest',
   min: 'Lowest',
   rank: 'Ranking of',
@@ -90,6 +91,9 @@ const operationNames: Record<Exclude<OperationValue['name'], 'unsupported'>, str
   range: 'Range of',
   trend: 'Trend of',
   share: 'Share of',
+  ratio: 'Ratio of',
+  threshold: 'Months above or below a figure for',
+  parts: 'Parts of',
   list: 'All months of',
 };
 
