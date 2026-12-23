@@ -1,6 +1,7 @@
 {
   "id": "nmdpra-flaring-logs",
   "title": "Gas flaring logs to NMDPRA",
+  "aliases": ["flare logs", "gas flaring logs"],
   "kind": "filing",
   "monthly": {
     "day": 21

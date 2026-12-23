@@ -3,6 +3,7 @@
   "guide": "about",
   "order": 8,
   "title": "Not legal, tax or investment advice",
+  "aliases": ["legal advice", "tax advice", "investment advice"],
   "summary": "Confirm rules, fees and deadlines with the regulator before you act.",
   "paragraphs": [
     {
