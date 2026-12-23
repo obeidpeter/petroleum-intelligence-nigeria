@@ -420,5 +420,6 @@ test('every response has the security headers', async () => {
     assert.match(headers.get('permissions-policy') ?? '', /camera=\(\)/, name);
     assert.equal(headers.get('cross-origin-opener-policy'), 'same-origin', name);
     assert.equal(headers.get('cross-origin-resource-policy'), 'same-origin', name);
+    assert.equal(headers.get('x-robots-tag'), 'noindex', name);
   }
 });

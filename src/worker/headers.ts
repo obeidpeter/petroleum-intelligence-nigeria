@@ -29,6 +29,8 @@ export const securityHeaders = {
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Resource-Policy': 'same-origin',
+  // Asks search engines not to list the site. Delete this line once everybody may find it.
+  'X-Robots-Tag': 'noindex',
 };
 
 export const cacheControl = {

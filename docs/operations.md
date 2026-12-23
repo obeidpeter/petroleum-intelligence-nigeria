@@ -134,3 +134,7 @@ Each check prints `pass`, `fail` or `check by hand`. A list of what only a perso
 To check a site that asks for sign-in, let the hosting platform create an access token, and put it in the environment variable `SITE_ACCESS_TOKEN` for this one command. It is sent only to the address you give, in the header `OAI-Sites-Authorization`, and never printed. Never store it in a file. Withdraw it afterwards.
 
 To try the command, run `npm run dev` and then `npm run smoke -- http://localhost:3000`.
+
+## Search engines
+
+Every answer asks search engines not to list the site, because it is a pilot. The hosting platform decides who can open it; this line decides nothing about that. When everybody may find the site, delete `X-Robots-Tag` from `src/worker/headers.ts` and from `tests/unit/worker/router.test.ts`, and publish.
