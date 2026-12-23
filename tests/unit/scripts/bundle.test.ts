@@ -94,7 +94,7 @@ test('another year of figures is built and served, and the public dataset stays 
 
   const { observations } = files['series/combined.json'] as Entity.Series;
   const [row] = observations;
-  assert.ok(row?.value);
+  assert.equal(row?.value, 0);
   const { series } = (await (await get('/data/v1/index.json')).json()) as {
     series: { id: string; from: string; files: { json: string; csv: string } }[];
   };

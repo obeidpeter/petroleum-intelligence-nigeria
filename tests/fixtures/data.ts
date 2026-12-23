@@ -1,4 +1,5 @@
 // A small made-up data folder. The figures are round so that expected results are easy to check.
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { toPublicShape } from '../../src/data/dataset.ts';
@@ -259,6 +260,32 @@ export function change<Content>(
 ): void {
   if (!Object.hasOwn(files, path)) throw new Error(`There is no ${path}`);
   edit(files[path] as Content);
+}
+
+/** Gives the figures that name no release one, as if each series had been loaded from a file. */
+export function addReleases(files: DataFiles): DataFiles {
+  const { checkedOn: retrievedOn } = files['site.json'] as Entity.Site;
+  for (const path of Object.keys(files).filter((item) => item.startsWith('series/')))
+    change<Entity.Series>(files, path, ({ id, source: from, observations }) => {
+      const figures = observations.filter((row) => row.value !== null && !row.release);
+      const [first, last] = [figures[0]?.period, figures.at(-1)?.period];
+      if (!first || !last) return;
+      const release: Entity.Release = {
+        id: `test-${id}`,
+        source: from,
+        title: `Test file of ${id}`,
+        fileUrl: `https://publisher.example/${id}.pdf`,
+        sha256: createHash('sha256').update(id).digest('hex'),
+        bytes: 1,
+        mediaType: 'application/pdf',
+        retrievedOn,
+        covers: { from: first, to: last },
+        extractor: 'test',
+      };
+      files[`releases/${release.id}.json`] = release;
+      for (const row of figures) row.release = release.id;
+    });
+  return files;
 }
 
 export async function writeDataFiles(folder: string, files: DataFiles): Promise<void> {
