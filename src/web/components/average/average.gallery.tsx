@@ -10,7 +10,7 @@ export default {
   about: 'Whoever shows an average says how it was worked out and which months are in it.',
   examples: [
     {
-      name: 'The three kinds',
+      name: 'The four kinds',
       content: (
         <div class="flow">
           <Average
@@ -21,6 +21,13 @@ export default {
             months="January to November 2026, provisional"
           />
           <Average value={7.414} unit="Bscf/d" digits={2} kind="volume-by-days" months="2025" />
+          <Average
+            value={28.8}
+            unit="%"
+            digits={1}
+            kind="total-by-total"
+            months="2025, October to December provisional"
+          />
           <Average
             value={39.2}
             unit="rigs"

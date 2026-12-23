@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { freshnessOf, latestPeriod, nextExpected } from '../../../src/shared/freshness.ts';
+import {
+  describeFreshness,
+  describeNext,
+  freshnessOf,
+  latestPeriod,
+  nextExpected,
+} from '../../../src/shared/freshness.ts';
 
 test('the next month is expected some days after it ends', () => {
   assert.deepEqual(nextExpected('2026-10', 20), { period: '2026-11', on: '2026-12-20' });
@@ -27,4 +33,17 @@ test('the latest month is the last one with a figure', () => {
   ];
   assert.equal(latestPeriod(rows), '2026-03');
   assert.equal(latestPeriod(rows.slice(1, 2)), undefined);
+});
+
+test('a sentence says when the next month comes', () => {
+  const next = (today: string) => describeNext(freshnessOf('2026-10', 20, today));
+  assert.deepEqual(['2026-12-19', '2026-12-20', '2027-01-04'].map(next), [
+    'November 2026 is expected by 20 December 2026',
+    'November 2026 is due: it usually appears by 20 December 2026',
+    'November 2026 is late: it was due by 20 December 2026',
+  ]);
+  assert.equal(
+    describeFreshness('2026-10', freshnessOf('2026-10', 20, '2026-12-19')),
+    'October 2026 is the newest month with a figure. November 2026 is expected by 20 December 2026.',
+  );
 });

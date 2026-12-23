@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { changeSince } from '../../../src/shared/change.ts';
+import { changeSince, compareMonths } from '../../../src/shared/change.ts';
 
 const months = [
   { period: '2025-11', value: 1599.05 },
@@ -26,4 +26,16 @@ test('there is no change without both figures', () => {
 
 test('a change from zero has no percentage', () => {
   assert.deepEqual(changeSince(months, '2026-10', 1), { from: '2026-09', by: 1687.71 });
+});
+
+test('a comparison without both figures still names the month', () => {
+  assert.deepEqual(compareMonths(months, '2025-12', '2026-11'), { from: '2025-12', by: null });
+  assert.deepEqual(compareMonths(months, '2025-11', '2026-12'), { from: '2025-11', by: null });
+  assert.deepEqual(compareMonths(months, '2026-10', '2026-11'), changeSince(months, '2026-11', 1));
+  // Backwards works too: 0 is all of 1,687.71 less.
+  assert.deepEqual(compareMonths(months, '2026-10', '2026-09'), {
+    from: '2026-10',
+    by: -1687.71,
+    percent: -100,
+  });
 });

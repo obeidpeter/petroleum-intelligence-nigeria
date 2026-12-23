@@ -77,11 +77,6 @@ function describe(months: readonly CoveredMonth[]): string {
   ].join('. ');
 }
 
-const legend: Partial<Record<MonthStatus, string>> = {
-  ...statusWords,
-  missing: 'printed without a figure',
-};
-
 /** What the forms of the blocks mean. Pass the statuses that the strips show. */
 export const MonthsLegend = ({
   statuses = ['reported', 'provisional', 'revised', 'missing'],
@@ -100,7 +95,7 @@ export const MonthsLegend = ({
         >
           <Block status={status} x={0} />
         </svg>
-        {legend[status]}
+        {statusWords[status]}
       </li>
     ))}
   </ul>

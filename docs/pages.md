@@ -153,7 +153,7 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `Table`                                                                              | Every table. `phones` is `scroll` for numbers to compare, `stack` for words, `brief` for a long register. A column can have a line `below` each value, `plain` names and cells on `oneLine` |
 | `Figure`, `FigureValue`, `FigureMonth`                                               | One official figure with unit, month, status and source                                                                                                                                     |
 | `KeyFigures`                                                                         | The table of the main measures with their changes and trends, on the start page                                                                                                             |
-| `Average`, `YearCoverage`                                                            | An average, with the way it was worked out and the months in it                                                                                                                             |
+| `Average`, `YearCoverage`                                                            | An average from `averageOf()` or `yearlyAverages()`, with its kind and the months in it                                                                                                     |
 | `StatusMark`, `StatusWord`, `StatusSummary`, `CertaintyWord`                         | How final a month or a date is. Never write these words yourself                                                                                                                            |
 | `MonthsStrip`, `MonthsLegend`, `YearScale`                                           | Which months are on record, one block each                                                                                                                                                  |
 | `TwoFiguresNotice`, `TwoFiguresCell`                                                 | Two publications that do not agree                                                                                                                                                          |
@@ -228,17 +228,31 @@ export default (({ sources }) => ({
 - **Nothing is typed into a page.** Figures, dates, fees and names come from `data/`. A number that must stand in the code, such as a factor, has a source on record, and the page links to it with its page number.
 - `citedSource(site, cite)` and `listedSource(site, cite)` in `lib/cites.ts` turn the `cites` of a record into what the components show. They also say when a link is dead, and a list leads to the page about each source.
 - `datedItem()` and `datedItems()` in `lib/dates.ts` turn events of the calendar into the entries of a `DatedList`, with the days on which an event comes round. The id of an event is on its first entry.
-- Averages, shares and changes come from `src/shared/measures.ts`, `change.ts` and `coverage.ts`. They know which months may be added, and give nothing when one is missing. A missing month is never zero.
+- **What a page says about a measure** comes from `src/shared/`. `shownMeasures(site)` gives every measure as pages show it, with gas as a daily average, and `summarise(measure, today)` works out the rest: the newest figure, its changes, the lowest and highest month, the average of each year, the months without a figure and the notes. `words.ts`, `summary.ts`, `coverage.ts` and `freshness.ts` write it in words, and `breakDown()` in `parts.ts` splits a total. A missing month is never zero.
 - Numbers, dates and money are written with `src/shared/format.ts` and `periods.ts`, never with `toFixed()` or `Intl`.
 - `today` comes from the request. Never ask the clock.
 - What the terms of a source do not allow is not in the data. Do not add it to a text.
+
+The smallest use, in `load({ site, today })`:
+
+```ts
+const measure = shownMeasures(site).get('combined');
+if (!measure) return new NotFound();
+const { newest, monthBefore } = summarise(measure, today);
+return {
+  // "about 1.72 million barrels of oil and condensate a day"
+  amount: newest && amountInWords(newest.value, measure, { of: nameInText(measure), about: true }),
+  // "+29.03 (+1.7%) from October 2026"
+  change: monthBefore && formatComparison(monthBefore, measure),
+};
+```
 
 ## Words
 
 - A name that several pages use is written once, in `lib/labels.ts`: the pages, the kinds of records, of sources and of dates, what a source allows and what is known about its link.
 - Plain English, short sentences, sentence case. No dashes between clauses, no exclamation marks, no praise.
 - The title of a page states the finding or names the thing. A label says what the reader gets, not how the page works.
-- Say what is not known and why: "Not stated" when no source gives it, "not published yet" when it will come.
+- Say what is not known and why: "Not stated" when no source gives it, "not published yet" when it will come. `describeMissing()` in `src/shared/words.ts` has a sentence for each reason.
 - Texts of the records are shown as they are. To shorten one, use `firstSentence()` or `shorten()` from `lib/text.ts`.
 - The site is no official publication, and no page may sound like one.
 - Titles have at most 65 characters and descriptions 20 to 160. Both are different on every address. `toTitle()` and `toDescription()` cut what is too long.

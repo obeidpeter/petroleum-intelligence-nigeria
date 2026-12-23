@@ -1,6 +1,7 @@
 // Whether the figures of a series are as new as they can be. The answer depends on today's date, so
 // it is worked out when it is shown and never stored.
-import { addMonths, daysInMonth } from './periods.ts';
+import { formatDate } from './format.ts';
+import { addMonths, daysInMonth, formatPeriod } from './periods.ts';
 
 /** A publisher that is this many days behind its usual delay is late. */
 const patience = 14;
@@ -45,6 +46,27 @@ export function freshnessOf(latest: string, lagDays: number, today: string): Fre
   if (today < next.on) return { state: 'up-to-date', next };
   return { state: today <= addDays(next.on, patience) ? 'due' : 'late', next };
 }
+
+/**
+ * When the next month comes: "September 2026 is expected by 14 October 2026", "September 2026 is
+ * due: it usually appears by 14 October 2026" or "September 2026 is late: it was due by 14 October
+ * 2026".
+ */
+export function describeNext({ state, next }: Freshness): string {
+  const [month, day] = [formatPeriod(next.period), formatDate(next.on)];
+  switch (state) {
+    case 'up-to-date':
+      return `${month} is expected by ${day}`;
+    case 'due':
+      return `${month} is due: it usually appears by ${day}`;
+    case 'late':
+      return `${month} is late: it was due by ${day}`;
+  }
+}
+
+/** The same after the newest month: "August 2026 is the newest month with a figure. September …". */
+export const describeFreshness = (latest: string, freshness: Freshness): string =>
+  `${formatPeriod(latest)} is the newest month with a figure. ${describeNext(freshness)}.`;
 
 /** The day this many days later, or earlier for a negative number. */
 export function addDays(date: string, count: number): string {

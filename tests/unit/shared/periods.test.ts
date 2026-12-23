@@ -131,6 +131,11 @@ test('several months become one phrase', () => {
       'January, March to May and August 2026',
     ],
     [['2025-06', '2026-06'], 'June 2025 and June 2026'],
+    // A run that ends in another year than it began always names that year.
+    [
+      [...periodRange('2024-08', '2025-09'), ...periodRange('2025-11', '2025-12')],
+      'August 2024 to September 2025, November and December 2025',
+    ],
   ];
   for (const [months, expected] of phrases) assert.equal(formatPeriods(months), expected);
 });
