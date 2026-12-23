@@ -1,15 +1,18 @@
 // What may be taken from each source, and whether the sources agree with each other.
+import type { SiteData } from '../../shared/types.ts';
 import type { Source } from '../schema.ts';
 import { fileOf, groupBy, type Folder, type Parsed, type Report } from './shared.ts';
 import { findSingles } from './single.ts';
 
 type Policy = Source['terms']['policy'];
+/** The records in data/, or what the worker gets of them: that has no notes on the terms. */
+type Records = Omit<Parsed, 'sources'> & Pick<SiteData, 'sources'>;
 
 /** Terms that let rows be shown. Without such terms a source gives aggregates, or no figures. */
 const permission: Source['terms']['status'][] = ['open-licence', 'stated'];
 
 /** Figures may only come from sources whose terms allow them. */
-export function checkTerms(data: Parsed, report: Report) {
+export function checkTerms(data: Records, report: Report) {
   const sources = new Map(data.sources.map((source) => [source.id, source]));
   const allow = (
     policies: Policy[],
@@ -32,7 +35,7 @@ export function checkTerms(data: Parsed, report: Report) {
     allow(['publish'], 'single rows', id, file, field);
 
   for (const source of data.sources) {
-    const { policy, status, statement } = source.terms;
+    const { policy, status, statement = '' } = source.terms;
     if (policy === 'publish' && !permission.includes(status))
       report(
         fileOf('sources', source),
@@ -89,7 +92,11 @@ const grouping =
  * Terms with the policy "aggregates" allow totals, averages and shares, but no series and no row
  * for one place, licence or company. A company that data/ does not name has to be found by eye.
  */
-function checkSingles(data: Parsed, sources: ReadonlyMap<string, Source>, report: Report) {
+function checkSingles(
+  data: Records,
+  sources: ReadonlyMap<string, SiteData['sources'][number]>,
+  report: Report,
+) {
   const isStrict = (id: string | undefined) => sources.get(id ?? '')?.terms.policy === 'aggregates';
   const strictReleases = new Set(
     data.releases.filter(({ source }) => isStrict(source)).map(({ id }) => id),

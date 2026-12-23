@@ -158,6 +158,21 @@ test('a month that is not published yet is missing in the public dataset only', 
   assert.equal(crude?.observations[2]?.status, 'not_yet_published');
 });
 
+test('the site data has the words of a publisher, and no note of whoever read its terms', () => {
+  const files = makeFiles();
+  change<Entity.Source>(files, 'sources/registry.json', ({ terms }) => {
+    Object.assign(terms, { status: 'stated', statement: 'Copying is allowed.' });
+  });
+  change<Entity.Source>(files, 'sources/gas.json', ({ terms }) => {
+    terms.statement = 'Nothing found. Pages read: https://publisher.example/';
+  });
+  const { sources } = siteData(validate(files));
+  const termsOf = (id: string) => sources.find((source) => source.id === id)?.terms;
+  assert.equal(termsOf('registry')?.statement, 'Copying is allowed.');
+  assert.equal(termsOf('gas')?.status, 'not-found');
+  assert.equal('statement' in (termsOf('gas') ?? {}), false);
+});
+
 test('the site data is in display order and leaves out the shapes of the states', () => {
   const files = makeFiles();
   change<Entity.Layer[]>(files, 'layers.json', (layers) =>

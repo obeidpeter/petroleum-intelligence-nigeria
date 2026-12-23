@@ -1,22 +1,17 @@
-import type { Entity } from './types.ts';
+import type { SourceTerms } from './types.ts';
 
 /**
  * What the terms of a source mean for a reader. The file of the source keeps the full finding, with
  * the pages that were read. That is a note for whoever checks it again.
  */
-export function describeTerms({
-  policy,
-  status,
-  statement,
-  licence,
-  attribution,
-}: Entity.Source['terms']): string {
-  switch (status) {
+export function describeTerms(terms: SourceTerms): string {
+  const { policy, licence, attribution } = terms;
+  switch (terms.status) {
     case 'open-licence':
       // The credit that a publisher asks for often names the licence already.
       return `Open licence${licence && !attribution.includes(licence) ? `: ${licence}` : ''}. Credit: ${sentence(attribution)}`;
     case 'stated':
-      return `The publisher states: “${sentence(statement)}”`;
+      return `The publisher states: “${sentence(terms.statement)}”`;
     case 'restricted':
       return 'The publisher restricts reuse. This site links to the source and shows no figures from it.';
     case 'not-found':

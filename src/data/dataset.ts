@@ -8,6 +8,7 @@ import type {
   Metric,
   SiteData,
   Source as PublicSource,
+  SourceTerms,
 } from '../shared/types.ts';
 import type { Asset, Data, FeeTable, Layer, Route, Series, Source, Term } from './schema.ts';
 
@@ -22,6 +23,7 @@ const earliest = (dates: string[], otherwise: string) => dates.toSorted()[0] ?? 
 export function siteData(data: Data): SiteData {
   return {
     ...without(data, 'boundaries'),
+    sources: data.sources.map((source) => ({ ...source, terms: forReaders(source.terms) })),
     series: inOrder(data.series),
     layers: data.layers.toSorted((a, b) => a.order - b.order),
     routes: cheapestFirst(data.routes).map((route) => ({
@@ -33,6 +35,12 @@ export function siteData(data: Data): SiteData {
     changes: data.changes.toReversed(),
   };
 }
+
+/** Without the note of whoever read the terms. Only words of the publisher itself are for readers. */
+const forReaders = (terms: Source['terms']): SourceTerms =>
+  terms.status === 'stated'
+    ? { ...terms, status: terms.status }
+    : { ...without(terms, 'statement'), status: terms.status };
 
 /** The routes without a total come last. */
 const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>

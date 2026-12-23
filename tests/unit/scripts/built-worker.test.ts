@@ -10,7 +10,7 @@ import { transform } from 'esbuild';
 import { build, root } from '../../../scripts/lib/bundle.ts';
 import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
-import type { Dataset } from '../../../src/shared/types.ts';
+import type { Dataset, Entity } from '../../../src/shared/types.ts';
 import { writeDataFiles } from '../../fixtures/data.ts';
 import { grow } from '../../fixtures/grow.ts';
 
@@ -92,6 +92,16 @@ test('the worker answers every kind of request without Node', async () => {
     assert.ok(response.headers.get('content-security-policy'), path);
   }
   assert.deepEqual(log, []);
+});
+
+test('the notes on the terms of a source stay in data/', async () => {
+  const files = Object.entries(await readDataFiles(join(root, 'data')));
+  const notes = files.flatMap(([path, content]) => {
+    const { terms } = path.startsWith('sources/') ? (content as Entity.Source) : {};
+    return terms && terms.status !== 'stated' ? terms.statement : [];
+  });
+  assert.ok(notes.some((note) => /Pages read/.test(note)));
+  for (const note of notes) assert.ok(!code.includes(note.slice(0, 40)), note);
 });
 
 test('a failure is caught without Node too', async () => {
