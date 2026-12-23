@@ -225,6 +225,7 @@ const shop: Entity.Route = {
       authority: 'Registry',
       text: 'Register.',
       order: 1,
+      main: true,
       cites: [{ source: 'registry' }],
     },
   ],

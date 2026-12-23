@@ -27,12 +27,14 @@ const table: Entity.FeeTable = {
     row('large-service-charge', 20),
   ],
 };
-const paid = (id: string, fee: string, option: string): Entity.Route['costs'][number] => ({
+const paidWith = (row: string) => ({ table: 'licences', row });
+const option = (id: string) => ({ choice: 'size', option: id });
+const paid = (id: string, fee: string, size: string): Entity.Route['costs'][number] => ({
   id,
   label: id,
   basis: 'statutory',
-  fee: { table: 'licences', row: fee },
-  when: { choice: 'size', option },
+  fee: paidWith(fee),
+  when: option(size),
 });
 
 /** The problems of a shop with a small and a large licence, after a change. */
@@ -65,6 +67,13 @@ function problemsAfter(edit: (route: Required<Entity.Route>) => unknown = () => 
       paid('large-licence-charge', 'large-service-charge', 'large'),
       { id: 'rent', label: 'Rent', basis: 'quote', note: 'Ask owners.' },
     ];
+    const [permit] = route.permits;
+    assert.ok(permit);
+    route.permits = [
+      { ...permit, fees: [paidWith('small'), paidWith('large-fee')] },
+      { ...permit, id: 'audit', order: 2, fee: paidWith('large-fee'), when: [option('large')] },
+      { ...permit, id: 'visit', order: 3, when: [option('large')] },
+    ];
     edit(route as Required<Entity.Route>);
   });
   return check(files).problems.map(describeProblem);
@@ -77,7 +86,10 @@ test('a route with choices passes', () => {
 test('several options may apply, or none', () => {
   for (const start of [[], ['small'], ['small', 'large']])
     assert.deepEqual(
-      problemsAfter(({ choices }) => Object.assign(choices[0]!, { pick: 'any', start })),
+      problemsAfter(({ choices, permits }) => {
+        Object.assign(choices[0]!, { pick: 'any', start });
+        permits[0]!.when = [option('small'), option('large')];
+      }),
       [],
     );
 });
@@ -148,6 +160,26 @@ const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, p
       'a service charge that always applies',
       ({ costs }) => delete costs[3]!.when,
       /costs\[2\]\.fee: "large-service-charge" is paid with this fee/,
+    ],
+    [
+      'a step of no option',
+      ({ permits }) => (permits[2]!.when = [option('huge')]),
+      /permits\[2\]\.when\[0\]\.option: "size" has no option "huge"/,
+    ],
+    [
+      'an option that a step names twice',
+      ({ permits }) => permits[2]!.when!.push(option('large')),
+      /permits\[2\]\.when\[1\]: "size\/large" is named twice/,
+    ],
+    [
+      'a step for everyone with a fee for some',
+      ({ permits }) => delete permits[1]!.when,
+      /permits\[1\]\.when: its fees belong to size\/large, so the step does too/,
+    ],
+    [
+      'a step for some with fees for everyone',
+      ({ permits }) => (permits[0]!.when = [option('small')]),
+      /permits\[0\]\.when: its fees belong to every option, so the step does too/,
     ],
   ];
 

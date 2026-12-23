@@ -1,5 +1,5 @@
-// The choices of a business route, and the costs that count only when an option is picked.
-import { findFee, sameFee, type FeeName } from '../../shared/costs.ts';
+// The choices of a business route, with the costs and the steps that belong to an option.
+import { partnerOf, sameFee } from '../../shared/costs.ts';
 import type { FeeTable, Route } from '../schema.ts';
 import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
 
@@ -10,6 +10,7 @@ export function checkChoices({ routes, fees }: Parsed, report: Report) {
     const tell: Tell = (field, message) => report(fileOf('routes', route), field, message);
     checkOptions(route, tell);
     checkCosts(route, tell);
+    checkSteps(route, tell);
     checkCharges(route, fees, tell);
   }
 }
@@ -45,30 +46,53 @@ function checkCosts({ choices = [], costs, startup }: Route, tell: Tell) {
     const field = `costs[${index}]`;
     if (optional && startup) tell(`${field}.optional`, 'a route with a total counts every cost');
     if (optional && !note) tell(`${field}.note`, 'an optional cost needs a note that says when');
-    if (!when) return;
-    const choice = choices.find(({ id }) => id === when.choice);
-    if (!choice) tell(`${field}.when.choice`, `there is no choice "${when.choice}"`);
-    else if (!choice.options.some(({ id }) => id === when.option))
-      tell(`${field}.when.option`, `"${choice.id}" has no option "${when.option}"`);
+    if (when) checkOption(when, choices, `${field}.when`, tell);
   });
 }
 
-/** The rows of a fee table that are paid together: how the id of the fee and of its charge end. */
-const endings = [
-  ['', '-processing'],
-  ['-fee', '-service-charge'],
-] as const;
+type Option = NonNullable<Route['costs'][number]['when']>;
 
-/** The charge that goes with a fee, or the fee that goes with a charge. */
-function partnerOf({ table, row }: FeeName, fees: FeeTable[]): FeeName | undefined {
-  return endings
-    .flatMap(([fee, charge]) => {
-      if (row.endsWith(charge)) return row.slice(0, -charge.length) + fee;
-      return row.endsWith(fee) ? row.slice(0, row.length - fee.length) + charge : [];
-    })
-    .map((name) => ({ table, row: name }))
-    .find((name) => findFee(fees, name));
+function checkOption(
+  { choice: name, option }: Option,
+  choices: NonNullable<Route['choices']>,
+  field: string,
+  tell: Tell,
+) {
+  const choice = choices.find(({ id }) => id === name);
+  if (!choice) tell(`${field}.choice`, `there is no choice "${name}"`);
+  else if (!choice.options.some(({ id }) => id === option))
+    tell(`${field}.option`, `"${choice.id}" has no option "${option}"`);
 }
+
+/** A step whose fees belong to some options belongs to the same ones, or the page would differ. */
+function checkSteps({ choices = [], costs, permits }: Route, tell: Tell) {
+  permits.forEach(({ when = [], fee, fees = fee ? [fee] : [] }, index) => {
+    const field = `permits[${index}].when`;
+    when.forEach((option, at) => checkOption(option, choices, `${field}[${at}]`, tell));
+    const names = when.map(nameOf);
+    checkUnique(names, (at, name) => tell(`${field}[${at}]`, `"${name}" is named twice`));
+
+    const paid = costs.filter((cost) => fees.some((item) => cost.fee && sameFee(cost.fee, item)));
+    if (!paid.length || paid.some((cost) => !cost.when)) return;
+    const options = paid.flatMap((cost) => (cost.when ? [cost.when] : []));
+    // One option of such a choice always applies, so a fee for each of them leaves nobody out.
+    const forEveryone = choices.some(
+      ({ id, pick, options: all }) =>
+        pick === 'one' &&
+        all.every((item) =>
+          options.some(({ choice, option }) => choice === id && option === item.id),
+        ),
+    );
+    const wanted = forEveryone ? [] : [...new Set(options.map(nameOf))];
+    if (wanted.toSorted().join() !== names.toSorted().join())
+      tell(
+        field,
+        `its fees belong to ${wanted.join(', ') || 'every option'}, so the step does too`,
+      );
+  });
+}
+
+const nameOf = ({ choice, option }: Option) => `${choice}/${option}`;
 
 function checkCharges({ costs }: Route, fees: FeeTable[], tell: Tell) {
   const conditions = ({ when, optional }: Route['costs'][number]) =>

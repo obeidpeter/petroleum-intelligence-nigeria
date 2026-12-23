@@ -116,6 +116,8 @@ Each cost of a business route has a basis:
 
 A row of a fee table keeps the amount and the text as the schedule prints it. An amount of `null` means that there is no single amount and the printed text says what applies. It never means zero. A table has the status `in-force` and the day it took effect in `effectiveOn`, or the status `start-date-unconfirmed`.
 
+`everyYear` says what a later year costs: `same-fee` when this fee is paid again, and `other-fee` when a renewal has a fee of its own. Leave it out when the documents do not say. The page then tells the reader to ask.
+
 ### Costs that do not apply to everyone
 
 Some costs are alternatives, such as the classes of a licence, and some come later or never. A sum over every row would then be wrong, so a route names what its reader has to pick:
@@ -140,7 +142,17 @@ Some costs are alternatives, such as the classes of a licence, and some come lat
 
 A route with choices has no `startup`. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
 
-A permit names its fee in `fee`, or in `fees` when the class or the size decides which one applies.
+### Steps
+
+A permit names its fee in `fee`, or in `fees` when the class or the size decides which one applies. Three more fields say whom it concerns:
+
+| Field      | Holds                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `main`     | `true` for a licence, permit or certificate that the business stands on. The page names it at its top |
+| `when`     | The options that the step belongs to, such as `[{ "choice": "later-steps", "option": "import" }]`     |
+| `optional` | `true` when it is asked for only in some cases. The title or the text says when                       |
+
+`dates` of a route holds the ids of the events that apply to whoever runs the business, whichever options are picked.
 
 ## Events
 
@@ -167,8 +179,8 @@ An event without any of them needs a `rule`, which says in words how the date is
 - **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release, or of all its releases together. `rowReleases` has one release for each row, and the release of a row that is named by a month or a year covers it. A column that names a `series` needs rows that are named by months.
 - **Topics.** No series or table has a name that a topic uses for a subject the site does not cover.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. The mark of a `region` or a `corridor` may be 0.5 degrees away. An offshore record lists no state, and lies in none by more than 0.15 degrees. No asset or layer has the id `all` or `gas`, which name views of the map. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
-- **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.
-- **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions.
+- **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order, and at least one is marked as `main`.
+- **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions. A step whose fees belong to some options belongs to the same ones.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
 - **States.** Each state has one area in the boundary file, and each area has one state.
 

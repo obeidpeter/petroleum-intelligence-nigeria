@@ -517,6 +517,7 @@
       "authority": "NMDPRA",
       "text": "The first NMDPRA licence for the plant. LPG plant applications go through a separate approval pathway from Category D shops. The Automated Gas Systems portal takes them, and NMDPRA’s portal list also names a separate LPG refilling plant portal, lpgplant.nmdpra.gov.ng. Ask which one is in use before you apply or pay. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
       "order": 3,
+      "main": true,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
         {
@@ -563,6 +564,7 @@
       "authority": "NMDPRA",
       "text": "Needed before building starts. The 2025 Operations Regulations penalise building a plant without it. The Act requires the application to include a plan for closing the plant and clearing the site, called a decommissioning and abandonment plan. The fee schedule lists ₦200,000 for the plan, charged as required, and the penalty for not submitting one is ₦2,500,000. NMDPRA may leave some licence holders out of this rule, so ask whether it applies to your plant. The fees shown are for the four size bands: up to 5, 10, 60 and 300 tonnes.",
       "order": 4,
+      "main": true,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
         {
@@ -669,6 +671,7 @@
       "authority": "NMDPRA",
       "text": "Needed before the first sale, together with calibrated scales or dispensers. The fees shown are for one year and the four size bands: up to 5, 10, 60 and 300 tonnes. Plants of 5 to 100 tonnes also pay a processing fee of ₦50,000 a year, with more above 100 tonnes.",
       "order": 8,
+      "main": true,
       "validity": "The fee schedule sets renewal every two years. The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires. Follow the date on the licence.",
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
@@ -714,6 +717,7 @@
       "authority": "NMDPRA",
       "text": "The Act describes a petroleum product distribution licence for supply to customers and retailers, and the regulations require a licence for bulk cylinder exchange with resellers. The fee is charged per kilogram of gas products. Ask NMDPRA whether a plant that supplies cylinder shops needs it.",
       "order": 9,
+      "optional": true,
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-21-1-t2"
@@ -739,6 +743,7 @@
       "authority": "NDPC",
       "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether an LPG plant counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 10,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -777,6 +782,14 @@
     "The monthly volume needed to cover costs is higher than the demand you have counted.",
     "The plan depends on selling gas before the licence to operate is issued.",
     "You cannot pay for a trained manager, safety equipment and regular inspections."
+  ],
+  "dates": [
+    "nmdpra-licence-renewal",
+    "nmdpra-remediation-fund-contribution",
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "nmdpra-decommissioning-fund-contribution",
+    "data-protection-audit-return"
   ],
   "sources": [
     "cac",

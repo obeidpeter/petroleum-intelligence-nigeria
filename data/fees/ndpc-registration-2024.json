@@ -33,6 +33,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "N10,000",
+      "everyYear": "same-fee",
       "locator": "Paragraph 3(1)(e), page 4",
       "note": "Among others, for organisations that process the personal data of more than 200 but fewer than 1,000 people in six months. This level is renewed every year."
     }

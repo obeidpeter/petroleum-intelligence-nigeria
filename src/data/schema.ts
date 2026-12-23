@@ -395,6 +395,9 @@ const choiceSchema = z.strictObject({
   start: z.array(id),
 });
 
+/** Names an option of a choice. */
+const optionSchema = z.strictObject({ choice: id, option: id });
+
 export const routeSchema = z.strictObject({
   id,
   name: text,
@@ -429,7 +432,7 @@ export const routeSchema = z.strictObject({
         source: optional(id),
         note: optional(text),
         /** The cost counts only when this option of a choice is picked. */
-        when: optional(z.strictObject({ choice: id, option: id })),
+        when: optional(optionSchema),
         /** The regulator asks for it only in some cases. The note says when. */
         optional: optional(z.literal(true)),
       }),
@@ -445,6 +448,12 @@ export const routeSchema = z.strictObject({
       text,
       /** The place of the permit in the sequence. */
       order: count,
+      /** A licence, permit or certificate that the business stands on. The page names it first. */
+      main: optional(z.literal(true)),
+      /** The step belongs to these options. Left out when it does not depend on a choice. */
+      when: optional(z.array(optionSchema).min(1)),
+      /** It is asked for only in some cases. The title or the text says when. */
+      optional: optional(z.literal(true)),
       validity: optional(text),
       /** Where to apply. */
       apply: optional(url),
@@ -456,6 +465,8 @@ export const routeSchema = z.strictObject({
   ),
   /** Plain reasons not to choose this route. */
   stopIf: optional(z.array(text).min(1)),
+  /** Events of the calendar that apply to whoever runs this business. */
+  dates: optional(z.array(id).min(1)),
   sources: z.array(id).min(1),
   reviewedOn: date,
 });
@@ -470,6 +481,11 @@ export const feeRowSchema = z.strictObject({
   /** The amount as the schedule prints it. */
   printed: text,
   per: optional(text),
+  /**
+   * What each later year costs: this fee again, or a renewal fee of another amount. Left out when
+   * the documents do not say whether it comes back every year.
+   */
+  everyYear: optional(z.enum(['same-fee', 'other-fee'])),
   /** The page or section of the schedule. */
   locator: text,
   note: optional(text),
