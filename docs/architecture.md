@@ -182,6 +182,7 @@ From `siteData()`, the publications in `src/data/publish/` make the files under 
 | `index.json`                              | Every series and table: name, unit, months, statuses, when the next month is expected, rule, credit and links to its files |
 | `series/<id>.json` and `tables/<id>.json` | The description, the figures, the sources and the files of the publisher that they are from                                |
 | `series/<id>.csv` and `tables/<id>.csv`   | The figures, with the notes and the source of each row                                                                     |
+| `shown/<id>.json`                         | Each measure as the pages show it, also one that the site works out, in the short form of `src/shared/packed.ts`           |
 | `map/ground.json`                         | The land, the sea and the states that a map draws, from `data/geo/ground.json`                                             |
 | `map/records.json`                        | Every facility: name, kind, place, how exact the place is, operator and status                                             |
 

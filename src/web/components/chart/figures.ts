@@ -11,11 +11,9 @@ import {
 } from '../../../shared/format.ts';
 import { withoutNoise, type MeasureMonth, type MonthStatus } from '../../../shared/measures.ts';
 import { addMonths, monthsBetween, periodRange } from '../../../shared/periods.ts';
+import { fromRuns, toRuns, type Runs } from '../../../shared/runs.ts';
 import type { ShownMeasure } from '../../../shared/shown.ts';
 import { lineOf, linesOf, type LineNumber } from '../line-key/lines.ts';
-
-/** Values that stay the same for a while, each with the number of months in a row that have it. */
-type Runs<Value> = readonly (readonly [value: Value, months: number])[];
 
 /** One measure with all of its months. Small enough to be a prop of an island. */
 export interface ChartMeasure {
@@ -69,30 +67,22 @@ export function toChartMeasure(measure: Charted, line = lineOf(measure.id)): Cha
   if (!first || !last) throw new RangeError(`${id} has no months`);
   const known = new Map(months.map((month) => [month.period, month]));
   const values: (number | null)[] = [];
-  const statuses: [MonthStatus, number][] = [];
-  const sources: [string, number][] = [];
+  const statuses: MonthStatus[] = [];
+  const sources: string[] = [];
   for (const period of periodRange(first.period, last.period)) {
     const month = known.get(period);
     const value = month?.value ?? null;
     values.push(value === null || !published ? value : shorten(value));
-    count(statuses, month?.status ?? 'missing');
-    count(sources, value === null ? '' : (month?.sources.join(' ') ?? ''));
+    statuses.push(month?.status ?? 'missing');
+    sources.push(value === null ? '' : (month?.sources.join(' ') ?? ''));
   }
   const method = published ? perDay : formula && workedOut;
   return {
     ...{ id, name, shortName, unit, digits, line },
-    ...{ start: first.period, values, statuses, sources },
+    ...{ start: first.period, values, statuses: toRuns(statuses), sources: toRuns(sources) },
     ...(method ? { method } : {}),
   };
 }
-
-function count<Value>(runs: [Value, number][], value: Value): void {
-  const run = runs.at(-1);
-  if (run?.[0] === value) run[1]++;
-  else runs.push([value, 1]);
-}
-const spread = <Value>(runs: Runs<Value>): Value[] =>
-  runs.flatMap(([value, months]) => Array.from({ length: months }, () => value));
 
 /** The measures of one chart, each with its own line. See linesOf(). */
 export function toChartMeasures(measures: readonly Charted[]): ChartMeasure[] {
@@ -114,11 +104,7 @@ export function cutMeasure(
   const first = Math.max(0, monthsBetween(start, from) - monthsBack(mode));
   const end = Math.max(first, monthsBetween(start, to) + 1);
   if (first >= values.length) return measure;
-  const cut = <Value>(runs: Runs<Value>): Runs<Value> => {
-    const kept: [Value, number][] = [];
-    for (const value of spread(runs).slice(first, end)) count(kept, value);
-    return kept;
-  };
+  const cut = <Value extends string>(runs: Runs<Value>) => toRuns(fromRuns(runs).slice(first, end));
   return {
     ...measure,
     start: addMonths(start, first),
@@ -233,8 +219,8 @@ type Reader = (period: string) => ChartMonth;
 /** Finds the months of a measure, also those before its first and after its last one. */
 function reader(measure: ChartMeasure): Reader {
   const { start, values } = measure;
-  const statuses = spread(measure.statuses);
-  const sources = spread(measure.sources);
+  const statuses = fromRuns(measure.statuses);
+  const sources = fromRuns(measure.sources);
   return (period) => {
     const index = monthsBetween(start, period);
     if (index < 0) return withoutFigure(period, 'before the first month on record');
