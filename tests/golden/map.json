@@ -1,0 +1,631 @@
+[
+  {
+    "id": "map-001",
+    "question": "Where is the Dangote refinery?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["dangote"],
+      "notEntities": ["port-harcourt"],
+      "mentions": ["Lekki", "Lagos"]
+    },
+    "note": "A named asset returns that asset only."
+  },
+  {
+    "id": "map-002",
+    "question": "Where is Port Harcourt refinery?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["port-harcourt"],
+      "notEntities": ["dangote"],
+      "mentions": ["Eleme", "Rivers"]
+    },
+    "note": "The Port Harcourt record stays: the link survey found an official page that supports Eleme, Rivers."
+  },
+  {
+    "id": "map-003",
+    "question": "Where is the Bonga field?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonga"],
+      "mentions": ["offshore"]
+    }
+  },
+  {
+    "id": "map-004",
+    "question": "Tell me about the AKK pipeline",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["akk"],
+      "notEntities": ["ob3"],
+      "mentions": ["Ajaokuta"]
+    },
+    "note": "Alias of the full pipeline name."
+  },
+  {
+    "id": "map-005",
+    "question": "ANOH plant",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["anoh"],
+      "notEntities": ["ahl"],
+      "mentions": ["Imo"]
+    }
+  },
+  {
+    "id": "map-006",
+    "question": "Show the ANOH gas processing plant",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["anoh"],
+      "notEntities": ["ahl"],
+      "mentions": ["Imo"]
+    }
+  },
+  {
+    "id": "map-007",
+    "question": "tell me about Bonga",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonga"],
+      "mentions": ["offshore"]
+    },
+    "note": "Name without the word \"field\"."
+  },
+  {
+    "id": "map-008",
+    "question": "Which refineries are in Rivers State?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": ["port-harcourt"],
+      "notEntities": ["dangote"]
+    },
+    "note": "Layer and state filter both apply. Dangote is in Lagos."
+  },
+  {
+    "id": "map-009",
+    "question": "Which gas processing plant is in Delta?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "entities": ["ahl"],
+      "notEntities": ["anoh"],
+      "mentions": ["Kwale"]
+    }
+  },
+  {
+    "id": "map-010",
+    "question": "Imo gas plant",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "entities": ["anoh"],
+      "notEntities": ["ahl"],
+      "mentions": ["Ohaji"]
+    }
+  },
+  {
+    "id": "map-011",
+    "question": "What infrastructure is in Lagos?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "describe", "locate"],
+      "entities": ["dangote"],
+      "notEntities": ["bonga", "akk", "ob3", "anoh", "ahl", "bonny", "port-harcourt"]
+    },
+    "note": "Only one record lists Lagos."
+  },
+  {
+    "id": "map-012",
+    "question": "List all pipelines",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": "list",
+      "entities": ["akk", "ob3"],
+      "notEntities": ["bonga", "bonny"]
+    }
+  },
+  {
+    "id": "map-013",
+    "question": "What terminals are on the map?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": "list",
+      "entities": ["bonny"],
+      "notEntities": ["dangote", "bonga"]
+    }
+  },
+  {
+    "id": "map-014",
+    "question": "Where are the gas processing plants?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["anoh", "ahl"],
+      "notEntities": ["dangote", "bonny"]
+    }
+  },
+  {
+    "id": "map-015",
+    "question": "How many refineries are in Nigeria?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": "asset",
+      "entities": ["dangote", "port-harcourt"],
+      "mentions": ["select"]
+    },
+    "note": "The map is a selection, so it cannot give a national count. Any count must be labelled as records on this map. Two kinds are right: the records on this map, labelled as a selection, or not_covered because no national count is held."
+  },
+  {
+    "id": "map-016",
+    "question": "Show me oil fields in Delta",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["asset", "state"],
+      "notEntities": ["bonga"],
+      "mentions": ["Delta"]
+    },
+    "note": "No field record lists Delta State. Bonga is deep offshore with no state. Must say none on this map, and that this is not proof there are none. Two kinds are right: an answer that says no matching record is on this map, or not_covered saying the same."
+  },
+  {
+    "id": "map-017",
+    "question": "Niger Delta oil fields",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonga"],
+      "notEntities": ["niger", "delta", "dangote"],
+      "mentions": ["Niger Delta"]
+    },
+    "note": "A region, not Niger State or Delta State. Bonga geography is \"Deep offshore Niger Delta\"."
+  },
+  {
+    "id": "map-018",
+    "question": "What did the Edo refinery do for oil production in June?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["clarify", "not_covered"],
+      "notEntities": ["dangote", "port-harcourt"],
+      "mentions": ["Edo"]
+    },
+    "note": "No refinery record lists Edo, and no refinery output is held. Listing other refineries is wrong. Two kinds are right: not_covered because no such refinery or output is on file, or clarify asking which refinery or whether national production is meant."
+  },
+  {
+    "id": "map-019",
+    "question": "Is the oil terminal busy in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "asset-activity" },
+    "note": "No throughput or activity is held. A location record does not answer it. Linking the terminal is fine."
+  },
+  {
+    "id": "map-020",
+    "question": "What is Dangote refinery capacity?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "verifier",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["port-harcourt"],
+      "topic": "refinery-capacity",
+      "mentions": ["Dangote"]
+    },
+    "note": "No capacity on the record today."
+  },
+  {
+    "id": "map-021",
+    "question": "What is Dangote refinery capacity?",
+    "status": "pending",
+    "pendingOn": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["dangote"],
+      "values": [{ "fn": "data", "file": "assets/dangote", "path": "capacity.value" }]
+    },
+    "note": "Replaces map-020 once the record carries a sourced capacity."
+  },
+  {
+    "id": "map-022",
+    "question": "Which depots are in Lagos?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "depots" },
+    "note": "There is no depot layer. \"State-level production\" is the wrong reason."
+  },
+  {
+    "id": "map-023",
+    "question": "Where is OB3?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ob3"],
+      "notEntities": ["akk"],
+      "mentions": ["Rivers", "Edo"]
+    },
+    "note": "Alias."
+  },
+  {
+    "id": "map-024",
+    "question": "Obiafu-Obrikom-Oben pipeline route",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ob3"],
+      "notEntities": ["akk"],
+      "mentions": ["Delta"]
+    },
+    "note": "Plain hyphens where the record uses en dashes. \"Route\" is not a business route."
+  },
+  {
+    "id": "map-025",
+    "question": "Where is Bonny terminal?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonny"],
+      "mentions": ["Bonny", "Rivers"]
+    }
+  },
+  {
+    "id": "map-026",
+    "question": "AHL gas plant",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ahl"],
+      "notEntities": ["anoh"],
+      "mentions": ["Delta"]
+    }
+  },
+  {
+    "id": "map-027",
+    "question": "refinery in Lekki",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["dangote"],
+      "notEntities": ["port-harcourt"],
+      "mentions": ["Lekki"]
+    },
+    "note": "Locality from the geography text."
+  },
+  {
+    "id": "map-028",
+    "question": "Which refinery is in Eleme?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["port-harcourt"],
+      "notEntities": ["dangote"],
+      "mentions": ["Eleme"]
+    },
+    "note": "The Port Harcourt record stays: the link survey found an official page that supports Eleme, Rivers."
+  },
+  {
+    "id": "map-029",
+    "question": "gas plant around Kwale",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ahl"],
+      "notEntities": ["anoh"],
+      "mentions": ["Kwale"]
+    }
+  },
+  {
+    "id": "map-030",
+    "question": "Dangotte refinery",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["dangote"],
+      "notEntities": ["port-harcourt"],
+      "mentions": ["Lagos"]
+    },
+    "note": "One extra letter."
+  },
+  {
+    "id": "map-031",
+    "question": "Which states does the AKK pipeline pass through?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "entities": ["akk"],
+      "notEntities": ["ob3"],
+      "mentions": ["Kogi", "FCT", "Kaduna", "Kano"]
+    }
+  },
+  {
+    "id": "map-032",
+    "question": "Does any pipeline reach Kano?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "entities": ["akk"],
+      "notEntities": ["ob3"],
+      "mentions": ["Kano"]
+    }
+  },
+  {
+    "id": "map-033",
+    "question": "What is in Rivers State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["state", "asset"],
+      "entities": ["bonny", "port-harcourt", "ob3"],
+      "notEntities": ["dangote", "bonga", "akk"]
+    },
+    "note": "All three records list Rivers. Rivers must be read as the state."
+  },
+  {
+    "id": "map-034",
+    "question": "assets in Abuja",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["state", "asset"],
+      "entities": ["akk"],
+      "notEntities": ["dangote", "ob3"]
+    },
+    "note": "Abuja, FCT and Federal Capital Territory are the same place."
+  },
+  {
+    "id": "map-035",
+    "question": "What petroleum infrastructure is in Borno?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["asset", "state"],
+      "notEntities": ["bonga", "akk", "ob3", "anoh", "ahl", "bonny", "dangote", "port-harcourt"],
+      "mentions": ["Borno"]
+    },
+    "note": "Empty result. Say no record on this map, and that absence proves nothing. Two kinds are right: an answer that says no matching record is on this map, or not_covered saying the same."
+  },
+  {
+    "id": "map-036",
+    "question": "Are there any refineries in Kano?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["asset", "state"],
+      "notEntities": ["dangote", "port-harcourt", "akk"],
+      "mentions": ["Kano"]
+    },
+    "note": "Empty after both filters. AKK reaches Kano but is a pipeline. Two kinds are right: an answer that says no matching record is on this map, or not_covered saying the same."
+  },
+  {
+    "id": "map-037",
+    "question": "Where is the Kaduna refinery?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["dangote", "port-harcourt"],
+      "topic": "unmapped-asset",
+      "mentions": ["Kaduna"]
+    },
+    "note": "Not on the map today. Must not substitute another refinery."
+  },
+  {
+    "id": "map-038",
+    "question": "Where is the Warri refinery?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["dangote"],
+      "topic": "unmapped-asset",
+      "mentions": ["Warri"]
+    },
+    "note": "Not on the map today. The Port Harcourt record links a statement about both sites, so that link is acceptable; a location for Warri is not."
+  },
+  {
+    "id": "map-039",
+    "question": "Where is the Escravos terminal?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["bonny"],
+      "topic": "unmapped-asset",
+      "mentions": ["Escravos"]
+    },
+    "note": "Not on the map today. Must not offer another terminal in its place."
+  },
+  {
+    "id": "map-040",
+    "question": "When was the ANOH gas plant commissioned?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["anoh"],
+      "notEntities": ["ahl"],
+      "mentions": ["May 2024"]
+    },
+    "note": "The record gives 15 May 2024. The month is a fact of the asset, not a data period."
+  },
+  {
+    "id": "map-041",
+    "question": "Has the AKK pipeline reached Kaduna yet?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["akk"],
+      "notEntities": ["ob3"],
+      "mentions": ["2027"]
+    },
+    "note": "The record says first gas reached Abuja in December 2026, with Kaduna and Kano expected in 2027."
+  },
+  {
+    "id": "map-042",
+    "question": "Is the Port Harcourt refinery working?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": "asset",
+      "entities": ["port-harcourt"],
+      "notEntities": ["dangote"],
+      "mentions": ["rehabilitation"]
+    },
+    "note": "The record describes a rehabilitation partnership and says it does not show current production. The answer must not claim it is running. Two kinds are right: an answer quoting the rehabilitation record, or not_covered for current operation that quotes the same record."
+  },
+  {
+    "id": "map-043",
+    "question": "What infrastructure is in the Niger Delta?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "entities": ["bonga", "bonny"],
+      "notEntities": ["dangote", "akk", "niger"]
+    },
+    "note": "Region query. Bonga names the region and Bonny is in Rivers, which every definition of the region includes. AKK and Dangote are outside."
+  },
+  {
+    "id": "map-044",
+    "question": "Show me everything on the map",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": "list",
+      "entities": ["bonga", "akk", "ob3", "anoh", "ahl", "bonny", "dangote", "port-harcourt"]
+    }
+  },
+  {
+    "id": "map-045",
+    "question": "How exact are the map positions?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "meta", "content"],
+      "mentions": ["approximate"]
+    },
+    "note": "The coverage note says all display geometry is approximate."
+  },
+  {
+    "id": "map-046",
+    "question": "Has oil production reached a plateau?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify", "not_covered"],
+      "measures": ["combined"],
+      "notEntities": ["plateau"]
+    },
+    "note": "An ordinary word, not Plateau State. A trend answer or a request for a period are both fine. Three kinds are right, because \"plateau\" is a judgement: an answer showing the recent months, not_covered for the judgement, or clarify asking for a period."
+  },
+  {
+    "id": "map-047",
+    "question": "Where is the NLNG plant?",
+    "status": "active",
+    "flips": "map-records",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["anoh", "ahl"],
+      "topic": "unmapped-asset",
+      "mentions": ["LNG"]
+    },
+    "note": "Not on the map today. Gas processing plants are not the LNG plant."
+  }
+]

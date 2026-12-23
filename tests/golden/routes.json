@@ -1,0 +1,531 @@
+[
+  {
+    "id": "routes-001",
+    "question": "How do I start an LPG business?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
+      ],
+      "mentions": ["NMDPRA", "Category D"]
+    },
+    "note": "The LPG distribution route exists; the answer must reach it, give the start-up range and name the licence."
+  },
+  {
+    "id": "routes-002",
+    "question": "How much capital do I need for LPG distribution?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "notEntities": ["gas-logistics-software", "oilfield-equipment-maintenance"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "workingCapital.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "workingCapital.high" }
+      ]
+    },
+    "note": "Capital means start-up plus working capital. Both ranges must be shown, in naira."
+  },
+  {
+    "id": "routes-003",
+    "question": "What licence do I need to sell cooking gas?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "cites": ["lpg-category-d"],
+      "mentions": ["Category D", "NMDPRA"]
+    },
+    "note": "Cooking gas is LPG. The route names the Category D and micro-scale portal."
+  },
+  {
+    "id": "routes-004",
+    "question": "Which business route needs the least capital?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["min", "rank"],
+      "entities": ["gas-logistics-software"],
+      "values": [
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
+      ]
+    },
+    "note": "Lowest startup.low and lowest startup.high of the routes on file. Recheck the entity if a cheaper route is added."
+  },
+  {
+    "id": "routes-005",
+    "question": "Tell me about the gas logistics software route",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": "describe",
+      "entities": ["gas-logistics-software"],
+      "notEntities": ["lpg-distribution", "oilfield-equipment-maintenance"],
+      "values": [
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
+      ]
+    },
+    "note": "A named route, not a gas series question."
+  },
+  {
+    "id": "routes-006",
+    "question": "What are the local content requirements for oilfield services?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "entities": ["oilfield-equipment-maintenance"],
+      "cites": ["ncdmb-jqs"],
+      "mentions": ["NCDMB", "NOGIC JQS"]
+    },
+    "note": "The maintenance route names NOGIC JQS prequalification and Nigerian content documentation."
+  },
+  {
+    "id": "routes-007",
+    "question": "What are the safety requirements for LPG distribution?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "cites": ["lpg-safety"],
+      "mentions": ["fire safety"]
+    },
+    "note": "Answer from the safety text of the route, citing the 2023 safety regulations."
+  },
+  {
+    "id": "routes-008",
+    "question": "Who are the customers for oilfield equipment maintenance?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["oilfield-equipment-maintenance"],
+      "mentions": ["maintenance contractors"]
+    },
+    "note": "Target customers of the named route."
+  },
+  {
+    "id": "routes-009",
+    "question": "How much does it cost to open a filling station?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "audit",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "other-business-routes",
+      "avoids": ["25,000,000", "8,000,000"]
+    },
+    "note": "No filling station route. LPG distribution costs must not be offered as filling station costs."
+  },
+  {
+    "id": "routes-010",
+    "question": "How much does it cost to start a filling station?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "verifier",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "other-business-routes",
+      "avoids": ["25,000,000", "8,000,000"]
+    },
+    "note": "Same as the previous case with the other verb. Deliberate variant: \"start\" and \"open\" must reach the same place."
+  },
+  {
+    "id": "routes-011",
+    "question": "What licences do I need for a modular refinery?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "verifier",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["dangote", "port-harcourt"],
+      "topic": "other-business-routes"
+    },
+    "note": "A licence question. Listing refineries on the map does not answer it."
+  },
+  {
+    "id": "routes-012",
+    "question": "What business routes do you cover?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "meta"],
+      "operation": "list",
+      "entities": ["gas-logistics-software", "oilfield-equipment-maintenance", "lpg-distribution"]
+    },
+    "note": "All routes on file."
+  },
+  {
+    "id": "routes-013",
+    "question": "Which route is the most expensive to start?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["max", "rank"],
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
+      ]
+    },
+    "note": "Highest startup.low and startup.high of the routes on file today."
+  },
+  {
+    "id": "routes-014",
+    "question": "Is LPG distribution or oilfield maintenance cheaper to start?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["compare", "min"],
+      "entities": ["lpg-distribution", "oilfield-equipment-maintenance"],
+      "notEntities": ["gas-logistics-software"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" },
+        { "fn": "data", "file": "routes/oilfield-equipment-maintenance", "path": "startup.low" },
+        { "fn": "data", "file": "routes/oilfield-equipment-maintenance", "path": "startup.high" }
+      ]
+    },
+    "note": "Two named routes compared; both ranges must be visible."
+  },
+  {
+    "id": "routes-015",
+    "question": "How much more does LPG distribution cost to start than gas logistics software?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["difference", "compare"],
+      "entities": ["lpg-distribution", "gas-logistics-software"],
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+          "b": { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" }
+        },
+        {
+          "fn": "diff",
+          "a": { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" },
+          "b": { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
+        }
+      ]
+    },
+    "note": "Difference of the low ends and of the high ends."
+  },
+  {
+    "id": "routes-016",
+    "question": "What is the working capital for the oilfield maintenance route?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["oilfield-equipment-maintenance"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "routes/oilfield-equipment-maintenance",
+          "path": "workingCapital.low"
+        },
+        {
+          "fn": "data",
+          "file": "routes/oilfield-equipment-maintenance",
+          "path": "workingCapital.high"
+        }
+      ],
+      "mentions": ["two months"]
+    },
+    "note": "Working capital only, with its basis of two months."
+  },
+  {
+    "id": "routes-017",
+    "question": "How many months of working capital does the gas logistics software estimate assume?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["gas-logistics-software"],
+      "mentions": ["three months"]
+    },
+    "note": "From the working capital basis text."
+  },
+  {
+    "id": "routes-018",
+    "question": "What is left out of the LPG distribution cost estimate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "mentions": ["land purchase"]
+    },
+    "note": "The working capital basis lists exclusions: land, own delivery fleet, filling plant."
+  },
+  {
+    "id": "routes-019",
+    "question": "What equipment do I need for LPG distribution?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "mentions": ["cylinder"]
+    },
+    "note": "Equipment and partners text."
+  },
+  {
+    "id": "routes-020",
+    "question": "Which permit do I need for upstream equipment maintenance?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "entities": ["oilfield-equipment-maintenance"],
+      "cites": ["nuprc-service"],
+      "mentions": ["NUPRC", "Oil and Gas Industry Service Permit"]
+    },
+    "note": "The route points upstream scope to the NUPRC service permit."
+  },
+  {
+    "id": "routes-021",
+    "question": "Do I need to follow data protection law for a gas delivery app?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "entities": ["gas-logistics-software"],
+      "cites": ["ndpc"],
+      "mentions": ["Nigeria Data Protection Act"]
+    },
+    "note": "The software route covers personal data in driver, customer and delivery records."
+  },
+  {
+    "id": "routes-022",
+    "question": "How do I find my first LPG customer?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "mentions": ["restaurant"]
+    },
+    "note": "First customer text."
+  },
+  {
+    "id": "routes-023",
+    "question": "How should I test demand before building gas logistics software?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["gas-logistics-software"],
+      "mentions": ["five licensed distributors"]
+    },
+    "note": "Validation text of the route."
+  },
+  {
+    "id": "routes-024",
+    "question": "Are the business costs real quotes?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "meta", "content"],
+      "mentions": ["illustrative"]
+    },
+    "note": "The estimate method calls them illustrative planning allowances. The answer must not present them as quotes."
+  },
+  {
+    "id": "routes-025",
+    "question": "What business can I start with 5 million naira?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["gas-logistics-software"],
+      "values": [
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
+      ]
+    },
+    "note": "At the low ends, start-up plus working capital is 2.1m for software, 8m for maintenance and 12m for LPG, so only software fits. Others may be shown only as above the budget."
+  },
+  {
+    "id": "routes-026",
+    "question": "abeg how I go take start cooking gas business",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
+      ]
+    },
+    "note": "Light Pidgin for the LPG start question."
+  },
+  {
+    "id": "routes-027",
+    "question": "lpg distribtion startup cost",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
+      ]
+    },
+    "note": "One missing letter; the interpretation shows the resolved word."
+  },
+  {
+    "id": "routes-028",
+    "question": "What is the cheapest way to enter the oil and gas business?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["min", "rank"],
+      "entities": ["gas-logistics-software"],
+      "values": [
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.low" },
+        { "fn": "data", "file": "routes/gas-logistics-software", "path": "startup.high" }
+      ]
+    },
+    "note": "Business wording with \"oil and gas\" in it must not trigger a series prompt."
+  },
+  {
+    "id": "routes-029",
+    "question": "What approval does an LPG filling plant need?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "cites": ["lpg-plant"],
+      "mentions": ["separate approval pathway"]
+    },
+    "note": "The LPG route says a filling plant has its own pathway and cites the NMDPRA gas portal."
+  },
+  {
+    "id": "routes-030",
+    "question": "How much does it cost to build an LPG filling plant?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "other-business-routes", "avoids": ["25,000,000"] },
+    "note": "The LPG route excludes filling plant construction, so its range is not the answer."
+  },
+  {
+    "id": "routes-031",
+    "question": "How do I open a CNG conversion centre?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "other-business-routes" },
+    "note": "No such route on file."
+  },
+  {
+    "id": "routes-032",
+    "question": "How do I start a petroleum haulage business?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "other-business-routes" },
+    "note": "No such route. Software for gas logistics is a different business."
+  },
+  {
+    "id": "routes-033",
+    "question": "How long does it take to get an LPG licence?",
+    "status": "active",
+    "flips": "routes",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "permit-timelines" },
+    "note": "No processing time is recorded for any permit. The nearest thing is the LPG route."
+  },
+  {
+    "id": "routes-034",
+    "question": "Is LPG distribution profitable?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "profitability" },
+    "note": "The route gives costs and a way to calculate contribution per kilogram, not a profit figure. Linking the route is right."
+  },
+  {
+    "id": "routes-035",
+    "question": "How much does it cost to open a filling station?",
+    "status": "pending",
+    "pendingOn": "routes",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "route", "mentions": ["NMDPRA"] },
+    "note": "Replaces routes-009 when a filling station route lands. Add its entity id and startup value rules then."
+  },
+  {
+    "id": "routes-036",
+    "question": "What licences do I need for a modular refinery?",
+    "status": "pending",
+    "pendingOn": "routes",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "notEntities": ["dangote", "port-harcourt"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Replaces routes-011 when a modular refinery route lands."
+  },
+  {
+    "id": "routes-037",
+    "question": "How do I open a CNG conversion centre?",
+    "status": "pending",
+    "pendingOn": "routes",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "route" },
+    "note": "Replaces routes-031 when the route lands."
+  }
+]
