@@ -1,0 +1,50 @@
+.table-scroll {
+  overflow-x: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.48rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.data-table td a {
+  text-decoration: underline;
+}
+.data-table th {
+  background: #eef4f1;
+}
+.data-table td:first-child {
+  font-weight: 620;
+}
+.sources-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.source-item {
+  padding: 1rem;
+}
+.source-item h3 {
+  margin: 0.35rem 0;
+}
+.source-item p {
+  margin: 0.3rem 0;
+  font-size: 0.87rem;
+  color: var(--text);
+}
+.source-item a {
+  text-decoration: underline;
+}
+.source-item .meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.backdrop {
+  display: none;
+}

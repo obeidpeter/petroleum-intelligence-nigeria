@@ -25,8 +25,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Builds first, so the tests always run against the current source.
-    command: 'node scripts/build.mjs && node scripts/dev.mjs',
+    // Builds the site before serving it, so the tests always run against the current source.
+    command: 'node scripts/build.ts && node scripts/dev.mjs',
     url: `http://localhost:${port}`,
     env: { PORT: String(port) },
     reuseExistingServer: false,

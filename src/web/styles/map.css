@@ -1,0 +1,107 @@
+.mini-map {
+  display: block;
+  background: #eaf3ef;
+  border: 1px solid #dcebe4;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0.8rem 0;
+}
+.mini-map:hover {
+  box-shadow: 0 0 0 2px #a2cab9;
+}
+.map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #eaf3ef;
+  user-select: none;
+}
+.map-svg .state {
+  fill: #cee5d8;
+  stroke: #f7fcf9;
+  stroke-width: 1.45;
+  vector-effect: non-scaling-stroke;
+}
+.map-svg .oil-state {
+  fill: #b8d9cb;
+}
+.map-svg .state.highlight {
+  fill: #8dbdad;
+}
+.map-svg .map-coast {
+  fill: none;
+  stroke: #8fb7a9;
+  stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;
+}
+.map-svg .grid {
+  stroke: #d5e7df;
+  stroke-width: 1;
+}
+.map-svg .grid-label,
+.map-svg .water-label {
+  fill: #587e75;
+  font:
+    12px system-ui,
+    sans-serif;
+}
+.map-svg .country-label {
+  fill: #2d5751;
+  font:
+    700 14px system-ui,
+    sans-serif;
+  letter-spacing: 0.15em;
+}
+.map-svg .pin {
+  stroke: #fff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.map-svg .pin-selected {
+  stroke: #122f2a;
+  stroke-width: 3;
+}
+.map-svg .pin-group {
+  cursor: pointer;
+}
+.map-svg .pin-group:focus .pin {
+  stroke: #152c4a;
+  stroke-width: 3;
+}
+.map-svg .route {
+  stroke: #67528b;
+  stroke-width: 2.25;
+  stroke-dasharray: 5 6;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.map-svg .map-label {
+  fill: #284844;
+  paint-order: stroke;
+  stroke: #f1f7f4;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  font:
+    650 12px system-ui,
+    sans-serif;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.65rem 0;
+}
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+.swatch {
+  width: 0.57rem;
+  height: 0.57rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  display: inline-block;
+}

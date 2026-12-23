@@ -1,3 +1,6 @@
+import { isPublished } from '../shared/observation.ts';
+import type { Answer, AnswerLine, AnswerSource, Dataset, Metric, Source } from '../shared/types.ts';
+
 const months = [
   'January',
   'February',
@@ -12,25 +15,34 @@ const months = [
   'November',
   'December',
 ];
-const monthText = (period) => months[Number(period.slice(5, 7)) - 1] + ' ' + period.slice(0, 4);
-const fmt = (number) =>
+const monthText = (period: string) =>
+  months[Number(period.slice(5, 7)) - 1] + ' ' + period.slice(0, 4);
+const fmt = (number: number) =>
   number.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-function restrictedFixture() {
+export function restrictedFixture() {
   return {
     label: 'Synthetic reviewer-only test record',
     value: 'QA-FIXTURE-047',
     status: 'Synthetic',
   };
 }
-function answerQuestion(data, input, isReviewer) {
+/** Answers a question by matching words in it. The first rule that matches wins. */
+export function answerQuestion(data: Dataset, input: string, isReviewer: boolean): Answer {
   const q = input.toLowerCase().replace(/[’‘]/g, "'");
-  const response = (title, lines, sources = [], extra = {}) => ({
+  const response = (
+    title: string,
+    lines: AnswerLine[],
+    sources: AnswerSource[] = [],
+    extra: Omit<Answer, 'title' | 'lines' | 'sources'> = {},
+  ): Answer => ({
     title,
     lines,
     sources,
     ...extra,
   });
-  const line = (type, text) => ({ type, text });
+  const line = (type: string, text: string): AnswerLine => ({ type, text });
+  // The build checks that every source named in the data exists.
+  const cite = (id: string, period: string) => ({ ...(data.sources[id] as Source), period });
   if (/restrict|internal|reviewer.only|secure|fixture|private|confidential|unpublished/.test(q)) {
     if (!isReviewer)
       return response('Reviewer permission required', [
@@ -57,9 +69,7 @@ function answerQuestion(data, input, isReviewer) {
           'The pilot uses the regulator’s table and records its stated units and reporting period with every export.',
         ),
       ],
-      ['oil', 'oilOctober']
-        .filter((id) => data.sources[id])
-        .map((id) => ({ ...data.sources[id], period: 'October 2026' })),
+      ['oil', 'oilOctober'].filter((id) => data.sources[id]).map((id) => cite(id, 'October 2026')),
     );
   }
   if (
@@ -74,7 +84,7 @@ function answerQuestion(data, input, isReviewer) {
       return response(
         entry.term,
         [line('Definition', entry.definition)],
-        entry.sources.map((id) => ({ ...data.sources[id], period: 'Reference' })),
+        entry.sources.map((id) => cite(id, 'Reference')),
       );
   }
   const namedAssets = data.gis.assets.filter((asset) => q.includes(asset.name.toLowerCase()));
@@ -167,11 +177,11 @@ function answerQuestion(data, input, isReviewer) {
     ]);
   }
   const id = oil ? (crude ? 'crude' : 'combined') : domestic ? 'domestic' : 'gas';
-  const metric = data.metrics[id];
-  const available = metric.rows.filter((row) => row.value !== null);
-  if (!available.length)
-    return response('No verified figures available', [line('Coverage', metric.description)]);
+  const metric = data.metrics[id] as Metric;
+  const available = metric.rows.filter(isPublished);
   const latest = available.at(-1);
+  if (!latest)
+    return response('No verified figures available', [line('Coverage', metric.description)]);
   const year = q.match(/\b20\d\d\b/)?.[0] || latest.period.slice(0, 4);
   const matcher =
     /\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:[ ,/-]+(20\d\d))?\b|\b(20\d\d)-(0[1-9]|1[0-2])\b/g;
@@ -183,7 +193,7 @@ function answerQuestion(data, input, isReviewer) {
           : (match[2] || year) +
             '-' +
             String(
-              months.findIndex((name) => name.toLowerCase().startsWith(match[1])) + 1,
+              months.findIndex((name) => name.toLowerCase().startsWith(match[1] ?? '')) + 1,
             ).padStart(2, '0'),
       ),
     ),
@@ -205,7 +215,8 @@ function answerQuestion(data, input, isReviewer) {
     /compar|chang|rise|fall|increase|decrease|movement|month.on.month/.test(q)
   ) {
     const index = metric.rows.findIndex((row) => row.period === periods[0]);
-    if (index > 0) periods.unshift(metric.rows[index - 1].period);
+    const previous = index > 0 ? metric.rows[index - 1] : undefined;
+    if (previous) periods.unshift(previous.period);
   }
   if (periods.length > 2)
     return response(
@@ -235,17 +246,19 @@ function answerQuestion(data, input, isReviewer) {
       ),
     ]);
   }
-  if (!periods.length)
+  if (!periods.length) {
+    const previous = available.at(-2);
     periods =
-      /compar|change|versus|movement|month.on.month/.test(q) && available.length > 1
-        ? [available.at(-2).period, latest.period]
+      /compar|change|versus|movement|month.on.month/.test(q) && previous
+        ? [previous.period, latest.period]
         : [latest.period];
+  }
   periods.sort();
-  const selected = periods.map((period) => metric.rows.find((row) => row.period === period));
-  if (selected.some((row) => !row || row.value === null)) {
-    const missing = periods.filter(
-      (period, index) => !selected[index] || selected[index].value === null,
-    );
+  const selected = periods
+    .map((period) => metric.rows.find((row) => row.period === period))
+    .filter(isPublished);
+  if (selected.length < periods.length) {
+    const missing = periods.filter((period) => !selected.some((row) => row.period === period));
     return response(
       'A requested period is unavailable',
       [
@@ -279,8 +292,8 @@ function answerQuestion(data, input, isReviewer) {
         ').',
     ),
   );
-  if (selected.length === 2) {
-    const [start, end] = selected;
+  const [start, end] = selected;
+  if (start && end) {
     const change = end.value - start.value;
     const percent = start.value ? ' (' + fmt(Math.abs((change / start.value) * 100)) + '%)' : '';
     lines.push(
@@ -301,13 +314,15 @@ function answerQuestion(data, input, isReviewer) {
     );
   }
   lines.push(line('Interpretation', metric.description));
-  const sources = [...new Set(selected.map((row) => row.source || metric.source))].map((key) => ({
-    ...data.sources[key],
-    period: selected
-      .filter((row) => (row.source || metric.source) === key)
-      .map((row) => monthText(row.period))
-      .join(' and '),
-  }));
+  const sources = [...new Set(selected.map((row) => row.source || metric.source))].map((key) =>
+    cite(
+      key,
+      selected
+        .filter((row) => (row.source || metric.source) === key)
+        .map((row) => monthText(row.period))
+        .join(' and '),
+    ),
+  );
   return response(
     /brief|memo/.test(q) ? 'Briefing · ' + metric.name : metric.name,
     lines,

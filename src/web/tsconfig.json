@@ -1,0 +1,6 @@
+{
+  // The browser: no Node globals.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": [] },
+  "include": [".", "../shared"]
+}

@@ -1,0 +1,73 @@
+.founder-hero {
+  background: #122b30;
+  color: #eaf3ef;
+  border: 1px solid #193f42;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.founder-hero p {
+  max-width: 64ch;
+  color: #d1e3dd;
+  margin-top: 0.4rem;
+}
+.founder-hero .tag {
+  background: #28514d;
+  color: #e5f4ed;
+}
+.founder-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(270px, 1fr);
+  gap: 1rem;
+}
+.roadmap-step {
+  border-left: 3px solid #8ab9aa;
+  margin: 1rem 0;
+  padding: 0 0 0 0.8rem;
+}
+.roadmap-step h3 {
+  margin-bottom: 0.35rem;
+}
+.roadmap-step p {
+  margin: 0.3rem 0;
+}
+.document-list {
+  padding-left: 1.3rem;
+  margin: 0.45rem 0;
+}
+.document-list li + li {
+  margin-top: 0.35rem;
+}
+.costs {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.65rem 0;
+}
+.costs div {
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  background: #eef5f2;
+}
+.costs b {
+  display: block;
+  font-size: 1.18rem;
+}
+.amount-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.amount-table th,
+.amount-table td {
+  text-align: left;
+  padding: 0.38rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.amount-table td:last-child {
+  text-align: right;
+}

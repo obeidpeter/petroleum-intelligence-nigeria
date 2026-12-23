@@ -1,0 +1,110 @@
+.atlas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.map-panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 0.8rem;
+}
+.zoom {
+  position: absolute;
+  right: 0.55rem;
+  top: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+.zoom button {
+  height: 2rem;
+  width: 2rem;
+  font-size: 1rem;
+}
+.layers {
+  border: 0;
+  padding: 0;
+  margin: 0.8rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+}
+.layers legend {
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+.layers label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+.layers input {
+  margin: 0;
+}
+.atlas-search {
+  display: block;
+  width: 100%;
+  margin: 0.35rem 0 0.7rem;
+}
+.asset-list {
+  display: grid;
+  gap: 0.4rem;
+  max-height: 294px;
+  overflow: auto;
+  padding: 0.18rem;
+}
+.asset-button {
+  display: flex;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.5rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  color: var(--ink);
+  width: 100%;
+}
+.asset-button .swatch {
+  margin-top: 0.38rem;
+  flex: none;
+}
+.asset-button:hover,
+.asset-button[aria-pressed='true'] {
+  background: #edf6f1;
+  border-color: #b0ccbe;
+}
+.asset-button small {
+  display: block;
+}
+.asset-profile {
+  margin-top: 0.75rem;
+  background: #f1f6f3;
+  padding: 0.75rem;
+  border-radius: 9px;
+}
+.asset-profile h3 {
+  margin-bottom: 0.35rem;
+}
+.asset-profile p {
+  margin: 0.42rem 0;
+}
+.asset-profile a {
+  font-weight: 650;
+}
+.caption {
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin: 0.55rem 0 0;
+}
+.empty {
+  font-size: 0.92rem;
+  color: var(--muted);
+  padding: 0.55rem 0;
+}

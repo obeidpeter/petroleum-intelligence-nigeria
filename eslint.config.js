@@ -44,29 +44,8 @@ export default defineConfig(
     },
   },
   {
-    files: ['public/**/*.js'],
-    languageOptions: { globals: globals.browser },
-  },
-  {
-    files: ['scripts/**', 'tests/**', '*.config.*'],
+    // TypeScript files get their globals from tsconfig.json instead.
+    files: ['**/*.{js,mjs}'],
     languageOptions: { globals: globals.node },
-  },
-  {
-    // The build joins these two files into one script, so each uses names the other declares.
-    // Real imports replace this when the worker is bundled.
-    files: ['worker/server.mjs'],
-    languageOptions: {
-      globals: {
-        ...globals.serviceworker,
-        DATA: 'readonly',
-        STATIC: 'readonly',
-        answerQuestion: 'readonly',
-        restrictedFixture: 'readonly',
-      },
-    },
-  },
-  {
-    files: ['worker/logic.mjs'],
-    rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^answerQuestion$' }] },
   },
 );

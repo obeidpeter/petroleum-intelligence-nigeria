@@ -1,0 +1,85 @@
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+.card-head p,
+.subheading {
+  color: var(--muted);
+  font-size: 0.93rem;
+  margin-top: 0.33rem;
+}
+.controls {
+  display: flex;
+  gap: 0.55rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+.field {
+  display: flex;
+  flex: 1 1 7rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.field label,
+.label {
+  font-size: 0.82rem;
+  font-weight: 690;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.43rem;
+  border: 1px solid #cbd9d5;
+  border-radius: 8px;
+  padding: 0.54rem 0.72rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.87rem;
+  font-weight: 680;
+  line-height: 1.25;
+  min-height: 40px;
+  text-align: center;
+}
+.button:hover {
+  background: #eef5f1;
+  text-decoration: none;
+}
+.button.primary {
+  background: var(--accent-dark);
+  color: white;
+  border-color: var(--accent-dark);
+}
+.button.primary:hover {
+  background: #043c2e;
+}
+.button [data-icon] {
+  width: 1rem;
+  height: 1rem;
+}
+.button.tonal {
+  background: var(--mint);
+  border-color: #cae9dc;
+  color: var(--accent-dark);
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: var(--ink);
+}

@@ -1,0 +1,108 @@
+.chart-frame {
+  margin: 0.9rem -0.25rem 0.15rem;
+  position: relative;
+}
+.chart-frame svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-frame text {
+  fill: #536a70;
+  font:
+    13px system-ui,
+    sans-serif;
+}
+.chart-frame .chart-grid {
+  stroke: #e2e9e7;
+  stroke-width: 1;
+}
+.chart-frame .axis {
+  stroke: #cddbd6;
+}
+.chart-frame .chart-line {
+  fill: none;
+  stroke: #087c64;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart-frame .chart-area {
+  fill: url(#chart-fill);
+}
+.chart-frame .compare-line {
+  stroke: #73988c;
+  stroke-dasharray: 4 5;
+}
+.chart-frame .compare-dot {
+  stroke: #fff;
+  stroke-width: 2;
+  fill: #087c64;
+}
+.chart-frame .historic-dot {
+  fill: #6d9386;
+}
+.chart-frame text.chart-selected {
+  fill: #075843;
+  font-weight: 750;
+}
+.chart-frame .chart-start {
+  fill: #365eaa;
+}
+.chart-note {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+  padding: 0.62rem 0.7rem;
+  border-radius: 8px;
+  background: #eef6f2;
+  font-size: 0.87rem;
+  margin-bottom: 0.6rem;
+}
+.chart-note [data-icon] {
+  margin-top: 0.13rem;
+  color: var(--accent-dark);
+}
+.chart-source {
+  font-size: 0.81rem;
+  color: var(--muted);
+  margin: 0.45rem 0;
+}
+.chart-source a {
+  text-decoration: underline;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.65rem 0 0.2rem;
+}
+.text-button {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  font-weight: 700;
+  color: var(--accent-dark);
+  font-size: 0.88rem;
+}
+.text-button:hover {
+  text-decoration: underline;
+}
+.brief-box {
+  margin-top: 0.7rem;
+  padding: 0.85rem;
+  background: #f1f7f4;
+  border-radius: 8px;
+}
+.brief-box p + p {
+  margin-top: 0.5rem;
+}
+details.text-details {
+  font-size: 0.88rem;
+  margin-top: 0.6rem;
+}
+summary {
+  cursor: pointer;
+  color: var(--accent-dark);
+  font-weight: 650;
+}

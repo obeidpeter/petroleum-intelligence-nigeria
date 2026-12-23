@@ -1,14 +1,32 @@
-const main = document.querySelector('main');
-const sidebar = document.querySelector('#sidebar');
-const menu = document.querySelector('#menu');
+import { isPublished } from '../shared/observation.ts';
+import type {
+  Answer,
+  Asset,
+  Boundaries,
+  Dataset,
+  GuidanceSource,
+  Metric,
+  Observation,
+  Position,
+  PublishedObservation,
+  Range,
+  Source,
+} from '../shared/types.ts';
+
+/** Finds an element that the page is known to contain. The caller states its type. */
+const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
+  document.querySelector(selector) as T;
+const main = find('main');
+const sidebar = find('#sidebar');
+const menu = find('#menu');
 const pages = {
   overview: ['Petroleum Intelligence', 'Overview'],
   atlas: ['Petroleum Intelligence', 'Infrastructure atlas'],
   assistant: ['Petroleum Intelligence', 'Evidence assistant'],
   founders: ['Enterprise', 'Entrepreneur hub'],
   sources: ['Reference', 'Sources & methods'],
-};
-const icons = {
+} satisfies Record<string, [section: string, title: string]>;
+const icons: Record<string, string> = {
   brand:
     '<path d="M12 2s-6 7-6 12a6 6 0 1 0 12 0c0-2.5-1.5-5-2.5-6.5-.4 2-1.5 3.3-3.5 4.5 1-3 1-6 0-10Z"/><path d="M10 17c1 1.5 3 1.5 4 0"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -26,37 +44,56 @@ const icons = {
   download: '<path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/>',
   file: '<path d="M5 3h9l5 5v13H5Z"/><path d="M14 3v6h5M8 13h8m-8 4h6"/>',
 };
-const colours = {
+const colours: Record<string, string> = {
   field: '#257358',
   pipeline: '#6c509f',
   processing: '#137f99',
   terminal: '#a16a28',
   refinery: '#b24f4d',
 };
-const defaults = { metric: 'combined' };
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const esc = (value) =>
-  String(value ?? '').replace(
-    /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char],
-  );
-const periodText = (time) => months[Number(time.slice(5, 7)) - 1] + ' ' + time.slice(0, 4);
-const humanDate = (date) =>
+const entities: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+const esc = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"']/g, (char) => entities[char] as string);
+const periodText = (time: string) => months[Number(time.slice(5, 7)) - 1] + ' ' + time.slice(0, 4);
+const humanDate = (date: string) =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
-const number = (value, digits = 2) =>
+const number = (value: number, digits = 2) =>
   new Intl.NumberFormat('en-NG', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);
-const link = (url, label) =>
+const link = (url: string, label: string) =>
   '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
-const icon = (name) => '<span data-icon="' + name + '"></span>';
+const icon = (name: string) => '<span data-icon="' + name + '"></span>';
 const selectedRoute = () => location.hash.replace(/^#/, '').split('/');
-const sourceFor = (metric, row) => data.sources[row.source || metric.source];
-const periodIndex = (period) => Number(period.slice(0, 4)) * 12 + Number(period.slice(5, 7));
-let data, boundaries, mapPromise;
+// The build checks that every series and source named in the data exists.
+const metricById = (id: string) => data.metrics[id] as Metric;
+const sourceFor = (metric: Metric, row: Observation) =>
+  data.sources[row.source || metric.source] as Source;
+const periodIndex = (period: string) =>
+  Number(period.slice(0, 4)) * 12 + Number(period.slice(5, 7));
+/** Set once the dataset has loaded; render() does nothing before that. */
+let data: Dataset;
+let boundaries: Boundaries | undefined;
+let mapPromise: Promise<Boundaries> | undefined;
 let currentPage = '';
-let chart = { ...defaults, geography: 'Nigeria', brief: false };
+interface Comparison {
+  start?: string | undefined;
+  end?: string | undefined;
+}
+interface ChartState extends Comparison {
+  metric: string;
+  geography: string;
+  brief: boolean;
+}
+let chart: ChartState = { metric: 'combined', geography: 'Nigeria', brief: false };
 const atlas = {
   layers: new Set(Object.keys(colours)),
   query: '',
@@ -65,12 +102,12 @@ const atlas = {
   zoom: 1,
   listOnly: false,
 };
-let lastAnswer;
-let backdrop;
+let lastAnswer: { question: string; result: Answer } | undefined;
+let backdrop: HTMLButtonElement | undefined;
 
-function paintIcons(root = document) {
-  for (const el of root.querySelectorAll('[data-icon]:empty')) {
-    const content = icons[el.dataset.icon];
+function paintIcons(root: ParentNode = document) {
+  for (const el of root.querySelectorAll<HTMLElement>('[data-icon]:empty')) {
+    const content = icons[el.dataset['icon'] ?? ''];
     if (content)
       el.innerHTML =
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -78,7 +115,7 @@ function paintIcons(root = document) {
         '</svg>';
   }
 }
-function menuState(open, restoreFocus = false) {
+function menuState(open: boolean, restoreFocus = false) {
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
   sidebar.classList.toggle('open', open);
@@ -89,7 +126,7 @@ function menuState(open, restoreFocus = false) {
     backdrop.tabIndex = -1;
     backdrop.addEventListener('click', () => menuState(false, true));
     document.body.append(backdrop);
-    sidebar.querySelector('[aria-current]')?.focus();
+    sidebar.querySelector<HTMLElement>('[aria-current]')?.focus();
   }
   if (!open && backdrop) {
     backdrop.remove();
@@ -102,7 +139,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true')
     menuState(false, true);
 });
-document.querySelector('.skip').addEventListener('click', (event) => {
+find('.skip').addEventListener('click', (event) => {
   event.preventDefault();
   main.focus();
   main.scrollIntoView();
@@ -110,13 +147,13 @@ document.querySelector('.skip').addEventListener('click', (event) => {
 function render(restore = false) {
   if (!data) return;
   const [route, detail] = selectedRoute();
-  const page = Object.hasOwn(pages, route) ? route : 'overview';
-  for (const item of document.querySelectorAll('[data-nav]')) {
-    if (item.dataset.nav === page) item.setAttribute('aria-current', 'page');
+  const page = Object.hasOwn(pages, route ?? '') ? (route as keyof typeof pages) : 'overview';
+  for (const item of document.querySelectorAll<HTMLElement>('[data-nav]')) {
+    if (item.dataset['nav'] === page) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
-  document.querySelector('#section-label').textContent = pages[page][0];
-  document.querySelector('#page-label').textContent = pages[page][1];
+  find('#section-label').textContent = pages[page][0];
+  find('#page-label').textContent = pages[page][1];
   document.title = pages[page][1] + ' | Petroleum Intelligence Nigeria';
   currentPage = page;
   if (page === 'overview') renderOverview();
@@ -132,7 +169,7 @@ function render(restore = false) {
   }
 }
 window.addEventListener('hashchange', () => render(true));
-function mast(label, title, body, stamp = '') {
+function mast(label: string, title: string, body: string, stamp = '') {
   return (
     '<div class="mast"><div><span class="eyebrow">' +
     label +
@@ -145,13 +182,13 @@ function mast(label, title, body, stamp = '') {
     '</div>'
   );
 }
-function kpi(id, label, iconName) {
-  const metric = data.metrics[id];
-  const available = metric.rows.filter((row) => row.value !== null);
-  const row = available.at(-1);
+function kpi(id: string, label: string, iconName: string) {
+  const metric = metricById(id);
+  const available = metric.rows.filter(isPublished);
+  const row = available.at(-1) as PublishedObservation;
   const previous = available.at(-2);
   const shortUnit = id === 'domestic' ? 'Bscf/d' : 'm b/d';
-  const dailyValue = (item) =>
+  const dailyValue = (item: PublishedObservation) =>
     item.value /
     1000 /
     (id === 'domestic'
@@ -222,15 +259,16 @@ function renderOverview() {
     '<section class="section" aria-labelledby="founders-preview"><div class="section-title"><h2 id="founders-preview">Entrepreneur hub</h2><a href="#founders" class="text-button">Compare business routes</a></div>' +
     routeCards() +
     '</section>';
-  const metric = document.querySelector('#metric');
-  const geography = document.querySelector('#geography');
+  const metric = find<HTMLSelectElement>('#metric');
+  const geography = find<HTMLSelectElement>('#geography');
   metric.value = chart.metric;
   geography.value = chart.geography;
   metric.addEventListener('change', () => {
     chart.metric = metric.value;
-    const valid = data.metrics[chart.metric].rows.filter((row) => row.value !== null);
-    chart.start = valid.at(-2)?.period || valid.at(-1).period;
-    chart.end = valid.at(-1).period;
+    const valid = metricById(chart.metric).rows.filter(isPublished);
+    const latest = valid.at(-1) as PublishedObservation;
+    chart.start = valid.at(-2)?.period || latest.period;
+    chart.end = latest.period;
     chart.brief = false;
     updateComparisonOptions();
     updateChart();
@@ -240,47 +278,49 @@ function renderOverview() {
     chart.brief = false;
     updateChart();
   });
-  for (const [field, id] of [
-    ['start', 'from'],
-    ['end', 'to'],
-  ])
-    document.getElementById(id).addEventListener('change', (event) => {
-      chart[field] = event.target.value;
+  for (const [field, id] of comparisonFields) {
+    const select = find<HTMLSelectElement>('#' + id);
+    select.addEventListener('change', () => {
+      chart[field] = select.value;
       chart.brief = false;
       updateChart();
     });
+  }
   updateComparisonOptions();
   updateChart();
   loadBoundaries()
     .then(() => {
       if (currentPage === 'overview')
-        document.querySelector('#map-preview').innerHTML = mapSvg(data.gis.assets, 1, '', false);
+        find('#map-preview').innerHTML = mapSvg(data.gis.assets, 1, undefined, false);
     })
     .catch(() => {
       const el = document.querySelector('#map-preview');
       if (el) el.textContent = 'Open the atlas to browse asset records.';
     });
 }
+const comparisonFields = [
+  ['start', 'from'],
+  ['end', 'to'],
+] as const;
 function updateComparisonOptions() {
-  const rows = data.metrics[chart.metric].rows.filter((row) => row.value !== null);
-  if (!rows.some((row) => row.period === chart.end)) chart.end = rows.at(-1).period;
-  if (!rows.some((row) => row.period === chart.start))
-    chart.start = (rows.at(-2) || rows.at(-1)).period;
+  const rows = metricById(chart.metric).rows.filter(isPublished);
+  const latest = rows.at(-1) as PublishedObservation;
+  if (!rows.some((row) => row.period === chart.end)) chart.end = latest.period;
+  if (!rows.some((row) => row.period === chart.start)) chart.start = (rows.at(-2) || latest).period;
   const opts = rows
     .map((row) => '<option value="' + row.period + '">' + periodText(row.period) + '</option>')
     .join('');
-  for (const [field, id] of [
-    ['start', 'from'],
-    ['end', 'to'],
-  ]) {
-    const el = document.getElementById(id);
+  for (const [field, id] of comparisonFields) {
+    const el = find<HTMLSelectElement>('#' + id);
     el.innerHTML = opts;
-    el.value = chart[field];
+    el.value = chart[field] as string;
   }
 }
-function chartSvg(metric, comparison = chart) {
-  const rows = metric.rows.filter((row) => row.value !== null);
-  if (!rows.length) return '';
+function chartSvg(metric: Metric, comparison: Comparison = chart) {
+  const rows = metric.rows.filter(isPublished);
+  const first = rows[0],
+    last = rows.at(-1);
+  if (!first || !last) return '';
   const w = 620,
     h = 240,
     l = 60,
@@ -294,20 +334,24 @@ function chartSvg(metric, comparison = chart) {
   const unit = step * Math.ceil(Math.max(1, (hi - lo) / 4) / step);
   const floor = Math.floor(lo / unit) * unit;
   const ceil = Math.ceil(hi / unit) * unit + unit / 5;
-  const firstMonth = periodIndex(rows[0].period),
-    lastMonth = periodIndex(rows.at(-1).period);
-  const x = (row) =>
+  const firstMonth = periodIndex(first.period),
+    lastMonth = periodIndex(last.period);
+  const x = (row: Observation) =>
     l +
     ((periodIndex(row.period) - firstMonth) * (w - l - r)) / Math.max(1, lastMonth - firstMonth);
-  const y = (v) => t + ((ceil - v) * (h - t - b)) / (ceil - floor);
-  const segments = [];
+  const y = (v: number) => t + ((ceil - v) * (h - t - b)) / (ceil - floor);
+  // A segment is a run of months without a gap: its first month, its last and all its rows.
+  const segments: { from: Observation; to: Observation; rows: PublishedObservation[] }[] = [];
   for (const row of rows) {
     const segment = segments.at(-1);
-    if (!segment || periodIndex(row.period) - periodIndex(segment.at(-1).period) > 1)
-      segments.push([row]);
-    else segment.push(row);
+    if (!segment || periodIndex(row.period) - periodIndex(segment.to.period) > 1)
+      segments.push({ from: row, to: row, rows: [row] });
+    else {
+      segment.rows.push(row);
+      segment.to = row;
+    }
   }
-  const path = (segment) =>
+  const path = (segment: PublishedObservation[]) =>
     segment
       .map((row, i) => (i === 0 ? 'M' : 'L') + x(row).toFixed(1) + ' ' + y(row.value).toFixed(1))
       .join(' ');
@@ -315,22 +359,22 @@ function chartSvg(metric, comparison = chart) {
     .map(
       (segment) =>
         '<path class="chart-area" d="' +
-        path(segment) +
+        path(segment.rows) +
         ' L ' +
-        x(segment.at(-1)) +
+        x(segment.to) +
         ' ' +
         (h - b) +
         ' L ' +
-        x(segment[0]) +
+        x(segment.from) +
         ' ' +
         (h - b) +
         ' Z"/><path class="chart-line" d="' +
-        path(segment) +
+        path(segment.rows) +
         '"/>',
     )
     .join('');
   const labelInterval = Math.max(1, Math.ceil(rows.length / 11));
-  const multiYear = rows[0].period.slice(0, 4) !== rows.at(-1).period.slice(0, 4);
+  const multiYear = first.period.slice(0, 4) !== last.period.slice(0, 4);
   const ticks = [];
   for (let v = floor; v < ceil; v += unit)
     ticks.push(
@@ -429,21 +473,18 @@ function chartSvg(metric, comparison = chart) {
   );
 }
 function updateChart() {
-  const content = document.querySelector('#chart-content');
-  const metric = data.metrics[chart.metric];
-  const source = data.sources[metric.source];
+  const content = find('#chart-content');
+  const metric = metricById(chart.metric);
   if (chart.geography !== 'Nigeria') {
     content.innerHTML =
       '<div class="brief-box" role="status"><strong>Comparable state data is unavailable</strong><p>Choose Nigeria to compare the official series. The atlas shows selected assets with provenance and geography.</p><a href="#atlas">Explore infrastructure by location</a></div>';
     return;
   }
-  const start = metric.rows.find((row) => row.period === chart.start);
-  const end = metric.rows.find((row) => row.period === chart.end);
-  const chartSources = [
-    ...new Set(
-      metric.rows.filter((row) => row.value !== null).map((row) => sourceFor(metric, row)),
-    ),
-  ];
+  // The menus offer published months only.
+  const published = metric.rows.filter(isPublished);
+  const start = published.find((row) => row.period === chart.start) as PublishedObservation;
+  const end = published.find((row) => row.period === chart.end) as PublishedObservation;
+  const chartSources = [...new Set(published.map((row) => sourceFor(metric, row)))];
   const briefSources = [...new Set([sourceFor(metric, start), sourceFor(metric, end)])];
   const caveats = [...new Set(briefSources.map((item) => item.gaps))].join(' ');
   const delta = end.value - start.value;
@@ -524,13 +565,11 @@ function updateChart() {
       .join('') +
     '</tbody></table></div></details>';
   paintIcons(content);
-  document
-    .querySelector('#export-series')
-    .addEventListener('click', () => exportCsv(metric, source));
-  document.querySelector('#brief-series').addEventListener('click', () => {
+  find('#export-series').addEventListener('click', () => exportCsv(metric));
+  find('#brief-series').addEventListener('click', () => {
     chart.brief = !chart.brief;
     updateChart();
-    document.querySelector('#brief-series').focus();
+    find('#brief-series').focus();
   });
   document
     .querySelector('#export-brief')
@@ -557,8 +596,8 @@ function updateChart() {
       ),
     );
 }
-const csvCell = (value) => '"' + String(value ?? '').replaceAll('"', '""') + '"';
-function exportCsv(metric, source) {
+const csvCell = (value: unknown) => '"' + String(value ?? '').replaceAll('"', '""') + '"';
+function exportCsv(metric: Metric) {
   const head = [
     'metric',
     'period',
@@ -578,7 +617,7 @@ function exportCsv(metric, source) {
     'revision_note',
   ];
   const rows = metric.rows.map((row) => {
-    const s = row.source ? data.sources[row.source] : source;
+    const s = sourceFor(metric, row);
     return [
       metric.name,
       row.period,
@@ -586,7 +625,7 @@ function exportCsv(metric, source) {
       row.value,
       metric.unit,
       row.status,
-      [chart.start, chart.end].includes(row.period),
+      row.period === chart.start || row.period === chart.end,
       s.publisher,
       s.url,
       s.published,
@@ -604,7 +643,7 @@ function exportCsv(metric, source) {
     'text/csv;charset=utf-8',
   );
 }
-function download(name, text, type) {
+function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -618,7 +657,7 @@ function loadBoundaries() {
   mapPromise ||= fetch('/data/nigeria-adm1.geojson')
     .then((response) => {
       if (!response.ok) throw Error('Map data unavailable');
-      return response.json();
+      return response.json() as Promise<Boundaries>;
     })
     .then((json) => {
       boundaries = json;
@@ -646,11 +685,11 @@ function mapLegend() {
     '</div>'
   );
 }
-const project = ([longitude, latitude]) => [
+const project = ([longitude, latitude]: Position): [x: number, y: number] => [
   (longitude - 2.48) * 48 + 17,
   (14.02 - latitude) * 48 + 9,
 ];
-const mapPath = (coordinates, closed = false) =>
+const mapPath = (coordinates: Position[], closed = false) =>
   coordinates
     .map(
       (point, index) =>
@@ -660,7 +699,7 @@ const mapPath = (coordinates, closed = false) =>
           .join(' '),
     )
     .join(' ') + (closed ? 'Z' : '');
-function mapSvg(assets, zoom, selected, interactive) {
+function mapSvg(assets: Asset[], zoom: number, selected: Asset | undefined, interactive: boolean) {
   if (!boundaries) return '';
   const width = 632,
     height = 507;
@@ -700,8 +739,7 @@ function mapSvg(assets, zoom, selected, interactive) {
     })
     .join('');
   const routes = assets
-    .filter((asset) => asset.route)
-    .map((asset) => '<path class="route" d="' + mapPath(asset.route) + '"/>')
+    .map((asset) => (asset.route ? '<path class="route" d="' + mapPath(asset.route) + '"/>' : ''))
     .join('');
   const pins = [
     ...assets.filter((asset) => asset.id !== selected?.id),
@@ -759,7 +797,7 @@ function mapSvg(assets, zoom, selected, interactive) {
     '</svg>'
   );
 }
-function renderAtlas(detail) {
+function renderAtlas(detail: string | undefined) {
   const found = data.gis.assets.find((item) => item.id === detail);
   if (found) {
     atlas.asset = found.id;
@@ -823,21 +861,24 @@ function renderAtlas(detail) {
       .join('') +
     '</select></div>' +
     '<p id="asset-count" class="caption" role="status"></p><div id="asset-list" class="asset-list"></div><div id="asset-profile"></div></section></div>';
-  document.querySelector('#asset-search').addEventListener('input', (event) => {
-    atlas.query = event.target.value;
+  const search = find<HTMLInputElement>('#asset-search');
+  search.addEventListener('input', () => {
+    atlas.query = search.value;
     updateAtlas();
   });
-  document.querySelector('#asset-sector').addEventListener('change', (event) => {
-    atlas.sector = event.target.value;
+  const sector = find<HTMLSelectElement>('#asset-sector');
+  sector.addEventListener('change', () => {
+    atlas.sector = sector.value;
     updateAtlas();
   });
-  document.querySelector('#map-toggle').addEventListener('click', (event) => {
+  const toggle = find('#map-toggle');
+  toggle.addEventListener('click', () => {
     atlas.listOnly = !atlas.listOnly;
-    event.currentTarget.textContent = atlas.listOnly ? 'Show map' : 'List only';
-    event.currentTarget.setAttribute('aria-pressed', String(atlas.listOnly));
+    toggle.textContent = atlas.listOnly ? 'Show map' : 'List only';
+    toggle.setAttribute('aria-pressed', String(atlas.listOnly));
     updateAtlas();
   });
-  for (const box of document.querySelectorAll('.layers input'))
+  for (const box of document.querySelectorAll<HTMLInputElement>('.layers input'))
     box.addEventListener('change', () => {
       if (box.checked) atlas.layers.add(box.value);
       else atlas.layers.delete(box.value);
@@ -861,7 +902,7 @@ function updateAtlas() {
   if (currentPage !== 'atlas') return;
   const assets = atlasAssets();
   const asset = assets.find((item) => item.id === atlas.asset);
-  const panel = document.querySelector('#atlas-panel');
+  const panel = find('#atlas-panel');
   if (atlas.listOnly)
     panel.innerHTML =
       '<p class="caption">Map hidden. Search and select assets in the directory.</p>';
@@ -884,11 +925,11 @@ function updateAtlas() {
       '>+</button><button type="button" aria-label="Zoom out" class="icon-button" data-zoom="out" ' +
       (atlas.zoom <= 1 ? 'disabled' : '') +
       '>−</button></div></div>';
-    for (const pin of panel.querySelectorAll('[data-pin]')) {
+    for (const pin of panel.querySelectorAll<SVGGElement>('[data-pin]')) {
       const choose = () => {
-        atlas.asset = pin.dataset.pin;
+        atlas.asset = pin.dataset['pin'] as string;
         updateAtlas();
-        document.querySelector('[data-pin="' + atlas.asset + '"]')?.focus();
+        document.querySelector<SVGGElement>('[data-pin="' + atlas.asset + '"]')?.focus();
       };
       pin.addEventListener('click', choose);
       pin.addEventListener('keydown', (event) => {
@@ -898,25 +939,26 @@ function updateAtlas() {
         }
       });
     }
-    for (const button of panel.querySelectorAll('[data-zoom]'))
+    for (const button of panel.querySelectorAll<HTMLElement>('[data-zoom]'))
       button.addEventListener('click', () => {
         atlas.zoom = Math.max(
           1,
           Math.min(
             2.4,
-            Math.round((atlas.zoom + (button.dataset.zoom === 'in' ? 0.35 : -0.35)) * 100) / 100,
+            Math.round((atlas.zoom + (button.dataset['zoom'] === 'in' ? 0.35 : -0.35)) * 100) / 100,
           ),
         );
         updateAtlas();
         (
-          panel.querySelector('[data-zoom="' + button.dataset.zoom + '"]:enabled') ||
-          panel.querySelector('[data-zoom]:enabled')
+          panel.querySelector<HTMLElement>(
+            '[data-zoom="' + button.dataset['zoom'] + '"]:enabled',
+          ) || panel.querySelector<HTMLElement>('[data-zoom]:enabled')
         )?.focus();
       });
   }
-  document.querySelector('#asset-count').textContent =
+  find('#asset-count').textContent =
     assets.length + ' of ' + data.gis.assets.length + ' public records';
-  const list = document.querySelector('#asset-list');
+  const list = find('#asset-list');
   const position = list.scrollTop;
   list.innerHTML = assets.length
     ? assets
@@ -939,13 +981,13 @@ function updateAtlas() {
         .join('')
     : '<p class="empty">No assets match. Change the search or enable more layers.</p>';
   list.scrollTop = position;
-  for (const button of list.querySelectorAll('[data-asset]'))
+  for (const button of list.querySelectorAll<HTMLElement>('[data-asset]'))
     button.addEventListener('click', () => {
-      atlas.asset = button.dataset.asset;
+      atlas.asset = button.dataset['asset'] as string;
       updateAtlas();
-      list.querySelector('[data-asset="' + atlas.asset + '"]')?.focus();
+      list.querySelector<HTMLElement>('[data-asset="' + atlas.asset + '"]')?.focus();
     });
-  const profile = document.querySelector('#asset-profile');
+  const profile = find('#asset-profile');
   profile.innerHTML = asset
     ? '<article class="asset-profile" aria-label="Selected asset profile"><h3>' +
       esc(asset.name) +
@@ -968,8 +1010,8 @@ function updateAtlas() {
       '</article>'
     : '<p class="caption">Select a map marker or list entry for the asset’s source and location precision.</p>';
 }
-function costRange([low, high]) {
-  const short = (value) =>
+function costRange([low, high]: Range) {
+  const short = (value: number) =>
     value >= 1000000 ? '₦' + value / 1000000 + 'm' : '₦' + value / 1000 + 'k';
   return short(low) + '–' + short(high);
 }
@@ -997,7 +1039,7 @@ function routeCards() {
     '</div>'
   );
 }
-function renderFounders(detail) {
+function renderFounders(detail: string | undefined) {
   const route = data.founders.routes.find((item) => item.id === detail);
   if (!route) {
     main.innerHTML =
@@ -1032,12 +1074,13 @@ function renderFounders(detail) {
       '</p></section>';
     return;
   }
-  const target = {
+  const targets: Record<string, string> = {
     'gas-logistics-software': 'gas',
     'oilfield-equipment-maintenance': 'terminal',
     'lpg-distribution': 'bonny',
-  }[route.id];
-  const step = (title, text) =>
+  };
+  const target = targets[route.id];
+  const step = (title: string, text: string) =>
     '<section class="roadmap-step"><h3>' + title + '</h3><p>' + esc(text) + '</p></section>';
   main.innerHTML =
     mast(
@@ -1082,7 +1125,7 @@ function renderFounders(detail) {
     '</p><hr><h3>Official guidance and benchmarks</h3><ul class="document-list">' +
     route.source_ids
       .map((id) => {
-        const source = data.founders.sources[id];
+        const source = data.founders.sources[id] as GuidanceSource;
         return (
           '<li>' +
           link(source.url, source.title) +
@@ -1127,15 +1170,15 @@ function renderAssistant() {
       )
       .join('') +
     '</div><p class="caption">The pilot uses text matching and read-only queries. Answers cover the built-in datasets. Data permissions apply on the server.</p></aside></div>';
-  const field = document.querySelector('#question');
+  const field = find<HTMLTextAreaElement>('#question');
   if (lastAnswer) {
     field.value = lastAnswer.question;
     showAnswer(lastAnswer.result);
   }
-  const form = document.querySelector('#question-form');
-  for (const button of document.querySelectorAll('[data-sample]'))
+  const form = find<HTMLFormElement>('#question-form');
+  for (const button of document.querySelectorAll<HTMLElement>('[data-sample]'))
     button.addEventListener('click', () => {
-      field.value = samples[+button.dataset.sample];
+      field.value = samples[Number(button.dataset['sample'])] as string;
       form.requestSubmit();
     });
   form.addEventListener('submit', async (event) => {
@@ -1145,39 +1188,39 @@ function renderAssistant() {
       field.focus();
       return;
     }
-    const ask = document.querySelector('#ask-button');
+    const ask = find<HTMLButtonElement>('#ask-button');
     ask.disabled = true;
-    document.querySelector('#answer').innerHTML =
-      '<p role="status" class="small">Checking the pilot’s evidence…</p>';
+    find('#answer').innerHTML = '<p role="status" class="small">Checking the pilot’s evidence…</p>';
     try {
       const result = await fetch('/api/ask', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question }),
       });
-      const payload = await result.json();
+      const payload = (await result.json()) as Answer & { error?: string };
       if (!result.ok) throw Error(payload.error);
       lastAnswer = { question, result: payload };
       if (form.isConnected) showAnswer(payload);
     } catch (error) {
       if (form.isConnected)
-        document.querySelector('#answer').textContent =
-          error.message ||
+        find('#answer').textContent =
+          (error as Error).message ||
           'The assistant is unavailable. The dashboard and sources are still usable.';
     } finally {
       ask.disabled = false;
     }
   });
   fetch('/api/permissions')
-    .then((response) => response.json())
+    .then((response) => response.json() as Promise<{ role: string }>)
     .then(({ role }) => {
       const el = document.querySelector('#role-state');
       if (el && role === 'reviewer') el.textContent = 'Reviewer';
     })
     .catch(() => {});
 }
-function showAnswer(answer) {
-  const el = document.querySelector('#answer');
+function showAnswer(answer: Answer) {
+  const metric = answer.metric ? metricById(answer.metric) : undefined;
+  const el = find('#answer');
   el.innerHTML =
     '<h3>' +
     esc(answer.title) +
@@ -1192,8 +1235,8 @@ function showAnswer(answer) {
           '</p></div>',
       )
       .join('') +
-    (answer.chart && answer.metric
-      ? chartSvg(data.metrics[answer.metric], {
+    (answer.chart && metric
+      ? chartSvg(metric, {
           start: answer.periods?.[0],
           end: answer.periods?.[1],
         })
@@ -1217,13 +1260,15 @@ function showAnswer(answer) {
       : '') +
     '</div>';
   document.querySelector('#answer-chart')?.addEventListener('click', () => {
-    const rows = data.metrics[answer.metric].rows.filter((row) => row.value !== null);
+    if (!answer.metric || !metric) return;
+    const rows = metric.rows.filter(isPublished);
+    const latest = rows.at(-1) as PublishedObservation;
     const [start, end] = answer.periods || [];
     chart = {
       metric: answer.metric,
       geography: 'Nigeria',
-      start: start || (rows.at(-2) || rows.at(-1)).period,
-      end: end || start || rows.at(-1).period,
+      start: start || (rows.at(-2) || latest).period,
+      end: end || start || latest.period,
       brief: false,
     };
     location.hash = '#overview';
@@ -1303,7 +1348,7 @@ paintIcons();
 fetch('/data/public.json')
   .then((response) => {
     if (!response.ok) throw Error('Data unavailable');
-    return response.json();
+    return response.json() as Promise<Dataset>;
   })
   .then((records) => {
     data = records;
@@ -1312,5 +1357,5 @@ fetch('/data/public.json')
   .catch(() => {
     main.innerHTML =
       '<div class="card pad"><h1>Data unavailable</h1><p>Refresh the page to retry.</p><button class="button" id="reload" type="button">Refresh page</button></div>';
-    document.querySelector('#reload').addEventListener('click', () => location.reload());
+    find('#reload').addEventListener('click', () => location.reload());
   });

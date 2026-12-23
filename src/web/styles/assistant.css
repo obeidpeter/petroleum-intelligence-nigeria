@@ -1,0 +1,53 @@
+.assistant-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(265px, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.assistant-form {
+  display: flex;
+  gap: 0.6rem;
+  align-items: end;
+  margin-top: 0.9rem;
+}
+.assistant-form .field {
+  flex: 1;
+}
+.assistant-form textarea {
+  resize: vertical;
+  min-height: 94px;
+  width: 100%;
+}
+.assistant-result {
+  margin-top: 1rem;
+}
+.assistant-result .answer-line {
+  margin: 0.55rem 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  background: #f2f7f4;
+}
+.assistant-result .answer-line strong {
+  font-size: 0.83rem;
+  display: block;
+  color: #1e5f50;
+}
+.assistant-result .answer-line p,
+.assistant-result .answer-line ul {
+  margin-top: 0.25rem;
+}
+.assistant-result a {
+  text-decoration: underline;
+}
+.assistant-samples {
+  display: grid;
+  gap: 0.48rem;
+  margin-top: 0.8rem;
+}
+.assistant-samples .button {
+  justify-content: flex-start;
+  text-align: left;
+}
+.assistant-return {
+  margin-top: 1rem;
+}
