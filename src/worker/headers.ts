@@ -38,6 +38,6 @@ export const cacheControl = {
   page: 'no-cache',
   /** Data and other files. The same, and not for caches that several people share. */
   revalidate: 'private, max-age=0, must-revalidate',
-  /** Files with a hash of their content in the name. They hold code and styles, never data. */
+  /** Files that the build named after their content. They hold code and styles, never data. */
   forever: 'public, max-age=31536000, immutable',
 };

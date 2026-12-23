@@ -5,6 +5,8 @@ export interface StaticFile {
   /** SHA-256 of the content, for conditional requests. */
   hash: string;
   body: string | Uint8Array<ArrayBuffer>;
+  /** Set by the build when the path contains a hash of the content, so it can never change. */
+  hashedPath?: true;
 }
 
 /** Files by URL path. The home page is "/". */

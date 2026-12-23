@@ -4,14 +4,16 @@ import { createWorker } from '../../../src/worker/router.ts';
 import { makeDataset } from '../../fixtures/data.ts';
 
 const text = (type: string, hash: string) => ({ type: `${type}; charset=UTF-8`, hash, body: hash });
+// Named as the build would, but without its mark. A date is enough to look like a hash.
+const lookalike = '/assets/map-20261223.svg';
 const worker = createWorker({
   dataset: makeDataset(),
   version: 'test',
   files: {
     '/': text('text/html', 'page-hash'),
     '/404.html': text('text/html', 'missing-hash'),
-    '/assets/app-ABCD2345.js': text('text/javascript', 'script-hash'),
-    '/assets/logo.svg': text('image/svg+xml', 'logo-hash'),
+    '/assets/app-ABCD2345.js': { ...text('text/javascript', 'script-hash'), hashedPath: true },
+    [lookalike]: text('image/svg+xml', 'map-hash'),
     '/data/public.json': text('application/json', 'data-hash'),
     '/robots.txt': text('text/plain', 'robots-hash'),
   },
@@ -28,8 +30,7 @@ const files = {
   '/': ['page-hash', 'no-cache'],
   '/index.html': ['page-hash', 'no-cache'],
   '/assets/app-ABCD2345.js': ['script-hash', 'public, max-age=31536000, immutable'],
-  // Its name has no hash, so its content may change.
-  '/assets/logo.svg': ['logo-hash', revalidate],
+  [lookalike]: ['map-hash', revalidate],
   '/data/public.json': ['data-hash', revalidate],
   '/robots.txt': ['robots-hash', revalidate],
 } as const;

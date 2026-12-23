@@ -73,7 +73,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 `src/worker/headers.ts` has the headers and the reasons for them. The router adds the security headers to every response.
 
 - **Security policy.** Scripts and styles come from this site only and nothing may be inline, so do not write a `<style>` or a `style` attribute in the HTML files or in the frame that `prerender.tsx` writes. A `style` attribute in JSX is fine in the browser, because the script sets it. Framing is not restricted yet; `headers.ts` says why and when to change that.
-- **Caching.** Files under `/assets/` with a hash in the name are kept for a year. Pages, data and other files have an ETag, and the browser asks before it uses its copy.
+- **Caching.** The script and stylesheet, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Pages, data and other files have an ETag, and the browser asks before it uses its copy.
 - **Unknown addresses.** Visitors get `src/web/not-found.html`. Paths under `/api`, `/data` or `/assets`, and file names, get JSON.
 - **Health check.** `/healthz` gives `version`, a short hash of the built worker, and `dataCheckedOn`. Two builds of the same files have the same version, so it shows whether a build is live.
 - **Crawlers.** `public/robots.txt` asks all of them to stay away until the owner decides otherwise.

@@ -44,9 +44,9 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
 
   const client = await bundleClient();
   const files = new FileCollection();
-  files.add('/', await homePage(client.names), 'index.html');
+  files.add('/', await homePage(client.names), { name: 'index.html' });
   files.add(notFoundPage, await fillTemplate('not-found.html', { styles: client.names.styles }));
-  for (const asset of client.assets) files.add(asset.name, asset.content);
+  for (const asset of client.assets) files.add(asset.name, asset.content, { hashedPath: true });
   files.add('/data/public.json', Buffer.from(JSON.stringify(publicDataset(data))));
   files.add('/data/nigeria-adm1.geojson', Buffer.from(JSON.stringify(data.boundaries)));
   await files.addFolder(join(root, 'public'));
