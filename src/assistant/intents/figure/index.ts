@@ -5,7 +5,6 @@ import type {
   Context,
   Draft,
   IntentModule,
-  Option,
   ParsedQuery,
   Score,
   SeriesView,
@@ -16,10 +15,11 @@ import { latest, point, sumVolume } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
 import { calcOf, inDisplayUnit, latestMonth, statOf, workingOf } from '../../respond/blocks.ts';
-import { headline, listOf, nameInText, questionFor, resultText } from '../../respond/words.ts';
+import { headline, nameInText, questionFor, resultText } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { countWords, unitWords } from '../claims.ts';
+import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 import { confidence } from '../confidence.ts';
 
 /** The parts of a question that this intent understands. */
@@ -215,45 +215,32 @@ function unpublished(
 
 /** "Production in November": oil or gas? */
 function askWhichMeasure({ measure, period }: Request, { measures }: Context): Draft {
-  const all = [...measures.values()].map((view) => view.measure);
-  const headlines = all.filter((item) => item.display?.kpi);
-  const offered = measure
-    ? measure.value.ids.flatMap((id) => measures.get(id)?.measure ?? [])
-    : headlines.length > 1
-      ? headlines
-      : all;
+  const offered = offeredFor(
+    measure,
+    [...measures.values()].map((view) => view.measure),
+  );
   const month = period?.value.form === 'month' ? period.value.month : undefined;
-  const options = offered
-    .slice(0, 5)
-    .map((item): Option => ({ label: item.name, question: questionFor(item, month) }));
-  const query: ParsedQuery = {
-    intent: 'series',
-    operation: 'none',
-    measures: [],
-    periods: [],
-    entities: [],
-  };
-  const names = listOf(offered.slice(0, 5).map(nameInText), 'or');
   // The words are part of one name only. That is a guess, and a question back needs a choice.
-  const [only, ...others] = options;
+  const [only, ...others] = offered;
   if (measure && only && !others.length)
     return {
       kind: 'not_covered',
       title: 'No figure with that name',
       reading: `"${measure.surface}" is not the name of a figure on this site.`,
-      query,
+      query: askQuery,
       blocks: [
-        { type: 'text', label: 'The closest figure', text: `${only.label}. Ask: ${only.question}` },
+        {
+          type: 'text',
+          label: 'The closest figure',
+          text: `${only.name}. Ask: ${questionFor(only, month)}`,
+        },
       ],
-      links: [{ label: `See ${names} by month`, to: `explore/${measure.value.ids[0]}` }],
+      links: [{ label: `See ${nameInText(only)} by month`, to: `explore/${only.id}` }],
     };
-  return {
-    kind: 'clarify',
-    title: 'Which figure do you mean?',
-    reading: measure
-      ? `"${measure.surface}" could be ${names}.`
-      : `A figure${month ? ` for ${formatPeriod(month)}` : ''}, but the question does not say of what.`,
-    query,
-    options,
-  };
+  return askWhichOf(
+    measure,
+    offered,
+    (item) => questionFor(item, month),
+    `A figure${month ? ` for ${formatPeriod(month)}` : ''}, but the question does not say of what.`,
+  );
 }
