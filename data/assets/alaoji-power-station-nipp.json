@@ -24,7 +24,7 @@
   },
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "A gas-fired power station near Aba, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, says that it resumed operations temporarily in the second quarter of 2026, after a year with no capacity available because of gas supply constraints. On average, less than 5% of its installed capacity was available in that quarter.",
+  "description": "A gas-fired power station near Aba, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, says that it resumed operations temporarily in the second quarter of 2026, after a year with no capacity available because of gas supply constraints. On average, very little of its installed capacity was available in that quarter.",
   "evidence": [
     {
       "source": "ndphc-alaoji",
@@ -32,7 +32,7 @@
     },
     {
       "source": "nerc-q2-2026",
-      "supports": "Temporary return to operation in the second quarter of 2026 after gas supply constraints, listed as Alaoji_1 with an availability factor under 5%",
+      "supports": "Temporary return to operation in the second quarter of 2026 after gas supply constraints, listed as Alaoji_1 with a very low availability factor",
       "date": "2026-06-30",
       "locator": "Sections 2.1.1 and 2.1.2, Table 1"
     },

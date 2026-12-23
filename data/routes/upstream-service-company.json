@@ -87,7 +87,7 @@
         "table": "nuprc-service-permits",
         "row": "general-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦6,750. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying.",
+      "note": "Portal amount. With the service charge the total is ₦6,750 for one year. The 2023 NUPRC guide prints ₦5,500. Confirm the invoice before paying.",
       "when": {
         "choice": "upstream-permit",
         "option": "general"
@@ -114,7 +114,7 @@
         "table": "nuprc-service-permits",
         "row": "major-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦33,750. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
+      "note": "Portal amount. With the service charge the total is ₦33,750 for one year. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
       "when": {
         "choice": "upstream-permit",
         "option": "major"
@@ -141,7 +141,7 @@
         "table": "nuprc-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "Portal amount. With the service charge the total is ₦320,000. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
+      "note": "Portal amount. With the service charge the total is ₦320,000 for one year. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
       "when": {
         "choice": "upstream-permit",
         "option": "specialised"
@@ -168,7 +168,7 @@
         "table": "nmdpra-service-permits",
         "row": "general-category-fee"
       },
-      "note": "With the service charge the total is ₦5,500, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦8,625.",
+      "note": "With the service charge the total is ₦5,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦8,625.",
       "when": {
         "choice": "downstream-permit",
         "option": "general"
@@ -195,7 +195,7 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "With the service charge the total is ₦27,500, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
       "when": {
         "choice": "downstream-permit",
         "option": "major"
@@ -222,7 +222,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
       "when": {
         "choice": "downstream-permit",
         "option": "specialised"

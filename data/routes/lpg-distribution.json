@@ -54,7 +54,7 @@
       "high": 5000000
     }
   ],
-  "costNote": "The ranges are illustrative allowances. NMDPRA and CAC fees are shown with each permit and are part of the permitting allowance, not extra to it. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model.",
+  "costNote": "The ranges are illustrative allowances. NMDPRA and CAC fees are shown with each permit and are part of the permitting allowance, not extra to it. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. Ask NMDPRA in writing whether your licence pays, and how much.",
   "steps": [
     {
       "id": "customers",
@@ -89,7 +89,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Have the regulator and competent advisers confirm operating, training, fire safety, emergency response, cylinder condition and transport requirements. Launch only after approvals and inspection. Keep filling, storage and transport within the scope of the appropriate licence. The Safety Regulations ask for a manager appointed in writing, trained staff, fire equipment checked every month, no smoking in restricted areas, and a report to NMDPRA within 24 hours of a death, serious injury, fire or explosion. The Environmental Regulations set the same 24 hours for a gas release or spill."
+      "text": "Have the regulator and competent advisers confirm operating, training, fire safety, emergency response, cylinder condition and transport requirements. Launch only after approvals and inspection. Keep filling, storage and transport within the scope of the appropriate licence. The Safety Regulations ask for a manager appointed in writing, trained staff, fire equipment checked every month, no smoking in restricted areas, and a report to NMDPRA within 24 hours of a death, serious injury, fire or explosion. The Environmental Regulations set the same 24 hours for a gas release or spill. They also ask licence holders for a contingency plan in the last three months of every year, so ask how this applies to a small outlet. The Operations Regulations also ask for a compliance officer, and for notice of each appointment to NMDPRA within five working days."
     },
     {
       "id": "intelligence",
@@ -176,6 +176,14 @@
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Regulation 3, page B2112, regulation 8(1)(h) and (i), page B2116, and Schedule, item 1, page B2174"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },
@@ -280,7 +288,9 @@
     "nmdpra-environmental-regulations-2023",
     "ndpc",
     "ndpc-registration-notice-2024",
-    "ndpc-gaid-2025"
+    "ndpc-gaid-2025",
+    "nmdpra-remediation-fund-regulations-2023",
+    "pia-2021"
   ],
   "reviewedOn": "2026-12-23",
   "stopIf": [

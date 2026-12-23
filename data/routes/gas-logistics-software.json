@@ -86,7 +86,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it. The NMDPRA permit application asks, among other papers, for the certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category.",
+      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it. The NMDPRA permit application asks, among other papers, for the certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category the guide accepts one only for some services, such as legal work and accounting, and does not name software.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "fee": {

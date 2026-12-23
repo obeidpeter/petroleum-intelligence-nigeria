@@ -496,7 +496,7 @@
       "optional": true
     }
   ],
-  "costNote": "One licence class applies, so choose a distributor class or a retailer class. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost.",
+  "costNote": "One licence class applies, so choose a distributor class or a retailer class. The licence ends on 31 December of the year of issue, unless it says otherwise, and the schedule lists no lower fee for a renewal, so plan for this fee each year. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. Ask NMDPRA in writing whether your licence pays, and how much.",
   "steps": [
     {
       "id": "customers",
@@ -531,7 +531,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Lubricants burn and pollute water. Keep ignition sources away, keep absorbent material and extinguishers near the stock, and stop spills reaching drains. Do not refill branded containers. Collecting used oil is a different business, which this route does not cover."
+      "text": "Lubricants burn and pollute water. Keep ignition sources away, keep absorbent material and extinguishers near the stock, and stop spills reaching drains. The Environmental Regulations ask licence holders to report a spill to NMDPRA within 24 hours, and to send in their current contingency plan in the last three months of every year. Ask how this applies to a small store. Do not refill branded containers. Collecting used oil is a different business, which this route does not cover."
     },
     {
       "id": "intelligence",
@@ -622,6 +622,14 @@
         },
         {
           "source": "nmdpra-licence-categories"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },
@@ -645,7 +653,7 @@
       "id": "import-licence",
       "title": "Lubricant import licence and SONCAP, only if you import",
       "authority": "NMDPRA and SON",
-      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
+      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Importing without a licence carries a penalty of US$50,000 for each import. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
       "order": 4,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -658,6 +666,10 @@
         },
         {
           "source": "son-soncap-faq"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 136, page B2183"
         }
       ]
     },
@@ -690,7 +702,7 @@
       "id": "blending-plant",
       "title": "Licences to establish, construct and operate a blending plant, only if you build one",
       "authority": "NMDPRA",
-      "text": "The Act bars building or running a lubricant production facility without a licence. The three licences come in that order. The fee shown is for the licence to establish. The licence to operate is priced by annual capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training.",
+      "text": "The Act bars building or running a lubricant production facility without a licence. The three licences come in that order. The fee shown is for the licence to establish. The licence to operate is priced by annual capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training. The Act also asks for a decommissioning and abandonment plan, for closing the plant and clearing the site, with the application. NMDPRA may leave some licence holders out of that rule.",
       "order": 6,
       "validity": "A licence ends on 31 December of the year of issue, unless it says otherwise. A plant licence to operate is late if it is renewed after 31 March.",
       "apply": "https://lobp.nmdpra.gov.ng/",
@@ -717,6 +729,14 @@
         {
           "source": "nmdpra-mistdo",
           "locator": "General questions"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(4)(c)"
+        },
+        {
+          "source": "nmdpra-decommissioning-regulations-2023",
+          "locator": "Regulations 6 and 31(a), pages B832 and B843"
         }
       ]
     },
@@ -781,7 +801,10 @@
     "son-soncap-faq",
     "ndpc",
     "ndpc-registration-notice-2024",
-    "ndpc-gaid-2025"
+    "ndpc-gaid-2025",
+    "nmdpra-environmental-regulations-2023",
+    "nmdpra-decommissioning-regulations-2023",
+    "nmdpra-remediation-fund-regulations-2023"
   ],
   "reviewedOn": "2026-12-23"
 }

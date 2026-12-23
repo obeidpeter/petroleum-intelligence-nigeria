@@ -17,11 +17,11 @@
   "operator": "Geregu Power Plc",
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "A gas-fired power station with three turbines in Ajaokuta, run by Geregu Power. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with less than 5% of its installed capacity available on average. A report of October 2026 says that a turbine maintenance programme had disrupted operations.",
+  "description": "A gas-fired power station with three turbines in Ajaokuta, run by Geregu Power. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with very little of its installed capacity available on average. A report of October 2026 says that a turbine maintenance programme had disrupted operations.",
   "evidence": [
     {
       "source": "nerc-q2-2026",
-      "supports": "On the national grid in the second quarter of 2026, listed as Geregu_1, with an availability factor under 5%",
+      "supports": "On the national grid in the second quarter of 2026, listed as Geregu_1, with a very low availability factor",
       "date": "2026-06-30",
       "locator": "Section 2.1, Table 1"
     },

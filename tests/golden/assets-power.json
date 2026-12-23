@@ -103,8 +103,8 @@
       "kind": "answer",
       "intent": "asset",
       "entities": ["alaoji-power-station-nipp"],
-      "mentions": ["second quarter of 2026", "less than 5%"],
-      "avoids": ["4.64", "23.2"]
+      "mentions": ["second quarter of 2026", "very little of its installed capacity"],
+      "avoids": ["4.64", "23.2", "5%"]
     },
     "note": "The low availability is given in words. The figure for one plant is not shown."
   },
@@ -117,8 +117,8 @@
       "kind": "answer",
       "intent": "asset",
       "entities": ["geregu-i-power-station"],
-      "mentions": ["less than 5%"],
-      "avoids": ["0.56"]
+      "mentions": ["very little of its installed capacity"],
+      "avoids": ["0.56", "5%"]
     }
   },
   {

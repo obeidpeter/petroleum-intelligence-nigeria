@@ -96,7 +96,7 @@
         "row": "second-17b-3",
         "quantity": 1
       },
-      "note": "Multiply by the design capacity. The schedule does not say how long the fee covers.",
+      "note": "Multiply by the design capacity. The schedule does not say how long the fee covers. The 2025 Operations Regulations end a licence on 31 December of the year of issue, unless it says otherwise.",
       "when": {
         "choice": "business",
         "option": "retail-station"
@@ -185,7 +185,8 @@
       "when": {
         "choice": "business",
         "option": "mother-station"
-      }
+      },
+      "note": "The schedule does not say how long the fee covers. The 2025 Operations Regulations end a licence on 31 December of the year of issue, unless it says otherwise."
     },
     {
       "id": "mother-gas-supply",
@@ -240,7 +241,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500. The portal and the 2024 Fees Regulations agree on it. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦257,500 for one year. The portal and the 2024 Fees Regulations agree on it. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
       "when": {
         "choice": "business",
         "option": "workshop"
@@ -339,7 +340,7 @@
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "A station needs a gas supply contract, a compressor or trailer supply, storage, dispensers and gas detection. A workshop needs trained technicians, test equipment, and kits and cylinders made and certified for CNG in vehicles. In March 2024 the Standards Organisation of Nigeria (SON) presented 80 approved standards for CNG vehicles and appliances. They cover conversion kits, storage vessels and refuelling stations."
+      "text": "A station needs a gas supply contract, a compressor or trailer supply, storage, dispensers and gas detection. Licence holders may hire only service companies that have an NMDPRA permit. Using one that NMDPRA has not accredited carries a penalty of ₦15,000,000 and a suspension of the licence for up to one year. A workshop needs trained technicians, test equipment, and kits and cylinders made and certified for CNG in vehicles. In March 2024 the Standards Organisation of Nigeria (SON) presented 80 approved standards for CNG vehicles and appliances. They cover conversion kits, storage vessels and refuelling stations."
     },
     {
       "id": "permits",
@@ -349,7 +350,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "A station must appoint a manager in writing, pass a safety audit before start-up, provide gas detection, and report a death, serious injury, fire, explosion or gas release to NMDPRA within 24 hours. The Environmental Regulations also ask licence holders to send NMDPRA their current spill or release contingency plan in the last three months of every year. Relief valves are inspected at least every 18 months and pressure gauges every 12. In September 2026 the Presidential CNG Initiative, citing the station’s management, said that a cylinder not made for CNG had exploded during refuelling in Abuja. It asks licensed stations to follow verification procedures before filling, and says cylinders made for other uses must not be adapted."
+      "text": "A station must appoint a manager and a compliance officer in writing and tell NMDPRA within five working days of each appointment. It must also pass a safety audit before start-up, provide gas detection, and report a death, serious injury, fire, explosion or gas release to NMDPRA within 24 hours. The Environmental Regulations also ask licence holders to send NMDPRA their current spill or release contingency plan in the last three months of every year. Relief valves are inspected at least every 18 months and pressure gauges every 12. In September 2026 the Presidential CNG Initiative, citing the station’s management, said that a cylinder not made for CNG had exploded during refuelling in Abuja. It asks licensed stations to follow verification procedures before filling, and says cylinders made for other uses must not be adapted."
     },
     {
       "id": "intelligence",
