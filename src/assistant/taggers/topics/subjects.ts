@@ -77,7 +77,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'exports',
     ways: [
-      `(nigerian?|our|bonny light) (${product}) & who _1 buy|which country _1 (buy|import)|buyer|<country> _2 (buy|import)`,
+      `(nigerian?|our|bonny light) (${product}) & (who|which (country|company)) _1 (buy|import)|buyer|<country> _2 (buy|import)`,
       `export & ${product}|barrel|cargo`,
       `abroad|overseas|(left|leave|out of) (the country|nigeria)|to _3 <country>|other country & ${product} & sell|sold|ship|went|go|left|send`,
       `cargo|ship out|(oil|crude) lifting & ${product}|lift|left`,

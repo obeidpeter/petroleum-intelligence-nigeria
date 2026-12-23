@@ -59,6 +59,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
     hard: [
       'who buys Nigerian crude oil',
       'Which countries buy our oil?',
+      'Which companies buy Nigerian crude?',
       'how much oil do we sell abroad',
       'How much crude left the country in July?',
       'how many cargoes did Nigeria lift in September',
@@ -853,4 +854,6 @@ export const both: Readonly<Record<string, readonly string[]>> = {
   'diesel price and Brent price': ['fuel-prices', 'other-crude-prices'],
   'How much oil is stolen? And how big are our reserves?': ['oil-theft', 'reserves'],
   'NNPC recruitment 2027. Also the price of cooking gas': ['jobs', 'fuel-prices'],
+  // The second question is about figures of the site, and its words say nothing about the first.
+  'What is the price of petrol in Lagos and what was oil production in June 2026?': ['fuel-prices'],
 };
