@@ -1,0 +1,27 @@
+{
+  "id": "other-crude-prices",
+  "label": "Brent, WTI and other crude prices",
+  "aliases": [
+    "Brent",
+    "Brent crude",
+    "price of Brent",
+    "WTI",
+    "West Texas",
+    "OPEC basket",
+    "oil futures",
+    "Forcados price",
+    "crude price today",
+    "live oil price"
+  ],
+  "reason": "The site holds one crude price: the monthly Bonny Light price from the Central Bank of Nigeria. It holds no daily or live price and no other grade.",
+  "nearest": [
+    {
+      "label": "Bonny Light price from the Central Bank",
+      "to": "sources/cbn-crude-oil-price"
+    },
+    {
+      "label": "How the crude price is read",
+      "to": "guide/methods-crude-price"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "nnpc",
+  "term": "NNPC Limited",
+  "aliases": ["NNPC", "NNPCL", "NNPC Ltd", "Nigerian National Petroleum Company Limited"],
+  "category": "institutions",
+  "definition": "NNPC Limited is the national petroleum company, set up as a limited company under the Petroleum Industry Act. Its shares belong to the Government and are held in equal parts by Ministry of Finance Incorporated and Ministry of Petroleum Incorporated. It is not a regulator.",
+  "related": [
+    "production-sharing-contract",
+    "joint-venture",
+    "carried-interest",
+    "petroleum-industry-act"
+  ],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 53, 54 and 64"
+    }
+  ]
+}

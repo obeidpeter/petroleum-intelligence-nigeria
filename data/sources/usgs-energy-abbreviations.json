@@ -1,0 +1,26 @@
+{
+  "id": "usgs-energy-abbreviations",
+  "title": "USGS World Petroleum Assessment 2000: abbreviations and conversion factors",
+  "shortLabel": "USGS conversion factors",
+  "publisher": "U.S. Geological Survey",
+  "publisherId": "usgs",
+  "kind": "reference",
+  "url": "https://pubs.usgs.gov/dds/dds-060/chaps/CF.pdf",
+  "published": "2000",
+  "geography": "World",
+  "method": "Used for the conversion factor only.",
+  "gaps": "The gas to oil equivalent is the one chosen for that assessment. Other bodies use slightly different factors.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "USGS-authored or produced data and information are considered to be in the U.S. Public Domain.",
+    "termsUrl": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits",
+    "attribution": "U.S. Geological Survey",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "nigerian-content-development-fund",
+  "term": "Nigerian Content Development Fund",
+  "aliases": ["NCDF", "NCDF levy", "1% levy", "1% NCDF", "content development fund"],
+  "category": "business",
+  "definition": "The Nigerian Content Development Fund (NCDF) pays for work that raises Nigerian content in the industry. The company that awards an upstream contract or subcontract deducts 1% of its value and pays it into the fund. NCDMB manages the fund.",
+  "example": "On an upstream contract of ₦50,000,000 the deduction is ₦500,000.",
+  "related": ["ncdmb", "nigerian-content"],
+  "cites": [
+    {
+      "source": "ncdmb-fund-guideline",
+      "locator": "Page 1, citing section 104 of the 2010 Act"
+    }
+  ]
+}

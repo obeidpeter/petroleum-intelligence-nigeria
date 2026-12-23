@@ -1,0 +1,18 @@
+{
+  "id": "fiscal-oil-price",
+  "term": "Fiscal oil price",
+  "aliases": ["fiscal price", "official fiscal price"],
+  "category": "fiscal",
+  "definition": "The fiscal oil price is the price used to work out royalty on crude oil, and as a minimum value for hydrocarbon tax. NUPRC sets it for each field at the measurement point, based on export value, with adjustments for quality and transport.",
+  "related": ["royalty", "hydrocarbon-tax", "nuprc"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Seventh Schedule, paragraph 8"
+    },
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Section 73(1) to (3); Seventh Schedule, paragraphs 2 and 5"
+    }
+  ]
+}

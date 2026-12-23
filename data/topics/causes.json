@@ -1,0 +1,23 @@
+{
+  "id": "causes",
+  "label": "Why a figure changed",
+  "aliases": [
+    "why",
+    "reason for the drop",
+    "reason for the rise",
+    "what caused",
+    "what is responsible",
+    "affect"
+  ],
+  "reason": "The published tables give figures, not reasons. The site does not guess at a cause.",
+  "nearest": [
+    {
+      "label": "National figures by month",
+      "to": "explore"
+    },
+    {
+      "label": "How the figures are read",
+      "to": "guide/methods-oil"
+    }
+  ]
+}

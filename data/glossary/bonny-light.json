@@ -1,0 +1,20 @@
+{
+  "id": "bonny-light",
+  "term": "Bonny Light",
+  "aliases": ["bonny light crude", "bonny light crude oil"],
+  "category": "products",
+  "definition": "A light, sweet crude oil grade from Nigeria that is exported through the Bonny terminal. The Central Bank of Nigeria publishes its price each month in US dollars per barrel.",
+  "example": "The Central Bank of Nigeria gives US$127.27 a barrel for October 2026.",
+  "related": ["crude-stream", "sweet-crude", "export-terminal", "barrel"],
+  "cites": [
+    {
+      "source": "cbn-crude-oil-price"
+    },
+    {
+      "source": "nnpc-cawthorne-crude"
+    },
+    {
+      "source": "nnpc-nembe-crude"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "cng",
+  "term": "CNG",
+  "aliases": ["compressed natural gas", "CNG gas", "CNG station", "CNG conversion", "CNG vehicle"],
+  "category": "gas",
+  "definition": "CNG is compressed natural gas: mostly methane, squeezed into strong cylinders so that it takes up far less space. It fuels cars, buses, tricycles and trucks. It stays a gas, unlike LPG and LNG, which are liquids.",
+  "example": "A converted car can often run on both petrol and CNG.",
+  "related": ["mother-station", "virtual-pipeline", "lpg-lng", "autogas", "methane"],
+  "cites": [
+    {
+      "source": "pi-cng-faq"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, CNG"
+    }
+  ]
+}

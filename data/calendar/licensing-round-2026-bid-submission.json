@@ -1,0 +1,21 @@
+{
+  "id": "licensing-round-2026-bid-submission",
+  "title": "2026 licensing round: data access and bid submission",
+  "kind": "licensing",
+  "date": "2027-02-02",
+  "endDate": "2027-04-15",
+  "deadline": "on",
+  "appliesTo": "Prequalified applicants",
+  "certainty": "expected",
+  "text": "Prequalified applicants can lease data, evaluate it and submit bids in this period. The last day is 15 April 2027. The guidelines set the closing time at 4.30 p.m. West Africa Time, on a day that NUPRC confirms on the portal. NUPRC can change the timetable.",
+  "cites": [
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Schedule A, item 3.1; paragraph 17.2(i)"
+    },
+    {
+      "source": "nuprc-news-2026-round-timetable"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

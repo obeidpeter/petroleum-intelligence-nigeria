@@ -1,0 +1,19 @@
+{
+  "id": "about-independence",
+  "guide": "about",
+  "order": 3,
+  "title": "An independent site, not an official publication",
+  "summary": "The publishers’ own documents are the official record.",
+  "paragraphs": [
+    {
+      "text": "This site is independent. It is not an official publication of the Federal Government, a regulator, NNPC Limited or any company named here. Naming or linking an organisation does not mean that it has approved this site.",
+      "cites": []
+    },
+    {
+      "text": "The publishers’ own documents are the official record. If a figure or a rule here differs from the publisher’s document, use the document. Every source is linked so that you can open it.",
+      "cites": []
+    }
+  ],
+  "related": ["sources", "guide/about-checking"],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "licensing-round-2026-applications-evaluated",
+  "title": "2026 licensing round: applications evaluated",
+  "kind": "licensing",
+  "date": "2027-01-18",
+  "endDate": "2027-02-01",
+  "deadline": "on",
+  "appliesTo": "NUPRC",
+  "certainty": "expected",
+  "text": "NUPRC plans to evaluate the registration documents on these dates. NUPRC can change the timetable.",
+  "cites": [
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Schedule A, item 2.4"
+    },
+    {
+      "source": "nuprc-news-2026-round-timetable"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

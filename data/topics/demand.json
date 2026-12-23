@@ -1,7 +1,24 @@
 {
   "id": "demand",
-  "label": "Fuel and gas demand",
-  "aliases": ["demand", "total demand", "consumption", "gas demand", "gas supply gap"],
-  "reason": "Domestic gas sales are one indicator of supply. They do not measure total demand or a supply gap.",
-  "nearest": [{ "label": "Domestic gas sales", "to": "explore/domestic" }]
+  "label": "Demand for gas and fuel",
+  "aliases": [
+    "gas demand",
+    "fuel demand",
+    "petrol demand",
+    "energy demand",
+    "demand gap",
+    "supply gap",
+    "unmet demand"
+  ],
+  "reason": "The site holds no measured figure for demand. Domestic gas sales show what was sold. The fuel figures of the downstream regulator show volumes trucked out, not what people needed.",
+  "nearest": [
+    {
+      "label": "Domestic gas sales",
+      "to": "explore/domestic"
+    },
+    {
+      "label": "How fuel supply figures are read",
+      "to": "guide/methods-fuel-supply"
+    }
+  ]
 }

@@ -1,9 +1,18 @@
 {
   "id": "midstream",
   "term": "Midstream",
-  "aliases": ["midstream"],
+  "aliases": ["midstream sector", "midstream petroleum operations"],
   "category": "business",
-  "definition": "Midstream includes activities such as processing, transport and storage. NMDPRA oversees midstream operations in Nigeria.",
-  "related": ["upstream", "downstream"],
-  "cites": [{ "source": "nmdpra" }]
+  "definition": "Midstream is the processing, transport and storage of oil and gas between the field and the sale of products. The Petroleum Industry Act puts refineries, gas plants, main pipelines and export terminals here. NMDPRA regulates it.",
+  "example": "A refinery is midstream under the Act, even though many people call refining downstream.",
+  "related": ["upstream", "downstream", "refining", "nmdpra"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 29 and 318, midstream petroleum liquids operations; midstream and downstream gas operations"
+    },
+    {
+      "source": "nmdpra"
+    }
+  ]
 }

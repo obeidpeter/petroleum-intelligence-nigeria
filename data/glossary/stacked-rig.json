@@ -1,0 +1,19 @@
+{
+  "id": "stacked-rig",
+  "term": "Stacked rig",
+  "aliases": ["stacked rigs", "stacked", "cold stacked", "warm stacked"],
+  "category": "production",
+  "definition": "A rig that has been put in storage because there is no job for it at the time. NUPRC lists some as warm stacked and others as cold stacked, and does not say what separates them. A rig on standby is counted separately.",
+  "example": "NUPRC counted 8 stacked rigs in March 2026 and 22 on standby.",
+  "related": ["drilling-rig", "active-rig"],
+  "cites": [
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter S, stack a rig"
+    },
+    {
+      "source": "nuprc-rig-disposition",
+      "locator": "Rig statistics, January to March 2026; rig report, March 2026"
+    }
+  ]
+}

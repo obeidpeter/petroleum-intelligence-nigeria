@@ -1,0 +1,28 @@
+{
+  "id": "mother-station",
+  "term": "Mother station",
+  "aliases": [
+    "CNG mother station",
+    "daughter station",
+    "CNG daughter station",
+    "mother and daughter stations",
+    "CNG compression station"
+  ],
+  "category": "gas",
+  "definition": "A mother station takes natural gas from a pipeline, compresses it and loads it onto trailers. The trailers feed daughter stations, which refuel vehicles in places with no pipeline. NMDPRA’s fee schedule uses the name for CNG compression facilities.",
+  "example": "Starzs Gas broke ground on a CNG mother station in Ughelli South, Delta State, in February 2025.",
+  "related": ["cng", "virtual-pipeline", "gas-distribution"],
+  "cites": [
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 17A, page B877"
+    },
+    {
+      "source": "cordis-cng-mother-station",
+      "locator": "Objective"
+    },
+    {
+      "source": "ncdmb-starzs-cng"
+    }
+  ]
+}

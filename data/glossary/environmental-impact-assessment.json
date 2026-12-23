@@ -1,0 +1,18 @@
+{
+  "id": "environmental-impact-assessment",
+  "term": "Environmental impact assessment",
+  "aliases": ["EIA", "environmental assessment", "EIA report", "impact assessment"],
+  "category": "safety",
+  "definition": "An environmental impact assessment is a study, done before a project starts, of how it could affect the environment. The 1992 law lists projects that need one, including oil refineries. The Petroleum Industry Act then asks licence and lease holders for an environmental management plan for such projects.",
+  "related": ["remediation", "contingency-plan", "decommissioning"],
+  "cites": [
+    {
+      "source": "eia-decree-1992",
+      "locator": "Sections 1 and 2; Schedule, item 12, petroleum"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 102"
+    }
+  ]
+}

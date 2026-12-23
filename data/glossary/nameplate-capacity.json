@@ -1,0 +1,18 @@
+{
+  "id": "nameplate-capacity",
+  "term": "Nameplate capacity",
+  "aliases": ["installed capacity", "design capacity", "refinery capacity", "rated capacity"],
+  "category": "products",
+  "definition": "Nameplate capacity is the most a plant is designed to handle, such as barrels of crude a day for a refinery. It is not what the plant makes, which is often less.",
+  "related": ["refinery-utilisation", "refining", "barrels-a-day"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 6.67, refinery capacity"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, page 4"
+    }
+  ]
+}

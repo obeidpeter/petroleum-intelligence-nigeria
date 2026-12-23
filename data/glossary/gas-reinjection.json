@@ -1,0 +1,22 @@
+{
+  "id": "gas-reinjection",
+  "term": "Gas reinjection",
+  "aliases": ["gas re-injection", "gas injection", "reinjection", "reinjected gas", "re-injection"],
+  "category": "gas",
+  "definition": "Pumping produced gas back into a reservoir, to keep up the pressure so that more oil can be recovered, or to store the gas. NUPRC counts it as utilised gas.",
+  "related": ["gas-lift", "gas-utilisation", "field-use", "reservoir"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 6.48"
+    },
+    {
+      "source": "nsta-glossary",
+      "locator": "Gas injection"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.6.2, table 22"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "pump-price",
+  "term": "Pump price",
+  "aliases": ["price at the pump", "retail price", "retail fuel price", "fuel pump price"],
+  "category": "business",
+  "definition": "The pump price is what a customer pays for a litre at a filling station. It covers the cost of the product plus levies, transport and the margins of the depot and the station. This site does not show fuel prices.",
+  "related": ["landing-cost", "price-deregulation", "subsidy", "retail-outlet"],
+  "cites": [
+    {
+      "source": "nmdpra-pricing-consultation-2026",
+      "locator": "Sections 3.7 and 3.8"
+    }
+  ]
+}

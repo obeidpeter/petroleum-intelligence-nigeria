@@ -1,0 +1,14 @@
+{
+  "id": "landing-cost",
+  "term": "Landing cost",
+  "aliases": ["landed cost", "landing cost of petrol", "landed depot cost"],
+  "category": "business",
+  "definition": "Landing cost is what a litre of fuel has cost by the time it reaches a depot. It starts with the purchase price and adds costs such as freight, port charges, storage and finance, converted at an exchange rate. This site holds no landing cost figures.",
+  "related": ["pump-price", "price-deregulation", "depot", "subsidy"],
+  "cites": [
+    {
+      "source": "nmdpra-pricing-consultation-2026",
+      "locator": "Sections 3.1 to 3.5, questions 1 to 15"
+    }
+  ]
+}

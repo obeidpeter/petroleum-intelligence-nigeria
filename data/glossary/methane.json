@@ -1,0 +1,28 @@
+{
+  "id": "methane",
+  "term": "Methane",
+  "aliases": [
+    "CH4",
+    "methane emissions",
+    "methane leak",
+    "fugitive emissions",
+    "LDAR",
+    "leak detection and repair"
+  ],
+  "category": "safety",
+  "definition": "Methane is the main part of natural gas. When it leaks or is vented without being burned, it warms the climate far more than the same weight of carbon dioxide over 100 years. NMDPRA’s rules require companies to monitor methane and to find and repair leaks.",
+  "related": ["natural-gas", "gas-venting", "gas-flaring", "cng"],
+  "cites": [
+    {
+      "source": "epa-methane-emissions",
+      "locator": "Overview"
+    },
+    {
+      "source": "nmdpra-environmental-regulations-2023",
+      "locator": "Regulation 21"
+    },
+    {
+      "source": "pi-cng-faq"
+    }
+  ]
+}

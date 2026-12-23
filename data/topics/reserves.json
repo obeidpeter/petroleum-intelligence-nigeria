@@ -1,0 +1,19 @@
+{
+  "id": "reserves",
+  "label": "Oil and gas reserves",
+  "aliases": [
+    "Nigeria oil reserves",
+    "Nigeria gas reserves",
+    "size of oil reserves",
+    "how much gas reserves",
+    "reserve life",
+    "how much oil is left"
+  ],
+  "reason": "The site has no reserves dataset. NUPRC prints national oil and gas reserves in its annual report.",
+  "nearest": [
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
+    }
+  ]
+}

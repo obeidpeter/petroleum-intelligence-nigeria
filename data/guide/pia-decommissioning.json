@@ -1,0 +1,68 @@
+{
+  "id": "pia-decommissioning",
+  "guide": "petroleum-industry-act",
+  "order": 15,
+  "title": "Closing down wells and facilities: decommissioning",
+  "summary": "Wells and facilities must be closed down with approval, and each holder pays into a separate fund for the cost. New regulations began on 9 March 2026.",
+  "paragraphs": [
+    {
+      "text": "Wells, installations and pipelines can be decommissioned or abandoned only with the regulator’s written approval. Structures on land must be removed completely and the site restored, except for buried pipelines and gathering lines. The 2026 regulations allow another exception, where complete removal would do significant harm to the environment.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 232(2) and (7)"
+        },
+        {
+          "source": "nuprc-decommissioning-regulations-2026",
+          "locator": "Regulation 5(13)(f)"
+        }
+      ]
+    },
+    {
+      "text": "Each licence or lease holder keeps a decommissioning and abandonment fund in an escrow account with a financial institution that is not part of its own group. It pays in a yearly amount set by an approved plan. The money can be used only for this purpose, and the regulator can use it if the holder does not do the work.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 233(1), (2), (3) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "The 2026 regulations require the fund within 180 days of the grant of a mining lease. The money must be held in Nigeria. For licences and leases in which an international oil company has an interest, the part that must be held in Nigeria is 15% of the yearly payment. Applications to decommission facilities are due at least 12 months before the work starts on land, and 60 months before it starts offshore.",
+      "cites": [
+        {
+          "source": "nuprc-decommissioning-regulations-2026",
+          "locator": "Regulations 5(11) and (12), 6(1) and (2), and 19(2)(b) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "Failing to submit a plan or set up the fund can cost US$500,000 for each year, or the licence or lease. Suspending or abandoning a well, or decommissioning, without approval carries a penalty of US$1,000,000.",
+      "cites": [
+        {
+          "source": "nuprc-decommissioning-regulations-2026",
+          "locator": "Regulation 24(1), (2) and (6)"
+        }
+      ]
+    },
+    {
+      "text": "A holder that has sold its interest can be called back to do the work, unless a new company took over all the duties with the regulator’s approval. Since 1 January 2026, money set aside in the fund is deductible for tax only if at least 15% of the fund is held with a Nigerian bank and the bank confirms it.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 232(13)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Section 86"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-environment",
+    "guide/pia-assignment",
+    "sources/nuprc-decommissioning-regulations-2026"
+  ],
+  "reviewedOn": "2026-12-23"
+}

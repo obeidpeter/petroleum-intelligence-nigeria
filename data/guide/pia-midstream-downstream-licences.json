@@ -1,0 +1,66 @@
+{
+  "id": "pia-midstream-downstream-licences",
+  "guide": "petroleum-industry-act",
+  "order": 22,
+  "title": "Which gas and fuel activities need a licence or permit",
+  "summary": "Processing, refining, storing, moving, importing, exporting and selling gas or petroleum products all need a licence, permit or authorisation from the NMDPRA. Working without one is an offence.",
+  "paragraphs": [
+    {
+      "text": "For gas, the Act lists processing, storage, pipelines, bulk transport, import and export terminals, wholesale supply, distribution and retail. The 2025 regulations add detail. They name LPG and CNG retailing, refilling and refuelling sites, bulk cylinder exchange, and industrial gas storage for own use.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 125(1) and (2)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 8(1)"
+        }
+      ]
+    },
+    {
+      "text": "For oil and petroleum products, the Act lists refineries, pipelines, terminals, bulk transport, bulk storage, depots and retail sites. The 2025 regulations also name lubricant blending, the sale of diesel and kerosene from trucks, and industrial fuel storage for own use.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 174(1) and (2)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 9(1)"
+        }
+      ]
+    },
+    {
+      "text": "The Authority can seal premises, seize facilities, confiscate equipment and impose penalties when someone works without the licence or permit needed. A court can impose up to one year in prison or a fine where a licence was needed, and up to six months or a fine where a permit was needed.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 125(4) and (5)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 174(4) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "A licence ends on 31 December of the year it was issued, unless the licence says otherwise. An application to renew is due at least 30 days before the licence ends, or earlier if the Authority says so.",
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 3(2) and (4)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-licence-applications",
+    "guide/pia-service-permits",
+    "business/filling-station",
+    "business/lpg-refilling-plant",
+    "business/cng-refuelling",
+    "business/petroleum-haulage"
+  ],
+  "reviewedOn": "2026-12-23"
+}

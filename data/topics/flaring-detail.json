@@ -1,0 +1,23 @@
+{
+  "id": "flaring-detail",
+  "label": "Gas flaring by state, field or company",
+  "aliases": [
+    "flaring by state",
+    "flaring by company",
+    "flaring by field",
+    "who flares the most gas",
+    "flare sites",
+    "flare locations"
+  ],
+  "reason": "The site holds national flaring only. The spill agency runs a flare tracker with estimates by place, which is linked but not copied because of the limits on its satellite data.",
+  "nearest": [
+    {
+      "label": "NOSDRA gas flare tracker",
+      "to": "sources/nosdra-gas-flare-tracker"
+    },
+    {
+      "label": "How flaring figures are read",
+      "to": "guide/methods-gas"
+    }
+  ]
+}

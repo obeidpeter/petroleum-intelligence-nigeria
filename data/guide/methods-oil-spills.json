@@ -1,0 +1,54 @@
+{
+  "id": "methods-oil-spills",
+  "guide": "methods",
+  "order": 10,
+  "title": "Oil spills",
+  "summary": "NOSDRA keeps the public record of oil spills. This site links to it and shows no counts from it until the agency agrees.",
+  "paragraphs": [
+    {
+      "text": "The National Oil Spill Detection and Response Agency (NOSDRA) shows the records of oil spills on a public map, the Nigerian Oil Spill Monitor. Its website offers the file with all records to its own staff only. So this site shows no totals worked out from the records until the agency agrees.",
+      "cites": [
+        {
+          "source": "nosdra-oil-spill-monitor"
+        }
+      ]
+    },
+    {
+      "text": "Recent records in the monitor are incomplete. The agency says that many are held back for a number of months, and that contested spills are taken down while the details are cleared up. A lower count for the last months or years does not show that spills fell.",
+      "cites": [
+        {
+          "source": "nosdra-oil-spill-monitor",
+          "locator": "Page “Get involved”, on known spills that are missing"
+        }
+      ]
+    },
+    {
+      "text": "The company, the community and government agencies agree the cause at a joint visit to the site. The volume is what the oil company supplies, and some records give none.",
+      "cites": [
+        {
+          "source": "nosdra-about-oil-spills",
+          "locator": "Process of reporting and cleaning up oil spills"
+        },
+        {
+          "source": "nosdra-oil-spill-monitor",
+          "locator": "Page “Get involved”, on records without a visit"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC counts spills in its own way. Its 2025 annual report gives 357 for 2025, with sabotage as the cause of 49.6%. The figures of the two agencies should not be mixed.",
+      "cites": [
+        {
+          "source": "nuprc-annual-report-2025",
+          "locator": "Page 49, Table 35"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "sources/nosdra-oil-spill-monitor",
+    "guide/pia-environment",
+    "guide/methods-left-out"
+  ],
+  "reviewedOn": "2026-12-23"
+}

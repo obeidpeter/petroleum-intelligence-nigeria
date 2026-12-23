@@ -1,0 +1,25 @@
+{
+  "id": "gas-distribution",
+  "term": "Gas distribution",
+  "aliases": [
+    "gas distributor",
+    "piped gas",
+    "piped natural gas",
+    "gas distribution network",
+    "gas distribution licence",
+    "local distribution zone"
+  ],
+  "category": "gas",
+  "definition": "Gas distribution is moving natural gas through low-pressure pipes to homes, shops and factories in one area. The Petroleum Industry Act requires a gas distribution licence, which is tied to a local distribution zone.",
+  "related": ["city-gate", "downstream", "natural-gas"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 148 and 318, gas distribution licence"
+    },
+    {
+      "source": "nmdpra-gas-distribution-regulations-2023",
+      "locator": "Regulation 15"
+    }
+  ]
+}

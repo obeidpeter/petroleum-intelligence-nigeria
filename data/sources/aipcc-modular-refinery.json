@@ -1,0 +1,24 @@
+{
+  "id": "aipcc-modular-refinery",
+  "title": "AIPCC Energy: modular refineries",
+  "shortLabel": "AIPCC modular refineries",
+  "publisher": "AIPCC Energy Limited",
+  "publisherId": "aipcc",
+  "kind": "reference",
+  "url": "https://www.aipccenergy.com/modular-oil-hydroskimming-refinerie",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A supplier's description of its own product. Used only for what the word modular means.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.aipccenergy.com/operations-projects, https://www.aipccenergy.com/modular-oil-hydroskimming-refinerie. Footer: \"© 2021 AIPCC Energy Ltd. All rights reserved\".",
+    "attribution": "AIPCC Energy Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

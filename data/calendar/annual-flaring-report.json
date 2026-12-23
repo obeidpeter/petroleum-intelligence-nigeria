@@ -1,0 +1,17 @@
+{
+  "id": "annual-flaring-report",
+  "title": "Annual flaring report to NUPRC (unconfirmed text)",
+  "kind": "filing",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "Licensees, lessees, gas producers and flare gas permit holders",
+  "certainty": "expected",
+  "text": "Uncertain: the copy of the regulations on the NUPRC website has no date and no signature, so the gazetted text may differ. It asks for a report on the year before. Licensees, lessees and producers give gas data for each flare site. Permit holders give the volumes they used, flared and vented.",
+  "cites": [
+    {
+      "source": "nuprc-flaring-regulations-2023",
+      "locator": "Regulation 22(1) to (4)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

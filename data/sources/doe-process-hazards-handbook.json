@@ -1,0 +1,25 @@
+{
+  "id": "doe-process-hazards-handbook",
+  "title": "DOE Handbook: Chemical Process Hazards Analysis (DOE-HDBK-1100-2004)",
+  "shortLabel": "US DOE process hazards handbook",
+  "publisher": "United States Department of Energy",
+  "publisherId": "us-doe",
+  "kind": "reference",
+  "url": "https://www.energy.gov/documents/doe-hdbk-1100-2004-reaffoct2022pdf",
+  "published": "August 2004, reaffirmed October 2022",
+  "geography": "United States",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "Government information at DOE websites is in the public domain. Public domain information may be freely distributed and copied, but it is requested that in any subsequent use the Department of Energy be given appropriate acknowledgement.",
+    "termsUrl": "https://www.energy.gov/web-policies",
+    "attribution": "United States Department of Energy",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

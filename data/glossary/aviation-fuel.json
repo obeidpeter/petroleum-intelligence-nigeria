@@ -1,0 +1,26 @@
+{
+  "id": "aviation-fuel",
+  "term": "Aviation fuel (ATK)",
+  "aliases": [
+    "ATK",
+    "aviation turbine kerosene",
+    "jet fuel",
+    "Jet A-1",
+    "jet A1",
+    "aviation kerosene",
+    "aviation fuel"
+  ],
+  "category": "products",
+  "definition": "In Nigerian reports, aviation fuel is kerosene made to tighter rules, such as a limit on the temperature at which it freezes, so that jet engines can use it. NMDPRA calls it ATK, short for aviation turbine kerosene. Small planes with piston engines use a different fuel, aviation gasoline.",
+  "related": ["kerosene", "refining"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC groups 4661, kerosene-type jet fuel, and 4651, aviation gasoline"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "Monthly receipts of Aviation Turbine Kerosene"
+    }
+  ]
+}

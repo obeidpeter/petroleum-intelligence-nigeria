@@ -1,0 +1,28 @@
+{
+  "id": "lubricants",
+  "term": "Lubricants and base oil",
+  "aliases": [
+    "lubricants",
+    "lubricant",
+    "engine oil",
+    "lube oil",
+    "lubricating oil",
+    "base oil",
+    "base stock",
+    "motor oil",
+    "lube blending"
+  ],
+  "category": "products",
+  "definition": "Lubricants are oils and greases that reduce friction between moving parts, such as engine oil. Base oil is the refined oil they are made from. A blending plant mixes base oil with additives to make the finished product.",
+  "related": ["blending", "refining"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 4692, lubricants"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, blending operations"
+    }
+  ]
+}

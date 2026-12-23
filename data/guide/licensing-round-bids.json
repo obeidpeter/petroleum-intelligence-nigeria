@@ -1,0 +1,65 @@
+{
+  "id": "licensing-round-bids",
+  "guide": "licensing-round",
+  "order": 4,
+  "title": "What a bid contains",
+  "summary": "A bid has three parts: a technical bid, a commercial bid and a bid guarantee. Only applicants that prequalify may bid.",
+  "paragraphs": [
+    {
+      "text": "The round has two stages. Applicants first pass a qualification stage. Those on the shortlist then sign a confidentiality agreement and submit bids through the portal.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 2.2 and 17.2"
+        }
+      ]
+    },
+    {
+      "text": "The technical bid covers the geology of the block, the work planned in the first period, an outline plan to develop any discovery, safety and environment, host communities, Nigerian content, costs and financing.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 17.7"
+        }
+      ]
+    },
+    {
+      "text": "The commercial bid states the signature bonus, the work programme commitment and the security for that work. For category A it also states the shares of profit oil and profit gas offered to the Government.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 17.8(a)"
+        }
+      ]
+    },
+    {
+      "text": "The bid guarantee equals 5% of the signature bonus offered and is valid for 180 calendar days after the commercial bid conference. A bid without it is rejected.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 17.9(a) and (c)"
+        }
+      ]
+    },
+    {
+      "text": "Bidders must lease the available data for each block and show evidence of the lease. Where NUPRC offers a competent person’s report on the block, they must also buy it.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 7.1, 7.3 and 7.9"
+        }
+      ]
+    },
+    {
+      "text": "The bid with the highest combined technical and commercial score wins. NUPRC says that it will publish the scoring method after the qualification stage and before bids are due. The guidelines read on 23 December 2026 do not contain it.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 17.8(d), 19.1(a) and 19.2(a)"
+        }
+      ]
+    }
+  ],
+  "related": ["licensing", "calendar"],
+  "reviewedOn": "2026-12-23"
+}

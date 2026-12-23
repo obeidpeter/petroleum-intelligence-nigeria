@@ -1,0 +1,14 @@
+{
+  "id": "assignment-of-interest",
+  "term": "Assignment of interest",
+  "aliases": ["assignment", "ministerial consent", "minister's consent", "transfer of interest"],
+  "category": "licensing",
+  "definition": "An assignment of interest is the transfer of a licence, a lease or a share in one to another company. For a petroleum prospecting licence or a petroleum mining lease, the Petroleum Industry Act requires the written consent of the Minister of Petroleum first, on the recommendation of NUPRC. A change of control of the holder counts as an assignment.",
+  "related": ["farm-in", "petroleum-mining-lease", "mpr"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 95"
+    }
+  ]
+}

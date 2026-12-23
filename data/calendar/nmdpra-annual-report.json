@@ -1,0 +1,17 @@
+{
+  "id": "nmdpra-annual-report",
+  "title": "NMDPRA annual report and audited accounts",
+  "kind": "publication",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "NMDPRA",
+  "certainty": "expected",
+  "text": "The Act requires NMDPRA to publish its annual report and audited accounts on its website by this date. This site has not checked on what day it is met in practice.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 47(9)(b)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

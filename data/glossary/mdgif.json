@@ -1,0 +1,18 @@
+{
+  "id": "mdgif",
+  "term": "Midstream and Downstream Gas Infrastructure Fund",
+  "aliases": ["MDGIF", "gas infrastructure fund"],
+  "category": "fiscal",
+  "definition": "The Midstream and Downstream Gas Infrastructure Fund (MDGIF) takes equity stakes in gas infrastructure projects. Its money comes from several sources, including a levy under the Petroleum Industry Act of 0.5% of the wholesale price of petroleum products and natural gas sold in Nigeria. An executive order of February 2026 stopped the payment of flare penalties into it.",
+  "related": ["flare-penalty", "nmdpra", "domestic-base-price"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 52"
+    },
+    {
+      "source": "eo9-2026",
+      "locator": "Paragraph 3"
+    }
+  ]
+}

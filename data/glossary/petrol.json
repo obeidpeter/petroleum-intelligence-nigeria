@@ -1,0 +1,25 @@
+{
+  "id": "petrol",
+  "term": "Petrol (PMS)",
+  "aliases": [
+    "PMS",
+    "petrol",
+    "premium motor spirit",
+    "gasoline",
+    "motor gasoline",
+    "motor spirit"
+  ],
+  "category": "products",
+  "definition": "Petrol is the light fuel burned in most cars, small generators and motorcycles. In Nigeria it is also called PMS, short for premium motor spirit. Some other countries call it gasoline.",
+  "related": ["octane-number", "blending", "pump-price", "retail-outlet"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 4652, motor gasoline"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "Abbreviations"
+    }
+  ]
+}

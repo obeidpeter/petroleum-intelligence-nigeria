@@ -1,0 +1,26 @@
+{
+  "id": "rig-detail",
+  "label": "Single rigs: names, places and owners",
+  "aliases": [
+    "which rigs",
+    "rig names",
+    "rig list",
+    "rig owners",
+    "rig contractors",
+    "rigs by company",
+    "offshore rigs",
+    "land rigs",
+    "rigs by state"
+  ],
+  "reason": "The site holds a national count of active rigs. Which rigs they are, where they work and who owns them is in NUPRC’s own files, which are linked.",
+  "nearest": [
+    {
+      "label": "NUPRC rig disposition reports",
+      "to": "sources/nuprc-rig-disposition"
+    },
+    {
+      "label": "How rigs are counted",
+      "to": "guide/methods-rigs"
+    }
+  ]
+}

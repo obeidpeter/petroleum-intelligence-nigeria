@@ -3,5 +3,10 @@
   "label": "Crude oil prices",
   "aliases": ["oil price", "crude price", "price of oil", "Bonny Light price", "Brent price"],
   "reason": "The site holds production and domestic gas sales, not the price of crude oil.",
-  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
+  "nearest": [
+    {
+      "label": "Reported national production",
+      "to": "explore/combined"
+    }
+  ]
 }

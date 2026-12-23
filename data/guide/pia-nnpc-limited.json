@@ -1,0 +1,64 @@
+{
+  "id": "pia-nnpc-limited",
+  "guide": "petroleum-industry-act",
+  "order": 34,
+  "title": "NNPC Limited: who owns it and how it is run",
+  "summary": "The Act turned the state oil corporation into a limited company that must run as a business. Two government bodies hold all its shares for the Federation.",
+  "paragraphs": [
+    {
+      "text": "The Act told the Minister to have NNPC Limited incorporated within six months. At incorporation all shares belong to the Government. The Ministry of Finance Incorporated and the Ministry of Petroleum Incorporated hold them in equal parts for the Federation.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 53(1) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "The shares cannot be sold or pledged unless the Government approves and the National Economic Council endorses it. A sale must be at fair market value through open and competitive bidding. The Act sets no date for a sale.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 53(5) and (6)"
+        }
+      ]
+    },
+    {
+      "text": "The company works on a commercial basis without relying on government funds. It declares dividends, keeps 20% of its profits to grow, and pays taxes and royalties on its interests like any other company. The President appoints its board while the Government owns all of it.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 53(7) and (8)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 59(2) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "It also has public tasks. For reasons of security it is the supplier of last resort, at the cost of the Federation.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 64(m)"
+        }
+      ]
+    },
+    {
+      "text": "Under the Act, money from profit oil and profit gas goes to the Federation after a 30% management fee for NNPC Limited and 30% for the Frontier Exploration Fund. Executive Order No. 9 of 2026 suspended both deductions from 13 February 2026 and sends the full amount to the Federation Account.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 9(4) and 64(c)"
+        },
+        {
+          "source": "eo9-2026",
+          "locator": "Paragraphs 1 and 2"
+        }
+      ]
+    }
+  ],
+  "related": ["glossary/nnpc", "guide/pia-strategic-stocks", "guide/pia-changes"],
+  "reviewedOn": "2026-12-23"
+}

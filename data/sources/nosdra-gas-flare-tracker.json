@@ -1,0 +1,24 @@
+{
+  "id": "nosdra-gas-flare-tracker",
+  "title": "Nigerian Gas Flare Tracker",
+  "shortLabel": "NOSDRA flare tracker",
+  "publisher": "National Oil Spill Detection and Response Agency",
+  "publisherId": "nosdra",
+  "kind": "statistics",
+  "url": "https://nosdra.gasflaretracker.ng/data.html",
+  "published": "No publication date shown",
+  "period": "March 2012 to May 2026",
+  "geography": "Nigeria",
+  "units": "Thousand standard cubic feet",
+  "gaps": "Satellite estimates that the agency calls indicative. Cloud hides flares for much of the year. The satellite producer limits how its data may be shared, so this site links to the tracker and shows no figures.",
+  "frequency": "Monthly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://nosdra.gasflaretracker.ng/, https://nosdra.gasflaretracker.ng/data.html, https://nosdra.gasflaretracker.ng/getinvolved.html, https://gasflaretracker.ng/, https://nosdra.gov.ng/, https://nosdra.gov.ng/privacy-policy/, https://nosdra.gov.ng/foi/, https://nosdra.gov.ng/?s=disclaimer. The disclaimer covers accuracy, not reuse.",
+    "attribution": "National Oil Spill Detection and Response Agency",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

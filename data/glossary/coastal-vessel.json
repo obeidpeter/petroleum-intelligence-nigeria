@@ -1,0 +1,22 @@
+{
+  "id": "coastal-vessel",
+  "term": "Coastal vessel",
+  "aliases": ["coastal tanker", "coastal vessels", "product tanker", "coastal shipping"],
+  "category": "business",
+  "definition": "A coastal vessel is a tanker that carries fuel or gas along the coast, for example from a refinery or a larger ship to a depot. Under NMDPRA’s rules, carrying petroleum this way needs its authorisation. Its fee schedule has a fee for a coastal vessel licence.",
+  "related": ["jetty", "depot", "bridging", "virtual-pipeline"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulations 8(1)(r) and 9(1)(v), coastal vessel operations"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, midstream petroleum liquids operations"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 6, row 2, page B871"
+    }
+  ]
+}

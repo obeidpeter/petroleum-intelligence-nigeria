@@ -1,0 +1,22 @@
+{
+  "id": "mpr",
+  "term": "Ministry of Petroleum Resources",
+  "aliases": [
+    "MPR",
+    "Federal Ministry of Petroleum Resources",
+    "petroleum ministry",
+    "Minister of Petroleum"
+  ],
+  "category": "institutions",
+  "definition": "The Federal Ministry of Petroleum Resources forms and carries out policy for the oil and gas industry. Under the Petroleum Industry Act the Minister of Petroleum supervises the industry and grants petroleum prospecting licences and petroleum mining leases on the recommendation of NUPRC.",
+  "related": ["nuprc", "nmdpra", "petroleum-prospecting-licence", "petroleum-mining-lease"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 3"
+    },
+    {
+      "source": "mpr"
+    }
+  ]
+}

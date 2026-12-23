@@ -1,0 +1,33 @@
+{
+  "id": "reconciliation",
+  "term": "Reconciliation",
+  "aliases": [
+    "reconciled",
+    "reconciled figure",
+    "reconciled production",
+    "unreconciled",
+    "production reconciliation"
+  ],
+  "category": "data",
+  "definition": "Checking measured output against other records and settling the differences before a final figure is given. NUPRC publishes monthly figures first and reconciled totals later, so the two can differ for the same month.",
+  "example": "For November 2025 the monthly file gives 1,599.05 kb/d of oil and condensate. The reconciled table in the 2025 annual report gives 1,578.60 kb/d.",
+  "related": ["provisional-figure", "revised-figure", "condensate"],
+  "cites": [
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.3.2, table 13"
+    },
+    {
+      "source": "nuprc-oil-2025",
+      "locator": "Page 2, national daily average"
+    },
+    {
+      "source": "nuprc-annual-report-2024",
+      "locator": "Section 1.2.3, provisional production"
+    },
+    {
+      "source": "gas",
+      "locator": "Note under the national gas table"
+    }
+  ]
+}

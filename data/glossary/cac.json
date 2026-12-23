@@ -1,0 +1,27 @@
+{
+  "id": "cac",
+  "term": "CAC registration",
+  "aliases": [
+    "CAC",
+    "Corporate Affairs Commission",
+    "RC number",
+    "company registration",
+    "CAC certificate"
+  ],
+  "category": "business",
+  "definition": "CAC registration is the registration of a company with the Corporate Affairs Commission. NUPRC service permits are open to companies registered in Nigeria, and only companies incorporated in Nigeria can hold a petroleum licence or lease.",
+  "related": ["service-permit", "tax-identification-number", "nogic-jqs"],
+  "cites": [
+    {
+      "source": "cac"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Sections 70(2) and 318"
+    },
+    {
+      "source": "nuprc-service",
+      "locator": "Section 1.2"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "crude-theft",
+  "term": "Crude theft",
+  "aliases": [
+    "crude oil theft",
+    "oil theft",
+    "oil bunkering",
+    "illegal bunkering",
+    "bunkering",
+    "pipeline theft"
+  ],
+  "category": "production",
+  "definition": "Stealing crude oil, for example from pipelines. The oil spill agency NOSDRA says that it is also known as bunkering, and that it causes spills. This site holds no series for the volume stolen.",
+  "related": ["deferred-production", "crude-oil"],
+  "cites": [
+    {
+      "source": "nosdra-about-oil-spills",
+      "locator": "Causes of oil spills"
+    }
+  ]
+}

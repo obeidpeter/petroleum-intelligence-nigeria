@@ -1,0 +1,16 @@
+{
+  "id": "nogic-jqs",
+  "term": "NOGIC JQS",
+  "aliases": ["JQS", "NOGICJQS", "Joint Qualification System", "NOGIC Joint Qualification System"],
+  "category": "business",
+  "definition": "NOGIC JQS is the online register of companies and workers in the Nigerian oil and gas industry, run by NCDMB. It is used to register for Nigerian content and to prequalify contractors.",
+  "related": ["ncdmb", "prequalification", "service-permit", "nigerian-content"],
+  "cites": [
+    {
+      "source": "nogic-jqs"
+    },
+    {
+      "source": "nogic-jqs-service-companies"
+    }
+  ]
+}

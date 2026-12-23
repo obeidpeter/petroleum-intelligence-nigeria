@@ -1,0 +1,84 @@
+{
+  "id": "methods-left-out",
+  "guide": "methods",
+  "order": 14,
+  "title": "What the site leaves out, and why",
+  "summary": "Some figures are not published, some may not be republished, and some are not measurements.",
+  "paragraphs": [
+    {
+      "text": "Production by state. NUPRC groups output by terminal and stream, which cannot be turned into comparable state figures. Its 2025 annual report says that output was attributed to fields and states each month, but the reports read for this site do not print the state figures.",
+      "cites": [
+        {
+          "source": "oil"
+        },
+        {
+          "source": "nuprc-annual-report-2025",
+          "locator": "Page 10, section 1.3.1"
+        }
+      ]
+    },
+    {
+      "text": "Pump prices and cooking gas prices. The National Bureau of Statistics publishes monthly surveys of them, but does not allow its data to be passed on without its written agreement. The reports are linked.",
+      "cites": [
+        {
+          "source": "nbs-petrol-price-watch"
+        },
+        {
+          "source": "nbs-diesel-price-watch"
+        },
+        {
+          "source": "nbs-kerosene-price-watch"
+        },
+        {
+          "source": "nbs"
+        }
+      ]
+    },
+    {
+      "text": "Lists by terminal, licence, company or single spill. NUPRC, NMDPRA and NOSDRA publish such details, but no permission to reuse them was found. The site shows national totals, averages and shares and links to the documents.",
+      "cites": [
+        {
+          "source": "oil"
+        },
+        {
+          "source": "nuprc-concession-situation-report"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet"
+        },
+        {
+          "source": "nosdra-oil-spill-monitor"
+        }
+      ]
+    },
+    {
+      "text": "Crude oil exports from the Central Bank’s table. The column is production less a fixed amount, not a measurement.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        }
+      ]
+    },
+    {
+      "text": "The winners of the 2025 licensing round, block by block. The terms of the round’s portal do not allow republication. The guide to licensing gives the totals that NUPRC announced.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-round-2025"
+        },
+        {
+          "source": "nuprc-news-2025-round-winners"
+        }
+      ]
+    },
+    {
+      "text": "Figures from NNPC Limited and some operators, whose terms restrict copying or could not be read. The site describes what they announced and links to the page.",
+      "cites": [
+        {
+          "source": "nnpc"
+        }
+      ]
+    }
+  ],
+  "related": ["sources", "guide/about-reuse", "guide/licensing-round-2025-results"],
+  "reviewedOn": "2026-12-23"
+}

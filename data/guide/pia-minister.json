@@ -1,0 +1,64 @@
+{
+  "id": "pia-minister",
+  "guide": "petroleum-industry-act",
+  "order": 4,
+  "title": "What the Minister of Petroleum decides",
+  "summary": "The Minister sets policy and grants prospecting licences and mining leases, but does so on the recommendation of the Commission.",
+  "paragraphs": [
+    {
+      "text": "The Minister sets and monitors government policy for the industry and supervises it in general. The Minister gives general policy directions to both regulators. They must follow them, and the directions must be published in the Federal Government Gazette.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 3(1)(a) and (b), (4) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "Prospecting licences and mining leases are granted, revoked and assigned by the Minister on the recommendation of the Commission. A prospecting licence can go only to an applicant that the Commission has recommended. Exploration licences are granted by the Commission itself.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 3(1)(g) and (h)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 71(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 72(5)"
+        }
+      ]
+    },
+    {
+      "text": "The Minister has 90 days to give a decision on an application for a licence or lease after a bid round. If the Commission is not told of a decision in that time, the licence or lease counts as granted.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 73(3) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "The Minister can order a cut in oil production under international pricing agreements that Nigeria supports. In a national emergency the Minister has first claim on petroleum. On the recommendation of a regulator, the Minister can also suspend operations in an area where there is danger to life or property, or a breach of the Act.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 3(1)(k), (2) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "The Minister approves the fees that the regulators set for their services, and can delegate powers in writing to the head of either regulator.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 3(1)(i) and (j)"
+        }
+      ]
+    }
+  ],
+  "related": ["guide/pia-commission", "guide/pia-assignment", "guide/pia-penalties"],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,80 @@
+{
+  "id": "pia-host-community-money",
+  "guide": "petroleum-industry-act",
+  "order": 33,
+  "title": "Host community money: the 3% contribution and what damage costs",
+  "summary": "Each year the company pays 3% of its operating spending into the community trust. If facilities are vandalised, the repair cost is taken from what the community would receive.",
+  "paragraphs": [
+    {
+      "text": "The yearly contribution is 3% of what the company actually spent on operations in the previous year, for upstream work that affects the communities. The 2024 regulations set the same share for midstream work. Capital spending and depreciation do not count as operating spending.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 240(2)"
+        },
+        {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulation 24(7)"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 24(1) and (9)"
+        }
+      ]
+    },
+    {
+      "text": "The trustees put 75% into a capital fund for projects and 20% into a reserve that is invested for the time when contributions stop. Up to 5% can go to running costs and special projects. The trust can also receive gifts and grants.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 244"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 240(3)"
+        }
+      ]
+    },
+    {
+      "text": "If vandalism, sabotage or civil unrest damages facilities or disrupts production, the community loses its entitlement up to the cost of the repairs for that year. This does not apply when the cause is technical or natural.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 257(2)"
+        }
+      ]
+    },
+    {
+      "text": "The company must tell its regulator within 24 hours. The regulator decides whether the cause was technical, natural or the act of a third party. Lost profit does not count as part of the damage.",
+      "cites": [
+        {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulation 37(1), (4) and (6)"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 38(3), (6) and (7)"
+        }
+      ]
+    },
+    {
+      "text": "A dispute starts with a written notice. If it is not settled within 30 days, either side can take it to mediation. This guide has no figures for what any single trust has received.",
+      "cites": [
+        {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulation 39(2) to (4)"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 40(2) to (4)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-host-community-trusts",
+    "glossary/host-community-development-trust",
+    "guide/pia-gas-flaring"
+  ],
+  "reviewedOn": "2026-12-23"
+}

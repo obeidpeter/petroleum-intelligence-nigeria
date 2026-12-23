@@ -1,7 +1,25 @@
 {
   "id": "imports",
-  "label": "Petroleum imports",
-  "aliases": ["imports", "fuel imports", "petrol imports"],
-  "reason": "The site holds national production and domestic gas sales, not imports.",
-  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
+  "label": "Fuel imports by company, port or country",
+  "aliases": [
+    "who imports petrol",
+    "fuel importers",
+    "petrol importers",
+    "imports by port",
+    "imports by company",
+    "import licence holders",
+    "where is petrol imported from",
+    "kerosene imports"
+  ],
+  "reason": "The downstream regulator’s fact sheets split national receipts of petrol, diesel and cooking gas into imports and local supply. The site holds no import figures by company, port or country of origin.",
+  "nearest": [
+    {
+      "label": "NMDPRA monthly fact sheets",
+      "to": "sources/nmdpra-monthly-factsheet"
+    },
+    {
+      "label": "How fuel supply figures are read",
+      "to": "guide/methods-fuel-supply"
+    }
+  ]
 }

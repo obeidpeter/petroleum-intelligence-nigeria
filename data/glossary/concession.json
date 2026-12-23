@@ -1,0 +1,18 @@
+{
+  "id": "concession",
+  "term": "Concession",
+  "aliases": ["concession agreement", "oil concession", "concessions", "oil block"],
+  "category": "licensing",
+  "definition": "A concession is a licensed right to petroleum in an area. The Nigeria Tax Act uses the word for petroleum exploration licences, petroleum prospecting licences, petroleum mining leases and other rights to petroleum in the ground. In the Petroleum Industry Act a concession agreement is one of the model contracts, and may include a joint venture with NNPC Limited.",
+  "related": ["petroleum-mining-lease", "joint-venture", "production-sharing-contract"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 85(2)(d)"
+    },
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "First Schedule, Part II, paragraph 1"
+    }
+  ]
+}

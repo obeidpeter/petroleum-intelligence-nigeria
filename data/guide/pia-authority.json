@@ -1,0 +1,69 @@
+{
+  "id": "pia-authority",
+  "guide": "petroleum-industry-act",
+  "order": 21,
+  "title": "The midstream and downstream regulator (NMDPRA) and its duties",
+  "summary": "The Nigerian Midstream and Downstream Petroleum Regulatory Authority, or NMDPRA, regulates what happens to oil and gas after production: processing, refining, transport, storage and sale.",
+  "paragraphs": [
+    {
+      "text": "The Act sets up the Authority as a public body. It handles the technical and commercial regulation of midstream and downstream petroleum operations. Exploration and production belong to a separate regulator, the Commission.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 29(1) and (3)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 4(1) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "Its functions include granting, suspending and cancelling licences, setting how tariffs are worked out, and checking the accuracy of metering pumps and the quality of petroleum products. It also keeps public registers of licences and permits.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 32(c), (i), (k), (dd) and (nn)"
+        }
+      ]
+    },
+    {
+      "text": "The Authority took over the property, rights and debts of the Petroleum Products Pricing Regulatory Agency and the Petroleum Equalisation Fund, and those of the Department of Petroleum Resources that relate to its work.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 313"
+        }
+      ]
+    },
+    {
+      "text": "Before it finalises regulations, the Authority must consult the people they affect and give at least 21 days of notice in two national newspapers and on its website. In an urgent case it can issue a regulation first. That regulation lasts no more than one year unless it is confirmed after a consultation.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 216"
+        }
+      ]
+    },
+    {
+      "text": "Part of its money comes from a charge of 0.5% on the wholesale price of petroleum products sold in Nigeria. By 31 March each year the Authority must publish its annual report and audited accounts on its website.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 47(2)(c)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 47(9)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "glossary/nmdpra",
+    "guide/pia-commission",
+    "guide/pia-midstream-downstream-licences",
+    "sources/nmdpra"
+  ],
+  "reviewedOn": "2026-12-23"
+}

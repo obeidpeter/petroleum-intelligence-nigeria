@@ -1,0 +1,58 @@
+{
+  "id": "licensing-round-changes",
+  "guide": "licensing-round",
+  "order": 7,
+  "title": "What can change",
+  "summary": "NUPRC can change the guidelines and extend the deadlines, and it can cancel the round for one block or for all of them.",
+  "paragraphs": [
+    {
+      "text": "NUPRC may change the guidelines up to 14 days before the deadline for applications or bids. Changes that are not material can come at any time. It may also extend a deadline. Changes are posted on the portal and on the NUPRC website, and applicants are told by email.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 8.1, 8.3 and 8.4"
+        }
+      ]
+    },
+    {
+      "text": "The question page on the portal gives 30 days instead of 14 for material changes. It also says that the guidelines prevail where the two differ.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-round-2026",
+          "locator": "Frequently asked questions, introduction and question 6"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC reserves the right to cancel the round for one, several or all blocks, and to reject any application or bid. A block without an award goes back to NUPRC for a later round.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Disclaimer; paragraphs 15.1 and 20.2"
+        }
+      ]
+    },
+    {
+      "text": "New licensing round regulations took effect on 7 December 2026, after this round had opened. They say that a round already under way continues under its own guidelines. They are valid for one year unless they are confirmed.",
+      "cites": [
+        {
+          "source": "licensing-round-regulations-2026",
+          "locator": "Regulations 6 and 7(3)"
+        }
+      ]
+    },
+    {
+      "text": "The cover of the guidelines says November 2026, but the file read for this page was created on 17 December 2026. This site read it on 23 December 2026. Later changes may not be shown here, and the portal holds the current version.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026"
+        },
+        {
+          "source": "nuprc-licensing-round-2026"
+        }
+      ]
+    }
+  ],
+  "related": ["calendar", "licensing", "sources/licensing-round-regulations-2026"],
+  "reviewedOn": "2026-12-23"
+}

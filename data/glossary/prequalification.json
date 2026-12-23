@@ -1,0 +1,17 @@
+{
+  "id": "prequalification",
+  "term": "Prequalification",
+  "aliases": ["pre-qualification", "prequalify", "pre-qualified bidder", "prequalified"],
+  "category": "business",
+  "definition": "Prequalification is a check that a company meets set requirements before it can bid. In the 2026 licensing round the first stage checks technical, financial, legal, and health, safety and environment criteria, and only shortlisted companies go on to bid. NOGIC JQS is the register used to prequalify contractors in the oil and gas industry.",
+  "related": ["licensing-round", "nogic-jqs", "cac"],
+  "cites": [
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Paragraph 12.1"
+    },
+    {
+      "source": "nogic-jqs"
+    }
+  ]
+}

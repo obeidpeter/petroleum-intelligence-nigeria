@@ -1,0 +1,81 @@
+{
+  "id": "pia-reporting-and-measurement",
+  "guide": "petroleum-industry-act",
+  "order": 16,
+  "title": "What companies must measure, report and publish",
+  "summary": "Production is measured at an approved point, and companies report their payments every year. The Act makes licences, leases and contracts public.",
+  "paragraphs": [
+    {
+      "text": "Royalties are based on volumes measured at a measurement point set in the field development plan. The licence or lease holder must install the equipment and the Commission certifies it. These rules remain in the Seventh Schedule of the Act, and the Nigeria Tax Act refers back to them.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 318, \"measurement point\""
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Seventh Schedule, paragraph 7(1) and (6)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Seventh Schedule, paragraph 4"
+        }
+      ]
+    },
+    {
+      "text": "Holders of prospecting licences present a work programme and a status report every year, and this continues for each mining lease. Within six months of the end of each year, holders also report the royalties, fees, taxes and profit shares they paid. These summaries are not confidential and are to be published on the Commission’s website.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 78(17)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 79(13)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 83(1) and (2)"
+        }
+      ]
+    },
+    {
+      "text": "The text of licences, leases and contracts is not confidential. New ones are to be published as soon as they are granted or signed. A company that did not hand over the text of its existing ones on time faces a penalty of US$10,000 a day.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 83(3) to (5)"
+        }
+      ]
+    },
+    {
+      "text": "Holders pass technical data to the National Data Repository at once. Exploration data stays confidential for five years or until the area is given up, whichever is earlier. Data on production and on development wells is not confidential. Trade secrets are protected.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 83(6) and (7)"
+        }
+      ]
+    },
+    {
+      "text": "The Commission has duties too. By 31 March each year it must publish its annual report and audited accounts on its website. Its registers of licences and leases must be on the website, free for anyone to read.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 24(10)(b)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 224(2)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-commission",
+    "catalogue",
+    "sources/nuprc-annual-report-2025",
+    "sources/nuprc-concession-situation-report"
+  ],
+  "reviewedOn": "2026-12-23"
+}

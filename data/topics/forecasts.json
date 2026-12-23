@@ -1,7 +1,25 @@
 {
   "id": "forecasts",
   "label": "Forecasts",
-  "aliases": ["forecast", "prediction", "projection", "outlook", "next year"],
-  "reason": "The site holds figures that regulators have already reported. It makes no forecasts.",
-  "nearest": [{ "label": "Reported national production", "to": "explore/combined" }]
+  "aliases": [
+    "forecast",
+    "predict",
+    "prediction",
+    "projection",
+    "outlook",
+    "next month",
+    "next year",
+    "what will production be"
+  ],
+  "reason": "The site holds published figures for past months only. It makes no forecast.",
+  "nearest": [
+    {
+      "label": "Published monthly figures",
+      "to": "explore"
+    },
+    {
+      "label": "Dates and deadlines ahead",
+      "to": "calendar"
+    }
+  ]
 }

@@ -1,0 +1,26 @@
+{
+  "id": "wb-gas-flaring-catalog",
+  "title": "Global Gas Flaring Database (World Bank Data Catalog 0037743)",
+  "shortLabel": "World Bank flaring data",
+  "publisher": "World Bank",
+  "publisherId": "world-bank",
+  "kind": "statistics",
+  "url": "https://datacatalog.worldbank.org/search/dataset/0037743/global-gas-flaring-database",
+  "published": "The 2021 file was updated on 15 June 2022",
+  "period": "2017 to 2021",
+  "geography": "World, with Nigeria",
+  "units": "Billion cubic metres",
+  "gaps": "Stops at 2021. It gives no field or operator names.",
+  "frequency": "Yearly until 2021",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "This dataset is licensed under Creative Commons Attribution 4.0",
+    "termsUrl": "https://datacatalog.worldbank.org/search/dataset/0037743/global-gas-flaring-database",
+    "licence": "CC BY 4.0",
+    "attribution": "The World Bank: Global Gas Flaring Database: Global Gas Flaring Reduction Partnership",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "estimated-tax-return",
+  "title": "Estimated tax return for petroleum operations",
+  "kind": "filing",
+  "yearly": "02-28",
+  "deadline": "by",
+  "rule": "Within two months of the start of the accounting period",
+  "appliesTo": "Companies in petroleum operations",
+  "certainty": "confirmed",
+  "text": "The company estimates its profit or loss for the accounting period that has just begun. The Act gives no calendar date. This site worked out the date shown for a period that starts on 1 January. Another start date gives another deadline.",
+  "cites": [
+    {
+      "source": "nigeria-tax-administration-act-2025",
+      "locator": "Section 16(1)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

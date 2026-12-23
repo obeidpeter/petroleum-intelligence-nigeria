@@ -1,0 +1,60 @@
+{
+  "id": "pia-licence-applications",
+  "guide": "petroleum-industry-act",
+  "order": 23,
+  "title": "How a licence is granted, refused, transferred or withdrawn",
+  "summary": "The NMDPRA has 90 days to tell an applicant its decision and must give reasons for a refusal. A licence cannot be transferred without written consent.",
+  "paragraphs": [
+    {
+      "text": "The Authority grants licences and permits for midstream and downstream work. A licence to establish a refinery is different: the Minister issues it on the recommendation of the Authority.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(1)"
+        }
+      ]
+    },
+    {
+      "text": "The Authority publishes a notice of each licence application, and interested parties may comment. It informs the applicant of its decision within 90 days of the application. A refusal comes with reasons, and the applicant can ask the Federal High Court to review it.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 112(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(7), (9) and (12)"
+        }
+      ]
+    },
+    {
+      "text": "A holder needs prior written consent from the Authority to assign or transfer a licence or permit. If the Authority does not answer within the time set by regulation, the request counts as approved.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 117(1) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "A licence or permit can be revoked on grounds such as insolvency, false information, failure to start on time, breach of its conditions, or a stop of more than 180 days in a row without good reason. The holder first gets a notice of default and 60 days to put things right.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 120(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 121(1) to (3)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-midstream-downstream-licences",
+    "guide/pia-assignment",
+    "guide/pia-penalties",
+    "fees/nmdpra-fees-2024"
+  ],
+  "reviewedOn": "2026-12-23"
+}

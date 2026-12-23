@@ -1,0 +1,23 @@
+{
+  "id": "oil-theft",
+  "label": "Oil theft and crude losses",
+  "aliases": [
+    "theft",
+    "oil stolen",
+    "stolen crude",
+    "crude losses",
+    "how much oil is stolen",
+    "barrels stolen"
+  ],
+  "reason": "The site holds no volume of stolen or lost crude oil. Spill records give a cause for each spill, which is not a measure of theft.",
+  "nearest": [
+    {
+      "label": "What crude oil theft means",
+      "to": "glossary/crude-theft"
+    },
+    {
+      "label": "How spill records are read",
+      "to": "guide/methods-oil-spills"
+    }
+  ]
+}

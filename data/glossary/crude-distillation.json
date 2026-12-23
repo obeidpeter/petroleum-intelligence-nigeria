@@ -1,0 +1,24 @@
+{
+  "id": "crude-distillation",
+  "term": "Crude distillation",
+  "aliases": [
+    "CDU",
+    "crude distillation unit",
+    "atmospheric distillation",
+    "distillation",
+    "fractionation"
+  ],
+  "category": "products",
+  "definition": "Crude distillation is the first stage in a refinery, after salt is washed out of the crude. The oil is heated, and its parts separate because they boil at different temperatures. Naphtha boils off at lower temperatures than kerosene and diesel, and a heavy residue is left.",
+  "related": ["refining", "naphtha", "fuel-oil", "bitumen"],
+  "cites": [
+    {
+      "source": "jodi-oil-manual",
+      "locator": "Page 88, refining phases"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 464 naphtha, 466 kerosenes, 4671 gas oil and 4695 bitumen"
+    }
+  ]
+}

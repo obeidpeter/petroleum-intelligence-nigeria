@@ -1,0 +1,14 @@
+{
+  "id": "city-gate",
+  "term": "City gate",
+  "aliases": ["city gate station", "citygate", "gas city gate", "CGS"],
+  "category": "gas",
+  "definition": "A city gate is the station where gas passes from a main pipeline, a processing plant or a CNG or LNG store into a local distribution network. Responsibility for the gas changes hands there.",
+  "related": ["gas-distribution", "downstream", "virtual-pipeline"],
+  "cites": [
+    {
+      "source": "nmdpra-gas-distribution-regulations-2023",
+      "locator": "Regulation 15, city gate station"
+    }
+  ]
+}

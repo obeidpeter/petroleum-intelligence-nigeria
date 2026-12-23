@@ -1,0 +1,25 @@
+{
+  "id": "licence-holders",
+  "label": "Who holds or operates a licence",
+  "aliases": [
+    "who operates",
+    "who owns",
+    "who holds the licence",
+    "licence holder",
+    "lease holder",
+    "block owner",
+    "list of operators",
+    "owner of the OML"
+  ],
+  "reason": "The regulator’s register of licences is linked, not copied. The site shows counts by type and terrain. Some map records name an operator, with a source.",
+  "nearest": [
+    {
+      "label": "NUPRC register of licences and leases",
+      "to": "sources/nuprc-concession-situation-report"
+    },
+    {
+      "label": "Fields on the map",
+      "to": "map/field"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "pia-licence-and-lease-duration",
+  "guide": "petroleum-industry-act",
+  "order": 7,
+  "title": "How long licences and leases last",
+  "summary": "An exploration licence lasts three years and a prospecting licence up to six or ten. A mining lease lasts up to 20 years and can be renewed.",
+  "paragraphs": [
+    {
+      "text": "An exploration licence lasts three years and can be renewed for three more. A prospecting licence lasts up to six years onshore and in shallow water, in two periods of three years. In deep offshore and frontier areas it lasts up to ten years, in two periods of five. The second period is optional.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 71(3)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 77(1) and (2)"
+        }
+      ]
+    },
+    {
+      "text": "A prospecting licence can run longer in some cases, for example while a discovery is being appraised or a lease application is being decided. Time lost to events outside the holder’s control can be added, up to three years in total.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 72(2) and (4)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 79(6) and (7)"
+        }
+      ]
+    },
+    {
+      "text": "A mining lease lasts up to 20 years, and this includes the time to develop the field. If the field development plan gives no development period, it is five years onshore and seven years in shallow water, deep offshore or frontier areas.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 86(1) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "A lease can be renewed for further terms of up to 20 years each while the field produces in paying quantities. The holder applies at least 12 months before the lease ends, must have met its duties and payments, and pays a renewal bonus.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 86(6)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 87(1) to (3)"
+        }
+      ]
+    },
+    {
+      "text": "A lease can end early. If regular production has not begun by the end of the development period, the Commission must recommend that the lease is revoked, unless it accepts the reason for the delay. A lease can also be revoked if production in paying quantities stops for 180 days or more without an accepted reason.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 86(2) and (7)"
+        }
+      ]
+    }
+  ],
+  "related": ["guide/pia-mining-leases", "guide/pia-relinquishment", "guide/pia-penalties"],
+  "reviewedOn": "2026-12-23"
+}

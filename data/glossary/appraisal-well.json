@@ -1,0 +1,18 @@
+{
+  "id": "appraisal-well",
+  "term": "Appraisal well",
+  "aliases": ["appraisal wells", "appraisal drilling"],
+  "category": "production",
+  "definition": "A well drilled after a discovery to learn how large it is, how it behaves and whether it is worth developing.",
+  "related": ["exploration-well", "development-well", "contingent-resources"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "nsta-glossary",
+      "locator": "Appraisal well"
+    }
+  ]
+}

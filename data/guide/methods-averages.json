@@ -1,0 +1,36 @@
+{
+  "id": "methods-averages",
+  "guide": "methods",
+  "order": 2,
+  "title": "Averages, totals and shares",
+  "summary": "Every published month has the same weight in an average. Daily rates are never added together.",
+  "paragraphs": [
+    {
+      "text": "The average of several months is the simple mean of the monthly figures. Each published month has the same weight, whatever its number of days. The result says how many months it covers.",
+      "cites": []
+    },
+    {
+      "text": "Weighting by days gives a slightly different result. For January to November 2026, oil and condensate average 1,657.02 kb/d as a simple mean and 1,657.97 kb/d when weighted by days. This site uses the simple mean.",
+      "cites": [
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    },
+    {
+      "text": "Oil output is a daily rate, so the monthly rates are not added together. To give a volume, each month’s rate is multiplied by the days in that month, and the results are added. Gas is published as a volume for each month and can be added directly.",
+      "cites": []
+    },
+    {
+      "text": "A share for several months is one total divided by the other. It is not the average of the monthly percentages.",
+      "cites": []
+    },
+    {
+      "text": "A figure for a year that has not ended covers the published months only. It does not estimate the rest of the year.",
+      "cites": []
+    }
+  ],
+  "related": ["explore/combined", "explore/gas", "guide/methods-statuses"],
+  "reviewedOn": "2026-12-23"
+}

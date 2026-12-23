@@ -1,0 +1,58 @@
+{
+  "id": "pia-gas-supply-and-distribution",
+  "guide": "petroleum-industry-act",
+  "order": 25,
+  "title": "Selling gas: wholesale, retail and distribution",
+  "summary": "The Act separates three kinds of gas seller. Wholesalers sell in bulk, retailers sell compressed or liquefied gas, and distributors pipe gas to customers inside a set zone.",
+  "paragraphs": [
+    {
+      "text": "A wholesale gas supply licence lets the holder buy gas from any producer or third party and sell it to wholesale customers and gas distributors anywhere in Nigeria. A company that produces gas under a lease qualifies to apply.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 142"
+        }
+      ]
+    },
+    {
+      "text": "A retail gas supply licence covers the sale of compressed natural gas (CNG) and small-scale liquefied natural gas (LNG) to customers. The retailer buys and sells on a free market basis and must publish its prices, unless the Authority directs otherwise.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 146"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 147(f)"
+        }
+      ]
+    },
+    {
+      "text": "A gas distribution licence covers a local distribution zone, which the licence defines. Within that zone the rights are exclusive to one distributor.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 148(1), (4) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "The distributor must connect all customers in its zone where this is economically practicable. It must prepare a plan for connecting them within one year of getting the licence, and publish the gas prices approved by the Authority for each class of customer.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 149(e), (f) and (h)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "business/cng-refuelling",
+    "business/gas-logistics-software",
+    "map/cng",
+    "explore/domestic",
+    "guide/pia-fuel-and-gas-prices",
+    "guide/pia-domestic-gas-delivery"
+  ],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,22 @@
+{
+  "id": "petrochemicals",
+  "term": "Petrochemicals",
+  "aliases": ["petrochemical", "petrochemical plant", "petrochemicals"],
+  "category": "products",
+  "definition": "Petrochemicals are chemicals made from oil or gas and used to make things such as plastics. A plant that makes them needs a petrochemicals licence under the Petroleum Industry Act.",
+  "related": ["naphtha", "midstream", "refining"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, petrochemical plant"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 204"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 464, naphtha"
+    }
+  ]
+}

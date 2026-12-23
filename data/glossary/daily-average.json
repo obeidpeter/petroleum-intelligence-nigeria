@@ -1,0 +1,19 @@
+{
+  "id": "daily-average",
+  "term": "Daily average",
+  "aliases": ["average per day", "per day average"],
+  "category": "data",
+  "definition": "The total for a month divided by the number of days in it. It makes months of different length comparable. Daily averages must not be added up across months: turn them back into volumes first.",
+  "example": "Gas production of 245,755.71 MMSCF in June 2026, divided by 30 days, is 8,191.86 MMSCF a day.",
+  "related": ["barrels-a-day", "mmscf", "month-on-month"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.12"
+    }
+  ]
+}

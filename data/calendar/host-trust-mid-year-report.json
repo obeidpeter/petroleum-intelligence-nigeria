@@ -1,0 +1,17 @@
+{
+  "id": "host-trust-mid-year-report",
+  "title": "Host community trust: mid-year report to the trustees",
+  "kind": "filing",
+  "yearly": "08-31",
+  "deadline": "by",
+  "appliesTo": "Management committees of host community trusts",
+  "certainty": "confirmed",
+  "text": "The Act says that the constitution of each trust must require its management committee to send the trustees a mid-year report on its activities.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 255(a)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

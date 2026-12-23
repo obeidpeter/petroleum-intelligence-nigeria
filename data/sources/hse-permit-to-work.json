@@ -1,0 +1,27 @@
+{
+  "id": "hse-permit-to-work",
+  "title": "HSE: Permit to work systems",
+  "shortLabel": "UK HSE on permits to work",
+  "publisher": "Health and Safety Executive, United Kingdom",
+  "publisherId": "uk-hse",
+  "kind": "reference",
+  "url": "https://www.hse.gov.uk/humanfactors/topics/ptw.htm",
+  "published": "Last updated 29 October 2024",
+  "publishedOn": "2024-10-29",
+  "geography": "United Kingdom",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "You may re-use the Crown material featured on this website free of charge in any format or medium, under the terms of the Open Government Licence.",
+    "termsUrl": "https://www.hse.gov.uk/help/copyright.htm",
+    "licence": "Open Government Licence",
+    "attribution": "Contains public sector information published by the Health and Safety Executive and licensed under the Open Government Licence",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

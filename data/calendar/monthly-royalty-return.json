@@ -1,0 +1,21 @@
+{
+  "id": "monthly-royalty-return",
+  "title": "Monthly royalty return",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "By the 14th of the following month",
+  "appliesTo": "Licensees and lessees in petroleum operations",
+  "certainty": "confirmed",
+  "text": "The return covers the month before and is due whether or not there was production. It comes with evidence that the royalty has been paid. The Royalty Regulations 2022 give the 15th for the royalty statement to NUPRC. The 2025 Act is later and sets the 14th for the return to the Nigeria Revenue Service.",
+  "cites": [
+    {
+      "source": "nigeria-tax-administration-act-2025",
+      "locator": "Section 18(2)"
+    },
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 37(2)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}
