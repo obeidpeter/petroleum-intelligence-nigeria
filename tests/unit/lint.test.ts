@@ -35,25 +35,58 @@ test('HTML strings are refused', async () => {
     assert.deepEqual(await refusals(page, code), syntax, code);
 });
 
-test('an address from the data needs ExternalLink', async () => {
+test('every link goes through a component that checks its address', async () => {
   for (const link of [
     '<a href={source.catalogue}>Catalogue</a>',
-    '<a href={`${source.url}#page=2`}>Report</a>',
-    '<a href={`https://${host}/`}>Report</a>',
+    '<a href="/glossary">Glossary</a>',
+    '<a href="#main">Main</a>',
     '<a {...link}>Report</a>',
+    '<map name="m"><area href={source.url} /></map>',
   ])
-    assert.deepEqual(await refusals(page, `export const a = ${link};`), syntax, link);
+    for (const file of [page, 'src/web/shell/header.tsx', 'src/web/components/facts/facts.tsx'])
+      assert.deepEqual(await refusals(file, `export const a = ${link};`), syntax, link);
   for (const link of [
-    '<a href="#atlas">Atlas</a>',
-    '<a href={`#atlas/${asset.id}`}>Atlas</a>',
-    '<a href="/data/public.json">Download</a>',
+    '<SiteLink to="glossary/condensate">Condensate</SiteLink>',
     '<ExternalLink href={source.url}>Report</ExternalLink>',
   ])
     assert.deepEqual(await refusals(page, `export const a = ${link};`), [], link);
+  const link = 'export const a = <a href={address}>Report</a>;';
+  assert.deepEqual(await refusals('src/web/components/link/a.tsx', link), []);
+});
+
+test('what differs between the worker and the browser is refused where a page is written', async () => {
+  const code = {
+    'export const a = <p style="color: red">A</p>;': syntax,
+    'export const a = <input autofocus />;': syntax,
+    'export const a = <input autoFocus />;': syntax,
+    'export const a = new Date();': syntax,
+    'export const a = Date();': syntax,
+    'export const a = useId();': syntax,
+    'export const a = value.toLocaleString();': syntax,
+    "export const a = new Intl.NumberFormat('en');": syntax,
+    'export const a = Date.now();': ['no-restricted-properties'],
+    'export const a = performance.now();': ['no-restricted-properties'],
+    'export const a = Math.random();': ['no-restricted-properties'],
+  };
+  for (const [text, rules] of Object.entries(code))
+    for (const file of [
+      page,
+      'src/web/components/chart/chart.tsx',
+      'src/web/pages/explore/explorer.island.tsx',
+      'src/web/lib/a.tsx',
+      'src/web/render.tsx',
+    ])
+      assert.deepEqual(await refusals(file, text), rules, `${file}: ${text}`);
+  assert.deepEqual(await refusals(page, 'export const a = new Date(`${today}T00:00:00Z`);'), []);
+  // Shared code runs in both places as well. It formats dates and numbers for them.
+  for (const text of ['export const a = new Date();', 'export const a = Date.now();'])
+    assert.equal((await refusals('src/shared/a.ts', text)).length, 1, text);
+  // This runs once in the browser, after the page was written.
+  assert.deepEqual(await refusals('src/web/client/parts/a.ts', 'export const a = new Date();'), []);
 });
 
 test('functions that the oldest supported browsers lack are refused', async () => {
-  for (const file of ['src/web/lib/links.ts', 'src/shared/links.ts']) {
+  for (const file of ['src/web/lib/a.ts', 'src/web/client/a.ts', 'src/shared/links.ts']) {
     const refused = await refusals(file, 'URL.canParse(text); structuredClone(value);');
     assert.deepEqual(refused, ['no-restricted-properties', 'no-restricted-globals'], file);
   }
@@ -70,18 +103,32 @@ test('a folder imports only what the architecture allows', async () => {
     [page, '../../pages/overview/exports.ts'],
     ['src/web/pages/sources/parts/a.tsx', '../../overview/exports.ts'],
     ['src/web/lib/a.ts', '../pages/overview/exports.ts'],
-    ['src/web/main.tsx', './pages/overview/exports.ts'],
+    ['src/web/shell/a.tsx', '../pages/overview/exports.ts'],
+    ['src/web/components/a/a.tsx', '../../pages/overview/exports.ts'],
+    ['src/web/lib/a.ts', '../pages/index.gen.ts'],
+    ['src/web/render.tsx', './pages/overview/index.ts'],
+    ['src/web/render.tsx', './client/main.ts'],
+    ['src/web/render.tsx', 'zod'],
+    [page, '../../client/islands.ts'],
+    [page, 'preact-render-to-string'],
+    ['src/web/shell/document.tsx', '../client/first-paint.ts'],
+    ['src/web/client/main.ts', 'preact'],
+    ['src/web/client/parts/a.ts', 'preact/hooks'],
+    ['src/web/client/parts/a.ts', '../../components/link/site-link.tsx'],
+    ['src/web/client/islands.ts', '../islands.gen.ts'],
     [page, 'zod'],
     [page, 'node:fs'],
     ['src/web/lib/a.ts', '../../worker/headers.ts'],
     ['src/worker/handlers/a.ts', '../../data/load.ts'],
-    ['src/worker/handlers/a.ts', '../../web/lib/links.ts'],
+    ['src/worker/handlers/a.ts', '../../web/lib/site.ts'],
+    ['src/worker/handlers/a.ts', '../../web/render.tsx'],
+    ['src/worker/index.ts', '../web/lib/site.ts'],
     ['src/worker/handlers/a.ts', 'node:crypto'],
     ['src/assistant/intents/a/index.ts', '../../../worker/reviewer-fixture.ts'],
     ['src/shared/a.ts', '../data/schema.ts'],
     ['src/shared/a.ts', 'zod'],
     ['src/data/a.ts', '../assistant/contract.ts'],
-    ['scripts/lib/a.ts', '../../src/web/lib/links.ts'],
+    ['scripts/lib/a.ts', '../../src/web/render.tsx'],
     ['tests/e2e/a.spec.ts', '../../src/shared/format.ts'],
   ];
   for (const [file, from] of refused) {
@@ -96,9 +143,15 @@ test('a folder imports only what the architecture allows', async () => {
     [page, 'preact/hooks'],
     ['src/web/pages/sources/parts/a.tsx', '../exports.ts'],
     ['src/web/pages/sources/parts/a.tsx', '../../../lib/records.ts'],
-    ['src/web/app/pages.ts', '../pages/index.gen.ts'],
+    ['src/web/render.tsx', './pages/index.gen.ts'],
+    ['src/web/render.tsx', 'preact-render-to-string'],
+    ['src/web/client/draw.tsx', 'preact'],
+    ['src/web/client/parts/a.ts', '../../../shared/links.ts'],
+    ['src/web/client/parts/a.ts', '../islands.ts'],
+    ['src/web/client/islands.ts', './islands.gen.ts'],
     ['src/worker/handlers/a.ts', '../../assistant/legacy/index.ts'],
     ['src/worker/index.ts', 'virtual:version'],
+    ['src/worker/index.ts', '../web/render.tsx'],
     ['src/assistant/intents/a/index.ts', '../../contract.ts'],
     ['src/assistant/intents/a/index.ts', '../../../shared/periods.ts'],
     ['src/data/checks/a.ts', '../../shared/periods.ts'],
@@ -109,7 +162,7 @@ test('a folder imports only what the architecture allows', async () => {
 });
 
 test('an import cannot hide in a call', async () => {
-  for (const file of [page, 'src/web/components/external-link/a.tsx', 'src/worker/handlers/a.ts'])
+  for (const file of [page, 'src/web/components/link/a.tsx', 'src/worker/handlers/a.ts'])
     assert.deepEqual(await refusals(file, "export const a = import('./b.ts');"), syntax, file);
 });
 
