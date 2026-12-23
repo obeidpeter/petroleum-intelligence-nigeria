@@ -85,6 +85,13 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 - No part takes the focus while the page loads. When a control moves or is disabled after it was pressed, use `useFocusAfterRender()`.
 - An island cannot stand inside another one.
 
+### Figures, charts and maps
+
+- **One form of each measure.** `shownMeasures()` in `src/shared/shown.ts` gives every measure in the unit and with the digits that all pages use. The charts, the tables, the search and the sentences start from it. `words.ts`, `summary.ts`, `coverage.ts` and `parts.ts` beside it say in words what several pages say.
+- **Charts.** `chartProps()` runs in the worker and picks the months, the statuses and the sources, which are the props of the island `chart/chart`. The worker writes the readout and the table, and the script draws the lines. The same shapes make the image that a reader saves.
+- **Maps.** The worker draws the first view as part of the page. The script then loads `/data/v1/map/ground.json` and `records.json`, once for all maps of a page, and draws on. When they do not arrive, the picture stays.
+- **What each costs.** A page loads the script of a chart or a map only when it has one, and with `when="visible"` only when the reader comes near. The build prints the sizes.
+
 ### Lists with filters
 
 A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it. The sentence about a wrong value in the address goes when the reader changes that value. Values in the address that belong to an island on the same page are named in `keep`, and stay when a filter changes.
@@ -109,7 +116,7 @@ Each file in `src/web/client/parts/` has a function as its default export, which
 | Writing a page, the middle of several tries                         | 10 ms               |
 | The start of the worker, with the search prepared                   | 150 ms              |
 
-The host does not say how long a request or a start may take, so the last two are budgets and not its rules. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
+The host does not say how long a request or a start may take, so the last two are budgets and not its rules. The start is the time of the processor in Node, and the test takes the least of several. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
 ### Browsers
 

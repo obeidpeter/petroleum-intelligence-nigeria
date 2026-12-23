@@ -31,6 +31,8 @@ import { words } from '../../lib/query.ts';
 export const filters = { q: words({ longest: 60 }) };
 ```
 
+A choice needs its name for the notice and the words of each option: `oneOf({ what: 'kind', options: { '': 'All kinds', law: 'Laws' }, usual: '' })`. When the options are records, such as the layers of the map, write a function that takes them and gives the parameters. `load()` and the island then both call it.
+
 **4. `documents.tsx`** draws what it is given. It works nothing out and reads no record.
 
 ```tsx
@@ -196,7 +198,9 @@ A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts
 <Island of="chart/chart" when="visible" props={chart} />
 ```
 
-`mode` shows an index or a change. `partsProps()` in the same file makes the parts of a total for `chart/bars`, and `barsProps()` any other bars. An island of your own takes `Chart`, `ChartTable` and `ChartFiles` with the figures of `showMeasures()`, because an island cannot stand inside another one.
+Its sentence gives the newest, the highest and the lowest figure as they are published. When the page tells more, pass its own: `sentence: describeCourse(summarise(measure, today))` says in round figures how the line runs. An empty text leaves the sentence out. The measures have the unit and the digits of `shownMeasures()`, so a chart never differs from the text beside it.
+
+`mode` shows an index or a change. `partsProps()` in the same file makes the parts of a total for `chart/bars`, and `barsProps()` any other bars. The parts are in the unit of the publisher, so that a reader sees what its rounding leaves over. A page that also names them in a sentence takes `describeParts()`, which has the same shares. An island of your own takes `Chart`, `ChartTable` and `ChartFiles` with the figures of `showMeasures()`, because an island cannot stand inside another one.
 
 ### The map
 
@@ -207,7 +211,26 @@ A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts
 <PlacedMap {...map} />
 ```
 
-`recordMap(site, id)` makes the small one for a record. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. For filters, a list or the address, use `LiveMap` in an island of your own: `tests/fixtures/pages/map-trial/` does all of it in one file. Give its place a height, and `height: auto` on paper. The list beside it filters with `filterRecords()`, so that both show the same.
+`recordMap(site, id)` makes the small one for the margin of a record. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. It is as wide as its place, and nearly as high, so put it into a column or beside another one in `MapPair`. The types of the props are `PlacedMapProps` in `map/map.tsx` and `Still` in `map/still.ts`.
+
+For filters, a list or the address, use `LiveMap` in an island of your own:
+
+```tsx
+// load():  still: startMap(site, { label: 'Map of the facilities on record', show: 'nigeria' })
+<div class="documents-map">
+  <LiveMap
+    id="documents-map"
+    still={still}
+    home="nigeria"
+    homeLabel="Show the whole country"
+    filter={{ layers, state, q }}
+    chosen={record}
+    onChoose={(id) => setRecord(id)}
+  />
+</div>
+```
+
+It fills its place, so give the place a height, and `height: auto` on paper. `show` and `home` are the same view. `isPage` is only for a map that is the whole page: then the wheel and one finger move the map and no longer the page. The list beside it filters with `filterRecords()`, so that both show the same. `tests/fixtures/pages/map-trial/` uses every part of it, with the address.
 
 ## Lists that follow the reader
 
@@ -217,7 +240,7 @@ Only the list, the count and the notices are put in place. What else depends on 
 
 ## Islands
 
-Write one only for what a form or a link cannot do: a chart to point at, a map, a calculator. `glossary/converter.island.tsx` shows the usual shape.
+Write one only for what a form or a link cannot do: a chart to point at, a map, a calculator. `glossary/converter.island.tsx` shows the usual shape, and the page places it by its folder and its name: `<Island of="glossary/converter" when="visible" props={…} />`.
 
 - The worker draws the island first, from its props. The browser must draw the same, so no clock, no window and no stored value before an effect.
 - Props are small JSON. Figures come from `/data/v1/` with `fetchJson()`.
