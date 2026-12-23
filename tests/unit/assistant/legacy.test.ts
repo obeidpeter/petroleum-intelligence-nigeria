@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { answerQuestion } from '../../../src/assistant/legacy.ts';
+import { answerQuestion } from '../../../src/assistant/legacy/index.ts';
 import { makeData } from '../../fixtures/dataset.ts';
 
-const ask = (question: string, isReviewer = false) =>
-  answerQuestion(makeData().dataset, question, isReviewer);
+const ask = (question: string, reviewerRecord?: string) =>
+  answerQuestion(makeData().dataset, question, reviewerRecord);
 
 test('a question without a month uses the latest published month', () => {
   const answer = ask('What is oil production?');
@@ -40,7 +40,7 @@ test('each month cites its own source', () => {
   const january = dataset.metrics['gas']?.rows[0];
   assert.ok(january);
   january.source = 'oil';
-  const answer = answerQuestion(dataset, 'Gross gas production in January and March 2025', false);
+  const answer = answerQuestion(dataset, 'Gross gas production in January and March 2025');
   assert.deepEqual(
     answer.sources.map(({ title, period }) => [title, period]),
     [
@@ -63,7 +63,7 @@ test('a series without any figure says so', () => {
   const { dataset } = makeData();
   for (const row of dataset.metrics['gas']?.rows ?? []) row.value = null;
   assert.equal(
-    answerQuestion(dataset, 'Gross gas production', false).title,
+    answerQuestion(dataset, 'Gross gas production').title,
     'No verified figures available',
   );
 });
@@ -78,5 +78,5 @@ test('questions about assets, terms and states use their own records', () => {
 
 test('only a reviewer sees the synthetic record', () => {
   assert.equal(ask('Show the restricted fixture').title, 'Reviewer permission required');
-  assert.equal(ask('Show the restricted fixture', true).lines[0]?.text, 'QA-FIXTURE-047');
+  assert.equal(ask('Show the restricted fixture', 'TEST-RECORD').lines[0]?.text, 'TEST-RECORD');
 });
