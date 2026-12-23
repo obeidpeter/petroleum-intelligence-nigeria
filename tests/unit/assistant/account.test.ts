@@ -47,7 +47,8 @@ test('a word that narrows the question stops the answer', () => {
   const cases: Record<string, string[]> = {
     'crude oil production by Shell in June': ['by Shell: unknown'],
     "Shell's crude oil production in June": ["Shell's: unknown"],
-    'crude oil production in June for the northern part': ['northern part: unknown'],
+    'crude oil production in June for the hilly part': ['hilly part: unknown'],
+    'crude oil production in June for the northern part': ['northern part: dimension'],
     'crude oil production in June, onshore': ['onshore: unknown'],
     'Seplat crude oil production June': ['Seplat: unknown'],
     'crude oil production near Lagos in June': ['near Lagos: dimension'],
