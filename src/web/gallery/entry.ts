@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import type { Site } from '../lib/site.ts';
 
 /**
  * What a file named <component>.gallery.tsx has as its default export: a component in every state.
@@ -10,5 +11,11 @@ export interface GalleryEntry {
   about: ComponentChildren;
   /** For a component that takes the whole width of a page. */
   wide?: boolean;
-  examples: readonly { name: string; content: ComponentChildren }[];
+  examples: readonly Example[];
+}
+
+export interface Example {
+  name: string;
+  /** The component, or a function that draws it from the records of the site. */
+  content: Exclude<ComponentChildren, () => unknown> | ((site: Site) => ComponentChildren);
 }

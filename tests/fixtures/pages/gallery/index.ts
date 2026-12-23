@@ -13,7 +13,7 @@ const entries = Object.entries(components as unknown as Record<string, GalleryEn
 export default {
   id: 'gallery',
   paths: ['/gallery'],
-  load: () => ({ entries }),
+  load: ({ site }) => ({ site, entries }),
   head: () => ({
     title: 'Components and their states',
     description: 'A sheet that only test builds have, with every component in every state.',
