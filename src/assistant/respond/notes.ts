@@ -11,8 +11,19 @@ const shown = 4;
 const countOf = (notes: number, more: string, months: string) =>
   `There ${notes === 1 ? `is one ${more}note` : `are ${notes} ${more}notes`} on ${months} months.`;
 
-/** "June and July 2026: ...", once for each text. */
-export function notesOn(results: readonly Calculation[], { measures }: Context): Block[] {
+/** "June and July 2026: ...", once for each text, and without what the reply has already said. */
+export function notesOn(
+  results: readonly Calculation[],
+  { measures }: Context,
+  said: readonly Block[] = [],
+): Block[] {
+  const told = said.flatMap((block) =>
+    block.type === 'text'
+      ? block.text
+      : block.type === 'list'
+        ? block.items.map(({ text }) => text)
+        : [],
+  );
   const views = viewsIn(results, measures);
   return (
     [
@@ -24,7 +35,8 @@ export function notesOn(results: readonly Calculation[], { measures }: Context):
       const byText = new Map<string, string[]>();
       for (const month of months) {
         const text = view.points.get(month)?.[field];
-        if (text) byText.set(text, [...(byText.get(text) ?? []), month]);
+        if (text && !told.some((words) => words.includes(text)))
+          byText.set(text, [...(byText.get(text) ?? []), month]);
       }
       const name = views.length > 1 ? `${view.measure.name}, ` : '';
       return [...byText].map(([text, own]) => ({
