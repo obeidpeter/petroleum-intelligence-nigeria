@@ -118,7 +118,7 @@
         "row": "second-16-4-t1",
         "quantity": 2
       },
-      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted. The processing fee for larger plants begins at 5 tonnes, so ask NMDPRA whether a plant of exactly 5 tonnes pays it.",
+      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted. A plant of exactly 5 tonnes also falls in the band of 5 to 100 tonnes for the processing fee, which is ₦50,000 a year. That fee is not counted here.",
       "when": {
         "choice": "plant-size",
         "option": "up-to-5-tonnes"
@@ -246,8 +246,7 @@
         "choice": "plant-size",
         "option": "up-to-60-tonnes"
       },
-      "optional": true,
-      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not say whether an LPG plant counts as a retail outlet, so ask NMDPRA. The consultant’s fee is separate."
+      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not define a retail outlet, but the 2024 Fees Regulations list LPG refilling plants under gas retailing. So plan for the plan and its fee, and ask NMDPRA to confirm. The consultant’s fee is separate."
     },
     {
       "id": "lte-t4",
@@ -317,8 +316,7 @@
         "choice": "plant-size",
         "option": "up-to-300-tonnes"
       },
-      "optional": true,
-      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not say whether an LPG plant counts as a retail outlet, so ask NMDPRA. The consultant’s fee is separate."
+      "note": "The Environmental Regulations ask for this plan from a gas retail outlet with more than 10 tonnes of storage. They do not define a retail outlet, but the 2024 Fees Regulations list LPG refilling plants under gas retailing. So plan for the plan and its fee, and ask NMDPRA to confirm. The consultant’s fee is separate."
     },
     {
       "id": "pressure-test",
@@ -423,7 +421,7 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The licence fees depend on the size of the plant, so choose the band that you plan. The licence to operate is charged for each year and renewed every two years. Changing the plant later needs an authorisation, which costs ₦150,000. A change of storage capacity also ends the licence, and NMDPRA issues a new one on payment of the licence fees. Fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and this site has not confirmed who is charged. Ask NMDPRA in writing whether your licence pays.",
+  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The licence fees depend on the size of the plant, so choose the band that you plan. The licence to operate is charged for each year and renewed every two years. Changing the plant later needs an authorisation, which costs ₦150,000. A change of storage capacity also ends the licence, and NMDPRA issues a new one on payment of the licence fees. Fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and the payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays.",
   "steps": [
     {
       "id": "customers",
@@ -463,7 +461,7 @@
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "The map shows a few LPG terminals and plants, not all of them. Confirm supply by phone. NBS surveys cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here."
+      "text": "The map shows a few LPG terminals and plants, not all of them. Confirm supply by phone. NBS surveys cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too."
     }
   ],
   "permits": [
@@ -492,7 +490,7 @@
       "id": "site-approval",
       "title": "Site, planning, fire and environmental requirements",
       "authority": "NMDPRA, state planning authority and fire service",
-      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The Environmental Regulations ask for an environmental management plan from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence is granted. The fee listed for retail facilities is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. For smaller plants, the fee schedule lists an environmental site assessment for petroleum products retail facilities, but it does not name LPG plants there. Ask NMDPRA which studies your plant needs, and when. A person accredited by NMDPRA has to prepare each study. Not doing a required study, or building before it is approved, carries a penalty of ₦5,000,000. The local rules differ by state and are not covered here.",
+      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The Environmental Regulations ask for an environmental management plan from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence is granted. They do not define a retail outlet, but the fee schedule lists LPG refilling plants under gas retailing, so a plant of that size should plan for it. The fee listed for retail facilities is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. For smaller plants, the fee schedule lists an environmental site assessment for petroleum products retail facilities, but that row does not name LPG plants. Ask NMDPRA which studies your plant needs, and when. A person accredited by NMDPRA has to prepare each study. Not doing a required study, or building before it is approved, carries a penalty of ₦5,000,000. The local rules differ by state and are not covered here.",
       "order": 2,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -501,7 +499,7 @@
       "cites": [
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Fourth Schedule, Table 2, items 6 and 8, page B882"
+          "locator": "Second Schedule, Table 16, page B877; Fourth Schedule, Table 2, items 6 and 8, page B882"
         },
         {
           "source": "lpg-safety",
@@ -739,7 +737,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small plant.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small plant.",
       "order": 10,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
@@ -793,6 +791,7 @@
     "pia-2021",
     "nmdpra-service",
     "nbs-lpg",
+    "nmdpra-monthly-factsheet",
     "ncdmb-jqs",
     "nmdpra-decommissioning-regulations-2023",
     "nmdpra-remediation-fund-regulations-2023",

@@ -496,7 +496,7 @@
       "optional": true
     }
   ],
-  "costNote": "One licence class applies, so choose a distributor class or a retailer class. The licence ends on 31 December of the year of issue, unless it says otherwise, and the schedule lists no lower fee for a renewal, so plan for this fee each year. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. Ask NMDPRA in writing whether your licence pays, and how much.",
+  "costNote": "One licence class applies, so choose a distributor class or a retailer class. The licence ends on 31 December of the year of issue, unless it says otherwise, and the schedule lists no lower fee for a renewal, so plan for this fee each year. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. If you have heard nothing, ask NMDPRA in writing for that notice, whether your licence pays, and how much.",
   "steps": [
     {
       "id": "customers",
@@ -744,7 +744,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer accounts. It leaves out some small businesses, among them traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small distributor.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. The Nigeria Data Protection Act asks the others to register within six months. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission which level applies to a small distributor.",
       "order": 7,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",

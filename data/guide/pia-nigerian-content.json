@@ -106,6 +106,19 @@
           "locator": "Section 68"
         }
       ]
+    },
+    {
+      "text": "Presidential directives of 2024 may add to these rules. NUPRC’s page of executive orders lists one on local content compliance, and another whose title is not complete on the page. The Board’s guidance on the NCEC says that directives on local content were published in the Gazette in March 2024. It says that they bar the Board from approving a plan that uses intermediaries without the capacity to do the work. This site has not read the directives themselves, so ask the Board what they change for your contract.",
+      "cites": [
+        {
+          "source": "nuprc-executive-orders",
+          "locator": "List of documents"
+        },
+        {
+          "source": "ncdmb-equipment-certificate",
+          "locator": "Section 1.0"
+        }
+      ]
     }
   ],
   "fees": [

@@ -13,7 +13,7 @@
   "terms": {
     "policy": "aggregates",
     "status": "not-found",
-    "statement": "No reuse terms found. Pages read: https://nerc.gov.ng/. Footer: \"© 2026 Nigerian Electricity Regulatory Commission. All rights reserved\".",
+    "statement": "No reuse terms found. Pages read: https://nerc.gov.ng/, https://nerc.gov.ng/resource-category/nerc-reports/, https://nerc.gov.ng/need-help/services/licencees/, https://nerc.gov.ng/wp-content/uploads/2026/09/2026_Q2_Report.pdf. Footer: \"© 2026 Nigerian Electricity Regulatory Commission. All rights reserved\". Page i of the report says that it is \"freely available to stakeholders of the NESI, government agencies and corporations\" and that individuals can read any issue on the website. It says nothing about publishing the figures elsewhere.",
     "attribution": "Nigerian Electricity Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
