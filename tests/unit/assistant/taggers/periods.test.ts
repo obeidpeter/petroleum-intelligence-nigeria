@@ -43,7 +43,7 @@ test('"may" is a month only where a date stands', () => {
 test('everything else that looks like time is marked as unread', () => {
   const texts = [
     ...['in 2025', 'last year', 'yesterday', 'in Q3', 'since then', 'this week', 'forecast'],
-    ...['5/6/2026', '13/2026', 'in 1998', 'June 1998', 'first half', 'monthly', 'tommorow'],
+    ...['5/6/2026', '13/2026', 'in 1998', 'June 1998', 'first half', 'weekly', 'tommorow'],
   ];
   for (const text of texts)
     assert.ok(
