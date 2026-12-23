@@ -63,6 +63,16 @@ test('the selected pin is the last one, so that it is drawn on top', async ({ pa
   await expect(entry(page, name)).toBeFocused();
 });
 
+test('no two sources of an asset have the same link text', async ({ page }) => {
+  await page.goto('/#atlas');
+  for (const { id, name } of assets) {
+    await page.goto(`/#atlas/${id}`);
+    await expect(profile(page).getByRole('heading', { name, exact: true })).toBeVisible();
+    const links = await profile(page).getByRole('link').allInnerTexts();
+    expect(new Set(links).size, name).toBe(links.length);
+  }
+});
+
 test('zooming keeps the focus on the zoom controls', async ({ page }) => {
   await page.goto('/#atlas');
   const zoomIn = page.getByRole('button', { name: 'Zoom in' });

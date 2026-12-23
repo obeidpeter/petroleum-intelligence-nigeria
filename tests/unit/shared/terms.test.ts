@@ -26,6 +26,16 @@ test('an open licence is named with the credit it asks for', () => {
   );
 });
 
+test('a licence that the credit names is not named twice', () => {
+  const attribution = 'Test publisher. Licensed CC BY 4.0.';
+  assert.equal(
+    describeTerms(
+      terms({ policy: 'publish', status: 'open-licence', licence: 'CC BY 4.0', attribution }),
+    ),
+    'Open licence. Credit: Test publisher. Licensed CC BY 4.0.',
+  );
+});
+
 test('stated terms are quoted', () => {
   const statement = 'Copying is allowed if the source is named';
   assert.equal(

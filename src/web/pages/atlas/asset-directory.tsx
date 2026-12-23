@@ -102,7 +102,9 @@ const AssetProfile = ({ asset }: { asset: Asset }) => (
     </p>
     {asset.sourceLinks?.map((source) => (
       <p key={source.url}>
-        <ExternalLink href={source.url}>{source.sourceName}</ExternalLink> · {source.supports}
+        <ExternalLink href={source.url}>
+          {source.sourceName} · {source.supports}
+        </ExternalLink>
       </p>
     ))}
   </article>

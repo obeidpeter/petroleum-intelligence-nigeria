@@ -13,7 +13,8 @@ export function describeTerms({
 }: Entity.Source['terms']): string {
   switch (status) {
     case 'open-licence':
-      return `Open licence${licence ? `: ${licence}` : ''}. Credit: ${sentence(attribution)}`;
+      // The credit that a publisher asks for often names the licence already.
+      return `Open licence${licence && !attribution.includes(licence) ? `: ${licence}` : ''}. Credit: ${sentence(attribution)}`;
     case 'stated':
       return `The publisher states: “${sentence(statement)}”`;
     case 'restricted':
