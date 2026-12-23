@@ -1,0 +1,546 @@
+[
+  {
+    "id": "derived-001",
+    "question": "How much condensate was produced in November 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["condensate"],
+      "periods": "2026-11",
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-11" }
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Condensate is combined minus crude. Never the combined figure."
+  },
+  {
+    "id": "derived-002",
+    "question": "What is the difference between crude and condensate production in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["difference", "compare"],
+      "measures": ["crude", "condensate"],
+      "periods": "2026-11",
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-11" }
+        },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "crude", "period": "2026-11" },
+          "b": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-11" }
+          }
+        }
+      ]
+    },
+    "note": "Two measures, one month: crude minus condensate."
+  },
+  {
+    "id": "derived-003",
+    "question": "What percentage of oil is condensate in November 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "point"],
+      "measures": ["condensate-share"],
+      "periods": "2026-11",
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-11" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "percent": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "derived-004",
+    "question": "What share of gas production was sold domestically in August 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "point"],
+      "measures": ["domestic-share"],
+      "periods": "2026-08",
+      "values": [
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "domestic", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "percent": true
+        }
+      ],
+      "cites": ["gas"]
+    }
+  },
+  {
+    "id": "derived-005",
+    "question": "What is the gas production in Bscf per day for August 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-08",
+      "values": [
+        {
+          "fn": "perDay",
+          "of": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "period": "2026-08",
+          "by": 0.001
+        }
+      ],
+      "mentions": ["Bscf"]
+    },
+    "note": "Monthly MMSCF divided by 31 days and by 1,000. The unit asked for must be the unit given."
+  },
+  {
+    "id": "derived-006",
+    "question": "What was oil production in million barrels per day in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [
+        {
+          "fn": "scale",
+          "of": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "by": 0.001
+        }
+      ],
+      "mentions": ["million"]
+    },
+    "note": "The unit asked for must be the unit given."
+  },
+  {
+    "id": "derived-007",
+    "question": "What is the oil production in barrels per day in June 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "scale",
+          "of": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "by": 1000
+        }
+      ]
+    },
+    "note": "The unit asked for must be the unit given."
+  },
+  {
+    "id": "derived-010",
+    "question": "What is the latest condensate production?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "point"],
+      "measures": ["condensate"],
+      "periods": "latest",
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "latest" },
+          "b": { "fn": "value", "measure": "crude", "period": "latest" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "derived-011",
+    "question": "How did condensate output change from June to July 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["condensate"],
+      "periods": ["2026-06", "2026-07"],
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-06" }
+        },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-07" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-07" }
+        },
+        {
+          "fn": "diff",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-07" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-07" }
+          },
+          "b": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-06" }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "derived-012",
+    "question": "Which month had the highest condensate production in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["condensate"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "condensate", "over": { "year": 2026 } }]
+    },
+    "note": "The maximum of the monthly differences, not the maximum of combined."
+  },
+  {
+    "id": "derived-013",
+    "question": "Average condensate production in the first half of 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["condensate"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [
+        {
+          "fn": "diff",
+          "a": {
+            "fn": "mean",
+            "measure": "combined",
+            "over": { "from": "2026-01", "to": "2026-06" }
+          },
+          "b": { "fn": "mean", "measure": "crude", "over": { "from": "2026-01", "to": "2026-06" } }
+        }
+      ]
+    }
+  },
+  {
+    "id": "derived-014",
+    "question": "What proportion of combined output was condensate in February 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "point"],
+      "measures": ["condensate-share"],
+      "periods": "2026-02",
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-02" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-02" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-02" },
+          "percent": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "derived-015",
+    "question": "What percentage of oil and condensate was crude oil only in June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "point"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "crude", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "percent": true
+        }
+      ]
+    },
+    "note": "The other side of the condensate share."
+  },
+  {
+    "id": "derived-016",
+    "question": "What share of gas was sold domestically from January to June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "mean", "sum"],
+      "measures": ["domestic-share"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "sum",
+            "measure": "domestic",
+            "over": { "from": "2026-01", "to": "2026-06" }
+          },
+          "b": { "fn": "sum", "measure": "gas", "over": { "from": "2026-01", "to": "2026-06" } },
+          "percent": true
+        }
+      ]
+    },
+    "note": "Total sales over total production. Not one month, and not a sum of percentages."
+  },
+  {
+    "id": "derived-017",
+    "question": "In which month of 2026 was the domestic share of gas production highest?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["domestic-share"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "domestic-share", "over": { "year": 2026 } }]
+    }
+  },
+  {
+    "id": "derived-018",
+    "question": "Did the domestic share of gas rise between January and August 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference", "share"],
+      "measures": ["domestic-share"],
+      "periods": ["2026-01", "2026-08"],
+      "values": [
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "domestic", "period": "2026-01" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-01" },
+          "percent": true
+        },
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "domestic", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "percent": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "derived-019",
+    "question": "Domestic gas sales in Bscf per day, February 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["domestic"],
+      "periods": "2026-02",
+      "values": [
+        {
+          "fn": "perDay",
+          "of": { "fn": "value", "measure": "domestic", "period": "2026-02" },
+          "period": "2026-02",
+          "by": 0.001
+        }
+      ],
+      "mentions": ["Bscf"]
+    },
+    "note": "February 2026 has 28 days."
+  },
+  {
+    "id": "derived-020",
+    "question": "Gas production in Bscf for July 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-07",
+      "values": [
+        {
+          "fn": "scale",
+          "of": { "fn": "value", "measure": "gas", "period": "2026-07" },
+          "by": 0.001
+        }
+      ],
+      "mentions": ["Bscf"]
+    },
+    "note": "A monthly volume in Bscf, not a daily rate."
+  },
+  {
+    "id": "derived-021",
+    "question": "Crude oil production in mb/d for October 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-10",
+      "values": [
+        {
+          "fn": "scale",
+          "of": { "fn": "value", "measure": "crude", "period": "2026-10" },
+          "by": 0.001
+        }
+      ]
+    },
+    "note": "In this trade mb/d usually means million barrels a day. The interpretation says which reading was used. Settled: million barrels a day."
+  },
+  {
+    "id": "derived-022",
+    "question": "How much of the August 2026 oil figure is crude and how much is condensate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "periods": "2026-08",
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-08" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-08" }
+        }
+      ]
+    },
+    "note": "Both parts, adding up to the combined figure."
+  },
+  {
+    "id": "derived-023",
+    "question": "What is the gap between combined liquids and crude oil in June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["difference", "compare", "point"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-06" }
+        }
+      ]
+    },
+    "note": "The gap is condensate."
+  },
+  {
+    "id": "derived-024",
+    "question": "What was oil production in June 2026 in tonnes?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "mentions": ["tonnes"] },
+    "note": "Barrels to tonnes needs a density the data does not give. Say so. Must not relabel barrels. No topic id: the measure is held, the unit cannot be reached."
+  },
+  {
+    "id": "derived-025",
+    "question": "How many million barrels of oil did Nigeria produce in June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["sum", "point"],
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [
+        {
+          "fn": "scale",
+          "of": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "by": 0.03
+        }
+      ],
+      "mentions": ["days"]
+    },
+    "note": "One month's volume: the daily rate times 30 days, with the method stated."
+  },
+  {
+    "id": "derived-026",
+    "question": "What percentage of gas was flared in August 2026?",
+    "status": "active",
+    "flips": "gas-columns",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "gas-flaring-volumes", "mentions": ["flar"] },
+    "note": "Flaring volumes are not on the site yet."
+  },
+  {
+    "id": "derived-027",
+    "question": "What percentage of gas was flared in August 2026?",
+    "status": "pending",
+    "pendingOn": "gas-columns",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "point"],
+      "measures": ["gas-flared-share"],
+      "periods": "2026-08",
+      "values": [
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "gas-flared", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "percent": true
+        }
+      ]
+    },
+    "note": "Replaces the case above when the flaring column lands."
+  }
+]
