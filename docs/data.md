@@ -50,7 +50,7 @@ Figures are loaded with `npm run ingest`, which reads a publisher's file. [refre
 
 Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A `note` explains an unusual figure to readers.
 
-`release` of a figure names the publisher's file in `data/releases/`. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.
+`release` of a figure or a table names the publisher's file in `data/releases/`. Only the series in `awaitingRelease` of `site.json` may still go without. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.
 
 `smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
 
@@ -99,11 +99,12 @@ A row of a fee table keeps the amount and the text as the schedule prints it. An
 - **References.** Every id, fee row and site link names a record that exists. Two records of a kind share no name or alias.
 - **Use.** Something cites every source and refers to every fee row.
 - **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
-- **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A table from an `aggregates` source has no row or column for a single company, licence, incident, terminal, state or asset.
-- **Figures.** Months are in order and appear once, and none is later than `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every series has a figure. Once one figure of a series names its release, all of them must, and the release must cover the month.
+- **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A series or a table from an `aggregates` source has no name, row or heading for a single state, map record, block or licence. The checks find these names in any spelling and inside a longer text. They know a company only when its name ends in Ltd, Plc or Limited, or when a map record has it, so a person still has to look for company names.
+- **Figures.** Months are in order and appear once, and none is later than `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every series has a figure. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one.
 - **Balances.** The parts add up to the total in every month that has all the figures, except in the months listed as exceptions, and there they do not. Parts and total have the same unit.
-- **Releases.** The extractor of a release is a folder in `scripts/ingest/`.
-- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice.
+- **Releases.** The extractor of a release is a folder in `scripts/ingest/`. A file is not downloaded before the last month it covers, before the day it was published or after `checkedOn` in `site.json`. No two releases are the same file.
+- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release.
+- **Topics.** No series or table has a name that a topic uses for a subject the site does not cover.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. An offshore record lists no state. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.

@@ -44,12 +44,18 @@ The build first checks everything in `data/`: the form of each file, the referen
    {
      "checkedOn": "2027-01-15",
      "observations": [
-       { "series": "combined", "period": "2026-12", "value": 1700.5, "status": "provisional" }
+       {
+         "series": "combined",
+         "period": "2026-12",
+         "value": 1700.5,
+         "status": "provisional",
+         "release": "nuprc-oil-2026-12"
+       }
      ]
    }
    ```
 
-   `series` is the name of a file in `data/series/`. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. The command prints each change. If anything is wrong, it lists every problem and changes no file.
+   `series` is the name of a file in `data/series/`, and `release` the name of the record of the publisher's file in `data/releases/`, which you write first. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. The command prints each change. If anything is wrong, it lists every problem and changes no file.
 
 4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`; the tests take their expected values from `data/`, so they need no edits. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
 5. Check the files in `data/assets/` and `data/routes/` on their own schedule. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.

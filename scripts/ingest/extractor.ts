@@ -31,7 +31,10 @@ export interface Extraction {
 
 export interface ExtractedDocument {
   file: InputFile;
-  /** Becomes the release record of a new file. The command adds the address, the size and so on. */
+  /**
+   * Becomes the release record of a new file. The command adds the address, the size and so on. Give
+   * publisherDate when the file prints it: it tells which of two files is newer.
+   */
   release: Pick<Entity.Release, 'id' | 'source' | 'title' | 'covers' | 'publisherDate' | 'notes'>;
   /** Every month the file lists, also those without a figure. */
   observations?: ExtractedObservation[];
