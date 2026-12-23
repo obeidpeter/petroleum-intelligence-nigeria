@@ -93,16 +93,16 @@ test('a topic gives way to a measure with the same words, and stays when it says
       ...data,
       series: [
         ...data.series,
-        { ...series, id: 'made-up-exports', name: 'Gas exports', aliases: ['exported gas'] },
+        { ...series, id: 'made-up-exports', name: 'Condensate exports', aliases: [] },
         { ...series, id: 'made-up-imports', name: 'Kerosene imports', aliases: [] },
       ],
     },
     today,
   );
-  for (const text of ['gas exports in June 2026', 'how much kerosene did we import in June'])
+  for (const text of ['condensate exports in June 2026', 'how much kerosene did we import in June'])
     assert.deepEqual(topicsOf(text, more), [], text);
   assert.deepEqual(topicsOf('which company imports kerosene', more), ['imports']);
-  assert.deepEqual(topicsOf('who buys our gas exports', more), ['exports']);
+  assert.deepEqual(topicsOf('who buys our condensate exports', more), ['exports']);
 });
 
 test('the way a question is written makes no difference', () => {
