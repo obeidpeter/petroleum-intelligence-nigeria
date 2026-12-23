@@ -42,6 +42,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                 |
 | `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                         |
 | `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                      |
+| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                            |
 | `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both  |
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
@@ -68,10 +69,10 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Glossary                                                                      | `intents/glossary/`                                           | 30       |
 | The site itself, its data and its limits                                      | `intents/site/`                                               | 25       |
 | Greetings, thanks and help                                                    | `intents/help/`                                               | 15       |
-| Every form of time: quarters, years, spans, "last three months"               | `taggers/periods/`                                            |          |
+| Every form of time: quarters, years, spans, "last three months". Finished     | `taggers/periods/`                                            |          |
 | Words that ask for a calculation, other units, greetings                      | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
-`taggers/periods/` and `taggers/operations/` hold small first versions. The first reads "latest", "on record" and single months, and marks all other time as `unread`. The second knows single words, and marks the rest as `unsupported`. Their owners replace the files and keep the types in `contract.ts`. `taggers/units/` and `taggers/smalltalk/` do not exist yet; their types do.
+`taggers/operations/` holds a small first version. It knows single words, and marks the rest as `unsupported`. Its owner replaces the files and keeps the types in `contract.ts`. `taggers/units/` and `taggers/smalltalk/` do not exist yet; their types do.
 
 The priority settles two intents with the same score: calculations before lookups, and lookups before definitions. The numbers are fixed: a test compares every intent with this table. For everything else use the step in `intents/confidence.ts` that is true.
 
@@ -98,6 +99,29 @@ The priority settles two intents with the same score: calculations before lookup
 ### Names of ordinary words
 
 Many names in the data are ordinary words: the glossary has "daily average", "reported figure" and "month on month". A span for such a name is `transparent`. It never removes a measure, a time or a calculation, and when the reply does not use it, each of its words is looked at for itself. It gives way to a longer name of a record, a place or a subject, and to nothing else. `isCommon` in `src/shared/kinds.ts` says which kinds have such names.
+
+## Time
+
+The site has figures for months. Everything that `taggers/periods/` reads is one month, a run of months, or a time for which there is no figure. The list in `tests/unit/assistant/taggers/periods.phrases.ts` shows about 600 phrases with what each one means. Add a phrase there before you change a rule.
+
+| Words                                                         | Meaning                                                                                                               |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| "June"                                                        | The most recent June that is over. Several months without a year lie in one year, if they can                         |
+| "last month", "last quarter", "last year"                     | The one before the one that is running today, whether published or not                                                |
+| "latest", "now"                                               | The latest published month                                                                                            |
+| "the month before", "a year earlier"                          | Counted from the other time in the question, or from the latest month in "up from a year earlier". Otherwise `unread` |
+| "the last three months", "the past year"                      | The last three or twelve published months                                                                             |
+| "so far this year"                                            | January to the last month that is over                                                                                |
+| "since June", "from June"                                     | June to the latest published month                                                                                    |
+| "after June", "before June"                                   | June itself is left out                                                                                               |
+| "from June to August", "between June and August"              | One time, with `ends`. "Difference between June and August" names two times                                           |
+| "June 2026 and 2025"                                          | June of both years                                                                                                    |
+| "5 June", "yesterday", "this week", "early June"              | `unread` with `finer`. The refusal says that the figures are monthly                                                  |
+| "early 2026", "Jun 25", "2024/25", "August 2026 to June 2026" | `unread`, because it could mean two things or nothing                                                                 |
+
+The folder reads in three steps. `line.ts` writes the question as a line of items, such as `last N3 month`. `rules.ts` has the patterns that turn items into times. `years.ts` finds the year of each month that has none. Months are numbers in there, and become `PeriodValue` at the end.
+
+What no rule reads is left to the word accounting, which stops every figure at an unused word of time. So a phrase that is missing leads to a refusal and not to a wrong month. "By June" is left to it on purpose: it can mean until June or in June.
 
 ## Word accounting
 
@@ -214,9 +238,9 @@ Measured with Node 22 on the build machine, for the 649 golden questions and for
 
 | Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
 | --------------------- | ----------- | -------------- | ------------------------ | --------------- | ---------------- |
-| Today's records       | 8 to 16 ms  | 8 to 12 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
-| The large made-up set | 17 to 26 ms | 8 to 13 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
+| Today's records       | 8 to 16 ms  | 8 to 12 ms     | 0.3 ms                   | 0.5 to 0.6 ms   | 4 ms             |
+| The large made-up set | 17 to 26 ms | 8 to 13 ms     | 0.2 ms                   | 0.4 to 0.5 ms   | 4 ms             |
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing and at a generous limit for each question.
 
-The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened.
+The code is 99 KB when it is fully minified, and 130 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened.
