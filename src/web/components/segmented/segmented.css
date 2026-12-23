@@ -1,0 +1,117 @@
+.segmented-field > legend {
+  padding-bottom: 4px;
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+.segmented {
+  display: inline-flex;
+  max-width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+}
+.segmented-option {
+  position: relative;
+  display: flex;
+}
+.segmented-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.segmented-option span,
+.segmented-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--control) - 2px);
+  padding: 4px 12px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segmented > * + * {
+  border-left: 1px solid var(--rule);
+}
+.segmented-option span:hover,
+.segmented-link:hover {
+  background: var(--wash);
+}
+.segmented-option input:checked + span,
+.segmented-link[aria-current] {
+  background: var(--wash);
+  box-shadow: inset 0 -3px 0 var(--here);
+  font-weight: 600;
+}
+.segmented-option input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+.segmented-option input:disabled + span {
+  background: none;
+  color: var(--ink-2);
+  text-decoration: line-through;
+  cursor: default;
+}
+@media (max-width: 719.98px) {
+  .segmented {
+    display: flex;
+  }
+  .segmented > * {
+    flex: 1;
+    min-width: 0;
+  }
+  .segmented-option span,
+  .segmented-link {
+    min-width: 0;
+    padding-inline: 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .segmented-four {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .segmented-four > :nth-child(3) {
+    border-left: 0;
+  }
+  .segmented-four > :nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+}
+/* On paper only the chosen option is left, as text after its label. */
+@media print {
+  .segmented {
+    display: block;
+    border: 0;
+  }
+  .segmented-option {
+    display: inline;
+    border: 0;
+  }
+  .segmented-option input,
+  .segmented-option input:not(:checked) + span,
+  .segmented-link:not([aria-current]) {
+    display: none;
+  }
+  .segmented-option input:checked + span,
+  .segmented-link[aria-current] {
+    display: inline;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+@media (forced-colors: active) {
+  .segmented-option input:checked + span,
+  .segmented-link[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
+  }
+  .segmented-option input:focus-visible + span {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

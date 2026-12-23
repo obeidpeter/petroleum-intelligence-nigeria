@@ -1,0 +1,47 @@
+.link-list li + li {
+  margin-top: 2px;
+}
+.link-list a {
+  display: inline-block;
+  padding-block: 3px;
+}
+.link-list-steps a {
+  display: block;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+.link-list-steps li:first-child a {
+  border-top: 1px solid var(--rule);
+}
+.link-list-steps b {
+  display: block;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.link-list-steps a:hover b {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.link-list-steps small {
+  display: block;
+  color: var(--ink-2);
+}
+@media (min-width: 720px) {
+  .link-list-two {
+    columns: 2;
+    column-gap: var(--s6);
+  }
+  .link-list-two li {
+    break-inside: avoid;
+  }
+}
+@media (max-width: 719.98px) {
+  .link-list a {
+    padding-block: 10px;
+  }
+  .link-list-steps a {
+    padding-block: 12px;
+  }
+}

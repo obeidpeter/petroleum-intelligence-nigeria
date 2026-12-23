@@ -1,0 +1,26 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3) var(--s4);
+  padding-block: var(--s4);
+}
+.filter-bar-item {
+  flex: 0 1 10.5rem;
+  min-width: 0;
+}
+.filter-bar-fit {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+.filter-bar-wide {
+  flex: 1 1 18rem;
+}
+@media (max-width: 719.98px) {
+  .filter-bar-item {
+    flex: 1 1 100%;
+  }
+  .filter-bar-half {
+    flex: 1 1 40%;
+  }
+}

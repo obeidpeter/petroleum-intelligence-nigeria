@@ -1,0 +1,54 @@
+.fold-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.fold-summary::-webkit-details-marker {
+  display: none;
+}
+.fold-summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 2px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.fold[open] > .fold-summary::before {
+  transform: rotate(45deg);
+}
+.fold-summary:hover {
+  background: var(--wash);
+}
+.fold-content {
+  padding-top: var(--s3);
+}
+@media (min-width: 720px) {
+  .fold-phone > .fold-summary {
+    display: none;
+  }
+  .fold-phone > .fold-content {
+    padding-top: 0;
+  }
+}
+@media print {
+  .fold-summary::before {
+    display: none;
+  }
+}
+/* Paper shows what is closed on the screen. Browsers that do not know the selector print the title.
+   It stands alone, because they drop a whole rule for one unknown selector. */
+@media print {
+  .fold::details-content {
+    display: block;
+    height: auto;
+    content-visibility: visible;
+  }
+}
