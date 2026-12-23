@@ -32,7 +32,12 @@ const facilities = [
     operator: 'Star Deep Water Petroleum',
     capacity: undefined,
   },
-  { id: 'none', name: 'A record with nothing else', operator: undefined, capacity: undefined },
+  {
+    id: 'utorogu-gas-plant',
+    name: 'Utorogu gas plant',
+    operator: undefined,
+    capacity: undefined,
+  },
 ];
 
 /** From the NMDPRA fees of 2024. */
@@ -91,7 +96,12 @@ export default {
           rows={[
             { id: 'oil', name: 'Oil', source: nuprcOil, status: 'provisional' as const },
             { id: 'gas', name: 'Gas', source: nuprcGas, status: 'revised' as const },
-            { id: 'fuel', name: 'Fuel supply', source: factsheet, status: null },
+            {
+              id: 'nmdpra-monthly-factsheet',
+              name: 'Fuel supply',
+              source: factsheet,
+              status: null,
+            },
           ]}
           rowId={({ id }) => id}
           chosen="gas"

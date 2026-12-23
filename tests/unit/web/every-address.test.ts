@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { ChildNode, ParentNode } from 'domhandler';
 import { linkAddress, parseSiteLink } from '../../../src/shared/links.ts';
+import { placesOf } from './places.ts';
 import { openSite, origin, textOf, type Element, type Page, type Site } from './site.ts';
 
 const site = await openSite({ extraPages: 'tests/fixtures/pages' });
@@ -209,6 +210,7 @@ function target(address: string) {
 }
 
 test('every link inside the site leads to a page, a file or a place that exists', async () => {
+  const leadsToRecord = placesOf(site.data);
   const problems = new Set<string>();
   const checked = new Set<string>();
   for (const [address, page] of opened)
@@ -220,6 +222,9 @@ test('every link inside the site leads to a page, a file or a place that exists'
       const id = decodeURIComponent(url.hash.slice(1));
       const missing = awaitedPage(url.pathname);
       if (missing) awaited.add(missing);
+      // Without the page, the record that it is to show can be looked for all the same.
+      if (missing && !leadsToRecord(url)) problems.add(`${address}: ${url.href} names no record`);
+      else if (missing) continue;
       else if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
       // "#main" leads to the part of the page after the header.
       else if (id && !ids.has(id)) problems.add(`${address}: ${url.href} has no such place`);
