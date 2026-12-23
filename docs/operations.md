@@ -23,17 +23,17 @@ Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1` to use the address in `HTTPS_P
 
 ## A published copy: `npm run smoke -- https://site.example`
 
-Checks the page and its files, caching, compression, the security headers, the published months, one answer of the assistant, the answers to wrong requests, `/healthz`, and that a made-up identity opens nothing. It compares with `data/` and `src/worker/headers.ts` in your checkout, so check out the commit that was published first. `--expect-version x` also compares the version in `/healthz`.
+Checks the page and its files, caching, compression, the published figures, one answer of the assistant, the answers to wrong requests, `/healthz`, that a made-up identity opens nothing, and that the security headers come with every one of these answers. It compares with `data/` and `src/worker/headers.ts` in your checkout, so check out the commit that was published first. `--expect-version x` also compares the version in `/healthz`.
 
 Each check prints `pass`, `fail` or `check by hand`. A list of what only a person can check follows, for example that the hosting platform removes an identity that a visitor sends.
 
-| Ends with | When                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| 0         | No check failed                                                                   |
-| 1         | A check failed, or the site did not answer                                        |
-| 2         | The command could not run, for example without an address                         |
-| 3         | The site asks visitors to sign in, so nothing behind the sign-in could be checked |
+| Ends with | When                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| 0         | No check failed                                                                                             |
+| 1         | A check failed, the site did not answer, or another page is at the address                                  |
+| 2         | The command could not run, for example without an address or with a damaged token                           |
+| 3         | The site asks for sign-in, refuses the request or lets only browsers in, so nothing behind that was checked |
 
-To check a site that asks for sign-in, let the hosting platform create an access token, and put it in the environment variable `SITE_ACCESS_TOKEN` for this one command. It is sent only to the address you give, in the header `OAI-Sites-Authorization`. Never store it in a file. Withdraw it afterwards.
+To check a site that asks for sign-in, let the hosting platform create an access token, and put it in the environment variable `SITE_ACCESS_TOKEN` for this one command. It is sent only to the address you give, in the header `OAI-Sites-Authorization`, and never printed. Never store it in a file. Withdraw it afterwards.
 
 To try the command, run `npm run dev` and then `npm run smoke -- http://localhost:3000`.
