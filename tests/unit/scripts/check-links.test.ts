@@ -524,7 +524,7 @@ function redirectWeb(t: TestContext, originFor: (url: URL) => string) {
   );
 }
 
-/** The made-up data uses eight addresses. Five of them are sources, four from one publisher. */
+/** The made-up data uses nine addresses. Five of them are sources, four from one publisher. */
 const allPages = {
   ...Object.fromEntries(
     ['oil', 'gas', 'borders', 'registry'].map((id) => [`/${id}`, answer(200)] as const),
@@ -533,6 +533,7 @@ const allPages = {
   '/': answer(200),
   '/file': answer(200),
   '/alpha': answer(200),
+  '/reports': answer(200),
 };
 const linkOf = async (folder: string, id: string) =>
   ((await readDataFiles(folder))[`sources/${id}.json`] as Entity.Source).link;
@@ -549,7 +550,7 @@ test('the command ends with 1 only when a link that worked is dead now', async (
   redirectWeb(t, () => origin);
   const first = await runLinkCheck(['--write'], folder, policy);
   assert.equal(first.exitCode, 1);
-  assert.match(first.output ?? '', /1 dead, 0 unreachable, 0 not checked, 7 ok\./);
+  assert.match(first.output ?? '', /1 dead, 0 unreachable, 0 not checked, 8 ok\./);
   assert.match(first.output ?? '', /dead now: sources\/oil\.json\./);
   assert.match(first.output ?? '', /Updated 5 files/);
   assert.equal((await linkOf(folder, 'oil')).status, 'dead');
@@ -569,7 +570,7 @@ test('without --write the command changes no file', async (t) => {
   const report = JSON.parse(output) as Record<string, unknown[]>;
   assert.deepEqual(report['newlyDead'], ['sources/oil.json']);
   assert.deepEqual(report['written'], []);
-  assert.equal(report['results']?.length, 8);
+  assert.equal(report['results']?.length, 9);
   assert.equal(await texts(folder), before);
 });
 
@@ -578,7 +579,7 @@ test('a computer without a connection records nothing and says so', async (t) =>
   const before = await texts(folder);
   const { origin } = await site(t, allPages);
   const nowhere = `http://127.0.0.1:${await closedPort()}`;
-  // Nothing answers, or one site of four, such as one inside the same network.
+  // Nothing answers, or one site of five, such as one inside the same network.
   for (const reachable of ['', 'operator.example']) {
     t.mock.restoreAll();
     redirectWeb(t, ({ hostname }) => (hostname === reachable ? origin : nowhere));

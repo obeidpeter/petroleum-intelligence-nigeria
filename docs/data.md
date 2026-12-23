@@ -21,14 +21,15 @@ Every published fact is in `data/`, one file per record. `src/data/schema.ts` li
 | `topics/<id>.json`   | A subject the site does not cover, with the reason and the nearest thing it does cover                    |
 | `geo/`               | The boundary file, and `boundary.json` with its credit, licence and changes                               |
 
-A folder without records does not exist yet. To add a record, add a file. No list, count or test needs a change.
+A folder without records does not exist yet. To add a record, add a file. No list, count or unit test needs a change.
 
 ## Rules
 
 - The name of a file is the `id` of its record: lower-case words joined by hyphens.
 - Dates are `YYYY-MM-DD` and months are `YYYY-MM`. Positions are longitude, then latitude.
-- Text is plain and on one line. HTML tags are refused. Links start with `https:`.
-- An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it.
+- Dates that say when something was checked, published or decided cannot lie in the future. One day is allowed for time zones. `reviewBy`, `effectiveOn` and the days of events may.
+- Text is plain and on one line. HTML tags, two spaces in a row, invisible characters and unusual spaces are refused. Links start with `https:`.
+- An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it. A field that is given twice is refused too.
 
 ## Sources and terms
 
@@ -67,9 +68,10 @@ A row of a fee table keeps the amount and the text as the schedule prints it. An
 - **Use.** Something cites every source and refers to every fee row.
 - **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
 - **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A table from an `aggregates` source has no row or column for a single company, licence, incident, terminal, state or asset.
-- **Figures.** Months are in order and appear once, and none is later than `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it needs a `note`. Once one figure of a series names its release, all of them must, and the release must cover the month.
+- **Figures.** Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it needs a `note`. Once one figure of a series names its release, all of them must, and the release must cover the month.
+- **Units.** `src/data/checks/units.ts` lists the units of series, each with its `quantity`, the ways to show it, and a size that no national figure reaches. A series in a new unit needs an entry there.
 - **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice.
-- **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. An offshore record lists no state. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
+- **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. The mark of a `region` or a `corridor` may be 0.5 degrees away. An offshore record lists no state, and lies in none by more than 0.15 degrees. No asset or layer has the id `all` or `gas`, which name views of the map. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
 - **States.** Each state has one area in the boundary file, and each area has one state.

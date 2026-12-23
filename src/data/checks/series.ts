@@ -1,5 +1,7 @@
+import { periodRange } from '../../shared/periods.ts';
 import type { Series } from '../schema.ts';
 import { fileOf, type Ids, type Parsed, type Report } from './shared.ts';
+import { units, type Display } from './units.ts';
 
 /** A larger change from one published figure to the next needs a note. */
 const largestJump = 0.4;
@@ -9,6 +11,7 @@ const neededSeries = ['combined', 'crude', 'gas', 'domestic'];
 export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, report: Report) {
   for (const series of all) {
     checkMonths(series);
+    checkUnit(series);
     checkPart(series);
   }
   for (const id of neededSeries)
@@ -23,6 +26,9 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     for (const { period, value, note, release: id } of series.observations) {
       if (seen.has(period)) report(file, period, 'the month appears twice');
       else if (period < previous) report(file, period, 'the months are not in order');
+      else if (previous)
+        for (const absent of periodRange(previous, period).slice(1, -1))
+          report(file, absent, 'the month is not listed; add it with the value null');
       seen.add(period);
       previous = period;
       if (value === null) continue;
@@ -44,6 +50,37 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     }
   }
 
+  function checkUnit({ id, unit, quantity, display, observations }: Series) {
+    const file = fileOf('series', { id });
+    const known = Object.hasOwn(units, unit) ? units[unit] : undefined;
+    if (!known) {
+      report(
+        file,
+        'unit',
+        `"${unit}" is not one of ${Object.keys(units).join(', ')}; correct it, or add the unit to src/data/checks/units.ts`,
+      );
+      return;
+    }
+    if (quantity !== known.quantity)
+      report(file, 'quantity', `a figure in ${unit} is a ${known.quantity}, not a ${quantity}`);
+    if (
+      !known.displays.some(
+        ({ unit, divisor, perDay = false }) =>
+          unit === display.unit &&
+          divisor === display.divisor &&
+          perDay === (display.perDay ?? false),
+      )
+    )
+      report(
+        file,
+        'display',
+        `${unit} is shown as ${known.displays.map(describeDisplay).join(' or ')}`,
+      );
+    for (const { period, value } of observations)
+      if (value !== null && value > known.largest)
+        report(file, period, `${value} is too large for a national figure in ${unit}`);
+  }
+
   function checkPart(part: Series) {
     if (part.partOf === undefined) return;
     const file = fileOf('series', part);
@@ -59,3 +96,6 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     }
   }
 }
+
+const describeDisplay = ({ unit, divisor, perDay }: Display) =>
+  `"${unit}" with the divisor ${divisor}${perDay ? ' and perDay' : ''}`;

@@ -1,10 +1,13 @@
 // The states with their shapes, the layers of the map and the records on it.
 import type { Asset, Layer } from '../schema.ts';
-import { distanceTo, isInNigeriaBox, nigeria } from '../geometry.ts';
+import { isInNigeriaBox, locate, nigeria } from '../geometry.ts';
 import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
 
-/** How far outside its state an onshore record may lie, in degrees. The borders are simplified. */
-const borderTolerance = 0.15;
+/**
+ * How far on the wrong side of a border a mark may lie, in degrees. The borders are simplified. The
+ * mark of a region or a corridor is only near what it stands for.
+ */
+const borderTolerance = { site: 0.15, locality: 0.15, region: 0.5, corridor: 0.5 };
 /** "Operating" needs a source from this day or later. */
 const recentFrom = '2025-01-01';
 
@@ -90,20 +93,26 @@ export function checkAssets(data: Parsed, report: Report) {
     if (precision === 'site' && !isMeasured)
       tell('precision', `a position found by "${location.method}" is not a site`);
 
+    const areas = (data.boundaries?.features ?? []).map(({ geometry, properties }) => ({
+      name: properties.name,
+      ...locate(geometry, point),
+    }));
     if (offshore) {
       if (asset.states.length) tell('states', 'an offshore record lies in no state');
+      const state = areas.find((area) => area.inside && area.fromBorder > borderTolerance.site);
+      if (state)
+        tell('point', `[${point.join(', ')}] lies in ${state.name}, but the record is offshore`);
       return;
     }
     if (!asset.states.length) tell('states', 'an onshore record needs a state');
-    if (precision !== 'site' && precision !== 'locality') return;
     const names = data.states
       .filter((state) => asset.states.includes(state.id))
       .map((state) => state.boundaryName);
-    const distances = (data.boundaries?.features ?? [])
-      .filter((feature) => names.includes(feature.properties.name))
-      .map((feature) => distanceTo(feature.geometry, point));
+    const distances = areas
+      .filter((area) => names.includes(area.name))
+      .map((area) => (area.inside ? 0 : area.fromBorder));
     const nearest = Math.min(...distances);
-    if (distances.length && nearest > borderTolerance)
+    if (distances.length && nearest > borderTolerance[precision])
       tell(
         'point',
         `[${point.join(', ')}] is ${nearest.toFixed(2)} degrees outside ${names.join(', ')}`,

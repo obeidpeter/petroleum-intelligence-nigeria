@@ -179,6 +179,16 @@ const faults: Fault[] = [
     crude((series) => (series.unit = ' kb/d')),
     /unit: starts or ends with a space/,
   ],
+  [
+    'two spaces in a row',
+    mmscf((term) => term.aliases.push('gas  volume')),
+    /mmscf\.json, aliases\[1\]: contains two spaces in a row/,
+  ],
+  ...['gas\u200bvolume', 'gas\u00advolume', '\ufeffgas', 'gas\u00a0volume'].map((alias): Fault => [
+    `the characters ${JSON.stringify(alias)}`,
+    mmscf((term) => term.aliases.push(alias)),
+    /mmscf\.json, aliases\[1\]: contains an invisible character or an unusual space/,
+  ]),
   ['a line break', crude((series) => (series.method = 'a\nb')), /method: contains a line break/],
   [
     'an unclosed tag',
@@ -191,6 +201,31 @@ const faults: Fault[] = [
     'an impossible date',
     oilReport((s) => (s.checkedOn = '2025-02-30')),
     /checkedOn: is not a date/,
+  ],
+  [
+    'a future check of a source',
+    oilReport((s) => (s.checkedOn = '2999-01-01')),
+    /oil\.json, checkedOn: 2999-01-01 is in the future/,
+  ],
+  [
+    'a future decision about terms',
+    oilReport((s) => (s.terms.decidedOn = '2999-01-01')),
+    /oil\.json, terms\.decidedOn: 2999-01-01 is in the future/,
+  ],
+  [
+    'a future check of an asset',
+    alpha((asset) => Object.assign(asset, { lastVerified: '2999-01-01', reviewBy: '2999-02-01' })),
+    /alpha\.json, lastVerified: 2999-01-01 is in the future/,
+  ],
+  [
+    'evidence from the future',
+    alpha((asset) => (evidence(asset).date = '2999-01-01')),
+    /alpha\.json, evidence\[0\]\.date: 2999-01-01 is in the future/,
+  ],
+  [
+    'a future review of a route',
+    shop((route) => (route.reviewedOn = '2999-01-01')),
+    /shop\.json, reviewedOn: 2999-01-01 is in the future/,
   ],
   ['an id with capitals', crude((series) => (series.source = 'Oil')), /source: is not an id/],
 
@@ -294,6 +329,11 @@ const faults: Fault[] = [
       files['assets/terminal.json'] = { ...(files['assets/alpha.json'] as object), id: 'terminal' };
     },
     /assets\/terminal\.json, id: "terminal" already names a layer/,
+  ],
+  [
+    'a layer named like a view of the map',
+    terminal((layers) => layers.push({ ...layers[0]!, id: 'gas', shape: 'star' })),
+    /layers\.json, \[1\]\.id: "gas" already names a view of the map/,
   ],
   [
     'a table named like a series',
@@ -425,6 +465,16 @@ const faults: Fault[] = [
     ),
     /route\[1\]: .* outside Nigeria/,
   ],
+  [
+    'an offshore point on land',
+    alpha((asset) => Object.assign(asset, { offshore: true, states: [], point: [7.4, 4.8] })),
+    /point: \[7\.4, 4\.8\] lies in Rivers, but the record is offshore/,
+  ],
+  ...(['region', 'corridor'] as const).map((precision): Fault => [
+    `the mark of a ${precision} in another state`,
+    alpha((asset) => Object.assign(asset, { precision, point: [7, 3.4] })),
+    /point: \[7, 3\.4\] is 0\.60 degrees outside Rivers/,
+  ]),
   ['an onshore asset without a state', alpha((asset) => (asset.states = [])), /needs a state/],
   [
     'an offshore asset with a state',
@@ -664,6 +714,31 @@ const faults: Fault[] = [
     crude((series) => (row(series).value = -5)),
     /observations\[0\]\.value: Too/,
   ],
+  [
+    'an absent month',
+    gas((series) => series.observations.splice(1, 1)),
+    /gas\.json, 2025-02: the month is not listed; add it with the value null/,
+  ],
+  [
+    'an unknown unit',
+    crude((series) => (series.unit = 'kbd')),
+    /unit: "kbd" is not one of kb\/d, MMSCF/,
+  ],
+  [
+    'a unit of another quantity',
+    crude((series) => (series.unit = 'MMSCF')),
+    /quantity: a figure in MMSCF is a volume, not a rate/,
+  ],
+  [
+    'a wrong divisor',
+    gas((series) => (series.display.divisor = 1)),
+    /display: MMSCF is shown as "Bscf\/d" with the divisor 1000 and perDay/,
+  ],
+  [
+    'figures a thousand times too large',
+    gas((series) => series.observations.forEach((item) => (item.value! *= 10_000))),
+    /gas\.json, 2025-01: 2000000 is too large for a national figure in MMSCF/,
+  ],
   ['no figure', crude((series) => (row(series).value = null)), /value: does not fit the status/],
   ['a figure marked missing', crude((s) => (row(s).status = 'missing')), /value: does not fit the/],
   [
@@ -700,9 +775,9 @@ const faults: Fault[] = [
   ],
 ];
 
-const problemsOf = (files: DataFiles): string[] => {
+const problemsOf = (files: DataFiles, today?: string): string[] => {
   try {
-    validate(files);
+    validate(files, today);
     return [];
   } catch (error) {
     if (error instanceof DataError) return error.problems;
@@ -725,11 +800,39 @@ for (const [name, edit, problem] of faults)
     );
   });
 
+test('a mistyped year in checkedOn does not let in a figure for a month to come', () => {
+  const files = makeFiles();
+  change<Entity.Site>(files, 'site.json', (site) => (site.checkedOn = '2026-04-02'));
+  gas((series) =>
+    series.observations.push(
+      { period: '2025-04', value: null, status: 'not_yet_published' },
+      { period: '2025-05', value: 230, status: 'reported' },
+    ),
+  )(files);
+  assert.deepEqual(problemsOf(files, '2025-04-03'), [
+    'site.json, checkedOn: 2026-04-02 is in the future',
+  ]);
+  assert.deepEqual(problemsOf(files, '2026-04-02'), []);
+});
+
+test('dates that lie ahead are not limited', () => {
+  const files = makeFiles();
+  withEvent({ yearly: '01-31', date: '2999-01-31' })(files);
+  withFees({ effectiveOn: '2999-01-01' })(files);
+  alpha((asset) => (asset.reviewBy = '2999-01-01'))(files);
+  assert.deepEqual(problemsOf(files, '2025-04-02'), []);
+});
+
 test('a permitted exception passes', () => {
   const files = makeFiles();
   gas((series) => Object.assign(row(series, 1), { value: 290, note: 'A plant opened.' }))(files);
   alpha((asset) => Object.assign(asset, { status: 'idle', statusAsOf: '2025-01-01' }))(files);
   alpha((asset) => (asset.point = [6.9, 5.05]))(files); // Just outside the simplified border.
+  files['assets/beta.json'] = {
+    ...(files['assets/alpha.json'] as Entity.Asset),
+    ...{ id: 'beta', name: 'Beta', aliases: [], states: [], offshore: true },
+    point: [7.9, 4.1], // At the mouth of a river, just inside the simplified border.
+  };
   shop((route) => (route.promise = 'Costs < 5 and > 3 are fine.'))(files);
   assert.deepEqual(problemsOf(files), []);
 });

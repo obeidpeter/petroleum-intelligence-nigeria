@@ -3,6 +3,27 @@ import { join, relative, sep } from 'node:path';
 import type { Data } from './schema.ts';
 import { DataError, describeProblem, validate, type DataFiles, type Problem } from './validate.ts';
 
+/**
+ * Reads JSON. JSON.parse() lets a field that is given twice pass and keeps the last value, so that
+ * is refused here. Throws a SyntaxError.
+ */
+export function parseJson(text: string): unknown {
+  const value: unknown = JSON.parse(text);
+  // The text is JSON, so a string before a colon is the name of a field.
+  const open: Set<string>[] = [];
+  for (const [token, name, colon] of text.matchAll(/("(?:[^"\\]|\\.)*")\s*(:)?|[{}]/g)) {
+    if (token === '{') open.push(new Set());
+    else if (token === '}') open.pop();
+    else if (name && colon) {
+      const names = open.at(-1);
+      const key = JSON.parse(name) as string;
+      if (names?.has(key)) throw new SyntaxError(`the field "${key}" is given twice`);
+      names?.add(key);
+    }
+  }
+  return value;
+}
+
 /** Reads every file in a folder laid out like data/. Names that start with a dot are skipped. */
 export async function readFolder(
   folder: string,
@@ -15,7 +36,7 @@ export async function readFolder(
   const files: DataFiles = {};
   for (const path of paths)
     try {
-      files[path] = JSON.parse(await readFile(join(folder, path), 'utf8'));
+      files[path] = parseJson(await readFile(join(folder, path), 'utf8'));
     } catch (error) {
       if (!(error instanceof SyntaxError)) throw error;
       problems.push({ file: path, field: '', message: `is not valid JSON: ${error.message}` });
