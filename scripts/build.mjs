@@ -1,7 +1,9 @@
-import { readFile, mkdir, writeFile } from 'node:fs/promises';
+import { readFile, mkdir, rm, writeFile } from 'node:fs/promises';
 import { Buffer } from 'node:buffer';
 
 const root = new URL('../', import.meta.url);
+// Remove the old output first, so a failed build leaves nothing for the tests to pass against.
+await rm(new URL('dist/', root), { recursive: true, force: true });
 const read = path => readFile(new URL(path, root));
 const json = async path => JSON.parse(await read(path));
 const manifest = await json('.openai/hosting.json');

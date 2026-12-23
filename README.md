@@ -4,13 +4,16 @@ Owner-private Sites pilot for ministry review. The published content uses public
 
 ## Run the pilot
 
-Use Node.js 22 or later. There are no runtime dependencies to install.
+Use Node.js 22.18 or later. The dependencies are development tools only; nothing is installed at runtime.
 
 ```sh
+npm ci
 npm run build
 npm test
 npm run dev
 ```
+
+`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle.
 
 The build validates the source, status, period and value of each series, checks crude and combined oil consistency, verifies the gas relationship, checks atlas and founder references, and bundles the Cloudflare Worker deployment. Development serves the compiled output. A narrow viewport QA iframe is available locally at `/__qa/mobile`. Build again after edits.
 
