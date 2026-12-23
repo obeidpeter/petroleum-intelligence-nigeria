@@ -284,8 +284,10 @@ export const rules: readonly Rule[] = [
     },
   ),
   read(
-    `${notAsked}((N#|an?) ${unit} (ago|back)|((N#|an?) )?${unit} {before|earlier|prior|previously|after|later|afterwards}(?=[,;]|$| (${joint}|${comparing})\\b))`,
-    ([text, side], today) => {
+    `${notAsked}((N#|an?) ${unit} (ago|back)|((N#|an?) )?${unit} {before|earlier|prior|previously|after|later|afterwards}(?=[,;]|$| (${joint}|${comparing})\\b| (for|in|of) {\\w+}))`,
+    ([text, side, next], today) => {
+      // "June and the month before for crude oil", but not "the month before in June".
+      if (next && !today.isFigure(next)) return undefined;
       const { count, size, length } = amountIn(text);
       if (!side)
         return size < 12
