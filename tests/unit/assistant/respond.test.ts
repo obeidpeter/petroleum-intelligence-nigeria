@@ -334,6 +334,14 @@ test('words for lists, figures and periods', () => {
     'October 2026, the latest published month',
   );
   assert.equal(
+    periodText({ form: 'before-latest', months: 1 }, ['2026-09'], crude),
+    'September 2026, the month before the latest published one',
+  );
+  assert.equal(
+    periodText({ form: 'before-latest', months: 12 }, ['2025-10'], crude),
+    'October 2025',
+  );
+  assert.equal(
     periodText({ form: 'span', from: '2026-01', to: '2026-03', label: 'Q1 2026' }, span, crude),
     'Q1 2026 (January to March 2026)',
   );

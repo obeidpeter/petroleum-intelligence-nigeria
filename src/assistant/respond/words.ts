@@ -70,6 +70,8 @@ export function periodText(
 ): string {
   const names = formatPeriods(months);
   if (period?.form === 'latest') return `${names}, the latest published month`;
+  if (period?.form === 'before-latest' && period.months === 1)
+    return `${names}, the month before the latest published one`;
   if (period?.form === 'span' && period.label) return `${period.label} (${names})`;
   const isAll = months[0] === view.first && months.at(-1) === view.latest;
   return !period && isAll && months.length > 1 ? `${names}, every month on this site` : names;
