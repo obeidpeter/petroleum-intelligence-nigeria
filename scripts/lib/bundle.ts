@@ -10,6 +10,7 @@ import { DataError, describeProblem } from '../../src/data/validate.ts';
 import { notFoundPage } from '../../src/worker/static-files.ts';
 import { checkExtractors } from './extractors.ts';
 import { writeIndexes } from './indexes.ts';
+import { writeWords } from './words.ts';
 import { FileCollection } from './static-files.ts';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -45,6 +46,7 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   const unknown = checkExtractors(data.releases, root);
   if (unknown.length) throw new DataError(unknown.map(describeProblem));
   await writeIndexes(root);
+  await writeWords(root);
 
   const client = await bundleClient();
   const files = new FileCollection();

@@ -1,6 +1,5 @@
 // The one place where overlapping spans are settled.
 import type { Context, Question, Span, SpanType, Tagger } from '../contract.ts';
-import { overlaps } from './span.ts';
 
 interface Tagged {
   span: Span;
@@ -17,6 +16,9 @@ interface Tagged {
  * 3. Equally long spans stay together. "Condensate" is a measure and a glossary term, and the
  *    intents compete for it. This cannot hide a misunderstanding, because an answer has to use a
  *    span for every word.
+ * 4. A transparent span, which is a name made of ordinary words, never removes one that is not:
+ *    the glossary term "daily average" leaves the operation "average" in place. It is removed by a
+ *    longer transparent span and by a longer proper name, and by nothing else.
  */
 export function resolveOverlaps(
   all: readonly Tagged[],
@@ -31,23 +33,51 @@ export function resolveOverlaps(
     if (own === undefined) return other === 'rival';
     return own === 'own' && other !== 'own';
   };
+  const rivals = rivalsOf(all);
   for (const a of all)
-    for (const b of all)
-      if (a.span !== b.span && a.tagger !== b.tagger && overlaps(a.span, b.span) && beats(a, b))
+    for (const b of rivals(a))
+      if (a.tagger !== b.tagger && beats(a, b))
         settled.set(b.span, (settled.get(b.span) ?? new Set()).add(a.span));
 
-  const kept: Span[] = [];
-  const bySize = all.map(({ span }) => span).sort((a, b) => b.tokens.length - a.tokens.length);
+  const kept = new Set<Span>();
+  const bySize = all.toSorted((a, b) => b.span.tokens.length - a.span.tokens.length);
   const losesTo = (span: Span, rival: Span) => {
     if (settled.get(span)?.has(rival)) return true;
     if (settled.get(rival)?.has(span)) return false;
-    return rival.tokens.length > span.tokens.length && overlaps(span, rival);
+    if (rival.transparent && !span.transparent) return false;
+    if (span.transparent && !rival.transparent && !isProperName(rival)) return false;
+    return rival.tokens.length > span.tokens.length;
   };
   // A span that lost to a kept one is out. One that lost only to a span that is out itself stays.
-  for (const span of bySize.toSorted((a, b) => Number(settled.has(a)) - Number(settled.has(b))))
-    if (!kept.some((rival) => losesTo(span, rival))) kept.push(span);
-  return kept.sort((a, b) => a.start - b.start || a.end - b.end || compareTypes(a.type, b.type));
+  for (const item of bySize.toSorted(
+    (a, b) => Number(settled.has(a.span)) - Number(settled.has(b.span)),
+  ))
+    if (!rivals(item).some(({ span }) => kept.has(span) && losesTo(item.span, span)))
+      kept.add(item.span);
+  return [...kept].sort(
+    (a, b) => a.start - b.start || a.end - b.end || compareTypes(a.type, b.type),
+  );
 }
+
+/** The other spans over the same words. Looked up by word, because a question can have hundreds. */
+function rivalsOf(all: readonly Tagged[]): (item: Tagged) => Tagged[] {
+  const byToken = new Map<number, Tagged[]>();
+  for (const item of all)
+    for (const token of item.span.tokens) {
+      const own = byToken.get(token);
+      if (own) own.push(item);
+      else byToken.set(token, [item]);
+    }
+  return (item) => [
+    ...new Set(
+      item.span.tokens.flatMap((token) =>
+        (byToken.get(token) ?? []).filter(({ span }) => span !== item.span),
+      ),
+    ),
+  ];
+}
+
+const isProperName = ({ type }: Span) => type === 'entity' || type === 'place';
 
 const compareTypes = (a: SpanType, b: SpanType) => (a < b ? -1 : a > b ? 1 : 0);
 

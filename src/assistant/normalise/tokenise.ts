@@ -1,13 +1,23 @@
 import type { Token } from '../contract.ts';
-import { attachedUnits, contractions, signWords } from '../lexicon/synonyms.ts';
+import { attachedUnits, contractions, meaningfulSigns, signWords } from '../lexicon/synonyms.ts';
 import { toPlain } from './plain.ts';
 
 /**
  * In this order: initials with dots ("D.P.R."), a number ("1,687.71"), a word with letters or
- * digits and any apostrophes in it, and a sign that is read as a word.
+ * digits and any apostrophes in it, and a sign that says something.
  */
-const pieces =
-  /(?<![\p{L}\p{N}])\p{L}(?:\.\p{L})+(?![\p{L}\p{N}])\.?|(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?|[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*|[%&+₦$€£]/gu;
+const pieces = new RegExp(
+  [
+    /(?<![\p{L}\p{N}])\p{L}(?:\.\p{L})+(?![\p{L}\p{N}])\.?/u,
+    /(?:\d{1,3}(?:,\d{3})+(?!\d)|\d+)(?:\.\d+)?/,
+    /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/u,
+    /[%&+]/,
+    meaningfulSigns,
+  ]
+    .map(({ source }) => source)
+    .join('|'),
+  'gu',
+);
 
 interface Piece {
   text: string;

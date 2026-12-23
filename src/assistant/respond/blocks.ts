@@ -2,15 +2,19 @@
 import { formatPeriod } from '../../shared/periods.ts';
 import { dailyAverage } from '../../shared/units.ts';
 import type { Measure } from '../../shared/measures.ts';
-import type { Block, Calculation, Context, Point } from '../contract.ts';
-import { figure, lowerFirst } from './words.ts';
+import type { Block, Calculation, Cell, Context, Point } from '../contract.ts';
+import { figure, nameInText } from './words.ts';
 
 /** The large figure of an answer: one published month. */
-export const statOf = ({ name, unit }: Measure, { month, value, status }: Point): Block => ({
+export const statOf = (
+  { name, unit, digits }: Measure,
+  { month, value, status }: Point,
+): Block => ({
   type: 'stat',
   label: name,
   value,
   unit,
+  digits,
   period: month,
   status,
 });
@@ -21,7 +25,9 @@ export function calcOf(label: string, text: string, result: Calculation): Block 
     type: 'calc',
     label,
     text,
-    ...(result.value === null ? {} : { value: result.value, unit: result.unit }),
+    ...(result.value === null
+      ? {}
+      : { value: result.value, unit: result.unit, digits: result.digits }),
   };
 }
 
@@ -40,8 +46,41 @@ export function inDisplayUnit({ unit, display }: Measure, { month, value }: Poin
         : `This is ${text}.`,
       value: Number(amount.toFixed(digits)),
       unit: display.unit,
+      digits,
     },
   ];
+}
+
+/**
+ * The figures behind one or more results as a table: a row for each month asked for, a column for
+ * each measure, and an empty cell where a month has no figure.
+ */
+export function monthsTable(
+  label: string,
+  results: readonly Calculation[],
+  { measures }: Context,
+): Block {
+  const months = [...new Set(results.flatMap((result) => result.asked))].sort();
+  const views = [...new Set(results.flatMap((result) => result.measures))].flatMap(
+    (id) => measures.get(id) ?? [],
+  );
+  return {
+    type: 'table',
+    label,
+    columns: [
+      { label: 'Month', kind: 'month' },
+      ...views.map(({ measure: { shortName, unit, digits } }) => ({
+        label: shortName,
+        kind: 'number' as const,
+        unit,
+        digits,
+      })),
+    ],
+    rows: months.map((month): Cell[] => [
+      month,
+      ...views.map(({ points }) => points.get(month)?.value ?? null),
+    ]),
+  };
 }
 
 /** How a derived measure came about, with the two figures behind it. Nothing for a stored one. */
@@ -56,7 +95,7 @@ export function workingOf(
     const point = view?.points.get(month);
     if (!view || !point) throw new Error(`${name} has a figure for ${month}, but ${id} has none`);
     const { unit, digits } = view.measure;
-    return { name: lowerFirst(view.measure.name), text: figure(point.value, unit, digits) };
+    return { name: nameInText(view.measure), text: figure(point.value, unit, digits) };
   };
   const [first, second] =
     formula.kind === 'share'

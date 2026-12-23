@@ -3,6 +3,7 @@ import test from 'node:test';
 import type { Entry } from '../../../src/assistant/contract.ts';
 import { listBodies } from '../../../src/assistant/lexicon/bodies.ts';
 import { buildLexicon } from '../../../src/assistant/lexicon/index.ts';
+import { readName } from '../../../src/assistant/lexicon/names.ts';
 import { rootOf } from '../../../src/assistant/lexicon/roots.ts';
 import {
   closestWords,
@@ -10,6 +11,9 @@ import {
   Vocabulary,
 } from '../../../src/assistant/lexicon/spelling.ts';
 import { readQuestion } from '../../../src/assistant/normalise/index.ts';
+import { applySynonyms } from '../../../src/assistant/normalise/synonyms.ts';
+import { tokenise } from '../../../src/assistant/normalise/tokenise.ts';
+import { allKinds, recordsOf } from '../../../src/shared/kinds.ts';
 import { listMeasures } from '../../../src/shared/measures.ts';
 import type { Entity, SiteData } from '../../../src/shared/types.ts';
 import { largeContext, largeData } from '../../fixtures/assistant.ts';
@@ -36,30 +40,28 @@ const withData = (changes: Partial<SiteData>, words: string[] = []) => {
   return buildLexicon(data, listMeasures(data), words);
 };
 
-test('every name in the data can be found by its words', () => {
-  const kinds: [Entry['kind'], { id: string }[], (item: never) => string][] = [
-    ['measure', [...largeContext.measures.values()].map((view) => view.measure), nameOf('name')],
-    ['asset', largeData.assets, nameOf('name')],
-    ['route', largeData.routes, nameOf('name')],
-    ['term', largeData.glossary, nameOf('term')],
-    ['guide', largeData.guide, nameOf('title')],
-    ['event', largeData.calendar, nameOf('title')],
-    ['block', largeData.blocks, nameOf('name')],
-    ['table', largeData.tables, nameOf('title')],
-    ['topic', largeData.topics, nameOf('label')],
-    ['state', largeData.states, nameOf('name')],
-    ['layer', largeData.layers, nameOf('label')],
-  ];
-  for (const [kind, items, name] of kinds)
-    for (const item of items) {
-      const [longest] = find(`about ${name(item as never)}`, [kind]);
-      assert.ok(longest?.ids.includes(item.id), `${kind} ${item.id}`);
-    }
+test('every name of every kind of record is found by its words', () => {
+  // The kinds come from one list, so a new kind of content is known here without another change.
+  for (const [kind] of allKinds) {
+    const records = recordsOf(largeData, kind);
+    assert.ok(records.length, `the made-up data has no ${kind}`);
+    for (const { id, names, aliases } of records)
+      for (const name of [...names, ...aliases]) {
+        const [longest] = find(`about ${name}`, [kind]);
+        assert.ok(longest?.ids.includes(id), `${kind}/${id}: ${name}`);
+      }
+  }
 });
 
-function nameOf(field: string) {
-  return (item: never) => item[field] as string;
-}
+test('plain names take a short cut, and come out the same', () => {
+  for (const [kind] of allKinds)
+    for (const { names, aliases } of recordsOf(largeData, kind))
+      for (const name of [...names, ...aliases]) {
+        const long = applySynonyms(tokenise(name)).map(({ text, surface }) => ({ text, surface }));
+        const short = readName(name).map(({ text, surface }) => ({ text, surface }));
+        assert.deepEqual(short, long, name);
+      }
+});
 
 test('names are found at every length, the longest first', () => {
   assert.deepEqual(find('crude oil production in June', ['measure']), [
@@ -202,6 +204,14 @@ test('ordinary words, companies and countries are never taken for a name', () =>
   const own = withData({ glossary: [{ ...firstTerm, definition: 'Called petrel.' }] });
   assert.ok(own.isKnown('petrel'));
   assert.ok(!lexicon.isKnown('petrel'));
+});
+
+test('words that came close to a month or a measure are known', () => {
+  // Each of these was once read as June, March, September, share, production or Nigeria.
+  const words =
+    'jude jane juno augustine marcy mary shane marsh swept slept shale condense productive prise ' +
+    'nigerien fixtures daisy';
+  for (const word of words.split(' ')) assert.ok(lexicon.isKnown(word), word);
 });
 
 test('a misspelt word is never read as one that changes nothing', () => {

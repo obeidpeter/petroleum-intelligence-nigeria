@@ -1,6 +1,6 @@
 # The assistant
 
-`answer(data, question, { now, role })` in `src/assistant/index.ts` answers one question from the records in `data/`. It calls no service, reads no clock and changes nothing, so the same input always gives the same answer.
+`answer(data, question, { now, role, onError })` in `src/assistant/index.ts` answers one question from the records in `data/`. It calls no service, reads no clock and changes nothing, so the same input always gives the same answer. A mistake in the code is thrown, unless `onError` is given: then it is reported there and the visitor gets a refusal.
 
 The site still uses the first assistant, in `src/assistant/legacy/`. This page is about the one that replaces it.
 
@@ -8,50 +8,110 @@ The site still uses the first assistant, in `src/assistant/legacy/`. This page i
 
 ## From a question to an answer
 
-| Step                 | Where                | What happens                                                                                                                                                |
-| -------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Read the words    | `normalise/`         | The text becomes tokens. Each keeps its place in the original. Misspelt words are corrected, then synonyms replaced                                         |
-| 2. Tag               | `taggers/<name>/`    | Each tagger returns spans: words with a meaning, such as a measure or a month                                                                               |
-| 3. Settle overlaps   | `taggers/resolve.ts` | Where spans of several taggers cover the same words, the longer one stays, unless a tagger decides otherwise                                                |
-| 4. Score             | `intents/<name>/`    | Every intent says how well the question fits and which spans its answer takes into account. The highest score goes first, then the higher priority          |
-| 5. Account for words | `account/`           | Every other word must be one that changes nothing. A state, a year, "by Shell" or "median" that the intent did not use stops the answer, whatever the score |
-| 6. Answer            | `intents/<name>/`    | The intent works out the reply with `engine/` and hands over a draft                                                                                        |
-| 7. Respond           | `respond/`           | The draft is checked, and gets its sources, coverage line, method notes and links                                                                           |
+| Step                 | Where                | What happens                                                                                                                                                   |
+| -------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Read the words    | `normalise/`         | The text becomes tokens. Each keeps its place in the original. Misspelt words are corrected, then synonyms replaced                                            |
+| 2. Tag               | `taggers/<name>/`    | Each tagger returns spans: words with a meaning, such as a measure or a month                                                                                  |
+| 3. Settle overlaps   | `taggers/resolve.ts` | Where spans of several taggers cover the same words, the longer one stays. See [Names of ordinary words](#names-of-ordinary-words) for the exception           |
+| 4. Score             | `intents/<name>/`    | Every intent says how well the question fits and which spans its reply takes into account. The highest score goes first, then the higher priority              |
+| 5. Reply             | `intents/<name>/`    | The intent works out the reply with `engine/` and hands over a draft                                                                                           |
+| 6. Check the promise | `intents/promise.ts` | Every measure and month that the intent said it uses must be in the draft, and every figure must come from a calculation. Anything else is thrown as a mistake |
+| 7. Account for words | `account/`           | Every other word must belong to a phrase that changes nothing. A state, a year, "by Shell" or "median" that the intent did not use stops the reply             |
+| 8. Try the options   | `pipeline.ts`        | A question back offers only questions that get an answer or a refusal of their own when they are asked. With fewer than two of them, it becomes a refusal      |
+| 9. Respond           | `respond/`           | The draft is checked, and gets its sources, coverage line, notes on months, method and links                                                                   |
 
-`contract.ts` has the types of everything that is passed on. To see all steps for a question, call `trace()` from `pipeline.ts`.
+When a word stops a reply, the next intent is asked. It may answer only when it accounts for every word, and refuse only when its score is within `reach` (0.25) of the one that was stopped. Otherwise "oil production by Shell" would get the definition of oil. When nobody may reply, `account/refuse.ts` says which words stood in the way, what was understood, and links the records that the question names.
+
+`contract.ts` has the types of everything that is passed on, and says what each field means. To see all steps for a question, call `trace()` from `pipeline.ts`.
 
 ## Who owns what
 
-Work on one module needs its own folder, its tests in the same place under `tests/unit/assistant/`, and its questions in `tests/golden/`. Everything else is shared: change it in a commit of its own, and run all golden questions before and after.
+The parts below are finished and shared. Change one in a commit of its own, and run all golden questions before and after.
 
-| Module                          | Owns                                                                                                           |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `contract.ts`                   | The shapes that modules hand to each other, and the response                                                   |
-| `pipeline.ts`, `index.ts`       | The order of the steps, and what is prepared once for a dataset                                                |
-| `normalise/`                    | From text to tokens, and back to the place in the text                                                         |
-| `lexicon/synonyms.ts`           | Words that mean the same, everyday Nigerian English, short forms, contractions, what "oil" alone means         |
-| `lexicon/words.ts`              | What an ordinary word does in a question: nothing, speak of time, ask for a calculation                        |
-| `lexicon/common-words.ts`       | Correctly spelt words, and companies and countries, that must not be taken for a misspelt name                 |
-| `lexicon/` (the rest)           | Names from the records, careful spelling, and bodies                                                           |
-| `taggers/measures/`             | Which measure is meant. Complete                                                                               |
-| `taggers/periods/`              | Which months are meant. A first version: "latest" and single months. All other time is marked as unread        |
-| `taggers/operations/`           | Which calculation is asked for. A first version: single words                                                  |
-| `taggers/polarity/`             | What "not" and "excluding" cover. A first version                                                              |
-| `src/shared/measures.ts`        | The list of stored and derived measures, which the pages use too                                               |
-| `engine/`                       | Every calculation, and which months a period means for a measure                                               |
-| `account/`                      | Which words stop an answer, and the refusal that names them                                                    |
-| `intents/arbitrate.ts`          | Which intent answers                                                                                           |
-| `intents/figure/`               | One figure: the latest or that of one month. Also asks back when the measure is unclear. The example to follow |
-| `respond/words.ts`, `blocks.ts` | The words for figures, months, changes and headings                                                            |
-| `respond/index.ts`              | The rules every reply has to keep                                                                              |
+| Part                                                   | Owns                                                                                             |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                     |
+| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                  |
+| `normalise/`                                           | From text to tokens, and back to the place in the text                                           |
+| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means |
+| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure    |
+| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                           |
+| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name      |
+| `lexicon/places.ts`                                    | The Niger Delta and other countries                                                              |
+| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                             |
+| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                 |
+| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                         |
+| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                      |
+| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both  |
+| `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
+| `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
+| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
+| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
+
+Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
+
+| Module                                                          | Folders                                       | Priority |
+| --------------------------------------------------------------- | --------------------------------------------- | -------- |
+| Restricted records                                              | `intents/restricted/`                         | 95       |
+| How the oil figures were reconciled                             | `intents/reconciliation/`                     | 90       |
+| Subjects the site does not cover                                | `intents/uncovered/`                          | 85       |
+| Several measures or several months in one reply                 | `intents/several/`                            | 75       |
+| Shares, derived measures and other units                        | `intents/share/`, `taggers/units/`            | 70       |
+| Highest, lowest, ranking, average, total, change and trend      | `intents/calculation/`, `taggers/operations/` | 65       |
+| One figure. Finished                                            | `intents/figure/`                             | 50       |
+| Every form of time: quarters, years, spans, "last three months" | `taggers/periods/`                            |          |
+| Records on the map, and states                                  | `intents/places/`                             | 45       |
+| Business routes                                                 | `intents/routes/`                             | 42       |
+| Regulators, agencies and companies                              | `intents/regulators/`                         | 40       |
+| Guide, calendar, blocks, tables and fees                        | `intents/content/`                            | 35       |
+| Glossary                                                        | `intents/glossary/`                           | 30       |
+| The site itself, its data and its limits                        | `intents/site/`                               | 25       |
+| Greetings, thanks and help                                      | `intents/help/`, `taggers/smalltalk/`         | 15       |
+
+`taggers/periods/` and `taggers/operations/` hold small first versions. The first reads "latest", "on record" and single months, and marks all other time as `unread`. The second knows single words, and marks the rest as `unsupported`. Their owners replace the files and keep the types in `contract.ts`. `taggers/units/` and `taggers/smalltalk/` do not exist yet; their types do.
+
+The priority settles two intents with the same score: calculations before lookups, and lookups before definitions. The numbers are fixed: a test compares every intent with this table. For everything else use the step in `intents/confidence.ts` that is true.
+
+### Agreed between modules
+
+- **"What does X mean", "what is meant by X", "meaning of X", "what does X stand for"** is a question span `meaning`. It is never an average, although "mean" is in it.
+- **"What is X"**, without a word such as "production" or "price", asks for the meaning too. The figure intent leaves it to the glossary.
+- **"How much" and "how many"** ask for an amount. The glossary declines them, because a definition does not say how much: "How much is the flare penalty?" is a question for the content or for a refusal. The one exception is how many of one unit are in another, "how many litres are in a barrel": there the definition of the unit is the answer, and the intent uses the question span. A loose reply that does not use such a span is stopped.
+- **"How much is petrol"** is a question span `how-much-is` and asks for a price. "How much gas is sold" asks for a figure.
+- **A name that several kinds of record have** goes to one intent, see [Names of records](#names-of-records).
 
 ## Names of things
 
-- A span type is the singular of its tagger's folder: `periods/` makes `period` spans. `SpanValues` in `contract.ts` lists all types with what they hold. The types for units, places, entities, topics, questions and small talk have no tagger yet.
+- A span type is the singular of its tagger's folder: `periods/` makes `period` spans.
 - A measure has the id of its series, or that of a derived measure in `src/shared/measures.ts`.
-- In `query.entities`, records have the id of their file: assets, routes, glossary terms, guide sections, events, blocks and tables. A state has the id from `states.json`.
-- A body, meaning a regulator, agency or company, has the `publisherId` that sources use. A glossary term of the category `institutions` is the same body when its id equals that `publisherId`, or when its name or one of its aliases equals the publisher's name or id. So give such a term the publisher's short name as an alias. A term without a publisher keeps its own id. `context.lexicon.bodies` has the joined list.
+- `query.entities` names records as `kind/id`: `asset/bonga`, `term/royalty`, `state/rivers`, `body/nuprc`. The kinds are in `src/shared/kinds.ts`. The id alone is not enough, because records of two kinds can have the same one.
+- A body is a regulator, agency or company. It has the `publisherId` that sources use. A glossary term of the category `institutions` is the same body when its id equals that `publisherId`, or when its name or one of its aliases equals the publisher's name or id. So give such a term the publisher's short name as an alias. A term without a publisher keeps its own id. `context.lexicon.bodies` has the joined list.
 - `query.topic` is an id from `data/topics/`.
+
+### Names of records
+
+"NUPRC" is a body and a glossary term, and "filling station" a business route and a term. The tagger returns a span for each kind. `namedRecords(question, context)` in `intents/named.ts` returns one span for each name, with the kind that fits what is asked: the term for "what does NUPRC stand for", the body for "what does NUPRC do", the map record for "where is". An intent about records replies only for the names that this gives to its kind.
+
+### Names of ordinary words
+
+Many names in the data are ordinary words: the glossary has "daily average", "reported figure" and "month on month". A span for such a name is `transparent`. It never removes a measure, a time or a calculation, and when the reply does not use it, each of its words is looked at for itself. It gives way to a longer name of a record, a place or a subject, and to nothing else. `isCommon` in `src/shared/kinds.ts` says which kinds have such names.
+
+## Word accounting
+
+Every word of every sentence is treated alike. It is harmless only in one of these cases:
+
+- The intent uses it: it is in a span in `Score.uses`, or its index is in `Score.words`.
+- Its span is `optional`: "what", "how much", and "which" before a word for a figure.
+- It belongs to a phrase in `lexicon/filler.ts`, in the place where that phrase may stand.
+
+Every other word stops the reply. Few words are free anywhere, such as "the" and "please". "Have", "can", "need", "us" and "from" are not, because they change a question: "how much oil does Nigeria have" asks for the reserves. The top of `filler.ts` explains how phrases are written. Before you add one, think of the worst case: with these words left out, could a figure answer another question?
+
+**Loose replies.** An intent whose reply holds no figure can set `loose`. Words that nobody understood, and names that it does not use, are then mentioned as "Not used" and do not stop it. Use it for a reply that stays right whatever the other words are, such as a definition. A time, a calculation, "how much" and question words such as "why" and "who" stop a loose reply too, unless the intent uses them. `loose` has no effect
+
+- on a reply with figures: a measure in the query, a result, a `stat` or `calc` block, or a table with a column of numbers,
+- after another intent was stopped by a word.
+
+**Time words that are not about time.** "Start", "first" and "months" count as time only beside a date or a measure. In other places no tagger takes them, and an intent that is not about figures claims the ones it understands in `Score.words`: "start" in "how do I start an LPG business", "days" in "how many days does a permit take". Never claim a word that belongs to a date. For a reply about a measure, claiming an `unread` period is thrown as a mistake.
 
 ## Add a tagger
 
@@ -59,8 +119,9 @@ Work on one module needs its own folder, its tests in the same place under `test
 2. List in `words` every word it knows that is not a name in the data, written the way it should be shown. Those words are then corrected when misspelt, and are never "corrected" into something else.
 3. Find names with `context.lexicon.find(question, ['asset'])`. It returns every match at every length. Several entries of one kind mean that the name is ambiguous. Report that in the span, and never choose.
 4. Make spans with `spanOf()` from `taggers/span.ts`. Compare `token.text`, which is in lower case, corrected and with synonyms replaced. Use `token.capitalised`, `token.gap` and `token.possessive` for the form of the original.
-5. Mark a span as `optional` only when an answer may ignore it without a mention, such as "what is".
-6. Take a word with a second meaning only where the words around it allow it. "May" is a month in a date position only. To decide against another tagger, add `settle()`, which gets both spans. Return `undefined` when you have no opinion.
+5. A span takes its own words only, wherever they stand, and not the words between them. In "which month had the highest crude oil production", the operation is "which", "month" and "highest", and the measure stays free for the measures tagger. Joining words such as "between" and "and" need no span; `lexicon/filler.ts` has them.
+6. Mark a span as `optional` only when an answer may ignore it without a mention, such as "what is". Mark it as `transparent` when it is a name made of ordinary words.
+7. Take a word with a second meaning only where the words around it allow it. "May" is a month in a date position only. To decide against another tagger, add `settle()`, which gets both spans. Return `undefined` when you have no opinion.
 
 Mark what you recognise and cannot use as well, as the periods tagger does with `unread` and the operations tagger with `unsupported`. The refusal can then say what stood in the way.
 
@@ -68,75 +129,91 @@ Mark what you recognise and cannot use as well, as the periods tagger does with 
 
 `intents/figure/index.ts` is the example.
 
-1. Add `src/assistant/intents/<name>/index.ts` with a default export of the type `IntentModule`.
-2. `score()` returns null when the question is not for this intent. Otherwise it returns a step from `confidence.ts` and, in `uses`, the spans that the answer takes into account. **`uses` is a promise.** A span listed there and ignored by the answer is how a wrong figure gets out. Put words the intent understands without a tagger in `words`.
+1. Add `src/assistant/intents/<name>/index.ts` with a default export of the type `IntentModule`, and the priority from the table above.
+2. `score()` returns null when the question is not for this intent. Otherwise it returns a step from `confidence.ts` and, in `uses`, the spans that the reply takes into account. **`uses` is a promise.** Put words the intent understands without a tagger in `words`.
 3. `run()` returns a draft, or null when it cannot reply after all.
-4. Turn a period into months with `monthsAskedFor()`, and calculate with `engine/`. Each calculation says which months it used, which are missing and how it was done. Check `value` for null: `refusal` then has the reason.
-5. Put every calculation behind the reply into `results`. The sources, the coverage line, the status of the figures and the notes on method come from there. Name other sources in `cites`.
-6. Write `reading` with the helpers in `respond/words.ts`, as one sentence that says what the reply is about, with the months.
-7. When a month has no figure, say why with `describeAbsence()`. Show the latest one only under its own name.
-8. For a question back, give complete questions as options, for example from `questionFor()`. Test that each one is answered.
+4. Turn a period into months with `monthsAskedFor()`, and calculate with `engine/`. Each calculation says which months it used, which are missing and how it was done. A month without a figure is no mistake: `value` is then null and `refusal` has the reason. `sayResult()` gives the words for either.
+5. Put every calculation behind the reply into `results`, also those without a value. Name all other sources in `cites`, in the form that records have: `{ source, locator }`.
+6. Write `reading` with the helpers below, as one sentence that says what the reply is about, with the months.
+7. When a month has no figure, reply with `not_covered` and show the latest one only under its own name.
+8. For a question back, give complete questions as options, for example from `questionFor()`. `trace().dropped` lists those that the assistant does not understand itself, and a test asks for none in all golden questions.
+9. A refusal about a subject sets `query.topic`, or has a block that says why.
 
-An answer without a figure from a measure can set `loose`. Words that nobody understood are then mentioned and do not stop it. An answer with measures cannot be loose.
+What `respond()` does, so that no intent has to:
 
-### Priorities
+| From         | It adds                                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `results`    | The sources with the months they cover, the coverage line for each measure with the reason for every gap, notes and revisions of the months used, the method, links to the series |
+| `cites`      | One citation for each source, with all its places in `locators`                                                                                                                   |
+| `links`      | The address for a site link such as `map/bonny`. The same for `to` of a list item                                                                                                 |
+| The question | "Read "agust" as August." and "Not used: ..."                                                                                                                                     |
 
-Two intents with the same score are settled by priority, and a test makes sure that no two are equal. Use the step in `confidence.ts` that is true, and leave the rest to the priority. The more specific intent has the higher number:
+It throws a `DraftError` for a draft without a title, a reading that is no sentence, an answer without content, source or link, an answer about a measure without a calculation, fewer than two options for a question back, a table row with the wrong number of cells, a link that leads nowhere, and a measure, record, topic or source that does not exist.
 
-| Priority | For                                                                       |
-| -------- | ------------------------------------------------------------------------- |
-| 90 to 99 | Restricted records                                                        |
-| 80 to 89 | How the oil figures were reconciled, and subjects the site does not cover |
-| 60 to 79 | Calculations over several months or measures                              |
-| 50       | `figure`                                                                  |
-| 40 to 49 | Places on the map, states, business routes, regulators                    |
-| 30 to 39 | Glossary, guide, calendar, blocks and tables                              |
-| 20 to 29 | The site itself, its data and its limits                                  |
-| 10 to 19 | Greetings and help                                                        |
+The promise check throws when a measure in `uses` is not in `query.measures`, when a month in `uses` or in `query.periods` is in no calculation, and when a `stat` shows a figure that is in none. Spans that a used negation covers are left out of this.
 
-After an intent was stopped by a word, only intents within `reach` (0.25) of its score may still answer. Otherwise "oil production by Shell" would get the definition of oil.
+### Words and blocks
+
+Use these from `respond/words.ts`, so that all replies sound alike. Names of measures are in small letters inside a sentence, and names of places, companies and terms stay as they are.
+
+| Helper                                                                        | Example                                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `headline(measure.name, periodText(...))`                                     | Crude oil only, November 2026, the latest published month           |
+| `operationHeadline('mean', [crude], ...)`                                     | Average crude oil, January to June 2026                             |
+| `operationHeadline('max', [gas], ...)`                                        | Highest gross gas, January to August 2026, every month on this site |
+| `operationHeadline('compare', [crude, gas], ...)`                             | Comparison of crude oil and gross gas, August 2026                  |
+| `periodText(period, months, view)`                                            | Q2 2026 (April to June 2026)                                        |
+| `recordHeadline('Bonga', 'map record')`                                       | Bonga, map record                                                   |
+| `recordHeadline('LPG distribution', 'business route', 'licence and permits')` | LPG distribution, business route: licence and permits               |
+| `nameInText(crude)`                                                           | crude oil                                                           |
+| `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
+| `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
+| `sayResult(compare(may, june), changeText)`                                   | up 24.87 kb/d (1.63%)                                               |
+| The same for a month without a figure                                         | There is no published figure for the months asked for.              |
+| `questionFor(crude, '2026-06')`                                               | What is the figure for crude oil in June 2026?                      |
+
+`namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
+
+`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 ## Add a synonym
 
 - Two words that mean the same in every question go into `synonyms` in `lexicon/synonyms.ts`. Names in the data go through the same table, so either form can be used there.
 - A name for one record goes into the `aliases` of that record. Give a series every name people use, with and without "production".
 - Forms of one word, such as "sold" and "sales", go into `wordFamilies`. This only helps to recognise measures.
-- A misspelling needs no entry. Words of 4 to 7 letters may have one mistake and longer ones two, and the first letter has to be right or swapped with the second. Words of up to three letters are never corrected.
-- When an ordinary word is "corrected" into a name, add it to `common-words.ts`.
-- A word that changes nothing goes into `ignorableWords`. Think of the worst case first: with that word ignored, could a figure answer another question? "Why", "by", "will", "well" and "rate" are missing there for this reason.
+- A misspelling needs no entry. Words of 4 to 7 letters may have one mistake and longer ones two, and the first letter has to be right or swapped with the second. Words of up to three letters are never corrected. A word is read as a misspelt month only where a date would stand.
+- When an ordinary word is "corrected" into a name, add it to `common-words.txt`, and run `npm run generate`. A first name goes into `firstNames` in `common-words.ts`.
 
 ## Add a kind of content
 
-A new record of a known kind needs no code. For a new kind:
-
-1. Describe and load it as [data.md](data.md) says, so that it is part of `SiteData`.
-2. Add the kind to `EntityKind` in `contract.ts` and its names to `namesIn()` in `lexicon/index.ts`. If its names are ordinary words and not proper names, add it to `commonNames` too, so that singular and plural both work. Add its longer texts to `wordsInTexts()`.
-3. Add it to the list in `tests/unit/assistant/lexicon.test.ts` and some records to `tests/fixtures/large.ts`.
-4. If it has a page, add it to `src/shared/links.ts`.
+A new record of a known kind needs no code. [data.md](data.md#add-a-kind-of-record) has the steps for a new kind. The assistant finds its names and links its records from the entry in `src/shared/kinds.ts`. If people may mean another record by the same name, add the kind to the order in `intents/named.ts`. Then an intent has to use it: `intents/content/` for kinds that only have a text and a page.
 
 ## Check a change
 
 ```
-npm run test:golden:new                                      # all questions, new assistant
-GOLDEN_ONLY=points,derived npm run test:golden:new           # the files of one module
-GOLDEN_ONLY=points GOLDEN_SHOW=all npm run test:golden:new   # with every wrong answer
+npm run test:golden:new                                        # all questions, new assistant
+GOLDEN_INTENT=glossary npm run test:golden:new                 # those that belong to one intent
+GOLDEN_ONLY=points,derived npm run test:golden:new             # those in some files
+GOLDEN_ONLY=points GOLDEN_SHOW=all npm run test:golden:new     # with every wrong answer
 ```
 
-Limited to some files, the run needs 95% right and no silent wrong answer. Without a limit, it has the thresholds under `new` in `tests/golden/thresholds.json`. Raise the accuracy there when a module is merged, not on its branch.
+A module is finished when the questions that belong to its intent are 95% right, without a silent wrong answer. [tests/golden/README.md](../tests/golden/README.md) says which questions belong to which intent, and who changes the thresholds.
 
-`tests/fixtures/large.ts` makes a dataset of the size expected later, with 45 series and 165 places, all with made-up names. `tests/fixtures/assistant.ts` has it ready to ask, and `tagged()` returns the spans of one type.
+**A unit test of an intent asks that intent alone**: `trace(question, context, { intents: { glossary } })`. What the whole assistant replies goes into the golden questions. Otherwise a new module breaks the tests of another one by answering a question that nobody answered before.
 
-`answer.test.ts` asks for one figure with 47 dimensions that the site does not have, such as a company or a year. Add to that list when you teach the assistant a word that could narrow a question.
+- `tests/fixtures/large.ts` makes a dataset of the size expected later, with made-up names and figures. `tests/fixtures/assistant.ts` has it ready to ask as `largeContext`, next to `realContext` with the records of the site. `tagged()` returns the spans of one type.
+- `answer.test.ts` asks for one figure with 73 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
+- `tests/golden/traps.json` has questions that look like another one. Add to it when you find one that gets a figure for something else.
 
 ## Time and size
 
-Measured with Node 22 on the build machine, for the 590 golden questions and for hostile ones of 420 characters, the longest the worker accepts:
+Measured with Node 22 on the build machine, for the 649 golden questions and for 700 hostile texts of 420 characters, the longest the worker accepts.
 
-| Data                  | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
-| --------------------- | -------------- | ------------------------ | --------------- | ---------------- |
-| Today's records       | 15 ms          | 0.1 ms                   | 0.3 ms          | 5 ms             |
-| The large made-up set | 13 ms          | 0.1 ms                   | 0.3 ms          | 5 ms             |
+| Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, slowest |
+| --------------------- | ----------- | -------------- | ------------------------ | --------------- | ---------------- |
+| Today's records       | 8 to 16 ms  | 8 to 12 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
+| The large made-up set | 17 to 26 ms | 8 to 13 ms     | 0.1 ms                   | 0.3 to 0.4 ms   | 4 ms             |
 
-The first question includes preparing the names. The aim is 5 ms for a question.
+Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing and at a generous limit for each question.
 
-The code is 88 KB in the form the worker has, which keeps the names of functions, and 70 KB with those shortened. The first assistant, which goes when this one is complete, is 9 KB. A test stops at 120 KB. The largest single part is `common-words.ts` with 19 KB.
+The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. That leaves 35 KB for all modules together. `size.test.ts` stops at 120 KB fully minified, at 5 KB in the worker's form for the folder of a module, which is about 3.5 KB fully minified, and at any import from outside `src/assistant/` and `src/shared/`. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened if space runs out.
