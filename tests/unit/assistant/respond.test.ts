@@ -21,6 +21,7 @@ import {
   workingOf,
 } from '../../../src/assistant/respond/blocks.ts';
 import {
+  changeQuestionFor,
   changeText,
   figure,
   headline,
@@ -371,6 +372,14 @@ test('words for lists, figures and periods', () => {
     questionFor(crude.measure, '2026-06'),
     'What is the figure for crude oil only in June 2026?',
   );
+  assert.equal(
+    changeQuestionFor(crude.measure, '2026-06'),
+    'How did crude oil only change in June 2026?',
+  );
+  assert.equal(
+    changeQuestionFor(crude.measure, '2026-06', 'year-before'),
+    'What was the year-on-year change in crude oil only for June 2026?',
+  );
 });
 
 test('a change names its direction and its size', () => {
@@ -380,7 +389,13 @@ test('a change names its direction and its size', () => {
     changeText(compare(point(rate, '2025-02'), point(rate, '2025-01'))),
     'down 50 kb/d (33.33%)',
   );
+  assert.equal(
+    changeText(trend(rate, ['2025-01', '2025-02']), { percentFirst: true }),
+    'up 50.00% (50 kb/d)',
+  );
   assert.equal(changeText(trend(rate, ['2025-02', '2025-03'])), 'unchanged');
+  const rigs = makeView('count', 'rigs', '2025-01', [20, 19]);
+  assert.equal(changeText(trend(rigs, rigs.months)), 'down 1 rig (5.00%)');
   // A month that is missing is no mistake, so the sentence says why there is no result.
   const gap = compare(point(rate, '2025-02'), point(rate, '2025-09'));
   assert.throws(() => changeText(gap), RangeError);

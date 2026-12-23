@@ -1,7 +1,7 @@
 // The calculations. Plain arithmetic over the published figures: nothing here reads a question or
 // knows a measure by name. Every result says which months it used and which it had to do without.
 import { withoutNoise, type Quantity } from '../../shared/measures.ts';
-import { daysInMonth } from '../../shared/periods.ts';
+import { addMonths, daysInMonth } from '../../shared/periods.ts';
 import type { Calculation, Point, SeriesView } from '../contract.ts';
 import { collect, join, statusesOf } from './collect.ts';
 import { totalUnit } from './totals.ts';
@@ -214,6 +214,23 @@ export function trend(view: SeriesView, months: readonly string[]): Trend {
     value: withoutNoise(to.value - from.value),
     ...changeBetween(from.value, to.value),
   };
+}
+
+/** The change of a month against the month before it. */
+export interface Step extends Change {
+  from: Point;
+  to: Point;
+}
+
+/**
+ * The change of each month against the calendar month before it, which may lie before the first of
+ * them. A month without a figure, and the one after it, have none.
+ */
+export function steps(view: SeriesView, months: readonly string[]): Step[] {
+  return collect(view, months).points.flatMap((to) => {
+    const from = to.month === view.first ? undefined : view.points.get(addMonths(to.month, -1));
+    return from ? { ...compare(point(view, from.month), point(view, to.month)), from, to } : [];
+  });
 }
 
 // ---------- Two results together ----------
