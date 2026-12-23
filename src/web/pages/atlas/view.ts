@@ -1,12 +1,12 @@
-import type { Asset } from '../../../shared/types.ts';
-import { isLayer, layerColours } from '../../components/map/layer-colours.ts';
+import type { Asset, Gis } from '../../../shared/types.ts';
 import type { Memory } from '../../lib/memory.ts';
 
 export const allSectors = 'All sectors';
 
 /** What the visitor chose in the atlas. */
 export interface AtlasView {
-  layers: ReadonlySet<string>;
+  /** The ids of the layers that are switched off. */
+  hiddenLayers: ReadonlySet<string>;
   query: string;
   sector: string;
   /** The id of the selected asset, or an empty string. Kept while a filter hides the asset. */
@@ -15,8 +15,7 @@ export interface AtlasView {
   listOnly: boolean;
 }
 
-const allLayers: ReadonlySet<string> = new Set(Object.keys(layerColours));
-const unfiltered = { layers: allLayers, query: '', sector: allSectors, asset: '' };
+const unfiltered = { hiddenLayers: new Set<string>(), query: '', sector: allSectors, asset: '' };
 
 export const atlasView: Memory<AtlasView> = {
   current: { ...unfiltered, zoom: 1, listOnly: false },
@@ -29,17 +28,21 @@ export const atlasView: Memory<AtlasView> = {
 export function openView(
   view: AtlasView,
   detail: string | undefined,
-  assets: readonly Asset[],
+  { assets, layers }: Pick<Gis, 'assets' | 'layers'>,
 ): AtlasView {
   if (!detail) return view;
   const asset = assets.find((item) => item.id === detail);
   if (asset) {
-    const layers = new Set(view.layers).add(asset.layer);
-    return { ...view, ...unfiltered, layers, asset: asset.id };
+    const hiddenLayers = new Set(view.hiddenLayers);
+    hiddenLayers.delete(asset.layer);
+    return { ...view, ...unfiltered, hiddenLayers, asset: asset.id };
   }
   if (detail === 'all') return { ...view, ...unfiltered, zoom: 1 };
-  const layers = (detail === 'gas' ? ['processing', 'pipeline'] : [detail]).filter(isLayer);
-  return { ...view, ...unfiltered, layers: layers.length ? new Set(layers) : allLayers };
+  const wanted = detail === 'gas' ? ['processing', 'pipeline'] : [detail];
+  const others = layers.map((layer) => layer.id).filter((id) => !wanted.includes(id));
+  // An address without a known layer shows them all.
+  const hiddenLayers = new Set(others.length < layers.length ? others : []);
+  return { ...view, ...unfiltered, hiddenLayers };
 }
 
 /** The assets that pass the layer, sector and text filters. */
@@ -47,7 +50,7 @@ export function matchingAssets(assets: readonly Asset[], view: AtlasView): Asset
   const query = view.query.toLowerCase().trim();
   return assets.filter(
     (asset) =>
-      view.layers.has(asset.layer) &&
+      !view.hiddenLayers.has(asset.layer) &&
       (view.sector === allSectors || view.sector === asset.sector) &&
       [asset.name, asset.geography, asset.sector, ...asset.states]
         .join(' ')

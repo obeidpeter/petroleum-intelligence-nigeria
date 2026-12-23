@@ -9,15 +9,15 @@ import { atlasView, matchingAssets, openView } from './view.ts';
 import './atlas.css';
 
 export function Atlas({ dataset: { gis }, detail }: PageProps) {
-  const [view, update] = useMemory(atlasView, (left) => openView(left, detail, gis.assets));
+  const [view, update] = useMemory(atlasView, (left) => openView(left, detail, gis));
   const assets = matchingAssets(gis.assets, view);
   const selected = assets.find((asset) => asset.id === view.asset);
 
   const toggleLayer = (id: string, shown: boolean) => {
-    const layers = new Set(view.layers);
-    if (shown) layers.add(id);
-    else layers.delete(id);
-    update({ layers });
+    const hiddenLayers = new Set(view.hiddenLayers);
+    if (shown) hiddenLayers.delete(id);
+    else hiddenLayers.add(id);
+    update({ hiddenLayers });
   };
 
   return (
@@ -49,7 +49,7 @@ export function Atlas({ dataset: { gis }, detail }: PageProps) {
               <label key={layer.id}>
                 <input
                   type="checkbox"
-                  checked={view.layers.has(layer.id)}
+                  checked={!view.hiddenLayers.has(layer.id)}
                   onChange={(event) => toggleLayer(layer.id, event.currentTarget.checked)}
                 />{' '}
                 {layer.label}
@@ -67,13 +67,7 @@ export function Atlas({ dataset: { gis }, detail }: PageProps) {
             <ExternalLink href={gis.boundary.licenseUrl}>{gis.boundary.license}</ExternalLink>
           </p>
         </section>
-        <AssetDirectory
-          total={gis.assets.length}
-          assets={assets}
-          selected={selected}
-          view={view}
-          update={update}
-        />
+        <AssetDirectory gis={gis} assets={assets} selected={selected} view={view} update={update} />
       </div>
     </>
   );

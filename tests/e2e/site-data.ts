@@ -26,6 +26,7 @@ interface Source {
 interface Asset {
   id: string;
   name: string;
+  layer: string;
   geography: string;
   description: string;
   evidence: [{ url: string }];
@@ -35,6 +36,7 @@ interface Route {
   id: string;
   name: string;
   promise: string;
+  atlasTarget: string;
   startup: { low: number; high: number };
 }
 
@@ -60,6 +62,8 @@ export const assets = readAll<Asset>('assets').map((asset) => ({
   ...asset,
   url: asset.evidence[0].url,
 }));
+export const layers =
+  read<{ id: string; label: string; colour: string; order: number }[]>('layers.json');
 export const routes = readAll<Route>('routes').map((route) => ({
   ...route,
   startup_ngn: [route.startup.low, route.startup.high] as [number, number],

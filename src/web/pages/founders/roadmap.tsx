@@ -6,20 +6,12 @@ import { ExternalLink } from '../../components/external-link/external-link.tsx';
 import { PageHeader } from '../../components/page-header/page-header.tsx';
 import './roadmap.css';
 
-/** The atlas view to offer with a route. Without an entry the link opens the atlas as it is. */
-const atlasViews: Readonly<Record<string, string>> = {
-  'gas-logistics-software': 'gas',
-  'oilfield-equipment-maintenance': 'terminal',
-  'lpg-distribution': 'bonny',
-};
-
 interface RoadmapProps {
   founders: Founders;
   route: BusinessRoute;
 }
 
 export function Roadmap({ founders, route }: RoadmapProps) {
-  const atlasView = atlasViews[route.id];
   return (
     <>
       <PageHeader label="Entrepreneur roadmap" title={route.name} summary={route.promise}>
@@ -38,7 +30,7 @@ export function Roadmap({ founders, route }: RoadmapProps) {
           <Step title="Permits and local content" text={route.regulation} />
           <Step title="Safety and operating responsibilities" text={route.safety} />
           <Step title="Use the intelligence" text={route.intelligence_link}>
-            <a class="button tonal" href={atlasView ? `#atlas/${atlasView}` : '#atlas'}>
+            <a class="button tonal" href={`#atlas/${route.atlas_target}`}>
               Explore related infrastructure
             </a>
           </Step>

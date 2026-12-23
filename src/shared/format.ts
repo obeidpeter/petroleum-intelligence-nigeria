@@ -1,6 +1,12 @@
 export const formatNumber = (value: number, digits = 2): string =>
   value.toLocaleString('en-NG', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+const smallNumbers = 'no one two three four five six seven eight nine ten'.split(' ');
+
+/** "five layers", "one layer" or "12 layers", for a noun whose plural ends in s. */
+export const formatCount = (count: number, noun: string): string =>
+  `${smallNumbers[count] ?? count} ${noun}${count === 1 ? '' : 's'}`;
+
 /** "23 December 2026" for "2026-12-23". Throws a RangeError when the text is not a date. */
 export const formatDate = (date: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));

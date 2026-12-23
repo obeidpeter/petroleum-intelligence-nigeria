@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  formatCount,
   formatDate,
   formatNaira,
   formatNairaRange,
@@ -19,6 +20,13 @@ test('dates are written in full, whatever the time zone', () => {
   assert.equal(formatDate('2026-12-23'), '23 December 2026');
   assert.equal(formatDate('2024-02-29'), '29 February 2024');
   assert.throws(() => formatDate('soon'), RangeError);
+});
+
+test('counts up to ten are words', () => {
+  assert.equal(formatCount(5, 'layer'), 'five layers');
+  assert.equal(formatCount(1, 'layer'), 'one layer');
+  assert.equal(formatCount(0, 'route'), 'no routes');
+  assert.equal(formatCount(12, 'route'), '12 routes');
 });
 
 test('naira amounts are shortened to millions or thousands', () => {

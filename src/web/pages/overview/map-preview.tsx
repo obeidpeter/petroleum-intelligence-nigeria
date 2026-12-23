@@ -1,3 +1,4 @@
+import { formatCount } from '../../../shared/format.ts';
 import type { Gis } from '../../../shared/types.ts';
 import { Icon } from '../../components/icon/icon.tsx';
 import { MapLegend } from '../../components/map/map-legend.tsx';
@@ -13,7 +14,9 @@ export function MapPreview({ gis }: { gis: Gis }) {
       <div class="card-head">
         <div>
           <h2 id="map-preview-title">Infrastructure atlas</h2>
-          <p>Explore {gis.assets.length} documented assets across five layers.</p>
+          <p>
+            {`Explore ${gis.assets.length} documented assets across ${formatCount(gis.layers.length, 'layer')}.`}
+          </p>
         </div>
       </div>
       <a class="mini-map" href="#atlas" aria-label="Open infrastructure atlas">

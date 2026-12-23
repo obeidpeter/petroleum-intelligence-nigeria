@@ -9,7 +9,8 @@ import {
 } from '../../../../../src/web/pages/atlas/view.ts';
 import { makeDataset } from '../../../../fixtures/data.ts';
 
-const [alpha] = makeDataset().gis.assets as [Asset];
+const { gis } = makeDataset();
+const [alpha] = gis.assets as [Asset];
 const beta: Asset = {
   ...alpha,
   id: 'beta',
@@ -20,10 +21,18 @@ const beta: Asset = {
   states: ['Delta'],
 };
 const assets = [alpha, beta];
+const layers = ['field', 'pipeline', 'processing', 'terminal'].map((id) => ({
+  id,
+  label: id,
+  singular: id,
+  colour: '#336699',
+  shape: 'circle',
+}));
+const atlas = { assets, layers };
 const initial = atlasView.current;
 /** A view with every choice changed. */
 const changed = {
-  layers: new Set(['field']),
+  hiddenLayers: new Set(['pipeline', 'processing', 'terminal']),
   query: 'beta',
   sector: 'Upstream',
   asset: 'beta',
@@ -32,15 +41,15 @@ const changed = {
 };
 
 test('without a detail the atlas opens as it was left', () => {
-  assert.equal(openView(changed, undefined, assets), changed);
-  assert.equal(openView(changed, '', assets), changed);
+  assert.equal(openView(changed, undefined, atlas), changed);
+  assert.equal(openView(changed, '', atlas), changed);
 });
 
 test('an asset address selects the asset and makes sure that it is shown', () => {
-  const view = openView(changed, 'alpha', assets);
+  const view = openView(changed, 'alpha', atlas);
   assert.deepEqual(view, {
     ...changed,
-    layers: new Set(['field', 'terminal']),
+    hiddenLayers: new Set(['pipeline', 'processing']),
     query: '',
     sector: initial.sector,
     asset: 'alpha',
@@ -49,24 +58,23 @@ test('an asset address selects the asset and makes sure that it is shown', () =>
 });
 
 test('a layer address shows that layer, and "gas" shows two', () => {
-  const layers = (detail: string) => [...openView(changed, detail, assets).layers];
-  assert.deepEqual(layers('terminal'), ['terminal']);
-  assert.deepEqual(layers('gas'), ['processing', 'pipeline']);
-  for (const unknown of ['nothing-here', 'constructor'])
-    assert.deepEqual(layers(unknown), [...initial.layers]);
-  assert.equal(openView(changed, 'terminal', assets).asset, '');
+  const hidden = (detail: string) => [...openView(changed, detail, atlas).hiddenLayers];
+  assert.deepEqual(hidden('terminal'), ['field', 'pipeline', 'processing']);
+  assert.deepEqual(hidden('gas'), ['field', 'terminal']);
+  for (const unknown of ['nothing-here', 'constructor']) assert.deepEqual(hidden(unknown), []);
+  assert.equal(openView(changed, 'terminal', atlas).asset, '');
 });
 
 test('"all" clears the filters and the zoom and keeps the list setting', () => {
-  assert.deepEqual(openView(changed, 'all', assets), { ...initial, listOnly: true });
+  assert.deepEqual(openView(changed, 'all', atlas), { ...initial, listOnly: true });
 });
 
 test('assets are filtered by layer, sector and text', () => {
   const names = (changes: Partial<typeof initial>) =>
     matchingAssets(assets, { ...initial, ...changes }).map((asset) => asset.id);
   assert.deepEqual(names({}), ['alpha', 'beta']);
-  assert.deepEqual(names({ layers: new Set(['field']) }), ['beta']);
-  assert.deepEqual(names({ layers: new Set() }), []);
+  assert.deepEqual(names({ hiddenLayers: new Set(['terminal']) }), ['beta']);
+  assert.deepEqual(names({ hiddenLayers: new Set(['field', 'terminal']) }), []);
   assert.deepEqual(names({ sector: 'Downstream' }), ['alpha']);
   for (const query of ['ALPHA', ' rivers ', 'downstream'])
     assert.deepEqual(names({ query }), ['alpha']);

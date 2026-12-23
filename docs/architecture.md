@@ -41,6 +41,7 @@ Rules:
 
 - Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like.
 - Every address from the data goes through `ExternalLink`, which shows plain text instead of a link when the address is not https.
+- Layer colours, the atlas view of a business route and every count in the text come from the dataset. Use `formatCount()` for a count in a sentence.
 - A page is mounted again on every change of address. State that must survive that goes into a `Memory` (`lib/memory.ts`).
 - When a control moves or is disabled after it was pressed, use `useFocusAfterRender()` so that keyboard users keep their place.
 - Calculations and file contents go into `.ts` files without page elements, such as `components/chart/scale.ts`, so that unit tests can import them. `tests/unit/web/render.tsx` renders whole pages for tests.

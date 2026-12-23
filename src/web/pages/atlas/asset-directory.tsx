@@ -1,5 +1,6 @@
-import type { Asset } from '../../../shared/types.ts';
+import type { Asset, Gis } from '../../../shared/types.ts';
 import { ExternalLink } from '../../components/external-link/external-link.tsx';
+import { layerColour } from '../../components/map/layers.ts';
 import { Swatch } from '../../components/map/swatch.tsx';
 import { allSectors, type AtlasView } from './view.ts';
 import './asset-directory.css';
@@ -7,8 +8,8 @@ import './asset-directory.css';
 const sectors = [allSectors, 'Upstream', 'Midstream', 'Downstream'];
 
 interface AssetDirectoryProps {
-  /** How many assets there are without filters. */
-  total: number;
+  gis: Gis;
+  /** The assets that pass the filters. */
   assets: readonly Asset[];
   selected: Asset | undefined;
   view: AtlasView;
@@ -16,7 +17,7 @@ interface AssetDirectoryProps {
 }
 
 /** The searchable list of assets, with the profile of the selected one. */
-export function AssetDirectory({ total, assets, selected, view, update }: AssetDirectoryProps) {
+export function AssetDirectory({ gis, assets, selected, view, update }: AssetDirectoryProps) {
   return (
     <section class="card pad" aria-labelledby="list-title">
       <h2 id="list-title">Asset directory</h2>
@@ -45,7 +46,7 @@ export function AssetDirectory({ total, assets, selected, view, update }: AssetD
         </select>
       </div>
       <p class="caption" role="status">
-        {assets.length} of {total} public records
+        {assets.length} of {gis.assets.length} public records
       </p>
       <div class="asset-list">
         {assets.map((asset) => (
@@ -60,7 +61,7 @@ export function AssetDirectory({ total, assets, selected, view, update }: AssetD
               event.currentTarget.focus();
             }}
           >
-            <Swatch layer={asset.layer} />
+            <Swatch colour={layerColour(gis, asset.layer)} />
             <span>
               <strong>{asset.name}</strong>
               <small>

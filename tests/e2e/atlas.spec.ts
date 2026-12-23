@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { assets } from './site-data.ts';
+import { assets, layers, routes } from './site-data.ts';
 
 const map = (page: Page) => page.getByRole('group', { name: /Nigeria map/ });
 const pin = (page: Page, name: string) => map(page).getByRole('button', { name });
@@ -30,10 +30,34 @@ test('a map pin is selected with Enter or Space and keeps the focus', async ({ p
   }
 });
 
+test('every layer has a switch, and its pins have its colour', async ({ page }) => {
+  await page.goto('/#atlas');
+  for (const layer of layers) {
+    const inLayer = assets.filter((asset) => asset.layer === layer.id);
+    for (const { name } of inLayer)
+      await expect(pin(page, name).locator('.pin')).toHaveAttribute('fill', layer.colour);
+    await page.getByRole('checkbox', { name: layer.label, exact: true }).uncheck();
+    await expect(map(page).getByRole('button')).toHaveCount(assets.length - inLayer.length);
+    await page.getByRole('checkbox', { name: layer.label, exact: true }).check();
+  }
+  await expect(map(page).getByRole('button')).toHaveCount(assets.length);
+});
+
+test('a roadmap links to the assets of its route', async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(`/#founders/${route.id}`);
+    const link = page.getByRole('link', { name: 'Explore related infrastructure' });
+    await expect(link).toHaveAttribute('href', `#atlas/${route.atlasTarget}`);
+    await link.click();
+    await expect(map(page).getByRole('button')).not.toHaveCount(0);
+  }
+});
+
 test('the selected pin is the last one, so that it is drawn on top', async ({ page }) => {
   await page.goto('/#atlas');
-  const name = assets[0]?.name ?? '';
-  await expect(map(page).getByRole('button').first()).toHaveAccessibleName(new RegExp(name));
+  const label = await map(page).getByRole('button').first().getAttribute('aria-label');
+  const name = assets.find((asset) => label?.startsWith(asset.name))?.name ?? 'no known asset';
+  await expect(map(page).getByRole('button').last()).not.toHaveAccessibleName(label ?? '');
   await entry(page, name).click();
   await expect(map(page).getByRole('button').last()).toHaveAccessibleName(new RegExp(name));
   await expect(entry(page, name)).toBeFocused();

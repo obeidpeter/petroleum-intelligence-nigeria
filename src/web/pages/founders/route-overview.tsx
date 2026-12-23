@@ -1,4 +1,4 @@
-import { formatDate, formatNairaRange } from '../../../shared/format.ts';
+import { formatCount, formatDate, formatNairaRange } from '../../../shared/format.ts';
 import type { Founders } from '../../../shared/types.ts';
 import { PageHeader } from '../../components/page-header/page-header.tsx';
 import { RouteCards } from '../../components/route-cards/route-cards.tsx';
@@ -10,7 +10,7 @@ export const RouteOverview = ({ founders }: { founders: Founders }) => (
     <PageHeader
       label="Business roadmaps"
       title="Entrepreneur hub"
-      summary="Compare three routes into Nigeria’s petroleum value chain and choose a first-customer experiment."
+      summary={`Compare ${formatCount(founders.routes.length, 'route')} into Nigeria’s petroleum value chain and choose a first-customer experiment.`}
     />
     <div class="founder-hero">
       <div>

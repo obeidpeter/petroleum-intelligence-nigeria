@@ -1,7 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import type { Asset, Boundaries, Gis } from '../../../shared/types.ts';
 import { useFocusAfterRender } from '../../lib/focus.ts';
-import { layerColours } from './layer-colours.ts';
+import { layerColour } from './layers.ts';
 import { areaPath, linePath, mapSize, project, viewBox } from './projection.ts';
 import './nigeria-map.css';
 
@@ -39,7 +39,7 @@ export function NigeriaMap(props: NigeriaMapProps) {
       {assets.map(
         (asset) => asset.route && <path key={asset.id} class="route" d={linePath(asset.route)} />,
       )}
-      <Pins assets={pins} selected={selected} zoom={zoom} onSelect={onSelect} />
+      <Pins gis={gis} assets={pins} selected={selected} zoom={zoom} onSelect={onSelect} />
     </svg>
   );
 }
@@ -94,11 +94,11 @@ function States({ boundaries, gis, selected, named }: StatesProps) {
   );
 }
 
-interface PinsProps extends Pick<NigeriaMapProps, 'assets' | 'selected' | 'onSelect'> {
+interface PinsProps extends Pick<NigeriaMapProps, 'gis' | 'assets' | 'selected' | 'onSelect'> {
   zoom: number;
 }
 
-function Pins({ assets, selected, zoom, onSelect }: PinsProps) {
+function Pins({ gis, assets, selected, zoom, onSelect }: PinsProps) {
   const focusAfterRender = useFocusAfterRender();
   return (
     <>
@@ -130,7 +130,7 @@ function Pins({ assets, selected, zoom, onSelect }: PinsProps) {
               cx={x}
               cy={y}
               r={(active ? 7.8 : 6.2) / zoom}
-              fill={layerColours[asset.layer]}
+              fill={layerColour(gis, asset.layer)}
             />
             {button && <title>{asset.name}</title>}
           </g>
