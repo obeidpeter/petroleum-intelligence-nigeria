@@ -13,7 +13,16 @@ export const client = {
   islands: {},
 };
 
-/** Has a page for "/", one with an id, and one that accepts a form. */
+const makeEntry = (name: string) => ({
+  kind: 'Term',
+  name,
+  text: `About ${name}`,
+  to: 'glossary',
+  query: { q: name.toLowerCase() },
+  place: 'terms',
+});
+
+/** Has a page for "/", one with an id, and one that accepts a form. It finds a term for every word. */
 export const pages: Pages = {
   findPage(path) {
     if (path === '/') return { pattern: '/', acceptsForm: false };
@@ -34,8 +43,9 @@ export const pages: Pages = {
   renderNotFound: () => '<h1>Not found</h1>',
   renderProblem: (_url, _data, _now, _options, { message, requestId = '' }) =>
     `<h1>Problem</h1>${message} ${requestId}`,
-  findEntries: (_data, words, most) => ({
-    entries: [{ kind: 'Term', name: words, to: 'glossary/mmscf', text: `At most ${most}` }],
+  findEntries: (_data, words) => ({
+    entries: words.split(' ').flatMap((name) => (name ? [makeEntry(name)] : [])),
+    readAs: words.toLowerCase(),
   }),
 };
 

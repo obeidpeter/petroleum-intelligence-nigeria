@@ -6,18 +6,28 @@ const find = async (query: string) => {
   const response = await makeWorker().fetch(new Request(`https://site.example/api/find${query}`));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  return response.json();
+  return (await response.json()) as { results: unknown[]; readAs?: string };
 };
 
-test('the suggestions are the eight best results with their addresses', async () => {
-  assert.deepEqual(await find('?q=gas%20volume'), {
-    results: [{ kind: 'Term', name: 'gas volume', text: 'At most 8', href: '/glossary/mmscf' }],
+const result = (name: string) => ({
+  kind: 'Term',
+  name,
+  text: `About ${name}`,
+  href: `/glossary?q=${name.toLowerCase()}#terms`,
+});
+
+test('the suggestions are the best results with their whole addresses', async () => {
+  assert.deepEqual(await find('?q=Gas%20volume'), {
+    results: [result('Gas'), result('volume')],
+    readAs: 'gas volume',
   });
 });
 
-test('a request without words is answered like one with none', async () => {
-  for (const query of ['', '?q=', '?x=1'])
-    assert.deepEqual(await find(query), {
-      results: [{ kind: 'Term', name: '', text: 'At most 8', href: '/glossary/mmscf' }],
-    });
+test('there are eight suggestions at most, and none is there twice', async () => {
+  const words = [...'aabcdefghijk'];
+  assert.deepEqual((await find(`?q=${words.join('+')}`)).results, [...'abcdefgh'].map(result));
+});
+
+test('a request without words finds nothing', async () => {
+  for (const query of ['', '?q=', '?x=1']) assert.deepEqual(await find(query), { results: [] });
 });

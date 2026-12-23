@@ -1,5 +1,6 @@
 // What the worker and src/web/render.tsx agree on. The worker imports that file and no other one of
 // src/web/, and its own types come from here, because the worker is checked without JSX.
+import type { Query } from './links.ts';
 import type { SiteData } from './types.ts';
 
 /** The files of the browser, under the names that the build gave them. */
@@ -48,6 +49,17 @@ export interface Findings<Entry> {
   readAs?: string;
 }
 
+/** What the suggestions show of an entry, and where it leads. */
+export interface FoundEntry {
+  kind: string;
+  name: string;
+  text: string;
+  /** A site link, with the filters and the place on the page that belong to it. */
+  to: string;
+  query?: Query;
+  place?: string;
+}
+
 /** The functions of src/web/render.tsx that the worker calls. */
 export interface Pages {
   /** What kind of page has this path, in any spelling, or undefined when there is none. */
@@ -62,9 +74,6 @@ export interface Pages {
     options: PageOptions,
     problem: Problem,
   ): string;
-  findEntries(
-    data: SiteData,
-    words: string,
-    most?: number,
-  ): Findings<{ kind: string; name: string; to: string; text: string }>;
+  /** What the site search finds. */
+  findEntries(data: SiteData, words: string): Findings<FoundEntry>;
 }

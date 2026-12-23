@@ -13,4 +13,6 @@ const dataset = JSON.parse(String(files['/data/public.json']?.body)) as Dataset;
 // Only the dev server fixes the day, when it builds. No request can choose one.
 const now = () => (today ? new Date(`${today}T11:00:00Z`) : new Date());
 
+pages.prepareSearch(data);
+
 export default createWorker({ dataset, data, files, version, pages, client, now });
