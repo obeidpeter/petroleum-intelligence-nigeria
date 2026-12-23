@@ -1,0 +1,40 @@
+{
+  "id": "ndpc-registration-2024",
+  "title": "Data protection registration: fees by level",
+  "authority": "Nigeria Data Protection Commission (NDPC)",
+  "source": "ndpc-registration-notice-2024",
+  "status": "start-date-unconfirmed",
+  "retrievedOn": "2026-12-23",
+  "rows": [
+    {
+      "id": "ultra-high-level",
+      "group": "Registration of data controllers and data processors of major importance",
+      "item": "Ultra-High Level (UHL)",
+      "amount": 250000,
+      "currency": "NGN",
+      "printed": "N250,000",
+      "locator": "Paragraph 3(1)(a), page 3",
+      "note": "Names oil and gas companies among others. Also for organisations that process the personal data of more than 5,000 people in six months."
+    },
+    {
+      "id": "extra-high-level",
+      "group": "Registration of data controllers and data processors of major importance",
+      "item": "Extra-High Level (EHL)",
+      "amount": 100000,
+      "currency": "NGN",
+      "printed": "N100,000",
+      "locator": "Paragraph 3(1)(c), page 4",
+      "note": "Among others, for organisations that process the personal data of more than 1,000 but fewer than 5,000 people in six months."
+    },
+    {
+      "id": "ordinary-high-level",
+      "group": "Registration of data controllers and data processors of major importance",
+      "item": "Ordinary High Level (OHL)",
+      "amount": 10000,
+      "currency": "NGN",
+      "printed": "N10,000",
+      "locator": "Paragraph 3(1)(e), page 4",
+      "note": "Among others, for organisations that process the personal data of more than 200 but fewer than 1,000 people in six months. This level is renewed every year."
+    }
+  ]
+}
