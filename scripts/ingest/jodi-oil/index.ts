@@ -9,12 +9,14 @@ import {
   periodRange,
 } from '../../../src/shared/periods.ts';
 import type { Entity } from '../../../src/shared/types.ts';
+import { isDataSeries, readDataSeries } from '../data-series.ts';
 import {
   compare,
   expectHeadings,
   expectLayout,
   readEach,
   readNumber,
+  type ExtractedDocument,
   type Extractor,
   type InputFile,
   type Pair,
@@ -33,6 +35,8 @@ const headings = [
 const rowsOfMonth = 4 * 10 * 5;
 /** The table starts with the first month of NUPRC's files. */
 const start = '2024-01';
+/** Barrels are given whole. Spread over the days of a month, that moves the rate by less than this. */
+const largestRounding = 0.02;
 
 /** The series beside JODI's figures, with the unit each must have. */
 const seriesUnits = { crude: 'kb/d', 'crude-cbn': 'mb/d' } as const;
@@ -55,9 +59,7 @@ export default {
 
   async read(files) {
     const contents = await readEach(files, (file) =>
-      file.bytes.subarray(0, 100).toString('utf8').trimStart().startsWith('{')
-        ? readSeries(file)
-        : { file, months: readYear(file) },
+      isDataSeries(file) ? readDataSeries(file, seriesUnits) : { file, months: readYear(file) },
     );
     const years = contents
       .filter((item) => 'months' in item)
@@ -71,6 +73,7 @@ export default {
       );
     });
     const newest = years.at(-1);
+    const earlier = years.slice(0, -1);
     const to = months.at(-1)?.period;
     expectLayout(newest && to, 'give the files of JODI for each year from 2024');
 
@@ -103,19 +106,17 @@ export default {
     const unit = { unit: 'kb/d' };
     return {
       documents: [
+        ...earlier.map(describe),
         {
-          file: newest.file,
-          release: {
-            id: `jodi-oil-${to}`,
-            source: 'jodi-oil-nigeria',
-            title: `JODI-Oil primary products, ${formatPeriod(startOf(newest.months))} to ${formatPeriod(to)}`,
-            covers: { from: startOf(newest.months), to },
-            notes:
-              'A file with every country. The site uses only the crude oil production of Nigeria.',
-          },
-          // The day is the end of the newest month. The rows themselves are months, and they come
-          // from several files, of which a table can name only the newest.
-          tables: [{ table: 'crude-sources-compared', asOf: `${to}-${daysInMonth(to)}`, rows }],
+          ...describe(newest),
+          tables: [
+            {
+              table: 'crude-sources-compared',
+              covers: { from: start, to },
+              otherFiles: earlier.map(({ file }) => file),
+              rows,
+            },
+          ],
         },
       ],
       checks: [
@@ -126,13 +127,13 @@ export default {
             found: barrels / daysInMonth(period),
             expected: crude,
           })),
-          0.5,
+          largestRounding,
           unit,
         ),
         compare(
           'JODI: crude oil + gas liquids + other = total',
           months.map(({ period, parts, total }) => ({ at: period, found: parts, expected: total })),
-          1,
+          0,
           unit,
         ),
         // The text of the table says that both hold. A larger difference needs another text.
@@ -143,24 +144,22 @@ export default {
   },
 } satisfies Extractor;
 
-const startOf = (months: Month[]): string => months[0]?.period ?? '';
-
-/** The figures of a series in data/, by month. */
-function readSeries({ bytes }: InputFile): { id: string; values: Map<string, number> } {
-  const { id, unit, observations } = JSON.parse(bytes.toString('utf8')) as Partial<Entity.Series>;
-  expectLayout(
-    id !== undefined && Object.hasOwn(seriesUnits, id) && observations,
-    `is not one of the series ${Object.keys(seriesUnits).join(' and ')}`,
-  );
-  const expected = seriesUnits[id as SeriesId];
-  expectLayout(unit === expected, `the series ${id} is in ${unit}, not ${expected}`);
+/** The release record of one file. */
+function describe({ file, months }: { file: InputFile; months: Month[] }): ExtractedDocument {
+  const [from, to] = [startOf(months), months.at(-1)?.period ?? ''];
   return {
-    id,
-    values: new Map(
-      observations.flatMap(({ period, value }) => (value === null ? [] : [[period, value]])),
-    ),
+    file,
+    release: {
+      id: `jodi-oil-${to}`,
+      source: 'jodi-oil-nigeria',
+      title: `JODI-Oil primary products, ${formatPeriod(from)} to ${formatPeriod(to)}`,
+      covers: { from, to },
+      notes: 'A file with every country. The site uses only the crude oil production of Nigeria.',
+    },
   };
 }
+
+const startOf = (months: Month[]): string => months[0]?.period ?? '';
 
 /** The Nigerian months of a file, which has one year or the first months of it. */
 function readYear({ bytes }: InputFile): Month[] {

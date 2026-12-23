@@ -16,7 +16,8 @@ npm run ingest -- jodi-oil data/series/crude.json data/series/crude-cbn.json ~/D
 ```
 
 - The file of the running year has another name than the others. Take each address from the page.
-- Give `--url` once, for the newest file. The command writes a release record for that file only, because a table names one release. **Write the record of an earlier year by hand** when its file is new, as in `data/releases/jodi-oil-2025-12.json`. `sha256sum <file>` and `wc -c <file>` give the checksum and the size.
+- Give `--url` once for each file that is new, in the order of the files. JODI also changes the files of earlier years, and a changed file counts as new. Each file gets a release record, and the table names them all.
+- The table repeats the two series, so it also credits NUPRC and the Central Bank. The published CSV file gives the three files behind each row.
 - When JODI, NUPRC or the Central Bank changed a month that is in the table, give `--reason`.
 - Afterwards read the title, the `description`, the `method` and the `notes` of the table, and `data/guide/methods-comparison.json`. They say how many months agree and which gap is the largest.
 
@@ -27,5 +28,5 @@ A unit test compares the table with the two series. It fails when NUPRC revises 
 - The extractor takes the rows with `NG`, `CRUDEOIL`, `INDPROD` and `KBD`: Nigeria, crude oil, production, thousand barrels a day. The rows in tonnes (`KTONS`) are wrong for 2024, and exports and stocks were not assessed by JODI. None of them is used.
 - `-`, `x` and `..` stand for a cell without a figure. The extractor stops when it finds one for crude oil production.
 - JODI marks each figure with a code. 1 means that it is reasonably comparable, 2 that it needs caution, 3 that it was not assessed and 4 that it is being verified. The extractor stops when crude oil production no longer has a 1.
+- Crude oil, gas liquids and other products have to add up to JODI's total exactly, and the barrels of the month have to give the daily rate, but for rounding.
 - The checks allow 5 thousand barrels a day between NUPRC and the Central Bank, which is what rounding can explain, and 25 between NUPRC and JODI. A larger gap is news for readers. Find out what happened, change the notes of the table, and only then the limit.
-- The day of the table is the last day of its newest month, because the months come from several files and a table can name only one of them.

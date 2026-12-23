@@ -163,13 +163,82 @@ test('a new disagreement with the daily prices fails the check and names the mon
   );
 });
 
-test('a month with few daily prices is not compared', async () => {
+/** The daily prices without the last of the fifteen days of a month, given as "/01/2023". */
+const withoutLastDay = (rows: Row[], month: string) =>
+  dailyRows(rows).filter(({ postDate }) => postDate !== `15${month}`);
+
+test('a month that is known to have few daily prices is not compared', async () => {
   const rows = monthlyRows();
-  const daily = dailyRows(rows, (period) => (period === '2023-01' ? 2.5 : 0)).filter(
-    ({ postDate }) => postDate !== '15/01/2023',
-  );
-  const { checks } = await read(rows, daily);
+  const { checks } = await read(rows, withoutLastDay(rows, '/09/2013'));
   assert.deepEqual([checks[1]?.compared, checks[1]?.ok], [192, true]);
+  // The daily prices of the bank start in October 2009.
+  const late = dailyRows(rows).filter(({ postDate }) => Number(String(postDate).slice(6)) >= 2010);
+  late.push(...dailyRows(rows).filter(({ postDate }) => /12\/2009$/.test(String(postDate))));
+  assert.equal((await read(rows, late)).checks[1]?.ok, true);
+});
+
+test('daily prices that leave a monthly price untested stop the extractor', async () => {
+  const rows = monthlyRows();
+  const stops = (daily: Row[], message: RegExp) =>
+    assert.rejects(read(rows, daily), { name: 'LayoutError', message });
+  await stops(withoutLastDay(rows, '/01/2023'), /has 14 for 2023-01; the test .+ needs 15\./);
+  // The daily file of last month.
+  await stops(dailyRows(monthlyRows('2022-12')), /has 0 for 2023-01; /);
+  await stops(dailyRows(monthlyRows('2022-10')), /has 0 for 2022-11, and too few for 2 more; /);
+  await stops(withoutLastDay(rows, '/06/2016'), /has 14 for 2016-06; /);
+});
+
+/** NUPRC's series in data/, in thousand barrels a day, a little above the figure of the bank. */
+const nuprcSeries = (rows: Row[], change: (period: string) => number = () => 0, id = 'crude') =>
+  JSON.stringify({
+    id,
+    unit: 'kb/d',
+    observations: rows
+      .map(({ tyear, tmonth, domProd }) => {
+        const period = `${String(tyear)}-${String(tmonth).padStart(2, '0')}`;
+        return { period, value: Number(domProd) * 1000 + 4 + change(period) };
+      })
+      .filter(({ period }) => period >= '2022-01')
+      .reverse(),
+  });
+
+test('production is compared with the series of NUPRC when that is given', async () => {
+  const rows = monthlyRows();
+  const { checks, documents } = await read(nuprcSeries(rows), rows);
+  assert.deepEqual(
+    [checks[1]?.name, checks[1]?.compared, checks[1]?.difference, checks[1]?.ok],
+    ['Production = NUPRC, rounded to 0.01 mb/d', 13, 0.004, true],
+  );
+  assert.equal(documents.length, 1, 'the series gives no figures');
+
+  // Production and exports are wrong together, which the check of the exports does not see.
+  const wrong = rows.map((row) =>
+    row['period'] === 'January 2023' ? { ...row, domProd: '1.90', crudeOilExp: '1.45' } : row,
+  );
+  const failed = (await read(nuprcSeries(rows), wrong)).checks;
+  assert.deepEqual(
+    failed.map(({ ok, at }) => [ok, ok ? '' : at]),
+    [
+      [true, ''],
+      [false, '2023-01'],
+    ],
+  );
+  const slightly = nuprcSeries(rows, (period) => (period === '2022-05' ? 1.5 : 0));
+  assert.deepEqual((await read(rows, slightly)).checks[1]?.at, '2022-05');
+});
+
+test('the series of NUPRC has to reach the newest month, and be the right one', async () => {
+  const rows = monthlyRows();
+  await assert.rejects(read(rows, nuprcSeries(monthlyRows('2022-12'))), {
+    name: 'LayoutError',
+    message: /^data\/series\/crude\.json has no figure for 2023-01, so nothing would test/,
+  });
+  await assert.rejects(read(rows, nuprcSeries(rows, undefined, 'combined')), {
+    message: 'file-1.json: is not the series crude',
+  });
+  await assert.rejects(read(rows, nuprcSeries(rows).replace('kb/d', 'mb/d')), {
+    message: 'file-1.json: the series crude is in mb/d, not kb/d',
+  });
 });
 
 test('exports that are not production less 0.45 fail the check', async () => {
@@ -263,7 +332,7 @@ const layouts: [name: string, files: (unknown[] | string)[], message: RegExp][] 
   [
     'only the daily prices are given',
     [daily],
-    /^give one file with the monthly prices, and at most one with the daily prices$/,
+    /^give one file with the monthly prices, and at most one with the daily prices and one data/,
   ],
   [
     'two monthly files are given',

@@ -78,9 +78,16 @@ test('the table has one row for each month, whatever the order of the files', as
   const [first, second] = years() as [string, string];
   const files = [second, crudeSeries('2025-04'), first, bankSeries('2025-02')];
   const { documents, checks } = await read(...files);
-  assert.equal(documents.length, 1);
-  const [document] = documents;
-  assert.equal(document?.file.name, 'file-0');
+  // Each file has a release record, in the order of the years, and the newest gives the table.
+  assert.deepEqual(
+    documents.map(({ file, release, tables }) => [file.name, release.id, release.covers, !tables]),
+    [
+      ['file-2', 'jodi-oil-2024-12', { from: '2024-01', to: '2024-12' }, true],
+      ['file-0', 'jodi-oil-2025-03', { from: '2025-01', to: '2025-03' }, false],
+    ],
+  );
+  const document = documents[1];
+  assert.ok(document);
   assert.deepEqual(document.release, {
     id: 'jodi-oil-2025-03',
     source: 'jodi-oil-nigeria',
@@ -90,7 +97,10 @@ test('the table has one row for each month, whatever the order of the files', as
   });
   assert.ok(!('observations' in document));
   const [table] = document.tables ?? [];
-  assert.deepEqual([table?.table, table?.asOf], ['crude-sources-compared', '2025-03-31']);
+  assert.deepEqual(
+    [table?.table, table?.covers, table?.otherFiles?.map(({ name }) => name)],
+    ['crude-sources-compared', { from: '2024-01', to: '2025-03' }, ['file-2']],
+  );
   assert.equal(table?.rows.length, 15);
   assert.deepEqual(table.rows[0], ['2024-01', 1000.25, 1, 1000]);
   // The Central Bank has no figure for March yet.
@@ -135,6 +145,26 @@ test('barrels that do not fit the daily rate fail the check', async () => {
   const wrong = year2025(replace('NG,2025-02,CRUDEOIL,INDPROD,KBBL', ',28', ',29'));
   const { checks } = await read(years()[0]!, wrong, crudeSeries('2025-03'), bankSeries('2025-03'));
   assert.deepEqual([checks[0]?.ok, checks[0]?.at], [false, '2025-02']);
+});
+
+test('a total or a rate that is wrong by one fails its check', async () => {
+  const failed = async (edit: Edit) => {
+    const files = [years()[0]!, year2025(edit), crudeSeries('2025-03'), bankSeries('2025-03')];
+    const { checks } = await read(...files);
+    return checks.flatMap(({ name, ok, at }) => (ok ? [] : [`${name} (${at})`]));
+  };
+  const [byDays, sum] = [
+    'JODI: barrels in the month, by its days = barrels a day (2025-02)',
+    'JODI: crude oil + gas liquids + other = total (2025-02)',
+  ];
+  assert.deepEqual(
+    await failed(replace('NG,2025-02,TOTCRUDE,INDPROD,KBD', '1213.0000', '1214.0000')),
+    [sum],
+  );
+  assert.deepEqual(await failed(replace(february, '1013.0000', '1014.0000')), [byDays, sum]);
+  // One more in the month is 0.036 more a day.
+  const month = replace('NG,2025-02,CRUDEOIL,INDPROD,KBBL', '28364.0000', '28365.0000');
+  assert.deepEqual(await failed(month), [byDays]);
 });
 
 const layouts: [name: string, changed: string, message: RegExp][] = [

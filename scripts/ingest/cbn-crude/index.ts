@@ -1,6 +1,8 @@
 // The Central Bank of Nigeria gives the monthly price of Bonny Light, crude oil production and
-// exports as one JSON file. Its daily prices are a second file, which is used for a comparison only.
+// exports as one JSON file. Its daily prices are a second file, and NUPRC's production in
+// data/series/crude.json a third. These two are used for comparisons only.
 import { addMonths, formatPeriod, monthNames, toPeriod } from '../../../src/shared/periods.ts';
+import { isDataSeries, readDataSeries, type DataSeries } from '../data-series.ts';
 import {
   compare,
   expectLayout,
@@ -25,6 +27,14 @@ const fixedAmount = 0.45;
 const largestGap = 2;
 /** A month with fewer daily prices is not compared. */
 const fewestDays = 15;
+/** From this month there are enough daily prices, except in the months after it. */
+const dailyStart = '2009-12';
+const fewDailyPrices = [
+  ...['2010-04', '2010-05', '2010-06', '2013-09'],
+  ...['2019-05', '2019-06', '2019-07'],
+];
+/** Million barrels a day. More than this between the bank and NUPRC is not rounding. */
+const largestRounding = 0.005;
 
 const doubtful = 'The monthly price is doubtful, and a note says so.';
 /** The months in which the monthly price and the daily prices disagree. */
@@ -40,7 +50,7 @@ const disagreements: Record<string, string> = {
   '2018-12': doubtful,
   '2019-10': doubtful,
   '2021-12': doubtful,
-  '2022-12': 'The daily price of 28 December is wrong (28.11), not the monthly price.',
+  '2022-12': 'The daily price of 28 December looks wrong (28.11), not the monthly price.',
 };
 
 interface Month {
@@ -54,7 +64,7 @@ interface Month {
 type DailyPrices = Map<string, number[]>;
 
 /** What one file holds. */
-type Content = { file: InputFile; months: Month[] } | { daily: DailyPrices };
+type Content = { file: InputFile; months: Month[] } | { daily: DailyPrices } | DataSeries;
 
 type Row = Record<string, unknown>;
 
@@ -63,14 +73,16 @@ export default {
 
   async read(files) {
     const contents = await readEach(files, (file): Content => {
+      if (isDataSeries(file)) return readDataSeries(file, { crude: 'kb/d' });
       const rows = readRows(file);
       return isDaily(rows) ? { daily: readDaily(rows) } : { file, months: readMonths(rows) };
     });
     const [monthly, ...others] = contents.filter((item) => 'months' in item);
     const [daily, ...more] = contents.flatMap((item) => ('daily' in item ? [item.daily] : []));
+    const [nuprc, ...rest] = contents.filter((item) => 'values' in item);
     expectLayout(
-      monthly && !others.length && !more.length,
-      'give one file with the monthly prices, and at most one with the daily prices',
+      monthly && !others.length && !more.length && !rest.length,
+      'give one file with the monthly prices, and at most one with the daily prices and one data/series/crude.json',
     );
     const { file, months } = monthly;
     const checks = [
@@ -85,7 +97,28 @@ export default {
         { unit: 'mb/d' },
       ),
     ];
-    if (daily)
+    if (nuprc) {
+      const newest = months.at(-1)?.period ?? '';
+      expectLayout(
+        nuprc.values.has(newest),
+        `data/series/crude.json has no figure for ${newest}, so nothing would test the production of that month; load the file of NUPRC first, or leave the series out`,
+      );
+      checks.push(
+        compare(
+          'Production = NUPRC, rounded to 0.01 mb/d',
+          months.flatMap(({ period, production }) => {
+            const own = nuprc.values.get(period);
+            return own === undefined || period < productionStart
+              ? []
+              : [{ at: period, found: production, expected: own / 1000 }];
+          }),
+          largestRounding,
+          { unit: 'mb/d' },
+        ),
+      );
+    }
+    if (daily) {
+      expectDailyPrices(months, daily);
       checks.push(
         compare(
           'Monthly price = average of the daily prices',
@@ -97,9 +130,27 @@ export default {
           { unit: 'US$/barrel', except: disagreements },
         ),
       );
+    }
     return { documents: [describe(file, months, daily)], checks };
   },
 } satisfies Extractor;
+
+/** Stops when a price would go untested without a word, such as with the daily file of last month. */
+function expectDailyPrices(months: Month[], daily: DailyPrices) {
+  const untested = months
+    .map(({ period }) => period)
+    .filter(
+      (period) =>
+        period >= dailyStart &&
+        !fewDailyPrices.includes(period) &&
+        averageOf(daily, period) === undefined,
+    );
+  const [first = ''] = untested;
+  expectLayout(
+    !untested.length,
+    `the file with the daily prices has ${daily.get(first)?.length ?? 0} for ${first}${untested.length > 1 ? `, and too few for ${untested.length - 1} more` : ''}; the test of a monthly price needs ${fewestDays}. Download it again, or leave it out to load the prices untested`,
+  );
+}
 
 function describe(
   file: InputFile,
