@@ -5,6 +5,7 @@ import { isIn } from '../../../../../src/shared/geometry.ts';
 import {
   recordMap,
   startMap,
+  stateBox,
   stateMap,
   stillMap,
 } from '../../../../../src/web/components/map/maps.ts';
@@ -45,6 +46,17 @@ test('a picture is made once and small enough for a page', async () => {
   for (const size of pictures) assert.ok(size < 36_000, `${size} bytes`);
 });
 
+test('the worker keeps the pictures that are asked for most, and not all of them', () => {
+  const of = (label: string) => stillMap(site, { label, show: 'delta' });
+  const usual = of('Usual');
+  const once = of('Once');
+  for (let index = 0; index < 120; index++) {
+    of(`Another ${index}`);
+    assert.equal(of('Usual'), usual);
+  }
+  assert.notEqual(of('Once'), once);
+});
+
 test('a phone can show another part on the same ground', () => {
   const still = startMap(site, { label: 'Map', show: 'nigeria', onPhone: 'coast' });
   assert.ok(still.phone && still.wide);
@@ -68,6 +80,7 @@ test('every state and every record has a map', () => {
     assert.ok(map.still.small.chosen, id);
     assert.ok(JSON.stringify(map).length < 12_000, id);
   }
+  assert.throws(() => stateBox(site, 'atlantis'), /There is no state "atlantis" on the map/);
   assert.throws(() => stateMap(site, 'atlantis'), /There is no state "atlantis" on the map/);
   assert.throws(() => recordMap(site, 'atlantis'), /There is no record "atlantis" on the map/);
 });

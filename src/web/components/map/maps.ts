@@ -1,6 +1,6 @@
 // Makes the maps of a page from the records of the site. A page calls one of these in load() and
 // gives the result to a component of map.tsx.
-import { toMapGround, toMapRecords } from '../../../shared/map-records.ts';
+import { toMapGround, toMapRecords, type MapRecords } from '../../../shared/map-records.ts';
 import { oncePer } from '../../../shared/once.ts';
 import type { Site } from '../../lib/site.ts';
 import { readGround } from './ground.ts';
@@ -10,7 +10,13 @@ import { boxAround, boxOfState, viewBox, viewOfRecord, type Box, type ViewName }
 
 export type MapData = Pick<Site, 'ground' | 'states' | 'assets' | 'layers'>;
 
-/** The same two files that the browser loads, and every picture made from them so far. */
+/**
+ * So many pictures are kept. A page with filters in its address can ask for any number of them, and
+ * the memory of the worker has an end.
+ */
+const most = 100;
+
+/** The same two files that the browser loads, and the pictures that were made from them last. */
 const filesOf = oncePer((data: MapData) => ({
   ground: toMapGround(data.ground, data.states),
   records: toMapRecords(data),
@@ -20,10 +26,13 @@ const filesOf = oncePer((data: MapData) => ({
 /** A picture of a part of the map with every facility in it. */
 export function stillMap(site: MapData, options: StillOptions): Still {
   const { ground, records, stills } = filesOf(site);
-  // The same picture is asked for with every request.
+  // The same picture is asked for with many requests.
   const key = JSON.stringify(options);
   const still = stills.get(key) ?? makeStill(ground, records, options);
+  // The one that nobody has asked for the longest stands first, and goes first.
+  stills.delete(key);
   stills.set(key, still);
+  if (stills.size > most) stills.delete(stills.keys().next().value ?? '');
   return still;
 }
 
@@ -37,10 +46,21 @@ export const startMap = (
 const widthIn = ([left, top, right, bottom]: Box, width: number, height: number): number =>
   Math.round(Math.min(width, (height * (right - left)) / (bottom - top)));
 
-/** The map of one state, with the facilities in it. */
-export function stateMap(site: MapData, state: string): PlacedMapProps {
+const findState = (site: MapData, state: string) => {
   const shape = readGround(filesOf(site).ground).states.find(({ id }) => id === state);
   if (!shape) throw new RangeError(`There is no state "${state}" on the map`);
+  return shape;
+};
+
+/** The part of the map that shows a state, for the `show` of a map that starts with it. */
+export const stateBox = (site: MapData, state: string): Box => boxOfState(findState(site, state));
+
+/** The records as the browser loads them, for a page that works something out from both. */
+export const mapRecords = (site: MapData): MapRecords => filesOf(site).records;
+
+/** The map of one state, with the facilities in it. */
+export function stateMap(site: MapData, state: string): PlacedMapProps {
+  const shape = findState(site, state);
   const home = boxOfState(shape);
   const own = site.assets.filter(({ states }) => states.includes(state));
   return {
