@@ -24,7 +24,7 @@
   ],
   "status": "operating",
   "statusAsOf": "2026-12-14",
-  "description": "NNPC identifies OB3 as a link between the eastern and western gas networks. NNPC reported completing the pipeline in August 2026. The map shows a schematic corridor.",
+  "description": "NNPC identifies OB3 as a link between the eastern and western gas networks and reported completing it in August 2026. The gas minister said that commercial gas transport began in September 2026. The map shows a schematic corridor.",
   "evidence": [
     { "source": "nnpc-adipec-2026", "supports": "Completion of the pipeline in August 2026" },
     { "source": "fmino-ob3", "supports": "Commercial gas transport since September 2026" },
