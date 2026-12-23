@@ -165,6 +165,9 @@ test('a loose reply only mentions words, but not time or a calculation it ignore
   });
   assert.deepEqual(left('median crude oil', loose).blocking, ['median: operation']);
   assert.deepEqual(left('crude oil in 2025', loose).blocking, ['2025: time']);
+  // Also when a tagger read them.
+  assert.deepEqual(left('crude oil in June 2026', loose).blocking, ['June 2026: time']);
+  assert.deepEqual(left('average crude oil', loose).blocking, ['average: operation']);
 });
 
 test('a question word that nobody uses stops a loose reply as well', () => {
@@ -175,6 +178,12 @@ test('a question word that nobody uses stops a loose reply as well', () => {
     });
   const uses: Options['uses'] = ['measure', 'question'];
   assert.deepEqual(left('who crude oil', { uses, loose: true }), nothing);
+  // A definition does not say how much. A figure does, so there the words are free.
+  for (const words of ['how much', 'how many'])
+    assert.deepEqual(left(`${words} crude oil`, { uses: ['measure'], loose: true }).blocking, [
+      `${words}: question`,
+    ]);
+  assert.deepEqual(left('how much crude oil', { uses: ['measure'] }), nothing);
 });
 
 test('words that an intent claims are used', () => {

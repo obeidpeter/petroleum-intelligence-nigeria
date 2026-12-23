@@ -411,10 +411,11 @@ export interface Score {
   /** Indexes of further words that the intent understands without a tagger. */
   words?: readonly number[];
   /**
-   * A word that nobody understood only gets a mention. Without this, every such word stops the
-   * reply. Time, calculations and question words that the intent does not use, such as "why",
-   * stop a loose reply too. It has no effect on a reply with figures, whatever they are about: a
-   * measure, a result, a "stat" or "calc" block, or a table with a column of numbers.
+   * A word that nobody understood, or a name that the intent does not use, only gets a mention.
+   * Without this, every such word stops the reply. Time, calculations and question words that the
+   * intent does not use, such as "why" and "how much", stop a loose reply too. It has no effect on
+   * a reply with figures, whatever they are about: a measure, a result, a "stat" or "calc" block,
+   * or a table with a column of numbers.
    */
   loose?: true;
 }

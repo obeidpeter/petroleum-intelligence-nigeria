@@ -68,6 +68,9 @@ export function account(
   const ignored = (index: number) =>
     spansAt(index).filter((span) => !span.optional && !span.transparent);
   const isOptional = (index: number) => spansAt(index).some((span) => span.optional);
+  /** "How much" says nothing new about a figure. A reply without one leaves it unanswered. */
+  const asksForAmount = (index: number) =>
+    spansAt(index).some((span) => span.type === 'question' && span.value.word === 'how-much');
 
   const capitalsMatter = hasOrdinaryCapitals(tokens);
   /** "US" is not "us", and "IT" is not "it". */
@@ -103,6 +106,7 @@ export function account(
     const own = ignored(index);
     if (own.length) return obstacleOf(own, loose);
     if (periodAfter(index)) return 'time';
+    if (loose && asksForAmount(index)) return 'question';
     if (filler.has(index)) return filler.get(index) ? null : undefined;
     if (isOptional(index)) return undefined;
     if (token.candidates?.some((word) => timeWords.has(word.toLowerCase()))) return 'time';
@@ -159,9 +163,12 @@ function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
   if (own.some((span) => span.type === 'operation' && span.value.name === 'unsupported'))
     return 'operation';
   if (own.some((span) => span.type === 'question')) return 'question';
-  if (loose) return null;
-  if (own.every((span) => span.type === 'period')) return 'time';
-  return own.every((span) => span.type === 'operation') ? 'operation' : 'dimension';
+  // A loose reply may leave out a name, but no time and no calculation, whatever else the word is.
+  const isOnly = (type: SpanType) =>
+    loose ? own.some((span) => span.type === type) : own.every((span) => span.type === type);
+  if (isOnly('period')) return 'time';
+  if (isOnly('operation')) return 'operation';
+  return loose ? null : 'dimension';
 }
 
 /** Puts words together that stand side by side and were judged alike. */
