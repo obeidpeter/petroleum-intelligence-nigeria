@@ -67,7 +67,7 @@ Pages, assistant taggers and intents, published files, and data extractors are f
 
 `scripts/generate.ts` writes the `index.gen.ts` files. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
-Nothing uses the lists of `src/assistant/intents/` and `scripts/ingest/` yet, so a new folder there has no effect until the new assistant and the first extractor arrive.
+Nothing uses the list of `src/assistant/intents/` yet, so a new folder there has no effect until the new assistant arrives. `npm run ingest` uses the list of `scripts/ingest/`.
 
 To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 

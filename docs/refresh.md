@@ -40,6 +40,18 @@ Do not commit the file of the publisher. The release record has its address and 
 
 Figures that no script can read, such as those in a scanned page, go through `npm run import`. The [README](../README.md#refresh-public-data) shows the file it needs. Write the release record by hand, and give each figure its `release`.
 
+## What is special about each publisher
+
+Read the page of the publisher before you load its file. It says which files go together and what to check by eye.
+
+- NUPRC: [oil production](refresh/nuprc-oil.md), [gas](refresh/nuprc-gas.md), [rigs](refresh/nuprc-rigs.md) and [licences](refresh/nuprc-licences.md)
+- NMDPRA: [the monthly fact sheet](refresh/nmdpra-factsheet.md)
+- Central Bank of Nigeria: [Bonny Light price and crude oil production](refresh/cbn-crude.md)
+- JODI: [the comparison of three sources](refresh/jodi-oil.md)
+- World Bank: [flaring seen by satellite](refresh/world-bank-flaring.md)
+
+Load the oil production of NUPRC first, then the file of the Central Bank, then JODI. The later ones are compared with the earlier ones.
+
 ## Rules for figures
 
 - Values are stored as published. Do not round them, and do not add digits.
