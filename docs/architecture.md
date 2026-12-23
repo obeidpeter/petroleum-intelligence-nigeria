@@ -13,9 +13,11 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | Folder                          | Holds                                                                           | May import                        |
 | ------------------------------- | ------------------------------------------------------------------------------- | --------------------------------- |
 | `data/`                         | The only place for published facts, one file per record. See [data.md](data.md) |                                   |
-| `src/shared/`                   | Types, months, units, number formats, CSV and ids. No page and no Node          | types from `src/data/schema.ts`   |
+| `src/shared/`                   | Types, measures, months, units, number formats, CSV and ids. No page, no Node   | types from `src/data/schema.ts`   |
 | `src/data/`                     | Describes, reads and checks `data/`. Runs at build time only, never in a bundle | `shared`                          |
-| `src/assistant/contract.ts`     | The response of the new assistant                                               | nothing                           |
+| `src/assistant/`                | The new assistant, see [assistant.md](assistant.md)                             | `shared`                          |
+| `src/assistant/contract.ts`     | The response and the types its parts hand to each other. Types only             | types from `shared`               |
+| `src/assistant/taggers/<name>/` | Recognises one kind of thing in a question, such as months                      | `assistant`, `shared`             |
 | `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
 | `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
@@ -25,7 +27,7 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `tests/golden/`                 | Questions with the answers they need, one `<category>.json` each                | see below                         |
 | `tests/e2e/`                    | Browser tests                                                                   | nothing from `src/`               |
 
-`src/shared/`, `src/assistant/contract.ts`, `src/worker/router.ts` and `scripts/lib/` serve several features and belong to none. One person at a time changes them, in a commit of its own, before the features that need the change.
+`src/shared/`, the shared parts of `src/assistant/`, `src/worker/router.ts` and `scripts/lib/` serve several features and belong to none. One person at a time changes them, in a commit of its own, before the features that need the change.
 
 ## The page in the browser
 
@@ -50,13 +52,13 @@ Each component or page imports a stylesheet of its own, and holds its rules for 
 
 ## Lists are generated
 
-Pages, assistant intents and data extractors are found by folder, so there is no common list to edit.
+Pages, assistant taggers and intents, and data extractors are found by folder, so there is no common list to edit.
 
 1. Add a folder named with lower-case words and hyphens, for example `src/assistant/intents/state/`.
 2. Give it an `index.ts` or `index.tsx` whose default export describes the feature.
 3. Import the list from `index.gen.ts` in the parent folder. It maps each folder name to that default export, in alphabetical order. A feature that needs another order or a priority says so in its description.
 
-`scripts/generate.ts` writes the `index.gen.ts` files. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
+`scripts/generate.ts` writes the `index.gen.ts` files. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
 To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 
@@ -90,9 +92,11 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 `npm run test:golden` asks the assistant every question in `tests/golden/<category>.json`, prints how many answers are correct in each category, and lists the silent wrong answers. Those are answers that show a figure for another measure, month or operation than the one asked.
 
+- `npm run test:golden:new` asks the new assistant instead of the one on the site. `npm test` runs both.
+- `GOLDEN_ONLY=points,derived` asks only the questions in these files.
 - `GOLDEN_SHOW=all npm run test:golden` also lists every other wrong answer. A category name shows that category only.
 - `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`, so a data refresh does not break them.
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
-- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed.
+- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for each assistant, and for a run of the new one that is limited to some files.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.
-- `tests/golden/subject.ts` calls the assistant. It translates the answers of the first one until that is replaced.
+- `tests/golden/subject.ts` loads the assistant to ask. `legacy.ts` translates the answers of the first one until that is replaced.

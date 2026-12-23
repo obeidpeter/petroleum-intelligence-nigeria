@@ -23,7 +23,7 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `src/web/` is the browser code, written in TSX and rendered by Preact. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `data/` holds every published fact, one file per record. `src/data/` describes and checks those files.
-- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
+- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the new assistant, which is being built next to the one in use.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
 `npm run check:links` checks the links in `data/`, and `npm run smoke -- <address>` checks a published copy of the site. [docs/operations.md](docs/operations.md) explains both.
