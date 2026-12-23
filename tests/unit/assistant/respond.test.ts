@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Block, Draft, SeriesView } from '../../../src/assistant/contract.ts';
+import type { Block, Calculation, Draft, SeriesView } from '../../../src/assistant/contract.ts';
 import {
   compare,
   latest,
@@ -176,6 +176,14 @@ test('notes on months and the method of a series are added to every answer', () 
   const share = withNotes.measures.get('condensate-share') as SeriesView;
   assert.deepEqual(label(run([point(share, '2026-04')]), 'Method'), [
     'Added up from daily reports.',
+  ]);
+  // The highest month is one of them. The notes on the others are only counted.
+  const shut = (result: Calculation) => label(run([result]), 'Notes');
+  assert.deepEqual(shut({ ...mean(own, months), months: ['2026-07'] }), [
+    'June and July 2026: One terminal shut.',
+  ]);
+  assert.deepEqual(shut({ ...mean(own, months), months: ['2026-04'] }), [
+    'There is one note on the other months.',
   ]);
   // With several measures, each note says whose it is.
   const gas = withNotes.measures.get('gas') as SeriesView;
