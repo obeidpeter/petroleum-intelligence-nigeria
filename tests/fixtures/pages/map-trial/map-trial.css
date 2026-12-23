@@ -1,0 +1,11 @@
+.map-trial-map {
+  height: 40rem;
+}
+@media (max-width: 62.499em) {
+  .map-trial-map {
+    height: 26rem;
+  }
+}
+.map-trial-list {
+  max-width: 100%;
+}
