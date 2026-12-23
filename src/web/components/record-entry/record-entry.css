@@ -1,0 +1,52 @@
+.record-entry-list {
+  border-top: 1px solid var(--ink);
+}
+.record-entry {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 0 6px;
+  min-height: 2.75rem;
+  padding: 8px var(--s3) 8px 8px;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+.record-entry-mark {
+  grid-row: 1 / 3;
+  width: 24px;
+  height: 24px;
+}
+.record-entry-name {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.record-entry small {
+  color: var(--ink-2);
+}
+.record-entry:hover {
+  background: var(--wash);
+}
+.record-entry:hover .record-entry-name {
+  text-decoration-color: currentColor;
+}
+.record-entry[aria-current] {
+  background: var(--here-wash);
+  box-shadow: inset 4px 0 0 var(--here);
+}
+.record-entry[aria-current] .record-entry-name {
+  font-weight: 600;
+}
+@media print {
+  .record-entry {
+    min-height: 0;
+    padding: 1.2mm 0;
+    break-inside: avoid;
+  }
+}
+@media (forced-colors: active) {
+  .record-entry[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
