@@ -1,0 +1,354 @@
+// What the words of time mean, as patterns for the line of text that line.ts makes. The rules run in
+// this order, each over the whole question, and what one of them has read is a single capital letter
+// for the next:
+//
+//   P  part of a year without the year: "June", "the third quarter"     D  the same with its year
+//   W  a year       T  months counted from today or from another month   V  the latest month
+//   A  "ever", "the last three months"                                   F  "so far", "to date"
+//   S  counted from another time: "the month before"                     B  "those two months"
+//   X  time that cannot be read                                          J  one or two with a word
+//                                                                           before: "since June"
+//
+// The patterns are regular expressions with short forms, see `read`.
+import { partOf, type Item, type Rule, type Today } from './line.ts';
+import { lastOf, named, unread } from './months.ts';
+
+/**
+ * `#` is a number, `{a|b}` a group whose text the rule gets, and `(a|b)` one that it does not get. A
+ * space also fits a hyphen and "the", and `_` also a comma and a slash.
+ */
+const read = (pattern: string, make: Rule[1]): Rule => {
+  const source = pattern
+    .replace(/\((?!\?)/g, '(?:')
+    .replace(/[{}]/g, (sign) => (sign === '{' ? '(' : ')'))
+    .replaceAll('#', '\\d+')
+    .replaceAll(' ', '(?:-| (?:the )?)')
+    .replaceAll('_', '[ ,/-](?:the )?');
+  return [new RegExp(`(?<![\\w.])(?:${source})(?!\\w)`, 'g'), make];
+};
+
+const month = 'M#x1';
+const part = '[MQH]#x#';
+const unit = '(month|quarter|year)';
+const amount = `N# ${unit}`;
+const prior = '(previous|preceding|prior)';
+const year = `(Y#( full)?( year)?|(this|current|next|(last )?last|${prior}) year( Y#)?|year before last)`;
+/** "2026", "of last year", "in the year 2026", "two years ago". */
+const itsYear = `((of |in )?((year )?${year}|N# year (ago|back))|(of|in) the year(?! before))`;
+const edge = '(early|mid|late|(end|start|beginning|middle|close|rest) of)';
+/** "Which two months", "how many months", "each month": asked for, or how often. */
+const notAsked = '(?<!\\b(which|what|top|best|worst|highest|lowest|many|per|each|every|by|on) )';
+/** A word of a comparison between two times. */
+export const joint = '(and|or|versus|than|with|to|against|compared|relative)';
+/** "Up", "higher", "change": words that compare, or ask how something changed. */
+export const comparing =
+  '(compar\\w+|higher|lower|more|less|above|below|up|down|(rise|fall|grow|chang|increas|decreas|drop|declin)\\w*|rose|fell|grew|differ\\w*)';
+
+// ---------- What the rules make ----------
+
+const lost = { text: 'X', value: unread };
+/** A day, a week or a part of a month, and the month if it says so. */
+const finer = (first = 0) => {
+  const own = named({ first });
+  const month = own.form === 'month' && { month: own.month };
+  return { text: 'X', value: { form: 'unread', finer: true, ...month } as const };
+};
+const latest = () => ({ text: 'V', value: { form: 'latest' } as const });
+const all = { text: 'A', value: { form: 'all' } } as const;
+const last = (count: number) => ({ text: 'A', value: { form: 'last', count } as const });
+const monthNamed = ([text]: RegExpExecArray) => `M${text === 'may' ? 5 : 3}x1`;
+
+/** "N3 month": how many, the length of the unit, and of all together. */
+function amountIn(text: string) {
+  const number = /N(\d+)/.exec(text)?.[1];
+  const size = /quarter/.test(text) ? 3 : /half/.test(text) ? 6 : /year/.test(text) ? 12 : 1;
+  const count = Number(number ?? 1);
+  return { number, count, size, length: count * size };
+}
+
+/** The first month of the year in the words, which may count from today. */
+export function yearIn(text: string, { now }: Today): number {
+  const own = /Y(\d+)/.exec(text)?.[1];
+  const back =
+    /N(\d+) year/.exec(text)?.[1] ??
+    (/before last|last last/.test(text)
+      ? 2
+      : /last|pr[ei]/.test(text)
+        ? 1
+        : /next/.test(text)
+          ? -1
+          : 0);
+  return own ? Number(own) * 12 : now - (now % 12) - Number(back) * 12;
+}
+
+/** The months of "M6x1". */
+function partIn(text: string) {
+  const [, letter, first, length] = /([MQH])(\d+)x(\d+)/.exec(text) ?? [];
+  const name = letter === 'M' ? undefined : (letter as 'Q' | 'H');
+  return { first: Number(first) - 1, length: Number(length), name };
+}
+
+/** "June 2026". */
+const dated: Rule[1] = ([text], today) => {
+  const own = partIn(text);
+  return { text: 'D', ...own, first: own.first + yearIn(text, today) };
+};
+
+/** A day in a month. Without a year, it is in the last month of the name that has begun. */
+const dayIn: Rule[1] = ([text], today) => {
+  if (/N[2-9]\d$/.test(text)) return lost; // "Jun 25" is a day, or the year 2025.
+  const { first } = partIn(text);
+  const isDated = /Y|year/.test(text);
+  const own = first + yearIn(isDated ? text : '', today);
+  return finer(!isDated && own > today.now ? own - 12 : own);
+};
+
+/** Whole months, quarters or years from the one of today: -1 is the last one that is over. */
+const calendar = ({ now }: Today, size: number, by: number, count = 1) => ({
+  text: 'T',
+  first: now - (now % size) + by * size,
+  length: size * count,
+  name: count === 1 ? ({ 3: 'Q', 12: 'Y' } as const)[size] : undefined,
+  ...(size * count === 1 && { relative: true as const }),
+});
+
+/** The months so far of this year. In January, that is the month that is running. */
+function soFar(today: Today) {
+  const first = yearIn('', today);
+  const value = named({ first, length: Math.max(1, today.now - first) });
+  return { text: 'A', value: { ...value, label: `${first / 12} so far` } };
+}
+
+const near = '((and|or|to|versus|until|reach) )?';
+const date = `(${month}|Y#)`;
+/** Friday, Monday, Tuesday, Saturday, and yesterday as well. */
+const weekday = '(fri|\\w+[nrs])day';
+const known = '(available|published|reported)';
+const isVerb = '( (i|we|you|he|she|it|they|be|have|not|also|well)\\b)';
+
+/** "Last last month" and "the month before last" are the same. */
+const leads: Record<string, number> = {
+  this: 0,
+  current: 0,
+  next: 1,
+  'last last': -2,
+  '': -2,
+};
+
+const opener = '({since|from|after|until|before|between|during} )';
+const joined = (opener: string | undefined, items: readonly Item[], isOpen = false) => ({
+  text: 'J',
+  of: items.filter(({ text }) => /^[A-EG-Z]$/.test(text)),
+  isOpen,
+  opener,
+});
+
+// ---------- The rules ----------
+
+export const rules: readonly Rule[] = [
+  // ----- Words that other rules need
+
+  // "Hello June" is a person.
+  read(`(?<=\\b(hello|hi|hey|dear|thanks|m[rs]s?|name is) )${month}`, () => '-'),
+  // One word for each side of a time.
+  read('(starting|beginning)( from)?', () => 'since'),
+  read('(up )?(until|till)|up to(?! date)|through', () => 'until'),
+  read('prior to', () => 'before'),
+  read('(throughout|over|within|across)(?! N)', () => 'during'),
+  // "May" and "march" are months next to a date and after words like "in".
+  read(
+    `(may|march)(?=_'?[YNO]?\\d|_${near}(in )?${date})|(?<=\\b(in|for|of|since|until|by|from|during|before|after|last|this|next|early|late|versus|than) |${date}_${near}|(from|between|${date})_.* (to|until|and) )(may|march)(?!${isVerb})`,
+    monthNamed,
+  ),
+  // "Oil production in May" without "in": at an end, or right before what is measured.
+  read(
+    `(?<={\\w*}[ -]?)(may|march)(?!${isVerb}|.* (be|have) )(?=([ -]{\\w+})?)`,
+    (match, { isFigure }) => {
+      const [, before = '', after] = match;
+      const isMonth = isFigure(after ?? before) || (!after && !before && match.input.length > 5);
+      return isMonth ? monthNamed(match) : undefined;
+    },
+  ),
+  read('(Y# )?(year to date|ytd)( Y#)?', ([text], today) =>
+    yearIn(text, today) === yearIn('', today) ? soFar(today) : lost,
+  ),
+  read('(most )?up to date', latest),
+  // "This year, how much oil so far?" says the same thing in two places.
+  read('so far|this year', ({ input }, today) =>
+    /so far/.test(input) && /this year/.test(input) ? soFar(today) : undefined,
+  ),
+  read('so far|(to|until) (date|present|now|today)', () => ({ ...all, text: 'F' })),
+  read('(a )?couple( of)?', () => 'N2'),
+  // "Since the start of 2026" and "until the end of June" are exact.
+  read('(since|from) (start|since) of|(until|to) end of', ([text]) => /^\w+/.exec(text)?.[0]),
+
+  // ----- Dates, days and weeks
+
+  read('Y#/Y#', () => lost),
+  read('{N#[-/]}?N#[-/]Y#|Y#[-/]N#{[-/]N#}?', ([text, ...isDay], today) => {
+    const index = Number(/N(\d+)/.exec(text)?.[1]) - 1;
+    const first = index + yearIn(text, today);
+    if (isDay.some(Boolean)) return finer(/^Y/.test(text) ? first : 0);
+    return index < 0 || index > 11 ? lost : { text: 'D', first, length: 1 };
+  }),
+  read(`{${month}}-N{[23]\\d}`, ([, own, digits]) => `${own} Y20${digits}`),
+  read(
+    `((O#|last|final) (N# )?(day|week(end)?|half|part) of|${edge}|(\\w+day_)?[NO]#( of)?) ${month}(_${itsYear})?|${month} [NO]#(?! year)(_Y#)?`,
+    dayIn,
+  ),
+  read(
+    `(last|past|previous|next|coming|following) N# (day|week(end)?)|N# (day|week) (ago|back|earlier|later)|((last|this|next|past|every) )?(${weekday}|weekend|week)|today|tomorrow|weekly`,
+    () => finer(),
+  ),
+
+  // ----- Months, quarters and halves
+
+  // "The first and third quarter".
+  read(
+    'O{#}( {quarter|half}( year)?|(?=(_(and |or )?O#)* {quarter|half}))',
+    ([, place, own, other]) => partOf(amountIn((own ?? other) as string).size, Number(place)),
+  ),
+  read('(quarter|q) N{[1-4]}', ([, place]) => partOf(3, Number(place))),
+  // "The first six months", "the last quarter of 2025", "the first month of the year".
+  read(
+    `O1 N# (month|quarter)|(O#|last|final) (N# )?(month|quarter|half)(?= ${itsYear})`,
+    ([text]) => {
+      const { number, size, length } = amountIn(text);
+      const place = /O(\d+)/.exec(text)?.[1];
+      if (length > 11) return undefined;
+      return number
+        ? `M${place ? 1 : 13 - length}x${length}`
+        : partOf(size, Number(place ?? 12 / size));
+    },
+  ),
+  read(
+    `(${notAsked}month (of )?)?${part}( month)?_${itsYear}|${year}_((in|for) )?${part}(?!_${itsYear})`,
+    dated,
+  ),
+  read(
+    `({this|last|past|previous|next} |${notAsked}month (of )?)?${part}( month(?! (on|by|during|before|after)))?`,
+    ([text, lead], today) => {
+      const own = partIn(text);
+      const { first } = own;
+      if (first > 11) return lost;
+      if (!lead) return { text: 'P', ...own };
+      const { now, limit } = today;
+      const from = lead === 'this' ? now : lead === 'next' ? now - first + 12 : limit - lastOf(own);
+      return { text: 'D', ...own, first: first + 12 * Math.floor(from / 12), isLast: from < now };
+    },
+  ),
+
+  // ----- Times that are counted from another
+
+  read('(?<=\\b(in|during) the )last year', () => last(12)),
+  read(
+    `({this|same} time|(same|corresponding|equivalent) (month|period|quarter|half|time)( of| in| from)?) ((last|${prior}) year|(a |N1 )?year (ago|earlier|before|prior)|(year )?{${year}})`,
+    ([, isNow, own], today) => ({
+      text: 'S',
+      by: -12,
+      ...(own && { first: yearIn(own, today) }),
+      ...(isNow && { alone: calendar(today, 1, -12) }),
+    }),
+  ),
+  read(
+    `(month|quarter) before last|{last|past|latest|most recent|last last|this|current|next|${prior}|following|recent|coming} ((N#|{few|several|recent}) )?(month|quarter|half|year|decade)`,
+    ([text, lead = '', isVague], today) => {
+      const { number, count, size, length } = amountIn(text);
+      const by = leads[lead];
+      if (isVague || /half|decade|^recent|coming/.test(text) || (by === 0 && number)) return lost;
+      // "This year", "last year" and "next year" are years, see below.
+      const isYear = size > 3 && !number;
+      if (by !== undefined) return isYear ? undefined : calendar(today, size, by, count);
+      if (/^(pr|fol)/.test(lead)) {
+        const isBack = lead[0] === 'p';
+        const alone = count > 1 ? last(length) : calendar(today, size, -1);
+        return {
+          text: 'S',
+          by: isBack ? -length : length,
+          ...(count > 1 ? { length } : { size }),
+          ...(isBack && { alone }),
+        };
+      }
+      if (size === 3) return calendar(today, 3, -count, count);
+      if (length > 1 && (number || lead === 'past')) return last(length);
+      if (isYear) return lead === 'last' ? undefined : lost;
+      // "The latest month" is the latest published one.
+      return number || /^(last|past)$/.test(lead) ? calendar(today, 1, -1) : undefined;
+    },
+  ),
+  read(
+    `(same|those|these|both)( N#)? ${unit}|same (period|time)|(?<=\\bthe )${amount}(?! (before|after|prior|earlier|later|ago|back|end|of))`,
+    ([text], { hasMeasure }) => {
+      const { number, count, size } = amountIn(text.replace('both', 'N2'));
+      return hasMeasure ? { text: 'B', size, by: number ? count : 0 } : undefined;
+    },
+  ),
+  read(
+    `${notAsked}((N#|an?) ${unit} (ago|back)|((N#|an?) )?${unit} {before|earlier|prior|previously|after|later|afterwards}(?=[,;]|$| (${joint}|${comparing})\\b))`,
+    ([text, side], today) => {
+      const { count, size, length } = amountIn(text);
+      if (!side)
+        return size < 12
+          ? calendar(today, size, -count)
+          : { text: 'S', by: -length, alone: calendar(today, 1, -length) };
+      return { text: 'S', by: /^[al]/.test(side) ? length : -length, size };
+    },
+  ),
+  read(`${notAsked}${amount}`, (_, { hasMeasure }) => (hasMeasure ? lost : undefined)),
+
+  // ----- Years, and the latest month
+
+  // "The year with the highest output" is no year yet.
+  read(
+    `((whole|full|entire|all|calendar|fiscal|financial|fy)( of)?( month)?( of| in)? )?(year )?${year}|(whole|full|entire|all) year|(?<=\\b(in|for|of|since) the )year(?=[,;]|$| F)`,
+    ([text], today) => ({
+      text: 'W',
+      length: 12,
+      name: 'Y',
+      first: yearIn(text, today),
+      isWhole: /^([wea]|ful)/.test(text),
+    }),
+  ),
+  read(
+    '{all month|on records?|all time|during (time|year)|(whole|entire) period|since records \\w+}|ever|(in )?history|historic(al)?',
+    ([, isClear], { hasMeasure }) => (isClear || hasMeasure ? all : undefined),
+  ),
+  read(
+    `((latest|most recent)( ${known})?|last (${known}|figure|number|value|reading))( month)?|newest|recent|current(ly)?|presently|(right )?now|nowadays|at (present|(this )?moment)`,
+    latest,
+  ),
+  read(
+    `(${edge}|([ABX]|month|quarter|year) (before|after|to|until|ended|ending)) [PDWT]|since then`,
+    () => lost,
+  ),
+
+  // ----- Two times, and one side of a time
+
+  // "So far in 2025" says nothing, and "2025 to date" goes on in 2026.
+  read('F( (in|of|for))? W|W F', ([text], today, items) => {
+    const year = items.find((item) => item.text === 'W')?.first;
+    if (year === yearIn('', today)) return soFar(today);
+    return text[0] === 'F' ? lost : joined(undefined, items, true);
+  }),
+  read(
+    `${opener}?[PDWTX](-| {to|until|reach|down to|and} )[PDWTXVS]`,
+    ({ 1: start, 2: sign, index, input }, _, items) => {
+      // "Compare June to August" and "the difference between June and August" are about two months,
+      // and "from June to August" about three.
+      const isPair =
+        /compar|differ|gap/.test(input.slice(0, index)) && !/(\b[A-Z]\b.*){3}/.test(input);
+      return (sign === 'and' && (isPair || start !== 'between')) ||
+        (isPair && sign === 'to' && !start)
+        ? undefined
+        : joined(start, items);
+    },
+  ),
+  read(`${opener}?[PDWT]( F| onwards?)`, ([, start], _, items) => joined(start, items, true)),
+  read(`${opener}[PDWTXVASB]`, ([, start], _, items) => joined(start, items)),
+  // What is left of time. Words that also mean other things are left to the count of the words:
+  // "first gas", "oil production before the war". "AGO" is diesel.
+  read(
+    'q\\d|h\\d|\\dq|#s|season|since|recently|previously|upcoming|future|(?<=\\b(long|day|week|month|year) )ago',
+    () => lost,
+  ),
+];

@@ -81,14 +81,38 @@ test('a missing month does not hide a dimension that was left out', () => {
 
 test('a refusal says why, also when no intent wanted the question', () => {
   const reasons: Record<string, RegExp> = {
-    'crude oil production in Q3 2026': /could not tell which months "Q3 2026" means/,
-    'crude oil production in 2024': /could not tell which months "2024" means/,
-    'crude oil production by Shell in 2025': /"by Shell" and "2025" would have been left out/,
+    'crude oil production early 2026': /could not tell which months "early 2026" means/,
+    'crude oil production in 2024/25': /could not tell which months "2024\/25" means/,
+    'crude oil production by Shell early 2025':
+      /"by Shell" and "early 2025" would have been left out/,
     'crude oil production in all but June 2026': /"all but" would have been left out/,
-    'what is the price of water in 2025': /because .*"2025" would have been left out/,
+    'what is the price of water early 2025': /because .*"early 2025" would have been left out/,
   };
   for (const [question, reason] of Object.entries(reasons))
     assert.match(text(ask(question)).replaceAll('\\"', '"'), reason, question);
+});
+
+test('a refusal says that the figures are monthly when a day was asked for', () => {
+  const day = ask('What was crude oil production on 5 June 2026?');
+  assert.equal(day.kind, 'not_covered');
+  assert.equal(day.title, 'The figures are for whole months');
+  assert.match(day.interpretation, /because "5 June 2026" is not a whole month\./);
+  assert.match(text(day), /The figures are monthly, so there is none for/);
+  // The month of that day can be asked for, in words that the assistant understands.
+  const [, question = ''] = /ask \\"(.*?)\\"/.exec(text(day)) ?? [];
+  assert.equal(question, 'What is the figure for crude oil only in June 2026?');
+  assert.equal(ask(question).kind, 'answer');
+
+  assert.match(
+    ask('crude oil production this week and yesterday').interpretation,
+    /"this week" and "yesterday" are not whole months\./,
+  );
+  // What else was not understood is still named.
+  const both = ask('crude oil production by Shell yesterday');
+  assert.match(both.interpretation, /"by Shell" and "yesterday" would have been left out/);
+  assert.match(text(both), /The figures are monthly.* does not know what .*by Shell/);
+  // Without a measure there are no figures to speak of.
+  assert.doesNotMatch(text(ask('Who visited Abadara field yesterday?')), /monthly/);
 });
 
 test('a refusal speaks of a figure only when one was asked for, and links what it knows', () => {
@@ -248,6 +272,7 @@ test('questions are read fast, whatever they hold', () => {
       '\u0301',
     ],
     ...['%', '₦', '+', '\ufdfa', 'gas share ', 'gas to ', 'Abadra ', 'share of gas sold locally '],
+    ...['Q1 ', 'from may to ', 'last year and '],
     ...['qzxw ', 'prodction ', 'crude and condensate ', 'share of gas ', 'e\u0301\u0302', '🙂'],
   ].map(fill);
   const time = (question: string) => milliseconds(() => ask(question));

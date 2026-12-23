@@ -41,7 +41,9 @@ function correct(
 
 const months: ReadonlySet<string> = new Set(monthNames.map((name) => name.toLowerCase()));
 const beforeDates =
-  /^(in|for|of|since|until|till|by|from|to|and|or|between|during|before|after|on|not|last|this|next|early|mid|late)$/;
+  /^(in|for|of|since|until|till|by|from|to|and|or|between|during|before|after|on|not|last|this|next|early|mid|late|vs|versus|than|with|against)$/;
+/** After a measure and a month: "oil octobr in barrels". */
+const afterDates = /^(in|for|and|or|vs|versus|to|than|compared|please|pls)$/;
 
 /**
  * Whether an unknown word stands where a date would. Many names of people are one letter away from
@@ -61,5 +63,8 @@ function mayBeMonth({ index }: Token, all: readonly Token[], lexicon: Lexicon): 
     word !== undefined && measureWords(lexicon).has(word.text);
   if (isDate(before) || isDate(after)) return true;
   if (before && beforeDates.test(before.text)) return true;
-  return (isMeasure(before) && !after) || (isMeasure(after) && !before);
+  // "June, Agust and October".
+  if ([all[index - 1], all[index + 1]].some((word) => months.has(word?.text ?? ''))) return true;
+  if (isMeasure(before) && (!after || afterDates.test(after.text))) return true;
+  return isMeasure(after) && !before;
 }
