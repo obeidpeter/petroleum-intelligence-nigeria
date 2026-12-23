@@ -15,14 +15,12 @@
   },
   "point": [6.76, 5.33],
   "operator": "Waltersmith Petroman Oil",
-  "status": "rehabilitation",
-  "statusAsOf": "2026-12-23",
-  "description": "An onshore oil field operated by Waltersmith Petroman. The operator says that it was shut in during 2003 and is being redeveloped to bring it back to production. The page is undated and was read on 23 December 2026.",
+  "status": "not-stated",
+  "description": "An onshore oil field operated by Waltersmith Petroman. The operator says that it was shut in during 2003 and is being redeveloped to bring it back to production. The page is undated, so the present state of the field is not shown.",
   "evidence": [
     {
       "source": "waltersmith-production",
-      "supports": "The shutdown in 2003, the redevelopment, and the distance and direction from Owerri",
-      "date": "2026-12-23"
+      "supports": "The shutdown in 2003, the redevelopment, and the distance and direction from Owerri"
     },
     {
       "source": "ncdmb-waltersmith-expansion",

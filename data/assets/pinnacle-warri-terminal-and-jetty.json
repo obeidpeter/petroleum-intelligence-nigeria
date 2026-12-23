@@ -13,12 +13,12 @@
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",
-  "precisionNote": "Placed at Warri town. The company page says the terminal is next to the Warri refinery and gives no position. The state comes from the position of the town.",
+  "precisionNote": "On the same point as the Warri refinery, because the company page says that the terminal is next to it. The terminal itself is not surveyed.",
   "location": {
-    "source": "geonames-ng",
-    "method": "nearest-town"
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
   },
-  "point": [5.75006, 5.51737],
+  "point": [5.71685, 5.5679],
   "operator": "Pinnacle Oil and Gas",
   "capacity": {
     "value": 100000,
@@ -33,9 +33,13 @@
     {
       "source": "pinnacle-storage",
       "supports": "The terminal and jetty, the products, the storage and its place next to the Warri refinery"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Warri refinery"
     }
   ],
-  "related": ["pinnacle-lekki-terminal"],
+  "related": ["pinnacle-lekki-terminal", "warri-refinery"],
   "lastVerified": "2026-12-23",
   "reviewBy": "2027-12-23"
 }
