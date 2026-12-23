@@ -23,7 +23,7 @@ Behind a proxy, Node needs `NODE_USE_ENV_PROXY=1` to use the address in `HTTPS_P
 
 ## A published copy: `npm run smoke -- https://site.example`
 
-Checks the page and its files, caching, compression, the published figures, one answer of the assistant, the answers to wrong requests, `/healthz`, that a made-up identity opens nothing, and that the security headers come with every one of these answers. It compares with `data/` and `src/worker/headers.ts` in your checkout, so check out the commit that was published first. `--expect-version x` also compares the version in `/healthz`.
+Checks the start page and its files, the addresses of the other pages, caching, compression, the published figures, one answer of the assistant, the answers to wrong requests, `/healthz`, that a made-up identity opens nothing, and that the security headers come with every one of these answers. It compares with `data/` and `src/worker/headers.ts` in your checkout, so check out the commit that was published first. `--expect-version x` also compares the version in `/healthz`.
 
 Each check prints `pass`, `fail` or `check by hand`. A list of what only a person can check follows, for example that the hosting platform removes an identity that a visitor sends.
 

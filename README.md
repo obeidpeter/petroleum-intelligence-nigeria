@@ -32,7 +32,7 @@ Prettier formats the code and data. Run `npm run format` after editing or import
 
 The code is TypeScript. Node runs the scripts and tests directly, and esbuild bundles the site:
 
-- `src/web/` is the browser code, written in TSX and rendered by Preact. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
+- `src/web/` holds the pages, written in TSX with Preact. The worker sends each one as complete HTML. A few parts have a script in the browser. The build names scripts and styles after their content and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `data/` holds every published fact, one file per record. `src/data/` describes and checks those files.
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the new assistant, which is being built next to the one in use.
@@ -42,7 +42,7 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 
 The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
-`npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server answers only to the names `localhost` and `127.0.0.1`, and ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=ada npm run dev`. Any id works that follows the rules under [Permissions and AI](#permissions-and-ai).
+`npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server answers only to the names `localhost` and `127.0.0.1`, and ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=ada npm run dev`. Any id works that follows the rules under [Permissions and AI](#permissions-and-ai). `DEV_TODAY=2027-02-28` shows the site as on another day, and `DEV_PAGES=tests/fixtures/pages` adds the pages that the browser tests use. The published site ignores all of these settings.
 
 ## Refresh public data
 
@@ -89,4 +89,4 @@ The setting is a list of user ids with commas between them, such as `id-one, id-
 
 Do not load any internal data on the strength of this role. How far the visitor's identity can be trusted, and how the data is classified, must be reviewed first.
 
-The assistant uses text matching and allowlisted operations over the same structured data as the dashboard. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.
+The assistant uses text matching and allowlisted operations over the same structured data as the pages. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.

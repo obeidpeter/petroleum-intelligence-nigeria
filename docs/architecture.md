@@ -1,10 +1,12 @@
 # Architecture
 
-The site is one worker file. It holds the page, the data and the code that answers questions. Nothing is stored at runtime and no other service is called.
+The site is one worker file. It holds the data, the code that writes the pages and the code that answers questions. Nothing is stored at runtime and no other service is called.
 
 ```
 data/  ->  src/data (read, check, assemble)  ->  scripts/build.ts  ->  dist/server/index.js
 ```
+
+The worker answers a request for `/about` with a complete HTML page. Links are ordinary links, and every address can be shared. A browser script is added only to the parts that need one, so every page can be read without JavaScript and before a script arrives.
 
 ## Folders
 
@@ -22,44 +24,100 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
 | `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
-| `src/web/`                      | Browser code, with `pages/<name>/` for one page each. See below                 | `shared`, `assistant/contract.ts` |
+| `src/web/`                      | The pages. See below                                                            | `shared`, `assistant/contract.ts` |
 | `scripts/`                      | Build, dev server and the commands that load figures                            | all of `src/` except `src/web/`   |
 | `scripts/ingest/<id>/`          | Reads one kind of publisher file. See [refresh.md](refresh.md)                  | `scripts/lib`, `src/shared`       |
 | `tests/unit/`                   | Unit tests, in the same folders as the code they test                           | anything                          |
 | `tests/golden/`                 | Questions with the answers they need, one `<category>.json` each                | see below                         |
 | `tests/e2e/`                    | Browser tests                                                                   | nothing from `src/`               |
 
-Lint enforces the last column, and a unit test looks at what the browser file was made from. Of the assistant, scripts and the page may import `contract.ts` only. The bundles contain no package except Preact.
+Lint enforces the last column, and a unit test looks at what the browser files were made from. The one exception is `src/worker/index.ts`, which imports `src/web/render.tsx`. Of the assistant, scripts and pages may import `contract.ts` only. The bundles contain no package except Preact and the part of it that writes HTML.
 
 `src/shared/`, the shared parts of `src/assistant/`, `src/worker/router.ts` and `scripts/lib/` serve several features and belong to none. One person at a time changes them, in a commit of its own, before the features that need the change.
 
-## The page in the browser
+## Pages
 
-`src/web/` is written in TSX and rendered by Preact.
+| Folder in `src/web/` | Holds                                                                                         |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `pages/<name>/`      | One type of page. Nothing imports a page, except the generated list                           |
+| `components/<name>/` | A part that several pages use, with its styles                                                |
+| `shell/`             | The document around every page, the navigation, and the pages for errors                      |
+| `client/`            | What runs in the browser on every page. Every file in `client/parts/` runs once for each page |
+| `lib/`               | Helpers without a look: the query, the look-ups, the search                                   |
+| `styles/`            | The tokens and the rules for plain elements and the layout                                    |
+| `render.tsx`         | Finds the page for an address and writes it. The worker imports nothing else from `src/web/`  |
 
-- `app/` is the frame around every page: navigation, menu, breadcrumb, addresses and loading the data. It also belongs to no single feature.
-- `pages/<name>/` is one page. `components/<name>/` is a part that several pages use. `lib/` holds helpers without a look of their own, and what pages tell each other, such as the months to compare in `comparison.ts`. A page never imports from another page.
-- `prerender.tsx` puts the frame into `index.html` during the build, so that it is visible before the script has loaded. Code that runs while rendering must therefore work without `window` and `document`. Effects and event handlers run in the browser only.
+A page is a folder with an `index.ts`, whose default export has the type `PageModule` from `lib/page.ts`. The comments there explain each field. `pages/about/` is a small example.
 
-To add a page, create `pages/<name>/index.ts` with a default export of the type `Page` from `app/page.ts`: id, address, title, icon, navigation group and place in the group. It then appears in the navigation.
+1. `paths` are the addresses, such as `/glossary` and `/glossary/:id`.
+2. `load()` gets the records, the ids and the query from the address, and today's date in Lagos. It returns what the page shows, a `NotFound`, or a `Redirect`. It reads no clock, so a test can open the page on any day.
+3. `head()` gives the title and the description, and `component` draws the page.
+4. `addresses()` lists every address. The tests open all of them, so a new page is tested without a line in a test.
+5. With `nav` the page appears in the navigation, and with `search()` in the site search.
 
 Rules:
 
-- Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like.
-- Every address from the data goes through `ExternalLink`, which shows plain text instead of a link when the address is not https. Lint refuses an `<a>` whose `href` is worked out, unless it is a template that starts with `#`.
-- Keep to the supported browsers, listed below.
-- Layer colours, the atlas view of a business route and every count in the text come from the dataset. Use `formatCount()` for a count in a sentence.
-- A page is mounted again on every change of address. State that must survive that goes into a `Memory` (`lib/memory.ts`).
-- When a control moves or is disabled after it was pressed, use `useFocusAfterRender()` so that keyboard users keep their place.
-- Calculations and file contents go into `.ts` files without page elements, such as `components/chart/scale.ts`, so that unit tests can import them. `tests/unit/web/render.tsx` renders whole pages for tests.
+- **Links.** `SiteLink` takes a link as the data writes it, such as `glossary/condensate`. `ExternalLink` shows plain text when an address is not safe to open. Lint refuses `<a>` everywhere else. Only `src/shared/links.ts` knows where a page is.
+- **The query.** A page lists its parameters with `readQuery()` from `lib/query.ts`. It gives a value for each, and a notice for each value that it had to replace. The page shows the notices.
+- **HTML.** Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like. The `style` attribute is refused too, because the security policy blocks it: use a class, or an attribute in SVG.
+- **Styles.** The build joins `styles/tokens.css`, `styles/base.css`, then the `.css` files of `components/`, `shell/` and `pages/` in alphabetical order. No file imports a stylesheet. Every class starts with the name of its component, so the order between components does not matter.
+- **Calculations** go into `.ts` files without page elements, so that unit tests can import them. What the assistant needs as well goes into `src/shared/`.
 
-The oldest supported browsers are Chrome and Edge 93, Firefox 92 and Safari 15.4, also on phones. esbuild rewrites newer syntax for them but adds no missing functions. So `src/web/tsconfig.json` allows only the functions of ES2022, lint refuses newer ones of the browser itself, such as `URL.canParse()`, and a browser test opens every page without them. Code in `src/shared/` runs in the browser as well and follows the same rule.
+### Islands
 
-Each component or page imports a stylesheet of its own, and holds its rules for narrow screens too. `styles/` has the design tokens, the rules for plain elements, and the classes many parts share. Where two rules are equally specific, the one imported later wins, so import the stylesheet of a file after its components.
+A part that needs a script is an island: a file `<part>.island.tsx` with a component as its default export, in the folder of a page or a component.
+
+```tsx
+<Island of="explore/explorer" when="visible" props={{ series: ['crude'] }} />
+```
+
+The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, at once with `when="now"` or when the reader comes near with `when="visible"`.
+
+- **The first drawing must equal the worker's HTML.** Preact does not repair an attribute that differs. Read the clock, the window or the stored settings in an effect. Lint refuses the usual causes, and a browser test compares both drawings.
+- **Props are plain JSON and small.** They are part of the page. Fetch what grows with the data from `/data/v1/`, with `fetchJson()` from `lib/fetch-json.ts`.
+- **Controls that need the script have `data-needs-script`.** They stay hidden without JavaScript and when the script fails. `data-without-script` is for what only readers without JavaScript need.
+- **A failure keeps the page readable.** When a script does not load or a part throws, the HTML of the worker comes back with a note.
+- **What was typed before the script arrived stays**, and the part gets an `input` and a `change` event for it.
+- No part takes the focus while the page loads. When a control moves or is disabled after it was pressed, use `useFocusAfterRender()`.
+- An island cannot stand inside another one.
+
+### Lists with filters
+
+A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it.
+
+### What runs on every page
+
+Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text. `client/first-paint.ts` is a small file of its own that sets the theme before anything is drawn.
+
+After midnight the Back button would show yesterday's page with yesterday's "days left". `client/parts/kept-pages.ts` loads it again.
+
+### Limits
+
+| What                                                                | Limit               |
+| ------------------------------------------------------------------- | ------------------- |
+| A first visit to `/`: HTML, styles and scripts, without later parts | 200 KB uncompressed |
+| The HTML of any page                                                | 200 KB              |
+| The scripts that every page loads                                   | 40 KB               |
+| The worker                                                          | 5 MiB               |
+| Writing a page, the middle of several tries                         | 10 ms               |
+
+The host does not say how long a request may take, so the last one is a budget and not its rule. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes.
+
+### Browsers
+
+The oldest supported browsers are Chrome and Edge 93, Firefox 92 and Safari 15.4, also on phones. esbuild rewrites newer syntax for them but adds no missing functions. So `src/web/tsconfig.json` allows only the functions of ES2022, lint refuses newer ones of the browser itself, such as `URL.canParse()`, and a browser test opens every type of page without them. Code in `src/shared/` runs in the browser as well and follows the same rule. In styles they lack `@layer`, `@container`, `:has()`, nesting and `dvh`, and one unknown selector in a list makes them drop the whole rule.
+
+### Tests
+
+- `tests/unit/web/site.ts` opens an address in Node as the worker would and gives the page to query. Tests of a page are in `tests/unit/web/pages/<name>.test.ts` and pass a fixed day.
+- `tests/unit/web/every-address.test.ts` opens every address of the site: headings, titles, ids, links, forgotten values, and elements that a browser would nest in another way.
+- `tests/e2e/every-page.spec.ts` opens one address for each pattern in a browser: accessibility in both themes, 320 px and large text, the security policy, no JavaScript.
+- `tests/fixtures/pages/` has pages that only test builds contain. They show the frame at work and fail on purpose, so the tests of the frame depend on no real page.
+- Expected values come from `data/` and never from the code under test.
 
 ## Lists are generated
 
-Pages, assistant taggers and intents, published files, and data extractors are found by folder, so there is no common list to edit.
+Pages, assistant taggers and intents, published files, and data extractors are found by folder, so there is no common list to edit. The same goes for islands and for the parts that run on every page, which are found by file.
 
 1. Add a folder named with lower-case words and hyphens, for example `src/assistant/intents/state/`.
 2. Give it an `index.ts` or `index.tsx` whose default export describes the feature.
@@ -77,16 +135,20 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 - Build JSON responses with `respond.ts`. They are never cached.
 - To refuse a request, throw a `Refusal` with a reason the visitor may read. Any other error becomes a 500 with a random id, and one log line with the same id. Never log a question, an identity or an address.
-- Read a JSON body with `readJsonObject()`, which checks its type, size and form.
+- Read a JSON body with `readJsonObject()`, which checks its type, size and form. A page with `acceptsForm` gets the fields of a form of at most 8,000 bytes; other pages refuse POST.
 - Use web-standard names only. The host does not say which Node modules it has, so a unit test runs the built worker without any.
 
 ## What the worker sends
 
 `src/worker/headers.ts` has the headers and the reasons for them. The router adds the security headers to every response.
 
-- **Security policy.** Scripts and styles come from this site only and nothing may be inline, so do not write a `<style>` or a `style` attribute in the HTML files or in the frame that `prerender.tsx` writes. A `style` attribute in JSX is fine in the browser, because the script sets it. Framing is not restricted yet; `headers.ts` says why and when to change that.
-- **Caching.** The script and stylesheet, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Pages, data and other files have an ETag, and the browser asks before it uses its copy.
-- **Unknown addresses.** Visitors get `src/web/not-found.html`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
+- **Security policy.** Scripts and styles come from this site only and nothing may be inline. The JSON beside an island is data, which the policy does not block. Framing is not restricted yet; `headers.ts` says why and when to change that.
+- **Caching.** Scripts and styles, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Data and other files have an ETag, and the browser asks before it uses its copy. The tag of a page is made of the version, today's date in Lagos and the address, so an unchanged page is not even written again.
+- **One spelling.** Capitals, a slash at the end and `/index.html` lead to the one address of a page, always on the same host.
+- **Errors on a page.** People get a page with the id from the log, and programs get JSON.
+- **The site search.** `/api/find?q=` gives the first eight results as JSON. `src/web/lib/search.ts` ranks them.
+- **The feed.** `/feed.xml` has the records in `data/changes/` as Atom.
+- **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
 - **Health check.** `/healthz` gives `version`, a short hash of the built worker, and `dataCheckedOn`. Two builds of the same files have the same version, so it shows whether a build is live.
 - **Crawlers.** `public/robots.txt` asks all of them to stay away until the owner decides otherwise.
 
@@ -94,7 +156,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 `src/data/dataset.ts` assembles the records in two ways:
 
-- `publicDataset()` gives `/data/public.json`, which the page and the first assistant read. Its shape is older than the files in `data/` and stays the same until nothing reads it. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
+- `publicDataset()` gives `/data/public.json`, which the first assistant reads. Its shape is older than the files in `data/` and stays the same until nothing reads it. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
 - `siteData()` gives every record in full, in the order to show it. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
 
 From `siteData()`, the publications in `src/data/publish/` make the files under `/data/v1/`:
@@ -107,9 +169,9 @@ From `siteData()`, the publications in `src/data/publish/` make the files under 
 
 A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
 
-`src/shared/csv.ts` writes every CSV file, also those that the page makes. They are UTF-8 and start with a byte order mark, without which Excel shows signs such as ₦ wrongly. A program may have to skip the mark: Python reads such a file with the encoding `utf-8-sig`. A text that a spreadsheet would run as a formula starts with an apostrophe.
+`src/shared/csv.ts` writes every CSV file, also those that a page makes. They are UTF-8 and start with a byte order mark, without which Excel shows signs such as ₦ wrongly. A program may have to skip the mark: Python reads such a file with the encoding `utf-8-sig`. A text that a spreadsheet would run as a formula starts with an apostrophe.
 
-Whether a series is up to date depends on today's date. The page works it out with `freshnessOf()` in `src/shared/freshness.ts`, and nothing stores it.
+Whether a series is up to date depends on today's date. A page works it out with `freshnessOf()` in `src/shared/freshness.ts`, and nothing stores it.
 
 ## Golden questions
 

@@ -42,7 +42,7 @@ const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>
   });
 
 // ---------- /data/public.json ----------
-// The shape the page and the first assistant read. It goes when both read SiteData.
+// The shape that the first assistant reads. It goes with that assistant.
 
 /**
  * The records and the first month that /data/public.json holds, whatever else data/ has. The first
