@@ -5,6 +5,7 @@ import {
   comparePeriods,
   daysInMonth,
   formatPeriod,
+  formatPeriods,
   isPeriod,
   monthNames,
   monthsBetween,
@@ -114,4 +115,21 @@ test('quarters hold three months each', () => {
     for (const period of quarterPeriods(quarter)) assert.equal(quarterOf(period), quarter);
   for (const text of ['', '2026-Q0', '2026-Q5', '2026Q1', '2026-q1', '1999-Q4'])
     assert.throws(() => quarterPeriods(text), RangeError, text);
+});
+
+test('several months become one phrase', () => {
+  const phrases: [string[], string][] = [
+    [[], ''],
+    [['2026-06'], 'June 2026'],
+    [['2026-07', '2026-08'], 'July and August 2026'],
+    [periodRange('2026-01', '2026-11'), 'January to November 2026'],
+    [periodRange('2025-11', '2026-02'), 'November 2025 to February 2026'],
+    [['2025-12', '2026-01'], 'December 2025 and January 2026'],
+    [
+      ['2026-01', '2026-03', '2026-04', '2026-05', '2026-08'],
+      'January, March to May and August 2026',
+    ],
+    [['2025-06', '2026-06'], 'June 2025 and June 2026'],
+  ];
+  for (const [months, expected] of phrases) assert.equal(formatPeriods(months), expected);
 });
