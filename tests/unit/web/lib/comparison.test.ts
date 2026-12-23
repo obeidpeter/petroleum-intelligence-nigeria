@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { comparedFigures } from '../../../../../src/web/pages/overview/comparison.ts';
-import { makeDataset } from '../../../../fixtures/data.ts';
+import { comparedFigures } from '../../../../src/web/lib/comparison.ts';
+import { makeDataset } from '../../../fixtures/data.ts';
 
 const { combined, domestic } = makeDataset().metrics;
 const compared = (...[metric, months]: Parameters<typeof comparedFigures>) => {

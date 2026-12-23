@@ -135,8 +135,6 @@ export interface Layer {
   singular: string;
   /** Six hexadecimal digits after a hash sign. */
   colour: string;
-  /** For the drawing of the pin. The map does not use it yet. */
-  shape: string;
 }
 
 export type Position = [longitude: number, latitude: number];

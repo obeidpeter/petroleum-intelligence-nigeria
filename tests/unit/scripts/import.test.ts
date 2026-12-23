@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
+import { root } from '../../../scripts/lib/bundle.ts';
 import { describeImport, importObservations, replaceFiles } from '../../../scripts/lib/import.ts';
 import { loadData } from '../../../src/data/load.ts';
 import { makeFiles, writeDataFiles } from '../../fixtures/data.ts';
@@ -131,6 +133,16 @@ const rejections: [name: string, input: unknown, message: RegExp][] = [
     /checkedOn: is not a date[^]*period: is not a month[^]*Unrecognized key: "metric"/,
   ],
   [
+    'a check in the future',
+    { checkedOn: '2999-12-23', observations: [figure('gas', '2025-03', 220)] },
+    /site\.json, checkedOn: 2999-12-23 is in the future/,
+  ],
+  [
+    'a figure that leaves out a month',
+    { checkedOn: '2025-06-12', observations: [figure('gas', '2025-05', 220)] },
+    /series\/gas\.json, 2025-04: the month is not listed; add it with the value null/,
+  ],
+  [
     'an empty file',
     { checkedOn: '2025-05-12', observations: [] },
     /observations: holds no figures/,
@@ -160,4 +172,31 @@ test('a failure while writing puts the first files back and leaves no temporary 
     ),
   );
   assert.deepEqual(await snapshot(folder), before);
+});
+
+/** Runs the command, which works on data/ itself, with files that must stop it. */
+const runCommand = (path: string) =>
+  new Promise<{ code: unknown; output: string }>((resolve) =>
+    execFile(process.execPath, [join(root, 'scripts/import.ts'), path], (error, stdout, stderr) =>
+      resolve({ code: error?.code ?? 0, output: stdout + stderr }),
+    ),
+  );
+
+test('the command explains a file that it cannot read', async (t) => {
+  const folder = await makeFolder(t);
+  const absent = join(folder, 'nope.json');
+  assert.deepEqual(await runCommand(absent), {
+    code: 1,
+    output: `Cannot read ${absent}: there is no such file\n\nNothing was imported.\n`,
+  });
+  assert.deepEqual(await runCommand(folder), {
+    code: 1,
+    output: `Cannot read ${folder} (EISDIR)\n\nNothing was imported.\n`,
+  });
+  const repeated = join(folder, 'repeated.json');
+  await writeFile(repeated, '{"checkedOn":"2025-04-02","checkedOn":"2025-04-03"}');
+  assert.deepEqual(await runCommand(repeated), {
+    code: 1,
+    output: 'the field "checkedOn" is given twice\n\nNothing was imported.\n',
+  });
 });

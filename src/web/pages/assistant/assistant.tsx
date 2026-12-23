@@ -20,15 +20,23 @@ const samples = [
 /** Shown again when the visitor comes back to the page. */
 const lastAnswer: Memory<{ question: string; answer: Answer } | undefined> = { current: undefined };
 
-async function ask(question: string): Promise<Answer> {
-  const response = await fetch('/api/ask', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
-  });
-  const result = (await response.json()) as Answer & { error?: string };
-  if (!response.ok) throw new Error(result.error);
-  return result;
+const unavailable = 'The assistant is unavailable. The dashboard and sources are still usable.';
+
+/** Returns the answer, or the reason there is none in words for the visitor. */
+async function ask(question: string): Promise<Answer | string> {
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    });
+    if (response.ok) return (await response.json()) as Answer;
+    const { error } = (await response.json()) as { error?: unknown };
+    return typeof error === 'string' ? error : unavailable;
+  } catch {
+    // No connection, or a page of the host in place of an answer. The browser's own message does not help.
+    return unavailable;
+  }
 }
 
 export function Assistant({ dataset }: PageProps) {
@@ -47,19 +55,11 @@ export function Assistant({ dataset }: PageProps) {
     }
     setBusy(true);
     setResult(undefined);
-    try {
-      const answer = await ask(question);
-      // Kept even if the visitor has left the page.
-      lastAnswer.current = { question, answer };
-      setResult(answer);
-    } catch (error) {
-      setResult(
-        (error as Error).message ||
-          'The assistant is unavailable. The dashboard and sources are still usable.',
-      );
-    } finally {
-      setBusy(false);
-    }
+    const answer = await ask(question);
+    // Kept even if the visitor has left the page.
+    if (typeof answer === 'object') lastAnswer.current = { question, answer };
+    setResult(answer);
+    setBusy(false);
   };
   const tryQuestion = (question: string) => {
     if (field.current) field.current.value = question;

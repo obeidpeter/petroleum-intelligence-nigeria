@@ -26,7 +26,6 @@ const layers = ['field', 'pipeline', 'processing', 'terminal'].map((id) => ({
   label: id,
   singular: id,
   colour: '#336699',
-  shape: 'circle',
 }));
 const atlas = { assets, layers };
 const initial = atlasView.current;

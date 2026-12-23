@@ -1,5 +1,6 @@
 // Checks data/ in two passes: each file against its schema, then the files against each other.
 import type { z } from 'zod';
+import { checkDates } from './checks/dates.ts';
 import { checkGuides } from './checks/guides.ts';
 import { checkAssets, checkLayers, checkStates } from './checks/map.ts';
 import { checkNames } from './checks/names.ts';
@@ -53,8 +54,11 @@ export interface Checked {
   unused: Problem[];
 }
 
-/** Checks the files and returns what it found. */
-export function check(files: DataFiles): Checked {
+/** The day after today in UTC, because it may be tomorrow already where the editor is. */
+const latestDay = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+/** Checks the files and returns what it found. No check or figure may be dated after `today`. */
+export function check(files: DataFiles, today = latestDay()): Checked {
   const problems: Problem[] = [];
   const unused: Problem[] = [];
   const report: Report = (file, field, message) => problems.push({ file, field, message });
@@ -76,14 +80,15 @@ export function check(files: DataFiles): Checked {
   checkTables(data, report);
   checkGuides(data, report);
   checkSeries(data, ids, report);
+  checkDates(data, today, report);
 
   // Without problems, every single file is present.
   return problems.length ? { problems, unused } : { data: data as Data, problems, unused };
 }
 
 /** Returns the checked data. Throws a DataError that lists every problem. */
-export function validate(files: DataFiles): Data {
-  const { data, problems, unused } = check(files);
+export function validate(files: DataFiles, today?: string): Data {
+  const { data, problems, unused } = check(files, today);
   if (!data || unused.length) throw new DataError([...problems, ...unused].map(describeProblem));
   return data;
 }

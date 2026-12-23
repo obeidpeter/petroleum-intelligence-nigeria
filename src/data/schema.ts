@@ -15,7 +15,13 @@ const text = z
   .min(1, 'is empty')
   .refine((value) => !hasTag(value), 'contains an HTML tag; use plain text')
   .refine((value) => value === value.trim(), 'starts or ends with a space')
-  .refine((value) => !/\p{Cc}/u.test(value), 'contains a line break or control character');
+  .refine((value) => !/\p{Cc}/u.test(value), 'contains a line break or control character')
+  .refine((value) => !value.includes('  '), 'contains two spaces in a row')
+  // These look right on the page, and then a name is not found or not seen to be the same.
+  .refine(
+    (value) => !/\p{Cf}|(?! )\p{Zs}/u.test(value),
+    'contains an invisible character or an unusual space',
+  );
 
 export const id = z.string().refine(isId, 'is not an id (lower-case words joined by hyphens)');
 export const date = z.iso.date('is not a date (YYYY-MM-DD)');
@@ -35,7 +41,9 @@ const url = z
   .refine(
     (value) => /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value),
     'is not an https address',
-  );
+  )
+  // "https://regulator.example@other.example/" leads to other.example.
+  .refine((value) => !/^https:\/*[^/?#]*@/.test(value), 'has a user name before the host');
 
 /** A page of this site, or a page and the record it shows. */
 const siteLink = z

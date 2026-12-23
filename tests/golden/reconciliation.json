@@ -121,7 +121,7 @@
     "pendingOn": "history",
     "origin": "persona",
     "expect": { "kind": "answer", "intent": "reconciliation" },
-    "note": "The Phase 1 oil survey found they differ: the annual report gives provisional and reconciled totals. Needs history and a note in the data."
+    "note": "They differ: the annual report gives provisional and reconciled totals. Needs history and a note in the data."
   },
   {
     "id": "reconciliation-010",
@@ -130,6 +130,6 @@
     "pendingOn": "rigs",
     "origin": "persona",
     "expect": { "kind": "answer", "intent": "reconciliation" },
-    "note": "The Phase 1 rig survey found 41 active in the statistics file and 42 in the per-rig workbook."
+    "note": "The statistics file gives 41 active rigs and the per-rig workbook 42."
   }
 ]

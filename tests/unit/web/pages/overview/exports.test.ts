@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Metric } from '../../../../../src/shared/types.ts';
-import { comparedFigures } from '../../../../../src/web/pages/overview/comparison.ts';
+import { comparedFigures } from '../../../../../src/web/lib/comparison.ts';
 import {
   briefingText,
   comparisonSummary,
@@ -58,7 +58,8 @@ test('the CSV file holds every month with its source and method', () => {
   );
   const source =
     '"Test publisher","https://publisher.example/oil","1 April 2025",' +
-    '"January to March 2025","Test method.","Test gaps.","Test reuse.","Monthly",""';
+    '"January to March 2025","Test method.","Test gaps.",' +
+    `"${dataset.sources['oil']?.reuse}","Monthly",""`;
   const start = '"Oil and condensate"';
   assert.deepEqual(lines.slice(1), [
     `${start},"2025-01","Nigeria","1000","kb/d","reported","true",${source}`,

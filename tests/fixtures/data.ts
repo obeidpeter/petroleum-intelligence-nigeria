@@ -24,7 +24,7 @@ const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entit
   terms: {
     policy,
     status: 'not-found',
-    statement: 'Test reuse.',
+    statement: 'No reuse terms found.',
     attribution: 'Test publisher',
     decidedOn: checkedOn,
   },
@@ -61,7 +61,10 @@ const series = (
   source: order < 3 ? 'oil' : 'gas',
   description: `${name} for tests.`,
   ...(partOf ? { partOf } : {}),
-  display: { unit: 'test', divisor: 1000, digits: 3, order },
+  display:
+    order < 3
+      ? { unit: 'm b/d', divisor: 1000, digits: 3, order }
+      : { unit: 'Bscf/d', divisor: 1000, perDay: true, digits: 3, order },
   cadence: { lagDays: 10 },
   observations: values.map((value, index) => ({
     period: `2025-${String(index + 1).padStart(2, '0')}`,
@@ -159,7 +162,10 @@ const alpha: Entity.Asset = {
   point: [7, 4.5],
   status: 'not-stated',
   description: 'A test terminal.',
-  evidence: [{ source: 'operator', supports: 'Existence' }],
+  evidence: [
+    { source: 'operator', supports: 'Existence' },
+    { source: 'registry', supports: 'Ownership', date: '2024-02-01' },
+  ],
   lastVerified: checkedOn,
   reviewBy: '2025-07-02',
 };
@@ -230,7 +236,10 @@ export const makeFiles = (): DataFiles =>
     'layers.json': layers,
     'geo/boundary.json': boundary,
     'geo/states.geojson': boundaries,
-    'sources/oil.json': source('oil', 'Oil report', 'aggregates'),
+    'sources/oil.json': {
+      ...source('oil', 'Oil report', 'aggregates'),
+      catalogue: 'https://catalogue.example/reports',
+    },
     'sources/gas.json': source('gas', 'Gas report', 'aggregates'),
     'sources/borders.json': source('borders', 'Borders', 'link'),
     'sources/registry.json': source('registry', 'Registry', 'link'),

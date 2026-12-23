@@ -39,8 +39,7 @@ export function Headline({ dataset, id, label, icon }: HeadlineProps) {
         </span>
         {change !== null && (
           <span class={change < 0 ? 'negative' : 'positive'}>
-            {change > 0 && '+'}
-            {formatNumber(change)}% MoM
+            {`${change > 0 ? '+' : ''}${formatNumber(change)}% MoM`}
           </span>
         )}
       </div>

@@ -1,5 +1,6 @@
 // Turns the records in data/ into what the worker serves and what the assistant reads.
 import { costRange, type NairaRange } from '../shared/costs.ts';
+import { describeTerms } from '../shared/terms.ts';
 import type {
   Asset as PublicAsset,
   BusinessRoute,
@@ -181,7 +182,7 @@ const publicSource = (source: Source): PublicSource => ({
   units: source.units ?? 'Not stated',
   method: source.method ?? 'Not stated',
   gaps: source.gaps,
-  reuse: source.terms.statement,
+  reuse: describeTerms(source.terms),
   frequency: source.frequency ?? 'Not stated',
 });
 
@@ -226,8 +227,9 @@ const precisionLabels: Record<Asset['precision'], string> = {
   corridor: 'Schematic corridor',
 };
 
-function publicLayer({ id, label, singular, colour, shape }: Layer) {
-  return { id, label, singular, colour: publicColours[id] ?? colour, shape };
+/** Without the shape, because this map draws every pin as a circle. */
+function publicLayer({ id, label, singular, colour }: Layer) {
+  return { id, label, singular, colour: publicColours[id] ?? colour };
 }
 
 function publicAsset(

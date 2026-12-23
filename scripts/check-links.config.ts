@@ -10,6 +10,13 @@ export const keepOut: KeepOut[] = [
   { host: 'www.nuprc.gov.ng', paths: ['/api/', '/upload/'] },
   // The portal of the 2025 licensing round. Its terms bar automated collection.
   { host: 'br2025.nuprc.gov.ng' },
+  // Their robots.txt closed them to every automated tool, or to some by name, on 23 December 2026.
+  // They stay closed when that file cannot be read. "www." makes no difference.
+  { host: 'ncdmb.gov.ng' },
+  { host: 'cms1977.nnpcgroup.com' },
+  { host: 'download.geonames.org' },
+  { host: 'opacrefineries.com' },
+  { host: 'yinson.com' },
 ];
 
 export const linkPolicy: LinkPolicy = {

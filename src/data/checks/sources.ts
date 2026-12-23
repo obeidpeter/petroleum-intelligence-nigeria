@@ -31,18 +31,24 @@ export function checkTerms(data: Parsed, report: Report) {
     allow(['publish'], 'single rows', id, file, field);
 
   for (const source of data.sources) {
-    const { policy, status } = source.terms;
+    const { policy, status, statement } = source.terms;
     if (policy === 'publish' && !permission.includes(status))
       report(
         fileOf('sources', source),
         'terms.policy',
         `"publish" needs an open licence or a stated permission, not the status "${status}"`,
       );
-    if (policy !== 'link' && status === 'restricted')
+    if (policy !== 'link' && (status === 'restricted' || status === 'not-applicable'))
       report(
         fileOf('sources', source),
         'terms.policy',
-        `the status "restricted" allows "link" only`,
+        `the status "${status}" allows "link" only`,
+      );
+    if (status === 'stated' && /\bpages read\b/i.test(statement))
+      report(
+        fileOf('sources', source),
+        'terms.statement',
+        'readers see this text; keep the publisher’s words and leave out the list of pages read',
       );
   }
 

@@ -81,6 +81,8 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
 async function bundle(options: Omit<esbuild.BuildOptions, 'metafile' | 'write'>) {
   const result = await esbuild.build({
     absWorkingDir: root,
+    // File names depend on the paths of packages. These stay the same when node_modules is a link.
+    preserveSymlinks: true,
     bundle: true,
     format: 'esm',
     target: 'es2022',
@@ -107,6 +109,12 @@ async function bundle(options: Omit<esbuild.BuildOptions, 'metafile' | 'write'>)
   };
 }
 
+/**
+ * esbuild rewrites newer syntax for these. It adds no missing functions; src/web/tsconfig.json and
+ * eslint.config.js refuse those.
+ */
+const oldestBrowsers = ['chrome93', 'edge93', 'firefox92', 'safari15.4'];
+
 async function bundleClient() {
   const entryPoint = 'src/web/main.tsx';
   const { outputs, maps, files } = await bundle({
@@ -114,6 +122,7 @@ async function bundleClient() {
     outdir: 'assets',
     entryNames: '[name]-[hash]',
     platform: 'browser',
+    target: oldestBrowsers,
     minify: true,
   });
   const main = Object.entries(outputs).find(([, output]) => output.entryPoint === entryPoint);

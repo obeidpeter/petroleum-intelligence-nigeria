@@ -156,6 +156,10 @@ export function checkReferences(data: Parsed, found: References, ids: Ids, repor
         'id',
         `"${asset.id}" already names a layer or view of the map`,
       );
+  data.layers.forEach(({ id }, index) => {
+    if (mapViews.includes(id))
+      report('layers.json', `[${index}].id`, `"${id}" already names a view of the map`);
+  });
   for (const route of data.routes)
     if (![ids.assets, ids.layers, new Set(mapViews)].some((set) => set.has(route.atlasTarget)))
       report(

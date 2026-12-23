@@ -22,10 +22,12 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
 | `src/web/`                      | Browser code, with `pages/<name>/` for one page each. See below                 | `shared`, `assistant/contract.ts` |
-| `scripts/`                      | Build, dev server and import, with `ingest/<publisher>/` for one extractor each | `src/data`, `src/shared`          |
+| `scripts/`                      | Build, dev server and import, with `ingest/<publisher>/` for one extractor each | all of `src/` except `src/web/`   |
 | `tests/unit/`                   | Unit tests, in the same folders as the code they test                           | anything                          |
 | `tests/golden/`                 | Questions with the answers they need, one `<category>.json` each                | see below                         |
 | `tests/e2e/`                    | Browser tests                                                                   | nothing from `src/`               |
+
+Lint enforces the last column, and a unit test looks at what the browser file was made from. Of the assistant, scripts and the page may import `contract.ts` only. The bundles contain no package except Preact.
 
 `src/shared/`, the shared parts of `src/assistant/`, `src/worker/router.ts` and `scripts/lib/` serve several features and belong to none. One person at a time changes them, in a commit of its own, before the features that need the change.
 
@@ -34,7 +36,7 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 `src/web/` is written in TSX and rendered by Preact.
 
 - `app/` is the frame around every page: navigation, menu, breadcrumb, addresses and loading the data. It also belongs to no single feature.
-- `pages/<name>/` is one page. `components/<name>/` is a part that several pages use. `lib/` holds helpers without a look of their own.
+- `pages/<name>/` is one page. `components/<name>/` is a part that several pages use. `lib/` holds helpers without a look of their own, and what pages tell each other, such as the months to compare in `comparison.ts`. A page never imports from another page.
 - `prerender.tsx` puts the frame into `index.html` during the build, so that it is visible before the script has loaded. Code that runs while rendering must therefore work without `window` and `document`. Effects and event handlers run in the browser only.
 
 To add a page, create `pages/<name>/index.ts` with a default export of the type `Page` from `app/page.ts`: id, address, title, icon, navigation group and place in the group. It then appears in the navigation.
@@ -42,11 +44,14 @@ To add a page, create `pages/<name>/index.ts` with a default export of the type 
 Rules:
 
 - Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like.
-- Every address from the data goes through `ExternalLink`, which shows plain text instead of a link when the address is not https.
+- Every address from the data goes through `ExternalLink`, which shows plain text instead of a link when the address is not https. Lint refuses an `<a>` whose `href` is worked out, unless it is a template that starts with `#`.
+- Keep to the supported browsers, listed below.
 - Layer colours, the atlas view of a business route and every count in the text come from the dataset. Use `formatCount()` for a count in a sentence.
 - A page is mounted again on every change of address. State that must survive that goes into a `Memory` (`lib/memory.ts`).
 - When a control moves or is disabled after it was pressed, use `useFocusAfterRender()` so that keyboard users keep their place.
 - Calculations and file contents go into `.ts` files without page elements, such as `components/chart/scale.ts`, so that unit tests can import them. `tests/unit/web/render.tsx` renders whole pages for tests.
+
+The oldest supported browsers are Chrome and Edge 93, Firefox 92 and Safari 15.4, also on phones. esbuild rewrites newer syntax for them but adds no missing functions. So `src/web/tsconfig.json` allows only the functions of ES2022, lint refuses newer ones of the browser itself, such as `URL.canParse()`, and a browser test opens every page without them. Code in `src/shared/` runs in the browser as well and follows the same rule.
 
 Each component or page imports a stylesheet of its own, and holds its rules for narrow screens too. `styles/` has the design tokens, the rules for plain elements, and the classes many parts share. Where two rules are equally specific, the one imported later wins, so import the stylesheet of a file after its components.
 
@@ -59,6 +64,8 @@ Pages, assistant taggers and intents, and data extractors are found by folder, s
 3. Import the list from `index.gen.ts` in the parent folder. It maps each folder name to that default export, in alphabetical order. A feature that needs another order or a priority says so in its description.
 
 `scripts/generate.ts` writes the `index.gen.ts` files. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
+
+Nothing uses the list of `scripts/ingest/` yet, so a new folder there has no effect until the first extractor arrives.
 
 To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 
@@ -95,7 +102,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - `npm run test:golden:new` asks the new assistant instead of the one on the site. `npm test` runs both.
 - `GOLDEN_ONLY=points,derived` asks only the questions in these files.
 - `GOLDEN_SHOW=all npm run test:golden` also lists every other wrong answer. A category name shows that category only.
-- `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`, so a data refresh does not break them.
+- `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`. `tests/golden/README.md` says what to look at after a data refresh.
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
 - `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for each assistant, and for a run of the new one that is limited to some files.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.

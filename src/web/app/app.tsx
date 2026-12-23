@@ -1,8 +1,9 @@
 import { useErrorBoundary, useLayoutEffect, useRef } from 'preact/hooks';
+import type { Dataset } from '../../shared/types.ts';
 import { useDataset } from './dataset.ts';
 import { useDrawer } from './drawer.ts';
 import { homePage } from './pages.ts';
-import { useRoute } from './route.ts';
+import { useRoute, type Route } from './route.ts';
 import { Sidebar } from './sidebar.tsx';
 import { Topbar } from './topbar.tsx';
 import './app.css';
@@ -11,7 +12,6 @@ export function App() {
   const dataset = useDataset();
   const route = useRoute(typeof dataset === 'object');
   const drawer = useDrawer(route);
-  const [crash] = useErrorBoundary((error) => console.error(error));
   const main = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
@@ -45,14 +45,14 @@ export function App() {
             onMenu={drawer.toggle}
           />
           <main id="main" tabindex={-1} ref={main}>
-            {crash || dataset === 'failed' ? (
+            {dataset === 'failed' ? (
               <DataUnavailable />
             ) : dataset === 'loading' || !route ? (
               <p class="loading" role="status">
                 Loading the petroleum pilot…
               </p>
             ) : (
-              <route.page.component key={route.visit} dataset={dataset} detail={route.detail} />
+              <PageContent key={route.visit} route={route} dataset={dataset} />
             )}
           </main>
           <footer class="footer">
@@ -72,6 +72,13 @@ export function App() {
       )}
     </>
   );
+}
+
+/** One page. It is mounted again for each visit, so a page that fails does not close the others. */
+function PageContent({ route, dataset }: { route: Route; dataset: Dataset }) {
+  const [crash] = useErrorBoundary((error) => console.error(error));
+  if (crash) return <DataUnavailable />;
+  return <route.page.component dataset={dataset} detail={route.detail} />;
 }
 
 const DataUnavailable = () => (

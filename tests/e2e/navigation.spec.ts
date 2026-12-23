@@ -53,6 +53,28 @@ test('the assistant opens the chart of its answer and remembers the question', a
   await expect(page.getByRole('button', { name: 'Open matching chart' })).toBeVisible();
 });
 
+// The page logs what went wrong, so this one runs without the error check.
+plainTest('a page that fails does not close the others', async ({ page }) => {
+  await page.route('**/data/public.json', async (route) => {
+    const response = await route.fetch();
+    const { gis, ...others } = (await response.json()) as { gis: object };
+    await route.fulfill({ json: { ...others, gis: { ...gis, assets: null } } });
+  });
+  await page.goto('/#atlas');
+  await expect(page.getByRole('heading', { name: 'Data unavailable' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sources, coverage and methodology' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sources & methods' })).toBeVisible();
+});
+
+test('a boundary file in another form leaves out the map only', async ({ page }) => {
+  await page.route('**/nigeria-adm1.geojson', (route) => route.fulfill({ json: {} }));
+  await page.goto('/');
+  await expect(page.getByText('Open the atlas to browse asset records.')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Petroleum Intelligence' }),
+  ).toBeVisible();
+});
+
 // The browser logs the refused request as an error, so this one runs without the error check.
 plainTest('without data the page offers to try again', async ({ page }) => {
   let available = false;

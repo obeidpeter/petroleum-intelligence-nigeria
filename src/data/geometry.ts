@@ -12,8 +12,8 @@ export const isInNigeriaBox = ([longitude, latitude]: Point): boolean =>
   latitude >= nigeria.south &&
   latitude <= nigeria.north;
 
-/** The distance in degrees from a point to an area, and 0 inside it. */
-export function distanceTo(geometry: Geometry, [x, y]: Point): number {
+/** Whether a point is in an area, and how far from its border it is, in degrees. */
+export function locate(geometry: Geometry, [x, y]: Point): { inside: boolean; fromBorder: number } {
   const rings = geometry.type === 'Polygon' ? geometry.coordinates : geometry.coordinates.flat();
   let inside = false;
   let nearest = Infinity;
@@ -29,5 +29,5 @@ export function distanceTo(geometry: Geometry, [x, y]: Point): number {
       const t = Math.min(1, Math.max(0, along));
       nearest = Math.min(nearest, Math.hypot(ax + t * dx - x, ay + t * dy - y));
     }
-  return inside ? 0 : nearest;
+  return { inside, fromBorder: nearest };
 }
