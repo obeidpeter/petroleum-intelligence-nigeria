@@ -304,10 +304,13 @@ export interface UnitValue {
 }
 
 export interface PlaceValue {
-  /** "region" is a named part of the country that is not a zone, such as the Niger Delta. */
-  kind: 'state' | 'zone' | 'region' | 'country';
+  /**
+   * "region" is a named part of the country that is not a zone, such as the Niger Delta. "town" is
+   * one that the records speak of, see lexicon/towns.ts.
+   */
+  kind: 'state' | 'town' | 'zone' | 'region' | 'country';
   id: string;
-  /** The states in it. Empty for another country. */
+  /** The states in it, or the one a town is in. Empty for another country. */
   states: readonly string[];
 }
 
@@ -515,8 +518,12 @@ export interface Entry {
   id: string;
   /** The words of the name, as Token.text. */
   words: readonly string[];
-  /** Where it comes from. An id is a weaker sign than a name. */
-  by: 'name' | 'alias' | 'id';
+  /**
+   * Where it comes from. "short" is the name of a map record without the part in brackets, so
+   * others may share it: "Afam Power Station" for "Afam Power Station (I to V)". An id is a weaker
+   * sign than a name.
+   */
+  by: 'name' | 'alias' | 'short' | 'id';
 }
 
 /** Names found at one place in the question. */

@@ -87,6 +87,14 @@ Every month with a figure for the total and for all parts is checked. An excepti
 
 `changes/<date>-<a few words>.json` has the same `id`, the `date`, a `kind` (`data` for new figures, `correction`, `content` or `site`), a `title`, a `text` and `links` to pages of the site. Add one for each load of figures and each correction that a reader would care about.
 
+## Other names
+
+The assistant finds a record by its names and `aliases`. An alias is what people call the record in a question: "KRPC" for the Kaduna refinery, "sell cooking gas" for a business route. Layers, guide sections and events need `aliases` only when people use other words than the title, so the field may be left out there. No page shows those.
+
+- Write an alias as it stands in a question, with the small words inside it: "transfer of a lease". Every word is compared.
+- Do not list what the assistant works out itself: "block 2A139", "Seplat Energy" without "Plc", "II" for "2", or a map record named by its town and kind. [assistant.md](assistant.md#names-in-the-words-of-a-visitor) has these forms.
+- Two events may share an alias, such as the monthly and the yearly "royalty return". For all other kinds that is a problem.
+
 ## Links between pages
 
 A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing`, `calendar`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.

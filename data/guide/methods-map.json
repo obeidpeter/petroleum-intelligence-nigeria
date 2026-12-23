@@ -3,6 +3,7 @@
   "guide": "methods",
   "order": 12,
   "title": "Map records",
+  "aliases": ["map positions", "accuracy of the map"],
   "summary": "What a record needs, how exact a position is, and what a status means.",
   "paragraphs": [
     {

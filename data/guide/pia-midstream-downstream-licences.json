@@ -3,6 +3,7 @@
   "guide": "petroleum-industry-act",
   "order": 22,
   "title": "Which gas and fuel activities need a licence or permit",
+  "aliases": ["licence to sell fuel", "licence to sell petrol", "licence to sell diesel"],
   "summary": "Processing, refining, storing, moving, importing, exporting and selling gas or petroleum products all need a licence, permit or authorisation from the NMDPRA. Working without one is an offence.",
   "paragraphs": [
     {

@@ -6,14 +6,17 @@ import { linkingWords, smallWords } from './words.ts';
 
 type Word = Pick<Token, 'text' | 'surface'>;
 
+const between = /,? |-|\//;
+const plain = /^(?:[A-Za-z]+\d*|\d+)(?:(?:,? |-|\/)(?:[A-Za-z]+\d*|\d+))*$/;
+
 /**
  * The words of a name in data/, read like those of a question. There are thousands of them, and
- * most are plain words with nothing to replace, so those take a short cut.
+ * most are plain words and numbers with nothing to replace, so those take a short cut.
  */
 export function readName(name: string): Word[] {
-  if (/^[A-Za-z]+(?: [A-Za-z]+)*$/.test(name)) {
-    const surfaces = name.split(' ');
-    const words = name.toLowerCase().split(' ');
+  if (plain.test(name)) {
+    const surfaces = name.split(between);
+    const words = name.toLowerCase().split(between);
     if (!words.some(startsSynonym))
       return words.map((text, index) => ({ text, surface: surfaces[index] as string }));
   }

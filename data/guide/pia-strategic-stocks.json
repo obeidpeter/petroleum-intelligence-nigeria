@@ -3,6 +3,12 @@
   "guide": "petroleum-industry-act",
   "order": 30,
   "title": "National strategic stocks of petroleum products",
+  "aliases": [
+    "strategic stocks",
+    "strategic petroleum reserve",
+    "emergency fuel reserve",
+    "national fuel reserve"
+  ],
   "summary": "The law provides for a national reserve of petroleum products, up to 60 days of demand, to use when supply is disrupted. A levy of up to 5% of the retail price can pay for it.",
   "paragraphs": [
     {

@@ -7,7 +7,8 @@
     "gas filling plant",
     "cooking gas plant",
     "cooking gas refilling plant",
-    "LPG skid plant"
+    "LPG skid plant",
+    "LPG plant"
   ],
   "tier": "Cost depends on the site",
   "promise": "Refill customers’ cylinders by weight from a small licensed plant, after supply and site approval are confirmed in writing.",
