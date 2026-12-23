@@ -13,6 +13,8 @@ NUPRC publishes one table for each year and replaces it every month, around the 
 
    The earlier files are known by their content and need no address. Their addresses are in `data/releases/`. Keep a copy of each file, because an address can stop working.
 
+3. After `--write`, correct `period`, `published` and `checkedOn` in `data/sources/oil.json`.
+
 With the new file alone, the two series are updated and the table of the five largest terminals stays at the month it has. It is worked out for all years at once.
 
 ## What it loads
