@@ -50,23 +50,26 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
 
-| Module                                                          | Folders                                       | Priority |
-| --------------------------------------------------------------- | --------------------------------------------- | -------- |
-| Restricted records                                              | `intents/restricted/`                         | 95       |
-| How the oil figures were reconciled                             | `intents/reconciliation/`                     | 90       |
-| Subjects the site does not cover                                | `intents/uncovered/`                          | 85       |
-| Several measures or several months in one reply                 | `intents/several/`                            | 75       |
-| Shares, derived measures and other units                        | `intents/share/`, `taggers/units/`            | 70       |
-| Highest, lowest, ranking, average, total, change and trend      | `intents/calculation/`, `taggers/operations/` | 65       |
-| One figure. Finished                                            | `intents/figure/`                             | 50       |
-| Every form of time: quarters, years, spans, "last three months" | `taggers/periods/`                            |          |
-| Records on the map, and states                                  | `intents/places/`                             | 45       |
-| Business routes                                                 | `intents/routes/`                             | 42       |
-| Regulators, agencies and companies                              | `intents/regulators/`                         | 40       |
-| Guide, calendar, blocks, tables and fees                        | `intents/content/`                            | 35       |
-| Glossary                                                        | `intents/glossary/`                           | 30       |
-| The site itself, its data and its limits                        | `intents/site/`                               | 25       |
-| Greetings, thanks and help                                      | `intents/help/`, `taggers/smalltalk/`         | 15       |
+| Module                                                                        | Folders                                                       | Priority |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| Restricted records                                                            | `intents/restricted/`                                         | 95       |
+| Official figures that differ                                                  | `intents/reconciliation/`                                     | 90       |
+| Subjects the site does not cover, and why a figure changed                    | `intents/uncovered/`                                          | 85       |
+| Several measures in one reply                                                 | `intents/several/`                                            | 75       |
+| Shares, derived measures and other units                                      | `intents/share/`                                              | 70       |
+| Comparison of months, change and trend                                        | `intents/change/`                                             | 67       |
+| Several months of one measure: list, highest, lowest, ranking, average, total | `intents/calculation/`                                        | 65       |
+| One figure. Finished                                                          | `intents/figure/`                                             | 50       |
+| Records on the map, and states                                                | `intents/places/`                                             | 45       |
+| Business routes                                                               | `intents/routes/`                                             | 42       |
+| Fees and permits                                                              | `intents/fees/`                                               | 41       |
+| Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
+| Guide, calendar, blocks and tables                                            | `intents/content/`                                            | 35       |
+| Glossary                                                                      | `intents/glossary/`                                           | 30       |
+| The site itself, its data and its limits                                      | `intents/site/`                                               | 25       |
+| Greetings, thanks and help                                                    | `intents/help/`                                               | 15       |
+| Every form of time: quarters, years, spans, "last three months"               | `taggers/periods/`                                            |          |
+| Words that ask for a calculation, other units, greetings                      | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
 `taggers/periods/` and `taggers/operations/` hold small first versions. The first reads "latest", "on record" and single months, and marks all other time as `unread`. The second knows single words, and marks the rest as `unsupported`. Their owners replace the files and keep the types in `contract.ts`. `taggers/units/` and `taggers/smalltalk/` do not exist yet; their types do.
 
@@ -216,4 +219,4 @@ Measured with Node 22 on the build machine, for the 649 golden questions and for
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing and at a generous limit for each question.
 
-The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. That leaves 35 KB for all modules together. `size.test.ts` stops at 120 KB fully minified, at 5 KB in the worker's form for the folder of a module, which is about 3.5 KB fully minified, and at any import from outside `src/assistant/` and `src/shared/`. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened if space runs out.
+The code is 85 KB when it is fully minified, and 111 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,743 words comes close to a name in the data, so it can be shortened.
