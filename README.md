@@ -10,6 +10,7 @@ This repository is public. Never commit secrets, internal data or files download
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | This page                                    | Running the site, refreshing the figures, and who may see what       |
 | [docs/architecture.md](docs/architecture.md) | The folders, adding a page or a question type, what the worker sends |
+| [docs/pages.md](docs/pages.md)               | Building a page, with the list of components                         |
 | [docs/data.md](docs/data.md)                 | The files in `data/` and their checks                                |
 | [docs/data-terms.md](docs/data-terms.md)     | What each publisher allows                                           |
 | [docs/operations.md](docs/operations.md)     | Checking the links, and checking a published copy                    |

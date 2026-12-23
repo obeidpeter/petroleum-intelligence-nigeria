@@ -40,14 +40,14 @@ Lint enforces the last column, and a unit test looks at what the browser files w
 | Folder in `src/web/` | Holds                                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------------- |
 | `pages/<name>/`      | One type of page. Nothing imports a page, except the generated list                           |
-| `components/<name>/` | A part that several pages use, with its styles                                                |
+| `components/<name>/` | A part that several pages use, with its styles and its examples for the gallery               |
 | `shell/`             | The document around every page, the navigation, and the pages for errors                      |
 | `client/`            | What runs in the browser on every page. Every file in `client/parts/` runs once for each page |
 | `lib/`               | Helpers without a look: the query, the look-ups, the search                                   |
 | `styles/`            | The tokens and the rules for plain elements and the layout                                    |
 | `render.tsx`         | Finds the page for an address and writes it. The worker imports nothing else from `src/web/`  |
 
-A page is a folder with an `index.ts`, whose default export has the type `PageModule` from `lib/page.ts`. The comments there explain each field. `pages/about/` is a small example.
+A page is a folder with an `index.ts`, whose default export has the type `PageModule` from `lib/page.ts`. The comments there explain each field. [pages.md](pages.md) shows how to build one, with the list of components, and `pages/glossary/` is the example to copy.
 
 1. `paths` are the addresses, such as `/glossary` and `/glossary/:id`.
 2. `load()` gets the records, the ids and the query from the address, and today's date in Lagos. It returns what the page shows, a `NotFound`, or a `Redirect`. It reads no clock, so a test can open the page on any day.
@@ -60,7 +60,8 @@ Rules:
 - **Links.** `SiteLink` takes a link as the data writes it, such as `glossary/condensate`. `ExternalLink` shows plain text when an address is not safe to open. Lint refuses `<a>` everywhere else. Only `src/shared/links.ts` knows where a page is.
 - **The query.** A page lists its parameters with `readQuery()` from `lib/query.ts`. It gives a value for each, and a notice for each value that it had to replace. The page shows the notices.
 - **HTML.** Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like. The `style` attribute is refused too, because the security policy blocks it: use a class, or an attribute in SVG.
-- **Styles.** The build joins `styles/tokens.css`, `styles/base.css`, then the `.css` files of `components/`, `shell/` and `pages/` in alphabetical order. No file imports a stylesheet. Every class starts with the name of its component, so the order between components does not matter.
+- **Styles.** The build joins `styles/tokens.css`, `styles/base.css`, then the `.css` files of `components/`, `shell/` and `pages/` in alphabetical order. No file imports a stylesheet. Every class starts with the name of its file, so the order between components does not matter. A page has one file, named after its folder. The breakpoints are 45, 62.5, 80 and 90em, and colours stand only in the tokens. `tests/unit/web/styles.test.ts` checks this.
+- **Components have a gallery.** A file `<name>.gallery.tsx` beside a component shows it in every state. `npm run gallery` serves them all at `/gallery`, a page that only test builds have. The browser tests open it like any other page, so a component is tested in both themes before a page uses it.
 - **Calculations** go into `.ts` files without page elements, so that unit tests can import them. What the assistant needs as well goes into `src/shared/`.
 
 ### Islands
@@ -75,6 +76,7 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 
 - **The first drawing must equal the worker's HTML.** Preact does not repair an attribute that differs. Read the clock, the window or the stored settings in an effect. Lint refuses the usual causes, and a browser test compares both drawings.
 - **Props are plain JSON and small.** They are part of the page. Fetch what grows with the data from `/data/v1/`, with `fetchJson()` from `lib/fetch-json.ts`.
+- **What the reader chose belongs in the address.** `useAddress()` from `lib/address.ts` keeps it there, with the parameters that `load()` reads.
 - **Controls that need the script have `data-needs-script`.** They stay hidden without JavaScript and when the script fails. `data-without-script` is for what only readers without JavaScript need.
 - **A failure keeps the page readable.** When a script does not load or a part throws, the HTML of the worker comes back with a note.
 - **What was typed before the script arrived stays**, and the part gets an `input` and a `change` event for it.
@@ -83,7 +85,7 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 
 ### Lists with filters
 
-A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it.
+A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it. Values in the address that belong to an island on the same page are named in `keep`, and stay when a filter changes.
 
 ### What runs on every page
 
