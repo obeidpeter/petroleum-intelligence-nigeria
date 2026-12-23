@@ -1,55 +1,159 @@
-// A small first version: "not in November" takes the words after "not" out of the question. An
-// answer that does not use the span is stopped, so nothing that was left out can be lost.
-import type { Question, Tagger } from '../../contract.ts';
+// What a question leaves out: "not in June or July", "everything but gas". The span names the words
+// that are left out. An answer that does not use the span is stopped, so nothing that was ruled out
+// can come back as the answer.
+import type { PolarityValue, Question, Tagger } from '../../contract.ts';
+import { phraseList } from '../phrases.ts';
+import { sentencesOf, type Sentence } from '../sentence.ts';
 import { range, spanOf } from '../span.ts';
 
-/** With the words that have to stand before or after the first one. */
-const negations: Record<string, { before?: RegExp; after?: string }[]> = {
-  not: [{}],
-  excluding: [{}],
-  exclude: [{}],
-  except: [{ after: 'for' }, {}],
-  without: [{}],
-  minus: [{}],
-  // "All but June", "nothing but gas".
-  but: [{ before: /^(all|any|every|everything|everyone|anything|nothing|none)$/ }],
-  other: [{ after: 'than' }],
-  rather: [{ after: 'than' }],
-  apart: [{ after: 'from' }],
-  aside: [{ after: 'from' }],
-  instead: [{ after: 'of' }],
-};
+type Kind =
+  /** Leaves out what follows. */
+  | 'without'
+  /** The same, where something that has a figure or a date follows. */
+  | 'before-item'
+  /** "Not only in June but also in July" leaves nothing out. */
+  | 'nothing';
+
+const negations = phraseList<Kind>([
+  ['not|excluding|exclude|excludes|excl|except|excepting|without|minus|barring|besides', 'without'],
+  ['except|save for', 'without'],
+  ['with the exception of', 'without'],
+  ['w o', 'before-item'],
+  ['all|any|every|everything|everyone|anything|nothing|none but', 'without'],
+  ['other|rather than', 'without'],
+  ['apart|aside from', 'without'],
+  ['instead of', 'without'],
+  ['not counting|including|considering|include|count|use|show|add', 'without'],
+  ['leave|leaves|leaving out', 'without'],
+  ['no be|join|include|count', 'without'],
+  ['neither|nor', 'without'],
+  ['no|never|less|net|ignore|ignoring|omit|omitting|skip|skipping', 'before-item'],
+  ['net of', 'before-item'],
+  ['not only|just', 'nothing'],
+]);
 
 const polarity: Tagger = {
-  words: Object.keys(negations),
-  tag: (question) =>
-    question.tokens.flatMap(({ index, text }) => {
-      const word = (at: number) => question.tokens[at]?.text ?? '';
-      const fitting = (Object.hasOwn(negations, text) ? (negations[text] ?? []) : []).find(
-        ({ before, after }) =>
-          (!before || before.test(word(index - 1))) && (!after || word(index + 1) === after),
-      );
-      if (!fitting) return [];
-      // "Not only in June but also in July" leaves nothing out.
-      if (text === 'not' && /^(only|just)$/.test(word(index + 1)))
-        return spanOf(question, 'polarity', [index, index + 1], { negates: [] });
-      const own = [
-        ...(fitting.before ? [index - 1] : []),
-        index,
-        ...(fitting.after ? [index + 1] : []),
-      ];
-      return spanOf(question, 'polarity', own, {
-        negates: reach(question, own.at(-1) as number),
-      });
-    }),
+  words: negations.words.filter((word) => word.length > 3),
+  tag: (question, context) =>
+    sentencesOf(question, context).flatMap((sentence) =>
+      sentence.indexes().flatMap((at) => {
+        const found = read(question, sentence, at);
+        return found
+          ? spanOf(
+              question,
+              'polarity',
+              found.own,
+              found.value,
+              found.isEmpty ? { optional: true } : {},
+            )
+          : [];
+      }),
+    ),
 };
 export default polarity;
 
-/** Up to the next comma, "but" or "and". */
-function reach({ tokens }: Question, at: number): number[] {
-  const end = tokens.findIndex(
-    ({ index, gap, text }) =>
-      index > at && ((index > at + 1 && gap) || text === 'but' || text === 'and'),
+interface Negation {
+  own: number[];
+  value: PolarityValue;
+  /** The question is the same without the words. */
+  isEmpty?: true;
+}
+
+function read(question: Question, sentence: Sentence, at: number): Negation | undefined {
+  const { start } = sentence;
+  const word = (index: number) => sentence.word(index);
+  if (word(at) === 'not') {
+    const before = word(at - 1);
+    // "Didn't production fall?" asks whether it fell. "Don't include June" leaves June out.
+    const isAsked =
+      at === start + 1 &&
+      (/^(does|did|is|are|was|were|has|have|had|could|would|should)$/.test(before) ||
+        (before === 'do' && /^(we|you|they|i)$/.test(word(at + 1))));
+    if (isAsked || (before === 'or' && at + 1 === sentence.end))
+      return { own: before === 'or' ? [at - 1, at] : [at], value: { negates: [] }, isEmpty: true };
+    // "I don't know the figure for June" is a request for it.
+    if (
+      /^(i|we)$/.test(word(at - 2)) &&
+      /^(know|find|see|get|remember|understand)$/.test(word(at + 1))
+    )
+      return { own: range(at - 2, at + 2), value: { negates: [] }, isEmpty: true };
+    // "Why doesn't the October news match", "prices are not shown": something did not happen, and
+    // no month is ruled out. The next word stands for it.
+    if (/^(do|does|did|is|are|was|were|has|have|had|can|could|will|would)$/.test(before)) {
+      let next = at + 1;
+      while (small.test(word(next))) next++;
+      if (kindOf(sentence, next) === 'other' && next < sentence.end && before !== 'do')
+        return { own: [at], value: { negates: [next] } };
+    }
+    // "Not less than" is a limit, which the operations tagger reads.
+    if (/^(less|more|lower|higher|fewer|greater|below|above|under|over)$/.test(word(at + 1)))
+      return undefined;
+  }
+  // In "everything but gas" the phrase begins before the word that leaves something out.
+  const phrase = negations.find(question, at, ({ end, meaning }) =>
+    end > sentence.end ? false : meaning !== 'before-item' || isItem(sentence, at, end),
   );
-  return range(at + 1, end < 0 ? tokens.length : end);
+  if (!phrase) return undefined;
+  return {
+    own: range(at, phrase.end),
+    value: { negates: phrase.meaning === 'nothing' ? [] : reach(sentence, phrase.end) },
+  };
+}
+
+/** Something that has a figure or a date: "no June", "less flaring", but not "no problem". */
+function isItem(sentence: Sentence, at: number, from: number): boolean {
+  let next = from;
+  while (/^(the|in|for|of|all|any)$/.test(sentence.word(next))) next++;
+  const isBeside = next < sentence.end && !/[,;:]/.test(sentence.gap(from));
+  if (sentence.word(at) === 'w' && sentence.gap(at + 1) !== '/') return false;
+  const kind = kindOf(sentence, next);
+  return isBeside && kind !== 'other' && !/^(previous|past)$/.test(sentence.word(next));
+}
+
+const kindOf = (sentence: Sentence, at: number): 'time' | 'figure' | 'other' => {
+  const number = sentence.question.tokens[at]?.number;
+  if (sentence.isTime(at) || (number !== undefined && number >= 1900)) return 'time';
+  return sentence.isMeasured(at) ? 'figure' : 'other';
+};
+
+const small = /^(in|for|on|at|during|the|of|from|to)$/;
+
+/**
+ * The words that are left out. A list goes on after "and", "or" and a comma, as long as its items
+ * are of one kind: "not June and July", but not "not June, and gas in July".
+ */
+function reach(sentence: Sentence, start: number): number[] {
+  const { end } = sentence;
+  const word = (at: number) => sentence.word(at);
+  const item = (at: number) => {
+    let next = at;
+    while (small.test(word(next))) next++;
+    return next;
+  };
+  const first = item(start);
+  const kind = kindOf(sentence, first);
+  let at = first + 1;
+  for (; at < end; at++) {
+    if (/^(but|then|nor|what|which|how|why|when|where|who)$/.test(word(at))) break;
+    const isComma = /[,:()]/.test(sentence.gap(at));
+    const isJoined = /^(and|or)$/.test(word(at));
+    const next = item(at + Number(isJoined));
+    const isSameKind = kindOf(sentence, next) === kind && next < end;
+    if (isComma && !isJoined) {
+      // "Without May, June and July" is one list. "Not in May, in June" is not.
+      if (!isSameKind || !isListed(sentence, next)) break;
+    } else if (isJoined || (small.test(word(at)) && !/^(of|the)$/.test(word(at)))) {
+      if (!isSameKind || (kind === 'other' && !isJoined)) break;
+    }
+  }
+  return range(start, at);
+}
+
+/** "And" or "or" follows before the next comma that ends the list. */
+function isListed(sentence: Sentence, from: number): boolean {
+  for (let at = from + 1; at < sentence.end; at++) {
+    if (/^(and|or)$/.test(sentence.word(at))) return true;
+    if (small.test(sentence.word(at))) return false;
+  }
+  return false;
 }
