@@ -11,7 +11,7 @@ NUPRC publishes one table for each year and replaces it every month, around the 
    npm run ingest -- nuprc-oil 2024.pdf 2025.pdf new.pdf --url <address of the new file> --retrieved <date>
    ```
 
-   The earlier files are known by their content and need no address. Their addresses are in `data/releases/`. A copy that you kept is better, because NUPRC removes old files.
+   The earlier files are known by their content and need no address. Their addresses are in `data/releases/`. Keep a copy of each file, because an address can stop working.
 
 With the new file alone, the two series are updated and the table of the five largest terminals stays at the month it has. It is worked out for all years at once.
 
@@ -45,6 +45,10 @@ The site shows national figures and shares only, because no terms for reusing th
 
 The extractor stops when a title, a heading, a label with a unit or a kind of liquid is not one it knows. Add a layout to `layouts` in `monthly.ts` when NUPRC changes the table for good.
 
+## In January
+
+The table with December completes the year, and its release is called `nuprc-oil-<year>`. The table for the new year follows about a month later. Both use the source `oil`, so no new source is needed. From then on, give the command one more file for the table of the five largest terminals.
+
 ## When an annual report comes out
 
 Load it together with the complete monthly table of the same year. It fills `oil-<year>-reconciled`, and gives each month of `combined` a note with the reconciled figure. Before that, write by hand:
@@ -58,4 +62,4 @@ The report for 2025 has the months in Table 13. The report for 2024 has no such 
 ## Known differences
 
 - Condensate for 2025 is 27.2% to 52.9% higher in the monthly table than in the annual report. The series keeps the monthly table, because reconciled months exist for 2025 only.
-- News items of NUPRC on the month's output have had errors in the unit. No figure is taken from them.
+- A news item of NUPRC from October 2026 gives a volume as "1,687,710 million barrels", which cannot be right. This extractor reads no news items.
