@@ -1,4 +1,5 @@
-// How `npm run check:links` behaves towards the sites it visits.
+// How `npm run check:links` and `npm run check:releases` behave towards the sites they visit.
+import type { ReleasePolicy } from './lib/check-releases.ts';
 import type { KeepOut, VisitPolicy } from './lib/visitor.ts';
 
 /**
@@ -24,4 +25,12 @@ export const linkPolicy: VisitPolicy = {
   pauseMs: 1000,
   maxPauseMs: 60_000,
   timeoutMs: 20_000,
+};
+
+export const releasePolicy: ReleasePolicy = {
+  ...linkPolicy,
+  maxFileBytes: 50 * 1024 * 1024,
+  maxRunBytes: 200 * 1024 * 1024,
+  maxPageBytes: 5 * 1024 * 1024,
+  loadTimeoutMs: 180_000,
 };
