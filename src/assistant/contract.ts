@@ -3,6 +3,7 @@
 // each other. This file holds types only. docs/assistant.md explains how the parts work together.
 //
 // The first assistant in legacy/ returns the Answer type from src/shared/types.ts instead.
+import type { NamedKindId } from '../shared/kinds.ts';
 import type { Measure } from '../shared/measures.ts';
 import type { SiteData } from '../shared/types.ts';
 
@@ -62,26 +63,51 @@ export interface ParsedQuery {
   measures: string[];
   /** Months as YYYY-MM, sorted. */
   periods: string[];
-  /** Ids of assets, routes, states, regulators, glossary terms or content. */
+  /**
+   * The records the reply is about, as "kind/id": "asset/bonga", "state/rivers", "body/nuprc". The
+   * kinds are those of Entry.kind. Two records of different kinds can have the same id.
+   */
   entities: string[];
   /** Only for the kind "not_covered": the id of the topic the site does not cover. */
   topic?: string;
 }
 
 export type Block =
-  | { type: 'stat'; label: string; value: number; unit: string; period?: string; status?: string }
+  | {
+      type: 'stat';
+      label: string;
+      value: number;
+      unit: string;
+      /** Decimal places to show. Without it, as many as the value has. */
+      digits?: number;
+      period?: string;
+      status?: string;
+    }
   | { type: 'text'; label: string; text: string }
-  | { type: 'calc'; label: string; text: string; value?: number; unit?: string }
-  | { type: 'table'; label: string; columns: string[]; rows: (string | number | null)[][] }
+  | { type: 'calc'; label: string; text: string; value?: number; unit?: string; digits?: number }
+  | { type: 'table'; label: string; columns: Column[]; rows: Cell[][] }
   | { type: 'list'; label: string; items: { text: string; href?: string }[] };
 
+export interface Column {
+  label: string;
+  /** "text" when left out. A month is written as YYYY-MM and shown in words. */
+  kind?: 'text' | 'number' | 'month';
+  /** Only for numbers. */
+  unit?: string;
+  digits?: number;
+}
+
+/** Null when there is nothing to show, such as a month without a figure. */
+export type Cell = string | number | null;
+
+/** Counts one figure for each month and measure: two measures over six months are twelve. */
 export interface Coverage {
   text: string;
-  /** Months with a figure. */
+  /** Figures found. */
   used: number;
-  /** Months in the requested span. */
+  /** Figures asked for. */
   expected: number;
-  /** The months without a figure, as YYYY-MM. */
+  /** The months in which at least one measure has no figure, as YYYY-MM. */
   missing: string[];
 }
 
@@ -92,6 +118,8 @@ export interface Citation {
   url: string;
   period: string;
   checkedOn: string;
+  /** Where in the source, when the records say so: "section 234(1)", "page 4". */
+  locators?: string[];
 }
 
 export interface Link {
@@ -153,7 +181,7 @@ export interface Question {
 
 // ---------- Spans: what a tagger recognised ----------
 
-/** What each type of span holds. The type is the name of its tagger without the s at the end. */
+/** What each type of span holds. The type is the singular of the name of its tagger. */
 export interface SpanValues {
   measure: MeasureValue;
   period: PeriodValue;
@@ -192,6 +220,12 @@ export type Span<Type extends SpanType = SpanType> = {
     resolvedFrom?: readonly Correction[];
     /** An answer may leave it unused, such as "what". Without this, an unused span blocks it. */
     optional?: true;
+    /**
+     * A name made of ordinary words, such as the glossary term "daily average". It never removes a
+     * span that is not transparent, and only a longer proper name removes it. When the answer does
+     * not use it, each of its words is looked at for itself.
+     */
+    transparent?: true;
   };
 }[Type];
 
@@ -220,10 +254,18 @@ export type PeriodValue =
   | { form: 'last'; count: number }
   /** "ever", "on record": every published month. */
   | { form: 'all' }
-  /** Looks like time and could not be read. No answer can come from a question with one. */
+  /**
+   * Looks like time and could not be read. No answer about a figure can come from a question with
+   * one. Any other answer may list the words in Score.words when they are not about time after
+   * all: "days" in "how many days does a permit take".
+   */
   | { form: 'unread' };
 
-/** The span covers every word that belongs to it, as in "which month had the highest". */
+/**
+ * The span holds its own words only, wherever they stand: "which", "month" and "highest" in "in
+ * which month was oil the highest". Words between them that belong to nobody are looked at by word
+ * accounting. Joining words such as "between" and "and" are free, see lexicon/filler.ts.
+ */
 export interface OperationValue {
   name:
     | 'compare'
@@ -269,9 +311,11 @@ export interface PlaceValue {
   states: readonly string[];
 }
 
-/** The kinds of record with names of their own. */
-export type EntityKind =
-  'asset' | 'layer' | 'route' | 'body' | 'term' | 'guide' | 'event' | 'block' | 'table';
+/**
+ * The kinds of record with names of their own that are no measure, state or topic. They come from
+ * src/shared/kinds.ts. A body is a regulator, agency or company, see lexicon/bodies.ts.
+ */
+export type EntityKind = Exclude<NamedKindId, 'measure' | 'state' | 'topic'> | 'body';
 
 export interface EntityValue {
   kind: EntityKind;
@@ -283,9 +327,25 @@ export interface TopicValue {
   ids: readonly string[];
 }
 
-/** Mark the words that only ask, such as "what is", as optional. "Why" and "where" are not. */
+/**
+ * "What", "how much", and "which" before a word for a figure only ask, so they are optional. All
+ * others say what is asked for.
+ */
 export interface QuestionValue {
-  word: 'what' | 'which' | 'where' | 'when' | 'why' | 'who' | 'how' | 'how-much' | 'how-many';
+  word:
+    | 'what'
+    | 'which'
+    | 'where'
+    | 'when'
+    | 'why'
+    | 'who'
+    | 'how'
+    | 'how-much'
+    | 'how-many'
+    /** "How much is petrol", "how much gas is there": a price or a stock, not a monthly figure. */
+    | 'how-much-is'
+    /** "What does X mean", "meaning of X", "define X". Never an average. */
+    | 'meaning';
 }
 
 export interface PolarityValue {
@@ -344,14 +404,17 @@ export interface Score {
   reason: string;
   /**
    * The spans that the answer takes into account. This is a promise: every other word is treated as
-   * not understood. Do not list a span that the answer ignores.
+   * not understood. Do not list a span that the answer ignores. For measures and periods the
+   * promise is checked against the draft, see intents/promise.ts.
    */
   uses: readonly Span[];
   /** Indexes of further words that the intent understands without a tagger. */
   words?: readonly number[];
   /**
-   * The answer gives no figure from a measure, so a word nobody understood only gets a mention.
-   * Without this, such a word can stop the answer.
+   * A word that nobody understood only gets a mention. Without this, every such word stops the
+   * reply. Time, calculations and question words that the intent does not use, such as "why",
+   * stop a loose reply too. It has no effect on a reply with figures, whatever they are about: a
+   * measure, a result, a "stat" or "calc" block, or a table with a column of numbers.
    */
   loose?: true;
 }
@@ -374,19 +437,24 @@ export interface Draft {
   /** How the question was read, as one sentence. Make it with the helpers in respond/words.ts. */
   reading: string;
   query: ParsedQuery;
-  blocks?: Block[];
+  blocks?: DraftBlock[];
   /**
-   * The calculations behind the figures. The coverage line, the statuses, the notes on method and
-   * the citations come from them. An answer about a measure cannot do without.
+   * The calculations behind the figures. The coverage line, the statuses, the notes on months and
+   * on method, and the citations come from them. An answer about a measure cannot do without.
    */
   results?: readonly Calculation[];
-  /** Ids of the sources of everything that is not in the results. */
-  cites?: readonly string[];
+  /** The sources of everything that is not in the results, in the form that records have. */
+  cites?: readonly { source: string; locator?: string | undefined }[];
   /** Links as data/ writes them: "map/bonny" or an https address. */
   links?: readonly { label: string; to: string }[];
   /** Only for "clarify": at least two complete questions. */
   options?: readonly Option[];
 }
+
+/** Like Block, with links the way data/ writes them. respond/ checks and converts them. */
+export type DraftBlock =
+  | Exclude<Block, { type: 'list' }>
+  | { type: 'list'; label: string; items: readonly { text: string; to?: string | undefined }[] };
 
 // ---------- Figures and calculations ----------
 
@@ -442,7 +510,7 @@ export interface Calculation {
 
 /** A name in the data and the record it belongs to. */
 export interface Entry {
-  kind: EntityKind | 'measure' | 'state' | 'topic';
+  kind: NamedKindId | 'body';
   id: string;
   /** The words of the name, as Token.text. */
   words: readonly string[];

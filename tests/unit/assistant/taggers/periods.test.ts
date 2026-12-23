@@ -19,6 +19,7 @@ test('a month is read by name, by short form and by number', () => {
     'the most recent figure': [{ form: 'latest' }],
     'what is it now': [{ form: 'latest' }],
     'oil production': [],
+    'lowest oil on record': [{ form: 'all' }],
   };
   for (const [text, expected] of Object.entries(cases))
     assert.deepEqual(periods(text), expected, text);
@@ -49,6 +50,19 @@ test('everything else that looks like time is marked as unread', () => {
       periods(`oil ${text}`).some((value) => value.form === 'unread'),
       text,
     );
+  // These words speak of time only next to a date or a measure.
+  for (const text of ['early 2026', 'last month', 'first gas', 'oil in the second half of 2026'])
+    assert.ok(
+      periods(text).some((value) => value.form === 'unread'),
+      text,
+    );
+  for (const text of [
+    'How do I start a business?',
+    'how do I find my first customer',
+    'months of working capital',
+    'what happens before a permit',
+  ])
+    assert.deepEqual(periods(text), [], text);
   for (const text of ['oil per day', 'oil a day', 'daily oil', '300 barrels'])
     assert.deepEqual(periods(text), [], text);
 });
