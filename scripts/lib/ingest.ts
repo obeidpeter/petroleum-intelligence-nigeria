@@ -1,14 +1,14 @@
 // Compares what an extractor found in a publisher's files with data/, and writes it when asked.
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { readDataFiles } from '../../src/data/load.ts';
 import { date, releaseSchema } from '../../src/data/schema.ts';
 import { check, describeProblem, type DataFiles } from '../../src/data/validate.ts';
 import { isJump } from '../../src/data/checks/series.ts';
 import { formatDate } from '../../src/shared/format.ts';
+import { formatPeriod } from '../../src/shared/periods.ts';
 import type { Entity } from '../../src/shared/types.ts';
 import {
-  LayoutError,
   type Check,
   type ExtractedDocument,
   type ExtractedObservation,
@@ -17,7 +17,15 @@ import {
   type Extractor,
   type InputFile,
 } from '../ingest/extractor.ts';
-import { mergeObservations, readSeries, readSite, replaceFiles, type Change } from './import.ts';
+import {
+  mergeObservations,
+  readSeries,
+  readSite,
+  replaceFiles,
+  updateSite,
+  type Change,
+} from './import.ts';
+import { InputError, mediaTypeOf } from './input-files.ts';
 import { toJsonFile } from './json.ts';
 
 export interface IngestOptions {
@@ -65,6 +73,16 @@ export interface TableChange {
   size: number;
 }
 
+/** What an older file would undo. data/ keeps what the newer files gave. */
+export interface OlderFile {
+  name: string;
+  /** The releases that data/ already has figures from. */
+  newer: string[];
+  /** The months that would change, such as "gas 2025-02". */
+  figures: string[];
+  tables: string[];
+}
+
 export interface IngestResult {
   title: string;
   files: IngestedFile[];
@@ -74,6 +92,7 @@ export interface IngestResult {
   unchanged: number;
   /** Figures in data/ that an earlier file gave and that these files no longer have. */
   vanished: { series: string; period: string; value: number }[];
+  older: OlderFile[];
   tables: TableChange[];
   /** Everything that has to be solved before the figures can be written. */
   problems: string[];
@@ -92,48 +111,97 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
   const { documents, checks } = await extract(extractor, options.files);
   if (!checks.length) report('the extractor compared nothing, so nothing confirms the figures');
   for (const { name, ok } of checks) if (!ok) report(`a check failed: ${name}`);
-  if (reason !== undefined && !reason.trim()) report('--reason is empty');
+  if (reason !== undefined && reason.trim().split(/\s+/).length < 3)
+    report('--reason should say in a few words why the figures change, because readers see it');
 
-  const { releases, listed } = identify(documents, files, options, report);
+  const { releases, known, listed } = identify(documents, files, options, report);
+  const older = new Map<string, OlderFile>();
+  const keep = (document: ExtractedDocument, newer: Entity.Release): OlderFile => {
+    const { name } = document.file;
+    const own = older.get(name) ?? { name, newer: [], figures: [], tables: [] };
+    if (!own.newer.includes(newer.id)) own.newer.push(newer.id);
+    older.set(name, own);
+    return own;
+  };
+  /** The newer file that something in data/ is from, if this file is the older one. */
+  const newerThan = (document: ExtractedDocument, releaseId: string | undefined) => {
+    const own = releases.get(document);
+    const now = known.find((release) => release.id === releaseId);
+    if (!own || !now || now === own) return undefined;
+    // A file that was loaded before has been followed by the one that data/ names now.
+    return known.includes(own) || isOlder(own, now) ? now : undefined;
+  };
 
   // Series.
-  const listedRows = documents.flatMap((document) =>
-    (document.observations ?? []).map((row) => ({
-      ...row,
-      release: releases.get(document)?.id ?? '',
-    })),
-  );
+  const listedRows = withoutRepeats(documents, report);
   const found = listedRows.filter(({ series }) => allSeries.some((item) => item.id === series));
   for (const { series } of listedRows)
     if (!Object.hasOwn(files, `series/${series}.json`))
       report(`there is no data/series/${series}.json; write it by hand, without observations`);
   const notes = new Map(options.notes);
-  const next = found.map((row) => {
+  let revised = false;
+  const next = found.map(({ document, ...row }) => {
     const key = `${row.series} ${row.period}`;
-    const note = notes.get(key) ?? row.note;
+    const given = notes.get(key);
     notes.delete(key);
     const series = allSeries.find((item) => item.id === row.series);
     const before = series?.observations.find((item) => item.period === row.period);
-    if (isRevised(before, row) && !reason)
+    const unchanged = before && {
+      ...before,
+      series: row.series,
+      ...(given === undefined ? {} : { note: given }),
+    };
+    const newer = newerThan(document, before?.release);
+    if (unchanged && newer) {
+      const isSame = before.value === row.value && before.status === row.status;
+      if (!isSame) keep(document, newer).figures.push(key);
+      return unchanged;
+    }
+    if (unchanged && before.value !== null && row.status === 'not_yet_published') {
       report(
-        `${key} changes from ${before?.value} to ${row.value ?? 'no figure'}; give the reason with --reason`,
+        `${key} is ${before.value} in data/ and still to come in ${document.file.name}; a published figure cannot be taken back that way. If the publisher withdrew it, its status is "missing"`,
       );
-    return settle(row, before, { note, reason, unit: series?.unit ?? '' });
+      return unchanged;
+    }
+    if (isRevised(before, row)) {
+      revised = true;
+      if (!reason)
+        report(
+          `${key} changes from ${before?.value} to ${row.value ?? 'no figure'}; give the reason with --reason`,
+        );
+    }
+    const release = releases.get(document)?.id ?? '';
+    const note = given ?? row.note;
+    return settle({ ...row, release }, before, { note, reason, unit: series?.unit ?? '' });
   });
   for (const key of notes.keys()) report(`--note names ${key}, which is not in the files`);
   const { changes, changed } = mergeObservations(allSeries, next, (_, message) => report(message));
 
   // Tables.
   const tables: TableChange[] = [];
+  const givenTables = new Map<string, string>();
   for (const document of documents)
     for (const table of document.tables ?? []) {
       const release = releases.get(document) as Entity.Release;
       const path = `tables/${table.table}.json`;
-      if (changed.has(path)) report(`the table ${table.table} is given twice`);
-      const own = { release, today, reason };
-      const result = settleTable(table, files[path] as Partial<Entity.Table> | undefined, own);
+      const other = givenTables.get(path);
+      if (other) report(`${other} and ${document.file.name} both give the table ${table.table}`);
+      givenTables.set(path, document.file.name);
+      const before = files[path] as Partial<Entity.Table> | undefined;
+      const newer =
+        endOf(table) < endOf(before)
+          ? known.find((item) => item.id === before?.release)
+          : endOf(table) === endOf(before)
+            ? newerThan(document, before?.release)
+            : undefined;
+      if (newer) {
+        if (!isSameTable(before, table)) keep(document, newer).tables.push(table.table);
+        continue;
+      }
+      const result = settleTable(table, before, { release, today, reason });
       if (typeof result === 'string') report(result);
       if (typeof result !== 'object') continue;
+      if (result.isCorrected) revised = true;
       changed.set(path, result.content);
       tables.push(result.change);
     }
@@ -143,12 +211,16 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
     ...changes.map(({ after }) => after.release),
     ...tables.map(({ release }) => release),
   ]);
+  let { checkedOn } = site;
   for (const { state, release } of listed)
-    if (state === 'new' && release && used.has(release.id))
+    if (state === 'new' && release && used.has(release.id)) {
       changed.set(`releases/${release.id}.json`, release);
-  const { retrieved = '' } = options;
-  if (changed.size && retrieved > site.checkedOn)
-    changed.set('site.json', { ...site, checkedOn: retrieved });
+      if (release.retrievedOn > checkedOn) checkedOn = release.retrievedOn;
+    }
+  if (reason && !revised && !problems.length)
+    report('--reason is not needed, because no published figure changes');
+  const nextSite = updateSite(site, checkedOn, changed);
+  if (nextSite) changed.set('site.json', nextSite);
 
   const after = check({ ...files, ...Object.fromEntries(changed) });
   problems.push(...[...after.problems, ...after.unused].map(describeProblem));
@@ -165,24 +237,18 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
     changes: changes.map((change) => ({ ...change, ...measureStep(change, changed) })),
     unchanged: next.length - changes.length,
     vanished: findVanished(id, allSeries, files, documents, found),
+    older: [...older.values()],
     tables,
     problems: [...new Set(problems)],
     written: [...texts.keys()],
   };
 }
 
-/** A file as an extractor receives it. */
-export const toInputFile = (name: string, bytes: Buffer): InputFile => ({
-  name,
-  bytes,
-  sha256: createHash('sha256').update(bytes).digest('hex'),
-});
-
 async function extract(extractor: Extractor, files: InputFile[]): Promise<Extraction> {
   const seen = new Map<string, string>();
   for (const { sha256, name } of files) {
     const same = seen.get(sha256);
-    if (same !== undefined) throw new LayoutError(`${name} and ${same} are the same file`);
+    if (same !== undefined) throw new InputError(`${name} and ${same} are the same file`);
     seen.set(sha256, name);
   }
   return extractor.read(files);
@@ -218,8 +284,8 @@ function identify(
         : '--url is not needed, because no file is new',
     );
   if (newFiles.length && !retrieved) report('give the day the files were downloaded: --retrieved');
-  if (retrieved && !date.safeParse(retrieved).success)
-    report(`--retrieved: "${retrieved}" is not a date (YYYY-MM-DD)`);
+  const isDate = date.safeParse(retrieved).success;
+  if (retrieved && !isDate) report(`--retrieved: "${retrieved}" is not a date (YYYY-MM-DD)`);
   else if (retrieved && retrieved > today) report(`--retrieved: ${retrieved} is still to come`);
 
   const listed = inputs.map((file): IngestedFile => {
@@ -241,12 +307,12 @@ function identify(
         id: free,
         source,
         title,
-        // The placeholder never reaches data/, because the missing address is a problem.
+        // A placeholder never reaches data/, because a missing address or day is a problem.
         fileUrl: urls[newFiles.indexOf(file)] ?? 'https://address.invalid/',
         sha256,
         bytes: bytes.length,
         mediaType: mediaTypeOf(bytes),
-        retrievedOn: retrieved ?? today,
+        retrievedOn: retrieved && isDate ? retrieved : today,
         ...(publisherDate === undefined ? {} : { publisherDate }),
         covers,
         extractor: id,
@@ -256,21 +322,48 @@ function identify(
     releases.set(document, release);
     return { name, sha256, state, release };
   });
-  return { releases, listed };
+  return { releases, known, listed };
 }
 
-/** Told from the first bytes, because the names and the headers of publishers are unreliable. */
-function mediaTypeOf(bytes: Buffer): string {
-  const start = bytes.subarray(0, 200).toString('latin1');
-  if (start.startsWith('%PDF-')) return 'application/pdf';
-  if (start.startsWith('PK'))
-    return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  if (/^\s*[{[]/.test(start)) return 'application/json';
-  if (/^\s*<(!doctype html|html)/i.test(start)) return 'text/html';
-  return start.includes('\0') ? 'application/octet-stream' : 'text/plain';
-}
+/** Told by the days the publisher printed, or else by the last months that the files cover. */
+const isOlder = (a: Entity.Release, b: Entity.Release): boolean =>
+  a.publisherDate && b.publisherDate && a.publisherDate !== b.publisherDate
+    ? a.publisherDate < b.publisherDate
+    : a.covers.to < b.covers.to;
 
 // ---------- Figures ----------
+
+/**
+ * Every month that the files give. Two files with the same months, such as the reports of two
+ * months of one year, are reported once and not month by month.
+ */
+function withoutRepeats(documents: ExtractedDocument[], report: (problem: string) => void) {
+  const first = new Map<string, { document: ExtractedDocument; value: number | null }>();
+  const shared = new Map<string, string[]>();
+  const rows = documents.flatMap((document) =>
+    (document.observations ?? []).flatMap((row) => {
+      const key = `${row.series} ${row.period}`;
+      const other = first.get(key);
+      if (!other) first.set(key, { document, value: row.value });
+      // Within one file, a month that comes twice is a mistake of the extractor.
+      if (!other || other.document === document) return [{ ...row, document }];
+      const names = `${other.document.file.name} and ${document.file.name}`;
+      const periods = shared.get(names) ?? [];
+      if (other.value !== null && row.value !== null) periods.push(row.period);
+      shared.set(names, periods);
+      return [];
+    }),
+  );
+  for (const [names, periods] of shared) {
+    const [from, to] = [periods.toSorted()[0], periods.toSorted().at(-1)];
+    const months =
+      !from || !to
+        ? 'the same months'
+        : formatPeriod(from) + (from === to ? '' : ` to ${formatPeriod(to)}`);
+    report(`${names} both give ${months}; load the older file first, and then the newer one`);
+  }
+  return rows;
+}
 
 /** With separators and every decimal: "1,483.95". */
 export const showFigure = (value: number): string =>
@@ -374,6 +467,15 @@ function findVanished(
 
 // ---------- Tables ----------
 
+/** The last day or month that a table describes. */
+const endOf = (table: Pick<Partial<Entity.Table>, 'asOf' | 'covers'> | undefined): string =>
+  table?.asOf ?? table?.covers?.to ?? '';
+
+const isSameTable = (
+  before: Partial<Entity.Table> | undefined,
+  { rows, asOf, covers }: ExtractedTable,
+) => isDeepStrictEqual([before?.rows, before?.asOf, before?.covers], [rows, asOf, covers]);
+
 const describeSnapshot = ({ asOf, covers }: Pick<Entity.Table, 'asOf' | 'covers'>) =>
   covers ? `${covers.from} to ${covers.to}` : `as of ${asOf ?? 'no date'}`;
 
@@ -382,18 +484,18 @@ function settleTable(
   { table: id, rows, asOf, covers }: ExtractedTable,
   before: Partial<Entity.Table> | undefined,
   own: { release: Entity.Release; today: string; reason: string | undefined },
-): { content: object; change: TableChange } | string | undefined {
+): { content: object; change: TableChange; isCorrected: boolean } | string | undefined {
   if (!before) return `there is no data/tables/${id}.json; write it by hand, with "rows": []`;
   const oldRows = Array.isArray(before.rows) ? before.rows : [];
   const period = { ...(asOf && { asOf }), ...(covers && { covers }) };
   const snapshot = describeSnapshot(period);
   const earlier = oldRows.length ? describeSnapshot(before as Entity.Table) : undefined;
   const differences = compareRows(oldRows, rows);
-  const isSame = earlier === snapshot && !differences.length;
-  if (isSame && before.release) return undefined;
+  if (earlier === snapshot && !differences.length && before.release) return undefined;
 
   const notes = [...(before.notes ?? [])];
-  if (earlier === snapshot && !isSame) {
+  const isCorrected = earlier === snapshot && differences.length > 0;
+  if (isCorrected) {
     if (!own.reason)
       return `the table ${id} changes for the same period; give the reason with --reason`;
     notes.push(`Corrected on ${formatDate(own.today)}. ${own.reason}`);
@@ -402,6 +504,7 @@ function settleTable(
   delete content.asOf;
   delete content.covers;
   return {
+    isCorrected,
     content: Object.assign(content, period, { notes, rows, checkedOn: own.release.retrievedOn }),
     change: {
       table: id,

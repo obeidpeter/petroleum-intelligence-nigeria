@@ -87,6 +87,8 @@ export const siteSchema = z.strictObject({
   }),
   /** Sources that the Sources page lists although no record cites them. */
   listedSources: z.array(id),
+  /** Series with figures from before releases were recorded. Loading their files empties it. */
+  awaitingRelease: optional(z.array(id)),
 });
 
 export const stateSchema = z.strictObject({
@@ -551,7 +553,7 @@ export const tableSchema = z
     group: text,
     aliases: z.array(text),
     source: id,
-    release: optional(id),
+    release: id,
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),

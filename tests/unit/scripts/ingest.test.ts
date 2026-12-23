@@ -13,7 +13,8 @@ import {
 } from '../../../scripts/ingest/extractor.ts';
 import { root } from '../../../scripts/lib/bundle.ts';
 import { describeIngest } from '../../../scripts/lib/ingest-report.ts';
-import { ingest, toInputFile, type IngestOptions } from '../../../scripts/lib/ingest.ts';
+import { ingest, type IngestOptions } from '../../../scripts/lib/ingest.ts';
+import { toInputFile } from '../../../scripts/lib/input-files.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import type { DataFiles } from '../../../src/data/validate.ts';
 import type { Entity } from '../../../src/shared/types.ts';
@@ -32,6 +33,7 @@ const gas = (...figures: Figure[]): ExtractedObservation[] =>
 interface Content extends Partial<Pick<ExtractedDocument, 'observations' | 'tables'>> {
   name?: string;
   covers?: Entity.Release['covers'];
+  publisherDate?: string;
 }
 const makeFile = ({ name = 'gas.json', ...content }: Content) =>
   toInputFile(name, Buffer.from(JSON.stringify(content)));
@@ -43,10 +45,16 @@ const stub: Extractor = {
     checks: [passed],
     documents: files.map((file) => {
       const content = JSON.parse(file.bytes.toString()) as Content;
-      const { covers = { from: '2025-01', to: '2025-03' }, ...rest } = content;
+      const { covers = { from: '2025-01', to: '2025-03' }, publisherDate, ...rest } = content;
       return {
         file,
-        release: { id: 'gas-q1', source: 'gas', title: 'Gas report', covers },
+        release: {
+          id: 'gas-q1',
+          source: 'gas',
+          title: 'Gas report',
+          covers,
+          ...(publisherDate && { publisherDate }),
+        },
         ...rest,
       };
     }),
@@ -105,7 +113,9 @@ test('a new file gets a release record, and the figures name it', async (t) => {
     status: 'reported',
     release: 'gas-q1',
   });
-  assert.equal((after['site.json'] as Entity.Site).checkedOn, '2025-04-03');
+  const { checkedOn, awaitingRelease } = after['site.json'] as Entity.Site;
+  assert.equal(checkedOn, '2025-04-03');
+  assert.deepEqual(awaitingRelease, ['combined', 'crude', 'domestic'], 'gas no longer waits');
 });
 
 test('without --write the command shows everything and changes nothing', async (t) => {
@@ -173,7 +183,10 @@ test('a changed figure needs a reason, and readers see the first figure', async 
     'series/gas.json, 2025-03: 221.5 differs by more than 40% from the figure before it (1212.5); correct it or add a note',
   ]);
   const notes = note.set('gas 2025-03', 'It closed again.');
-  assert.deepEqual((await run([revised], { notes, reason: 'Settled.' })).problems, []);
+  assert.deepEqual(
+    (await run([revised], { notes, reason: 'The regulator settled it.' })).problems,
+    [],
+  );
   assert.deepEqual(rows(await data()).slice(1), [
     {
       period: '2025-02',
@@ -181,7 +194,7 @@ test('a changed figure needs a reason, and readers see the first figure', async 
       status: 'provisional',
       release: 'gas-q1-2',
       note: 'A plant opened.',
-      revisionNote: 'First published as 210 MMSCF. Settled.',
+      revisionNote: 'First published as 210 MMSCF. The regulator settled it.',
     },
     {
       period: '2025-03',
@@ -189,7 +202,7 @@ test('a changed figure needs a reason, and readers see the first figure', async 
       status: 'revised',
       release: 'gas-q1-2',
       note: 'It closed again.',
-      revisionNote: 'First published as 220 MMSCF. Settled.',
+      revisionNote: 'First published as 220 MMSCF. The regulator settled it.',
     },
   ]);
 
@@ -197,11 +210,11 @@ test('a changed figure needs a reason, and readers see the first figure', async 
   const later: Content = {
     observations: gas(['2025-01', 200], ['2025-02', 1213], ['2025-03', 221.5]),
   };
-  assert.deepEqual((await run([later], { reason: 'Audited.' })).problems, []);
+  assert.deepEqual((await run([later], { reason: 'The accounts were audited.' })).problems, []);
   const [, february, march] = rows(await data());
   assert.deepEqual(
     [february?.status, february?.revisionNote, february?.note],
-    ['revised', 'First published as 210 MMSCF. Audited.', 'A plant opened.'],
+    ['revised', 'First published as 210 MMSCF. The accounts were audited.', 'A plant opened.'],
   );
   assert.deepEqual([march?.status, march?.release], ['revised', 'gas-q1-2']);
 });
@@ -229,10 +242,125 @@ test('a month that is still to come names no release, and gets its figure withou
     status: 'reported',
     release: 'gas-q1-2',
   });
-  // A figure that disappears again is a change like any other.
-  const { problems } = await run([february], { urls: [] });
-  assert.deepEqual(problems, [
-    'gas 2025-03 changes from 219 to no figure; give the reason with --reason',
+});
+
+test('an older file changes nothing that a newer one gave, whatever the reason', async (t) => {
+  const { run, data } = await setUp(t);
+  const older: Content = {
+    name: 'february.json',
+    covers: { from: '2025-01', to: '2025-02' },
+    observations: gas(
+      ['2025-01', 200],
+      ['2025-02', 209, 'provisional'],
+      ['2025-03', null, 'not_yet_published'],
+    ),
+  };
+  const newer: Content = { name: 'march.json', ...q1 };
+  assert.deepEqual((await run([older], { reason: 'The first figure was wrong.' })).problems, [
+    'gas 2025-03 is 220 in data/ and still to come in february.json; a published figure cannot be taken back that way. If the publisher withdrew it, its status is "missing"',
+    'series/gas.json, 2025-03: the figure names no release',
+  ]);
+  await run([newer]);
+  const before = await data();
+
+  // The figure of January is the same, so there is nothing to say about it.
+  const again = await run([older], { reason: 'The regulator settled it.' });
+  assert.deepEqual(again.older, [
+    {
+      name: 'february.json',
+      newer: ['gas-q1'],
+      figures: ['gas 2025-02', 'gas 2025-03'],
+      tables: [],
+    },
+  ]);
+  assert.deepEqual(again.changes, []);
+  assert.deepEqual(again.problems, ['--reason is not needed, because no published figure changes']);
+  assert.deepEqual((await run([older])).problems, []);
+  assert.deepEqual(await data(), before);
+  assert.match(
+    describeIngest(again),
+    /february\.json is older than gas-q1, and does not replace what is from there: 2 figures \(gas 2025-02, gas 2025-03\)\n/,
+  );
+
+  // It still fills the months that data/ does not have.
+  const history: Content = {
+    covers: { from: '2024-12', to: '2025-02' },
+    observations: gas(['2024-12', 190], ['2025-02', 209]),
+  };
+  assert.deepEqual((await run([history])).problems, []);
+  assert.deepEqual(
+    rows(await data()).map(({ period, value, release }) => [period, value, release]),
+    [
+      ['2024-12', 190, 'gas-q1-2'],
+      ['2025-01', 200, 'gas-q1'],
+      ['2025-02', 210, 'gas-q1'],
+      ['2025-03', 220, 'gas-q1'],
+    ],
+  );
+});
+
+test('a file that was loaded before does not undo the one after it', async (t) => {
+  const { run, data } = await setUp(t);
+  const corrected: Content = {
+    observations: gas(['2025-01', 200], ['2025-02', 210], ['2025-03', 221]),
+  };
+  await run([q1]);
+  await run([corrected], { reason: 'The regulator settled it.' });
+  const before = await data();
+  const { problems, older } = await run([q1], { urls: [] });
+  assert.deepEqual(
+    [problems, older[0]?.newer, older[0]?.figures],
+    [[], ['gas-q1-2'], ['gas 2025-03']],
+  );
+  assert.deepEqual(await data(), before);
+  // A note can still be added to a figure that stays.
+  const notes = new Map([['gas 2025-03', 'A plant opened.']]);
+  await run([q1], { urls: [], notes });
+  assert.deepEqual(rows(await data())[2], {
+    ...rows(before)[2],
+    note: 'A plant opened.',
+  });
+});
+
+test('the day the publisher printed tells which file is newer, before the months do', async (t) => {
+  const { run, data } = await setUp(t);
+  await run([{ ...q1, publisherDate: '2025-04-01' }]);
+  const audited: Content = {
+    covers: { from: '2025-01', to: '2025-02' },
+    publisherDate: '2025-04-03',
+    observations: gas(['2025-01', 200], ['2025-02', 211]),
+  };
+  assert.deepEqual((await run([audited], { reason: 'The accounts were audited.' })).problems, []);
+  assert.deepEqual(
+    rows(await data()).map(({ value }) => value),
+    [200, 211, 220],
+  );
+});
+
+test('two files with the same months are one problem, and one after the other they load', async (t) => {
+  const { run, data } = await setUp(t);
+  const april: Content = {
+    name: 'april.json',
+    covers: { from: '2025-01', to: '2025-04' },
+    observations: [...q1.observations!, ...gas(['2025-04', 225])],
+  };
+  const march: Content = { name: 'march.json', ...q1 };
+  const later = { retrieved: '2025-05-04', today: '2025-05-04' };
+  const both = await run([march, april], later);
+  assert.deepEqual(both.problems, [
+    'march.json and april.json both give January 2025 to March 2025; load the older file first, and then the newer one',
+  ]);
+  assert.deepEqual((await run([march])).problems, []);
+  assert.deepEqual((await run([april], later)).problems, []);
+  assert.equal(rows(await data()).length, 4);
+});
+
+test('a reason is a few words, and goes with a change', async (t) => {
+  const { run } = await setUp(t);
+  const short = '--reason should say in a few words why the figures change, because readers see it';
+  assert.deepEqual((await run([q1], { reason: '.' })).problems, [short]);
+  assert.deepEqual((await run([q1], { reason: 'It was settled.' })).problems, [
+    '--reason is not needed, because no published figure changes',
   ]);
 });
 
@@ -283,7 +411,7 @@ const refusals: [
   [
     'two files give the same month',
     [q1, { ...q1, name: 'b.json', covers: { from: '2024-01', to: '2025-03' } }],
-    'gas 2025-01 is listed twice',
+    'gas.json and b.json both give January 2025 to March 2025; load the older file first, and then the newer one',
   ],
   [
     'the files were downloaded in the future',
@@ -296,6 +424,17 @@ const refusals: [
     [q1],
     '--retrieved: "3 April" is not a date (YYYY-MM-DD)',
     { retrieved: '3 April' },
+  ],
+  [
+    'one file gives a month twice',
+    [{ observations: [...q1.observations!, ...gas(['2025-01', 200])] }],
+    'gas 2025-01 is listed twice',
+  ],
+  [
+    'the files were downloaded before the months they cover',
+    [q1],
+    'releases/gas-q1.json, retrievedOn: 2019-01-01 is before the last month the file covers (2025-03)',
+    { retrieved: '2019-01-01' },
   ],
   [
     'the address is not safe',
@@ -318,7 +457,7 @@ const refusals: [
     'a figure contradicts another series',
     [{ observations: gas(['2025-01', 49], ['2025-02', 210], ['2025-03', 220]) }],
     /domestic\.json, 2025-01: 50 is larger than gas/,
-    { reason: 'Corrected.' },
+    { reason: 'The publisher corrected it.' },
   ],
 ];
 for (const [name, contents, problem, options] of refusals)
@@ -340,7 +479,7 @@ test('the same file given twice is refused', async (t) => {
   const { run } = await setUp(t);
   await assert.rejects(
     run([q1, { ...q1, name: 'b.json' }]),
-    /^LayoutError: b\.json and gas\.json are/,
+    /^InputError: b\.json and gas\.json are/,
   );
 });
 
@@ -403,6 +542,17 @@ test('a table is filled, replaced by a new snapshot, and corrected only with a r
     'Corrected on 4 April 2025. One was left out.',
   ]);
   assert.deepEqual((await run(corrected, { urls: [] })).tables, []);
+
+  // The table of March does not come back, although the file covers the same months.
+  const older = await run([snapshot('2025-03-01', ['Power', 4], ['Industry', 9])], { urls: [] });
+  assert.deepEqual([older.problems, older.tables, older.written], [[], [], []]);
+  assert.deepEqual(older.older[0]?.tables, ['gas-buyers']);
+  assert.equal((await table()).asOf, '2025-04-01');
+  const both = await run([
+    snapshot('2025-04-01', ['Power', 6]),
+    { ...snapshot('2025-04-01', ['Power', 7]), name: 'b.json' },
+  ]);
+  assert.ok(both.problems.includes('gas.json and b.json both give the table gas-buyers'));
 });
 
 test('a table without a file is refused', async (t) => {
@@ -486,6 +636,7 @@ test('the command explains itself when it is called wrongly', async () => {
     [['no-such-extractor', 'a.pdf'], 'There is no extractor "no-such-extractor".'],
     [['a', 'b', '--note', 'gas: high'], '--note "gas: high" is not "<series> <month>: <text>"'],
     [['a', 'b', '--force'], "Unknown option '--force'"],
+    [['a', 'b.pdf', 'https://publisher.example/b.pdf'], 'Write -- before the extractor'],
   ] as const) {
     const [code, output] = await call(...args);
     assert.equal(code, 2, message);

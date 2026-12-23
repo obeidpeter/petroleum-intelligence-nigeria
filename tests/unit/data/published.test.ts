@@ -112,6 +112,18 @@ test('the published data is valid', () =>
     [],
   ));
 
+test('only the first series may still wait for their releases, and only while they do', () => {
+  const { awaitingRelease = [] } = published['site.json'] as Entity.Site;
+  for (const id of awaitingRelease) {
+    assert.ok(publicScope.series.includes(id), `load the files of "${id}"; it cannot wait`);
+    const { observations } = published[`series/${id}.json`] as Entity.Series;
+    assert.ok(
+      observations.some(({ value, release }) => value !== null && !release),
+      `take "${id}" off the list in site.json`,
+    );
+  }
+});
+
 for (const [name, edit, problem] of faults)
   test(`the published data cannot hold ${name}`, () => {
     const problems = problemsOf(edit);

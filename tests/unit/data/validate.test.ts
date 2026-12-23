@@ -36,6 +36,8 @@ const release: Entity.Release = {
   covers: { from: '2025-01', to: '2025-01' },
   extractor: 'publisher',
 };
+const withRelease = (edit: Partial<Entity.Release>) => (files: DataFiles) =>
+  (files['releases/oil-2025.json'] = { ...release, ...edit });
 const feeTable: Entity.FeeTable = {
   id: 'registry-fees',
   title: 'Fees',
@@ -92,6 +94,7 @@ const table: Entity.Table = {
   group: 'Licences',
   aliases: [],
   source: 'oil',
+  release: release.id,
   asOf: '2025-01-01',
   description: 'Test table.',
   notes: [],
@@ -121,7 +124,13 @@ const withRecord =
 const withBlock = withRecord('blocks', block);
 const withEvent = withRecord('calendar', event);
 const withSection = withRecord('guide', section);
-const withTable = withRecord('tables', table);
+/** The table, with the release it is from. */
+const withTable =
+  (edit: Partial<Entity.Table> | ((item: Entity.Table) => unknown) = {}) =>
+  (files: DataFiles) => {
+    files['releases/oil-2025.json'] ??= release;
+    withRecord('tables', table)(edit)(files);
+  };
 /** The fee table, with terms that allow it and a permit that refers to its row. */
 const withFees =
   (edit: Partial<Entity.FeeTable> | ((item: Entity.FeeTable) => unknown) = {}) =>
@@ -608,10 +617,53 @@ const faults: Fault[] = [
   [
     'the release of another source',
     (files) => {
-      files['releases/oil-2025.json'] = { ...release, source: 'gas' };
-      withTable({ release: release.id })(files);
+      withRelease({ source: 'gas' })(files);
+      withTable()(files);
     },
     /release: "oil-2025" is a file of "gas", not of "oil"/,
+  ],
+  [
+    'a table without its release',
+    withTable((item) => Reflect.deleteProperty(item, 'release')),
+    /licences-by-type\.json, release: is missing/,
+  ],
+  [
+    'a table of a day after its release',
+    withTable({ asOf: '2025-02-01' }),
+    /asOf: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\)/,
+  ],
+  [
+    'a table of months outside its release',
+    withTable((item) => {
+      delete item.asOf;
+      item.covers = { from: '2024-12', to: '2025-01' };
+    }),
+    /covers: is outside the months that "oil-2025" covers/,
+  ],
+
+  // Releases
+  [
+    'a file downloaded before the months it covers',
+    withRelease({ retrievedOn: '2024-12-31' }),
+    /oil-2025\.json, retrievedOn: 2024-12-31 is before the last month the file covers \(2025-01\)/,
+  ],
+  [
+    'a file downloaded after the last check',
+    withRelease({ retrievedOn: '2025-04-03' }),
+    /retrievedOn: 2025-04-03 is after the last check of the data \(2025-04-02\)/,
+  ],
+  [
+    'a file downloaded before it was published',
+    withRelease({ publisherDate: '2025-04-03' }),
+    /publisherDate: 2025-04-03 is after the download on 2025-04-02/,
+  ],
+  [
+    'two releases of one file',
+    (files) => {
+      withRelease({})(files);
+      files['releases/oil-copy.json'] = { ...release, id: 'oil-copy' };
+    },
+    /oil-copy\.json, sha256: is the same file as "oil-2025"/,
   ],
   [
     'a section of the law without a source',
@@ -698,6 +750,18 @@ const faults: Fault[] = [
     },
     /crude\.json, 2025-02: the figure names no release/,
   ],
+  [
+    'a new series without releases',
+    (files) => {
+      (files['site.json'] as Entity.Site).awaitingRelease = ['combined', 'crude', 'domestic'];
+    },
+    /series\/gas\.json, observations: the figures name no release; load them from their file/,
+  ],
+  [
+    'an unknown series that waits for its release',
+    (files) => (files['site.json'] as Entity.Site).awaitingRelease?.push('coal'),
+    /site\.json, awaitingRelease\[4\]: unknown series "coal"/,
+  ],
 ];
 
 const problemsOf = (files: DataFiles): string[] => {
@@ -739,9 +803,9 @@ test('one record of every kind passes', () => {
   withStatutoryCost()(files);
   withEvent()(files);
   withSection()(files);
+  withRelease({ covers: { from: '2025-01', to: '2025-03' } })(files);
   withTable({ covers: { from: '2025-01', to: '2025-03' } })(files);
   change<Entity.Table>(files, 'tables/licences-by-type.json', (item) => delete item.asOf);
-  files['releases/oil-2025.json'] = release;
   files['sources/rounds.json'] = {
     ...(files['sources/oil.json'] as Entity.Source),
     id: 'rounds',

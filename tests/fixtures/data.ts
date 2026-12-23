@@ -81,6 +81,7 @@ const site: Entity.Site = {
     routeEstimates: 'Test estimate.',
   },
   listedSources: [],
+  awaitingRelease: ['combined', 'crude', 'domestic', 'gas'],
 };
 
 const states: Entity.State[] = [
@@ -285,6 +286,7 @@ export function addReleases(files: DataFiles): DataFiles {
       files[`releases/${release.id}.json`] = release;
       for (const row of figures) row.release = release.id;
     });
+  change<Entity.Site>(files, 'site.json', (site) => delete site.awaitingRelease);
   return files;
 }
 

@@ -6,6 +6,7 @@ import {
   type FigureChange,
   type IngestedFile,
   type IngestResult,
+  type OlderFile,
   type TableChange,
 } from './ingest.ts';
 
@@ -16,8 +17,9 @@ const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ?
 
 export function describeIngest(result: IngestResult): string {
   const { title, files, checks, changes, vanished, tables, unchanged, problems, written } = result;
+  const { older } = result;
   const sections: [heading: string, lines: string[]][] = [
-    ['Files', files.map(describeFile)],
+    ['Files', [...files.map(describeFile), ...older.map(describeOlder)]],
     ['Checks', checks.flatMap(describeCheck)],
     [
       'Figures',
@@ -61,6 +63,18 @@ function describeFile({ name, sha256, state, release }: IngestedFile): string {
   const { from, to } = release.covers;
   return `${start}  ${state === 'new' ? 'new, becomes' : 'known as'} ${release.id} (${from} to ${to})`;
 }
+
+/** Says what an older file does not change, so that nobody thinks it was loaded. */
+function describeOlder({ name, newer, figures, tables }: OlderFile): string {
+  const kept = [
+    figures.length ? `${plural(figures.length, 'figure')} (${sumUp(figures)})` : '',
+    tables.length ? `the table ${tables.join(' and ')}` : '',
+  ].filter(Boolean);
+  return `${name} is older than ${newer.join(' and ')}, and does not replace what is from there: ${kept.join(', ')}`;
+}
+
+const sumUp = (names: string[]) =>
+  names.length > 4 ? `${names.slice(0, 3).join(', ')} and others` : names.join(', ');
 
 function describeCheck(item: Check): string[] {
   const { name, compared, difference, at, allowed, unit, ok, exceptions } = item;

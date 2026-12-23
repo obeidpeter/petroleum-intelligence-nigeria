@@ -10,7 +10,7 @@ import {
 } from '../../../scripts/ingest/extractor.ts';
 import { root } from '../../../scripts/lib/bundle.ts';
 import { checkExtractors } from '../../../scripts/lib/extractors.ts';
-import { toInputFile } from '../../../scripts/lib/ingest.ts';
+import { toInputFile } from '../../../scripts/lib/input-files.ts';
 
 test('numbers are read as they are printed', () => {
   for (const [printed, value] of [

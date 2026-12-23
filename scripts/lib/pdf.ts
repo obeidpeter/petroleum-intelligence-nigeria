@@ -1,5 +1,6 @@
 // Reads the text of a PDF with its position, size and font, and puts it back into rows and columns.
 import { getDocument, Util, VerbosityLevel } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { isWholePdf } from './input-files.ts';
 
 export interface PdfText {
   text: string;
@@ -32,7 +33,7 @@ export async function readPdf(bytes: Uint8Array): Promise<PdfPage[]> {
   const file = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (!file.subarray(0, 1024).includes('%PDF-')) throw new Error('is not a PDF');
   // The reader repairs a file that is cut off, and leaves out the text that is gone.
-  if (!file.subarray(-1100).includes('%%EOF')) throw new Error('is cut off; download it again');
+  if (!isWholePdf(file)) throw new Error('is cut off; download it again');
   // The reader keeps what it is given, so it gets a copy.
   const task = getDocument({
     data: new Uint8Array(bytes),

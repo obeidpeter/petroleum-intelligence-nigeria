@@ -57,8 +57,8 @@ export async function importObservations(folder: string, input: unknown): Promis
   const { changes, changed } = mergeObservations(allSeries, update.observations, report);
   if (problems.length) throw new DataError(problems);
 
-  if (update.checkedOn !== site.checkedOn)
-    changed.set('site.json', { ...site, checkedOn: update.checkedOn });
+  const nextSite = updateSite(site, update.checkedOn, changed);
+  if (nextSite) changed.set('site.json', nextSite);
   validate({ ...files, ...Object.fromEntries(changed) });
 
   const texts = new Map<string, string>();
@@ -76,6 +76,24 @@ export async function importObservations(folder: string, input: unknown): Promis
 /** The site file. Throws a DataError with every problem in data/ when it cannot be read. */
 export const readSite = (files: DataFiles): Entity.Site =>
   siteSchema.safeParse(files['site.json']).data ?? validate(files).site;
+
+/**
+ * The site file after the change, or undefined when it stays the same. A series whose figures all
+ * name a release now goes off the list of those that wait for one.
+ */
+export function updateSite(
+  site: Entity.Site,
+  checkedOn: string,
+  changed: ReadonlyMap<string, object>,
+): Entity.Site | undefined {
+  const { awaitingRelease = [], ...others } = site;
+  const waiting = awaitingRelease.filter((id) => {
+    const series = changed.get(`series/${id}.json`) as Entity.Series | undefined;
+    return !series || series.observations.some((row) => row.value !== null && !row.release);
+  });
+  if (checkedOn === site.checkedOn && waiting.length === awaitingRelease.length) return undefined;
+  return { ...others, checkedOn, ...(waiting.length ? { awaitingRelease: waiting } : {}) };
+}
 
 /**
  * Every series, also a new one whose figures are still to come. A series with another fault is

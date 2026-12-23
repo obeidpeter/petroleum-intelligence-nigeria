@@ -5,6 +5,7 @@ import { checkGuides } from './checks/guides.ts';
 import { checkAssets, checkLayers, checkStates } from './checks/map.ts';
 import { checkNames } from './checks/names.ts';
 import { checkReferences, checkUse, findReferences } from './checks/references.ts';
+import { checkReleases } from './checks/releases.ts';
 import { checkRoutes } from './checks/routes.ts';
 import { checkSeries } from './checks/series.ts';
 import type { Folder, Ids, Kind, Parsed, Report } from './checks/shared.ts';
@@ -74,6 +75,7 @@ export function check(files: DataFiles): Checked {
   checkLayers(data, report);
   checkAssets(data, report);
   checkRoutes(data, report);
+  checkReleases(data, report);
   checkTables(data, report);
   checkGuides(data, report);
   checkSeries(data, ids, report);

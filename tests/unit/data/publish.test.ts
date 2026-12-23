@@ -26,6 +26,7 @@ const table: Entity.Table = {
   group: 'Test group',
   aliases: [],
   source: 'gas',
+  release: release.id,
   asOf: '2025-03-01',
   description: 'How many buyers there are.',
   notes: [],
@@ -128,8 +129,8 @@ test('a CSV file says where each figure is from', () => {
     files.get('/data/v1/tables/gas-buyers.csv'),
     [
       '"Type","Share (%)","source","source_url","checked_on"',
-      '"Power","60","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
-      '"Homes ""and"" shops","","Test publisher, Gas report","https://publisher.example/gas","2025-04-02"',
+      `"Power","60",${from},"2025-04-01"`,
+      `"Homes ""and"" shops","",${from},"2025-04-01"`,
       '',
     ].join('\r\n'),
   );
