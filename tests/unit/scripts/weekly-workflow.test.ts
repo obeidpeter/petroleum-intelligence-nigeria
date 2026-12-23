@@ -31,9 +31,9 @@ test('the workflow has few rights, fixed actions and no expression in a command'
   assert.equal(text.match(/github\.token/g)?.length, 1);
   assert.doesNotMatch(text, /GITHUB_ENV|GITHUB_OUTPUT|GITHUB_PATH|pull_request|\bcat\b|\becho\b/);
 
-  // Monday morning in Lagos, which is one hour ahead, and not at a full or half hour.
+  // Monday morning in Lagos, at an odd minute. A new maintainer changes the minute.
   const [, minute, hour] = /cron: '(\d+) (\d+) \* \* 1'/.exec(text) ?? [];
   assert.equal(Number(minute) % 2, 1);
   const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', timeStyle: 'short' });
-  assert.equal(time.format(Date.UTC(2027, 0, 4, Number(hour), Number(minute))), '06:23');
+  assert.match(time.format(Date.UTC(2027, 0, 4, Number(hour), Number(minute))), /^0[5-9]:/);
 });
