@@ -10,8 +10,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
-  "description": "Aviation fuel received in Nigeria on an average day of the month: the volumes received into depots and the volumes trucked directly out of refineries.",
-  "method": "In September 2026 NMDPRA brought this figure in line with the definition of supply that it uses for other fuels, and changed the months since September 2025. Earlier months follow another definition and are left out. All of it came from refineries in Nigeria. Each month has the figure of the newest fact sheet that prints it.",
+  "description": "Aviation fuel received in Nigeria on an average day of the month: the volumes received into depots and the volumes trucked directly out of refineries. Nearly all of it comes from one refinery.",
+  "method": "In September 2026 NMDPRA brought this figure in line with the definition of supply that it uses for other fuels, and changed several months between November 2025 and May 2026. Months before September 2025 follow another definition and are left out. None of it was imported. The charts in the issues for July to September 2026 show all of it as deliveries from one refinery. Each month has the figure of the newest fact sheet that prints it.",
   "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 30 },
   "cadence": { "lagDays": 15 },
   "observations": [
@@ -75,7 +75,8 @@
       "period": "2026-05",
       "value": 3.6,
       "status": "reported",
-      "release": "nmdpra-factsheet-2026-05"
+      "release": "nmdpra-factsheet-2026-05",
+      "note": "Charts in the issues for June, July and August 2026 say 4.3. The tables, and all newer issues, say 3.6."
     },
     {
       "period": "2026-06",

@@ -19,73 +19,73 @@
       "period": "2024-10",
       "value": 19.9,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2024-11",
       "value": 18.4,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2024-12",
       "value": 22.8,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-01",
       "value": 19.5,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-02",
       "value": 17.1,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-03",
       "value": 17.5,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-04",
       "value": 17.3,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-05",
       "value": 15.2,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-06",
       "value": 17.8,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-07",
       "value": 18.8,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-08",
       "value": 17.3,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-09",
       "value": 16.9,
       "status": "reported",
-      "release": "nmdpra-factsheet-2025-12"
+      "release": "nmdpra-factsheet-2025-11"
     },
     {
       "period": "2025-10",
@@ -97,9 +97,9 @@
       "period": "2025-11",
       "value": 16.5,
       "status": "revised",
-      "release": "nmdpra-factsheet-2025-12",
+      "release": "nmdpra-factsheet-2025-11",
       "note": "NMDPRA reports imports in this month that were meant to build up stock.",
-      "revisionNote": "First published as 16.65 days. A chart in the December 2025 issue changed it and gives no reason."
+      "revisionNote": "First published as 16.65 days in the highlights of the November 2025 issue. A chart in the same issue says 16.5, and so do the charts of later issues."
     },
     {
       "period": "2025-12",
@@ -139,15 +139,15 @@
       "period": "2026-05",
       "value": 16.2,
       "status": "revised",
-      "release": "nmdpra-factsheet-2026-06",
-      "revisionNote": "First published as 16 days. The June 2026 issue changed it and gives no reason."
+      "release": "nmdpra-factsheet-2026-05",
+      "revisionNote": "First published as 16 days in the highlights of the May 2026 issue. A chart in the same issue says 16.2, and later issues repeat that."
     },
     {
       "period": "2026-06",
       "value": 19.6,
       "status": "revised",
-      "release": "nmdpra-factsheet-2026-07",
-      "revisionNote": "First published as 19.7 days. A chart in the July 2026 issue changed it and gives no reason."
+      "release": "nmdpra-factsheet-2026-06",
+      "revisionNote": "First published as 19.7 days in the highlights of the June 2026 issue. A chart in the same issue says 19.6, and so do the charts of later issues."
     },
     {
       "period": "2026-07",

@@ -87,7 +87,7 @@
       "period": "2025-12",
       "value": 1.5,
       "status": "reported",
-      "release": "nmdpra-factsheet-2026-01"
+      "release": "nmdpra-factsheet-2025-12"
     },
     {
       "period": "2026-01",
@@ -119,6 +119,7 @@
       "value": 0.2,
       "status": "revised",
       "release": "nmdpra-factsheet-2026-08",
+      "note": "The May 2026 issue gives 0.085 in full. Only the August 2026 issue prints 0.2, and newer charts leave the figure out.",
       "revisionNote": "First published as 0.1 thousand tonnes a day. The August 2026 issue changed it and gives no reason."
     },
     {
