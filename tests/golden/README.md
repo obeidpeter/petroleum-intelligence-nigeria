@@ -25,6 +25,7 @@ Expected figures are rules, such as "the highest month of crude oil in 2026". Th
 - Relative dates count from `now`, which is 2026-12-23 unless the case gives another day. If a month is not published, the reply says so. It never shows another month in its place without saying it.
 - "Oil production" means crude oil and condensate together. "Crude" and "crude oil" mean crude only.
 - "Gas production" means gross gas. "Domestic gas sales" and "gas sold locally" mean domestic sales.
+- The average of a daily rate is weighted by the days in each month. The average of volumes, prices, counts and shares is the simple average of the months. The reply says which.
 - An average, highest or lowest without a period covers every published month, and the reply states the months.
 - A question about something the site does not hold is `not_covered`. It names the subject and points to the nearest thing the site does hold.
 - "Niger Delta" is a region and not Niger State. "May" is a month only where a date would stand.

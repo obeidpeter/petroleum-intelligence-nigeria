@@ -40,7 +40,7 @@
       ],
       "cites": ["oil"]
     },
-    "note": "Simple mean of the three published monthly rates."
+    "note": "Mean of the three published monthly rates, weighted by the days in each month."
   },
   {
     "id": "persona-analyst-003",

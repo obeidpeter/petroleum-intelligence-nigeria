@@ -4,6 +4,8 @@ import type { PeriodRule, ValueRule } from './types.ts';
 
 export interface Measure {
   unit: string;
+  /** "rate" for a daily average, "volume" for the amount of a whole month, and so on. */
+  quantity: string;
   /** Published figures by month, in order. */
   values: Map<string, number>;
 }
@@ -19,6 +21,7 @@ const derived: [id: string, from: string, other: string, unit: string | undefine
   ['condensate-share', 'condensate', 'combined', '%'],
   ['domestic-share', 'domestic', 'gas', '%'],
   ['gas-flared-share', 'gas-flared', 'gas', '%'],
+  ['gas-utilised-share', 'gas-utilised', 'gas', '%'],
 ];
 
 /** Adds the derived measures whose inputs exist. A share is in percent, others are differences. */
@@ -33,7 +36,7 @@ export function withDerived(measures: Record<string, Measure>): Record<string, M
       if (second !== undefined)
         values.set(period, unit === '%' ? (value / second) * 100 : value - second);
     }
-    all[id] = { unit: unit ?? a.unit, values };
+    all[id] = { unit: unit ?? a.unit, quantity: unit ? 'share' : a.quantity, values };
   }
   return all;
 }
@@ -45,14 +48,16 @@ export function readFacts(folder: string): Facts {
 
   const measures: Record<string, Measure> = {};
   for (const file of readdirSync(join(folder, 'series'))) {
-    const { id, unit, observations } = read(`series/${basename(file, '.json')}`) as {
+    const { id, unit, quantity, observations } = read(`series/${basename(file, '.json')}`) as {
       id: string;
       unit: string;
+      quantity: string;
       observations: { period: string; value: number | null }[];
     };
     const published = observations.filter((row) => row.value !== null);
     measures[id] = {
       unit,
+      quantity,
       values: new Map(published.map((row) => [row.period, row.value as number])),
     };
   }
@@ -102,6 +107,11 @@ export function figures(rule: PeriodRule, id: string, facts: Facts): Map<string,
   );
 }
 
+function daysIn(period: string): number {
+  const [year, month] = period.split('-').map(Number) as [number, number];
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
 export function evaluate(rule: ValueRule, facts: Facts): number {
   switch (rule.fn) {
     case 'value':
@@ -110,12 +120,23 @@ export function evaluate(rule: ValueRule, facts: Facts): number {
       return Math.max(...figures(rule.over, rule.measure, facts).values());
     case 'min':
       return Math.min(...figures(rule.over, rule.measure, facts).values());
-    case 'mean':
-    case 'sum': {
-      const values = [...figures(rule.over, rule.measure, facts).values()];
-      const sum = values.reduce((total, value) => total + value, 0);
-      return rule.fn === 'mean' ? sum / values.length : sum;
+    case 'mean': {
+      // The average of a daily rate is the whole volume over all days, so longer months count more.
+      const { quantity } = measureOf(facts, rule.measure);
+      const months = [...figures(rule.over, rule.measure, facts)].map(([month, value]) => ({
+        value,
+        weight: quantity === 'rate' ? daysIn(month) : 1,
+      }));
+      return (
+        months.reduce((total, { value, weight }) => total + value * weight, 0) /
+        months.reduce((total, { weight }) => total + weight, 0)
+      );
     }
+    case 'sum':
+      return [...figures(rule.over, rule.measure, facts).values()].reduce(
+        (total, value) => total + value,
+        0,
+      );
     case 'nth': {
       const values = [...figures(rule.over, rule.measure, facts).values()].sort((a, b) =>
         rule.order === 'desc' ? b - a : a - b,
@@ -134,9 +155,7 @@ export function evaluate(rule: ValueRule, facts: Facts): number {
     case 'perDay': {
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(rule.period))
         throw new Error(`perDay needs a month, not "${rule.period}"`);
-      const [year, month] = rule.period.split('-').map(Number) as [number, number];
-      const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-      return (evaluate(rule.of, facts) / days) * (rule.by ?? 1);
+      return (evaluate(rule.of, facts) / daysIn(rule.period)) * (rule.by ?? 1);
     }
     case 'data': {
       const value = rule.path

@@ -7,6 +7,7 @@ export const makeFacts = (): Facts => ({
   measures: {
     oil: {
       unit: 'kb/d',
+      quantity: 'rate',
       values: new Map([
         ['2024-12', 90],
         ['2025-01', 160],
@@ -17,6 +18,7 @@ export const makeFacts = (): Facts => ({
     },
     gas: {
       unit: 'MMSCF',
+      quantity: 'volume',
       values: new Map([
         ['2025-01', 50],
         ['2025-02', 70],
