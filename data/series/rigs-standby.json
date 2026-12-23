@@ -1,0 +1,70 @@
+{
+  "id": "rigs-standby",
+  "name": "Rigs on standby",
+  "shortName": "Standby rigs",
+  "group": "Drilling",
+  "aliases": ["rigs waiting", "rig standby"],
+  "unit": "rigs",
+  "quantity": "count",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nuprc-rig-disposition",
+  "description": "Rigs that NUPRC counts as on standby in the month: neither at work nor stacked.",
+  "method": "NUPRC prints one count for each month and does not say on which day it was taken. It does not define “standby”. A few rigs more or less are a large percentage of a small count, so look at the number of rigs and not at the percentage.",
+  "partOf": "rigs-total",
+  "smallChange": 5,
+  "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 31 },
+  "cadence": { "lagDays": 90 },
+  "observations": [
+    { "period": "2024-01", "value": 15, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-02", "value": 15, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-03", "value": 15, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    {
+      "period": "2024-04",
+      "value": 22,
+      "status": "reported",
+      "release": "nuprc-rigs-2024-12",
+      "note": "Rigs on standby rose from 15 to 22. Most of the added rigs were active in March."
+    },
+    { "period": "2024-05", "value": 15, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-06", "value": 11, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-07", "value": 9, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-08", "value": 8, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-09", "value": 7, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-10", "value": 7, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-11", "value": 7, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-12", "value": 9, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2025-01", "value": 7, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-02", "value": 7, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-03", "value": 7, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-04", "value": 7, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-05", "value": 5, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-06", "value": 6, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-07", "value": 5, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-08", "value": 5, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-09", "value": 8, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-10", "value": 10, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-11",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    {
+      "period": "2025-12",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    { "period": "2026-01", "value": 11, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    {
+      "period": "2026-02",
+      "value": 25,
+      "status": "reported",
+      "release": "nuprc-rigs-2026-03",
+      "note": "Rigs on standby rose from 11 to 25. Thirteen of them were active in January."
+    },
+    { "period": "2026-03", "value": 22, "status": "reported", "release": "nuprc-rigs-2026-03" }
+  ]
+}

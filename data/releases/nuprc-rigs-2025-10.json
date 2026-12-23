@@ -1,0 +1,12 @@
+{
+  "id": "nuprc-rigs-2025-10",
+  "source": "nuprc-rig-disposition",
+  "title": "NUPRC rig disposition statistics, January 2025 to October 2025",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/rig-disposition-report_2025_Rig_Disposition_Statistics_excel_1781450492059.xlsx",
+  "sha256": "23fb3cb4be15c9591e18ca80f877f91dc556e210eb8fdae9b0087a78d05befc2",
+  "bytes": 15616,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2025-01", "to": "2025-10" },
+  "extractor": "nuprc-rigs"
+}
