@@ -79,6 +79,10 @@ function read(question: TaggedQuestion): Request | undefined {
   // "Not in November" is understood only next to the month that is meant instead.
   const others = periods.filter((span) => span !== period);
   if (others.length && !period) return undefined;
+  // "June, excluding June" contradicts itself, and "the latest, not November" may be October.
+  const asked = period?.value.form === 'month' ? period.value.month : undefined;
+  if (others.some(({ value }) => !asked || (value.form === 'month' && value.month === asked)))
+    return undefined;
   const negations = polarity.filter((span) =>
     others.some((other) => other.tokens.some((token) => span.value.negates.includes(token))),
   );
