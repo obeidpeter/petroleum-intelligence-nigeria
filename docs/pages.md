@@ -159,6 +159,7 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `TwoFiguresNotice`, `TwoFiguresCell`                                                 | Two publications that do not agree                                                                                                                                                          |
 | `FreshnessStrip`                                                                     | The newest month of each publication and when the next is expected                                                                                                                          |
 | `LineKey`, `LineLegend`, `lineOf()`                                                  | The line of a measure. A measure has the same line on every page                                                                                                                            |
+| `chart/chart`, `chart/bars`, `Chart`, `Bars`                                         | Lines over time, and bars for the parts of a total or for years. See [Charts](#charts)                                                                                                      |
 | `Facts`, `NotStated`                                                                 | Terms with values in the margin. `across` for a record in the wide column                                                                                                                   |
 | `SourceLink`, `Sources`, `SourceList`                                                | One source in a sentence, some below a figure, a list at the end of a page                                                                                                                  |
 | `CitedText`                                                                          | Paragraphs of a guide, each with its sources beside it                                                                                                                                      |
@@ -182,6 +183,17 @@ Take what is there before you write anything. The gallery shows each one in ever
 A part that a second page needs moves into `components/<name>/`, with a `<name>.gallery.tsx` that shows its states. Nothing imports from another page.
 
 **Styles.** A page has one CSS file, named after its folder, and its classes start with that name. Sizes, spaces and colours come from `styles/tokens.css`. The breakpoints are 45, 62.5, 80 and 90em, so they follow the size of the text; `max-width` ends just below, at `44.999em`. `.lede`, `.prose`, `.note`, `.quiet`, `.num`, `.nowrap`, `.flow`, `.cols`, `.sr` and `.print-only` are in `styles/base.css`.
+
+### Charts
+
+A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts` takes the ids of the measures, and the page places it. It brings its sentence, readout, table, files, sources and citation, and the heading above it is yours.
+
+```tsx
+// load():  chart: chartProps(site, { id: 'oil', measures: ['combined', 'crude'], from: '2024-01' })
+<Island of="chart/chart" when="visible" props={chart} />
+```
+
+`mode` shows an index or a change. `partsProps()` in the same file makes the parts of a total for `chart/bars`, and `barsProps()` any other bars. An island of your own takes `Chart`, `ChartTable` and `ChartFiles` with the figures of `showMeasures()`, because an island cannot stand inside another one.
 
 ## Lists that follow the reader
 

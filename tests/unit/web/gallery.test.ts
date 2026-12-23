@@ -14,7 +14,7 @@ const styles = await listStyles(extraPages);
 
 test('the content rules hold for the words in the components', () => {
   const text = page
-    .all('main *')
+    .all('main *:not(script)')
     .flatMap(({ children }) => children.flatMap((child) => ('data' in child ? child.data : [])))
     .join('\n');
   assert.ok(text.length > 5000);
