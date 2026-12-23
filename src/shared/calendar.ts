@@ -11,7 +11,18 @@ export interface EventDate {
   lastSafeDay: string;
 }
 
-type Timing = Pick<Entity.Event, 'date' | 'endDate' | 'yearly' | 'monthly' | 'deadline'>;
+export type Timing = Pick<Entity.Event, 'date' | 'endDate' | 'yearly' | 'monthly' | 'deadline'>;
+
+/** The files for calendar programs, which src/data/publish/calendar/ writes. */
+export const calendarFiles = {
+  all: '/data/v1/calendar/all.ics',
+  ofKind: (kind: Entity.Event['kind']) => `/data/v1/calendar/kinds/${kind}.ics` as const,
+  ofEvent: (id: string) => `/data/v1/calendar/${id}.ics` as const,
+} as const;
+
+/** False for an event that has only a rule. It has no place in a month and no file. */
+export const hasDate = ({ date, yearly, monthly }: Timing): boolean =>
+  Boolean(date ?? yearly ?? monthly);
 
 /**
  * The next dates of an event, from a given day on. A date is left out once its last safe day has
