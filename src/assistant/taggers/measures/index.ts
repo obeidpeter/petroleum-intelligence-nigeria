@@ -187,22 +187,25 @@ const splittingWords = new Set(['separately', 'respectively', 'individually']);
  */
 function splitJointNames(readings: Reading[], words: Words): Reading[] {
   const splitter = words.tokens.findIndex((token) => splittingWords.has(token.text));
-  const result: Reading[] = [];
-  for (const reading of readings) {
-    const [first = 0, last = 0] = [reading.tokens[0], reading.tokens.at(-1)];
-    const middle = reading.tokens.find((at) => words.text(at) === 'and');
-    const isSplit = splitter >= 0 || words.text(first - 1) === 'between';
-    const named = (start: number, end: number) =>
-      readings.find(
-        (item) => item.by === 'name' && item.tokens[0] === start && item.tokens.at(-1) === end,
+  const named = readings
+    .filter(({ by }) => by === 'name')
+    .sort((a, b) => b.tokens.length - a.tokens.length);
+  return readings.filter(({ tokens }) => {
+    const middle = tokens.find((at) => words.text(at) === 'and') as number;
+    // "Crude oil and condensate" has the name "oil and condensate" in it, and that is split as well.
+    const left = named.find((item) => item.tokens.at(-1) === middle - 1);
+    const right = named.find((item) => item.tokens[0] === middle + 1);
+    if (!left || !right || left.ids.join() === right.ids.join()) return true;
+    const [start = 0] = left.tokens;
+    // "Between oil and condensate and crude oil" has its two sides already.
+    if (splitter < 0)
+      return (
+        words.text(start - 1) !== 'between' || words.text((tokens.at(-1) as number) + 1) === 'and'
       );
-    const [left, right] =
-      isSplit && middle !== undefined ? [named(first, middle - 1), named(middle + 1, last)] : [];
-    if (!left || !right || left.ids.join() === right.ids.join()) result.push(reading);
-    else if (splitter > last) right.tokens.push(splitter);
-    else if (splitter >= 0) left.tokens.unshift(splitter);
-  }
-  return result;
+    if (splitter > middle) right.tokens = [...new Set([...right.tokens, splitter])];
+    else if (splitter < start) left.tokens.unshift(splitter);
+    return false;
+  });
 }
 
 /**

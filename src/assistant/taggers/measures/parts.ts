@@ -131,11 +131,10 @@ function shareWords(readings: readonly Reading[], words: Words, names: MeasureNa
         if (!isJoined && !words.tokens[step < 0 ? at : at + 1]?.gap.includes(',')) break;
         at += isJoined ? 2 * step : step;
         const root = words.roots[at] as string;
-        const known = names.loose.get(root) ?? [];
         const name = shared
           .map((own) => new Set([root, ...own.map((index) => words.roots[index] as string)]))
           .flatMap((roots) =>
-            known.filter(
+            (names.loose.get(root) ?? []).filter(
               (one) => one.roots.size === roots.size && [...roots].every((it) => one.roots.has(it)),
             ),
           )[0];

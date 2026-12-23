@@ -70,6 +70,10 @@ test('a joint name is two measures when the question separates them', () => {
       'crude and condensate separately': ['crude', 'condensate'],
       'difference between crude and condensate': ['crude', 'condensate'],
       'crude and condensate respectively in June': ['crude', 'condensate'],
+      'crude oil and condensate separately, June 2026': ['crude', 'condensate'],
+      'difference between crude oil and condensate': ['crude', 'condensate'],
+      // A second side follows, so the joint name is the first one.
+      'difference between oil and condensate and crude oil': ['combined', 'crude'],
     },
     real,
   );
