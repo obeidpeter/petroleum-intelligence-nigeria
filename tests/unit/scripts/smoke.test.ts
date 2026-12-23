@@ -1,0 +1,744 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import type { IncomingMessage, RequestListener } from 'node:http';
+import test, { type TestContext } from 'node:test';
+import { promisify } from 'node:util';
+import { root } from '../../../scripts/lib/bundle.ts';
+import { handChecks } from '../../../scripts/lib/hand-checks.ts';
+import {
+  exitCode,
+  formatCheck,
+  smoke,
+  type SmokeOptions,
+  type SmokeReport,
+} from '../../../scripts/lib/smoke.ts';
+import type { AskResponse, Block } from '../../../src/assistant/contract.ts';
+import type { Answer, Dataset } from '../../../src/shared/types.ts';
+import { makeDataset } from '../../fixtures/data.ts';
+import { closedPort, listenHttp } from '../../fixtures/http.ts';
+
+const dataset = makeDataset();
+const securityHeaders = {
+  'Content-Security-Policy': "default-src 'self'",
+  'X-Content-Type-Options': 'nosniff',
+};
+
+interface Reply {
+  status: number;
+  headers: Record<string, string>;
+  body: string;
+}
+type Site = (request: IncomingMessage) => Reply;
+
+const reply = (
+  type: string,
+  body: string,
+  { status = 200, cache = 'no-store', ...headers }: Record<string, string | number> = {},
+): Reply => ({
+  status: Number(status),
+  headers: { ...securityHeaders, 'content-type': type, 'cache-control': String(cache), ...headers },
+  body,
+});
+const json = (value: unknown, options?: Record<string, string | number>) =>
+  reply('application/json', JSON.stringify(value), options);
+const html = (body: string, options?: Record<string, string | number>) =>
+  reply('text/html; charset=utf-8', body, options);
+const forever = { cache: 'public, max-age=31536000, immutable' };
+
+const page = `<!doctype html><title>Petroleum Intelligence Nigeria</title>
+  <link rel="canonical" href="/elsewhere"><link rel="stylesheet" href="/assets/app-1.css" />
+  <script type="module" src="/assets/app-2.js"></script>`;
+const answer: Answer = {
+  title: 'Oil and condensate',
+  lines: [{ type: 'Reported fact', text: 'February 2025 recorded 1,100.00 kb/d.' }],
+  sources: [],
+  metric: 'combined',
+  periods: ['2025-02'],
+};
+
+/** What a site that works answers. */
+const pages: Record<string, Reply> = {
+  'GET /': html(page),
+  'GET /assets/app-1.css': reply('text/css', 'p{}', forever),
+  'GET /assets/app-2.js': reply('text/javascript; charset=utf-8', 'run()', {
+    ...forever,
+    'content-encoding': 'identity',
+  }),
+  'GET /data/public.json': json(dataset),
+  'POST /data/public.json': json({}, { status: 405, allow: 'GET, HEAD' }),
+  'GET /api/permissions': json({ role: 'public-data viewer' }),
+  'GET /api/restricted-check': json({ error: 'No' }, { status: 403 }),
+  'POST /api/ask': json(answer),
+  'GET /api/ask': json({}, { status: 405, allow: 'POST' }),
+  'GET /healthz': json({ status: 'ok', version: 'abc123' }),
+  'GET /no-such-page-for-a-check': html('Not found', { status: 404 }),
+  'GET /api/no-such-address-for-a-check': json({}, { status: 404 }),
+};
+const goodSite: Site = ({ method, url }) => pages[`${method} ${url}`] ?? json({}, { status: 404 });
+
+async function serve(t: TestContext, site: Site, seen: IncomingMessage[] = []): Promise<URL> {
+  const listener: RequestListener = (request, response) => {
+    seen.push(request);
+    const { status, headers, body } = site(request);
+    response.writeHead(status, headers).end(body);
+  };
+  return new URL(`http://127.0.0.1:${await listenHttp(t, listener)}`);
+}
+const run = async (address: URL, options: Partial<SmokeOptions> = {}): Promise<SmokeReport> =>
+  smoke({ address, expected: dataset.metrics, securityHeaders, pauseMs: 0, ...options });
+const failures = ({ checks }: SmokeReport) => checks.filter((check) => check.verdict === 'fail');
+
+test('a site that works passes every check', async (t) => {
+  const seen: IncomingMessage[] = [];
+  const report = await run(await serve(t, goodSite, seen), { expectVersion: 'abc123' });
+  assert.deepEqual(
+    report.checks.filter((check) => check.verdict !== 'pass'),
+    [],
+  );
+  assert.equal(exitCode(report), 0);
+  const { detail } = report.checks.find((check) => check.name.startsWith('Assistant')) ?? {};
+  assert.match(detail ?? '', /What was Oil and condensate in February 2025\?.*1,100\.00 kb\/d/);
+  for (const { headers } of seen) {
+    assert.equal(headers['user-agent'], 'Mozilla/5.0 (compatible; public-data-check/1.0)');
+    assert.equal(headers['oai-sites-authorization'], undefined);
+  }
+  // Only the two requests that try it carry an identity, and it is an obviously made-up one.
+  const identities = seen.map((request) => request.headers['oai-authenticated-user-id']);
+  assert.deepEqual(identities.filter(Boolean), Array(2).fill('made-up-id-for-a-check'));
+});
+
+test('the answer of the new assistant is understood too', async (t) => {
+  const response = (value: number, period = '2025-02'): Partial<AskResponse> => ({
+    kind: 'answer',
+    title: 'Oil and condensate',
+    query: {
+      intent: 'series',
+      operation: 'point',
+      measures: ['combined'],
+      periods: [period],
+      entities: [],
+    },
+    blocks: [{ type: 'stat', label: 'February 2025', value, unit: 'kb/d', period }],
+  });
+  type Stat = Omit<Extract<Block, { type: 'stat' }>, 'type' | 'label'>;
+  const stats = (...items: (Stat | string)[]): Partial<AskResponse> => ({
+    ...response(0),
+    blocks: items.map((item) =>
+      typeof item === 'string'
+        ? { type: 'text', label: '', text: item }
+        : { type: 'stat', label: '', ...item },
+    ),
+  });
+  for (const [body, problems] of [
+    [response(1100), 0],
+    [response(1000), 1],
+    [response(1100, '2025-01'), 1],
+    [{ ...response(1100), kind: 'clarify' }, 1],
+    [stats({ value: 1.1, unit: 'm b/d', period: '2025-02' }), 0],
+    [stats({ value: 1.2, unit: 'm b/d', period: '2025-02' }), 1],
+    [stats({ value: 1100, unit: 'bbl', period: '2025-02' }), 1],
+    [stats({ value: 1100, unit: 'kb/d' }), 0],
+    // The figure of another month does not count, and neither does one that only the text has.
+    [stats({ value: 1100, unit: 'kb/d', period: '2025-01' }), 1],
+    [
+      stats(
+        { value: 1000, unit: 'kb/d', period: '2025-01' },
+        { value: 1100, unit: 'kb/d', period: '2025-02' },
+      ),
+      0,
+    ],
+    [stats({ value: 5, unit: 'kb/d' }, 'February 2025 recorded 1,100.00 kb/d.'), 1],
+    [stats('February 2025 recorded 1,100.00 kb/d.'), 0],
+    [stats('After 1,000.00 kb/d in January, February 2025 recorded 1,100.00 kb/d.'), 0],
+  ] as const) {
+    const address = await serve(t, (request) =>
+      request.method === 'POST' && request.url === '/api/ask' ? json(body) : goodSite(request),
+    );
+    assert.equal(failures(await run(address)).length, problems, JSON.stringify(body));
+  }
+});
+
+const shorter = makeDataset();
+shorter.metrics['combined']?.rows.pop();
+const withDataset = (edit: (metrics: Dataset['metrics']) => unknown): Reply => {
+  const changed = makeDataset();
+  edit(changed.metrics);
+  return json(changed);
+};
+const says = (text: string) => json({ ...answer, lines: [{ type: '', text }] });
+const withoutCsp = (path: string): Reply => {
+  const { headers, ...others } = pages[path] as Reply;
+  const kept = Object.entries(headers).filter(([name]) => name !== 'Content-Security-Policy');
+  return { ...others, headers: Object.fromEntries(kept) };
+};
+const altered = (original: Reply, headers: Record<string, string>): Reply => ({
+  ...original,
+  headers: { ...original.headers, ...headers },
+});
+
+/** One fault each, with the only check that should notice it and what it should say. */
+const faults: [fault: string, path: string, reply: Reply, check: string, detail: RegExp][] = [
+  ['an error page', 'GET /', html(page, { status: 500 }), 'Page loads', /HTTP 500 and not 200/],
+  ['a page as text', 'GET /', reply('text/plain', page), 'Page loads', /"text\/plain"/],
+  [
+    'another site',
+    'GET /',
+    html(page.replace('Petroleum', 'Parked')),
+    'Page loads',
+    /another title/,
+  ],
+  [
+    'a missing script',
+    'GET /assets/app-2.js',
+    json({}, { ...forever, status: 404 }),
+    'Assets load',
+    /app-2\.js gives HTTP 404/,
+  ],
+  [
+    'the page in place of a script',
+    'GET /assets/app-2.js',
+    html(page, forever),
+    'Assets load',
+    /app-2\.js has the type "text\/html"/,
+  ],
+  [
+    'an empty stylesheet',
+    'GET /assets/app-1.css',
+    reply('text/css', '', forever),
+    'Assets load',
+    /empty/,
+  ],
+  [
+    'assets that are never kept',
+    'GET /assets/app-1.css',
+    reply('text/css', 'p{}'),
+    'Assets are cacheable',
+    /no-store/,
+  ],
+  [
+    'assets that are kept for a minute',
+    'GET /assets/app-1.css',
+    reply('text/css', 'p{}', { cache: 'public, max-age=60' }),
+    'Assets are cacheable',
+    /max-age=60/,
+  ],
+  [
+    'an old page from a cache on the way',
+    'GET /',
+    html(page, { age: 30 }),
+    'Pages and answers are not stored',
+    /\/ came from a cache/,
+  ],
+  [
+    'answers that may be stored',
+    'GET /api/permissions',
+    json({ role: 'public-data viewer' }, { cache: 'public, max-age=60' }),
+    'Pages and answers are not stored',
+    /\/api\/permissions has "Cache-Control: public/,
+  ],
+  [
+    'a page from a cache on the way',
+    'GET /',
+    html(page, { 'cf-cache-status': 'HIT' }),
+    'Pages and answers are not stored',
+    /came from a cache/,
+  ],
+  [
+    'a security header that is lost',
+    'GET /data/public.json',
+    withoutCsp('GET /data/public.json'),
+    'Security headers',
+    /^Content-Security-Policy is missing on \/data\/public\.json\.$/,
+  ],
+  [
+    'a security header that is changed',
+    'GET /',
+    altered(html(page), { 'Content-Security-Policy': "default-src 'self' https://x.example" }),
+    'Security headers',
+    /x\.example/,
+  ],
+  [
+    'data without the last month',
+    'GET /data/public.json',
+    json(shorter),
+    'Published data',
+    /"combined" differs.*2025-03 missing/,
+  ],
+  [
+    'data with a month too many',
+    'GET /data/public.json',
+    withDataset((metrics) =>
+      metrics['crude']?.rows.push({ period: '2025-04', value: null, status: 'missing' }),
+    ),
+    'Published data',
+    /"crude" differs.*2025-04 extra/,
+  ],
+  [
+    'data with a month twice',
+    'GET /data/public.json',
+    withDataset(({ gas }) =>
+      gas?.rows.unshift({ period: '2025-01', value: 200, status: 'reported' }),
+    ),
+    'Published data',
+    /"gas" differs.*2025-01 listed twice/,
+  ],
+  [
+    'data without a series',
+    'GET /data/public.json',
+    withDataset((metrics) => delete metrics['gas']),
+    'Published data',
+    /"gas" differs.*it is missing/,
+  ],
+  [
+    'data with an unknown series',
+    'GET /data/public.json',
+    withDataset((metrics) => (metrics['water'] = makeDataset().metrics['gas']!)),
+    'Published data',
+    /no series "water"/,
+  ],
+  [
+    'data in another unit',
+    'GET /data/public.json',
+    withDataset((metrics) => (metrics['gas']!.unit = 'BSCF')),
+    'Published data',
+    /its unit is BSCF and not MMSCF/,
+  ],
+  [
+    'another figure in the data',
+    'GET /data/public.json',
+    withDataset((metrics) => (metrics['crude']!.rows[0]!.value = 2700)),
+    'Published data',
+    /"crude" differs.*2025-01 has 2700 and not 900/,
+  ],
+  [
+    'a figure where data/ has none',
+    'GET /data/public.json',
+    withDataset((metrics) => (metrics['crude']!.rows[2]!.value = 5)),
+    'Published data',
+    /2025-03 has 5 and not no figure/,
+  ],
+  [
+    'another figure in the answer',
+    'POST /api/ask',
+    says('February 2025 recorded 1,000.00 kb/d.'),
+    'Assistant answers with a published figure',
+    /should give 1,100\.00 kb\/d.*with 1,000\.00 kb\/d for February 2025/,
+  ],
+  [
+    'the right figure for another month',
+    'POST /api/ask',
+    says('February 2025 recorded 9,999.00 kb/d, up from 1,100.00 kb/d in January.'),
+    'Assistant answers with a published figure',
+    /with 9,999\.00 kb\/d for February 2025/,
+  ],
+  [
+    'the right figure in another unit',
+    'POST /api/ask',
+    says('February 2025 recorded 1,100.00 barrels a year.'),
+    'Assistant answers with a published figure',
+    /without that figure in kb\/d/,
+  ],
+  [
+    'a longer figure that ends the same',
+    'POST /api/ask',
+    says('February 2025 recorded 21,100.00 kb/d.'),
+    'Assistant answers with a published figure',
+    /with 21,100\.00 kb\/d/,
+  ],
+  [
+    'the right figure without its month',
+    'POST /api/ask',
+    says('The latest month recorded 1,100.00 kb/d.'),
+    'Assistant answers with a published figure',
+    /without that figure/,
+  ],
+  [
+    'an answer in an unknown form',
+    'POST /api/ask',
+    json({ ...answer, lines: 'x' }),
+    'Assistant answers with a published figure',
+    /unexpected form/,
+  ],
+  [
+    'an answer with an empty line',
+    'POST /api/ask',
+    json({ ...answer, lines: [null] }),
+    'Assistant answers with a published figure',
+    /unexpected form/,
+  ],
+  [
+    'an answer about another month',
+    'POST /api/ask',
+    json({ ...answer, periods: ['2025-01'] }),
+    'Assistant answers with a published figure',
+    /about 2025-01/,
+  ],
+  [
+    'an answer about another series',
+    'POST /api/ask',
+    json({ ...answer, metric: 'crude' }),
+    'Assistant answers with a published figure',
+    /another series/,
+  ],
+  [
+    'an assistant that breaks',
+    'POST /api/ask',
+    json({ error: 'x' }, { status: 500 }),
+    'Assistant answers with a published figure',
+    /HTTP 500/,
+  ],
+  [
+    'a wrong method that is not found',
+    'GET /api/ask',
+    json({}, { status: 404 }),
+    'Wrong method is refused',
+    /GET \/api\/ask gives HTTP 404 and not 405/,
+  ],
+  [
+    '405 without the right method',
+    'POST /data/public.json',
+    json({}, { status: 405 }),
+    'Wrong method is refused',
+    /Allow header does not name GET/,
+  ],
+  [
+    'the home page for every address',
+    'GET /no-such-page-for-a-check',
+    html(page),
+    'Unknown address is not found',
+    /HTTP 200 and not 404/,
+  ],
+  [
+    'JSON for a person',
+    'GET /no-such-page-for-a-check',
+    json({}, { status: 404 }),
+    'Unknown address is not found',
+    /"application\/json" and not "text\/html"/,
+  ],
+  [
+    'a page for a program',
+    'GET /api/no-such-address-for-a-check',
+    html('Not found', { status: 404 }),
+    'Unknown address is not found',
+    /API address has the type "text\/html"/,
+  ],
+  [
+    'a site that is not well',
+    'GET /healthz',
+    json({ status: 'down', version: 'abc123' }),
+    'Health and version',
+    /has the status "down"/,
+  ],
+  [
+    'a health answer without a version',
+    'GET /healthz',
+    json({ status: 'ok' }),
+    'Health and version',
+    /names no version/,
+  ],
+  [
+    'no health address',
+    'GET /healthz',
+    json({}, { status: 404 }),
+    'Health and version',
+    /HTTP 404/,
+  ],
+  [
+    'another version',
+    'GET /healthz',
+    json({ status: 'ok', version: 'old' }),
+    'Health and version',
+    /The version is old and not abc123/,
+  ],
+  [
+    'a health answer that is no JSON',
+    'GET /healthz',
+    reply('application/json', 'ok'),
+    'Health and version',
+    /does not hold a JSON object/,
+  ],
+  [
+    'a reviewer record for anyone',
+    'GET /api/restricted-check',
+    json({ value: 'x' }),
+    'Reviewer access stays closed',
+    /HTTP 200 and not 403/,
+  ],
+];
+for (const [fault, path, bad, name, detail] of faults)
+  test(`${fault} is noticed`, async (t) => {
+    const address = await serve(t, (request) =>
+      `${request.method} ${request.url}` === path ? bad : goodSite(request),
+    );
+    const report = await run(address, { expectVersion: 'abc123' });
+    const [first, ...others] = failures(report);
+    assert.equal(first?.name, name);
+    assert.match(first?.detail ?? '', detail);
+    assert.deepEqual(others, []);
+    assert.equal(exitCode(report), 1);
+  });
+
+test('every answer needs the security headers', async (t) => {
+  for (const path of Object.keys(pages)) {
+    const address = await serve(t, (request) =>
+      `${request.method} ${request.url}` === path ? withoutCsp(path) : goodSite(request),
+    );
+    const [first, ...others] = failures(await run(address));
+    assert.equal(first?.name, 'Security headers', path);
+    assert.equal(
+      first?.detail,
+      `Content-Security-Policy is missing on ${path.replace(/^GET (?!.*ask)/, '')}.`,
+    );
+    assert.deepEqual(others, []);
+  }
+});
+
+test('an answer from a cache on the way is noticed on the second visit', async (t) => {
+  let visits = 0;
+  const address = await serve(t, (request) =>
+    request.url === '/api/permissions' && ++visits === 2
+      ? json({ role: 'public-data viewer' }, { 'cf-cache-status': 'HIT' })
+      : goodSite(request),
+  );
+  const [first, ...others] = failures(await run(address));
+  assert.match(first?.detail ?? '', /\/api\/permissions came from a cache/);
+  assert.deepEqual(others, []);
+});
+
+test('a site that believes a made-up identity fails', async (t) => {
+  const address = await serve(t, (request) =>
+    request.url === '/api/permissions' && request.headers['oai-authenticated-user-id']
+      ? json({ role: 'reviewer' })
+      : goodSite(request),
+  );
+  const [first, ...others] = failures(await run(address));
+  assert.match(first?.detail ?? '', /made-up id gets the role "reviewer"/);
+  assert.deepEqual(others, []);
+});
+
+test('unreadable data fails the two checks that need it', async (t) => {
+  for (const [body, detail] of [
+    ['{"metrics":', /does not hold a JSON object/],
+    ['{"metrics":{}}', /holds no series/],
+    ['{"metrics":{"combined":{"name":"Oil","unit":"kb/d","rows":[null]}}}', /unexpected form/],
+  ] as const) {
+    const address = await serve(t, (request) =>
+      request.url === '/data/public.json' && request.method === 'GET'
+        ? reply('application/json', body)
+        : goodSite(request),
+    );
+    const found = failures(await run(address));
+    assert.deepEqual(
+      found.map((check) => check.name),
+      ['Published data', 'Assistant answers with a published figure'],
+    );
+    for (const check of found) assert.match(check.detail, detail);
+  }
+});
+
+test('uncompressed text is for a person to judge and is no failure', async (t) => {
+  const address = await serve(t, (request) =>
+    request.url === '/assets/app-2.js'
+      ? reply('text/javascript', 'run()', forever)
+      : goodSite(request),
+  );
+  const report = await run(address);
+  const open = report.checks.filter((check) => check.verdict === 'check by hand');
+  assert.deepEqual(
+    open.map((check) => check.name),
+    ['Text is compressed'],
+  );
+  assert.equal(exitCode(report), 0);
+});
+
+test('a site that asks for sign-in is reported as that, in every form', async (t) => {
+  const gates: Reply[] = [
+    html('Unauthorized', { status: 401 }),
+    ...[
+      'https://auth.platform.example/authorize',
+      'https://platform.example/authorize?client=1',
+      'https://platform.example/sites/access?next=x',
+      'https://platform.example/realms/x/protocol/openid-connect/start',
+      'https://platform.example/start?next=x',
+      '/signin-with-account?next=/',
+      '/users/sign_in',
+    ].map((location) => reply('text/plain', '', { status: 302, location })),
+    html('<title>Welcome</title><button>Sign in to continue</button>'),
+    html('<title>Welcome</title><button>Continue with an account</button>'),
+    html('<title>Sign in to Petroleum Intelligence Nigeria</title><button>Sign in</button>'),
+    html('<title>Petroleum Intelligence Nigeria</title><button>Log in</button>'),
+    html('<title>Sign in</title><script type="module" src="/assets/form.js"></script>'),
+  ];
+  for (const gate of gates) {
+    const seen: IncomingMessage[] = [];
+    const report = await run(await serve(t, () => gate, seen));
+    assert.equal(report.closed, 'sign-in', gate.headers['location'] ?? gate.body);
+    assert.ok(report.checks.length > 5);
+    for (const { verdict, detail } of report.checks) {
+      assert.equal(verdict, 'check by hand');
+      assert.match(detail, /sign/);
+    }
+    assert.equal(seen.length, 1);
+    assert.equal(exitCode(report), 3);
+  }
+});
+
+test('a refusal is not taken for sign-in, and a check for browsers is named', async (t) => {
+  const refused = await run(await serve(t, () => json({ error: 'No' }, { status: 403 })));
+  assert.equal(refused.closed, 'refused');
+  assert.match(refused.checks[0]?.detail ?? '', /asks for sign-in, or it blocks automated tools/);
+  for (const status of [403, 503]) {
+    const challenge = html('Just a moment...', { status, 'cf-mitigated': 'challenge' });
+    const report = await run(await serve(t, () => challenge));
+    assert.equal(report.closed, 'browsers only');
+    assert.match(report.checks[0]?.detail ?? '', /only a browser can pass/);
+    assert.equal(exitCode(report), 3);
+  }
+});
+
+test('another page at the address gives one clear line and no further request', async (t) => {
+  const others: [Reply, RegExp][] = [
+    [
+      reply('text/plain', '', { status: 301, location: 'https://www.site.example/?' }),
+      /HTTP 301 and leads to https:\/\/www\.site\.example\/\. If the site has moved/,
+    ],
+    [reply('text/plain', '', { status: 302 }), /HTTP 302 without a usable address/],
+    [html('<title>Parked</title>Buy this address'), /not a page of the site/],
+    [html('Slow down', { status: 429 }), /fewer requests/],
+    [html('Unavailable', { status: 503 }), /HTTP 503 and not 200/],
+  ];
+  for (const [other, detail] of others) {
+    const seen: IncomingMessage[] = [];
+    const report = await run(await serve(t, () => other, seen));
+    assert.equal(report.closed, undefined);
+    assert.equal(report.checks.length, 1);
+    assert.match(failures(report)[0]?.detail ?? '', detail);
+    assert.match(failures(report)[0]?.detail ?? '', /The other checks did not run\.$/);
+    assert.equal(seen.length, 1);
+    assert.equal(exitCode(report), 1);
+  }
+});
+
+test('an access token opens the site and stays out of the report', async (t) => {
+  const seen: IncomingMessage[] = [];
+  const address = await serve(
+    t,
+    (request) =>
+      request.headers['oai-sites-authorization'] === 'Bearer made-up-token'
+        ? goodSite(request)
+        : html('', { status: 401 }),
+    seen,
+  );
+  const report = await run(address, { accessToken: 'made-up-token' });
+  assert.equal(exitCode(report), 0);
+  assert.doesNotMatch(JSON.stringify(report), /made-up-token/);
+  const refused = await run(address, { accessToken: 'another' });
+  assert.equal(refused.closed, 'sign-in');
+});
+
+test('a token that the site repeats is hidden', async (t) => {
+  const accessToken = 'made/up+token=';
+  const echo = `Bearer ${accessToken} ${encodeURIComponent(accessToken)}`;
+  const address = await serve(t, (request) =>
+    request.url === '/healthz' ? json({ status: echo, version: 'x' }) : goodSite(request),
+  );
+  const [first] = failures(await run(address, { accessToken }));
+  assert.equal(first?.detail, '/healthz has the status "Bearer *** ***".');
+});
+
+test('a site that does not answer gives one clear line', async () => {
+  const report = await run(new URL(`http://127.0.0.1:${await closedPort()}`));
+  assert.deepEqual(
+    report.checks.map((check) => check.detail),
+    ['No answer: it refused the connection. The other checks did not run.'],
+  );
+  assert.equal(exitCode(report), 1);
+});
+
+test('a request without an answer is told from an answer in a wrong form', async (t) => {
+  const port = await listenHttp(t, (request, response) => {
+    if (request.url === '/healthz') return void request.socket.destroy();
+    const { status, headers, body } = goodSite(request);
+    response.writeHead(status, headers).end(body);
+  });
+  const [first, ...others] = failures(await run(new URL(`http://127.0.0.1:${port}`)));
+  assert.equal(first?.detail, 'No answer: it closed the connection.');
+  assert.deepEqual(others, []);
+});
+
+test('each check takes one line that starts with its verdict', () => {
+  assert.equal(
+    formatCheck({ name: 'Page loads', verdict: 'pass', detail: 'HTTP 200.' }),
+    'pass           Page loads: HTTP 200.',
+  );
+});
+
+// ---------- The command ----------
+
+const command = async (args: string[], settings: Record<string, string> = {}) => {
+  const env: NodeJS.ProcessEnv = { ...process.env, SITE_ACCESS_TOKEN: '', ...settings };
+  const script = [`${root}scripts/smoke.ts`, ...args];
+  try {
+    return { code: 0, ...(await promisify(execFile)(process.execPath, script, { env })) };
+  } catch (error) {
+    return error as { code: number; stdout: string; stderr: string };
+  }
+};
+
+test('the command explains sign-in, lists what only a person can check, and ends with 3', async (t) => {
+  const address = await serve(t, () => html('Unauthorized', { status: 401 }));
+  const { code, stdout } = await command([address.href]);
+  assert.equal(code, 3);
+  assert.match(stdout, /asks visitors to sign in, so nothing behind the sign-in was checked/);
+  assert.match(stdout, /SITE_ACCESS_TOKEN/);
+  for (const { title } of handChecks) assert.ok(stdout.includes(title), title);
+});
+
+test('the command ends with 1 after a failure and 2 without a usable address', async (t) => {
+  // The made-up data has other months than data/.
+  const { href } = await serve(t, goodSite);
+  const { code, stdout } = await command([href, '--expect-version', 'other']);
+  assert.equal(code, 1);
+  assert.match(stdout, /^fail +Published data: /m);
+  assert.match(stdout, /^fail +Health and version: The version is abc123 and not other\./m);
+  for (const args of [[], ['site'], ['http://site.example'], ['https://a.example', '--fast']]) {
+    const result = await command(args);
+    assert.equal(result.code, 2, args.join(' '));
+    assert.match(result.stderr, /Usage: npm run smoke/);
+  }
+});
+
+test('the command sends a token, and never prints it', async (t) => {
+  const seen: IncomingMessage[] = [];
+  const gated: Site = (request) =>
+    request.headers['oai-sites-authorization'] === 'Bearer made-up-token'
+      ? goodSite(request)
+      : html('', { status: 401 });
+  const { href } = await serve(t, gated, seen);
+  // A line break at the end is a common slip and does no harm.
+  const opened = await command([href], { SITE_ACCESS_TOKEN: 'made-up-token\n' });
+  assert.match(opened.stdout, /^pass +Page loads: /m);
+  assert.doesNotMatch(opened.stdout, /made-up-token/);
+  const refused = await command([href], { SITE_ACCESS_TOKEN: 'another-token' });
+  assert.equal(refused.code, 3);
+  assert.match(refused.stdout, /did not accept the token/);
+  assert.doesNotMatch(refused.stdout, /another-token/);
+
+  const before = seen.length;
+  for (const token of ['made-up\ntoken', 'made-up token', '"made-up"', 'made-up\u2026']) {
+    const { code, stdout, stderr } = await command([href], { SITE_ACCESS_TOKEN: token });
+    assert.equal(code, 2);
+    assert.match(stderr, /^SITE_ACCESS_TOKEN holds .* Copy the token again\.$/m);
+    assert.doesNotMatch(stdout + stderr, /made-up/);
+  }
+  assert.equal(seen.length, before);
+});
+
+test('the command does not run with certificate checking turned off', async (t) => {
+  const seen: IncomingMessage[] = [];
+  const { href } = await serve(t, goodSite, seen);
+  const { code, stderr } = await command([href], { NODE_TLS_REJECT_UNAUTHORIZED: '0' });
+  assert.equal(code, 2);
+  assert.match(stderr, /turns certificate checking off/);
+  assert.equal(seen.length, 0);
+});

@@ -62,7 +62,22 @@ To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 
 ## Adding a route to the worker
 
-Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/router.ts`. A GET route also answers HEAD. A path without a route is looked up among the static files. Build JSON responses with `respond.ts`, so that they carry the headers in `headers.ts`.
+Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/router.ts`. A GET route also answers HEAD, and every route answers OPTIONS and refuses other methods. A path without a route is looked up among the static files.
+
+- Build JSON responses with `respond.ts`. They are never cached.
+- To refuse a request, throw a `Refusal` with a reason the visitor may read. Any other error becomes a 500 with a random id, and one log line with the same id. Never log a question, an identity or an address.
+- Read a JSON body with `readJsonObject()`, which checks its type, size and form.
+- Use web-standard names only. The host does not say which Node modules it has, so a unit test runs the built worker without any.
+
+## What the worker sends
+
+`src/worker/headers.ts` has the headers and the reasons for them. The router adds the security headers to every response.
+
+- **Security policy.** Scripts and styles come from this site only and nothing may be inline, so do not write a `<style>` or a `style` attribute in the HTML files or in the frame that `prerender.tsx` writes. A `style` attribute in JSX is fine in the browser, because the script sets it. Framing is not restricted yet; `headers.ts` says why and when to change that.
+- **Caching.** The script and stylesheet, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Pages, data and other files have an ETag, and the browser asks before it uses its copy.
+- **Unknown addresses.** Visitors get `src/web/not-found.html`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
+- **Health check.** `/healthz` gives `version`, a short hash of the built worker, and `dataCheckedOn`. Two builds of the same files have the same version, so it shows whether a build is live.
+- **Crawlers.** `public/robots.txt` asks all of them to stay away until the owner decides otherwise.
 
 ## The two forms of the data
 

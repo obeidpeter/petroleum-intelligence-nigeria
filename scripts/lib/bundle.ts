@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +6,7 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 import { publicDataset, siteData } from '../../src/data/dataset.ts';
 import { loadData } from '../../src/data/load.ts';
+import { notFoundPage } from '../../src/worker/static-files.ts';
 import { writeIndexes } from './indexes.ts';
 import { FileCollection } from './static-files.ts';
 
@@ -42,16 +44,18 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
 
   const client = await bundleClient();
   const files = new FileCollection();
-  files.add('/', await homePage(client.names), 'index.html');
-  for (const asset of client.assets) files.add(asset.name, asset.content);
+  files.add('/', await homePage(client.names), { name: 'index.html' });
+  files.add(notFoundPage, await fillTemplate('not-found.html', { styles: client.names.styles }));
+  for (const asset of client.assets) files.add(asset.name, asset.content, { hashedPath: true });
+  files.add('/data/public.json', Buffer.from(JSON.stringify(publicDataset(data))));
   files.add('/data/nigeria-adm1.geojson', Buffer.from(JSON.stringify(data.boundaries)));
   await files.addFolder(join(root, 'public'));
 
   const worker = await bundleWorker({
-    'virtual:dataset': { contents: JSON.stringify(publicDataset(data)), loader: 'json' },
     // Takes no space in the worker until something imports it.
     'virtual:site-data': { contents: JSON.stringify(siteData(data)), loader: 'json' },
     'virtual:static-files': { contents: files.toModule(), loader: 'js' },
+    'virtual:version': { contents: `export default "${versionPlaceholder}"`, loader: 'js' },
   });
 
   const write = async (path: string, content: string | Uint8Array) => {
@@ -135,23 +139,40 @@ export async function importWebModule<T>(entryPoint: string): Promise<T> {
   return (await import(`data:text/javascript;base64,${code}`)) as T;
 }
 
-/** Fills in the hashed file names and the frame of the page. */
 async function homePage(names: { script: string; styles: string }): Promise<Buffer> {
   const { default: renderFrame } = await importWebModule<{ default: () => string }>(
     'src/web/prerender.tsx',
   );
-  const values: Record<string, string> = { ...names, app: renderFrame() };
-  const template = await readFile(join(root, 'src/web/index.html'), 'utf8');
+  return fillTemplate('index.html', { ...names, app: renderFrame() });
+}
+
+/** Fills in the hashed file names and other values of a page in src/web/. */
+async function fillTemplate(name: string, values: Record<string, string>): Promise<Buffer> {
+  const template = await readFile(join(root, 'src/web', name), 'utf8');
   const used = new Set<string>();
   const page = template.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => {
     const value = values[key];
-    if (!value) throw new Error(`src/web/index.html: unknown placeholder ${placeholder}`);
+    if (!value) throw new Error(`src/web/${name}: unknown placeholder ${placeholder}`);
     used.add(key);
     return value;
   });
   for (const key of Object.keys(values))
-    if (!used.has(key)) throw new Error(`src/web/index.html does not use {{${key}}}`);
+    if (!used.has(key)) throw new Error(`src/web/${name} does not use {{${key}}}`);
   return Buffer.from(page);
+}
+
+/** Stands in for the version until the rest of the worker is known. It has the same length. */
+const versionPlaceholder = '@@@version@@';
+
+/**
+ * Puts a short hash of the worker into the worker. It covers the code, the page and the data, and
+ * no date or commit, so building the same files again gives the same version.
+ */
+function stampVersion(worker: Buffer): Buffer {
+  const parts = worker.toString('utf8').split(versionPlaceholder);
+  if (parts.length !== 2) throw new Error('The worker must contain the version placeholder once');
+  const version = createHash('sha256').update(worker).digest('hex').slice(0, 12);
+  return Buffer.from(parts.join(version));
 }
 
 async function bundleWorker(modules: Record<string, esbuild.OnLoadResult>) {
@@ -181,5 +202,5 @@ async function bundleWorker(modules: Record<string, esbuild.OnLoadResult>) {
   const imports = Object.values(outputs).flatMap((output) => output.imports);
   if (imports.length)
     throw new Error(`The worker still imports ${imports.map((item) => item.path).join(', ')}`);
-  return { code: code.content, map };
+  return { code: stampVersion(code.content), map };
 }

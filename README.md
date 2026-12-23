@@ -26,11 +26,13 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
+`npm run check:links` checks the links in `data/`, and `npm run smoke -- <address>` checks a published copy of the site. [docs/operations.md](docs/operations.md) explains both.
+
 [docs/architecture.md](docs/architecture.md) explains the folders, how pages and question types are added, and which files are generated.
 
 The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. [docs/data.md](docs/data.md) describes the files and the rules. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
-`npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=any-name npm run dev`.
+`npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=ada npm run dev`. Any id works that follows the rules under [Permissions and AI](#permissions-and-ai).
 
 ## Refresh public data
 
@@ -54,6 +56,15 @@ The build first checks everything in `data/`: the form of each file, the referen
 
 ## Permissions and AI
 
-Cloudflare Sites provides authenticated visitor identity in `oai-authenticated-user-id`. Grant any future synthetic reviewer role using the restricted `REVIEWER_USER_IDS` Sites secret with approved, site-specific IDs. The hosted pilot is configured without reviewer IDs. The local test calls the Worker with a synthetic trusted identity and checks both the denied and allowed results. Production identity trust and data classification require review before loading any internal dataset.
+Everything published is public data. The only thing behind a role is a made-up test record for reviewers, and by default nobody is a reviewer.
+
+The `REVIEWER_USER_IDS` setting of the published site makes people reviewers. **Leave it unset.** The worker takes the visitor's id from the `oai-authenticated-user-id` header. The hosting platform's documentation does not describe that header, and does not say whether the platform removes one that a visitor adds. If it does not, anyone who knows a listed id can pose as that reviewer. Set it only after a test on the published site has shown that a made-up id is refused. The unit tests cover the worker's own check, not the platform.
+
+The setting is a list of user ids with commas between them, such as `id-one, id-two`:
+
+- An id may have letters without accents, digits and the signs `_ . : @ | / + = -`. Spaces around an id are ignored, and capitals matter.
+- One mistake turns off every reviewer: a space inside an id, a quotation mark, or an empty entry such as the one after a trailing comma.
+
+Do not load any internal data on the strength of this role. How far the visitor's identity can be trusted, and how the data is classified, must be reviewed first.
 
 The assistant uses text matching and allowlisted operations over the same structured data as the dashboard. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.

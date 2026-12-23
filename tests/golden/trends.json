@@ -1,0 +1,300 @@
+[
+  {
+    "id": "trends-001",
+    "question": "Is oil production rising or falling?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "latest" },
+        { "fn": "value", "measure": "combined", "period": "previous" }
+      ]
+    },
+    "note": "No window is given, so the span is left open here, but a direction needs at least the last two published months."
+  },
+  {
+    "id": "trends-002",
+    "question": "What is the trend in oil production over the last three months?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "periods": { "lastN": 3 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "lastN": 3 } },
+        { "fn": "min", "measure": "combined", "over": { "lastN": 3 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    },
+    "note": "September to November 2026: the last three complete months from now, and the last three published. Highest, lowest and latest cover all three."
+  },
+  {
+    "id": "trends-003",
+    "question": "Show me a chart of oil production for the year",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    },
+    "note": "Every published month of 2026, not the latest alone."
+  },
+  {
+    "id": "trends-004",
+    "question": "What is the trend over the last three months for oil?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "periods": { "lastN": 3 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "lastN": 3 } },
+        { "fn": "min", "measure": "combined", "over": { "lastN": 3 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    },
+    "note": "Same question, different word order. Deliberate variant of trends-002."
+  },
+  {
+    "id": "trends-005",
+    "question": "Did oil production rise?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "latest" },
+        { "fn": "value", "measure": "combined", "period": "previous" }
+      ]
+    },
+    "note": "No window is given, so the span is left open here, but a direction needs at least the last two published months."
+  },
+  {
+    "id": "trends-006",
+    "question": "How has gas production moved this year?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["gas"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "gas", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "gas", "over": { "year": 2026 } },
+        { "fn": "value", "measure": "gas", "period": "latest" }
+      ]
+    }
+  },
+  {
+    "id": "trends-007",
+    "question": "Trend in domestic gas sales in 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["domestic"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "domestic", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "domestic", "over": { "year": 2026 } },
+        { "fn": "value", "measure": "domestic", "period": "latest" }
+      ]
+    }
+  },
+  {
+    "id": "trends-008",
+    "question": "Plot crude oil from June to November 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["crude"],
+      "periods": { "from": "2026-06", "to": "2026-11" },
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-06" },
+        { "fn": "value", "measure": "crude", "period": "2026-07" },
+        { "fn": "value", "measure": "crude", "period": "2026-08" },
+        { "fn": "value", "measure": "crude", "period": "2026-09" },
+        { "fn": "value", "measure": "crude", "period": "2026-10" },
+        { "fn": "value", "measure": "crude", "period": "2026-11" }
+      ]
+    }
+  },
+  {
+    "id": "trends-009",
+    "question": "Has crude output gone up since June?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["crude"],
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-06" },
+        { "fn": "value", "measure": "crude", "period": "latest" }
+      ]
+    },
+    "note": "\"since June\" may be read as June against the latest month, or as every month from June. Both show these two figures."
+  },
+  {
+    "id": "trends-010",
+    "question": "Did oil production recover after February 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-03" }
+      ]
+    },
+    "note": "Needs February and at least the next month."
+  },
+  {
+    "id": "trends-011",
+    "question": "Is domestic gas sales going up or down?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["domestic"],
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "latest" },
+        { "fn": "value", "measure": "domestic", "period": "previous" }
+      ]
+    },
+    "note": "No window is given, so the span is left open here, but a direction needs at least the last two published months."
+  },
+  {
+    "id": "trends-012",
+    "question": "Gas production trend over the last three months",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["gas"],
+      "mentions": ["August 2026", "published"]
+    },
+    "note": "From now, the last three months are September to November 2026, and none is published for gas. The last three published months may be shown if labelled so. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "trends-013",
+    "question": "Show oil production by month for 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "list"],
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    }
+  },
+  {
+    "id": "trends-014",
+    "question": "Why did gas production fall in July 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "causes", "mentions": ["July 2026"] },
+    "note": "Cause is not in the data. The June and July figures may be shown as context."
+  },
+  {
+    "id": "trends-015",
+    "question": "graph of crude production in 2026 pls",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["crude"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "crude", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "crude", "over": { "year": 2026 } },
+        { "fn": "value", "measure": "crude", "period": "latest" }
+      ]
+    }
+  },
+  {
+    "id": "trends-016",
+    "question": "Show gas production since 2021",
+    "status": "pending",
+    "pendingOn": "history",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["gas"],
+      "periods": { "lastN": 999 },
+      "values": [
+        { "fn": "max", "measure": "gas", "over": { "lastN": 999 } },
+        { "fn": "min", "measure": "gas", "over": { "lastN": 999 } },
+        { "fn": "value", "measure": "gas", "period": "latest" }
+      ]
+    },
+    "note": "Needs the multi-year gas series."
+  },
+  {
+    "id": "trends-017",
+    "question": "Oil production over the last 12 months",
+    "status": "pending",
+    "pendingOn": "history",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "range", "compare"],
+      "measures": ["combined"],
+      "periods": { "lastN": 12 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "lastN": 12 } },
+        { "fn": "min", "measure": "combined", "over": { "lastN": 12 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    },
+    "note": "December 2025 to November 2026."
+  }
+]

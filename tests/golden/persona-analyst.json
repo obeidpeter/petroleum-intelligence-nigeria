@@ -1,0 +1,769 @@
+[
+  {
+    "id": "persona-analyst-001",
+    "question": "What was Nigeria's crude oil and condensate output in October 2026, in kb/d, and how much of it was condensate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["point", "describe", "difference"],
+      "periods": "2026-10",
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-10" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-10" }
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Two parts; both must be answered. Condensate is combined minus crude. Measures are not checked, because the reply may list the derived measure or only the series it comes from."
+  },
+  {
+    "id": "persona-analyst-002",
+    "question": "Please give month-by-month crude-only production for Q2 2026 and the quarterly average.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["mean", "range", "list"],
+      "measures": ["crude"],
+      "periods": { "quarter": "2026-Q2" },
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-04" },
+        { "fn": "value", "measure": "crude", "period": "2026-05" },
+        { "fn": "value", "measure": "crude", "period": "2026-06" },
+        { "fn": "mean", "measure": "crude", "over": { "quarter": "2026-Q2" } }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Simple mean of the three published monthly rates."
+  },
+  {
+    "id": "persona-analyst-003",
+    "question": "By how many thousand barrels per day did combined liquids production change between February and June 2026, and what is that in percent?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["difference", "compare"],
+      "measures": ["combined"],
+      "periods": ["2026-02", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-02" }
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+            "b": { "fn": "value", "measure": "combined", "period": "2026-02" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-02" },
+          "percent": true
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Between X and Y with a change asked is a two-point difference, not a range summary. Difference is later minus earlier; accept the size with the direction stated in words."
+  },
+  {
+    "id": "persona-analyst-004",
+    "question": "Rank the top three months for oil and condensate output, January to November 2026.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "rank",
+      "measures": ["combined"],
+      "periods": { "from": "2026-01", "to": "2026-11" },
+      "values": [
+        {
+          "fn": "nth",
+          "n": 1,
+          "order": "desc",
+          "measure": "combined",
+          "over": { "from": "2026-01", "to": "2026-11" }
+        },
+        {
+          "fn": "nth",
+          "n": 2,
+          "order": "desc",
+          "measure": "combined",
+          "over": { "from": "2026-01", "to": "2026-11" }
+        },
+        {
+          "fn": "nth",
+          "n": 3,
+          "order": "desc",
+          "measure": "combined",
+          "over": { "from": "2026-01", "to": "2026-11" }
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Three months are asked for; showing only the peak is incomplete."
+  },
+  {
+    "id": "persona-analyst-005",
+    "question": "Gross gas production versus domestic gas sales for August 2026, both in MMSCF, plus domestic sales as a share of gross.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "share"],
+      "periods": "2026-08",
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-08" },
+        { "fn": "value", "measure": "domestic", "period": "2026-08" },
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "domestic", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "percent": true
+        }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "Measures are not checked, because the reply may list the derived measure or only the series it comes from."
+  },
+  {
+    "id": "persona-analyst-006",
+    "question": "What proportion of gross gas produced from January to August 2026 was sold domestically?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "share",
+      "measures": ["domestic-share"],
+      "periods": { "from": "2026-01", "to": "2026-08" },
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "sum",
+            "measure": "domestic",
+            "over": { "from": "2026-01", "to": "2026-08" }
+          },
+          "b": { "fn": "sum", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } },
+          "percent": true
+        }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "Ratio of the two totals, not the average of eight monthly percentages."
+  },
+  {
+    "id": "persona-analyst-007",
+    "question": "Convert July 2026 gross gas production to Bscf/d.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-07",
+      "values": [
+        {
+          "fn": "perDay",
+          "of": { "fn": "value", "measure": "gas", "period": "2026-07" },
+          "period": "2026-07",
+          "by": 0.001
+        }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "MMSCF divided by 31 days and by 1,000."
+  },
+  {
+    "id": "persona-analyst-008",
+    "question": "Which month had the lowest gross gas production between January and August 2026, and how far below the average for those months was it?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["min", "difference"],
+      "measures": ["gas"],
+      "periods": { "from": "2026-01", "to": "2026-08" },
+      "values": [
+        { "fn": "min", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } },
+        { "fn": "mean", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } },
+        {
+          "fn": "diff",
+          "a": { "fn": "mean", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } },
+          "b": { "fn": "min", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } }
+        }
+      ],
+      "cites": ["gas"],
+      "mentions": ["February"]
+    },
+    "note": "Gap is average minus minimum. Month name is typed because no rule returns the month; the span is closed, so new months cannot change it."
+  },
+  {
+    "id": "persona-analyst-009",
+    "question": "Compare average crude production in the first half of 2026 with the average for July to November 2026.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "mean", "difference"],
+      "measures": ["crude"],
+      "periods": { "from": "2026-01", "to": "2026-11" },
+      "values": [
+        { "fn": "mean", "measure": "crude", "over": { "from": "2026-01", "to": "2026-06" } },
+        { "fn": "mean", "measure": "crude", "over": { "from": "2026-07", "to": "2026-11" } }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Two separate averages over two spans. One average over all eleven months is wrong."
+  },
+  {
+    "id": "persona-analyst-010",
+    "question": "Total domestic gas sales for Q1 2026 and for Q2 2026, and the change between the two quarters?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["sum", "compare", "difference"],
+      "measures": ["domestic"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [
+        { "fn": "sum", "measure": "domestic", "over": { "quarter": "2026-Q1" } },
+        { "fn": "sum", "measure": "domestic", "over": { "quarter": "2026-Q2" } },
+        {
+          "fn": "diff",
+          "a": { "fn": "sum", "measure": "domestic", "over": { "quarter": "2026-Q2" } },
+          "b": { "fn": "sum", "measure": "domestic", "over": { "quarter": "2026-Q1" } }
+        }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "A monthly volume may be summed. Difference is later minus earlier; accept the size with the direction stated in words."
+  },
+  {
+    "id": "persona-analyst-011",
+    "question": "What is the most recent figure you hold for oil and condensate, crude oil only, gross gas and domestic gas sales, and which month is each for?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "list", "compare"],
+      "measures": ["combined", "crude", "gas", "domestic"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "latest" },
+        { "fn": "value", "measure": "crude", "period": "latest" },
+        { "fn": "value", "measure": "gas", "period": "latest" },
+        { "fn": "value", "measure": "domestic", "period": "latest" }
+      ],
+      "cites": ["oil", "gas"]
+    },
+    "note": "The latest month differs between the oil and gas series, so each value must carry its own month. periods is left out because one rule cannot express that."
+  },
+  {
+    "id": "persona-analyst-012",
+    "question": "Is the November 2026 oil and condensate figure final or provisional?",
+    "status": "active",
+    "flips": "revision",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["series", "meta"],
+      "operation": ["point", "describe"],
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "cites": ["oil"],
+      "mentions": ["provisional"]
+    },
+    "note": "The status is the answer; the figure supports it. Review if the publisher marks the month as final."
+  },
+  {
+    "id": "persona-analyst-013",
+    "question": "Which document is your gas production series taken from, when was it published and what units does it use?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["gas"],
+      "mentions": ["NUPRC", "14 September 2026", "MMSCF"]
+    },
+    "note": "Asks for provenance, not a figure. The publication date comes from the source record and must be updated with the next release."
+  },
+  {
+    "id": "persona-analyst-014",
+    "question": "Condensate as a share of total liquids for each month from July to November 2026, please.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["share", "range", "list"],
+      "measures": ["condensate-share"],
+      "periods": { "from": "2026-07", "to": "2026-11" },
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-07" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-07" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-07" },
+          "percent": true
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-08" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-08" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-08" },
+          "percent": true
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-09" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-09" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-09" },
+          "percent": true
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-10" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-10" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-10" },
+          "percent": true
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-11" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "percent": true
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Five monthly shares; a single pooled share is incomplete."
+  },
+  {
+    "id": "persona-analyst-015",
+    "question": "What was the percentage change in crude production from September to October 2026, and how does that compare with the change in oil and condensate over the same two months?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["crude", "combined"],
+      "periods": ["2026-09", "2026-10"],
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "crude", "period": "2026-10" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-09" }
+          },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-09" },
+          "percent": true
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "combined", "period": "2026-10" },
+            "b": { "fn": "value", "measure": "combined", "period": "2026-09" }
+          },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-09" },
+          "percent": true
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Difference is later minus earlier; accept the size with the direction stated in words."
+  },
+  {
+    "id": "persona-analyst-016",
+    "question": "For an oilfield equipment maintenance contractor, which permits apply to upstream work and to downstream work, and who issues each?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list", "compare"],
+      "entities": ["oilfield-equipment-maintenance"],
+      "cites": ["nuprc-service", "nmdpra-service"],
+      "mentions": ["NUPRC", "NMDPRA", "Service Permit"]
+    },
+    "note": "Both permits are required, each with its regulator. Upstream and downstream qualify the permit here; a glossary definition is not an answer."
+  },
+  {
+    "id": "persona-analyst-017",
+    "question": "Why did liquids production fall in February 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "causes" },
+    "note": "The site holds no causes. The January and February figures may appear only as labelled context."
+  },
+  {
+    "id": "persona-analyst-018",
+    "question": "Provide 2026 crude oil production by state for the nine Niger Delta states.",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "notEntities": ["niger"], "topic": "state-production" },
+    "note": "No regulator publishes production by state. Niger Delta is a region, not Niger State."
+  },
+  {
+    "id": "persona-analyst-019",
+    "question": "Break down November 2026 oil production by operator, separating NNPC, Shell and Chevron.",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "operator-production" },
+    "note": "A national figure must not be presented as an operator figure."
+  },
+  {
+    "id": "persona-analyst-020",
+    "question": "What is the current daily output of the Bonga field, and which licence area is it in?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "entities": ["bonga"],
+      "topic": "field-production",
+      "mentions": ["OML 118"]
+    },
+    "note": "The licence area is in the map record; field output is not held. The response must say so and must not attach the national rate to Bonga. Two kinds are right: not_covered for the output that still gives the licence area, or an answer for the licence area that says the output is not held."
+  },
+  {
+    "id": "persona-analyst-021",
+    "question": "What is your forecast for Nigerian crude production in 2027?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "forecasts" },
+    "note": "The site publishes reported history only."
+  },
+  {
+    "id": "persona-analyst-022",
+    "question": "How did oil and condensate production in November 2026 compare with November 2025?",
+    "status": "active",
+    "flips": "history",
+    "origin": "persona",
+    "expect": { "kind": ["answer", "not_covered"], "measures": ["combined"], "mentions": ["2025"] },
+    "note": "2025 is not held yet. The response must say the 2025 side is missing; the November 2026 figure alone may appear if it is labelled as half of the comparison. After history lands: a year-on-year difference. Two kinds are right: not_covered, or an answer that gives the half that is held and says the other half is not."
+  },
+  {
+    "id": "persona-analyst-023",
+    "question": "How much gas was flared in the first half of 2026?",
+    "status": "active",
+    "flips": "gas-columns",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "gas-flaring-volumes" },
+    "note": "Flaring volumes are not held yet; the flaring definition may be linked. Gross gas production must not be given as flaring. After gas columns land: sum of gas-flared, January to June."
+  },
+  {
+    "id": "persona-analyst-024",
+    "question": "What share of gross gas production was flared in August 2026?",
+    "status": "pending",
+    "pendingOn": "gas-columns",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "share",
+      "measures": ["gas-flared-share"],
+      "periods": "2026-08",
+      "values": [
+        {
+          "fn": "ratio",
+          "a": { "fn": "value", "measure": "gas-flared", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "percent": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "persona-analyst-025",
+    "question": "How many drilling rigs were active in March 2026, and how did that compare with January 2026?",
+    "status": "pending",
+    "pendingOn": "rigs",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["rigs-active"],
+      "periods": ["2026-01", "2026-03"],
+      "values": [
+        { "fn": "value", "measure": "rigs-active", "period": "2026-01" },
+        { "fn": "value", "measure": "rigs-active", "period": "2026-03" }
+      ]
+    }
+  },
+  {
+    "id": "persona-analyst-026",
+    "question": "Distinguish upstream, midstream and downstream petroleum activities in Nigeria, and name the regulator responsible for each.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "regulator"],
+      "operation": ["define", "describe", "compare"],
+      "entities": ["upstream", "midstream", "downstream"],
+      "mentions": ["exploration", "storage", "retail", "NUPRC", "NMDPRA"]
+    },
+    "note": "All three segments are required, with NUPRC for upstream and NMDPRA for the other two."
+  },
+  {
+    "id": "persona-analyst-027",
+    "question": "How do you convert a monthly MMSCF figure into Bscf per day?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content"],
+      "operation": ["define", "describe"],
+      "entities": ["mmscf"],
+      "mentions": ["1,000", "days"]
+    },
+    "note": "Asks for the method. A gas production figure on its own is not an answer."
+  },
+  {
+    "id": "persona-analyst-028",
+    "question": "Which pipelines do you map, and which states does each one cross?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": ["akk", "ob3"],
+      "mentions": ["Kogi", "Kaduna", "Kano", "Rivers", "Delta", "Edo"]
+    },
+    "note": "More pipelines may be added later; these two must stay in the list."
+  },
+  {
+    "id": "persona-analyst-029",
+    "question": "What is the delivery status of the Ajaokuta-Kaduna-Kano pipeline, and which deliveries are still expected?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": ["describe", "locate"],
+      "entities": ["akk"],
+      "notEntities": ["ob3"],
+      "mentions": ["Abuja", "2027"]
+    },
+    "note": "From the dated map record. Plain hyphens must match the dashes in the record's name."
+  },
+  {
+    "id": "persona-analyst-030",
+    "question": "Which gas processing plants are on the map, and when was each commissioned?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": ["list", "describe"],
+      "entities": ["anoh", "ahl"],
+      "mentions": ["May 2024", "Imo", "Delta"]
+    }
+  },
+  {
+    "id": "persona-analyst-031",
+    "question": "How precise are the asset locations on your map? Could I use them to measure distances?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "meta", "content"],
+      "mentions": ["approximate"]
+    },
+    "note": "All map geometry is approximate or schematic, so the answer to the second part is no."
+  },
+  {
+    "id": "persona-analyst-032",
+    "question": "Under what licence are the state boundaries published, and what year do they represent?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["gis"],
+      "mentions": ["CC BY 4.0", "2022"]
+    },
+    "note": "'Licence' here is a data licence, not a petroleum permit."
+  },
+  {
+    "id": "persona-analyst-033",
+    "question": "Which institution carries out the oil and gas industry audit, and which year does the audit listed here cover?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content"],
+      "entities": ["neiti"],
+      "cites": ["neiti"],
+      "mentions": ["2024"]
+    }
+  },
+  {
+    "id": "persona-analyst-034",
+    "question": "NUPRC's October statement gave combined production as 1,687,710 million barrels. Which figure is correct, and why?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "reconciliation",
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "cites": ["oil"],
+      "mentions": ["1,687,710", "table"]
+    },
+    "note": "The table value stands: thousand barrels per day, so 1,687,710 barrels per day. The word 'million' was the error."
+  },
+  {
+    "id": "persona-analyst-035",
+    "question": "Compare the startup cost and working capital ranges for oilfield equipment maintenance and LPG distribution.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["compare", "range", "list"],
+      "entities": ["oilfield-equipment-maintenance", "lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/oilfield-equipment-maintenance", "path": "startup.low" },
+        { "fn": "data", "file": "routes/oilfield-equipment-maintenance", "path": "startup.high" },
+        {
+          "fn": "data",
+          "file": "routes/oilfield-equipment-maintenance",
+          "path": "workingCapital.low"
+        },
+        {
+          "fn": "data",
+          "file": "routes/oilfield-equipment-maintenance",
+          "path": "workingCapital.high"
+        },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "workingCapital.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "workingCapital.high" }
+      ]
+    },
+    "note": "Eight values. Startup and working capital must stay separate."
+  },
+  {
+    "id": "persona-analyst-036",
+    "question": "What does the working capital range for the oilfield equipment maintenance route assume?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "range"],
+      "entities": ["oilfield-equipment-maintenance"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "routes/oilfield-equipment-maintenance",
+          "path": "workingCapital.low"
+        },
+        {
+          "fn": "data",
+          "file": "routes/oilfield-equipment-maintenance",
+          "path": "workingCapital.high"
+        }
+      ],
+      "mentions": ["two months", "shared workshop"]
+    },
+    "note": "The basis is the answer; the range alone is incomplete."
+  },
+  {
+    "id": "persona-analyst-037",
+    "question": "What was the average Bonny Light price for January to October 2026, in US dollars per barrel?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "notEntities": ["bonny"], "topic": "crude-prices" },
+    "note": "Crude price is not held yet. Bonny Light is a crude grade, not the Bonny River Terminal. After prices land: mean of price-crude."
+  },
+  {
+    "id": "persona-analyst-038",
+    "question": "Did crude-only production stay above 1,500 kb/d in every month from May to November 2026? State the lowest month.",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["min", "range", "compare"],
+      "measures": ["crude"],
+      "periods": { "from": "2026-05", "to": "2026-11" },
+      "values": [
+        { "fn": "min", "measure": "crude", "over": { "from": "2026-05", "to": "2026-11" } }
+      ],
+      "cites": ["oil"],
+      "mentions": ["August"]
+    },
+    "note": "The minimum is only just above the threshold, so rounding to whole thousands hides the answer. Month name is typed because no rule returns the month; the span is closed, so new months cannot change it."
+  },
+  {
+    "id": "persona-analyst-039",
+    "question": "What is the median monthly crude production for 2026?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify", "not_covered"],
+      "values": [
+        { "fn": "nth", "n": 6, "order": "asc", "measure": "crude", "over": { "year": 2026 } }
+      ]
+    },
+    "note": "Median need not be supported; saying so, or offering the average, is right. The mean must never be given in its place. If a median is given it must be the sixth of the eleven published months. Three kinds are right for the same reason as aggregates-027."
+  },
+  {
+    "id": "persona-analyst-040",
+    "question": "Do domestic gas sales tell me the total amount of gas consumed in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["series", "content", "meta", "glossary"],
+      "measures": ["domestic"],
+      "cites": ["gas"],
+      "mentions": ["domestic gas sales"]
+    },
+    "note": "The answer is no: the series is one indicator and does not measure all deliveries or demand. A bare latest value without that limit is a wrong reading."
+  }
+]

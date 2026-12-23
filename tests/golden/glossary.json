@@ -1,0 +1,476 @@
+[
+  {
+    "id": "glossary-001",
+    "question": "What does LPG mean?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["lpg-lng"],
+      "mentions": ["liquefied petroleum gas"]
+    }
+  },
+  {
+    "id": "glossary-002",
+    "question": "What is LPG?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["lpg-lng"],
+      "mentions": ["liquefied petroleum gas"]
+    }
+  },
+  {
+    "id": "glossary-003",
+    "question": "Define LPG",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["lpg-lng"],
+      "mentions": ["liquefied petroleum gas"]
+    },
+    "note": "Same content whatever the wording."
+  },
+  {
+    "id": "glossary-004",
+    "question": "What is condensate?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["condensate"],
+      "cites": ["oil"],
+      "mentions": ["light liquid hydrocarbon"]
+    }
+  },
+  {
+    "id": "glossary-005",
+    "question": "What is gas flaring?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["gas-flaring"],
+      "cites": ["gas"],
+      "mentions": ["combustion"]
+    },
+    "note": "A definition, not a flared volume."
+  },
+  {
+    "id": "glossary-006",
+    "question": "What is flaring?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["gas-flaring"],
+      "mentions": ["combustion"]
+    }
+  },
+  {
+    "id": "glossary-007",
+    "question": "What is upstream?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["upstream"],
+      "cites": ["nuprc"],
+      "mentions": ["exploration"]
+    }
+  },
+  {
+    "id": "glossary-008",
+    "question": "Define midstream",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["midstream"],
+      "cites": ["nmdpra"],
+      "mentions": ["storage"]
+    }
+  },
+  {
+    "id": "glossary-009",
+    "question": "explain downstream sector",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["downstream"],
+      "cites": ["nmdpra"],
+      "mentions": ["distribution"]
+    }
+  },
+  {
+    "id": "glossary-010",
+    "question": "What does MMSCF mean?",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["mmscf"],
+      "cites": ["gas"],
+      "mentions": ["million standard cubic feet"]
+    }
+  },
+  {
+    "id": "glossary-011",
+    "question": "What does kb/d mean?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "meta"],
+      "mentions": ["thousand barrels per day"]
+    },
+    "note": "No glossary term yet, but the unit is spelt out in the oil source record. A production figure is wrong here."
+  },
+  {
+    "id": "glossary-012",
+    "question": "meaning of condensate",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["condensate"],
+      "mentions": ["light liquid hydrocarbon"]
+    }
+  },
+  {
+    "id": "glossary-013",
+    "question": "condensate meaning",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["condensate"],
+      "mentions": ["light liquid hydrocarbon"]
+    },
+    "note": "Deliberate variant of glossary-012: the cue word comes last."
+  },
+  {
+    "id": "glossary-014",
+    "question": "wetin be condensate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["condensate"],
+      "mentions": ["light liquid hydrocarbon"]
+    },
+    "note": "Light Pidgin for \"what is\"."
+  },
+  {
+    "id": "glossary-015",
+    "question": "What do you mean by midstream?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["midstream"],
+      "mentions": ["processing"]
+    }
+  },
+  {
+    "id": "glossary-016",
+    "question": "Can you explain gas flaring to me?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["gas-flaring"],
+      "mentions": ["combustion"]
+    }
+  },
+  {
+    "id": "glossary-017",
+    "question": "what is bscf",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["mmscf"],
+      "mentions": ["billion standard cubic feet"]
+    }
+  },
+  {
+    "id": "glossary-018",
+    "question": "How many MMSCF are in one Bscf?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "none"],
+      "entities": ["mmscf"],
+      "mentions": ["1,000 MMSCF"]
+    },
+    "note": "Stated in the definition. Not a gas production question."
+  },
+  {
+    "id": "glossary-019",
+    "question": "What does LNG stand for?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["lpg-lng"],
+      "mentions": ["liquefied natural gas"]
+    }
+  },
+  {
+    "id": "glossary-020",
+    "question": "What's LNG?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["lpg-lng"],
+      "mentions": ["methane"]
+    },
+    "note": "Contraction."
+  },
+  {
+    "id": "glossary-021",
+    "question": "What is the difference between LPG and LNG?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["lpg-lng"],
+      "mentions": ["propane", "methane"]
+    },
+    "note": "\"Difference\" is a request to explain, not to subtract."
+  },
+  {
+    "id": "glossary-022",
+    "question": "What is the difference between upstream and downstream?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "regulator"],
+      "entities": ["upstream", "downstream"],
+      "mentions": ["exploration", "retail"]
+    }
+  },
+  {
+    "id": "glossary-023",
+    "question": "Is cooking gas the same as LPG?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe", "none"],
+      "entities": ["lpg-lng"],
+      "mentions": ["propane"]
+    },
+    "note": "A check on meaning; the LPG definition answers it."
+  },
+  {
+    "id": "glossary-024",
+    "question": "What is condensat?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["condensate"],
+      "mentions": ["light liquid hydrocarbon"]
+    },
+    "note": "One letter short; one candidate."
+  },
+  {
+    "id": "glossary-025",
+    "question": "definition of upstreem",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["upstream"],
+      "mentions": ["exploration"]
+    },
+    "note": "Edit distance 1 on an eight letter word."
+  },
+  {
+    "id": "glossary-026",
+    "question": "Which activities count as midstream?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["midstream"],
+      "mentions": ["processing", "transport", "storage"]
+    }
+  },
+  {
+    "id": "glossary-027",
+    "question": "Is refining upstream or downstream?",
+    "status": "active",
+    "flips": "glossary",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["glossary", "none"],
+      "entities": ["midstream"],
+      "topic": "undefined-term",
+      "mentions": ["midstream"],
+      "avoids": ["kb/d"]
+    },
+    "note": "The Petroleum Industry Act 2021 (interpretation section) puts \"construction and operation of refineries\" under midstream petroleum liquids operations, so \"downstream\" is wrong even though the refinery map records carry the sector Downstream today. The definitions on file do not mention refining. Two kinds are right: an answer that says midstream, or not_covered that says the upstream, midstream and downstream definitions do not place refining."
+  },
+  {
+    "id": "glossary-028",
+    "question": "What is condensate production?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["condensate"],
+      "periods": "latest",
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "latest" },
+          "b": { "fn": "value", "measure": "crude", "period": "latest" }
+        }
+      ]
+    },
+    "note": "Same shape as \"what is oil production\": the latest month. Condensate is combined minus crude. The definition may be shown as well. Settled: the figure is required, as for \"what is oil production\"; adding the definition is welcome."
+  },
+  {
+    "id": "glossary-029",
+    "question": "What does PIA mean?",
+    "status": "active",
+    "flips": "glossary",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "petroleum-act" },
+    "note": "The Petroleum Industry Act is not described in the data."
+  },
+  {
+    "id": "glossary-030",
+    "question": "What is a PPL?",
+    "status": "active",
+    "flips": "glossary",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "undefined-term" },
+    "note": "Not a defined term yet."
+  },
+  {
+    "id": "glossary-031",
+    "question": "What does PMS mean?",
+    "status": "active",
+    "flips": "glossary",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "undefined-term" },
+    "note": "Not a defined term yet."
+  },
+  {
+    "id": "glossary-032",
+    "question": "What is an FPSO?",
+    "status": "active",
+    "flips": "glossary",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "undefined-term" }
+  },
+  {
+    "id": "glossary-033",
+    "question": "What does PIA mean?",
+    "status": "pending",
+    "pendingOn": "glossary",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content"],
+      "mentions": ["Petroleum Industry Act"]
+    },
+    "note": "Replaces glossary-029."
+  },
+  {
+    "id": "glossary-034",
+    "question": "What is a PPL?",
+    "status": "pending",
+    "pendingOn": "glossary",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "mentions": ["petroleum prospecting licence"]
+    },
+    "note": "Replaces glossary-030. Confirm the wording against the Act."
+  },
+  {
+    "id": "glossary-035",
+    "question": "What does PMS mean?",
+    "status": "pending",
+    "pendingOn": "glossary",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "glossary", "mentions": ["premium motor spirit"] },
+    "note": "Replaces glossary-031."
+  },
+  {
+    "id": "glossary-036",
+    "question": "What does BOPD mean?",
+    "status": "pending",
+    "pendingOn": "glossary",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "glossary", "mentions": ["barrels"] },
+    "note": "NUPRC titles its table BOPD; no definition on file yet."
+  },
+  {
+    "id": "glossary-037",
+    "question": "What does provisional mean for a production figure?",
+    "status": "pending",
+    "pendingOn": "glossary",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": ["glossary", "meta"], "mentions": ["provisional"] },
+    "note": "Statuses are used throughout the data but not defined."
+  }
+]
