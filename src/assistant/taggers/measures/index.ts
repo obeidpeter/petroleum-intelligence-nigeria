@@ -10,7 +10,7 @@
 //   6. what is left of names, such as "production" alone, stands for every measure it could mean
 //   7. "share of gas sold locally" is the derived share, not its two parts
 import type { Context, MeasureValue, Question, Span, Tagger, Token } from '../../contract.ts';
-import { rootOf } from '../../lexicon/roots.ts';
+import { namesQuantity, rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
@@ -76,6 +76,15 @@ export class Words {
   }
 
   text = (index: number): string => this.tokens[index]?.text ?? '';
+
+  /** What a figure is about, or could be. */
+  isProduct = (index: number): boolean =>
+    /^(crude|oil|condensate|gas|petrol|diesel|fuel|lpg|aviation|kerosene|[cl]ng|ngl|bitumen|electricity)$/.test(
+      this.text(index),
+    );
+
+  /** What is measured about it: "production", "price". */
+  isQuantity = (index: number): boolean => namesQuantity(this.text(index));
 
   /** "Is" and "was": what follows says something about what stands before. */
   isVerb = (index: number): boolean => /^(is|are|was|were)$/.test(this.text(index));

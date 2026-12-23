@@ -15,9 +15,10 @@ export function readLimit(s: Sentence, from: number): Limit | undefined {
   let at = from;
   while (s.is(at, 'the|a|an|our|its|monthly|about|around|roughly|exactly')) at++;
   if (s.is(at, 'average|mean')) return { limit: 'average', tokens: [at], end: at + 1 };
-  const isAbout = s.isAboutFigures() || s.has('rig|rigs');
-  const amount = isAbout && s.word(at) ? readAmount(s.question, at) : undefined;
-  if (!amount) return undefined;
+  const amount = s.word(at) ? readAmount(s.question, at) : undefined;
+  // "Months with more than 1,700 kb/d" names no figure, and is about one.
+  const isRate = /barrel|cf/.test(amount?.unit ?? '') && s.has('month|months|quarter|quarters');
+  if (!amount || !(isRate || s.isAboutFigures() || s.has('rig|rigs'))) return undefined;
   const { end, ...limit } = amount;
   // "Over 6 months" is a time, and only stocks are measured in days.
   if (s.is(end, 'day|days') && s.has('stock|stocks'))

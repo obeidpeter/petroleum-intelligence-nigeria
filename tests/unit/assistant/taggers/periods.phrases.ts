@@ -20,6 +20,8 @@
 export const phrases = {
   'One month, in every usual spelling': `
     oil in [November 2026] = 2026-11
+    oil in [November 2026], barrels a day = 2026-11
+    2026 barrels a day in [November] = 2026-11
     oil in [november 2026] = 2026-11
     oil in [NOV 2026] = 2026-11
     oil in [Nov. 2026] = 2026-11
@@ -543,6 +545,9 @@ export const phrases = {
     oil in [2025] excluding [December] = 2025, 2025-12
     oil in [2025] except [June] and [July] = 2025, 2025-06, 2025-07
     [all months] of oil but [June] = all, 2026-06
+    oil in [all months] but [March] = all, 2026-03
+    did any month except [May] have more oil than [June] = 2026-05, 2026-06
+    total oil for [2026] less [January] = 2026, 2026-01
     oil in [all months of 2025] but [June] = 2025, 2025-06
     oil in all but [June 2026] = 2026-06
   `,

@@ -52,6 +52,12 @@ test('a negation covers every item of a list', () => {
     'gas not crude oil, June 2026': ['not: crude oil'],
     'crude oil excluding June and gas production in July': ['excluding: june'],
     'gas production without exports in June 2026': ['without: exports'],
+    'which month except June was the highest': ['except: june'],
+    'oil in every month but June': ['but: june'],
+    'oil in 2026 less January': ['less: january'],
+    'oil in July 2026 less June 2026': [],
+    // What is missing.
+    'why is there no figure for June': ['no: figure'],
     // "Crude oil without condensate" is the name of a measure.
     'crude oil without condensate in June 2026': [],
   };

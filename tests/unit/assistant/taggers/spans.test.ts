@@ -80,6 +80,23 @@ test('a measure known by a part of its name gives way to every longer name', () 
   assert.deepEqual(resolve([guess(0, 3), tagger()], [term, tagger()]).length, 2);
   assert.deepEqual(resolve([guess(2, 5), tagger()], [term, tagger()]).length, 2);
   assert.deepEqual(resolve([guess(0, 3), tagger()], [spanAt(1, 2), tagger()]).length, 2);
+  // "Gas plants" are on the map.
+  const layer = spanOf(five, 'entity', range(0, 3), { kind: 'layer', ids: ['x'] });
+  assert.deepEqual(resolve([guess(0, 3), tagger()], [layer, tagger()]), [layer]);
+});
+
+test('a topic goes when the question rules it out or the figures say it all', () => {
+  const topic = spanOf(five, 'topic', [0, 3], { ids: ['imports'] }, { transparent: true });
+  const measure = (...tokens: number[]) => spanOf(five, 'measure', tokens, { ids: ['crude'] });
+  const not = spanOf(five, 'polarity', [2], { negates: [3] });
+  assert.deepEqual(resolve([topic, tagger()], [not, tagger()]), [not]);
+  // "Petrol supply compared to imports": two figures have both words.
+  const [supply, imports] = [measure(0, 1), measure(3)];
+  assert.deepEqual(resolve([topic, tagger()], [supply, tagger()]), [supply, topic]);
+  assert.deepEqual(resolve([topic, tagger()], [supply, tagger()], [imports, tagger()]), [
+    supply,
+    imports,
+  ]);
 });
 
 test('a tagger can decide between its span and a rival', () => {

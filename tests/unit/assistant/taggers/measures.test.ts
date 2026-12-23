@@ -155,10 +155,10 @@ test('"share" as a verb, or with an owner, makes no share', () => {
     'What percentage of production is it?': ['combined/crude/gas/condensate?'],
   });
   check({ 'What percentage of gas is sold domestically?': ['domestic-share'] }, real);
-  // "Produced" fits every product there is.
+  // "Produced" fits several figures of gas.
   const [part, ...whole] = read('What percentage of domestic gas is produced?', real);
   assert.equal(part, 'domestic');
-  assert.match(whole.join(), /^combined\/crude\/gas\/.*\?$/);
+  assert.match(whole.join(), /^gas\/.*\?$/);
 });
 
 test('"export" and "use" as something the visitor does name no gas', () => {
@@ -166,7 +166,8 @@ test('"export" and "use" as something the visitor does name no gas', () => {
     'Export the oil production figure for June': ['combined'],
     'What was oil production in March, and can I export it?': ['combined'],
     'Which October oil figure should I use?': ['combined'],
-    'How much crude did Nigeria export': ['crude', 'gas-exports?'],
+    // Only the exports of gas are measured.
+    'How much crude did Nigeria export': ['crude'],
     'Export volume of gas in August': ['gas-exports'],
     'How much gas is used in the field': ['gas-field-use'],
   });
@@ -185,7 +186,8 @@ test('a word that only tells figures apart is no figure on its own', () => {
     },
     real,
   );
-  check({ 'which gas power plants are in Delta': ['gas-to-power?'] }, real);
+  // The map has a layer with this name.
+  check({ 'which gas power plants are in Delta': [] }, real);
 });
 
 test('a word for a figure belongs to the product that is named with it', () => {
@@ -199,15 +201,51 @@ test('a word for a figure belongs to the product that is named with it', () => {
       // Only the use of other products is measured, and no sale of oil.
       'gas consumed in June': ['gas'],
       'oil sales in June': ['combined'],
-      'What is the oil price, and how much do we produce?': [
-        'price-crude',
-        read('production', real).join(),
-      ],
+      'What is the oil price, and how much do we produce?': ['price-crude', 'combined/crude?'],
     },
     real,
   );
   const [oil] = tagged('How much oil does Shell produce?', 'measure', real);
   assert.equal(oil?.surface, 'oil produce');
+});
+
+test('a second figure is about the product of the first', () => {
+  check(
+    {
+      'petrol supply in October compared to imports': ['petrol-supply', 'petrol-imports'],
+      'gas production and exports in May': ['gas', 'gas-exports'],
+      'gas exports versus sales in August': ['gas-exports', 'domestic/gas-exports?'],
+      'crude oil in June and production in July': ['crude', 'crude'],
+      // Two products, or a figure that nobody publishes for the product.
+      'How much gas did we use, and did we import petrol': ['gas', 'petrol-imports'],
+      'crude production in June compared with exports': ['crude'],
+      'diesel price in May': [],
+    },
+    real,
+  );
+});
+
+test('two figures share the words that both have', () => {
+  check(
+    {
+      'petrol and diesel imports': ['petrol-imports', 'diesel-imports'],
+      'petrol, diesel and LPG supply': ['petrol-supply', 'diesel-supply', 'lpg-supply'],
+      'associated and non-associated gas': ['gas-associated', 'gas-nonassociated'],
+      'active and stacked rigs': ['rigs-active', 'rigs-stacked'],
+      'gas to power, industry and commercial': [
+        'gas-to-power',
+        'gas-to-industry',
+        'gas-to-commercial',
+      ],
+      'gas flared and utilised': ['gas-flared', 'gas-utilised'],
+      'oil and gas production': ['combined', 'gas'],
+      'gas production and petrol imports': ['gas', 'petrol-imports'],
+      // Nobody publishes these for crude oil, and it is not what is produced.
+      'crude and gas exports': ['gas-exports'],
+      'oil and gas sales': ['domestic/gas-exports?'],
+    },
+    real,
+  );
 });
 
 test('a month that is left out does not make another product of crude oil', () => {

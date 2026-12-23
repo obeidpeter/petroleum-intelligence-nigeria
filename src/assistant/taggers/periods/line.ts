@@ -131,7 +131,10 @@ const isUnit = (word = '') =>
 const beforeAmounts = /^(naira|[op][mp]l|block|section|number|no|act|pia|law)$/;
 function textOf(tokens: readonly Token[], at: number): string {
   const { text, surface, gap: sign } = tokens[at] as Token;
-  const [before = '', after] = [tokens[at - 1]?.text, tokens[at + 1]?.text];
+  const next = tokens[at + 1];
+  const before = tokens[at - 1]?.text ?? '';
+  // "May 2026, barrels a day" is a year.
+  const after = next?.gap.includes(',') ? undefined : next?.text;
   // "May" and "march" are verbs as well, see rules.ts.
   if (/^(may|march)$/.test(text)) return text;
   const month = monthOf(text);

@@ -2,6 +2,7 @@
 // that are left out. An answer that does not use the span is stopped, so nothing that was ruled out
 // can come back as the answer.
 import type { PolarityValue, Question, Tagger } from '../../contract.ts';
+import { figureWords } from '../../lexicon/words.ts';
 import { phraseList } from '../phrases.ts';
 import { sentencesOf, type Sentence } from '../sentence.ts';
 import { range, spanOf } from '../span.ts';
@@ -89,6 +90,11 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
     if (/^(less|more|lower|higher|fewer|greater|below|above|under|over)$/.test(word(at + 1)))
       return undefined;
   }
+  // "Every month but June" is a list, without June. "No figure for June" says what is missing.
+  if (word(at) === 'but' && /^(all|any|each|every)$/.test(word(at - 2)) && sentence.isTime(at - 1))
+    return { own: [at], value: { negates: reach(sentence, at + 1) } };
+  if (word(at) === 'no' && figureWords.has(word(at + 1)))
+    return { own: [at], value: { negates: [at + 1] } };
   // In "everything but gas" the phrase begins before the word that leaves something out.
   const phrase = negations.find(
     question,
@@ -96,8 +102,13 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
     ({ end, meaning }) =>
       end <= sentence.end &&
       (meaning !== 'before-item' || isItem(sentence, at, end)) &&
-      // "July minus June" is a difference, which the operations tagger reads.
-      !(/^(minus|less)$/.test(word(at)) && kindOf(sentence, end) === 'time'),
+      // "July minus June" is a difference, which the operations tagger reads. "2026 less January"
+      // leaves a month out.
+      !(
+        /^(minus|less)$/.test(word(at)) &&
+        kindOf(sentence, end) === 'time' &&
+        !isPartOfYear(sentence, at, end)
+      ),
   );
   if (!phrase) return undefined;
   return {
@@ -105,6 +116,12 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
     value: { negates: phrase.meaning === 'nothing' ? [] : reach(sentence, phrase.end) },
   };
 }
+
+/** "2026 less January", but not "July 2026 minus June 2026" and "2026 minus 2025". */
+const isPartOfYear = (sentence: Sentence, at: number, end: number): boolean =>
+  /^20\d\d$/.test(sentence.word(at - 1)) &&
+  !sentence.isTime(at - 2) &&
+  !/\d/.test(sentence.word(at - 2) + sentence.word(end));
 
 /** Something that has a figure or a date: "no June", "less flaring", but not "no problem". */
 function isItem(sentence: Sentence, at: number, from: number): boolean {
@@ -122,6 +139,9 @@ const kindOf = (sentence: Sentence, at: number): 'time' | 'figure' | 'other' => 
   return sentence.isMeasured(at) ? 'figure' : 'other';
 };
 
+/** "Which month except June was the highest": the rest is about what is left. */
+const ends =
+  /^(but|then|nor|what|which|how|why|when|where|who|is|are|was|were|has|have|had|do|does|did)$/;
 const small = /^(in|for|on|at|during|the|of|from|to)$/;
 
 /**
@@ -140,7 +160,7 @@ function reach(sentence: Sentence, start: number): number[] {
   const kind = kindOf(sentence, first);
   let at = first + 1;
   for (; at < end; at++) {
-    if (/^(but|then|nor|what|which|how|why|when|where|who)$/.test(word(at))) break;
+    if (ends.test(word(at))) break;
     const isComma = /[,:()]/.test(sentence.gap(at));
     const isJoined = /^(and|or)$/.test(word(at));
     const next = item(at + Number(isJoined));

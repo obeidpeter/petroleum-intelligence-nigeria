@@ -55,7 +55,10 @@ function itemOf(s: Sentence, start: number, end: number, { kind, value, when }: 
 /** "How is oil production doing", "how has it moved". */
 function readDoing(s: Sentence, at: number): Item | undefined {
   if (!s.is(at, 'how') || !s.is(at + 1, 'is|are|was|has|have|did')) return undefined;
-  const verb = s.find('doing|performing|performed|moved|moving|trending|fared|faring', at);
+  const verb = s.find(
+    'doing|perform|performing|performed|move|moved|moving|trending|fared|faring',
+    at,
+  );
   return verb && s.isClosed(verb + 1) && s.isAboutFigures()
     ? { kind: 'trend', value: {}, tokens: [at, verb], start: verb, end: verb + 1 }
     : undefined;

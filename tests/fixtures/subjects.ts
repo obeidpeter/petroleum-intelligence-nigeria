@@ -433,6 +433,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'which oil company share make I buy',
       'when is NNPC IPO and how much is one share',
       'Is now a good time to invest in gas?',
+      'Should I buy NNPC shares in 2027?',
       'Do you advise putting money into marginal fields?',
     ],
   },

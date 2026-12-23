@@ -24,7 +24,7 @@ export function readingOf(question: string | TaggedQuestion, context: Context = 
 }
 
 /** Layers, routes, terms, guide sections and events have names made of ordinary words. */
-const isCommon = (reading: string): boolean => {
+export const isCommonName = (reading: string): boolean => {
   const [kind = ''] = reading.split('/');
   return kind in namedKinds && namedKinds[kind as keyof typeof namedKinds].isCommon;
 };
@@ -43,7 +43,7 @@ export function mistakesIn(question: string, expected: string): string[] {
   });
   return [
     ...missing.map((item) => `missing ${item}`),
-    ...left.filter((item) => !isCommon(item)).map((item) => `unexpected ${item}`),
+    ...left.filter((item) => !isCommonName(item)).map((item) => `unexpected ${item}`),
     ...left.filter((item) => refused.includes(item)).map((item) => `wrong ${item}`),
   ];
 }

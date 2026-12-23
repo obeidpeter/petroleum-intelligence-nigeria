@@ -80,6 +80,7 @@ export function account(
     tokens,
     isOptional,
     isUsed: (index) => used.has(index),
+    isCalculated: ['measure', 'operation'].every((type) => uses.some((span) => span.type === type)),
     mayBeFiller: (token) =>
       (politeWords.has(token.text) || !isAcronym(token) || token.text === 'nigeria') &&
       (!token.possessive || /^(nigeria|country|nation)$/.test(token.text)),

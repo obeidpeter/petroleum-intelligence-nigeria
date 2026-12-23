@@ -23,13 +23,22 @@ interface Tagged {
  *    stations in Kano" still names a business route and a state.
  * 6. A measure known by a part of its name only is a guess. It removes nothing, and every longer
  *    span over all its words removes it: "production" in "deferred production", "petrol" in "petrol
- *    stations", and "price" in a subject such as "the price of petrol".
+ *    stations", and "price" in a subject such as "the price of petrol". It also gives way to the
+ *    name of a map layer or a record over the same words: "gas plants".
+ * 7. A topic goes when the question rules it out, "sold locally, not exported", and when other
+ *    figures have all its words: "petrol supply compared to imports" is not about who imports.
  */
 export function resolveOverlaps(
-  all: readonly Tagged[],
+  tagged: readonly Tagged[],
   question: Question,
   context: Context,
 ): Span[] {
+  const ruledOut = new Set(
+    tagged.flatMap(({ span }) => (span.type === 'polarity' ? span.value.negates : [])),
+  );
+  const all = tagged.filter(
+    ({ span }) => span.type !== 'topic' || !span.tokens.some((at) => ruledOut.has(at)),
+  );
   const settled = new Map<Span, Set<Span>>();
   /** True when the first span is stronger by a decision of a tagger. */
   const beats = (a: Tagged, b: Tagged): boolean => {
@@ -45,13 +54,17 @@ export function resolveOverlaps(
         settled.set(b.span, (settled.get(b.span) ?? new Set()).add(a.span));
 
   const kept = new Set<Span>();
-  const bySize = all.toSorted((a, b) => b.span.tokens.length - a.span.tokens.length);
+  const bySize = all.toSorted(
+    (a, b) =>
+      b.span.tokens.length - a.span.tokens.length ||
+      Number(isGuess(a.span)) - Number(isGuess(b.span)),
+  );
   const losesTo = (span: Span, rival: Span) => {
     if (settled.get(span)?.has(rival)) return true;
     if (settled.get(rival)?.has(span)) return false;
     if (isGuess(rival)) return false;
     if (isGuess(span) && span.tokens.every((at) => rival.tokens.includes(at)))
-      return rival.tokens.length > span.tokens.length;
+      return rival.tokens.length > span.tokens.length || isRecord(rival);
     if (rival.transparent && !span.transparent) return false;
     if (span.transparent && !rival.transparent && !isProperName(rival)) return false;
     if (rival.type === 'topic') return false;
@@ -63,9 +76,18 @@ export function resolveOverlaps(
   ))
     if (!rivals(item).some(({ span }) => kept.has(span) && losesTo(item.span, span)))
       kept.add(item.span);
-  return [...kept].sort(
-    (a, b) => a.start - b.start || a.end - b.end || compareTypes(a.type, b.type),
+  const measured = new Set(
+    [...kept].flatMap((span) => (span.optional || isFigure(span) ? span.tokens : [])),
   );
+  return [...kept]
+    .filter(
+      (span) =>
+        span.type !== 'topic' ||
+        !span.tokens.every(
+          (at) => measured.has(at) || /^(and|or)$/.test(question.tokens[at]?.text ?? ''),
+        ),
+    )
+    .sort((a, b) => a.start - b.start || a.end - b.end || compareTypes(a.type, b.type));
 }
 
 /** The other spans over the same words. Looked up by word, because a question can have hundreds. */
@@ -87,6 +109,12 @@ function rivalsOf(all: readonly Tagged[]): (item: Tagged) => Tagged[] {
 }
 
 const isGuess = (span: Span) => span.type === 'measure' && span.value.partial === true;
+
+/** One figure of the site, known by its full name. */
+const isFigure = (span: Span) =>
+  span.type === 'measure' && !span.value.partial && span.value.ids.length === 1;
+
+const isRecord = (span: Span) => span.type === 'entity' && span.value.kind !== 'term';
 
 const isProperName = ({ type }: Span) => type === 'entity' || type === 'place';
 

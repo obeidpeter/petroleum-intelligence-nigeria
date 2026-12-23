@@ -66,7 +66,7 @@ function pattern(words: string): RegExp {
     .replace(/\((?!\?)/g, '(?:')
     .replace(/_(\d) /g, '(?:\\S+ ){0,$1}')
     .replaceAll(' ', ' (?:<\\w+> )?');
-  return new RegExp(`(?<= )(?:${one})(?: (?:and |or )?(?:${one}))*(?= )`);
+  return new RegExp(`(?<= )(?:${one})(?: (?:and |or )?(?:${one}))*(?= )`, 'g');
 }
 
 const rules = subjects.map(({ ways, not, always, ...rest }) => {
@@ -109,10 +109,17 @@ const hasMonth = (reason: string, text: string) =>
     new RegExp(` ${month}\\w* <month> (?:${year}|(?!\\d))`, 'i').test(text),
   );
 
-/** The words of every part, where it stands first. */
+/** The words of every part. When some stand there twice, the ones nearest to the first part. */
 function match(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
-  const found = parts.map((part) => part.exec(text));
-  return found.every((place) => place !== null)
+  let from: number | undefined;
+  const found = parts.map((part) => {
+    const all = [...text.matchAll(part)];
+    const far = ({ index }: RegExpExecArray) => Math.abs(index - (from ?? 0));
+    const [place] = all.filter(([words]) => words === all[0]?.[0]).sort((a, b) => far(a) - far(b));
+    from ??= place?.index;
+    return place;
+  });
+  return found.every((place) => place !== undefined)
     ? found.flatMap(({ 0: words, index }) => tokens.slice(index, index + words.length).flat())
     : undefined;
 }

@@ -28,7 +28,7 @@ const otherNouns =
 const between = 'the|our|nigeria|daily|monthly|average|total|combined|of|for|in|about|gross|net';
 /** After one of these, or a preposition, the words before are complete: "the highest in 2026". */
 const goesOn =
-  'and|or|but|than|this|so|when|while|because|please|versus|we|did|do|does|has|have|is|was';
+  'and|or|but|than|this|so|when|while|because|please|versus|we|did|do|does|has|have|is|was|except|excluding|without';
 /** Words that end in a full stop without ending the sentence. */
 const abbreviations = /^(excl|incl|vs|avg|ave|max|min|approx|prod|dom)$/i;
 

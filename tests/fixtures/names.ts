@@ -242,6 +242,8 @@ Is Bonga South West part of Bonga? -> asset/bonga-south-west-aparo asset/bonga
 Where is Bonny River Terminal? -> asset/bonny
 Is Bonny LNG next to Bonny terminal? -> asset/nigeria-lng asset/bonny-oil-terminal
 What is the API gravity of Bonny Light? -> term/bonny-light
+Is Bonny Light sweet crude? -> term/bonny-light term/sweet-crude
+What is light sweet crude? -> term/sweet-crude
 Southfield Utorogu gas plant -> asset/southfield-utorogu-gas-plant
 Is Utorogu gas plant near the Utorogu CNG station? -> asset/utorogu-gas-plant asset/starzs-gas-cng-utorogu
 NIPCO LPG terminal and NIPCO depot -> asset/nipco-apapa-lpg-terminal asset/nipco-apapa-terminal

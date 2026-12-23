@@ -58,7 +58,7 @@ const tests = {
   },
 
   /** "Which month dem produce oil pass". */
-  pass: (s, _, end) => end === s.end && s.has('which|what') && s.isAboutFigures(),
+  pass: (s, _, end) => s.isClosed(end) && s.has('which|what') && s.isAboutFigures(),
 
   /** "Record output" and "the record for oil", but not "did Nigeria record" and "on record". */
   record: (s, at, end) =>

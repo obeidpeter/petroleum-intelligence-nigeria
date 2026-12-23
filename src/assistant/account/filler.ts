@@ -64,6 +64,8 @@ const restarts = (word: string) => politeWords.has(word) || /^(and|so|then|but)$
 interface Given {
   tokens: readonly Token[];
   isUsed(index: number): boolean;
+  /** The answer works something out from a figure, so the question is about one. */
+  isCalculated: boolean;
   /** Whether a word may be left out at all, whatever phrase it is in. */
   mayBeFiller(token: Token): boolean;
   /** Whether a word may stand for "*". */
@@ -80,9 +82,9 @@ export function findFiller(given: Given): Map<number, boolean> {
   const { tokens, isUsed, isOptional } = given;
   const found = new Map<number, boolean>();
   // An intent uses "how many" only for something that is counted, such as rigs.
-  const hasFigure = tokens.some(
-    ({ index, text }) => namesQuantity(text) || (text === 'many' && isUsed(index)),
-  );
+  const hasFigure =
+    given.isCalculated ||
+    tokens.some(({ index, text }) => namesQuantity(text) || (text === 'many' && isUsed(index)));
   let isStart = true;
   for (let at = 0; at < tokens.length;) {
     const { text, gap } = tokens[at] as Token;

@@ -3,35 +3,12 @@
 // that nothing is worked out. About half of the lines are there because they are easy to get wrong.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { OperationValue } from '../../../../src/assistant/contract.ts';
 import { realContext, tagged } from '../../../fixtures/assistant.ts';
-
-/** "rank 3 highest", "difference down percent", "threshold above 1.7 million barrels". */
-function say(value: OperationValue): string {
-  const { name, place, count, order, direction, against, percent, by, chart } = value;
-  const { side, orEqual, limit } = value;
-  const amount = typeof limit === 'object' ? [limit.value, limit.unit] : [limit];
-  return [
-    name,
-    place && `place ${place}`,
-    count,
-    order,
-    direction,
-    against,
-    percent && 'percent',
-    by && `by ${by}`,
-    chart && 'chart',
-    side,
-    orEqual && 'or equal',
-    ...amount,
-  ]
-    .filter((part) => part !== undefined)
-    .join(' ');
-}
+import { sayOperation } from '../../../fixtures/operations.ts';
 
 const read = (text: string, context?: typeof realContext) =>
   tagged(text, 'operation', context)
-    .map((span) => `${say(span.value)} <${span.surface.toLowerCase()}>`)
+    .map((span) => `${sayOperation(span.value)} <${span.surface.toLowerCase()}>`)
     .join('; ') || '-';
 
 /** Checks a list with the made-up data, which has many measures, and with the data of the site. */
@@ -309,6 +286,7 @@ test('a trend and a chart', () => {
     How has gas production moved this year? => trend <how moved>
     how is oil production doing => trend <how doing>
     how has crude performed since January => trend <how performed>
+    how did crude oil production move in July => trend <how move>
     Did oil production recover after February 2026? => trend up <recover>
     is oil production stable => trend <stable>
     crude production over time => trend <over time>
@@ -374,6 +352,9 @@ test('months above or below a figure', () => {
     In which month was the oil price above $80? => threshold above 80 US$ <which month above $80>
     how many months was crude oil above $100 a barrel => threshold above 100 US$/barrel <how many months above $100 a barrel>
     Which months had more than 40 rigs? => threshold above 40 <which months had more than 40>
+    months with more than 1,700 kb/d in 2026 => threshold above 1700 thousand barrels a day <months with more than 1,700 kb/d>
+    how many months to get more than 5 litres => -
+    a loan of more than 5 million in 6 months => -
     were there fewer than 30 active rigs in June => threshold below 30 <fewer than 30>
     Was the petrol stock below 20 days in June? => threshold below 20 days <below 20 days>
     crude production fell for over 6 months => difference down <fell>

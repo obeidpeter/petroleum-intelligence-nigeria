@@ -32,7 +32,7 @@ const oil = 'crude|oil|condensate|petroleum';
 const product = `${oil}|gas|lng`;
 const motorFuel = 'petrol|pms|fuel|diesel|ago|kerosene|kero|dpk|petroleum product';
 const cooking = 'cooking gas|lpg';
-const price = 'price|cost|expensive|cheap|cheaper|worth';
+const price = '(pump )?price|cost|expensive|cheap|cheaper|worth';
 // "Barels" passes for a word, because "barely" is one.
 const produce = 'produce|production|productive|output|pump|yield|barrel|barel';
 const change =
@@ -130,7 +130,7 @@ export const subjects: readonly Subject[] = [
       'buy|invest|put _1 money|put it & should (i|we)|good|best|advise|wise|right|better|which & share|stock|oil|block|field|<company>',
       '(<company>|company|oil|energy) (share|stock)(?! of)|share (of|in) _1 <company>|good time to (buy|sell|invest)',
     ],
-    not: `do you (give|offer|provide)|site|profit|hold|government|market share|<company> share (of|in)|${cooking}|${motorFuel}`,
+    not: `do you (give|offer|provide)|site|profit|hold|government|market share|<company> share (of|in)(?! \\d)|${cooking}|${motorFuel}`,
   },
   {
     id: 'permit-timelines',

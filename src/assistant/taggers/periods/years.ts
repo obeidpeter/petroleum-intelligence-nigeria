@@ -47,7 +47,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const isLone = isLoneYear(year);
     const isBehind = isUndated(previous) && !isJoined.test(before);
     // "2025 without June and July": a year that keeps its own meaning.
-    const keeps = !isBehind && / (excluding|except|without|minus|but|not) /.test(after);
+    const keeps = !isBehind && / (excluding|except|without|minus|less|but|not) /.test(after);
     const month = isBehind ? previous : next;
     if (!isUndated(month) || !(keeps || (isLone && (isBehind || !isJoined.test(after))))) continue;
     date(month, year.first as number);

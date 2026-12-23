@@ -18,11 +18,27 @@ export function longestNames<Kind extends Entry['kind']>(
   matches: readonly Match[],
   kinds: readonly Kind[],
 ): NamedPlace<Kind>[] {
+  /** "Bonny Light" and "sweet crude" stand side by side, so nothing here is "light sweet crude". */
+  const isTwoNames = ({ start, end, entries }: Match, kind: Kind) =>
+    matches.some(
+      (one) =>
+        one.start < start &&
+        start < one.end &&
+        one.entries.some((entry) => entry.kind === kind) &&
+        matches.some(
+          (other) =>
+            other.start === one.end &&
+            other.end === end &&
+            other.entries.some(({ id }) => entries.some((entry) => entry.id === id)),
+        ),
+    );
   return kinds.flatMap((kind) => {
     const found: NamedPlace<Kind>[] = [];
-    for (const { start, end, entries } of matches) {
+    for (const match of matches) {
+      const { start, end, entries } = match;
       const own = entries.filter((entry) => entry.kind === kind);
       if (!own.length || found.some((item) => item.start < end && start < item.end)) continue;
+      if (isTwoNames(match, kind)) continue;
       const named = own.filter((entry) => entry.by !== 'id');
       found.push({
         kind,

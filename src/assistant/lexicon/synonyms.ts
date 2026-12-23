@@ -93,11 +93,17 @@ export const synonyms: Record<string, string> = {
   dey: 'is',
   una: 'your',
   dem: 'them',
+  wan: 'want to',
   sey: 'that',
   wey: 'that',
-  'for inside': 'in',
+  'for inside': 'inside',
   // Yoruba for "word" or "matter", put before the subject of a question
   oro: 'about',
+
+  // "Pump" alone is also what a filling station has
+  'we pump': 'we produce',
+  'nigeria pump': 'nigeria produce',
+  pumped: 'produced',
 
   // Short forms in messages
   wat: 'what',
