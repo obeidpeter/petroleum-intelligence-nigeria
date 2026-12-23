@@ -183,7 +183,10 @@ export type Span<Type extends SpanType = SpanType> = {
     tokens: readonly number[];
     /** Those words as the visitor wrote them. */
     surface: string;
-    /** From 0 to 1. Below 0.5 the tagger is guessing, and no answer may rest on it alone. */
+    /**
+     * From 0 to 1. Below 0.5 the tagger is guessing. An answer that uses nothing but guesses is
+     * dropped.
+     */
     confidence: number;
     /** The misspelt words in it. The response shows them. */
     resolvedFrom?: readonly Correction[];
@@ -195,10 +198,10 @@ export type Span<Type extends SpanType = SpanType> = {
 export interface MeasureValue {
   /**
    * One id when the words name one measure. More when they fit several: then ask which one is
-   * meant, and never choose.
+   * meant, or show all of them. An answer about only one of them is dropped.
    */
   ids: readonly string[];
-  /** The words are only a part of names, such as "production" or "petrol". Ask as well. */
+  /** The words are only a part of names, such as "production" or "petrol". The same goes for it. */
   partial?: true;
 }
 
