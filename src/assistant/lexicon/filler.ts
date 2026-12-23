@@ -89,6 +89,7 @@ export const openingPhrases: readonly string[] = [
   'let us look at',
   'can|could|would|will you please|kindly? tell|show|give|send|share|provide|confirm|check|state me|us? with|about?',
   'can|could|would|will you please|kindly? help me|us? see|understand|know',
+  'can|could|would|will you please|kindly? (used)',
   'would you mind telling|showing|giving|sharing me|us?',
   'can|could|may|might i|we please|kindly? see|know|ask|check about|for?',
   'do you know|publish|show',
