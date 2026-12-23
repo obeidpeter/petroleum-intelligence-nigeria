@@ -2,12 +2,16 @@
   "id": "causes",
   "label": "Why a figure changed",
   "aliases": [
-    "why",
     "reason for the drop",
     "reason for the rise",
-    "what caused",
-    "what is responsible",
-    "affect"
+    "reason for the fall",
+    "reason for the increase",
+    "what caused the drop",
+    "what caused the fall",
+    "what caused the rise",
+    "why did it fall",
+    "why production fell",
+    "cause of the decline"
   ],
   "reason": "Most published tables give figures, not reasons. NUPRC’s 2025 annual report lists reasons for lost oil output in each month of 2025. The site does not guess at a cause.",
   "nearest": [

@@ -2,12 +2,14 @@
   "id": "exports",
   "label": "Crude oil exports",
   "aliases": [
-    "exports",
     "crude exports",
     "oil exports",
     "crude oil export volume",
+    "export volumes",
     "barrels exported",
-    "crude liftings"
+    "crude liftings",
+    "crude cargoes",
+    "buyers of Nigerian crude"
   ],
   "reason": "The site has no measured figure for crude oil exports. The Central Bank’s export column is production less a fixed amount every month, so it is not shown. NUPRC’s 2025 annual report gives the quantity cleared for loading in 2025, which is a nominated amount and not a measurement.",
   "nearest": [

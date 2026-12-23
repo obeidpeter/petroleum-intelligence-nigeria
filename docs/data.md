@@ -87,6 +87,8 @@ Every month with a figure for the total and for all parts is checked. An excepti
 
 A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing`, `calendar`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.
 
+The `aliases` of a topic are the words that people use for the subject. The assistant takes a question with one of them for a question about the topic, so an alias must not fit a question that the site can answer: "pump price" is one, and "price" is not.
+
 ## Costs and fees
 
 Each cost of a business route has a basis:

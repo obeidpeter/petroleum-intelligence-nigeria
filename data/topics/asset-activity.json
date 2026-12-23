@@ -2,10 +2,14 @@
   "id": "asset-activity",
   "label": "What a facility is doing now",
   "aliases": [
-    "busy",
     "throughput",
-    "corrosion",
+    "throughput of a terminal",
     "condition of the pipeline",
+    "pipeline corrosion",
+    "pipeline leak",
+    "trucks loaded",
+    "depot queue",
+    "vessels loaded",
     "is it working today",
     "shut down today"
   ],
