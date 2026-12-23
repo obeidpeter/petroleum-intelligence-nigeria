@@ -117,19 +117,17 @@
   {
     "id": "reconciliation-009",
     "question": "Does the monthly 2024 oil total match the NUPRC annual report?",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": "reconciliation" },
-    "note": "They differ: the annual report gives provisional and reconciled totals. Needs history and a note in the data."
+    "expect": { "kind": "answer", "intent": "reconciliation", "mentions": ["1.8%"] },
+    "note": "They differ: the months add up to 1.8% more than the reconciled total of the annual report."
   },
   {
     "id": "reconciliation-010",
     "question": "Why do two NUPRC files give different rig counts for August 2025?",
-    "status": "pending",
-    "pendingOn": "rigs",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": "reconciliation" },
+    "expect": { "kind": "answer", "intent": "reconciliation", "mentions": ["41", "42"] },
     "note": "The statistics file gives 41 active rigs and the per-rig workbook 42."
   }
 ]

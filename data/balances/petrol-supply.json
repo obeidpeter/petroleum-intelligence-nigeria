@@ -1,0 +1,10 @@
+{
+  "id": "petrol-supply",
+  "title": "Petrol from domestic refineries and imports",
+  "total": "petrol-supply",
+  "parts": ["petrol-supply-domestic", "petrol-imports"],
+  "tolerance": {
+    "absolute": 0.1
+  },
+  "exceptions": []
+}

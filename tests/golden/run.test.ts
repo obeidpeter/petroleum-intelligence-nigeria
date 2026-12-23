@@ -34,7 +34,9 @@ test(`the ${name} assistant meets the golden thresholds`, async () => {
   >;
   const categories = onlyCategories(loadCases(path('.')), only);
   const { ask, isAsked } = await loadAssistant(name);
-  const report = runCases(categories, ask, readFacts(path('../../data'), isAsked));
+  const everything = readFacts(path('../../data'));
+  const facts = isAsked ? readFacts(path('../../data'), isAsked) : everything;
+  const report = runCases(categories, ask, facts, everything);
   console.log(describeReport(report, env('GOLDEN_SHOW')));
   assert.deepEqual(report.broken, [], 'cases that cannot be worked out from data/');
   // The first assistant has no goal for a part of the questions.

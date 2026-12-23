@@ -1,0 +1,26 @@
+{
+  "id": "oil-spills",
+  "label": "Counts and volumes of oil spills",
+  "aliases": [
+    "oil spill",
+    "oil spills",
+    "oil spillage",
+    "number of oil spills",
+    "how many oil spills",
+    "oil spill statistics",
+    "oil spill figures",
+    "barrels spilled",
+    "causes of oil spills"
+  ],
+  "reason": "The site shows no count of oil spills. The spill agency, NOSDRA, shows each record on its public map, but offers the file with all records to its own staff only. This site waits for its permission.",
+  "nearest": [
+    {
+      "label": "NOSDRA Oil Spill Monitor",
+      "to": "sources/nosdra-oil-spill-monitor"
+    },
+    {
+      "label": "How spill records are read, and what NUPRC counts",
+      "to": "guide/methods-oil-spills"
+    }
+  ]
+}

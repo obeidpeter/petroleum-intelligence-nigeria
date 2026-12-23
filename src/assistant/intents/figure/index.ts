@@ -105,9 +105,14 @@ function settledView(
   return id && !others.length && !span?.value.partial ? measures.get(id) : undefined;
 }
 
-/** "What is condensate?" names a product, and nothing says that a figure is wanted. */
+/**
+ * "What is condensate?" names a product, and "what is flaring?" something that happens to it.
+ * Nothing says that a figure is wanted.
+ */
 const isDefinition = ({ tokens }: TaggedQuestion): boolean =>
-  !tokens.some(({ text }) => namesQuantity(text) || /^(how|day)$/.test(text)) &&
+  !tokens.some(
+    ({ text }) => (namesQuantity(text) && text !== 'flaring') || /^(how|day)$/.test(text),
+  ) &&
   tokens.some(
     ({ index, text }) => text === 'what' && /^(is|are)$/.test(tokens[index + 1]?.text ?? ''),
   );

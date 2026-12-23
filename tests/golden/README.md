@@ -31,7 +31,7 @@ A question belongs to the first intent it lists in `expect.intent`, or to `none`
 
 ## After a data refresh
 
-The first assistant is asked about fixed months only, which `isAsked()` in `subject.ts` lists, so a new month does not move its score. The score can still move when a figure of those months is revised, when a source changes, or when an assistant is asked about every month. Run `npm run test:golden` with `GOLDEN_SHOW=all` before and after the refresh, and compare the lists.
+The first assistant is asked about fixed months only, which `isAsked()` in `subject.ts` lists, so a new month does not move its score. A case that needs other months or series is left out, and the report says how many there are. The score can still move when a figure of those months is revised, when a source changes, or when an assistant is asked about every month. Run `npm run test:golden` with `GOLDEN_SHOW=all` before and after the refresh, and compare the lists.
 
 - A case marked `flips` may expect the old state, for example that a month is not published. Correct what it expects.
 - Many cases name the source of a series in `cites`. Update the existing source file where you can, as the main README describes. After a change of id, correct `cites`.

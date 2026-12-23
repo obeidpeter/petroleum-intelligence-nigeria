@@ -12,8 +12,8 @@
   "period": "January to December 2025",
   "geography": "Nigeria, national",
   "units": "Barrels and MMSCF",
-  "method": "Used to check the monthly files and to write notes on differences.",
-  "gaps": "Reconciled figures can differ from the monthly files. Monthly gas tables give production and flaring only. Terminals are counted but not named.",
+  "method": "Table 13 gives reconciled crude oil and condensate for each month of 2025, and Table 11 the totals for 2024 and 2025. The site shows them beside the monthly oil table. Other tables are used to check the monthly files and to write notes on differences.",
+  "gaps": "Reconciled figures can differ from the monthly files, and the report does not explain the differences. Monthly gas tables give production and flaring only. Terminals are counted but not named.",
   "frequency": "Yearly",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -23,5 +23,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

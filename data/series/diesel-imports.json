@@ -1,0 +1,169 @@
+{
+  "id": "diesel-imports",
+  "name": "Diesel imports",
+  "shortName": "Diesel imports",
+  "group": "Fuel supply",
+  "aliases": ["AGO imports", "imported diesel"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "The part of diesel supply that was imported by oil marketing companies, on an average day of the month.",
+  "method": "Zero means that the fact sheet reports no imports for the month. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "partOf": "diesel-supply",
+  "smallChange": 5,
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 47 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-01",
+      "value": 8.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-02",
+      "value": 10.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-03",
+      "value": 16.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11",
+      "note": "This month is known only from a chart, which gives no reason for the change."
+    },
+    {
+      "period": "2025-04",
+      "value": 12,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-05",
+      "value": 10.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-06",
+      "value": 6.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-07",
+      "value": 7.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-08",
+      "value": 7.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-09",
+      "value": 5.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-10",
+      "value": 14.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2025-11",
+      "value": 14.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 10.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-11",
+      "revisionNote": "First published as 10.8 million litres a day. The November 2026 issue rounds the two parts so that they add up to the total."
+    },
+    {
+      "period": "2026-01",
+      "value": 7.7,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-02",
+      "revisionNote": "First published as 8.1 million litres a day. The February 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-02",
+      "value": 15.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-03",
+      "note": "The fact sheet gives no reason.",
+      "revisionNote": "First published as 15.6 million litres a day. A chart in the March 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-03",
+      "value": 6.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-04",
+      "value": 1.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 0,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 0,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 7.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07",
+      "note": "Imports resumed after two months without any."
+    },
+    {
+      "period": "2026-08",
+      "value": 1.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-09",
+      "value": 0.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 6.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11",
+      "note": "Imports recovered from a very low September. The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-11",
+      "value": 2.8,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

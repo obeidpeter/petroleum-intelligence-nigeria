@@ -1,7 +1,7 @@
 // index.json: every series and table, what it covers and where its files are.
 import { latestPeriod, nextExpected } from '../../../shared/freshness.ts';
 import type { Entity, SiteData } from '../../../shared/types.ts';
-import { creditFor, fileLinks, originOf, type Publication } from '../publication.ts';
+import { creditFor, fileLinks, originOf, originOfTable, type Publication } from '../publication.ts';
 
 export default ((data) => ({
   'index.json': {
@@ -36,12 +36,8 @@ export default ((data) => ({
       };
     }),
     tables: data.tables.map((table) => {
-      const { id, title, group, source, release, asOf, covers, rows, checkedOn } = table;
-      const { credit, rule } = creditFor(
-        data,
-        originOf(data, source, [release]).sources,
-        'aggregates',
-      );
+      const { id, title, group, asOf, covers, rows, checkedOn } = table;
+      const { credit, rule } = creditFor(data, originOfTable(data, table).sources, 'aggregates');
       return {
         id,
         title,
@@ -70,7 +66,7 @@ function creditOfAll(data: SiteData) {
           observations.map(({ release }) => release),
         ),
       ),
-      ...data.tables.map(({ source, release }) => originOf(data, source, [release])),
+      ...data.tables.map((table) => originOfTable(data, table)),
     ].flatMap(({ sources }) => sources),
     'aggregates',
   );

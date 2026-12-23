@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-23-gas-history",
+  "date": "2026-12-23",
+  "kind": "data",
+  "title": "Gas figures from 2021, with exports, flaring and field use",
+  "text": "Gas production and domestic gas sales now start in January 2021 instead of January 2026. Seven measures are new: associated gas, non-associated gas, gas utilised, field use, export sales, gas flared and shrinkage. Each figure names the NUPRC file it comes from.",
+  "links": ["explore/gas", "explore/gas-exports", "explore/gas-flared", "guide/methods-gas"]
+}

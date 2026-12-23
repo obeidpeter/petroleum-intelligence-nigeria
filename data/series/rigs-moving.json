@@ -1,0 +1,70 @@
+{
+  "id": "rigs-moving",
+  "name": "Rigs on the move",
+  "shortName": "Moving rigs",
+  "group": "Drilling",
+  "aliases": ["rig moves", "rig move", "rigs moving", "rigs in transit"],
+  "unit": "rigs",
+  "quantity": "count",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nuprc-rig-disposition",
+  "description": "Rigs that NUPRC counts as moving in the month, from one place of work to the next.",
+  "method": "NUPRC prints one count for each month and does not say on which day it was taken. The column has the heading “Rig Move”. A few rigs more or less are a large percentage of a small count, so look at the number of rigs and not at the percentage.",
+  "partOf": "rigs-total",
+  "smallChange": 5,
+  "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 33 },
+  "cadence": { "lagDays": 90 },
+  "observations": [
+    { "period": "2024-01", "value": 8, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-02", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-03", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-04", "value": 4, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-05", "value": 3, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-06", "value": 1, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-07", "value": 1, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-08", "value": 0, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-09", "value": 1, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-10", "value": 3, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    {
+      "period": "2024-11",
+      "value": 10,
+      "status": "reported",
+      "release": "nuprc-rigs-2024-12",
+      "note": "Rigs on the move rose from 3 to 10. Eight of them were active in October."
+    },
+    { "period": "2024-12", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2025-01", "value": 6, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-02", "value": 7, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-03", "value": 9, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-04", "value": 5, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-05", "value": 4, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-06", "value": 5, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-07", "value": 8, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-08",
+      "value": 11,
+      "status": "reported",
+      "release": "nuprc-rigs-2025-10",
+      "note": "Another NUPRC file gives 12 rigs on the move for this month. The site uses the statistics file."
+    },
+    { "period": "2025-09", "value": 12, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-10", "value": 12, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-11",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    {
+      "period": "2025-12",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    { "period": "2026-01", "value": 13, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    { "period": "2026-02", "value": 17, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    { "period": "2026-03", "value": 12, "status": "reported", "release": "nuprc-rigs-2026-03" }
+  ]
+}

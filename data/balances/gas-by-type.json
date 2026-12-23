@@ -1,0 +1,17 @@
+{
+  "id": "gas-by-type",
+  "title": "Associated and non-associated gas make up gross gas production",
+  "total": "gas",
+  "parts": ["gas-associated", "gas-nonassociated"],
+  "tolerance": { "absolute": 0.02 },
+  "exceptions": [
+    {
+      "period": "2024-10",
+      "note": "NUPRC’s total is 2.30 MMSCF higher than the two kinds of gas together. NUPRC marks the month as provisional."
+    },
+    {
+      "period": "2024-11",
+      "note": "NUPRC’s total is 54.16 MMSCF lower than the two kinds of gas together. NUPRC marks the month as provisional."
+    }
+  ]
+}

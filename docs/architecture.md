@@ -67,7 +67,7 @@ Pages, assistant taggers and intents, published files, and data extractors are f
 
 `scripts/generate.ts` writes the `index.gen.ts` files, and packs the assistant's list of ordinary words into `common-words.gen.ts`. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
-Nothing uses the list of `scripts/ingest/` yet, so a new folder there has no effect until the first extractor arrives.
+`npm run ingest` uses the list of `scripts/ingest/`.
 
 To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 
@@ -105,7 +105,7 @@ From `siteData()`, the publications in `src/data/publish/` make the files under 
 | `series/<id>.json` and `tables/<id>.json` | The description, the figures, the sources and the files of the publisher that they are from                                |
 | `series/<id>.csv` and `tables/<id>.csv`   | The figures, with the notes and the source of each row                                                                     |
 
-A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
+A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `originOfTable()` gives the sources of a table, which are more than one when it repeats series. A row of its CSV file then names each source and file, separated by semicolons, and the earliest day of a check. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
 
 `src/shared/csv.ts` writes every CSV file, also those that the page makes. They are UTF-8 and start with a byte order mark, without which Excel shows signs such as ₦ wrongly. A program may have to skip the mark: Python reads such a file with the encoding `utf-8-sig`. A text that a spreadsheet would run as a formula starts with an apostrophe.
 

@@ -600,6 +600,8 @@ export const tableSchema = z
     aliases: z.array(text),
     source: id,
     release: id,
+    /** The release of each row, in order, when they are not all from one file. */
+    rowReleases: optional(z.array(id)),
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),
@@ -614,6 +616,8 @@ export const tableSchema = z
           label: text,
           type: z.enum(['text', 'number', 'share', 'year']),
           unit: optional(text),
+          /** The figures repeat this series, so its source and its files count for them. */
+          series: optional(id),
         }),
       )
       .min(2),

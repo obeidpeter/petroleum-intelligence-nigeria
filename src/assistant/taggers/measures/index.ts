@@ -326,6 +326,13 @@ function joinInAndExclusions(
 // ---------- Parts of names ----------
 
 /**
+ * "Export the figure for June" and "which one should I use" say what the visitor wants to do. No gas
+ * is exported or used there.
+ */
+const isRequest = (words: Words, index: number): boolean =>
+  ['export', 'use'].includes(words.text(index)) && (index === 0 || words.text(index - 1) === 'i');
+
+/**
  * Words that occur in names of measures and were not used yet: "production" alone, or "petrol". They
  * stand for every measure with that word, so that the visitor can be asked which one is meant. A
  * bare product next to such a word belongs to it: "cooking gas" is not gas production.
@@ -345,7 +352,7 @@ function addPartsOfNames(
   const parts: Reading[] = [];
   words.tokens.forEach(({ text }, index) => {
     const isOrdinary = [smallWords, operationWords, timeWords].some((list) => list.has(text));
-    if (taken.has(index) || isOrdinary) return;
+    if (taken.has(index) || isOrdinary || isRequest(words, index)) return;
     const root = words.roots[index] as string;
     const ids = names.offered.get(root);
     if (!ids) return;

@@ -6,7 +6,7 @@
   "summary": "National figures from NMDPRA’s monthly fact sheets. Later issues change some months, and the newest issue is used.",
   "paragraphs": [
     {
-      "text": "The figures come from 14 monthly fact sheets, for October 2025 to November 2026. Charts in them reach further back: to August 2024 for petrol receipts, and to January 2025 for diesel and cooking gas receipts. No issue before October 2025 was listed.",
+      "text": "The figures come from 14 monthly fact sheets, for October 2025 to November 2026. Charts in them reach further back: to August 2024 for petrol receipts, to October 2024 for petrol consumption and stock, and to January 2025 for diesel and cooking gas receipts. No issue before October 2025 was listed.",
       "cites": [
         {
           "source": "nmdpra-monthly-factsheet"
@@ -49,7 +49,7 @@
       ]
     },
     {
-      "text": "Gas supply in these fact sheets includes gas sent to Nigeria LNG. It is a different measure from the domestic gas sales that NUPRC reports.",
+      "text": "Gas supply in these fact sheets includes gas sent to Nigeria LNG. It is a different measure from the domestic gas sales that NUPRC reports. Gas to power plants, commercial users and industry adds up to much less than gas supply, and most of the difference is that LNG gas.",
       "cites": [
         {
           "source": "nmdpra-monthly-factsheet"

@@ -153,16 +153,22 @@ test('"share" as a verb, or with an owner, makes no share', () => {
     'share of production in June 2026': ['combined/crude/gas/condensate?'],
     'What percentage of production is it?': ['combined/crude/gas/condensate?'],
   });
-  check(
-    {
-      'What percentage of domestic gas is produced?': [
-        'domestic',
-        'combined/crude/gas/condensate?',
-      ],
-      'What percentage of gas is sold domestically?': ['domestic-share'],
-    },
-    real,
-  );
+  check({ 'What percentage of gas is sold domestically?': ['domestic-share'] }, real);
+  // "Produced" fits every product there is.
+  const [part, ...whole] = read('What percentage of domestic gas is produced?', real);
+  assert.equal(part, 'domestic');
+  assert.match(whole.join(), /^combined\/crude\/gas\/.*\?$/);
+});
+
+test('"export" and "use" as something the visitor does name no gas', () => {
+  check({
+    'Export the oil production figure for June': ['combined'],
+    'What was oil production in March, and can I export it?': ['combined'],
+    'Which October oil figure should I use?': ['combined'],
+    'How much crude did Nigeria export': ['crude', 'gas-exports?'],
+    'Export volume of gas in August': ['gas-exports'],
+    'How much gas is used in the field': ['gas-field-use'],
+  });
 });
 
 test('words that fit several measures are reported and not decided', () => {

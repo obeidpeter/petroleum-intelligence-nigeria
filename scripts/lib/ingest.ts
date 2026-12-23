@@ -64,6 +64,7 @@ export interface FigureChange extends Change {
 export interface TableChange {
   table: string;
   release: string;
+  rowReleases?: string[];
   /** "as of 2026-11-01" or "2017-01 to 2021-12". */
   snapshot: string;
   /** What it replaces. Absent for the first rows of a table. */
@@ -198,7 +199,12 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
         if (!isSameTable(before, table)) keep(document, newer).tables.push(table.table);
         continue;
       }
-      const result = settleTable(table, before, { release, today, reason });
+      const rowReleases = table.rowFiles?.map((file) => {
+        const own = documents.find((item) => item.file === file);
+        if (!own) throw new Error(`${table.table} names ${file.name}, which has no document`);
+        return (releases.get(own) as Entity.Release).id;
+      });
+      const result = settleTable(table, before, { release, rowReleases, today, reason });
       if (typeof result === 'string') report(result);
       if (typeof result !== 'object') continue;
       if (result.isCorrected) revised = true;
@@ -209,7 +215,7 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
   // A new release is recorded when something in data/ now comes from it.
   const used = new Set([
     ...changes.map(({ after }) => after.release),
-    ...tables.map(({ release }) => release),
+    ...tables.flatMap(({ release, rowReleases = [] }) => [release, ...rowReleases]),
   ]);
   let { checkedOn } = site;
   for (const { state, release } of listed)
@@ -270,8 +276,11 @@ function identify(
   );
   const taken = new Set(known.map((release) => release.id));
   const releases = new Map<ExtractedDocument, Entity.Release>();
-  const isUsed = ({ observations = [], tables = [] }: ExtractedDocument) =>
-    observations.length + tables.length > 0;
+  const rowFiles = documents.flatMap(({ tables = [] }) =>
+    tables.flatMap((table) => table.rowFiles ?? []),
+  );
+  const isUsed = ({ file, observations = [], tables = [] }: ExtractedDocument) =>
+    observations.length + tables.length > 0 || rowFiles.includes(file);
   const isKnown = ({ sha256 }: InputFile) => known.some((release) => release.sha256 === sha256);
   const newFiles = inputs.filter(
     (file) => !isKnown(file) && documents.some((item) => item.file === file && isUsed(item)),
@@ -483,7 +492,12 @@ const describeSnapshot = ({ asOf, covers }: Pick<Entity.Table, 'asOf' | 'covers'
 function settleTable(
   { table: id, rows, asOf, covers }: ExtractedTable,
   before: Partial<Entity.Table> | undefined,
-  own: { release: Entity.Release; today: string; reason: string | undefined },
+  own: {
+    release: Entity.Release;
+    rowReleases: string[] | undefined;
+    today: string;
+    reason: string | undefined;
+  },
 ): { content: object; change: TableChange; isCorrected: boolean } | string | undefined {
   if (!before) return `there is no data/tables/${id}.json; write it by hand, with "rows": []`;
   const oldRows = Array.isArray(before.rows) ? before.rows : [];
@@ -491,7 +505,9 @@ function settleTable(
   const snapshot = describeSnapshot(period);
   const earlier = oldRows.length ? describeSnapshot(before as Entity.Table) : undefined;
   const differences = compareRows(oldRows, rows);
-  if (earlier === snapshot && !differences.length && before.release) return undefined;
+  const { rowReleases } = own;
+  const isSameOrigin = before.release && isDeepStrictEqual(before.rowReleases, rowReleases);
+  if (earlier === snapshot && !differences.length && isSameOrigin) return undefined;
 
   const notes = [...(before.notes ?? [])];
   const isCorrected = earlier === snapshot && differences.length > 0;
@@ -501,14 +517,20 @@ function settleTable(
     notes.push(`Corrected on ${formatDate(own.today)}. ${own.reason}`);
   }
   const content = { ...before, release: own.release.id };
+  delete content.rowReleases;
   delete content.asOf;
   delete content.covers;
   return {
     isCorrected,
-    content: Object.assign(content, period, { notes, rows, checkedOn: own.release.retrievedOn }),
+    content: Object.assign(content, rowReleases && { rowReleases }, period, {
+      notes,
+      rows,
+      checkedOn: own.release.retrievedOn,
+    }),
     change: {
       table: id,
       release: own.release.id,
+      ...(rowReleases && { rowReleases }),
       snapshot,
       ...(earlier && { before: earlier }),
       rows: differences,

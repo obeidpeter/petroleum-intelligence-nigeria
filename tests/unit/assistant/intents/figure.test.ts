@@ -58,7 +58,7 @@ test('every measure can be asked about with the question that the assistant offe
     for (const { measure, latest } of context.measures.values()) {
       const read = (month?: string) => short(questionFor(measure, month), context);
       assert.deepEqual(read(), ['answer', measure.id, latest]);
-      assert.deepEqual(read('2026-08'), ['answer', measure.id, '2026-08']);
+      assert.deepEqual(read(latest), ['answer', measure.id, latest]);
     }
 });
 
@@ -176,7 +176,7 @@ test('a word about how final a figure is has to be true of it', () => {
 });
 
 test('a question what something is gets no figure, unless a word asks for one', () => {
-  for (const question of ['What is condensate?', 'what is crude oil'])
+  for (const question of ['What is condensate?', 'what is crude oil', 'What is gas flaring?'])
     assert.notEqual(ask(question).kind, 'answer', question);
   for (const question of [
     'condensate in June',

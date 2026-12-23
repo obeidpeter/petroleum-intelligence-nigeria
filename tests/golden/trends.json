@@ -260,8 +260,7 @@
   {
     "id": "trends-016",
     "question": "Show gas production since 2021",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -280,8 +279,7 @@
   {
     "id": "trends-017",
     "question": "Oil production over the last 12 months",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",

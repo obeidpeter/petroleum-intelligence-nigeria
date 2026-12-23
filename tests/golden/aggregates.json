@@ -524,8 +524,7 @@
   {
     "id": "aggregates-029",
     "question": "What was the highest oil production month in 2025?",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -539,8 +538,7 @@
   {
     "id": "aggregates-030",
     "question": "Average oil production in 2025",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -554,8 +552,7 @@
   {
     "id": "aggregates-031",
     "question": "Total gas produced in 2025",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
