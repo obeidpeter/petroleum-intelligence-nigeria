@@ -17,11 +17,21 @@
 .dated-list-time {
   display: block;
 }
+.dated-list-entry {
+  max-width: var(--measure);
+}
+/* where a text follows, the title has to stand out from it */
+.dated-list-name {
+  font-weight: 600;
+}
 .dated-list-away,
+.dated-list-who,
+.dated-list-rule,
 .dated-list-about {
   font-size: var(--t-note);
   line-height: 1.45;
 }
+.dated-list-rule,
 .dated-list-about {
   color: var(--ink-2);
 }
