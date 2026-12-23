@@ -1,0 +1,7 @@
+.document-list {
+  padding-left: 1.3rem;
+  margin: 0.45rem 0;
+}
+.document-list li + li {
+  margin-top: 0.35rem;
+}

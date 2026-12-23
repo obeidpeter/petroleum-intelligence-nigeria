@@ -103,35 +103,53 @@ async function bundle(options: Omit<esbuild.BuildOptions, 'metafile' | 'write'>)
 }
 
 async function bundleClient() {
+  const entryPoint = 'src/web/main.tsx';
   const { outputs, maps, files } = await bundle({
-    entryPoints: { app: 'src/web/main.ts', styles: 'src/web/styles/index.css' },
+    entryPoints: { app: entryPoint },
     outdir: 'assets',
     entryNames: '[name]-[hash]',
     platform: 'browser',
     minify: true,
   });
-  const nameOf = (entryPoint: string) => {
-    const output = Object.entries(outputs).find(([, item]) => item.entryPoint === entryPoint);
-    if (!output) throw new Error(`esbuild wrote no file for ${entryPoint}`);
-    return '/' + output[0];
-  };
+  const main = Object.entries(outputs).find(([, output]) => output.entryPoint === entryPoint);
+  // The styles are collected from the components that import them.
+  if (!main?.[1].cssBundle) throw new Error(`esbuild wrote no script or styles for ${entryPoint}`);
   return {
     assets: files,
     maps,
-    names: { script: nameOf('src/web/main.ts'), styles: nameOf('src/web/styles/index.css') },
+    names: { script: `/${main[0]}`, styles: `/${main[1].cssBundle}` },
   };
 }
 
-/** Puts the hashed file names into the page. */
-async function homePage(names: Record<string, string>): Promise<Buffer> {
-  const template = await readFile(join(root, 'src/web/index.html'), 'utf8');
-  const page = template.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => {
-    const name = names[key];
-    if (!name) throw new Error(`src/web/index.html: unknown placeholder ${placeholder}`);
-    return name;
+/** Bundles a browser module and loads it into Node, which cannot read TSX or import styles. */
+export async function importWebModule<T>(entryPoint: string): Promise<T> {
+  const { files } = await bundle({
+    entryPoints: [entryPoint],
+    outdir: 'web-module',
+    platform: 'node',
+    loader: { '.css': 'empty' },
+    sourcemap: false,
   });
-  for (const [key, name] of Object.entries(names))
-    if (!page.includes(name)) throw new Error(`src/web/index.html does not use {{${key}}}`);
+  const code = files[0]?.content.toString('base64');
+  return (await import(`data:text/javascript;base64,${code}`)) as T;
+}
+
+/** Fills in the hashed file names and the frame of the page. */
+async function homePage(names: { script: string; styles: string }): Promise<Buffer> {
+  const { default: renderFrame } = await importWebModule<{ default: () => string }>(
+    'src/web/prerender.tsx',
+  );
+  const values: Record<string, string> = { ...names, app: renderFrame() };
+  const template = await readFile(join(root, 'src/web/index.html'), 'utf8');
+  const used = new Set<string>();
+  const page = template.replace(/\{\{(\w+)\}\}/g, (placeholder, key: string) => {
+    const value = values[key];
+    if (!value) throw new Error(`src/web/index.html: unknown placeholder ${placeholder}`);
+    used.add(key);
+    return value;
+  });
+  for (const key of Object.keys(values))
+    if (!used.has(key)) throw new Error(`src/web/index.html does not use {{${key}}}`);
   return Buffer.from(page);
 }
 

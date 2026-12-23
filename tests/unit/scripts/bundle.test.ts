@@ -52,6 +52,15 @@ test('the page links hashed files that the worker serves, with maps kept apart',
   }
 });
 
+test('the page shows the navigation before its script has run', async () => {
+  const { default: worker } = (await import(
+    pathToFileURL(join(outDir, 'server/index.js')).href
+  )) as { default: WorkerModule };
+  const page = await (await worker.fetch(new Request('https://site.example/'))).text();
+  assert.match(page, /<nav aria-label="Main navigation">.*Evidence assistant<\/a>/s);
+  assert.match(page, /<main[^>]*><p class="loading" role="status">Loading/);
+});
+
 test('invalid data stops the build and removes the earlier output', async () => {
   const dataDir = join(folder, 'data');
   const failingOut = join(folder, 'failing');
