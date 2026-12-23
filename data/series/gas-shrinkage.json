@@ -14,7 +14,7 @@
   "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. Some provisional months show zero or almost zero, which is not used as a figure. For six months of 2023 the gas utilised, the gas flared and the shrinkage come to slightly more than the production.",
   "partOf": "gas",
   "smallChange": 1000,
-  "display": { "unit": "MMSCF", "divisor": 1, "digits": 2, "order": 46, "icon": "gas" },
+  "display": { "unit": "MMSCF", "divisor": 1, "digits": 2, "order": 28, "icon": "gas" },
   "cadence": { "lagDays": 14 },
   "observations": [
     { "period": "2021-01", "value": 1370.1, "status": "reported", "release": "nuprc-gas-2021" },

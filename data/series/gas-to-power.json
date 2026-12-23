@@ -13,7 +13,7 @@
   "description": "Natural gas delivered to power plants on an average day of the month.",
   "method": "The three groups of users add up to much less than gas supply. Most of the difference is gas for the plant that exports LNG. The newest fact sheets also list a plant that makes liquid fuels from gas, and put the rest down to shrinkage. Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
-  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 41 },
+  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 61 },
   "cadence": { "lagDays": 15 },
   "observations": [
     {

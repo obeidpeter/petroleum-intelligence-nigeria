@@ -18,7 +18,7 @@
     "divisor": 1000,
     "digits": 3,
     "perDay": true,
-    "order": 3,
+    "order": 20,
     "kpi": true,
     "icon": "gas"
   },

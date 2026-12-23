@@ -12,7 +12,7 @@
   "source": "nmdpra-monthly-factsheet",
   "description": "Average petrol stock during the month, given as the number of days of consumption it would cover. NMDPRA compares the figure with a threshold of 30 days. It adds stock on land and on ships offshore.",
   "method": "The issues for December 2025 and January 2026 leave out petrol that one refinery held for the domestic market. It is included from February 2026, so the months before and after cannot be compared. Each month has the figure of the newest fact sheet that prints it.",
-  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 24 },
+  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 44 },
   "cadence": { "lagDays": 15 },
   "observations": [
     {

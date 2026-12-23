@@ -12,7 +12,7 @@
   "source": "nmdpra-monthly-factsheet",
   "description": "Average aviation fuel stock during the month, given as the number of days of consumption it would cover. NMDPRA compares the figure with a threshold of 30 days.",
   "method": "Months up to June 2026 are in whole days, because the early issues print no decimals. From February 2026 the figure includes what one refinery holds, and part of that is waiting for export. The number of days can therefore be far above what is on hand for flights from Nigeria. Each month has the figure of the newest fact sheet that prints it.",
-  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 32 },
+  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 52 },
   "cadence": { "lagDays": 15 },
   "observations": [
     {

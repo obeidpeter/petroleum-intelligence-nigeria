@@ -206,8 +206,10 @@ test('the public dataset stays the same when records are added', () => {
     });
   const cites = [{ source: 'test-cited' }];
   add<Entity.Term>(paths.term, { id: 'test-term', term: 'Test term', aliases: [], cites });
+  const { display } = files['series/gas.json'] as Entity.Series;
   add<Entity.Series>('series/gas.json', {
     id: 'test-series',
+    display: { ...display, order: 999 },
     name: 'Test series',
     shortName: 'Test series',
     aliases: [],

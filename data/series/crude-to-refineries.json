@@ -17,7 +17,7 @@
   "source": "nmdpra-monthly-factsheet",
   "description": "Crude oil received by refineries in Nigeria on an average day of the month, imported crude included.",
   "method": "It counts deliveries, and not the crude that was refined. A refinery can use oil from its tanks or add to them. Each month has the figure of the newest fact sheet that prints it.",
-  "display": { "unit": "mb/d", "divisor": 1, "digits": 3, "order": 50 },
+  "display": { "unit": "mb/d", "divisor": 1, "digits": 3, "order": 70 },
   "cadence": { "lagDays": 15 },
   "observations": [
     {

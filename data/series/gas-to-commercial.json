@@ -13,7 +13,7 @@
   "description": "Natural gas delivered to commercial users on an average day of the month. The fact sheets do not say which users this group covers.",
   "method": "Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
-  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 42 },
+  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 62 },
   "cadence": { "lagDays": 15 },
   "observations": [
     {

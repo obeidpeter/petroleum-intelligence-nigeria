@@ -14,7 +14,7 @@
   "method": "Imports come in few cargoes, so months differ a lot. Zero means that the fact sheet reports no imports for the month. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
   "partOf": "lpg-supply",
   "smallChange": 1.5,
-  "display": { "unit": "thousand tonnes a day", "divisor": 1, "digits": 1, "order": 35 },
+  "display": { "unit": "thousand tonnes a day", "divisor": 1, "digits": 1, "order": 55 },
   "cadence": { "lagDays": 15 },
   "observations": [
     {

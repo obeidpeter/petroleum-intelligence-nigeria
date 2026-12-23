@@ -18,7 +18,7 @@
     "divisor": 1000,
     "digits": 3,
     "perDay": true,
-    "order": 43,
+    "order": 25,
     "icon": "gas"
   },
   "cadence": { "lagDays": 14 },

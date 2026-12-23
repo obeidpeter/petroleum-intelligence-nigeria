@@ -999,6 +999,11 @@ const faults: Fault[] = [
     /2025-01: the month appears twice/,
   ],
   [
+    'two series in one place of the list',
+    gas((series) => (series.display.order = 1)),
+    /display\.order: the place 1 is taken twice/,
+  ],
+  [
     'a negative figure',
     crude((series) => (row(series).value = -5)),
     /observations\[0\]\.value: Too/,

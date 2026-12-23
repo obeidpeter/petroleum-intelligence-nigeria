@@ -24,7 +24,7 @@
     "unit": "m b/d",
     "divisor": 1000,
     "digits": 3,
-    "order": 1,
+    "order": 10,
     "kpi": true,
     "icon": "oil"
   },
