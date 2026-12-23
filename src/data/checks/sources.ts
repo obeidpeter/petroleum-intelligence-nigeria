@@ -58,6 +58,8 @@ export function checkTerms(data: Parsed, report: Report) {
     for (const record of data[folder])
       allowFigures(record.source, fileOf(folder, record), 'source');
   for (const block of data.blocks) allowRows(block.source, fileOf('blocks', block), 'source');
+  for (const [index, { source }] of (data.ground?.madeFrom ?? []).entries())
+    allowRows(source, 'geo/ground.json', `madeFrom[${index}].source`);
   for (const route of data.routes)
     route.costs.forEach(({ source, basis }, index) => {
       if (basis !== 'quote')

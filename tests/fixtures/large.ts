@@ -227,6 +227,10 @@ const states = JSON.parse(
   readFileSync(new URL('../../data/states.json', import.meta.url), 'utf8'),
 ) as Entity.State[];
 
+const ground = JSON.parse(
+  readFileSync(new URL('../../data/geo/ground.json', import.meta.url), 'utf8'),
+) as Entity.Ground;
+
 const outlines: Entity.Boundaries['features'] = states
   .filter(({ id }) => id !== 'rivers')
   .map(({ boundaryName }, index) => {
@@ -278,6 +282,10 @@ export function makeLargeFiles(): DataFiles {
   files['states.json'] = states;
   (files['geo/boundary.json'] as Entity.Boundary).unitCount = states.length;
   (files['geo/states.geojson'] as Entity.Boundaries).features.push(...outlines);
+  files['geo/ground.json'] = {
+    ...ground,
+    madeFrom: (files['geo/ground.json'] as Entity.Ground).madeFrom,
+  } satisfies Entity.Ground;
   files['sources/round.json'] = {
     ...source,
     id: 'round',

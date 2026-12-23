@@ -64,6 +64,11 @@ export function findReferences(data: Parsed): References {
   };
 
   from('geo/boundary.json').refer('sources', data.boundary?.source, 'source');
+  const ground = from('geo/ground.json');
+  data.ground?.madeFrom.forEach(({ source }, index) =>
+    ground.refer('sources', source, `madeFrom[${index}].source`),
+  );
+  data.ground?.states.forEach(({ id }, index) => ground.refer('states', id, `states[${index}].id`));
   const site = from('site.json');
   site.referToAll('sources', data.site?.listedSources, 'listedSources');
   site.referToAll('series', data.site?.awaitingRelease, 'awaitingRelease');

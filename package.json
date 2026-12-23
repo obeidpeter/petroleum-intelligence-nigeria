@@ -12,6 +12,7 @@
     "gallery": "DEV_PAGES=tests/fixtures/pages node scripts/dev.ts",
     "validate": "node scripts/validate.ts",
     "import": "node scripts/import.ts",
+    "ground": "node scripts/ground.ts",
     "ingest": "node scripts/generate.ts && node scripts/ingest.ts",
     "due": "node scripts/due.ts",
     "check:links": "node scripts/check-links.ts",
@@ -50,6 +51,7 @@
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0",
+    "world-atlas": "^2.0.2",
     "zod": "^4.6.7"
   },
   "overrides": {
