@@ -2,6 +2,8 @@
 
 Every published figure comes from a file of a publisher, read by a script in `scripts/ingest/`. One command compares a new file with `data/` and shows what would change. It never downloads anything.
 
+`npm run due` lists the files that are expected, the page of each and the command that loads it. The issue with the label `weekly-look` on GitHub says the same every Monday.
+
 ## Load next month's file
 
 1. **Download the file in a browser.** Go to the page of the publisher that the source in `data/sources/` links to. NUPRC and NCDMB do not allow automated downloads, so do not use a script for theirs. Save the file itself and not the page that shows it. Copy the address of the file and note the day.
