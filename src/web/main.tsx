@@ -1,8 +1,8 @@
 // The shared styles come first, so that the components and pages can override them.
-import './styles/tokens.css';
-import './styles/base.css';
-import './styles/cards.css';
-import './styles/controls.css';
+import './app/styles/tokens.css';
+import './app/styles/base.css';
+import './app/styles/cards.css';
+import './app/styles/controls.css';
 import { hydrate } from 'preact';
 import { App } from './app/app.tsx';
 
