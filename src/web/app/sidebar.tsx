@@ -32,7 +32,7 @@ export function Sidebar({ current, open, elementRef }: SidebarProps) {
       <div class="sidebar-foot">
         <span class="pulse" />
         <div>
-          Ministry review pilot<small>Public data edition</small>
+          Independent pilot<small>Public data edition</small>
         </div>
       </div>
     </aside>
