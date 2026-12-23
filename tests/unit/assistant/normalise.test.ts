@@ -115,6 +115,18 @@ test('short forms of time are read, also without a space', () => {
   );
 });
 
+test('a misspelt month is corrected beside words that need a date', () => {
+  const cases: Record<string, string> = {
+    'crude oil june vs agust': 'august',
+    'crude oil june compared with agust': 'august',
+    'crude oil in june, agust and october': 'august',
+    'crude oil octobr in barrels': 'october',
+    // A name of a person or a place is no month.
+    'who is Jude agust': 'agust',
+  };
+  for (const [text, month] of Object.entries(cases)) assert.ok(read(text).includes(month), text);
+});
+
 test('a misspelt word is corrected and remembered', () => {
   const { tokens } = readQuestion('Crde oil prodction in Agust', largeContext.lexicon);
   assert.deepEqual(
