@@ -1,3 +1,4 @@
+import { linkAddress } from '../../shared/links.ts';
 import type { PageModule } from '../lib/page.ts';
 
 export interface NavigationItem {
@@ -29,3 +30,20 @@ export function navigationFor(
           : {}),
     }));
 }
+
+export interface FooterLink {
+  label: string;
+  /** A site link, such as "sources". */
+  to: string;
+}
+
+const footerLinks: readonly FooterLink[] = [
+  { label: 'About and method', to: 'about' },
+  { label: 'Data and sources', to: 'sources' },
+  { label: 'What changed', to: 'changes' },
+  { label: 'Report an error', to: 'guide/about-corrections' },
+];
+
+/** The links at the end of every page, to the pages that exist. */
+export const footerLinksFor = (exists: (path: string) => boolean): FooterLink[] =>
+  footerLinks.filter(({ to }) => exists(linkAddress(to).split('#')[0] ?? ''));

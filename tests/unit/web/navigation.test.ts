@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { navigationFor } from '../../../src/web/shell/navigation.ts';
+import { footerLinksFor, navigationFor } from '../../../src/web/shell/navigation.ts';
 
 const pages = [
   { id: 'home', paths: ['/'] },
@@ -29,4 +29,15 @@ test('the page itself and the page above it are marked', () => {
   assert.deepEqual(current('/business/lpg-distribution'), ['business true']);
   assert.deepEqual(current('/businesses'), []);
   assert.deepEqual(current('/'), []);
+});
+
+test('the footer leads only to pages that exist', () => {
+  const links = (...paths: string[]) => footerLinksFor((path) => paths.includes(path));
+  assert.deepEqual(links(), []);
+  // Mistakes are reported in a section of the page about the site.
+  assert.deepEqual(
+    links('/about').map(({ to }) => to),
+    ['about', 'guide/about-corrections'],
+  );
+  assert.equal(links('/about', '/sources', '/changes').length, 4);
 });

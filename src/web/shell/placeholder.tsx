@@ -1,9 +1,15 @@
-// Stands in for the header and the footer until they are designed.
+// Stands in for header.tsx and footer.tsx, with the same props, until they are designed.
 import { formatDate } from '../../shared/format.ts';
 import { SiteLink } from '../components/link/site-link.tsx';
-import type { NavigationItem } from './navigation.ts';
+import type { FooterLink, NavigationItem } from './navigation.ts';
 
-export const Header = ({ navigation }: { navigation: readonly NavigationItem[] }) => (
+interface HeaderProps {
+  navigation: readonly NavigationItem[];
+  /** False while the site has no search page. */
+  canSearch: boolean;
+}
+
+export const Header = ({ navigation, canSearch }: HeaderProps) => (
   <header class="page">
     <p>
       <SiteLink to="home">Petroleum Intelligence Nigeria</SiteLink>
@@ -17,17 +23,34 @@ export const Header = ({ navigation }: { navigation: readonly NavigationItem[] }
             </SiteLink>
           </li>
         ))}
+        {canSearch && (
+          <li>
+            <SiteLink to="search">Search</SiteLink>
+          </li>
+        )}
       </ul>
     </nav>
   </header>
 );
 
-export const Footer = ({ checkedOn }: { checkedOn: string }) => (
+interface FooterProps {
+  checkedOn: string;
+  links: readonly FooterLink[];
+}
+
+export const Footer = ({ checkedOn, links }: FooterProps) => (
   <footer class="page">
     <p>
       Petroleum Intelligence Nigeria is an independent reference. It is not a government site and
       has no link to any regulator. The publishers’ own documents are the official record.
     </p>
+    <ul>
+      {links.map(({ label, to }) => (
+        <li key={to}>
+          <SiteLink to={to}>{label}</SiteLink>
+        </li>
+      ))}
+    </ul>
     <p>Sources checked {formatDate(checkedOn)}</p>
   </footer>
 );

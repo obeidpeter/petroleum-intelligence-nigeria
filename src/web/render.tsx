@@ -20,7 +20,7 @@ import { makeSearch } from './lib/search.ts';
 import { makeSite } from './lib/site.ts';
 import features from './pages/index.gen.ts';
 import { Document } from './shell/document.tsx';
-import { navigationFor } from './shell/navigation.ts';
+import { footerLinksFor, navigationFor } from './shell/navigation.ts';
 import { NotFoundPage } from './shell/not-found.tsx';
 import { ProblemPage } from './shell/problem.tsx';
 
@@ -151,8 +151,7 @@ export function renderNotFound(
     description: 'There is no page of this site at this address.',
   };
   const navigation = navigationFor(pages, '');
-  const canSearch = findPlace(linkAddress('search')) !== undefined;
-  const content = <NotFoundPage navigation={navigation} canSearch={canSearch} />;
+  const content = <NotFoundPage navigation={navigation} canSearch={canSearch()} />;
   return write({ url, data, now, files }, head, content);
 }
 
@@ -168,6 +167,9 @@ export function renderProblem(
   return write({ url, data, now, files }, head, <ProblemPage {...problem} />);
 }
 
+const exists = (path: string) => findPlace(path) !== undefined;
+const canSearch = () => exists(linkAddress('search'));
+
 function write(
   { url, data, now, files }: Visit,
   { title, description }: { title: string; description: string },
@@ -182,6 +184,8 @@ function write(
           description={description}
           files={files}
           navigation={navigationFor(pages, url.pathname)}
+          canSearch={canSearch()}
+          footerLinks={footerLinksFor(exists)}
           today={dateInLagos(now)}
           checkedOn={data.site.checkedOn}
           address={url.href}

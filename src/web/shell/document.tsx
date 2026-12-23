@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { formatDate } from '../../shared/format.ts';
 import type { ClientFiles } from '../../shared/rendering.ts';
 import { JumpLink } from '../components/link/site-link.tsx';
-import type { NavigationItem } from './navigation.ts';
+import type { FooterLink, NavigationItem } from './navigation.ts';
 import { Footer, Header } from './placeholder.tsx';
 
 export const siteName = 'Petroleum Intelligence Nigeria';
@@ -12,6 +12,9 @@ interface Props {
   description: string;
   files: ClientFiles;
   navigation: readonly NavigationItem[];
+  /** False while the site has no search page. */
+  canSearch: boolean;
+  footerLinks: readonly FooterLink[];
   /** The date in Lagos for which the page was worked out. */
   today: string;
   /** The day on which the figures were last checked. */
@@ -27,6 +30,8 @@ export function Document({
   description,
   files: { firstPaint, styles, main },
   navigation,
+  canSearch,
+  footerLinks,
   today,
   checkedOn,
   address,
@@ -59,7 +64,7 @@ export function Document({
         <JumpLink class="skip" to="main">
           Skip to the page
         </JumpLink>
-        <Header navigation={navigation} />
+        <Header navigation={navigation} canSearch={canSearch} />
         <main id="main" tabindex={-1} class="page">
           <p class="print-only note">
             {siteName}. Independent reference, not a government publication. Sources checked{' '}
@@ -67,7 +72,7 @@ export function Document({
           </p>
           {children}
         </main>
-        <Footer checkedOn={checkedOn} />
+        <Footer checkedOn={checkedOn} links={footerLinks} />
       </body>
     </html>
   );
