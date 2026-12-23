@@ -46,11 +46,11 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   files.add('/', await homePage(client.names), 'index.html');
   files.add(notFoundPage, await fillTemplate('not-found.html', { styles: client.names.styles }));
   for (const asset of client.assets) files.add(asset.name, asset.content);
+  files.add('/data/public.json', Buffer.from(JSON.stringify(publicDataset(data))));
   files.add('/data/nigeria-adm1.geojson', Buffer.from(JSON.stringify(data.boundaries)));
   await files.addFolder(join(root, 'public'));
 
   const worker = await bundleWorker({
-    'virtual:dataset': { contents: JSON.stringify(publicDataset(data)), loader: 'json' },
     // Takes no space in the worker until something imports it.
     'virtual:site-data': { contents: JSON.stringify(siteData(data)), loader: 'json' },
     'virtual:static-files': { contents: files.toModule(), loader: 'js' },

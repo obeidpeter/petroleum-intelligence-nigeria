@@ -1,6 +1,5 @@
 import type { Dataset } from '../shared/types.ts';
 import { ask } from './handlers/ask.ts';
-import { dataset } from './handlers/dataset.ts';
 import { notFound } from './handlers/not-found.ts';
 import { permissions } from './handlers/permissions.ts';
 import { restrictedCheck } from './handlers/restricted-check.ts';
@@ -33,7 +32,6 @@ type Methods = { GET?: Handler; POST?: Handler };
 
 /** A GET route also answers HEAD, and every route answers OPTIONS. */
 const routes: Record<string, Methods> = {
-  '/data/public.json': { GET: dataset },
   '/api/permissions': { GET: permissions },
   '/api/restricted-check': { GET: restrictedCheck },
   '/api/ask': { POST: ask },

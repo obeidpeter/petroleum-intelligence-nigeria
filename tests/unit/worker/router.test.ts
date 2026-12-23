@@ -8,6 +8,7 @@ const worker = createWorker({
   dataset: makeDataset(),
   files: {
     '/': { type: 'text/html; charset=UTF-8', hash: 'a', body: '<p>₦</p>' },
+    '/data/public.json': { type: 'application/json; charset=UTF-8', hash: 'd', body: '{}' },
     '/404.html': { type: 'text/html; charset=UTF-8', hash: 'c', body: '<h1>Not found</h1>' },
     '/image.png': { type: 'image/png', hash: 'b', body: image },
   },
@@ -176,6 +177,7 @@ test('every response has the security headers', async () => {
     'wrong method': await send('/', { method: 'POST' }),
     options: await send('/', { method: 'OPTIONS' }),
     head: await send('/', { method: 'HEAD' }),
+    'not modified': await send('/', { headers: { 'if-none-match': '*' } }),
   };
   for (const [name, { headers }] of Object.entries(responses)) {
     const policy = headers.get('content-security-policy') ?? '';
