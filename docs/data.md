@@ -50,6 +50,8 @@ The status `not-applicable` also allows `link` only. It is for a page that the s
 
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement. With any other status the build leaves the statement out of the worker, so no page can show it.
 
+`link.status` says what the last check of the address found: `ok`, `dead` or `unreachable`. It is `by-hand` where the publisher asks automated tools to stay out, and `checkedOn` is then the day on which a person last opened the address. A test compares these sources with the list in `scripts/check-links.config.ts`.
+
 ## Figures and where they come from
 
 Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.
