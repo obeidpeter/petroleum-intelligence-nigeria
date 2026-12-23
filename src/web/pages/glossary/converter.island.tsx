@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { formatAnySize } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { Button } from '../../components/button/button.tsx';
@@ -6,6 +6,7 @@ import { SelectField, TextField } from '../../components/field/field.tsx';
 import { Notice } from '../../components/notice/notice.tsx';
 import { SourceLink, type CitedSource } from '../../components/source/source.tsx';
 import { useAddress } from '../../lib/address.ts';
+import { useAnnouncement } from '../../lib/announcement.ts';
 import {
   barrelsInTonne,
   convert,
@@ -60,6 +61,7 @@ export default function Converter({ sources, filters, ...start }: ConverterProps
     number === undefined
       ? amountRule
       : `${subject}: ${mainResults(number, unit).map(inWords).join(', or ')}.`,
+    pause,
   );
   return (
     <form
@@ -135,21 +137,6 @@ const inWords = (result: Converted) => {
   const { one, many } = units[result.unit];
   return `${amountOf(result)} ${result.value === 1 ? one : many}`;
 };
-
-/** A text for screen readers, which hear it when it has changed and then stayed the same. */
-function useAnnouncement(text: string): string {
-  const [heard, setHeard] = useState('');
-  const last = useRef(text);
-  useEffect(() => {
-    if (text === last.current) return;
-    const timer = setTimeout(() => {
-      last.current = text;
-      setHeard(text);
-    }, pause);
-    return () => clearTimeout(timer);
-  }, [text]);
-  return heard;
-}
 
 type Sources = ConverterProps['sources'];
 
