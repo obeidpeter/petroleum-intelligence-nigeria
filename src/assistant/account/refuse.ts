@@ -1,7 +1,7 @@
 // What to say when no intent may answer. It names the words that stood in the way and links what was
 // recognised, so the visitor can go on from there or put the question differently.
 import type { Context, Draft, Option, ParsedQuery, Span, TaggedQuestion } from '../contract.ts';
-import { linkToRecord } from '../respond/links.ts';
+import { linksToNamed } from '../respond/links.ts';
 import { listOf, nameInText, questionFor } from '../respond/words.ts';
 import { spansOf, surfaceOf } from '../taggers/span.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
@@ -35,22 +35,6 @@ const measuresIn = (question: TaggedQuestion): string[] =>
       value.ids.length === 1 && !value.partial ? value.ids : [],
     ),
   );
-
-/** Links to the records that the question names. Measures get theirs in respond(). */
-function linksIn({ spans }: TaggedQuestion, context: Context): NonNullable<Draft['links']> {
-  const links = spans.flatMap((span) => {
-    if (span.confidence < 0.5) return [];
-    const [kind, ids]: [Parameters<typeof linkToRecord>[0], readonly string[]] | [undefined, []] =
-      span.type === 'entity'
-        ? [span.value.kind, span.value.ids]
-        : span.type === 'place' && span.value.kind === 'state'
-          ? ['state', [span.value.id]]
-          : [undefined, []];
-    const [id, ...others] = ids;
-    return (kind && id !== undefined && !others.length && linkToRecord(kind, id, context)) || [];
-  });
-  return [...new Map(links.map((link) => [link.to, link])).values()].slice(0, 4);
-}
 
 /** For a question with words that no answer takes into account. */
 export function refuse(
@@ -99,7 +83,7 @@ export function refuse(
       ...understood(question, blocking),
       ...whatToAsk(measures, context, day && !another ? dayIn(day)?.month : undefined),
     ],
-    links: linksIn(question, context),
+    links: linksToNamed(question, context),
   };
 }
 
@@ -193,6 +177,6 @@ export function notUnderstood(question: TaggedQuestion, context: Context): Draft
       },
       ...whatToAsk(measures, context),
     ],
-    links: linksIn(question, context),
+    links: linksToNamed(question, context),
   };
 }

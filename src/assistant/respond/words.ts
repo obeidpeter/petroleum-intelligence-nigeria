@@ -5,6 +5,8 @@ import type { Measure } from '../../shared/measures.ts';
 import type { Calculation, OperationValue, PeriodValue, SeriesView } from '../contract.ts';
 import type { Change } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
+import { isActivity } from '../lexicon/roots.ts';
+import { quantityWords } from '../lexicon/words.ts';
 
 /** "a", "a and b", "a, b and c". */
 export function listOf(items: readonly string[], joint = 'and'): string {
@@ -20,6 +22,24 @@ export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
   /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(shortName)
     ? shortName[0]?.toLowerCase() + shortName.slice(1)
     : shortName;
+
+/**
+ * The name with what is measured, for a sentence in which "crude oil fell" could be its price or its
+ * stock: "crude oil production", "domestic gas sales", "petrol stock".
+ */
+export function measureInText(measure: Pick<Measure, 'name' | 'shortName' | 'group'>): string {
+  const saysWhat = (name: string) =>
+    !/[,(]/.test(name) &&
+    name
+      .toLowerCase()
+      .split(' ')
+      .some((word) => isActivity(word) || quantityWords.has(word));
+  const { name, shortName, group } = measure;
+  if (saysWhat(shortName)) return nameInText(measure);
+  if (saysWhat(name)) return nameInText({ shortName: name });
+  const isOutput = group === 'Oil production' && !shortName.includes('(');
+  return `${nameInText(measure)}${isOutput ? ' production' : ''}`;
+}
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
@@ -77,9 +97,17 @@ export function periodText(
   return !period && isAll && months.length > 1 ? `${names}, every month on this site` : names;
 }
 
+/** "Rivers State", where the records say "Rivers", so that nobody thinks of water. */
+export const stateText = (name: string): string =>
+  /Territory$/.test(name) ? name : `${name} State`;
+
 /** "Oil and condensate, November 2026." The first line of almost every answer about figures. */
 export const headline = (subject: string, period: string): string =>
   `${upperFirst(subject)}${period ? `, ${period}` : ''}`;
+
+/** "June to August 2026" and "December 2025 to January 2026", also for two months side by side. */
+export const fromTo = (from: string, to: string): string =>
+  `${from.slice(0, 4) === to.slice(0, 4) ? formatPeriod(from).slice(0, -5) : formatPeriod(from)} to ${formatPeriod(to)}`;
 
 const operationNames: Record<Exclude<OperationValue['name'], 'unsupported'>, string> = {
   compare: 'Comparison of',

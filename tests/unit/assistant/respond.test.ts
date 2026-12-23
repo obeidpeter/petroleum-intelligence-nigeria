@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Block, Calculation, Draft, SeriesView } from '../../../src/assistant/contract.ts';
+import type {
+  Block,
+  Calculation,
+  Draft,
+  DraftBlock,
+  SeriesView,
+} from '../../../src/assistant/contract.ts';
 import { compare, latest, mean, point, trend } from '../../../src/assistant/engine/index.ts';
-import { contextFor } from '../../../src/assistant/pipeline.ts';
+import { contextFor, readAndTag } from '../../../src/assistant/pipeline.ts';
 import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
-import { linkToRecord } from '../../../src/assistant/respond/links.ts';
+import { linksToNamed, linkToRecord } from '../../../src/assistant/respond/links.ts';
 import {
   inDisplayUnit,
   monthsTable,
@@ -15,8 +21,10 @@ import {
 import {
   changeText,
   figure,
+  fromTo,
   headline,
   listOf,
+  measureInText,
   nameInText,
   operationHeadline,
   periodText,
@@ -24,10 +32,12 @@ import {
   recordHeadline,
   resultText,
   sayResult,
+  stateText,
 } from '../../../src/assistant/respond/words.ts';
+import type { Measure } from '../../../src/shared/measures.ts';
 import { periodRange } from '../../../src/shared/periods.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { largeContext, largeData, today } from '../../fixtures/assistant.ts';
+import { largeContext, largeData, realContext, today } from '../../fixtures/assistant.ts';
 import { makeView } from '../../fixtures/view.ts';
 
 const view = (id: string) => largeContext.measures.get(id) as SeriesView;
@@ -177,11 +187,54 @@ test('notes on months and the method of a series are added to every answer', () 
   assert.deepEqual(shut({ ...mean(own, months), months: ['2026-04'] }), [
     'There is one note on the other months.',
   ]);
+  // What the reply has said itself is not said again.
+  const said = (block: DraftBlock) =>
+    respond(
+      { ...good(), blocks: [block], results: [mean(own, months)] },
+      { corrections: [], notUsed: [] },
+      withNotes,
+    ).blocks;
+  const shutIn = {
+    type: 'text',
+    label: 'Why',
+    text: 'One terminal shut. It is open again.',
+  } as const;
+  assert.deepEqual(label(said(shutIn), 'Notes'), []);
+  const items = [{ text: 'May 2026: 1.00 kb/d. Was lower at first.' }];
+  const inList = said({ type: 'list', label: 'Months', items });
+  assert.deepEqual(label(inList, 'Revisions'), []);
+  assert.equal(label(inList, 'Notes').length, 1);
   // With several measures, each note says whose it is.
   const gas = withNotes.measures.get('gas') as SeriesView;
   assert.deepEqual(label(run([point(own, '2026-06'), point(gas, '2026-06')]), 'Notes'), [
     'Crude oil only, June 2026: One terminal shut.',
   ]);
+});
+
+test('the names of measures, states and times in a sentence', () => {
+  const nameOf = (id: string) => measureInText(realContext.measures.get(id)?.measure as Measure);
+  // "Crude oil fell" could be about its price, so the name says what is measured.
+  assert.equal(nameOf('crude'), 'crude oil production');
+  assert.equal(nameOf('combined'), 'oil and condensate production');
+  assert.equal(nameOf('domestic'), 'domestic gas sales');
+  assert.equal(nameOf('petrol-stock-days'), 'petrol stock');
+  assert.equal(nameOf('price-crude'), 'Bonny Light price');
+  assert.equal(nameOf('rigs-active'), 'active rigs');
+  assert.equal(nameOf('condensate-share'), 'condensate share');
+  assert.equal(stateText('Rivers'), 'Rivers State');
+  assert.equal(stateText('Federal Capital Territory'), 'Federal Capital Territory');
+  assert.equal(fromTo('2026-06', '2026-08'), 'June to August 2026');
+  assert.equal(fromTo('2025-12', '2026-01'), 'December 2025 to January 2026');
+});
+
+test('the records that a question names are linked, at most four', () => {
+  const linked = (text: string) =>
+    linksToNamed(readAndTag(text, realContext), realContext).map(({ to }) => to);
+  const all = linked('Did Bonga in Rivers produce more than Agbami?');
+  assert.ok(all.some((to) => to.endsWith('/bonga')) && all.some((to) => to.endsWith('/rivers')));
+  assert.deepEqual(linked('Bonga, Bonga and Bonga').length, 1);
+  assert.ok(linked('Bonga, Agbami, Egina, Akpo, Erha and Usan').length <= 4);
+  assert.deepEqual(linked('How are you?'), []);
 });
 
 test('corrections and unused words are part of the interpretation', () => {
