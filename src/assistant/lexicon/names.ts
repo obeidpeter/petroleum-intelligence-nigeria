@@ -1,6 +1,6 @@
 import { oncePer } from '../../shared/once.ts';
 import type { Lexicon, Token } from '../contract.ts';
-import { applySynonyms, startsSynonym } from '../normalise/synonyms.ts';
+import { applySynonyms, hasSynonym } from '../normalise/synonyms.ts';
 import { tokenise } from '../normalise/tokenise.ts';
 import { namesQuantity } from './roots.ts';
 import { figureWords, linkingWords, smallWords } from './words.ts';
@@ -18,7 +18,7 @@ export function readName(name: string): Word[] {
   if (plain.test(name)) {
     const surfaces = name.split(between);
     const words = name.toLowerCase().split(between);
-    if (!words.some(startsSynonym))
+    if (!hasSynonym(words))
       return words.map((text, index) => ({ text, surface: surfaces[index] as string }));
   }
   return applySynonyms(tokenise(name));

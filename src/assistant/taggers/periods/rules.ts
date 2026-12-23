@@ -162,7 +162,7 @@ export const rules: readonly Rule[] = [
   ),
   // "Oil production in May" without "in": at an end, or right before what is measured.
   read(
-    `(?<={\\w*}[ -]?)(may|march)(?!${isVerb}|.* (be|have) )(?=([ -]{\\w+})?)`,
+    `(?<={\\w*}[\\s-]?)(may|march)(?!${isVerb}|.* (be|have) )(?=([\\s-]{\\w+})?)`,
     (match, { isFigure }) => {
       const [, before = '', after] = match;
       const isMonth = isFigure(after ?? before) || (!after && !before && match.input.length > 5);

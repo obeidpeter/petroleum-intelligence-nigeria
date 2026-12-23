@@ -85,21 +85,25 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
   const inSentence = new Set(sentence.tokens.flat());
   const named = names.filter(({ tokens }) => inSentence.has(tokens[0] as number));
   const found: Named[] = [];
-  const add = (id: string, tokens: readonly number[] | undefined) => {
-    const isFree = tokens && !found.some((other) => other.tokens.some((it) => tokens.includes(it)));
-    if (isFree) found.push({ id, tokens });
-    return isFree;
-  };
+  const isFree = (tokens: readonly number[]) =>
+    !found.some((other) => other.tokens.some((it) => tokens.includes(it)));
   for (const { id, ways, not, last, exceptMonths } of rules) {
     const reason = known.get(id);
     if (reason === undefined || (last && found.length)) continue;
-    if (not && sentence.text.search(not) >= 0) continue;
-    if (exceptMonths && hasMonth(reason, sentence.text)) continue;
-    if (!ways.some((parts) => add(id, match(parts, sentence))))
-      add(id, named.find((name) => name.id === id)?.tokens);
+    let tokens: readonly number[] | undefined;
+    for (const parts of ways) {
+      const own = match(parts, sentence);
+      if (!own || !isFree(own)) continue;
+      tokens = own;
+      break;
+    }
+    tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
+    // A pattern costs most when it runs for the first time, so this one waits until it is needed.
+    if (!tokens || (not && sentence.text.search(not) >= 0)) continue;
+    if (!(exceptMonths && hasMonth(reason, sentence.text))) found.push({ id, tokens });
   }
   // A subject without an entry in subjects.ts has only its names.
-  for (const { id, tokens } of named) if (!ruled.has(id)) add(id, tokens);
+  for (const name of named) if (!ruled.has(name.id) && isFree(name.tokens)) found.push(name);
   return found;
 }
 
@@ -112,16 +116,16 @@ const hasMonth = (reason: string, text: string) =>
 /** The words of every part. When some stand there twice, the ones nearest to the first part. */
 function match(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
   let from: number | undefined;
-  const found = parts.map((part) => {
+  const found: (readonly number[])[] = [];
+  for (const part of parts) {
     const all = [...text.matchAll(part)];
     const far = ({ index }: RegExpExecArray) => Math.abs(index - (from ?? 0));
     const [place] = all.filter(([words]) => words === all[0]?.[0]).sort((a, b) => far(a) - far(b));
-    from ??= place?.index;
-    return place;
-  });
-  return found.every((place) => place !== undefined)
-    ? found.flatMap(({ 0: words, index }) => tokens.slice(index, index + words.length).flat())
-    : undefined;
+    if (!place) return undefined;
+    from ??= place.index;
+    found.push(...tokens.slice(place.index, place.index + place[0].length));
+  }
+  return found.flat();
 }
 
 const meansWhat = pattern('mean|define|definition|stand for');
