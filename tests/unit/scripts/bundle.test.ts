@@ -11,6 +11,7 @@ import { readDataFiles } from '../../../src/data/load.ts';
 import { formatNumber } from '../../../src/shared/format.ts';
 import { formatPeriod } from '../../../src/shared/periods.ts';
 import type { Dataset } from '../../../src/shared/types.ts';
+import { reviewerFixture } from '../../../src/worker/reviewer-fixture.ts';
 import { writeDataFiles } from '../../fixtures/data.ts';
 import { grow } from '../../fixtures/grow.ts';
 
@@ -55,6 +56,23 @@ test('the page links hashed files that the worker serves, with maps kept apart',
     assert.equal((await get(link ?? '')).status, 200);
     assert.equal((await get(link + '.map')).status, 404);
     assert.ok(existsSync(join(mapsDir, (link ?? '').replace('/assets/', '') + '.map')));
+  }
+});
+
+test('the browser gets no code of the worker or the assistant', async () => {
+  const allowed =
+    /(?:^|\/)(?:src\/web\/|src\/shared\/|src\/assistant\/contract\.ts$|node_modules\/preact\/)/;
+  for (const name of (await readdir(mapsDir)).filter((item) => item.startsWith('app-'))) {
+    const { sources, sourcesContent } = JSON.parse(await readFile(join(mapsDir, name), 'utf8')) as {
+      sources: string[];
+      sourcesContent: string[];
+    };
+    assert.deepEqual(
+      sources.filter((path) => !allowed.test(path)),
+      [],
+      name,
+    );
+    assert.doesNotMatch(sourcesContent.join('\n'), new RegExp(reviewerFixture.value));
   }
 });
 
