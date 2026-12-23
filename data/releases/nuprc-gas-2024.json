@@ -1,0 +1,13 @@
+{
+  "id": "nuprc-gas-2024",
+  "source": "nuprc-gas-production-status",
+  "title": "NUPRC gas production, January to December 2024",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/gas-production-status-report_2024_Production_data_excel_1781450447950.xlsx",
+  "sha256": "b88137cf42703840d5f055a28657fa6cc644f857cec005fe57f869a9d0db6ad8",
+  "bytes": 83099,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2024-01", "to": "2024-12" },
+  "extractor": "nuprc-gas",
+  "notes": "Provisional: October to December 2024."
+}

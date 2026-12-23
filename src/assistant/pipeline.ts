@@ -1,13 +1,16 @@
 import { listMeasures } from '../shared/measures.ts';
 import { oncePer } from '../shared/once.ts';
 import type { SiteData } from '../shared/types.ts';
+import { account } from './account/index.ts';
 import { askWhichWord, notUnderstood, refuse } from './account/refuse.ts';
 import type {
   AskResponse,
   Context,
   Draft,
   IntentModule,
+  Option,
   Role,
+  Span,
   Tagger,
   TaggedQuestion,
 } from './contract.ts';
@@ -19,14 +22,15 @@ import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
 import taggerFolders from './taggers/index.gen.ts';
 import { tag } from './taggers/resolve.ts';
+import { spansOf } from './taggers/span.ts';
 
-const intents: Readonly<Record<string, IntentModule>> = intentFolders;
+const allIntents: Readonly<Record<string, IntentModule>> = intentFolders;
 const taggers: readonly Tagger[] = Object.values(taggerFolders);
 
 /** What is worked out once for a dataset. */
 const prepare = oncePer((data: SiteData) => {
   const measures = listMeasures(data);
-  const words = [...taggers, ...Object.values(intents)].flatMap((module) => module.words ?? []);
+  const words = [...taggers, ...Object.values(allIntents)].flatMap((module) => module.words ?? []);
   return {
     lexicon: buildLexicon(data, measures, words),
     measures: new Map(measures.map((measure) => [measure.id, viewOf(measure)])),
@@ -54,6 +58,16 @@ export interface Trace {
   candidates: readonly Candidate[];
   verdict: Verdict;
   response: AskResponse;
+  /**
+   * Questions that an intent offered to choose from and that the assistant does not understand
+   * itself. The visitor does not see them. One here is a mistake in the intent.
+   */
+  dropped: readonly Option[];
+}
+
+export interface TraceOptions {
+  /** The intents to ask, by name. All of them when left out. A test of one intent asks only that. */
+  intents?: Readonly<Record<string, IntentModule>>;
 }
 
 export function readAndTag(text: string, context: Context): TaggedQuestion {
@@ -61,22 +75,51 @@ export function readAndTag(text: string, context: Context): TaggedQuestion {
   return { ...question, spans: tag(question, taggers, context) };
 }
 
-export function trace(text: string, context: Context): Trace {
-  const question = readAndTag(text, context);
-  const candidates = rankIntents(intents, question, context);
-  const verdict = arbitrate(candidates, question, context);
+export function trace(
+  text: string,
+  context: Context,
+  { intents = allIntents }: TraceOptions = {},
+): Trace {
+  const read = (own: string) => {
+    const question = readAndTag(own, context);
+    const candidates = rankIntents(intents, question, context);
+    return { question, candidates, verdict: arbitrate(candidates, question, context) };
+  };
+  /** Whether a question leads to a reply that takes every word of it into account. */
+  const works = (option: Option) => {
+    const kind = read(option.question).verdict.draft?.kind;
+    return kind === 'answer' || kind === 'not_covered';
+  };
+
+  const { question, candidates, verdict } = read(text);
+  const tried = verdict.draft ?? askWhichWord(question);
+  const options = tried?.options?.filter(works) ?? [];
+  const isOpen = tried?.kind === 'clarify' && options.length < 2;
+  const draft =
+    tried && !isOpen
+      ? { ...tried, ...(tried.options ? { options } : {}) }
+      : withoutAnswer(question, verdict, context);
   const corrections = question.tokens.flatMap((token) => token.corrected ?? []);
-  const response = respond(
-    verdict.draft ?? withoutAnswer(question, verdict, context),
-    { corrections, notUsed: verdict.notUsed },
-    context,
-  );
-  return { question, candidates, verdict, response };
+  return {
+    question,
+    candidates,
+    verdict,
+    response: respond(draft, { corrections, notUsed: verdict.notUsed }, context),
+    dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
+  };
 }
 
+/**
+ * A question that names a measure or a time asks for a figure. The refusal then says what stood in
+ * the way, even when no intent wanted the question.
+ */
 function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, context: Context): Draft {
-  return (
-    askWhichWord(question) ??
-    (stopped ? refuse(question, stopped.account.blocking, context) : notUnderstood(question))
-  );
+  if (stopped) return refuse(question, stopped.account.blocking, context);
+  const isRead = (span: Span) =>
+    span.type === 'measure' || (span.type === 'period' && span.value.form !== 'unread');
+  const asksForFigure = spansOf(question, 'period').length > 0 || question.spans.some(isRead);
+  const { blocking } = account(question, { uses: question.spans.filter(isRead) });
+  return asksForFigure && blocking.length
+    ? refuse(question, blocking, context)
+    : notUnderstood(question, context);
 }

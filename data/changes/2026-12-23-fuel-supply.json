@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-23-fuel-supply",
+  "date": "2026-12-23",
+  "kind": "data",
+  "title": "Fuel supply and stock since August 2024",
+  "text": "National monthly figures for petrol, diesel, aviation fuel and cooking gas are new. They cover supply, days of stock, and consumption, except the consumption of cooking gas. Supply of petrol, diesel and cooking gas is split into domestic supply and imports. Gas supply and use, and the crude oil that refineries receive, are new too. Petrol supply starts in August 2024, and the other series start later.",
+  "links": [
+    "explore/petrol-supply",
+    "explore/diesel-supply",
+    "explore/lpg-supply",
+    "explore/gas-supply",
+    "sources/nmdpra-monthly-factsheet"
+  ]
+}

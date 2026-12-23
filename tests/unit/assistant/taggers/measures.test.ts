@@ -3,16 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { Context } from '../../../../src/assistant/contract.ts';
-import { contextFor } from '../../../../src/assistant/pipeline.ts';
-import { siteData } from '../../../../src/data/dataset.ts';
-import { loadData } from '../../../../src/data/load.ts';
+import { readAndTag } from '../../../../src/assistant/pipeline.ts';
 import type { Entity } from '../../../../src/shared/types.ts';
-import { largeContext, tagged, today } from '../../../fixtures/assistant.ts';
-
-const real = contextFor(
-  siteData(await loadData(fileURLToPath(new URL('../../../../data', import.meta.url)))),
-  today,
-);
+import {
+  largeContext,
+  largeData,
+  realContext as real,
+  tagged,
+} from '../../../fixtures/assistant.ts';
 
 /** "crude" for one measure, "crude/gas" for an unclear name, "crude/gas?" for a part of names. */
 const read = (text: string, context: Context = largeContext) =>
@@ -86,9 +84,40 @@ test('what is left out or included decides between a whole and its parts', () =>
       'crude not including condensate': ['crude'],
       'crude including condensate': ['combined'],
       'crude plus condensate': ['combined'],
+      // Condensate is what the source has besides crude, so this is one figure.
+      'condensate excluding crude oil in June': ['condensate'],
+      // Taking a part from another part is a calculation of its own.
+      'crude oil minus condensate': ['crude', 'condensate'],
+      'oil production minus condensate': ['crude'],
     },
     real,
   );
+});
+
+test('a name with "excluding" in it matches only as it is written', () => {
+  // Such aliases are in the data. Their words must not turn "excluding" into a part of any name.
+  const excluding = largeData.series.find(({ aliases }) =>
+    aliases.includes('crude oil excluding condensate'),
+  );
+  const including = largeData.series.find(({ aliases }) =>
+    aliases.includes('crude oil plus condensate'),
+  );
+  assert.deepEqual([excluding?.id, including?.id], ['crude', 'combined']);
+  for (const context of [largeContext, real]) {
+    check({ 'crude oil excluding condensate': ['crude'] }, context);
+    for (const text of [
+      'crude oil production excluding June 2026',
+      'Excluding crude, what is oil production',
+      'excluding crude oil production',
+      'crude excluding July',
+      'oil production plus July',
+    ]) {
+      const spans = readAndTag(text, context).spans;
+      const measures = spans.filter(({ type }) => type === 'measure');
+      const cue = spans.length && /excluding|plus/i;
+      assert.ok(cue && !measures.some(({ surface }) => cue.test(surface)), text);
+    }
+  }
 });
 
 test('a share is read as the derived measure', () => {
@@ -111,6 +140,37 @@ test('a share is read as the derived measure', () => {
   });
 });
 
+test('"share" as a verb, or with an owner, makes no share', () => {
+  check({
+    'Kindly share condensate figures for August 2026': ['condensate'],
+    'Can you share domestic gas sales for June 2026?': ['domestic'],
+    'please share gas flared June 2026': ['gas-flared'],
+    'Please share the crude oil production with me': ['crude'],
+    'pls share condensate production': ['condensate'],
+    // Of what the world produces, or of a joint venture.
+    "What is Nigeria's share of condensate production?": ['condensate'],
+    // A part of what cannot be told.
+    'share of production in June 2026': ['combined/crude/gas/condensate?'],
+    'What percentage of production is it?': ['combined/crude/gas/condensate?'],
+  });
+  check({ 'What percentage of gas is sold domestically?': ['domestic-share'] }, real);
+  // "Produced" fits every product there is.
+  const [part, ...whole] = read('What percentage of domestic gas is produced?', real);
+  assert.equal(part, 'domestic');
+  assert.match(whole.join(), /^combined\/crude\/gas\/.*\?$/);
+});
+
+test('"export" and "use" as something the visitor does name no gas', () => {
+  check({
+    'Export the oil production figure for June': ['combined'],
+    'What was oil production in March, and can I export it?': ['combined'],
+    'Which October oil figure should I use?': ['combined'],
+    'How much crude did Nigeria export': ['crude', 'gas-exports?'],
+    'Export volume of gas in August': ['gas-exports'],
+    'How much gas is used in the field': ['gas-field-use'],
+  });
+});
+
 test('words that fit several measures are reported and not decided', () => {
   check({
     rigs: ['rigs-active/rigs-standby/rigs-stacked/rigs-moving/rigs-total?'],
@@ -122,14 +182,14 @@ test('words that fit several measures are reported and not decided', () => {
   assert.deepEqual(read('central bank crude figures'), ['crude-cbn?', 'crude']);
 });
 
-test('a bare product means its production, unless the question asks what it costs', () => {
+test('a bare product means its production', () => {
   check(
     {
       'oil in June': ['combined'],
       'gas in August': ['gas'],
-      'how much is oil': ['combined/crude?'],
-      'how much is crude oil in June': ['combined/crude?'],
       'how much is gas production': ['gas'],
+      // That this asks for a price is up to the questions tagger.
+      'how much is oil': ['combined'],
     },
     real,
   );
@@ -154,7 +214,8 @@ test('the golden questions about figures name the measures they expect', () => {
     }[];
     if (!Array.isArray(cases)) continue;
     for (const { id, question, status, expect } of cases) {
-      if (status !== 'active' || !expect.measures || beyondNames.includes(id)) continue;
+      // An empty list says that the reply is about no measure, whatever the question names.
+      if (status !== 'active' || !expect.measures?.length || beyondNames.includes(id)) continue;
       count++;
       const found = [...new Set(read(question, real))].sort().join();
       if (found !== expect.measures.toSorted().join()) wrong.push(`${id}: ${found}`);

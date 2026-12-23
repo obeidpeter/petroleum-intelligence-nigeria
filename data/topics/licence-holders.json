@@ -11,7 +11,7 @@
     "list of operators",
     "owner of the OML"
   ],
-  "reason": "The regulator’s register of licences is linked, not copied. The site shows counts by type and terrain. Some map records name an operator, with a source.",
+  "reason": "The regulator’s register of licences is linked, not copied. The site shows counts by type, terrain, contract type and expiry date. Some map records name an operator, with a source.",
   "nearest": [
     {
       "label": "NUPRC register of licences and leases",

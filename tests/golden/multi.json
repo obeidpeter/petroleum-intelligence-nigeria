@@ -310,8 +310,7 @@
   {
     "id": "multi-018",
     "question": "Compare oil production in June 2024, June 2025 and June 2026",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",

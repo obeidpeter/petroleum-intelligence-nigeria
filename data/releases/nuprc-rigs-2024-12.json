@@ -1,0 +1,12 @@
+{
+  "id": "nuprc-rigs-2024-12",
+  "source": "nuprc-rig-disposition",
+  "title": "NUPRC rig disposition statistics, January 2024 to December 2024",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/rig-disposition-report_2024_Rig_Disposition_Statistics_excel_1781450499650.xlsx",
+  "sha256": "c49528bdce119a74cb062943153c407220a1506e9a23a913a841152a16a87050",
+  "bytes": 71644,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2024-01", "to": "2024-12" },
+  "extractor": "nuprc-rigs"
+}

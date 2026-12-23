@@ -1,19 +1,18 @@
 {
   "id": "oil",
-  "title": "NUPRC · National oil production, January–November 2026",
+  "title": "NUPRC oil production, monthly table",
   "shortLabel": "NUPRC oil production table",
   "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
   "publisherId": "nuprc",
   "kind": "statistics",
-  "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/UPDATED_JAN_TO_NOVEMBER_BOPD_Copy_fc83ddfad4a9778f1a512911.pdf",
-  "catalogue": "https://www.nuprc.gov.ng/reports/oil-production-report",
-  "published": "Catalogue updated 11 December 2026. PDF has no printed release date.",
-  "period": "January–November 2026",
+  "url": "https://www.nuprc.gov.ng/reports/oil-production-report",
+  "published": "A new table each month, around the 11th. The files print no release date. NUPRC last updated this page on 11 December 2026.",
+  "period": "January to November 2026",
   "geography": "Nigeria, national",
   "units": "Thousand barrels per day (kb/d)",
-  "method": "Page 2 national average BOPD table. Use stated monthly crude oil and combined crude oil and condensate series. The December observation is missing from this snapshot.",
-  "gaps": "NUPRC labels the table provisional. Terminal and stream groupings cannot provide comparable state estimates.",
-  "frequency": "Monthly",
+  "method": "The site takes the national daily averages on page 2: crude oil, and the total of crude oil and condensate. The rows by terminal are read only to check these figures and to work out the share of the five largest terminals together.",
+  "gaps": "NUPRC heads the 2026 table “provisional”, and its annual report can later give reconciled figures that differ. Output is grouped by terminal and stream, not by state. The file has no key for the dash it prints where a terminal has no figure.",
+  "frequency": "Monthly, one file for a year",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "aggregates",
@@ -22,5 +21,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

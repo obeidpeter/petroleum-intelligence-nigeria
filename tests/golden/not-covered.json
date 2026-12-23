@@ -43,21 +43,19 @@
     "note": "Light Pidgin."
   },
   {
-    "id": "not-covered-006",
-    "question": "What is the Bonny Light crude price?",
-    "status": "active",
-    "flips": "prices",
-    "origin": "audit",
-    "expect": { "kind": "not_covered", "notEntities": ["bonny"], "topic": "crude-prices" },
-    "note": "A crude grade, not the Bonny terminal."
-  },
-  {
     "id": "not-covered-007",
     "question": "What is the price of oil?",
     "status": "active",
-    "flips": "prices",
     "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "crude-prices" }
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["price-crude"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "price-crude", "over": "latest" }],
+      "mentions": ["Bonny Light"]
+    },
+    "note": "The answer has to say which crude oil the price is for."
   },
   {
     "id": "not-covered-008",
@@ -66,23 +64,6 @@
     "origin": "audit",
     "expect": { "kind": "not_covered", "topic": "market-advice" },
     "note": "Asks for a market judgement. The June figure may be shown as labelled context."
-  },
-  {
-    "id": "not-covered-009",
-    "question": "How many rigs are active in Nigeria?",
-    "status": "active",
-    "flips": "rigs",
-    "origin": "audit",
-    "expect": { "kind": "not_covered", "topic": "rigs" }
-  },
-  {
-    "id": "not-covered-010",
-    "question": "What is the rig count for November 2026?",
-    "status": "active",
-    "flips": "rigs",
-    "origin": "audit",
-    "expect": { "kind": "not_covered", "topic": "rigs" },
-    "note": "After rigs land, the latest published month is earlier than November 2026, so this becomes \"not published yet\"."
   },
   {
     "id": "not-covered-011",
@@ -116,43 +97,21 @@
     "id": "not-covered-013",
     "question": "How much crude did Nigeria export in November?",
     "status": "active",
-    "flips": "trade",
     "origin": "audit",
     "expect": { "kind": "not_covered", "topic": "exports" }
-  },
-  {
-    "id": "not-covered-014",
-    "question": "How much gas was exported in August 2026?",
-    "status": "active",
-    "flips": "gas-columns",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "exports" },
-    "note": "Domestic sales and gross production are not exports."
   },
   {
     "id": "not-covered-015",
     "question": "How much petrol does Nigeria import?",
     "status": "active",
-    "flips": "trade",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "imports" }
-  },
-  {
-    "id": "not-covered-016",
-    "question": "How much gas was flared in August?",
-    "status": "active",
-    "flips": "gas-columns",
-    "origin": "audit",
-    "expect": { "kind": "not_covered", "topic": "gas-flaring-volumes" },
-    "note": "The definition is held; the volume is not."
-  },
-  {
-    "id": "not-covered-017",
-    "question": "How much gas was flared in 2026?",
-    "status": "active",
-    "flips": "gas-columns",
-    "origin": "verifier",
-    "expect": { "kind": "not_covered", "topic": "gas-flaring-volumes" }
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["petrol-imports"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "petrol-imports", "period": "latest" }]
+    }
   },
   {
     "id": "not-covered-018",
@@ -279,7 +238,6 @@
     "id": "not-covered-033",
     "question": "How much petrol did the Dangote refinery produce in November?",
     "status": "active",
-    "flips": "downstream",
     "origin": "persona",
     "expect": { "kind": "not_covered", "topic": "refinery-output" },
     "note": "No refinery output is held."
@@ -400,8 +358,7 @@
   {
     "id": "not-covered-053",
     "question": "How many rigs are active in Nigeria?",
-    "status": "pending",
-    "pendingOn": "rigs",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -409,27 +366,24 @@
       "measures": ["rigs-active"],
       "periods": "latest",
       "values": [{ "fn": "mean", "measure": "rigs-active", "over": "latest" }]
-    },
-    "note": "Replaces not-covered-009."
+    }
   },
   {
     "id": "not-covered-054",
     "question": "What is the rig count for November 2026?",
-    "status": "pending",
-    "pendingOn": "rigs",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": ["answer", "not_covered"],
       "intent": "series",
       "mentions": ["November 2026"]
     },
-    "note": "Replaces not-covered-010. Say November 2026 is not published and offer the latest month; never substitute silently. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+    "note": "Say that November 2026 is not published and offer the latest month; never put it in its place without a word. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
   },
   {
     "id": "not-covered-055",
     "question": "How much gas was flared in August?",
-    "status": "pending",
-    "pendingOn": "gas-columns",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -437,14 +391,12 @@
       "measures": ["gas-flared"],
       "periods": "2026-08",
       "values": [{ "fn": "value", "measure": "gas-flared", "period": "2026-08" }]
-    },
-    "note": "Replaces not-covered-016."
+    }
   },
   {
     "id": "not-covered-056",
     "question": "How much gas was flared in 2026?",
-    "status": "pending",
-    "pendingOn": "gas-columns",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -454,13 +406,12 @@
       "periods": { "year": 2026 },
       "values": [{ "fn": "sum", "measure": "gas-flared", "over": { "year": 2026 } }]
     },
-    "note": "Replaces not-covered-017. Monthly volumes may be added; say which months are included."
+    "note": "Monthly volumes may be added. Say which months are included."
   },
   {
     "id": "not-covered-057",
     "question": "How much gas was exported in August 2026?",
-    "status": "pending",
-    "pendingOn": "gas-columns",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -469,7 +420,7 @@
       "periods": "2026-08",
       "values": [{ "fn": "value", "measure": "gas-exports", "period": "2026-08" }]
     },
-    "note": "Replaces not-covered-014."
+    "note": "Domestic sales and gross production are not exports."
   },
   {
     "id": "not-covered-058",
@@ -489,8 +440,7 @@
   {
     "id": "not-covered-059",
     "question": "What is the Bonny Light crude price?",
-    "status": "pending",
-    "pendingOn": "prices",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -499,21 +449,7 @@
       "periods": "latest",
       "values": [{ "fn": "mean", "measure": "price-crude", "over": "latest" }]
     },
-    "note": "Replaces not-covered-006 if that price series lands."
-  },
-  {
-    "id": "not-covered-060",
-    "question": "How much crude did Nigeria export in November?",
-    "status": "pending",
-    "pendingOn": "trade",
-    "origin": "persona",
-    "expect": {
-      "kind": ["answer", "not_covered"],
-      "intent": "series",
-      "measures": ["exports-crude"],
-      "mentions": ["November 2026"]
-    },
-    "note": "Replaces not-covered-013. If November is not published, say so. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+    "note": "A crude grade, not the Bonny terminal."
   },
   {
     "id": "not-covered-061",

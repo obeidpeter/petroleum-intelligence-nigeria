@@ -207,15 +207,6 @@
     "note": "No daily figures are held. The June monthly average may be given if it is described as that. Two kinds are right: the June average described as monthly, or not_covered because no daily figure is held."
   },
   {
-    "id": "periods-014",
-    "question": "What was oil production in 2025?",
-    "status": "active",
-    "flips": "history",
-    "origin": "audit",
-    "expect": { "kind": "not_covered", "mentions": ["2025"] },
-    "note": "Earlier years are not on the site yet. No topic id: the measure is held, the year is not. An answer showing 2026 figures would not be about the year asked for."
-  },
-  {
     "id": "periods-015",
     "question": "novmber oil production",
     "status": "active",
@@ -675,8 +666,7 @@
   {
     "id": "periods-044",
     "question": "What was oil production in 2025?",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "audit",
     "expect": {
       "kind": "answer",
@@ -689,13 +679,12 @@
         { "fn": "min", "measure": "combined", "over": { "year": 2025 } }
       ]
     },
-    "note": "Replaces the 2025 case that flips on history. The twelve published months of 2025."
+    "note": "The twelve published months of 2025."
   },
   {
     "id": "periods-045",
     "question": "Oil production last year",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
@@ -713,8 +702,7 @@
   {
     "id": "periods-046",
     "question": "Crude oil production from October 2025 to February 2026",
-    "status": "pending",
-    "pendingOn": "history",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",

@@ -1,0 +1,12 @@
+{
+  "id": "nuprc-oil-2024",
+  "source": "nuprc-oil-2024",
+  "title": "NUPRC oil production, January to December 2024",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/JAN_TO_DEC_2024_PRODUCTION_Final_dfdbfc2d98614f4c23d05dcc.pdf",
+  "sha256": "a6dff7fb29b85804eaaf69cc451881088d75131a299dd929bcdeb0fbdf22adbf",
+  "bytes": 736832,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2024-01", "to": "2024-12" },
+  "extractor": "nuprc-oil"
+}

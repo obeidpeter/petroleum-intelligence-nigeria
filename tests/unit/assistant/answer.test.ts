@@ -1,13 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { SiteData } from '../../../src/shared/types.ts';
-import type { AskResponse } from '../../../src/assistant/contract.ts';
+import type { AskResponse, IntentModule } from '../../../src/assistant/contract.ts';
 import { answer } from '../../../src/assistant/index.ts';
+import allIntents from '../../../src/assistant/intents/index.gen.ts';
 import { contextFor, trace } from '../../../src/assistant/pipeline.ts';
 import { largeContext, largeData, today } from '../../fixtures/assistant.ts';
 
 const ask = (question: string) => answer(largeData, question, { now: today });
 const text = (response: AskResponse) => JSON.stringify(response);
+/** Time on the processor, so that other programs on a busy machine do not count. */
+const milliseconds = (run: () => unknown) => {
+  const start = process.cpuUsage();
+  run();
+  const { user, system } = process.cpuUsage(start);
+  return (user + system) / 1000;
+};
 
 /**
  * Each of these has one more dimension than a figure of the site: a company, a place, a unit, a
@@ -21,40 +29,106 @@ at night | from joint ventures | of Bonny Light | lost to theft | sold to China 
 excluding Shell | minus royalties | above 2 million | twice | ranked | forecast | median
 according to OPEC | without permits | near Lagos | under Abacha | via Forcados | versus Angola
 compared with demand | and refining | why | who | in Q3 | in the first half | mid-June
+in the US | US | in us | the UK | in the UAE | UAE | Ghanaian | for America | 🇬🇭 | in ₹
+Shell | Angola | offshore Lagos | reserves | price | each country | which company | needed
+growth | as a percentage | Total's | record | can | should | from | mean
 `
   .split(/[|\n]/)
   .map((item) => item.trim())
   .filter(Boolean);
 
+/** The places in a question where the same words can stand. */
+const shapes: ((words: string) => string)[] = [
+  (words) => `What was crude oil production ${words} in June 2026?`,
+  (words) => `crude oil production in June 2026 ${words}`,
+  (words) => `${words} crude oil production in June 2026`,
+  (words) => `${words} crude oil production, June 2026`,
+  (words) => `${words} crude oil production in June 2026 please`,
+  (words) => `${words}, what was crude oil production in June 2026?`,
+  (words) => `Crude oil production in June 2026. ${words}`,
+  (words) => `${words}. Crude oil production in June 2026`,
+  (words) => `Crude oil production June 2026; ${words}`,
+  (words) => `CRUDE OIL PRODUCTION ${words.toUpperCase()} IN JUNE 2026`,
+  (words) => `Crude oil production in June 2026? No, ${words}`,
+  (words) => `Kindly share crude oil production ${words} for June 2026`,
+];
+const showsFigure = ({ kind, blocks }: AskResponse) =>
+  kind === 'answer' || blocks.some(({ type }) => type === 'stat' || type === 'calc');
+
 test('a question with a dimension that nobody understood is never answered', () => {
-  assert.ok(dimensions.length > 40);
-  for (const dimension of dimensions)
-    for (const question of [
-      `What was crude oil production ${dimension} in June 2026?`,
-      `crude oil production in June 2026 ${dimension}`,
-      `${dimension} crude oil production in June 2026`,
-    ]) {
-      const response = ask(question);
-      assert.notEqual(response.kind, 'answer', question);
-      assert.ok(!response.blocks.some((block) => block.type === 'stat'), question);
-    }
+  assert.ok(dimensions.length > 60);
+  const answered = dimensions.flatMap((dimension) =>
+    shapes.map((shape) => shape(dimension)).filter((question) => showsFigure(ask(question))),
+  );
+  assert.deepEqual(answered, []);
+  // The same questions without the dimension are answered, so it is the dimension that counts.
+  for (const shape of shapes) assert.equal(ask(shape('')).kind, 'answer', shape(''));
 });
 
-test('a refusal names the words that stood in the way', () => {
-  const response = ask('What was crude oil production by Shell in June 2026?');
-  assert.equal(response.kind, 'not_covered');
-  assert.match(response.interpretation, /"by Shell"/);
-  assert.match(text(response), /national figures by month for crude oil only/);
-  assert.deepEqual(response.query.measures, ['crude']);
+test('a missing month does not hide a dimension that was left out', () => {
+  // "No figure for December, the latest one is ..." would pass for a figure of Shell.
+  for (const question of [
+    "What was Shell's crude oil production in December 2026?",
+    'Crude oil production in Ghana in January 2020',
+    'Median crude oil production in January 2020',
+  ]) {
+    const response = ask(question);
+    assert.equal(response.kind, 'not_covered', question);
+    assert.match(response.interpretation, /would have been left out/, question);
+    assert.doesNotMatch(text(response), /kb\/d/, question);
+  }
+});
+
+test('a refusal says why, also when no intent wanted the question', () => {
+  const reasons: Record<string, RegExp> = {
+    'crude oil production in Q3 2026': /could not tell which months "Q3 2026" means/,
+    'crude oil production in 2024': /could not tell which months "2024" means/,
+    'crude oil production by Shell in 2025': /"by Shell" and "2025" would have been left out/,
+    'crude oil production in all but June 2026': /"all but" would have been left out/,
+    'what is the price of water in 2025': /because .*"2025" would have been left out/,
+  };
+  for (const [question, reason] of Object.entries(reasons))
+    assert.match(text(ask(question)).replaceAll('\\"', '"'), reason, question);
+});
+
+test('a refusal speaks of a figure only when one was asked for, and links what it knows', () => {
+  const figure = ask('crude oil production by Shell');
+  assert.match(figure.interpretation, /^No figure is given/);
+  const other = ask('What is the filing fee for Abadara field in 2025?');
+  assert.match(other.interpretation, /^No answer is given/);
+  assert.deepEqual(other.links[0], {
+    label: 'See the map record "Abadara field"',
+    href: '#atlas/asset-001',
+  });
 });
 
 test('a question about something else says so, and an empty one gets help', () => {
   const other = ask('Best jollof recipe');
   assert.equal(other.kind, 'not_covered');
   assert.match(other.interpretation, /"Best jollof recipe"/);
-  for (const question of ['', '   ', '?!', '🙂', 'please can you tell me'])
+  for (const question of ['', '   ', '?!', '🙂', 'please can you tell me', 'hello', 'Thank you!'])
     assert.equal(ask(question).kind, 'help', question);
 });
+
+/** Finds a place on the map. Stands for the module that will do this. */
+const where: IntentModule = {
+  priority: 1,
+  score: (question) => {
+    const uses = question.spans.filter(
+      (span) => span.type === 'entity' || (span.type === 'question' && span.value.word === 'where'),
+    );
+    return uses.some(({ type }) => type === 'entity')
+      ? { score: 0.9, reason: 'place', uses }
+      : null;
+  },
+  run: ({ spans }) => ({
+    kind: 'answer',
+    title: 'A place',
+    reading: 'A place.',
+    query: { intent: 'asset', operation: 'locate', measures: [], periods: [], entities: [] },
+    blocks: [{ type: 'text', label: 'Place', text: spans.map(({ surface }) => surface).join() }],
+  }),
+};
 
 test('a word that could be two others leads to a choice between complete questions', () => {
   const data: SiteData = {
@@ -66,12 +140,45 @@ test('a word that could be two others leads to a choice between complete questio
       aliases: [],
     })),
   };
-  const response = answer(data, 'Where is Koland?', { now: today });
+  const ask = (question: string, intents?: Record<string, IntentModule>) =>
+    trace(question, contextFor(data, today), intents ? { intents } : {}).response;
+  const response = ask('Where is Koland?', { where });
   assert.equal(response.kind, 'clarify');
   assert.deepEqual(
     response.options?.map((option) => option.question),
     ['Where is Kolanda?', 'Where is Kolando?'],
   );
+  // The assistant never offers a question that it cannot answer itself.
+  assert.equal(ask('Where is Koland?', {}).kind, 'not_covered');
+  assert.equal(ask('Where is Koland and why?', { where }).kind, 'not_covered');
+});
+
+test('a question back offers only questions that work', () => {
+  const offers = (...questions: string[]): IntentModule => ({
+    priority: 0,
+    score: ({ tokens }) =>
+      tokens.length === 1 ? { score: 0.9, reason: '', uses: [], words: [0] } : null,
+    run: () => ({
+      kind: 'clarify',
+      title: 'Which one?',
+      reading: 'It could be several things.',
+      query: { intent: 'none', operation: 'none', measures: [], periods: [], entities: [] },
+      options: questions.map((question) => ({ label: question, question })),
+    }),
+  });
+  const run = (...questions: string[]) =>
+    trace('something', largeContext, {
+      intents: { figure: allIntents.figure, other: offers(...questions) },
+    });
+  const good = ['crude oil in June 2026', 'gas production in June 2026'];
+  assert.deepEqual(run(...good, 'crude oil of Mars').dropped, [
+    { label: 'crude oil of Mars', question: 'crude oil of Mars' },
+  ]);
+  assert.equal(run(...good, 'crude oil of Mars').response.options?.length, 2);
+  // One is no choice, so the reply is a refusal.
+  const one = run('crude oil in June 2026', 'crude oil of Mars');
+  assert.equal(one.response.kind, 'not_covered');
+  assert.equal(one.response.options, undefined);
 });
 
 test('the same question always gets the same answer, and the data stays as it is', () => {
@@ -140,18 +247,23 @@ test('questions are read fast, whatever they hold', () => {
       'and ',
       '\u0301',
     ],
+    ...['%', '₦', '+', '\ufdfa', 'gas share ', 'gas to ', 'Abadra ', 'share of gas sold locally '],
     ...['qzxw ', 'prodction ', 'crude and condensate ', 'share of gas ', 'e\u0301\u0302', '🙂'],
   ].map(fill);
-  const time = (question: string) => {
-    const start = performance.now();
-    ask(question);
-    return performance.now() - start;
-  };
+  const time = (question: string) => milliseconds(() => ask(question));
   const median = (values: number[]) => values.toSorted((a, b) => a - b)[values.length >> 1] ?? 0;
   for (const question of [...ordinary, ...hostile]) ask(question);
-  // Generous, because the machine may be busy. docs/assistant.md has measured times.
+  // Generous, because machines differ. docs/assistant.md has measured times.
   for (const question of ordinary)
     assert.ok(median(Array.from({ length: 15 }, () => time(question))) < 5, question);
   for (const question of hostile)
     assert.ok(median(Array.from({ length: 5 }, () => time(question))) < 50, question.slice(0, 20));
+});
+
+test('getting ready for a dataset of the expected size is fast', () => {
+  // The first question to a new worker waits for this. Generous like the limits above.
+  const times = Array.from({ length: 6 }, () =>
+    milliseconds(() => contextFor({ ...largeData }, today)),
+  );
+  assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
 });

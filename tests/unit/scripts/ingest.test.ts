@@ -555,6 +555,110 @@ test('a table is filled, replaced by a new snapshot, and corrected only with a r
   assert.ok(both.problems.includes('gas.json and b.json both give the table gas-buyers'));
 });
 
+test('the next file of a table with one file for each month needs one address', async (t) => {
+  const { run, data } = await setUp(t, (files) => (files['tables/gas-buyers.json'] = buyers));
+  /** One file for each month. The last one gives the table, with the rows of all. */
+  const byMonth: Extractor = {
+    title: 'Stub',
+    read: (files) => ({
+      checks: [passed],
+      documents: files.map((file, index) => {
+        const month = (JSON.parse(file.bytes.toString()) as Content).covers?.to ?? '';
+        const release = { source: 'gas', title: month, covers: { from: month, to: month } };
+        const rows = files.map((_, at): [string, number] => [`2025-0${at + 1}`, at]);
+        const covers = { from: '2025-01', to: month };
+        return {
+          file,
+          release: { id: `gas-${month}`, ...release },
+          ...(index === files.length - 1 && {
+            tables: [{ table: 'gas-buyers', covers, rowFiles: files, rows }],
+          }),
+        };
+      }),
+    }),
+  };
+  const contents = ['2025-01', '2025-02', '2025-03'].map((month) => ({
+    name: `${month}.json`,
+    covers: { from: month, to: month },
+  }));
+  const load = (count: number, urls: string[]) =>
+    run(contents.slice(0, count), { extractor: byMonth, urls });
+
+  const [a, b] = ['https://publisher.example/a', 'https://publisher.example/b'] as const;
+  const [problem] = (await load(2, [b])).problems;
+  assert.ok(problem?.endsWith('in this order: 2025-01.json, 2025-02.json'), problem);
+  const first = await load(2, [a, b]);
+  assert.deepEqual(first.problems, []);
+  assert.deepEqual(
+    first.files.map(({ state, release }) => [state, release?.id, release?.fileUrl]),
+    [
+      ['new', 'gas-2025-01', a],
+      ['new', 'gas-2025-02', b],
+    ],
+  );
+  const table = async () => (await data())['tables/gas-buyers.json'] as Entity.Table;
+  assert.ok(Object.hasOwn(await data(), 'releases/gas-2025-01.json'));
+  assert.deepEqual(
+    [(await table()).release, (await table()).rowReleases],
+    ['gas-2025-02', ['gas-2025-01', 'gas-2025-02']],
+  );
+  assert.deepEqual((await load(2, [])).tables, [], 'the same files change nothing');
+
+  // The next month needs the address of the new file only.
+  assert.deepEqual((await load(3, ['https://publisher.example/c'])).problems, []);
+  assert.deepEqual(
+    [(await table()).release, (await table()).rowReleases],
+    ['gas-2025-03', ['gas-2025-01', 'gas-2025-02', 'gas-2025-03']],
+  );
+});
+
+test('a table can have rows from several files, and each file gets its release', async (t) => {
+  const { run, data } = await setUp(t, (files) => (files['tables/gas-buyers.json'] = buyers));
+  const covers = { from: '2025-01', to: '2025-03' };
+  const extractor = (...names: string[]): Extractor => ({
+    title: 'Two files',
+    read: (files) => {
+      const rowFiles = names.map((name) => files.find((file) => file.name === name)!);
+      const [first, last] = files;
+      const release = { source: 'gas', title: 'Gas report', covers };
+      const rows: ExtractedTable['rows'] = [
+        ['Power', 4],
+        ['Industry', 9],
+      ];
+      return {
+        checks: [passed],
+        documents: [
+          { file: first!, release: { ...release, id: 'gas-a' } },
+          {
+            file: last!,
+            release: { ...release, id: 'gas-b' },
+            tables: [{ table: 'gas-buyers', covers, rows, rowFiles }],
+          },
+        ],
+      };
+    },
+  });
+  const files = [{ name: 'a.json', covers }, { name: 'b.json' }];
+  const wrong = await run(files, { extractor: extractor('b.json', 'b.json'), write: false });
+  assert.deepEqual(
+    wrong.files.map(({ state }) => state),
+    ['checked', 'new'],
+  );
+  const result = await run(files, { extractor: extractor('a.json', 'b.json') });
+  assert.deepEqual(result.problems, []);
+  assert.ok(result.written.includes('releases/gas-a.json'));
+  assert.ok(result.written.includes('releases/gas-b.json'));
+  const table = (await data())['tables/gas-buyers.json'] as Entity.Table;
+  assert.deepEqual([table.release, table.rowReleases], ['gas-b', ['gas-a', 'gas-b']]);
+
+  // The same rows again change nothing. From other files, they get the new releases.
+  const again = { extractor: extractor('a.json', 'b.json'), urls: [] };
+  assert.deepEqual((await run(files, again)).tables, []);
+  const swapped = await run(files, { extractor: extractor('b.json', 'a.json'), urls: [] });
+  assert.deepEqual(swapped.problems, []);
+  assert.deepEqual(swapped.tables[0]?.rowReleases, ['gas-b', 'gas-a']);
+});
+
 test('a table without a file is refused', async (t) => {
   const { run } = await setUp(t);
   const { problems } = await run([snapshot('2025-03-01', ['Power', 4])]);

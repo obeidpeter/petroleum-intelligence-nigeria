@@ -1,6 +1,6 @@
 {
   "id": "nuprc-rig-disposition",
-  "title": "NUPRC rig disposition statistics, 2024 to 2026",
+  "title": "NUPRC rig disposition statistics",
   "shortLabel": "NUPRC rig counts",
   "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
   "publisherId": "nuprc",
@@ -9,11 +9,11 @@
   "catalogue": "https://www.nuprc.gov.ng/reports",
   "published": "Listing updated 2 July 2026",
   "publishedOn": "2026-07-02",
-  "period": "January 2024 to March 2026",
+  "period": "January 2024 to March 2026, without November and December 2025",
   "geography": "Nigeria, national",
   "units": "Rigs",
-  "method": "Monthly counts of rigs that are active, on standby, stacked or on the move. The files give no definitions.",
-  "gaps": "November and December 2025 are printed as zeros with empty sheets, so they are treated as not published. Nothing after March 2026 was listed on the day of checking. Two NUPRC files disagree for August 2025. Totals are not comparable over time, so the active count is the one to use.",
+  "method": "The yearly workbooks give the number of rigs that are active, on standby, stacked or on the move in each month. The site reads these counts and compares them with the PDF of the same table where there is one. The files give no definitions and no day of the count.",
+  "gaps": "November and December 2025 are printed as zeros and the lists for those months are empty, so they are treated as not published. Nothing after March 2026 was listed on the day of checking. Another NUPRC file gives 42 active rigs and 70 in total for August 2025, where the statistics give 41 and 68. Stacked rigs are not listed in the same way over time, so totals are not comparable and the active count is the one to use.",
   "frequency": "Irregular batches",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -23,5 +23,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -1,0 +1,12 @@
+{
+  "id": "wb-gas-flaring-2020",
+  "source": "wb-gas-flaring-catalog",
+  "title": "World Bank gas flaring volumes, 2020",
+  "fileUrl": "https://datacatalogfiles.worldbank.org/ddh-published/0037743/5/DR0084248/2020%20Global%20Gas%20Flaring%20Volumes.xlsx",
+  "sha256": "efd3992892bed975b8563f224214c49858d40e577645c40cd47d2e402a0c9ca6",
+  "bytes": 1180535,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2020-01", "to": "2020-12" },
+  "extractor": "world-bank-flaring"
+}

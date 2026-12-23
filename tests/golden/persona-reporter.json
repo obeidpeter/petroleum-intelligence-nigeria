@@ -446,10 +446,9 @@
     "id": "persona-reporter-031",
     "question": "dangote refinery output per day",
     "status": "active",
-    "flips": "downstream",
     "origin": "persona",
     "expect": { "kind": "not_covered", "topic": "refinery-output", "mentions": ["Dangote"] },
-    "note": "The map record has no throughput. National production must not be shown. After downstream data lands this may be answerable, depending on the source terms."
+    "note": "The map record has no throughput. National production must not be shown."
   },
   {
     "id": "persona-reporter-032",
@@ -464,25 +463,28 @@
     "id": "persona-reporter-033",
     "question": "how many rigs now",
     "status": "active",
-    "flips": "rigs",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "rigs" },
-    "note": "Not held yet. After rigs land: latest rigs-active, with its month, which lags well behind the oil data."
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["rigs-active"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "rigs-active", "over": "latest" }]
+    },
+    "note": "The month matters: rig counts come out long after the oil figures."
   },
   {
     "id": "persona-reporter-034",
     "question": "oil exports october",
     "status": "active",
-    "flips": "trade",
     "origin": "persona",
     "expect": { "kind": "not_covered", "topic": "exports" },
-    "note": "Not held yet; October production must not be shown as exports. After trade data lands: exports-crude for October 2026."
+    "note": "October production must not be shown as exports."
   },
   {
     "id": "persona-reporter-035",
     "question": "flared gas august how much",
-    "status": "pending",
-    "pendingOn": "gas-columns",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",

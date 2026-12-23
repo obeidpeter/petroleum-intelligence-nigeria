@@ -36,6 +36,10 @@ const release: Entity.Release = {
   covers: { from: '2025-01', to: '2025-01' },
   extractor: 'publisher',
 };
+const march: Entity.Release = {
+  ...release,
+  ...{ id: 'oil-march', sha256: 'b'.repeat(64), covers: { from: '2025-03', to: '2025-03' } },
+};
 const withRelease = (edit: Partial<Entity.Release>) => (files: DataFiles) =>
   (files['releases/oil-2025.json'] = { ...release, ...edit });
 const feeTable: Entity.FeeTable = {
@@ -130,6 +134,40 @@ const withTable =
   (files: DataFiles) => {
     files['releases/oil-2025.json'] ??= release;
     withRecord('tables', table)(edit)(files);
+  };
+/** Makes a table by month, with the figures of a series, from two releases. */
+function byMonth(item: Entity.Table) {
+  delete item.asOf;
+  item.covers = { from: '2025-01', to: '2025-03' };
+  item.rowReleases = [release.id, 'oil-march'];
+  item.columns = [
+    { id: 'month', label: 'Month', type: 'text' },
+    { id: 'crude', label: 'Crude', type: 'number', series: 'crude' },
+  ];
+  item.rows = [
+    ['2025-01', 1400],
+    ['2025-03', 1420],
+  ];
+}
+/** The table with a release for each row. The other release has the months before. */
+const withRowReleases =
+  (
+    rowReleases: string[],
+    edit: Partial<Entity.Release> = {},
+    covers: Entity.Release['covers'] = { from: '2024-01', to: '2025-01' },
+  ) =>
+  (files: DataFiles) => {
+    withTable((item) => {
+      delete item.asOf;
+      Object.assign(item, { covers, rowReleases });
+    })(files);
+    files['releases/oil-2024.json'] = {
+      ...release,
+      id: 'oil-2024',
+      sha256: 'b'.repeat(64),
+      covers: { from: '2024-01', to: '2024-12' },
+      ...edit,
+    };
   };
 /** The fee table, with terms that allow it and a permit that refers to its row. */
 const withFees =
@@ -797,6 +835,73 @@ const faults: Fault[] = [
     }),
     /covers: is outside the months that "oil-2025" covers/,
   ],
+  [
+    'a table with a month that none of its releases covers',
+    (files) => {
+      withRelease({})(files);
+      files['releases/oil-march.json'] = march;
+      withTable(byMonth)(files);
+    },
+    /covers: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\) and "oil-march" covers/,
+  ],
+  [
+    'fewer releases than rows',
+    withRowReleases([release.id]),
+    /rowReleases: names 1 releases for 2 rows/,
+  ],
+  [
+    'rows that name another release than the table',
+    withRowReleases(['oil-2024', 'oil-2024']),
+    /rowReleases: does not name "oil-2025", the release of the table/,
+  ],
+  [
+    'a row with an unknown release',
+    withRowReleases(['nothing', release.id]),
+    /rowReleases\[0\]: unknown release "nothing"/,
+  ],
+  [
+    'a row with the release of another publisher',
+    withRowReleases(['oil-2024', release.id], { source: 'operator' }),
+    /rowReleases: "oil-2024" is a file of "operator", not of "oil"/,
+  ],
+  [
+    'a row with the release of another month',
+    (files) => {
+      withRelease({ covers: { from: '2025-01', to: '2025-02' } })(files);
+      files['releases/oil-march.json'] = march;
+      withTable((item) => {
+        byMonth(item);
+        item.rowReleases = ['oil-march', release.id];
+      })(files);
+    },
+    /rowReleases\[0\]: "oil-march" does not cover 2025-01/,
+  ],
+  [
+    'a row with the release of another year',
+    (files) => {
+      withRowReleases([release.id, 'oil-2024'])(files);
+      change<Entity.Table>(files, `tables/${table.id}.json`, (item) => {
+        item.columns[0]!.type = 'year';
+        item.rows.forEach((row, index) => (row[0] = 2024 + index));
+      });
+    },
+    /rowReleases\[1\]: "oil-2024" does not cover 2025/,
+  ],
+  [
+    'months before those of all its releases',
+    withRowReleases(['oil-2024', release.id], {}, { from: '2023-12', to: '2025-01' }),
+    /covers: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\) and "oil-2024" covers \(2024-01 to 2024-12\)/,
+  ],
+  [
+    'a column that repeats an unknown series',
+    withTable((item) => (item.columns[1]!.series = 'nope')),
+    /columns\[1\]\.series: unknown series "nope"/,
+  ],
+  [
+    'a column that repeats a series in rows that are not months',
+    withTable((item) => (item.columns[1]!.series = 'crude')),
+    /columns\[1\]\.series: needs rows that are named by months/,
+  ],
 
   // Releases
   [
@@ -892,6 +997,11 @@ const faults: Fault[] = [
     'a repeat',
     crude((s) => s.observations.unshift({ ...row(s) })),
     /2025-01: the month appears twice/,
+  ],
+  [
+    'two series in one place of the list',
+    gas((series) => (series.display.order = 1)),
+    /display\.order: the place 1 is taken twice/,
   ],
   [
     'a negative figure',
@@ -1074,6 +1184,37 @@ test('one record of every kind passes', () => {
     evidence(asset).date = '2025-01-31';
   })(files);
   assert.deepEqual(problemsOf(files), []);
+});
+
+test('the releases of a table cover its months together', () => {
+  const files = makeFiles();
+  withRelease({ covers: { from: '2025-01', to: '2025-02' } })(files);
+  files['releases/oil-march.json'] = march;
+  withTable(byMonth)(files);
+  assert.deepEqual(problemsOf(files), []);
+});
+
+test('a series with stricter terms makes a table strict that repeats it', () => {
+  const files = makeFiles();
+  for (const [id, policy] of [
+    ['gas', 'aggregates'],
+    ['oil', 'publish'],
+  ] as const)
+    change<Entity.Source>(files, `sources/${id}.json`, ({ terms }) =>
+      Object.assign(terms, { policy, status: 'stated', statement: 'Reuse is allowed.' }),
+    );
+  withRelease({ covers: { from: '2025-01', to: '2025-03' } })(files);
+  files['releases/oil-march.json'] = march;
+  const named = (series: string) =>
+    withTable((item) => {
+      byMonth(item);
+      item.title = 'Oil of Rivers';
+      item.columns[1]!.series = series;
+    });
+  named('crude')(files);
+  assert.deepEqual(problemsOf(files), []);
+  named('gas')(files);
+  assert.match(problemsOf(files).join(), /title: "Oil of Rivers" names a single state/);
 });
 
 test('the site may name a web page or a mail address as its contact', () => {

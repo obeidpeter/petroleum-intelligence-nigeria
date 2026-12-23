@@ -1,0 +1,33 @@
+{
+  "id": "gas-balance",
+  "title": "Gas utilised, gas flared and shrinkage make up gross gas production",
+  "total": "gas",
+  "parts": ["gas-utilised", "gas-flared", "gas-shrinkage"],
+  "tolerance": { "absolute": 0.02 },
+  "exceptions": [
+    {
+      "period": "2023-02",
+      "note": "The three volumes come to 14.19 MMSCF more than NUPRC’s total."
+    },
+    {
+      "period": "2023-03",
+      "note": "The three volumes come to 3.74 MMSCF more than NUPRC’s total."
+    },
+    {
+      "period": "2023-04",
+      "note": "The three volumes come to 6.70 MMSCF more than NUPRC’s total."
+    },
+    {
+      "period": "2023-05",
+      "note": "The three volumes come to 13.60 MMSCF more than NUPRC’s total."
+    },
+    {
+      "period": "2023-06",
+      "note": "The three volumes come to 19.80 MMSCF more than NUPRC’s total."
+    },
+    {
+      "period": "2023-11",
+      "note": "The three volumes come to 59.60 MMSCF more than NUPRC’s total."
+    }
+  ]
+}

@@ -10,12 +10,13 @@
 //   6. what is left of names, such as "production" alone, stands for every measure it could mean
 //   7. "share of gas sold locally" is the derived share, not its two parts
 import type { Context, MeasureValue, Question, Span, Tagger, Token } from '../../contract.ts';
-import { isActivity, rootOf } from '../../lexicon/roots.ts';
+import { rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
-import { ignorableWords, operationWords, timeWords } from '../../lexicon/words.ts';
+import { operationWords, smallWords, timeWords } from '../../lexicon/words.ts';
+import { isPartOfWhole } from '../requests.ts';
 import { range, spanOf } from '../span.ts';
-import { measureNames, type MeasureNames } from './names.ts';
-import { findShares } from './shares.ts';
+import { excludingWords, includingWords, measureNames, type MeasureNames } from './names.ts';
+import { findShares, shareWords } from './shares.ts';
 
 /** Words that were taken for one measure, or for several when the name does not decide. */
 export interface Reading {
@@ -44,9 +45,7 @@ const measures: Tagger = {
       readings.map((reading) => extend(reading, readings, words, names)),
       words,
     );
-    readings = joinInAndExclusions(readings, words, context).filter(
-      (reading) => !asksForPrice(words, reading),
-    );
+    readings = joinInAndExclusions(readings, words, context);
     readings = findShares(addPartsOfNames(readings, words, names), words, context);
     return readings.map((reading) => toSpan(question, reading));
   },
@@ -62,24 +61,33 @@ function toSpan(question: Question, { ids, tokens, by }: Reading): Span<'measure
 export class Words {
   readonly tokens: readonly Token[];
   readonly roots: readonly string[];
+  /** The number of the sentence that each token is in. */
+  readonly #sentences: readonly number[];
 
   constructor({ tokens }: Question) {
     this.tokens = tokens;
-    this.roots = tokens.map((token) => rootOf(token.text));
+    let sentence = 0;
+    this.#sentences = tokens.map(({ index }) => (sentence += Number(this.startsSentence(index))));
+    // "Shares" are stocks, and "please share" is a request. Neither is part of a name.
+    this.roots = tokens.map(({ index, text }) =>
+      text === 'shares' || (text === 'share' && !isPartOfWhole(tokens, index)) ? '' : rootOf(text),
+    );
   }
 
   text = (index: number): string => this.tokens[index]?.text ?? '';
 
+  /** "Is" and "was": what follows says something about what stands before. */
+  isVerb = (index: number): boolean => /^(is|are|was|were)$/.test(this.text(index));
+
   /** A new sentence starts at this token. */
   startsSentence = (index: number): boolean => /[.;:?!]/.test(this.tokens[index]?.gap ?? '');
 
-  sameSentence = (a: number, b: number): boolean =>
-    !range(Math.min(a, b) + 1, Math.max(a, b) + 1).some(this.startsSentence);
+  sameSentence = (a: number, b: number): boolean => this.#sentences[a] === this.#sentences[b];
 
   /** The name of one measure can go on after this word: "produce the most oil". */
   isPassable = (index: number): boolean => {
     const text = this.text(index);
-    return comparingWords.has(text) || (ignorableWords.has(text) && !joiningWords.has(text));
+    return comparingWords.has(text) || (smallWords.has(text) && !joiningWords.has(text));
   };
 }
 
@@ -91,7 +99,14 @@ const comparingWords = new Set(['most', 'least', 'more', 'less', 'highest', 'low
 // ---------- Names ----------
 
 function fullNames(question: Question, { lexicon }: Context, names: MeasureNames): Reading[] {
-  const readings = lexicon.find(question, ['measure']).map(({ start, end, entries }): Reading => {
+  const matches = lexicon
+    .find(question, ['measure'])
+    .filter(({ start, end }) =>
+      range(start, end).every(
+        (at) => question.tokens[at]?.text !== 'share' || isPartOfWhole(question.tokens, at),
+      ),
+    );
+  const readings = matches.map(({ start, end, entries }): Reading => {
     const named = entries.filter((entry) => entry.by !== 'id');
     // An id of several words is as clear as a name.
     const byId = !named.length && end - start === 1;
@@ -109,19 +124,6 @@ function fullNames(question: Question, { lexicon }: Context, names: MeasureNames
     else readings.push({ ids: [...ids], tokens: [index], by: 'name', bare: true });
   });
   return readings;
-}
-
-/** "How much is crude oil" asks for a price. "How much are crude oil sales" does not. */
-function asksForPrice({ tokens, text }: Words, reading: Reading): boolean {
-  const start = reading.tokens[0] as number;
-  const before = tokens
-    .slice(Math.max(0, start - 4), start)
-    .map((token) => token.text)
-    .join(' ');
-  return (
-    /\bmuch (is|was|are|for)( the| a| my)?$/.test(before) &&
-    !reading.tokens.some((index) => isActivity(text(index)))
-  );
 }
 
 /** Names whose words are all there, in any order, with nothing but passable words between. */
@@ -233,10 +235,13 @@ function extend(
   const vocabulary = names.vocabulary.get(id ?? '');
   if (!vocabulary || others.length) return reading;
   const taken = new Set(all.flatMap((item) => item.tokens));
+  const isShare = reading.tokens.some((at) => shareWords.has(words.text(at)));
   const added: number[] = [];
   const walk = (from: number, step: 1 | -1) => {
     for (let at = from + step; words.tokens[at]; at += step) {
       if (taken.has(at) || words.startsSentence(step > 0 ? at : at + 1)) return;
+      // "What percentage of domestic gas is produced" is about a part of domestic gas.
+      if (isShare && words.isVerb(at)) return;
       if (words.isPassable(at)) continue;
       if (!vocabulary.has(words.roots[at] as string)) return;
       added.push(at);
@@ -273,12 +278,10 @@ function mergeNeighbours(readings: Reading[], words: Words): Reading[] {
   return merged;
 }
 
-const excludingWords = new Set(['excluding', 'without', 'except', 'minus']);
-const includingWords = new Set(['including', 'plus', 'with']);
-
 /**
  * "Oil excluding condensate" is crude oil, and "crude including condensate" is oil and condensate.
  * Follows from the formula of a derived measure: condensate is the combined figure minus crude.
+ * "Crude oil minus condensate" takes a part from another part, which is a calculation of its own.
  */
 function joinInAndExclusions(
   readings: readonly Reading[],
@@ -293,20 +296,21 @@ function joinInAndExclusions(
     const before = result.at(-1);
     const [end = 0, start = 0] = [before?.tokens.at(-1), reading.tokens[0]];
     const between = range(end + 1, start);
+    const isNot = (at: number) => words.text(at) === 'not';
     const cue = between.find(
-      (at) => excludingWords.has(words.text(at)) || includingWords.has(words.text(at)),
+      (at) =>
+        !isNot(at) && (excludingWords.has(words.text(at)) || includingWords.has(words.text(at))),
     );
     const isJoined =
-      cue !== undefined &&
-      between.every((at) => at === cue || words.isPassable(at) || words.text(at) === 'not');
+      cue !== undefined && between.every((at) => at === cue || words.isPassable(at) || isNot(at));
     const [id, other] = [before?.ids.join(), reading.ids.join()];
     const meant = !isJoined
       ? undefined
       : formulas.flatMap(({ whole, parts }) => {
           if (id !== whole && !parts.includes(id ?? '')) return [];
           if (other === undefined || !parts.includes(other)) return [];
-          const isIncluded =
-            includingWords.has(words.text(cue)) && !between.some((at) => words.text(at) === 'not');
+          if (words.text(cue) === 'minus' && id !== whole) return [];
+          const isIncluded = includingWords.has(words.text(cue)) && !between.some(isNot);
           if (isIncluded) return id === other ? [] : [whole];
           return parts.filter((part) => part !== other);
         })[0];
@@ -320,6 +324,13 @@ function joinInAndExclusions(
 }
 
 // ---------- Parts of names ----------
+
+/**
+ * "Export the figure for June" and "which one should I use" say what the visitor wants to do. No gas
+ * is exported or used there.
+ */
+const isRequest = (words: Words, index: number): boolean =>
+  ['export', 'use'].includes(words.text(index)) && (index === 0 || words.text(index - 1) === 'i');
 
 /**
  * Words that occur in names of measures and were not used yet: "production" alone, or "petrol". They
@@ -340,22 +351,18 @@ function addPartsOfNames(
   const bare = new Set(named.filter(isBare).flatMap((reading) => reading.tokens));
   const parts: Reading[] = [];
   words.tokens.forEach(({ text }, index) => {
-    const isOrdinary = [ignorableWords, operationWords, timeWords].some((list) => list.has(text));
-    if (taken.has(index) || isOrdinary) return;
+    const isOrdinary = [smallWords, operationWords, timeWords].some((list) => list.has(text));
+    if (taken.has(index) || isOrdinary || isRequest(words, index)) return;
     const root = words.roots[index] as string;
-    const ids = names.sort(
-      [...names.vocabulary]
-        .filter(([id, own]) => names.offered.has(id) && own.has(root))
-        .map(([id]) => id),
-    );
-    if (!ids.length) return;
+    const ids = names.offered.get(root);
+    if (!ids) return;
     const before = parts.at(-1);
     const both =
       before?.tokens.at(-1) === index - 1 ? ids.filter((id) => before.ids.includes(id)) : [];
     if (before && both.length) {
       before.ids = both;
       before.tokens.push(index);
-    } else parts.push({ ids, tokens: [index], by: 'part' });
+    } else parts.push({ ids: [...ids], tokens: [index], by: 'part' });
   });
   // A bare product without such a neighbour stays what it is.
   const isAlone = ({ tokens }: Reading) => tokens.length === 1 && bare.has(tokens[0] as number);

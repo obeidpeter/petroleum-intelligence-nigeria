@@ -1,5 +1,8 @@
-// Made-up site data of the size that the real data is expected to reach: names like the real ones,
-// figures from a fixed sequence. It shows whether the assistant copes with many similar names.
+// Made-up site data of the size that the real data is expected to reach: as many records and as many
+// names of each kind, names like the real ones, and figures from a fixed sequence. It shows whether
+// the assistant copes with many similar names, and how long it takes. The aliases of the main
+// series are those of data/, because words such as "excluding" in an alias are easy to get wrong.
+import { readFileSync } from 'node:fs';
 import { siteData } from '../../src/data/dataset.ts';
 import { validate, type DataFiles } from '../../src/data/validate.ts';
 import { addMonths } from '../../src/shared/periods.ts';
@@ -45,7 +48,15 @@ const named: Row[] = [
     ...oil,
     id: 'combined',
     name: 'Oil and condensate',
-    aliases: ['oil production', 'oil output', 'crude oil and condensate', 'liquids'],
+    aliases: [
+      'oil production',
+      'oil output',
+      'crude oil and condensate',
+      'crude and condensate',
+      'crude oil plus condensate',
+      'crude plus condensate',
+      'liquids',
+    ],
     level: 1700,
     kpi: true,
     display: { unit: 'm b/d', divisor: 1000, digits: 3 },
@@ -54,7 +65,13 @@ const named: Row[] = [
     ...oil,
     id: 'crude',
     name: 'Crude oil only',
-    aliases: ['crude oil', 'crude', 'crude oil production'],
+    aliases: [
+      'crude oil',
+      'crude',
+      'crude only',
+      'crude oil excluding condensate',
+      'crude oil production',
+    ],
     level: 1500,
     partOf: 'combined',
     kpi: true,
@@ -73,7 +90,7 @@ const named: Row[] = [
     ...gas,
     id: 'gas',
     name: 'Gross gas production',
-    aliases: ['gas production', 'gas output', 'gross gas'],
+    aliases: ['gas production', 'gas output', 'gross gas', 'gross production of gas'],
     level: 240000,
     display: { unit: 'Bscf/d', divisor: 1000, digits: 3, perDay: true },
   },
@@ -202,6 +219,38 @@ const numbered = <Item>(count: number, make: (index: number, number: string) => 
 const pick = <Item>(items: readonly Item[], index: number): Item =>
   items[index % items.length] as Item;
 
+/** Every state, as in data/. Rivers keeps the outline of the small made-up data. */
+const states = JSON.parse(
+  readFileSync(new URL('../../data/states.json', import.meta.url), 'utf8'),
+) as Entity.State[];
+
+const outlines: Entity.Boundaries['features'] = states
+  .filter(({ id }) => id !== 'rivers')
+  .map(({ boundaryName }, index) => {
+    const [west, south] = [3 + (index % 9), 7 + Math.floor(index / 9)];
+    const corners: [number, number][] = [
+      [west, south],
+      [west + 0.5, south],
+      [west + 0.5, south + 0.5],
+      [west, south],
+    ];
+    return {
+      type: 'Feature',
+      properties: { name: boundaryName },
+      geometry: { type: 'Polygon', coordinates: [corners] },
+    };
+  });
+
+/** Words of the trade: 360 of them, such as "flowback" and "logside". */
+const jargon = (
+  'bar cap cast drift flow frac head kick line log mud pack pay pig plug pump rack seal sand side ' +
+  'skid slug spud stem surge swab tank tie trip valve vent void wire yard roll grid'
+)
+  .split(' ')
+  .flatMap((first) =>
+    'back down hole off out over side string up way'.split(' ').map((last) => first + last),
+  );
+
 const subjects =
   'royalty decommissioning marginal frontier bidding relinquishment flowline separator ' +
   'manifold wellhead casing drilling seismic reservoir porosity viscosity gravity sulphur';
@@ -223,6 +272,9 @@ export function makeLargeFiles(): DataFiles {
     for (const record of records) files[`${folder}/${record.id}.json`] = record;
   };
   (files['site.json'] as Entity.Site).checkedOn = '2026-12-02';
+  files['states.json'] = states;
+  (files['geo/boundary.json'] as Entity.Boundary).unitCount = states.length;
+  (files['geo/states.geojson'] as Entity.Boundaries).features.push(...outlines);
   files['sources/round.json'] = {
     ...source,
     id: 'round',
@@ -245,12 +297,21 @@ export function makeLargeFiles(): DataFiles {
   add('series', rows.map(makeSeries));
   add(
     'assets',
-    numbered(164, (index, number): Entity.Asset => ({
-      ...asset,
-      id: `asset-${number}`,
-      name: `${pick(placeNames, index)} ${pick(['field', 'terminal', 'pipeline', 'refinery'], index)}`,
-      aliases: [pick(placeNames, index)],
-    })),
+    numbered(164, (index, number): Entity.Asset => {
+      const place = pick(placeNames, index);
+      const kind = pick(['field', 'terminal', 'pipeline', 'refinery'], index);
+      return {
+        ...asset,
+        id: `asset-${number}`,
+        name: `${place} ${kind}`,
+        aliases: [
+          place,
+          `${place} ${pick(['marine', 'crude oil', 'gas', 'main'], index)} ${kind}`,
+          `${place} ${pick(jargon, index * 7)}`,
+          ...(index % 2 ? [`OML ${100 + index}`] : []),
+        ],
+      };
+    }),
   );
   add(
     'routes',
@@ -258,6 +319,9 @@ export function makeLargeFiles(): DataFiles {
       ...route,
       id: `route-${number}`,
       name: `${pick(['Fuel', 'Gas', 'Safety', 'Logistics', 'Training'], index)} business ${pick(placeNames, index + 50)}`,
+      aliases: ['shop', 'firm', 'company', 'trade', 'licence', 'permit'].map(
+        (word) => `${pick(jargon, index * 11)} ${word}`,
+      ),
     })),
   );
   add(
@@ -266,7 +330,13 @@ export function makeLargeFiles(): DataFiles {
       ...term,
       id: `term-${number}`,
       term: `${pick(subjects.split(' '), index)} ${pick(kinds, Math.floor(index / 18))}`,
-      aliases: [],
+      aliases: [
+        `T${number}`,
+        pick(jargon, index),
+        ...[1, 2, 3]
+          .slice(index % 2)
+          .map((step) => `${pick(jargon, index + step * 53)} ${pick(kinds, index + step)}`),
+      ],
       category: index % 8 ? 'production' : 'institutions',
       // Every source has to be cited somewhere.
       cites: [index, index + 160]
@@ -317,7 +387,13 @@ export function makeLargeFiles(): DataFiles {
       ...topic,
       id: `topic-${number}`,
       label: `${pick(['Tax', 'Wages', 'Theft', 'Weather'], index)} in ${pick(placeNames, index + 120)}`,
-      aliases: [],
+      aliases: [
+        ...['oil production by', 'gas supply by', 'price of', 'number of'].map(
+          (words) => `${words} ${pick(jargon, index * 3 + 200)}`,
+        ),
+        `${pick(jargon, index * 3 + 201)} cost`,
+        ...(index % 3 ? [`${pick(jargon, index * 3 + 202)} jobs`] : []),
+      ],
     })),
   );
   add(

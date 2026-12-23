@@ -55,7 +55,16 @@ export const signWords: Record<string, string> = {
   $: 'dollars',
   '€': 'euros',
   '£': 'pounds',
+  '🇳🇬': 'nigeria',
 };
+
+/**
+ * Signs that change what is asked and that the assistant has no word for: other currencies and
+ * flags, money, arrows, comparisons and crosses. Each becomes a word of its own, so that it is not lost
+ * without notice. Smileys and other decoration are left out.
+ */
+export const meaningfulSigns =
+  /\p{Sc}|\p{RI}{2}|[<>≤≥≠≈±×÷∑∆√∞]|[←-⇿⟰-⟿⤀-⥿⬀-⬑📈📉📊🔺🔻🔼🔽⏫⏬➕➖➗✖✗✘✕❌❎🚫⛔⬆⬇➡⬅↗↘💰💲💴💵💶💷💸‰]/u;
 
 /** Units that people write without a space after the number. */
 export const attachedUnits: ReadonlySet<string> = new Set(
@@ -138,9 +147,8 @@ export const synonyms: Record<string, string> = {
   coy: 'company',
   biz: 'business',
 
-  // Requests. "Will" in any other place asks about the future.
-  'will you': 'please',
-  'i will': 'i',
+  // "Natural gas" and "gas" are one product, in names as well: "compressed natural gas".
+  'natural gas': 'gas',
 
   // Spelling. Three letters are too few to be corrected.
   gass: 'gas',

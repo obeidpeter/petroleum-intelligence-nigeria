@@ -1,6 +1,6 @@
 import { periodRange } from '../../shared/periods.ts';
 import type { Series } from '../schema.ts';
-import { fileOf, type Ids, type Parsed, type Report } from './shared.ts';
+import { checkUnique, fileOf, type Ids, type Parsed, type Report } from './shared.ts';
 import { units, type Display } from './units.ts';
 
 /** A larger change from one published figure to the next needs a note. */
@@ -22,6 +22,13 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     checkUnit(series);
     checkPart(series);
   }
+  checkUnique(
+    all.map(({ display }) => display.order),
+    (index, order) => {
+      const file = fileOf('series', all[index] as Series);
+      report(file, 'display.order', `the place ${order} is taken twice`);
+    },
+  );
   for (const id of neededSeries)
     if (!ids.series.has(id)) report(`series/${id}.json`, '', 'the dashboard needs this series');
 

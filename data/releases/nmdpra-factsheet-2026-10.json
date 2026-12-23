@@ -1,0 +1,13 @@
+{
+  "id": "nmdpra-factsheet-2026-10",
+  "source": "nmdpra-monthly-factsheet",
+  "title": "NMDPRA fact sheet, October 2026",
+  "fileUrl": "https://alps.blob.core.windows.net/nmdprawebsite/Statistics/Upload-9c6b913c-1fa5-4689-94fa-0c7b6a8204b7.pdf",
+  "sha256": "dcb00484ed6d7d9cc4ff94ccec04d4ca5823875f1d2780101ca83cbf0e477854",
+  "bytes": 1024445,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "publisherDate": "2026-11-05",
+  "covers": { "from": "2025-10", "to": "2026-10" },
+  "extractor": "nmdpra-factsheet"
+}

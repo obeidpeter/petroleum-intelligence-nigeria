@@ -3,7 +3,8 @@
 // PeriodValue in contract.ts.
 import { addMonths, monthNames, toPeriod } from '../../../shared/periods.ts';
 import type { Context, Question, Span, Tagger, Token } from '../../contract.ts';
-import { timeWords } from '../../lexicon/words.ts';
+import { looseTimeWords, timeWords } from '../../lexicon/words.ts';
+import { measureWords } from '../../lexicon/names.ts';
 import { range, spanOf } from '../span.ts';
 
 const latestWords = new Set(['latest', 'newest', 'current', 'currently', 'now']);
@@ -26,9 +27,10 @@ const periods: Tagger = {
     for (let at = 0; at < tokens.length;) {
       const span =
         readLatest(question, at) ??
+        readAll(question, at) ??
         readNumericMonth(question, at) ??
         readNamedMonth(question, at, context) ??
-        readUnknown(question, at);
+        readUnknown(question, at, context);
       if (span) spans.push(span);
       at = span?.end ?? at + 1;
     }
@@ -44,6 +46,12 @@ function readLatest(question: Question, at: number): Span | undefined {
     ? spanOf(question, 'period', range(at, at + length), { form: 'latest' })
     : undefined;
 }
+
+/** "On record" and "on records" are every published month. "Record" alone is the highest. */
+const readAll = (question: Question, at: number): Span | undefined =>
+  question.tokens[at]?.text === 'on' && /^records?$/.test(question.tokens[at + 1]?.text ?? '')
+    ? spanOf(question, 'period', range(at, at + 2), { form: 'all' })
+    : undefined;
 
 /** "2026-04", "4/2026" and "04/2026". */
 function readNumericMonth(question: Question, at: number): Span | undefined {
@@ -90,16 +98,31 @@ const monthSpan = (question: Question, start: number, end: number, year: number,
     year >= 2000 ? { form: 'month', month: toPeriod(year, month) } : { form: 'unread' },
   );
 
-function readUnknown(question: Question, at: number): Span | undefined {
-  const before = question.tokens[at - 1]?.text ?? '';
+const isDateLike = (word: string) => /^(q[1-4]|h[12]|[1-4]q|(19|20)\d\ds?)$/.test(word);
+const isTime = (word: string) => timeWords.has(word) || isDateLike(word);
+
+function readUnknown(question: Question, at: number, context: Context): Span | undefined {
   const token = question.tokens[at] as Token;
+  const before = question.tokens[at - 1]?.text ?? '';
   // "Per day", "a day" and "daily" belong to a unit.
   if (token.text === 'daily' || (token.text === 'day' && /^(per|a|each|every)$/.test(before)))
     return undefined;
-  const looksLikeTime = (word: string) =>
-    timeWords.has(word) || /^(q[1-4]|h[12]|[1-4]q|(19|20)\d\ds?)$/.test(word);
-  const isTime =
-    looksLikeTime(token.text) ||
-    token.candidates?.some((word) => looksLikeTime(word.toLowerCase()));
-  return isTime ? spanOf(question, 'period', [at], { form: 'unread' }) : undefined;
+  const isUnread =
+    token.candidates?.some((word) => isTime(word.toLowerCase())) ||
+    (looseTimeWords.has(token.text) ? isBesideDate(question, at, context) : isTime(token.text));
+  return isUnread ? spanOf(question, 'period', [at], { form: 'unread' }) : undefined;
+}
+
+/**
+ * "Start", "first" and "months" are ordinary words in "how do I start" and "months of working
+ * capital". They speak of a date next to one, next to each other, and next to a measure: "early
+ * 2026", "last month", "first gas".
+ */
+function isBesideDate({ tokens }: Question, at: number, { lexicon }: Context): boolean {
+  const near = [-1, 1].map((step) => {
+    let index = at + step;
+    while (/^(of|in|the)$/.test(tokens[index]?.text ?? '')) index += step;
+    return tokens[index]?.text ?? '';
+  });
+  return near.some((word) => isTime(word) || measureWords(lexicon).has(word));
 }

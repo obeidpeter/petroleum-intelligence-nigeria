@@ -35,7 +35,7 @@
       ]
     },
     {
-      "text": "Lists by terminal, licence, company or single spill. NUPRC, NMDPRA and NOSDRA publish such details, but no permission to reuse them was found. The site shows national totals, averages and shares and links to the documents.",
+      "text": "Lists by terminal, licence or company. NUPRC and NMDPRA publish such details, but no permission to reuse them was found. The site shows national totals, averages and shares and links to the documents.",
       "cites": [
         {
           "source": "oil"
@@ -45,7 +45,12 @@
         },
         {
           "source": "nmdpra-monthly-factsheet"
-        },
+        }
+      ]
+    },
+    {
+      "text": "Counts of oil spills. NOSDRA shows its records on a public map, but offers the file with all of them to its own staff only. Until the agency agrees, this site links to the map and shows no totals worked out from it.",
+      "cites": [
         {
           "source": "nosdra-oil-spill-monitor"
         }

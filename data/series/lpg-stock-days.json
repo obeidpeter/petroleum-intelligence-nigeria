@@ -1,0 +1,105 @@
+{
+  "id": "lpg-stock-days",
+  "name": "Days of cooking gas stock",
+  "shortName": "LPG stock",
+  "group": "Fuel supply",
+  "aliases": ["LPG stock", "cooking gas stock", "LPG stock days", "LPG sufficiency"],
+  "unit": "days",
+  "quantity": "days",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Average cooking gas (LPG) stock during the month, given as the number of days of consumption it would cover. NMDPRA compares the figure with a threshold of 30 days.",
+  "method": "Months up to June 2026 are in whole days, because the early issues print no decimals. Each month has the figure of the newest fact sheet that prints it.",
+  "smallChange": 5,
+  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 56 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-10",
+      "value": 5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-11",
+      "value": 8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 18,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-02",
+      "value": 22,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 14,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 13,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 11,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 16,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 16.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 17.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 15.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 14.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 13.8,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

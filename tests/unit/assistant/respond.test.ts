@@ -1,21 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Draft, SeriesView } from '../../../src/assistant/contract.ts';
-import { compare, mean, point, trend } from '../../../src/assistant/engine/index.ts';
+import type { Block, Draft, SeriesView } from '../../../src/assistant/contract.ts';
+import { compare, latest, mean, point, trend } from '../../../src/assistant/engine/index.ts';
+import { contextFor } from '../../../src/assistant/pipeline.ts';
+import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
-import { inDisplayUnit, statOf, workingOf } from '../../../src/assistant/respond/blocks.ts';
+import { linkToRecord } from '../../../src/assistant/respond/links.ts';
+import {
+  inDisplayUnit,
+  monthsTable,
+  statOf,
+  workingOf,
+} from '../../../src/assistant/respond/blocks.ts';
 import {
   changeText,
   figure,
   headline,
   listOf,
-  lowerFirst,
+  nameInText,
+  operationHeadline,
   periodText,
   questionFor,
+  recordHeadline,
   resultText,
+  sayResult,
 } from '../../../src/assistant/respond/words.ts';
 import { periodRange } from '../../../src/shared/periods.ts';
-import { largeContext } from '../../fixtures/assistant.ts';
+import type { Entity } from '../../../src/shared/types.ts';
+import { largeContext, largeData, today } from '../../fixtures/assistant.ts';
 import { makeView } from '../../fixtures/view.ts';
 
 const view = (id: string) => largeContext.measures.get(id) as SeriesView;
@@ -78,9 +90,90 @@ test('coverage says what is missing, why, and what may still change', () => {
 
 test('coverage of several measures says which one has the gap', () => {
   const months = ['2020-12', '2026-10'];
-  const { coverage } = send({ results: [mean(crude, months), mean(view('gas'), months)] });
-  assert.match(coverage?.text ?? '', /Crude oil only: .* start in January 2024/);
-  assert.match(coverage?.text ?? '', /Gross gas production: .* start in January 2021/);
+  const both = coverageOf([mean(crude, months), mean(view('gas'), months)], largeContext);
+  assert.match(both.text, /Crude oil only: .* start in January 2024/);
+  assert.match(both.text, /Gross gas production: .* start in January 2021/);
+  assert.deepEqual([both.used, both.expected, both.missing], [2, 4, ['2020-12']]);
+
+  // One measure can have a month that the other one still waits for.
+  const slow = makeView('volume', 'MMSCF', '2026-01', [1, 2, 3], 'slow');
+  const fast = makeView('volume', 'MMSCF', '2026-01', [1, 2, 3, 4], 'fast');
+  const context = {
+    ...largeContext,
+    measures: new Map([slow, fast].map((item) => [item.measure.id, item])),
+  };
+  const april = coverageOf([point(slow, '2026-04'), point(fast, '2026-04')], context);
+  assert.equal(
+    april.text,
+    'Test slow: April 2026 is not published yet. Test fast: April 2026 is published.',
+  );
+  assert.deepEqual([april.used, april.expected, april.missing], [1, 2, ['2026-04']]);
+  // Where they agree, it is said once.
+  const march = coverageOf([point(slow, '2026-03'), point(fast, '2026-03')], context);
+  assert.equal(march.text, 'March 2026 is published.');
+  assert.deepEqual([march.used, march.expected], [2, 2]);
+});
+
+test('coverage of a derived measure gives the reasons of its parts', () => {
+  const months = ['2026-11', '2026-12'];
+  const { text } = coverageOf([mean(view('condensate'), months)], largeContext);
+  assert.equal(
+    text,
+    'None of the 2 months asked for are published. November 2026 is not published yet. ' +
+      'December 2026 is not published yet, because the month has not ended.',
+  );
+  const early = coverageOf([point(view('condensate-share'), '2023-12')], largeContext);
+  assert.match(early.text, /start in January 2024, so there are none for December 2023/);
+});
+
+/** The large data, where crude oil has notes, a revision and a method. */
+const withNotes = contextFor(
+  {
+    ...largeData,
+    series: largeData.series.map((series): Entity.Series => {
+      if (series.id !== 'crude') return series;
+      return {
+        ...series,
+        method: 'Added up from daily reports.',
+        observations: series.observations.map((item) => {
+          if (item.period === '2026-05')
+            return { ...item, status: 'revised', revisionNote: 'Was lower at first.' };
+          return /2026-0[67]/.test(item.period) ? { ...item, note: 'One terminal shut.' } : item;
+        }),
+      };
+    }),
+  },
+  today,
+);
+
+test('notes on months and the method of a series are added to every answer', () => {
+  const months = periodRange('2026-04', '2026-07');
+  const own = withNotes.measures.get('crude') as SeriesView;
+  const label = (blocks: readonly Block[], name: string) =>
+    blocks.flatMap((block) => (block.type === 'text' && block.label === name ? block.text : []));
+  const run = (results: Draft['results']) =>
+    respond(
+      { ...good(), blocks: [{ type: 'text', label: 'x', text: 'y' }], results: results ?? [] },
+      { corrections: [], notUsed: [] },
+      withNotes,
+    ).blocks;
+  const blocks = run([mean(own, months)]);
+  assert.deepEqual(label(blocks, 'Notes'), ['June and July 2026: One terminal shut.']);
+  assert.deepEqual(label(blocks, 'Revisions'), ['May 2026: Was lower at first.']);
+  assert.deepEqual(label(blocks, 'Method'), [
+    'Added up from daily reports. The average is weighted by the number of days in each month.',
+  ]);
+  // Only the months in the answer count, and a derived measure has the method of its parts.
+  assert.deepEqual(label(run([point(own, '2026-04')]), 'Notes'), []);
+  const share = withNotes.measures.get('condensate-share') as SeriesView;
+  assert.deepEqual(label(run([point(share, '2026-04')]), 'Method'), [
+    'Added up from daily reports.',
+  ]);
+  // With several measures, each note says whose it is.
+  const gas = withNotes.measures.get('gas') as SeriesView;
+  assert.deepEqual(label(run([point(own, '2026-06'), point(gas, '2026-06')]), 'Notes'), [
+    'Crude oil only, June 2026: One terminal shut.',
+  ]);
 });
 
 test('corrections and unused words are part of the interpretation', () => {
@@ -110,26 +203,39 @@ test('a derived measure links to the series behind it, and cites their sources',
 });
 
 test('a draft that breaks a rule is refused', () => {
+  const cites = [{ source: 'statistics-001' }];
+  const table = (...rows: string[][]): Partial<Draft> => ({
+    blocks: [{ type: 'table', label: 'Fees', columns: [{ label: 'Fee' }], rows }],
+  });
   const broken: [Partial<Draft>, RegExp][] = [
     [{ title: ' ' }, /needs a title/],
     [{ reading: 'Crude oil' }, /whole sentence/],
     [{ blocks: [] }, /needs content/],
-    [{ results: [], cites: ['statistics-001'] }, /calculation behind it/],
+    [{ results: [], cites }, /calculation behind it/],
     [{ results: [point(crude, '1999-12')] }, /calculation behind it/],
     [{ query: plain, results: [], links: [{ label: 'x', to: 'sources' }] }, /needs a source/],
-    [{ query: plain, results: [], cites: ['statistics-001'] }, /needs a link/],
-    [{ cites: ['nowhere'] }, /no source "nowhere"/],
+    [{ query: plain, results: [], cites }, /needs a link/],
+    [{ cites: [{ source: 'nowhere' }] }, /no source "nowhere"/],
     [{ query: { ...plain, measures: ['nothing'] } }, /no measure "nothing"/],
     [{ query: { ...plain, periods: ['June'] } }, /not a month/],
     [{ query: { ...plain, topic: 'nothing' } }, /no topic "nothing"/],
+    [{ query: { ...plain, entities: ['asset/nothing'] } }, /no record "asset\/nothing"/],
+    // The kind belongs to it, because records of two kinds may share an id.
+    [{ query: { ...plain, entities: ['asset-001'] } }, /no record "asset-001"/],
     [{ links: [{ label: 'x', to: 'map/nothing' }] }, /leads nowhere/],
     [{ links: [{ label: 'x', to: 'nothing' }] }, /leads nowhere/],
+    [
+      { blocks: [{ type: 'list', label: 'x', items: [{ text: 'x', to: '#map' }] }] },
+      /"#map" leads nowhere/,
+    ],
+    [table(['a'], ['a', 'b']), /a row of "Fees" has 2 cells for 1 columns/],
     [{ options: [] }, /only a question back/],
     [{ kind: 'clarify' }, /two questions/],
     [
       { kind: 'clarify', options: ['a', 'b'].map((label) => ({ label, question: 'Same?' })) },
       /two questions/,
     ],
+    [{ kind: 'not_covered', query: plain, results: [], blocks: [] }, /says why, or a topic/],
   ];
   for (const [changes, message] of broken)
     assert.throws(
@@ -139,13 +245,61 @@ test('a draft that breaks a rule is refused', () => {
     );
 });
 
+test('entities of every kind are known by kind and id', () => {
+  const [body] = largeContext.lexicon.bodies.keys();
+  const entities = ['asset/asset-001', 'state/rivers', `body/${body}`, 'term/term-001'];
+  assert.deepEqual(send({ query: { ...good().query, entities } }).query.entities, entities);
+});
+
+test('a source is cited once, with every place in it that the records name', () => {
+  const { citations } = send({
+    cites: [
+      { source: 'statistics-003', locator: 'section 4' },
+      { source: 'statistics-002' },
+      { source: 'statistics-003', locator: 'section 9' },
+      { source: 'statistics-003', locator: 'section 4' },
+    ],
+  });
+  assert.deepEqual(
+    citations.map(({ id, locators }) => [id, locators]),
+    [
+      ['statistics-002', undefined],
+      ['statistics-003', ['section 4', 'section 9']],
+    ],
+  );
+});
+
+test('links in a list are written like all links in data/, and converted', () => {
+  const items = [
+    { text: 'Field', to: 'map/asset-001' },
+    { text: 'Site', to: 'https://a.example' },
+  ];
+  const { blocks } = send({
+    blocks: [{ type: 'list', label: 'x', items: [...items, { text: 'z' }] }],
+  });
+  assert.deepEqual(blocks[0], {
+    type: 'list',
+    label: 'x',
+    items: [
+      { text: 'Field', href: '#atlas/asset-001' },
+      { text: 'Site', href: 'https://a.example' },
+      { text: 'z' },
+    ],
+  });
+});
+
 test('links to records and to other sites are allowed', () => {
   const links = ['map/asset-001', 'https://agency.example/x', 'glossary/term-001', 'explore/gas'];
   assert.equal(send({ links: links.map((to) => ({ label: to, to })) }).links.length, 5);
 });
 
 test('a refusal always leads somewhere', () => {
-  const { links, citations } = send({ kind: 'not_covered', query: plain, results: [], blocks: [] });
+  const { links, citations } = send({
+    kind: 'not_covered',
+    query: plain,
+    results: [],
+    blocks: [{ type: 'text', label: 'Why', text: 'It is not here.' }],
+  });
   assert.deepEqual(links, [{ label: 'See the sources', href: '#sources' }]);
   assert.deepEqual(citations, []);
 });
@@ -156,15 +310,24 @@ test('words for lists, figures and periods', () => {
     ['', 'a', 'a and b', 'a, b or c'],
   );
   assert.deepEqual(
-    ['Gross gas production', 'LPG supply', 'Bonny Light price', 'Crude oil only', 'Petrol'].map(
-      lowerFirst,
+    ['Gross gas', 'LPG supply', 'Bonny Light price', 'Crude oil', 'Petrol'].map((shortName) =>
+      nameInText({ shortName }),
     ),
-    ['gross gas production', 'LPG supply', 'Bonny Light price', 'crude oil only', 'petrol'],
+    ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol'],
   );
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
   assert.equal(headline('crude oil', 'June 2026'), 'Crude oil, June 2026');
   assert.throws(() => resultText(point(crude, '1999-12')), RangeError);
+  assert.equal(
+    operationHeadline('mean', [crude.measure, view('gas-flared').measure], 'January to June 2026'),
+    'Average crude oil only and gas flared, January to June 2026',
+  );
+  assert.equal(recordHeadline('Bonga field', 'map record'), 'Bonga field, map record');
+  assert.equal(
+    recordHeadline('LPG distribution', 'business route', 'permits'),
+    'LPG distribution, business route: permits',
+  );
   const span = periodRange('2026-01', '2026-03');
   assert.equal(
     periodText({ form: 'latest' }, ['2026-10'], crude),
@@ -192,6 +355,11 @@ test('a change names its direction and its size', () => {
     'down 50 kb/d (33.33%)',
   );
   assert.equal(changeText(trend(rate, ['2025-02', '2025-03'])), 'unchanged');
+  // A month that is missing is no mistake, so the sentence says why there is no result.
+  const gap = compare(point(rate, '2025-02'), point(rate, '2025-09'));
+  assert.throws(() => changeText(gap), RangeError);
+  assert.equal(sayResult(gap, changeText), gap.refusal);
+  assert.equal(sayResult(latest(rate)), '150 kb/d');
   const share = makeView('share', '%', '2025-01', [10, 12]);
   assert.equal(changeText(trend(share, share.months)), 'up 2 percentage points');
 });
@@ -206,6 +374,7 @@ test('a figure is shown in the headline unit, and a derived one with its working
       text: `Divided by the days in June 2026, this is ${daily.toFixed(3)} Bscf/d.`,
       value: daily,
       unit: 'Bscf/d',
+      digits: 3,
     },
   ]);
   assert.deepEqual(inDisplayUnit(crude.measure, june.points[0] as (typeof june.points)[0]), []);
@@ -215,4 +384,41 @@ test('a figure is shown in the headline unit, and a derived one with its working
     /It is oil and condensate \([\d,.]+ kb\/d\) minus crude oil only \([\d,.]+ kb\/d\)\.$/,
   );
   assert.deepEqual(workingOf(crude.measure, '2026-06', largeContext), []);
+});
+
+test('a table of months has a column for each measure, and gaps stay empty', () => {
+  const months = ['2026-10', '2026-11'];
+  const table = monthsTable(
+    'By month',
+    [mean(crude, months), mean(view('gas'), months)],
+    largeContext,
+  );
+  assert.deepEqual(table, {
+    type: 'table',
+    label: 'By month',
+    columns: [
+      { label: 'Month', kind: 'month' },
+      { label: 'Crude oil only', kind: 'number', unit: 'kb/d', digits: 2 },
+      { label: 'Gross gas production', kind: 'number', unit: 'MMSCF', digits: 2 },
+    ],
+    rows: [
+      ['2026-10', crude.points.get('2026-10')?.value, view('gas').points.get('2026-10')?.value],
+      ['2026-11', null, null],
+    ],
+  });
+});
+
+test('every kind of record that has a page can be linked to by its name', () => {
+  const links = [
+    linkToRecord('asset', 'asset-001', largeContext),
+    linkToRecord('term', 'term-001', largeContext),
+    linkToRecord('measure', 'gas', largeContext),
+    linkToRecord('asset', 'nothing', largeContext),
+  ];
+  assert.deepEqual(links, [
+    { label: 'See the map record "Abadara field"', to: 'map/asset-001' },
+    { label: 'See the glossary term "royalty plan"', to: 'glossary/term-001' },
+    { label: 'See gross gas production by month', to: 'explore/gas' },
+    undefined,
+  ]);
 });

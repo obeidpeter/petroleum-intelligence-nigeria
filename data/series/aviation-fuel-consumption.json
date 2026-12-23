@@ -1,0 +1,104 @@
+{
+  "id": "aviation-fuel-consumption",
+  "name": "Aviation fuel consumption",
+  "shortName": "Aviation fuel consumption",
+  "group": "Fuel supply",
+  "aliases": ["ATK consumption", "jet fuel consumption"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Aviation fuel trucked out into the domestic market on an average day of the month. NMDPRA calls this consumption. It is not a measurement of what aircraft used.",
+  "method": "Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 51 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-10",
+      "value": 2.61,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-11",
+      "value": 2.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 2.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 3.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-02",
+      "value": 2.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 2.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 2.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 3.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 2.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 2.3,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-08",
+      "revisionNote": "First published as 1.7 million litres a day. The August 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-08",
+      "value": 2.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 2.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 2.9,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

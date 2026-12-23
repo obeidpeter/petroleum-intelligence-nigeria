@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { inputsOf, listMeasures, withoutNoise } from '../../../src/shared/measures.ts';
+import { formatNumber } from '../../../src/shared/format.ts';
 import { oncePer } from '../../../src/shared/once.ts';
 import { siteData } from '../../../src/data/dataset.ts';
 import { validate } from '../../../src/data/validate.ts';
@@ -65,6 +66,30 @@ test('a derived figure is as final as its least final input', () => {
   );
 });
 
+test('a derived figure keeps the notes on its inputs, and says what they are about', () => {
+  const files = makeFiles();
+  const setNote = (path: string, month: number, note: Partial<Entity.Observation>) =>
+    change<Entity.Series>(files, path, (series) => {
+      Object.assign(series.observations[month] as Entity.Observation, note);
+    });
+  setNote('series/combined.json', 0, { note: 'One.' });
+  setNote('series/crude.json', 0, { note: 'Two.' });
+  setNote('series/combined.json', 1, { status: 'revised', revisionNote: 'It was 1.' });
+  const data = siteData(validate(files));
+  const [combined, crude] = data.series.map(({ name }) => name);
+  const measures = byId(listMeasures(data));
+  // The share is worked out from a derived measure, whose note includes the one on the total.
+  for (const id of ['condensate', 'condensate-share'])
+    assert.deepEqual(
+      measures.get(id)?.months.map(({ note, revisionNote }) => [note, revisionNote]),
+      [
+        [`${combined}: One. ${crude}: Two.`, undefined],
+        [undefined, `${combined}: It was 1.`],
+        [undefined, undefined],
+      ],
+    );
+});
+
 test('a derived measure disappears with its inputs, and a series takes its place', () => {
   const data = small();
   const without = listMeasures({ series: data.series.filter(({ id }) => id !== 'crude') });
@@ -101,6 +126,34 @@ test('digits follow the figures, and binary noise is taken away', () => {
   assert.equal(measures.get('crude-cbn')?.secondary, true);
   assert.equal(withoutNoise(1716.74 - 1522.42), 194.32);
   assert.deepEqual(inputsOf({ kind: 'share', part: 'a', whole: 'b' }), ['a', 'b']);
+});
+
+test('no figure is shown with a decimal place that its file does not have', () => {
+  const [combined, crude] = small().series as [Entity.Series, Entity.Series];
+  const digitsOf = (id: string, files: Record<string, number[]>) => {
+    const observations = Object.entries(files).flatMap(([release, values]) =>
+      values.map((value, index): Entity.Observation => ({
+        period: `${release}-0${index + 1}`,
+        value,
+        status: 'reported',
+        release,
+      })),
+    );
+    const list = [combined, crude].map((series) => ({ ...series, observations }));
+    return byId(listMeasures({ series: list })).get(id)?.digits;
+  };
+  const older = [1737.48, 1671.953, 1603.776];
+  const newer = [1700.8, 1687.71, 1716.74];
+  for (const id of ['combined', 'condensate'])
+    assert.equal(digitsOf(id, { '2025': older, '2026': newer }), 2);
+  assert.equal(digitsOf('combined', { '2025': older }), 3);
+  assert.equal(
+    formatNumber(1716.74, digitsOf('combined', { '2025': older, '2026': newer })),
+    '1,716.74',
+  );
+  // A file that prints 56.0 for its only month says nothing about the others.
+  assert.equal(digitsOf('combined', { '2025': older, '2026': [56] }), 3);
+  assert.equal(digitsOf('combined', { '2025': [56], '2026': [55.4] }), 1);
 });
 
 test('oncePer works a result out once for each object', () => {

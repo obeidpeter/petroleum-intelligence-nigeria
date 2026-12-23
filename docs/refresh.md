@@ -43,6 +43,18 @@ Do not commit the file of the publisher. The release record has its address and 
 
 Figures that no script can read, such as those in a scanned page, go through `npm run import`. The [README](../README.md#refresh-public-data) shows the file it needs. Write the release record by hand, and give each figure its `release`.
 
+## What is special about each publisher
+
+Read the page of the publisher before you load its file. It says which files go together and what to check by eye.
+
+- NUPRC: [oil production](refresh/nuprc-oil.md), [gas](refresh/nuprc-gas.md), [rigs](refresh/nuprc-rigs.md) and [licences](refresh/nuprc-licences.md)
+- NMDPRA: [the monthly fact sheet](refresh/nmdpra-factsheet.md)
+- Central Bank of Nigeria: [Bonny Light price and crude oil production](refresh/cbn-crude.md)
+- JODI: [the comparison of three sources](refresh/jodi-oil.md)
+- World Bank: [flaring seen by satellite](refresh/world-bank-flaring.md)
+
+Load the oil production of NUPRC first, then the file of the Central Bank, then JODI. The later ones are compared with the earlier ones.
+
 ## Rules for figures
 
 - Values are stored as published. Do not round them, and do not add digits.
@@ -65,6 +77,7 @@ Figures that no script can read, such as those in a scanned page, go through `np
    - Compare something in every file with `compare()`: parts with totals, or one file with another. Without a check, nothing is loaded. Name a known fault of the publisher in `except`, with the reason. It fails once the fault is gone.
    - In a workbook, expect a fixed number of rows, and stop at a row that has figures and no month. A merged cell holds its value in the first cell only.
    - Give `publisherDate` when the file prints the day it was published. It tells which of two files is newer.
+   - When the rows of a table are from several files, such as one for each year, give `rowFiles` with the file of each row. Each row is then published with its own file, and each file gets a release record.
    - A file that only confirms another one needs no entry in `documents`.
 
 3. **Write a balance** in `data/balances/` when series add up. See [data.md](data.md#balances).

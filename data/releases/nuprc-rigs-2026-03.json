@@ -1,0 +1,12 @@
+{
+  "id": "nuprc-rigs-2026-03",
+  "source": "nuprc-rig-disposition",
+  "title": "NUPRC rig disposition statistics, January 2026 to March 2026",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/RIG_DISPOSITION_STATISTICS_JAN_TO_MAR_2026_3c90bc87b7e1a1160075f0d9.xlsx",
+  "sha256": "fef717357d0952b2b9fbf2477749937820787041cb9bc41aa64ff52f108e7986",
+  "bytes": 11383,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2026-01", "to": "2026-03" },
+  "extractor": "nuprc-rigs"
+}

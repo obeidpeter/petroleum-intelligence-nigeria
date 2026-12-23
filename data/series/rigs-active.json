@@ -1,0 +1,82 @@
+{
+  "id": "rigs-active",
+  "name": "Active rigs",
+  "shortName": "Active rigs",
+  "group": "Drilling",
+  "aliases": [
+    "rigs",
+    "rig count",
+    "number of rigs",
+    "active rig count",
+    "working rigs",
+    "rigs at work"
+  ],
+  "unit": "rigs",
+  "quantity": "count",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nuprc-rig-disposition",
+  "description": "Rigs that NUPRC counts as active in Nigeria in the month, on land and offshore together.",
+  "method": "NUPRC prints one count for each month and does not say on which day it was taken. It does not define “active” either. The rigs it lists as active are drilling, completing, logging or working over wells. This is the count to compare over time.",
+  "partOf": "rigs-total",
+  "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 30 },
+  "cadence": { "lagDays": 90 },
+  "observations": [
+    { "period": "2024-01", "value": 29, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-02", "value": 30, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-03", "value": 30, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-04", "value": 28, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-05", "value": 30, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-06", "value": 37, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-07", "value": 38, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-08", "value": 38, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-09", "value": 37, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-10", "value": 38, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-11", "value": 31, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-12", "value": 35, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2025-01", "value": 36, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-02", "value": 36, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-03", "value": 34, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-04", "value": 38, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-05", "value": 41, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-06", "value": 43, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-07", "value": 43, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-08",
+      "value": 41,
+      "status": "reported",
+      "release": "nuprc-rigs-2025-10",
+      "note": "Another NUPRC file gives 42 active rigs for this month. The site uses the statistics file."
+    },
+    { "period": "2025-09", "value": 40, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-10", "value": 40, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-11",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    {
+      "period": "2025-12",
+      "value": null,
+      "status": "not_yet_published",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+    },
+    { "period": "2026-01", "value": 40, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    {
+      "period": "2026-02",
+      "value": 22,
+      "status": "reported",
+      "release": "nuprc-rigs-2026-03",
+      "note": "Active rigs fell from 40 to 22. In NUPRC’s list, 13 rigs went on standby and 5 were moving."
+    },
+    {
+      "period": "2026-03",
+      "value": 31,
+      "status": "reported",
+      "release": "nuprc-rigs-2026-03",
+      "note": "Active rigs rose from 22 to 31. In NUPRC’s list, 12 rigs that were on standby or moving in February were active again."
+    }
+  ]
+}

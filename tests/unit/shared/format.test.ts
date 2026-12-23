@@ -3,6 +3,8 @@ import test from 'node:test';
 import {
   formatCount,
   formatDate,
+  formatMoney,
+  formatMoneyRange,
   formatNaira,
   formatNairaRange,
   formatNumber,
@@ -34,4 +36,14 @@ test('naira amounts are shortened to millions or thousands', () => {
   assert.equal(formatNaira(1_000_000), '₦1m');
   assert.equal(formatNaira(800_000), '₦800k');
   assert.equal(formatNairaRange([800_000, 12_000_000]), '₦800k–₦12m');
+});
+
+test('amounts of money are written in full, in both currencies', () => {
+  assert.deepEqual(
+    [0, 250, 5500, 1_234_567, 0.5, -300].map((amount) => formatMoney(amount, 'NGN')),
+    ['₦0', '₦250', '₦5,500', '₦1,234,567', '₦0.50', '-₦300'],
+  );
+  assert.equal(formatMoney(10_500, 'USD'), 'US$10,500');
+  assert.equal(formatMoneyRange(5500, 10_000, 'NGN'), '₦5,500 to ₦10,000');
+  assert.equal(formatMoneyRange(100, 100, 'USD'), 'US$100');
 });

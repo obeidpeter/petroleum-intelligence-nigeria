@@ -18,6 +18,7 @@ function withBalance(edit?: (balance: Entity.Balance, exports: Entity.Series) =>
     id: 'gas-exports',
     name: 'Exported gas',
     shortName: 'Exported gas',
+    display: { ...domestic.display, order: 5 },
     observations: domestic.observations.map((row, index) => ({ ...row, value: values[index]! })),
   };
   const balance: Entity.Balance = {

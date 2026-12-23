@@ -17,6 +17,8 @@ export interface Report {
   pending: Map<string, number>;
   /** Cases whose expectation cannot be worked out from data/. */
   broken: string[];
+  /** Cases about figures that this assistant is not asked about. They are not graded. */
+  leftOut: string[];
 }
 
 export interface Thresholds {
@@ -30,20 +32,59 @@ export interface Thresholds {
 
 export type Ask = (question: string, now: string) => GradedResponse;
 
-/** `only` is a list such as "points,derived". Without it, every category stays. */
-export function onlyCategories(categories: Category[], only?: string): Category[] {
-  if (!only) return categories;
-  return only.split(',').map((name) => {
-    const category = categories.find((item) => item.name === name.trim());
-    if (!category) throw new Error(`There is no file ${name.trim()}.json with golden questions`);
-    return category;
-  });
+/** Which questions to ask. Both are lists such as "points,derived", and both have to fit. */
+export interface Selection {
+  files?: string | undefined;
+  /** The intents that own the questions, see ownerOf(). */
+  intents?: string | undefined;
 }
 
-const defaultNow = '2026-12-23';
+/**
+ * The intent that a case belongs to: the first one it expects. So every case has one owner, also
+ * when several intents may answer it. A case that names no intent, such as one about a subject the
+ * site does not cover, belongs to "none".
+ */
+export const ownerOf = ({ expect }: GoldenCase): string =>
+  [expect.intent ?? 'none'].flat()[0] ?? 'none';
 
-export function runCases(categories: Category[], ask: Ask, facts: Facts): Report {
-  const report: Report = { results: [], pending: new Map(), broken: [] };
+const namesIn = (list: string) => list.split(',').map((name) => name.trim());
+
+/** Without a selection, every category stays. */
+export function onlyCategories(categories: Category[], only: Selection = {}): Category[] {
+  const files = only.files
+    ? namesIn(only.files).map((name) => {
+        const category = categories.find((item) => item.name === name);
+        if (!category) throw new Error(`There is no file ${name}.json with golden questions`);
+        return category;
+      })
+    : categories;
+  if (!only.intents) return files;
+  const intents = namesIn(only.intents);
+  const unknown = intents.find(
+    (name) => !categories.some(({ cases }) => cases.some((item) => ownerOf(item) === name)),
+  );
+  if (unknown) throw new Error(`No golden question belongs to the intent "${unknown}"`);
+  return files
+    .map(({ name, cases }) => ({
+      name,
+      cases: cases.filter((item) => intents.includes(ownerOf(item))),
+    }))
+    .filter(({ cases }) => cases.length);
+}
+
+export const defaultNow = '2026-12-23';
+
+/**
+ * `facts` holds the figures that the assistant is asked about, and `everything` all of data/. A case
+ * that only `everything` can answer is left out.
+ */
+export function runCases(
+  categories: Category[],
+  ask: Ask,
+  facts: Facts,
+  everything: Facts = facts,
+): Report {
+  const report: Report = { results: [], pending: new Map(), broken: [], leftOut: [] };
   for (const { name: category, cases } of categories) {
     const active = cases.filter((item) => item.status === 'active');
     report.pending.set(category, cases.length - active.length);
@@ -58,8 +99,13 @@ export function runCases(categories: Category[], ask: Ask, facts: Facts): Report
       }
       try {
         report.results.push({ category, item, ...grade(item, response, facts) });
-      } catch (error) {
-        report.broken.push(`${item.id}: ${(error as Error).message}`);
+      } catch {
+        try {
+          grade(item, response, everything);
+          report.leftOut.push(item.id);
+        } catch (error) {
+          report.broken.push(`${item.id}: ${(error as Error).message}`);
+        }
       }
     }
   }
@@ -71,7 +117,7 @@ const accuracy = (results: Result[]) => (results.length ? correct(results) / res
 const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
 
 /** `show` is "all" or a category, and lists every wrong answer in it. */
-export function describeReport({ results, pending }: Report, show?: string): string {
+export function describeReport({ results, pending, leftOut }: Report, show?: string): string {
   if (!results.length) return 'No active golden cases.';
   const row = (name: string, own: Result[], waiting: number) =>
     name.padEnd(22) +
@@ -99,6 +145,7 @@ export function describeReport({ results, pending }: Report, show?: string): str
       results,
       [...pending.values()].reduce((a, b) => a + b, 0),
     ),
+    ...(leftOut.length ? [`Left out, because they need other figures: ${leftOut.length}`] : []),
     '',
     `Silent wrong answers: ${silent.length}`,
     ...silent.map(describe),
