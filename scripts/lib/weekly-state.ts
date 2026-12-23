@@ -1,5 +1,6 @@
 // What the last weekly look found, kept inside its text, so that the next one can say what changed.
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
+import { date } from '../../src/data/schema.ts';
 
 export type Part = 'due' | 'links' | 'releases';
 
@@ -80,7 +81,7 @@ export function readState(text: string): State | undefined {
   try {
     const json = inflateRawSync(Buffer.from(packed, 'base64'), { maxOutputLength: 2_000_000 });
     const state = JSON.parse(json.toString('utf8')) as State;
-    const isDay = (day: unknown) => typeof day === 'string' && /^\d{4}-\d\d-\d\d$/.test(day);
+    const isDay = (day: unknown) => date.safeParse(day).success;
     const isItem = ({ part, key, label, status, since }: StateItem) =>
       ['due', 'links', 'releases'].includes(part) &&
       [key, label, status].every((value) => typeof value === 'string') &&

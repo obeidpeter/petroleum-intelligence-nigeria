@@ -1,5 +1,6 @@
 // The one issue in which GitHub keeps the text of the weekly look.
 import { userAgent } from './http.ts';
+import { readState } from './weekly-state.ts';
 
 export const label = 'weekly-look';
 const title = 'Weekly look: what needs a person';
@@ -24,6 +25,7 @@ export interface Project {
 export interface Issue {
   number: number;
   isOpen: boolean;
+  hasLabel: boolean;
   body: string;
 }
 
@@ -67,19 +69,37 @@ export async function readProject(tracker: Tracker): Promise<Project> {
   };
 }
 
-/** The issues of the weekly look, the newest first. */
+/**
+ * The issues of the weekly look, the newest first. An open one whose label somebody took away is
+ * known by its title or by the state in its text. Otherwise it would stay open beside a new one.
+ */
 export async function readIssues(tracker: Tracker): Promise<Issue[]> {
-  const query = `labels=${label}&state=all&sort=created&direction=desc&per_page=50`;
-  const answer = (await send(tracker, 'GET', `/issues?${query}`)) as {
-    number: number;
-    state: string;
-    body: string | null;
-    user: { login: string } | null;
-    pull_request?: object;
-  }[];
-  return answer
-    .filter((item) => item.user?.login === author && !item.pull_request)
-    .map(({ number, state, body }) => ({ number, isOpen: state === 'open', body: body ?? '' }));
+  const read = async (query: string) => {
+    const path = `/issues?${query}&sort=created&direction=desc&per_page=100`;
+    const answer = (await send(tracker, 'GET', path)) as {
+      number: number;
+      title: string;
+      state: string;
+      body: string | null;
+      user: { login: string } | null;
+      pull_request?: object;
+    }[];
+    return answer.filter((item) => item.user?.login === author && !item.pull_request);
+  };
+  const labelled = await read(`labels=${label}&state=all`);
+  const others = (await read('state=open')).filter(
+    (item) =>
+      !labelled.some(({ number }) => number === item.number) &&
+      (item.title === title || readState(item.body ?? '')),
+  );
+  return [...labelled, ...others]
+    .map(({ number, state, body }) => ({
+      number,
+      isOpen: state === 'open',
+      hasLabel: labelled.some((item) => item.number === number),
+      body: body ?? '',
+    }))
+    .sort((a, b) => b.number - a.number);
 }
 
 /** The issue that holds the last text: the open one, or else the last one that was closed. */
@@ -101,6 +121,10 @@ export async function keepIssue(
   const last = lastIssue(issues);
   for (const { number, isOpen } of issues)
     if (isOpen && number !== last?.number) await edit(number, closed);
+  if (last && !last.hasLabel) {
+    await makeLabel(tracker);
+    await send(tracker, 'POST', `/issues/${last.number}/labels`, { labels: [label] });
+  }
 
   if (!needsPerson) {
     if (!last) return 'Nothing needs a person, so there is no issue.';
@@ -111,7 +135,15 @@ export async function keepIssue(
     await edit(last.number, { body });
     return `Issue ${last.number} has the new text.`;
   }
-  await send(tracker, 'POST', '/labels', {
+  await makeLabel(tracker);
+  const issue = (await send(tracker, 'POST', '/issues', { title, body, labels: [label] })) as {
+    number: number;
+  };
+  return `Opened issue ${issue.number}.`;
+}
+
+const makeLabel = (tracker: Tracker) =>
+  send(tracker, 'POST', '/labels', {
     name: label,
     color: '257358',
     description: 'Written by the weekly look. docs/operations.md explains it.',
@@ -119,8 +151,3 @@ export async function keepIssue(
     // The label is there already.
     if (!(error instanceof GitHubError && error.status === 422)) throw error;
   });
-  const issue = (await send(tracker, 'POST', '/issues', { title, body, labels: [label] })) as {
-    number: number;
-  };
-  return `Opened issue ${issue.number}.`;
-}

@@ -1,7 +1,7 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { readDataFiles } from '../../src/data/load.ts';
+import { readFolder } from '../../src/data/load.ts';
 import { date } from '../../src/data/schema.ts';
 import {
   keepIssue,
@@ -39,11 +39,16 @@ export async function runWeekly(
 ): Promise<CommandResult> {
   try {
     const { results: resultsFolder, today } = readOptions(args);
-    const files = await readDataFiles(folder);
+    // A damaged file stops the other commands. Their absence alone would not say where to look.
+    const { files, problems: damaged } = await readFolder(folder);
+    const unreadable = damaged.map(({ file }) => `data/${file}`);
     const results = await readResults(resultsFolder);
-    const problems = Object.keys(parts)
-      .filter((part) => !Object.hasOwn(results, part))
-      .map((part) => `There is no usable ${part}.json, so its command did not finish.`);
+    const problems = [
+      ...unreadable.map((path) => `${path} is not valid JSON.`),
+      ...Object.keys(parts)
+        .filter((part) => !Object.hasOwn(results, part))
+        .map((part) => `There is no usable ${part}.json, so its command did not finish.`),
+    ];
 
     const tracker = trackerIn(env);
     const fail = (error: unknown) => void problems.push((error as Error).message);
@@ -63,6 +68,7 @@ export async function runWeekly(
     const { text, state, needsPerson } = composeWeekly(results, {
       today,
       files,
+      unreadable,
       previous: issues && readState(lastIssue(issues)?.body ?? ''),
       project: address,
       run: address && run ? `${address}/actions/runs/${run}` : undefined,

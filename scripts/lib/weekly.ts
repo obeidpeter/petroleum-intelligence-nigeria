@@ -3,12 +3,11 @@
 import type { Entity } from '../../src/shared/types.ts';
 import { addDays } from '../../src/shared/freshness.ts';
 import { formatDate } from '../../src/shared/format.ts';
-import { formatPeriod } from '../../src/shared/periods.ts';
 import type { DataFiles } from '../../src/data/validate.ts';
-import type { LinkResult } from './check-links.ts';
-import type { ReleaseCheck } from './check-releases.ts';
+import { isOfRelease, type LinkResult } from './check-links.ts';
+import type { FileOutcome, ReleaseCheck } from './check-releases.ts';
 import type { Due, DueFile } from './due.ts';
-import { cutList, describeMeasures, describeWait } from './due-report.ts';
+import { allDue, cutList, describeMeasures, describeWait, nameFile } from './due-report.ts';
 import { code, link, plain } from './markdown.ts';
 import { compareStates, type Item, type Settled, type State } from './weekly-state.ts';
 
@@ -23,6 +22,8 @@ export interface WeeklyOptions {
   today: string;
   /** data/, for what somebody already wrote down about a link. */
   files: DataFiles;
+  /** Files in data/ that are not JSON. */
+  unreadable?: string[] | undefined;
   previous?: State | undefined;
   /** The address of the project, such as https://github.com/owner/project. */
   project?: string | undefined;
@@ -43,11 +44,12 @@ export interface Weekly {
 const patience = 14;
 /** GitHub switches the schedule off after this many days without activity in the project. */
 const quietDays = 60;
-/** The text warns this many days before. */
+/** The text warns this many days before, and that comes first in the last days. */
 const quietNotice = 21;
+const quietUrgent = 7;
 /** An issue holds 65,536 characters, and the packed state takes up to 20,000 of them. */
 export const longestText = 44_000;
-/** The tasks and the folded lists are cut to these lengths. */
+/** The tasks, those of one kind and the folded lists are cut to these lengths. */
 const mostTasks = 10;
 const mostOfKind = 4;
 const foldSizes = [25, 10, 3, 0];
@@ -70,23 +72,22 @@ export function composeWeekly(results: Results, options: WeeklyOptions): Weekly 
   const doc = (path: string, label = path) =>
     project ? link(`${project}/blob/main/${path}`, label) : code(path);
 
-  const tasks = [
-    ...missing.map(
-      (part) =>
-        `**The ${partNames[part]} did not finish.** ${run ? link(run, 'The run') : 'The run'} says why.`,
-    ),
-    ...(pushedOn ? warnOfEnd(pushedOn, today, doc) : []),
+  const end = pushedOn ? warnOfEnd(pushedOn, today, doc) : undefined;
+  const kinds = [
+    ...faultsOf(options, missing),
+    ...(end?.isUrgent ? [end.kind] : []),
     ...tasksOf(results, state, options, doc),
-  ];
-  const needsPerson = tasks.length > 0;
+    ...(end && !end.isUrgent ? [end.kind] : []),
+  ].filter(({ lines }) => lines.length);
+  const needsPerson = kinds.length > 0;
   const toText = (mostInFold: number) =>
     [
       `Looked at on ${formatWeekday(today)}${run ? ` (${link(run, 'run')})` : ''}.`,
       '## What to do first',
-      ...(needsPerson ? listTasks(tasks) : ['Nothing needs a person this week.']),
+      ...(needsPerson ? listTasks(kinds) : ['Nothing needs a person this week.']),
       previous ? `## What has changed since ${formatDate(previous.on)}` : '## What has changed',
       describeChanges(changes, previous),
-      ...foldsOf(results, mostInFold),
+      ...foldsOf(results, mostInFold, doc),
       `This text is written anew every Monday. When the date at the top is more than eight days old, the weekly look has stopped. ${doc('docs/operations.md')} says what to do then, and what each part means.`,
     ].join('\n\n');
   const texts = foldSizes.map(toText);
@@ -97,14 +98,37 @@ export function composeWeekly(results: Results, options: WeeklyOptions): Weekly 
 const formatWeekday = (date: string): string =>
   new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(date));
 
-function listTasks(tasks: string[]): string[] {
-  const rest = tasks.length - mostTasks;
+/** Tasks that are alike, the most urgent first. */
+interface Kind {
+  lines: string[];
+  /** Follows the number of the lines that are left out: "files are late". */
+  more?: string;
+}
+
+/**
+ * Every kind gets one line before any gets a second one, so that many late files do not hide a
+ * legal date. They are then shown kind by kind.
+ */
+function listTasks(kinds: Kind[]): string[] {
+  const shown = kinds.map(() => 0);
+  const sum = () => shown.reduce((total, count) => total + count, 0);
+  for (let round = 1; round <= mostOfKind; round++)
+    for (const [index, { lines }] of kinds.entries())
+      if (sum() < mostTasks && lines.length >= round) shown[index] = round;
+
+  const tasks = kinds.flatMap(({ lines, more = 'of the same kind' }, index) => {
+    const most = shown[index] ?? 0;
+    const rest = lines.length - most;
+    return lines
+      .slice(0, most)
+      .map((line, place) =>
+        rest && place === most - 1 ? `${line} **${rest} more ${more}**, in the lists below.` : line,
+      );
+  });
+  const hidden = kinds.filter((_, index) => !shown[index]).flatMap(({ lines }) => lines).length;
   return [
-    tasks
-      .slice(0, mostTasks)
-      .map((task, index) => `${index + 1}. ${task}`)
-      .join('\n'),
-    ...(rest > 0 ? [`And ${rest} more, in the lists below.`] : []),
+    tasks.map((task, index) => `${index + 1}. ${task}`).join('\n'),
+    ...(hidden ? [`And ${hidden} more, in the lists below.`] : []),
   ];
 }
 
@@ -134,11 +158,11 @@ function itemsOfDue(due: Due | undefined): Item[] {
     status: `is ${list.length}`,
   });
   return [
-    ...due.figures.map(({ id, title, state, period, isLoaded }) => ({
+    ...[...due.figures, ...due.waiting].map((file) => ({
       part,
-      key: `figures ${id} ${title} ${period ?? ''}${isLoaded ? ' tables' : ''}`,
-      label: period ? `${title}, ${formatPeriod(period)}` : title,
-      status: `is ${state}`,
+      key: `figures ${file.id} ${file.title} ${file.period ?? ''}${file.isLoaded ? ' tables' : ''}`,
+      label: nameFile(file),
+      status: `is ${file.state}`,
     })),
     ...due.dates.map(({ id, title, state, date }) => ({
       part,
@@ -157,21 +181,26 @@ function itemsOfReleases(releases: ReleaseCheck | undefined, files: DataFiles): 
   const titles = new Map(
     entries<Entity.Release>(files, 'releases/').map(([, { id, title }]) => [id, title]),
   );
-  const words = { changed: 'has changed', gone: 'is gone', unclear: 'gave no usable answer' };
+  const words: Partial<Record<FileOutcome, string>> = {
+    changed: 'has changed',
+    'perhaps changed': 'may have changed',
+    gone: 'is gone',
+    unclear: 'gave no usable answer',
+  };
   return [
-    ...releases.files.flatMap(({ release, outcome }) =>
-      outcome === 'same' || outcome === 'not looked at'
-        ? []
-        : [
-            {
-              part: 'releases' as const,
-              key: `release ${release}`,
-              label: titles.get(release) ?? release,
-              status: words[outcome],
-              ...(outcome === 'unclear' && { isQuiet: true as const }),
-            },
-          ],
-    ),
+    ...releases.files.flatMap(({ release, outcome }) => {
+      const status = words[outcome];
+      if (!status) return [];
+      return [
+        {
+          part: 'releases' as const,
+          key: `release ${release}`,
+          label: titles.get(release) ?? release,
+          status,
+          ...(outcome === 'unclear' && { isQuiet: true as const }),
+        },
+      ];
+    }),
     ...releases.pages.flatMap(({ next }) =>
       next.slice(0, 20).map(({ url }) => ({
         part: 'releases' as const,
@@ -182,10 +211,6 @@ function itemsOfReleases(releases: ReleaseCheck | undefined, files: DataFiles): 
     ),
   ];
 }
-
-/** An address that only a release names is looked at with the publishers' files. */
-const isOfRelease = ({ usedBy }: LinkResult): boolean =>
-  usedBy.every((place) => place.startsWith('releases/'));
 
 const itemsOfLinks = (results: LinkResult[] | undefined): Item[] =>
   (results ?? []).flatMap((result) => {
@@ -234,94 +259,121 @@ function describeChanges(
 
 type Doc = (path: string, label?: string) => string;
 
+/** What went wrong with the look itself. */
+function faultsOf(
+  { unreadable = [], run }: WeeklyOptions,
+  missing: readonly (keyof Results)[],
+): Kind[] {
+  const names = missing.map((part) => `the ${partNames[part]}`).join(' and ');
+  return [
+    {
+      lines: unreadable.map(
+        (path) =>
+          `**${code(path)} cannot be read.** Until it is corrected, nothing can be checked, built or published. ${code('npm run validate')} says what is wrong with it.`,
+      ),
+      more: 'files cannot be read',
+    },
+    {
+      lines: names
+        ? [
+            `**${names.replace(/^t/, 'T')} did not finish.** ${run ? link(run, 'The run') : 'The run'} says why.`,
+          ]
+        : [],
+    },
+  ];
+}
+
+/** Every kind of task, the most urgent first. */
 function tasksOf(
   { due, links, releases }: Results,
   state: State,
   { today, files: data }: WeeklyOptions,
   doc: Doc,
-): string[] {
-  /** One line for each, and one for the rest, so that the other tasks are seen too. */
-  const each = <Entry>(list: Entry[], text: (entry: Entry) => string, what: string) => {
-    const rest = list.length - mostOfKind;
-    const more = rest > 0 ? [`**${rest} more ${what}**, in the lists below.`] : [];
-    return [...list.slice(0, mostOfKind).map(text), ...more];
-  };
-  const files = (state: string) =>
-    each(
-      due?.figures.filter((file) => file.state === state) ?? [],
-      (file) => describeLoading(file, doc),
-      `files are ${state}`,
-    );
-  const changed = releases?.files.filter(({ outcome }) => outcome === 'changed') ?? [];
-  const gone =
-    releases?.files.filter(({ outcome, isNoted }) => outcome === 'gone' && !isNoted) ?? [];
+): Kind[] {
+  const figures = (state: string): Kind => ({
+    lines:
+      due?.figures
+        .filter((file) => file.state === state)
+        .map((file) => describeLoading(file, doc)) ?? [],
+    more: `files are ${state}`,
+  });
+  const ofOutcome = (wanted: FileOutcome) =>
+    releases?.files.filter(({ outcome, isNoted }) => outcome === wanted && !isNoted) ?? [];
   const next =
     releases?.pages.flatMap((page) => page.next.map(({ url }) => ({ url, page: page.url }))) ?? [];
   const { dead, silent } = linksToOpen(links?.results ?? [], data, state, today);
   const dates = (wanted: string) => due?.dates.filter(({ state }) => state === wanted) ?? [];
   const map = (wanted: string) => due?.map.filter(({ state }) => state === wanted) ?? [];
   /** One line for a whole list, and none for an empty one. */
-  const line = <Entry>(list: Entry[], text: (list: Entry[]) => string) =>
-    list.length ? [text(list)] : [];
+  const line = <Entry>(list: Entry[], text: (list: Entry[]) => string): Kind => ({
+    lines: list.length ? [text(list)] : [],
+  });
   const titles = (list: { title: string }[]) => some(list.map(({ title }) => title));
   const names = (list: { name: string }[]) => some(list.map(({ name }) => name));
   const urls = (list: { url: string }[]) => some(list.map(({ url }) => url));
+  const records = (list: { release: string }[]) => some(list.map(({ release }) => release));
   const are = (list: unknown[]) => (list.length === 1 ? 'is' : 'are');
 
   return [
-    ...files('late'),
-    ...each(
-      changed,
-      ({ release, url }) =>
-        `**A publisher changed the file of ${code(release)}.** Download ${link(url, 'it')} and compare it with ${code('npm run ingest')}. When no figure differs, write its new checksum, size and day into the record.`,
-      'files have changed',
-    ),
-    ...line(
-      next,
-      (list) =>
-        `**${count(list, 'file')} may be new:** ${urls(list)}. Open ${link(list[0]?.page ?? '', 'the page')} and load what is the next file of a dataset.`,
-    ),
-    ...line(
-      dead,
-      (list) =>
-        `**${count(list, 'link')} ${are(list)} dead:** ${urls(list)}. Find the new address or another source.`,
-    ),
-    ...line(
-      gone,
-      (list) =>
-        `**${count(list, 'file')} of the publishers ${are(list)} gone:** ${some(list.map(({ release }) => release))}. Correct the address in the record, or write into its notes that the publisher removed the file.`,
-    ),
-    ...files('due'),
-    ...line(
+    figures('late'),
+    line(
       dates('passed'),
       (list) =>
         `**${count(list, 'date')} of the calendar ${list.length === 1 ? 'has' : 'have'} passed:** ${titles(list)}. Enter the next date, or delete the file.`,
     ),
-    ...line(
+    line(
       dates('unconfirmed'),
       (list) =>
         `**${count(list, 'date')} within 60 days ${are(list)} not confirmed:** ${titles(list)}. Look whether the date is announced.`,
     ),
-    ...line(
+    {
+      lines: ofOutcome('changed').map(
+        ({ release, url }) =>
+          `**A publisher changed the file of ${code(release)}.** Download ${link(url, 'it')} and compare it with ${code('npm run ingest')}. When no figure differs, write its new checksum, size and day into the record.`,
+      ),
+      more: 'files have changed',
+    },
+    line(
+      ofOutcome('perhaps changed'),
+      (list) =>
+        `**${count(list, 'file')} of the publishers may have changed:** ${records(list)}. The size is another one, but the check could not load so much. Download and compare as for a changed file.`,
+    ),
+    line(
+      next,
+      (list) =>
+        `**${count(list, 'file')} may be new:** ${urls(list)}. Open ${link(list[0]?.page ?? '', 'the page')} and load what is the next file of a dataset.`,
+    ),
+    line(
+      dead,
+      (list) =>
+        `**${count(list, 'link')} ${are(list)} dead:** ${urls(list)}. Find the new address or another source.`,
+    ),
+    line(
+      ofOutcome('gone'),
+      (list) =>
+        `**${count(list, 'file')} of the publishers ${are(list)} gone:** ${records(list)}. Correct the address in the record, or write into its notes that the publisher removed the file.`,
+    ),
+    figures('due'),
+    line(
       silent,
       (list) =>
         `**${count(list, 'link')} gave no usable answer for two weeks or more:** ${urls(list)}. Open them in a browser, and write down the result and the day.`,
     ),
-    ...line(
+    line(
       map('overdue'),
       (list) =>
         `**${count(list, 'map record')} ${are(list)} past the review date:** ${names(list)}.`,
     ),
-    ...line(
+    line(
       map('soon'),
       (list) => `**${count(list, 'map record')} to review within a month:** ${names(list)}.`,
     ),
-    ...line(
+    line(
       due?.pages ?? [],
       (list) =>
         `**${count(list, 'text or fee table', 'texts and fee tables')} last reviewed more than six months ago:** ${titles(list)}. Take a few each week.`,
     ),
-    ...line(
+    line(
       due?.sources ?? [],
       (list) =>
         `**${count(list, 'source')} last checked more than six months ago:** ${titles(list)}. Take a few each week, the most used ones first.`,
@@ -330,21 +382,48 @@ function tasksOf(
 }
 
 function describeLoading(file: DueFile, doc: Doc): string {
-  const { title, state, page, byHand, command, guide } = file;
+  const { title, state, isLoaded, lookedOn, measures, file: source } = file;
+  const wait = describeWait(file);
+  if (isLoaded)
+    return `**${plain(title)}, tables left behind:** ${wait}: ${plain(describeMeasures(file))}. There is nothing to download. Load the files of all years together: ${describeCommand(file, doc)}`;
+  // A yearly report can have a successor under another record, and then this one waits in vain.
+  const canEnd = measures.every(({ kind }) => kind === 'table');
   return [
-    `**${plain(title)} ${state === 'late' ? 'is late' : 'is due'}:** ${describeWait(file)}.`,
-    `Download it from ${link(page, 'this page')}${byHand ? ' in a browser' : ''}, then ${code(command)}.`,
-    ...(guide ? [`Read ${doc(guide)} first.`] : []),
+    `**${plain(title)} ${state === 'late' ? 'is late' : 'is due'}:** ${wait}; somebody last looked on ${formatDate(lookedOn)}.`,
+    `Look on ${describePage(file, 'its page')}.`,
+    `If it is there: ${describeCommand(file, doc)}`,
+    `If not: set ${code('checkedOn')} in ${code(source)} to today${canEnd ? `, or ${code('"ended": true')} when no more will come` : ''}.`,
   ].join(' ');
 }
 
-function warnOfEnd(pushedOn: string, today: string, doc: Doc): string[] {
+const describePage = ({ page, byHand }: DueFile, label: string): string =>
+  `${link(page, label)}${byHand ? ' (only a person may open and download it)' : ''}`;
+
+/** What to type, and the page that says with which files. */
+function describeCommand({ command, guide }: DueFile, doc: Doc): string {
+  const page = guide && doc(guide);
+  if (!command) return page ? `do what ${page} says.` : '';
+  return `${code(command, 1000)}, with the names of your files.${page ? ` ${page} says which ones.` : ''}`;
+}
+
+/** GitHub counts from the last activity in the project, and the last push is what can be read. */
+function warnOfEnd(
+  pushedOn: string,
+  today: string,
+  doc: Doc,
+): { kind: Kind; isUrgent: boolean } | undefined {
   const end = addDays(pushedOn, quietDays);
-  return addDays(today, quietNotice) < end
-    ? []
-    : [
-        `**GitHub stops this weekly look around ${formatDate(end)}** unless something is pushed to the project before. ${doc('docs/operations.md')} says how to switch it on again.`,
-      ];
+  if (addDays(today, quietNotice) < end) return undefined;
+  const when =
+    today < end
+      ? `stops this weekly look around ${formatDate(end)}** unless something is pushed to the project before.`
+      : 'may stop this weekly look at any time,** because nothing was pushed to the project for 60 days. Push something.';
+  return {
+    isUrgent: addDays(today, quietUrgent) >= end,
+    kind: {
+      lines: [`**GitHub ${when} ${doc('docs/operations.md')} says how to switch it on again.`],
+    },
+  };
 }
 
 /** The links that nobody has written anything down about since the trouble began. */
@@ -373,7 +452,7 @@ const entries = <Entry>(files: DataFiles, folder: string) =>
 
 // ---------- The rest ----------
 
-function foldsOf({ due, links, releases }: Results, most: number): string[] {
+function foldsOf({ due, links, releases }: Results, most: number, doc: Doc): string[] {
   const fold = (title: string, lines: string[], command: string) => {
     if (!lines.length) return [];
     const rest = lines.length - most;
@@ -402,10 +481,17 @@ function foldsOf({ due, links, releases }: Results, most: number): string[] {
     ...fold(
       'Figures to load',
       due?.figures.map(
-        (item) =>
-          `${plain(item.title)}: ${describeWait(item)}. It brings ${plain(describeMeasures(item, 12))}. Last looked at on ${item.checkedOn}.`,
+        (item) => `${describeLoading(item, doc)} It brings ${plain(describeMeasures(item, 12))}.`,
       ) ?? [],
-      'npm run due',
+      allDue,
+    ),
+    ...fold(
+      'Figures that were not there yet when somebody looked in the last two weeks',
+      due?.waiting.map(
+        (item) =>
+          `${plain(item.title)}: ${describeWait(item)}. Somebody looked on ${formatDate(item.lookedOn)}. It will come out ${describePage(item, 'here')}.`,
+      ) ?? [],
+      allDue,
     ),
     ...fold(
       'Dates to settle',
@@ -413,7 +499,7 @@ function foldsOf({ due, links, releases }: Results, most: number): string[] {
         ({ date, title, state, url, file: path }) =>
           `${date}: ${plain(title)}, ${state}. ${url ? link(url, 'Source') : ''} ${file(path)}`,
       ) ?? [],
-      'npm run due',
+      allDue,
     ),
     ...fold('Dead links', linkLines('dead'), 'npm run check:links'),
     ...fold('Links without a usable answer', linkLines('unreachable'), 'npm run check:links'),
@@ -445,7 +531,7 @@ function foldsOf({ due, links, releases }: Results, most: number): string[] {
       due?.map.map(
         ({ name, reviewBy, file: path }) => `${reviewBy}: ${plain(name)}, ${file(path)}`,
       ) ?? [],
-      'npm run due',
+      allDue,
     ),
     ...fold(
       'Texts and fee tables to review',
@@ -453,7 +539,7 @@ function foldsOf({ due, links, releases }: Results, most: number): string[] {
         ({ kind, title, reviewedOn, file: path }) =>
           `${reviewedOn}: ${plain(title)} (${kind}), ${file(path)}`,
       ) ?? [],
-      'npm run due',
+      allDue,
     ),
     ...fold(
       'Sources to check, the most used ones first',
@@ -461,7 +547,7 @@ function foldsOf({ due, links, releases }: Results, most: number): string[] {
         ({ title, checkedOn, uses, url, byHand }) =>
           `${checkedOn}: ${link(url, title)}, used by ${uses}${byHand ? ', closed to automated tools' : ''}`,
       ) ?? [],
-      'npm run due',
+      allDue,
     ),
   ];
 }

@@ -24,7 +24,15 @@ const today = '2025-05-05';
 
 // ---------- Made-up results ----------
 
-const nothing: Due = { today, figures: [], dates: [], map: [], pages: [], sources: [] };
+const nothing: Due = {
+  today,
+  figures: [],
+  waiting: [],
+  dates: [],
+  map: [],
+  pages: [],
+  sources: [],
+};
 const figures = (changes: Partial<DueFile> = {}): DueFile => ({
   id: 'oil',
   title: 'Oil report',
@@ -33,9 +41,18 @@ const figures = (changes: Partial<DueFile> = {}): DueFile => ({
   on: '2025-04-10',
   measures: [{ kind: 'series', id: 'crude', name: 'Crude oil only', latest: '2025-02' }],
   page: 'https://publisher.example/oil',
-  checkedOn: '2025-04-02',
-  command: 'npm run ingest -- oil ~/Downloads/new-file.pdf --url "<address of the file>"',
+  file: 'data/sources/oil.json',
+  lookedOn: '2025-04-02',
+  command: 'npm run ingest -- oil ~/Downloads/new-file.pdf --url "<address of the new file>"',
   ...changes,
+});
+const date = (id: string, state: Due['dates'][number]['state']): Due['dates'][number] => ({
+  id,
+  title: `Event ${id}`,
+  state,
+  date: '2025-05-20',
+  file: `data/calendar/${id}.json`,
+  url: 'https://publisher.example/registry',
 });
 const linkResult = (id: string, changes: Partial<LinkResult> = {}): LinkResult => ({
   url: `https://publisher.example/${id}`,
@@ -110,21 +127,158 @@ test('late figures come first, then changed files and dead links, then what can 
       '1 map record is past the review date:',
     ],
   );
-  assert.match(tasks[0] ?? '', /March 2025, expected by 10 April 2025\./);
-  assert.match(tasks[0] ?? '', /`npm run ingest -- oil [^`]*"<address of the file>"`/);
+  assert.match(
+    tasks[0] ?? '',
+    /March 2025, expected by 10 April 2025; .* looked on 2 April 2025\./,
+  );
+  assert.match(tasks[0] ?? '', /`npm run ingest -- oil [^`]*"<address of the new file>"`/);
+  assert.match(tasks[0] ?? '', /If not: set `checkedOn` in `data\/sources\/oil\.json` to today\.$/);
 });
 
-test('many late files leave room for the other tasks, and ten tasks are the most', () => {
-  const many = Array.from({ length: 7 }, (_, index) => figures({ title: `Report ${index}` }));
-  const { text } = compose({
-    due: { ...nothing, figures: many },
-    links: { results: [linkResult('borders', dead)] },
-  });
+test('late and changed files leave room for legal dates, and ten tasks are the most', () => {
+  const many = Array.from({ length: 6 }, (_, index) => figures({ title: `Report ${index}` }));
+  const { text } = compose(
+    {
+      due: {
+        ...nothing,
+        figures: many,
+        dates: [date('one', 'passed'), date('two', 'unconfirmed')],
+      },
+      links: { results: [linkResult('borders', dead)] },
+      releases: releases({
+        files: Array.from({ length: 6 }, (_, index) =>
+          fileResult({ release: `file-${index}`, outcome: 'changed' }),
+        ),
+      }),
+    },
+    { pushedOn: '2025-03-20' },
+  );
   const tasks = part(text, 'What to do first').split('\n');
-  assert.equal(tasks.length, 6);
-  assert.match(tasks[4] ?? '', /^5\. \*\*3 more files are late\*\*, in the lists below\.$/);
-  assert.match(tasks[5] ?? '', /1 link is dead/);
-  assert.match(text, /<summary>Figures to load \(7\)<\/summary>/);
+  assert.deepEqual(
+    tasks.map((task) => /^\d+\. \*\*(.*?):?\*\*/.exec(task)?.[1]),
+    [
+      'Report 0 is late',
+      'Report 1 is late',
+      'Report 2 is late',
+      '1 date of the calendar has passed',
+      '1 date within 60 days is not confirmed',
+      'A publisher changed the file of `file-0`.',
+      'A publisher changed the file of `file-1`.',
+      'A publisher changed the file of `file-2`.',
+      '1 link is dead',
+      'GitHub stops this weekly look around 19 May 2025',
+    ],
+  );
+  assert.match(tasks[2] ?? '', / \*\*3 more files are late\*\*, in the lists below\.$/);
+  assert.match(tasks[7] ?? '', / \*\*3 more files have changed\*\*, in the lists below\.$/);
+});
+
+test('one kind of task gives four lines at most, and kinds that find no place are counted', () => {
+  const many = Array.from({ length: 7 }, (_, index) => figures({ title: `Report ${index}` }));
+  const few = compose({ due: { ...nothing, figures: many } });
+  assert.equal(part(few.text, 'What to do first').split('\n').length, 4);
+
+  const asset = { id: 'a', name: 'A', reviewBy: '2025-05-01', file: 'data/assets/a.json' };
+  const page = { kind: 'route', id: 'a', title: 'A', reviewedOn: '2024-01-01', file: '' } as const;
+  const { text } = compose({
+    due: {
+      ...nothing,
+      figures: [figures(), figures({ state: 'due' })],
+      dates: [date('one', 'passed'), date('two', 'unconfirmed')],
+      map: [
+        { ...asset, state: 'overdue' },
+        { ...asset, state: 'soon' },
+      ],
+      pages: [page],
+      sources: [{ ...page, checkedOn: '', uses: 1, url: 'https://a.example/', byHand: false }],
+    },
+    links: { results: [linkResult('borders', dead)] },
+    releases: releases({
+      files: (['changed', 'perhaps changed', 'gone'] as const).map((outcome) =>
+        fileResult({ outcome }),
+      ),
+    }),
+  });
+  const [tasks = '', rest] = part(text, 'What to do first').split('\n\n');
+  assert.equal(tasks.split('\n').length, 10);
+  assert.equal(rest, 'And 2 more, in the lists below.');
+});
+
+test('each file has its page, its command and who may download it in the folded list', () => {
+  const many = Array.from({ length: 6 }, (_, index) =>
+    figures({ title: `Report ${index}`, page: `https://publisher.example/${index}` }),
+  );
+  many[5] = figures({
+    title: 'Report 5',
+    page: 'https://publisher.example/5',
+    byHand: 'the site asks automated tools to stay out',
+    guide: 'docs/refresh/oil.md',
+  });
+  const { text } = compose({ due: { ...nothing, figures: many } });
+  const line = /<summary>Figures to load \(6\)<\/summary>[^]*?\n(- \*\*Report 5 .*)/.exec(
+    text,
+  )?.[1];
+  assert.match(line ?? '', /\(<https:\/\/publisher\.example\/5>\) \(only a person may open/);
+  assert.match(line ?? '', /`npm run ingest -- oil /);
+  assert.match(line ?? '', /docs\/refresh\/oil\.md/);
+  assert.match(line ?? '', /It brings Crude oil only\.$/);
+});
+
+test('what the publisher does not have yet is no task, and the issue can be closed', () => {
+  const { text, state, needsPerson } = compose({ due: { ...nothing, waiting: [figures()] } });
+  assert.equal(needsPerson, false);
+  assert.match(
+    text,
+    /not there yet[^<]*\(1\)<\/summary>\n\n- Oil report: .* looked on 2 April 2025/,
+  );
+  // It is no news when it becomes a task again.
+  const next = compose(
+    { due: { ...nothing, figures: [figures()] } },
+    { today: '2025-05-12', previous: state },
+  );
+  assert.equal(part(next.text, 'What has changed'), 'Nothing.');
+});
+
+test('tables that were left behind need no download', () => {
+  const file = figures({ isLoaded: true, command: 'npm run ingest -- oil 2024.pdf 2025.pdf' });
+  const { text } = compose({ due: { ...nothing, figures: [file] } });
+  const task = part(text, 'What to do first');
+  assert.match(task, /There is nothing to download\. Load the files of all years together: `npm/);
+  assert.doesNotMatch(task, /its page/);
+});
+
+test('without a command the guide says what to do, and a table can wait in vain', () => {
+  const file = figures({ guide: 'docs/refresh/oil.md' });
+  delete file.command;
+  const measures = [{ kind: 'table', id: 'a', name: 'A', latest: '2024-12' }] as const;
+  const { text } = compose({
+    due: { ...nothing, figures: [{ ...file, measures: [...measures] }] },
+  });
+  const task = part(text, 'What to do first');
+  assert.match(task, /If it is there: do what `docs\/refresh\/oil\.md` says\./);
+  assert.match(task, /or `"ended": true` when no more will come\.$/);
+});
+
+test('a file that nobody could compare may have changed', () => {
+  const { text } = compose({
+    releases: releases({ files: [fileResult({ outcome: 'perhaps changed' })] }),
+  });
+  assert.match(text, /1 file of the publishers may have changed:\*\* test-gas\./);
+  assert.doesNotMatch(text, /A publisher changed/);
+});
+
+test('a cut list names the command that gives all of it', () => {
+  const map = Array.from({ length: 30 }, (_, index) => ({
+    id: `a${index}`,
+    name: `Asset ${index}`,
+    state: 'soon' as const,
+    reviewBy: '2025-06-01',
+    file: `data/assets/a${index}.json`,
+  }));
+  assert.match(
+    compose({ due: { ...nothing, map } }).text,
+    /and 5 more; `npm run due -- --all` lists all/,
+  );
 });
 
 test('a command that did not finish is the first task, and its last results stay', () => {
@@ -218,6 +372,18 @@ test('the text warns before GitHub switches the schedule off', () => {
   const on = (pushedOn: string) => compose({}, { pushedOn }).text;
   assert.doesNotMatch(on('2025-04-01'), /GitHub stops/);
   assert.match(on('2025-03-20'), /GitHub stops this weekly look around 19 May 2025/);
+
+  // It comes first in the last week only, and names no day that has passed.
+  const tasks = (pushedOn: string) =>
+    part(
+      compose({ due: { ...nothing, figures: [figures()] } }, { pushedOn }).text,
+      'What to do first',
+    );
+  assert.match(tasks('2025-03-14'), /^1\. \*\*Oil report[^]*\n2\. \*\*GitHub stops .* 13 May 2025/);
+  assert.match(tasks('2025-03-13'), /^1\. \*\*GitHub stops .* 12 May 2025/);
+  assert.match(tasks('2025-03-07'), /^1\. \*\*GitHub stops .* 6 May 2025/);
+  assert.match(tasks('2025-03-06'), /^1\. \*\*GitHub may stop this weekly look at any time/);
+  assert.doesNotMatch(tasks('2025-03-06'), /around/);
 });
 
 test('text from strangers stays text', () => {
@@ -296,6 +462,11 @@ test('a damaged state counts as none', () => {
     pack(null),
     pack([]),
     pack({ on: 'today', items: [] }),
+    pack({ on: '2027-99-99', items: [] }),
+    pack({
+      on: today,
+      items: [{ part: 'links', key: 'a', label: '', status: '', since: '2025-02-30' }],
+    }),
     pack({ on: today, items: [{ part: 'links', key: 1, label: '', status: '', since: today }] }),
     // Far more than any week can bring.
     pack({ on: today, items: 'x'.repeat(5_000_000) }),
@@ -320,6 +491,7 @@ test('the first day of a status is kept while the status is', () => {
 
 interface FakeIssue {
   number: number;
+  title?: string;
   state: string;
   body: string;
   user: { login: string };
@@ -346,7 +518,8 @@ async function github(
     let text = '';
     request.on('data', (piece: Buffer) => (text += piece.toString()));
     request.on('end', () => {
-      const path = (request.url ?? '').replace('/repos/owner/project', '').replace(/\?.*/, '');
+      const address = new URL(request.url ?? '', 'http://github.example');
+      const path = address.pathname.replace('/repos/owner/project', '');
       const action = `${request.method} ${path}`.trim();
       requests.push(action);
       assert.equal(request.headers.authorization, 'Bearer secret-token');
@@ -362,12 +535,26 @@ async function github(
           default_branch: 'main',
           pushed_at: `${today}T06:00:00Z`,
         });
-      if (action === 'GET /issues') return answer(200, issues.toReversed());
+      if (action === 'GET /issues') {
+        const wanted = address.searchParams.get('labels');
+        const state = address.searchParams.get('state');
+        const found = issues.filter(
+          (issue) =>
+            (!wanted || issue.labels?.includes(wanted)) &&
+            (state === 'all' || issue.state === state),
+        );
+        return answer(200, found.toReversed());
+      }
       if (action === 'POST /labels') return answer(422, { message: 'already_exists' });
       if (action === 'POST /issues') {
         const issue = { number: issues.length + 1, state: 'open', user: bot, ...content };
         issues.push(issue as unknown as FakeIssue);
         return answer(201, issue);
+      }
+      const labelled = issues.find(({ number }) => action === `POST /issues/${number}/labels`);
+      if (labelled) {
+        labelled.labels = [...(labelled.labels ?? []), ...(content['labels'] as string[])];
+        return answer(200, labelled.labels);
       }
       const issue = issues.find(({ number }) => path === `/issues/${number}`);
       if (request.method !== 'PATCH' || !issue) return answer(404, {});
@@ -416,7 +603,7 @@ test('one issue is opened, rewritten, closed and opened anew', async (t) => {
   assert.match(issues[0]?.body ?? '', /Oil report is late/);
   assert.match(await readSummary(), /Oil report is late/);
   assert.doesNotMatch(await readSummary(), /weekly-look-state/);
-  assert.deepEqual(requests, ['GET', 'GET /issues', 'POST /labels', 'POST /issues']);
+  assert.deepEqual(requests, ['GET', 'GET /issues', 'GET /issues', 'POST /labels', 'POST /issues']);
 
   assert.match((await run('2025-05-12')).output ?? '', /Issue 1 has the new text/);
   assert.match(issues[0]?.body ?? '', /What has changed since 5 May 2025\n\nNothing\./);
@@ -436,23 +623,54 @@ test('one issue is opened, rewritten, closed and opened anew', async (t) => {
 });
 
 test('issues of others and pull requests are left alone, and a second own one is closed', async (t) => {
+  const labels = ['weekly-look'];
   const { api, issues } = await github(t, {
     issues: [
-      { number: 1, state: 'open', body: 'old', user: bot },
-      { number: 2, state: 'open', body: 'own', user: bot },
-      { number: 3, state: 'open', body: 'by hand', user: { login: 'someone' } },
-      { number: 4, state: 'open', body: 'a change', user: bot, pull_request: {} },
+      { number: 1, state: 'open', body: 'old', user: bot, labels },
+      { number: 2, state: 'open', body: 'own', user: bot, labels },
+      { number: 3, state: 'open', body: 'by hand', user: { login: 'someone' }, labels },
+      { number: 4, state: 'open', body: 'a change', user: bot, labels, pull_request: {} },
+      { number: 5, state: 'open', body: 'another workflow', title: 'Nightly', user: bot },
     ],
   });
   const { run } = await job(t, api, busy);
   assert.match((await run()).output ?? '', /Issue 2 has the new text/);
   assert.deepEqual(
     issues.map(({ state }) => state),
-    ['closed', 'open', 'open', 'open'],
+    ['closed', 'open', 'open', 'open', 'open'],
   );
+  assert.equal(issues[4]?.body, 'another workflow');
   assert.equal(issues[0]?.body, 'old');
   assert.equal(issues[2]?.body, 'by hand');
   assert.equal(issues[3]?.body, 'a change');
+});
+
+test('an issue that lost its label or its title is found and gets the label back', async (t) => {
+  const { api, issues } = await github(t);
+  const { run } = await job(t, api, busy);
+  await run();
+  const [issue] = issues;
+  assert.ok(issue);
+  issue.labels = ['data'];
+  assert.match((await run('2025-05-12')).output ?? '', /Issue 1 has the new text/);
+  assert.deepEqual(issue.labels, ['data', 'weekly-look']);
+  assert.match(issue.body, /since 5 May 2025/);
+
+  Object.assign(issue, { labels: [], title: 'Something else' });
+  assert.match((await run('2025-05-19')).output ?? '', /Issue 1 has the new text/);
+  assert.equal(issues.length, 1);
+});
+
+test('a file in data/ that cannot be read is the first task, and the text is written', async (t) => {
+  const { api, issues } = await github(t);
+  const { run, folder, readSummary } = await job(t, api, busy);
+  await writeFile(join(folder, 'data/sources/oil.json'), '{ "id": "::error::oil');
+  const { exitCode, error } = await run();
+  assert.equal(exitCode, 1);
+  assert.equal(error, 'data/sources/oil.json is not valid JSON.');
+  const first = /^1\. \*\*`data\/sources\/oil\.json` cannot be read\.\*\*/;
+  assert.match(part(await readSummary(), 'What to do first'), first);
+  assert.match(part(issues[0]?.body ?? '', 'What to do first'), first);
 });
 
 test('a quiet week without an issue opens none', async (t) => {
@@ -497,7 +715,10 @@ test('a missing, broken or empty result fails the command after the issue is wri
   const { exitCode, error } = await run();
   assert.equal(exitCode, 1);
   assert.match(error ?? '', /no usable links\.json[^]*no usable releases\.json/);
-  assert.match(issues[0]?.body ?? '', /check of the links did not finish/);
+  assert.match(
+    issues[0]?.body ?? '',
+    /check of the links and the check of the publishers’ files did not finish/,
+  );
 });
 
 test('on GitHub nothing from the data or the web is printed', async (t) => {

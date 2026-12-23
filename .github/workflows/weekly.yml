@@ -40,11 +40,12 @@ jobs:
           mkdir "$RUNNER_TEMP/weekly"
           npm run --silent due -- --json > "$RUNNER_TEMP/weekly/due.json"
 
-      # It ends with 1 for a link that is dead now. That is a result and not a fault.
+      # It ends with 1 for a link that is dead now. That is a result and not a fault. The files of the
+      # publishers are left to the next step, so that no file is asked for twice.
       - name: Check the links
         if: ${{ !cancelled() }}
         timeout-minutes: 20
-        run: npm run --silent check:links -- --json > "$RUNNER_TEMP/weekly/links.json" || [ $? -eq 1 ]
+        run: npm run --silent check:links -- --json --skip-releases > "$RUNNER_TEMP/weekly/links.json" || [ $? -eq 1 ]
 
       - name: Check the publishers' files
         if: ${{ !cancelled() }}

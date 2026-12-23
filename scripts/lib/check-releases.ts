@@ -3,7 +3,6 @@
 import { createHash } from 'node:crypto';
 import type { Data } from '../../src/data/schema.ts';
 import type { Entity } from '../../src/shared/types.ts';
-import { cutList } from './due-report.ts';
 import { linksIn, periodIn, shapeOf, type PageLink } from './file-names.ts';
 import { mediaTypeOf } from './input-files.ts';
 import { documentType, listPageOf, namesPage, pageOnly } from './publisher-files.ts';
@@ -22,15 +21,17 @@ export interface ReleasePolicy extends VisitPolicy {
   /** The most to load in one run, pages included. */
   maxRunBytes: number;
   maxPageBytes: number;
-  /** For a whole file. */
+  /** For a whole file or page. */
   loadTimeoutMs: number;
 }
 
 /**
+ * perhaps changed: the size is another one, but the file was not loaded, so nobody has compared it.
  * gone: the site says that there is nothing at the address. unclear: no usable answer, or a web
  * page in place of the file. not looked at: the reason says why.
  */
-export type FileOutcome = 'same' | 'changed' | 'gone' | 'unclear' | 'not looked at';
+export type FileOutcome =
+  'same' | 'changed' | 'perhaps changed' | 'gone' | 'unclear' | 'not looked at';
 
 export interface FileResult {
   release: string;
@@ -153,16 +154,16 @@ class Run {
     const { maxFileBytes, maxRunBytes } = this.#policy;
     const left = maxRunBytes - this.loadedBytes;
     const notLoaded = (why: string) => ({
-      // Another size is another file, unless the site gives a wrong one.
-      outcome: doubt.isOtherSize ? ('changed' as const) : ('unclear' as const),
+      outcome: doubt.isOtherSize ? ('perhaps changed' as const) : ('unclear' as const),
       reason: `${doubt.reason}, and it was not loaded: ${why}`,
       redirects,
     });
     const tooLarge = notLoaded(`it is larger than ${megabytes(maxFileBytes)}`);
     const runIsFull = notLoaded(runLimit(maxRunBytes));
-    if (doubt.bytes && doubt.bytes > maxFileBytes) return tooLarge;
-    if (left <= 0 || (doubt.bytes && doubt.bytes > left)) return runIsFull;
+    if (left <= 0) return runIsFull;
 
+    // Some sites give a wrong size when they are only asked for it. The size that comes with the
+    // file decides whether it is too large, and then nothing of it is loaded.
     const hash = createHash('sha256');
     const start: Uint8Array[] = [];
     let bytes = 0;
@@ -371,7 +372,14 @@ function findNext(links: PageLink[], known: KnownFile[], addresses: Set<string>)
 
 // ---------- The output ----------
 
-const order: FileOutcome[] = ['changed', 'gone', 'unclear', 'same', 'not looked at'];
+const order: FileOutcome[] = [
+  'changed',
+  'perhaps changed',
+  'gone',
+  'unclear',
+  'same',
+  'not looked at',
+];
 
 /** What was found, what to do about it, and what was not looked at. */
 export function formatReleases({ files, pages, loadedBytes }: ReleaseCheck): string {
@@ -381,7 +389,7 @@ export function formatReleases({ files, pages, loadedBytes }: ReleaseCheck): str
     sections.push([
       `FILES THAT MAY BE NEW (${next.length})`,
       'Open the page, and load the file as docs/refresh.md says when it is the next one.',
-      ...cutList(next, ({ url, text, after }) => `  ${url}\n      "${text}", after ${after}`),
+      ...next.map(({ url, text, after }) => `  ${url}\n      "${text}", after ${after}`),
     ]);
   const seen = files.filter(({ outcome }) => outcome !== 'not looked at');
   if (seen.length)
@@ -391,7 +399,7 @@ export function formatReleases({ files, pages, loadedBytes }: ReleaseCheck): str
         seen
           .filter((file) => file.outcome === outcome)
           .flatMap((file) => [
-            `  ${outcome.padEnd(8)} ${file.release}`,
+            `  ${outcome.padEnd(15)} ${file.release}`,
             `      ${file.url}`,
             ...file.redirects.map((url) => `      redirects to ${url}`),
             `      ${file.reason}${file.isNoted ? ', as its record says' : ''}`,
@@ -414,10 +422,7 @@ export function formatReleases({ files, pages, loadedBytes }: ReleaseCheck): str
       `NOT LOOKED AT (${skipped.length})`,
       ...[...reasons].flatMap((reason) => [
         `  ${reason}:`,
-        ...cutList(
-          skipped.filter((item) => item.reason === reason),
-          ({ url }) => `    ${url}`,
-        ),
+        ...skipped.filter((item) => item.reason === reason).map(({ url }) => `    ${url}`),
       ]),
     ]);
   }

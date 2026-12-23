@@ -31,6 +31,9 @@ test('the workflow has few rights, fixed actions and no expression in a command'
   assert.equal(text.match(/github\.token/g)?.length, 1);
   assert.doesNotMatch(text, /GITHUB_ENV|GITHUB_OUTPUT|GITHUB_PATH|pull_request|\bcat\b|\becho\b/);
 
+  // The next step looks at the files of the releases, so no address is asked for twice.
+  assert.match(text, /check:links -- --json --skip-releases >/);
+
   // Monday morning in Lagos, at an odd minute. A new maintainer changes the minute.
   const [, minute, hour] = /cron: '(\d+) (\d+) \* \* 1'/.exec(text) ?? [];
   assert.equal(Number(minute) % 2, 1);

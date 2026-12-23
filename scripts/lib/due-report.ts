@@ -7,30 +7,37 @@ import { isNothingDue, type Due, type DueFile } from './due.ts';
 /** Longer lists are cut here. */
 export const mostLines = 10;
 
+/** Prints the whole lists. */
+export const allDue = 'npm run due -- --all';
+
 /** The first items of a list as lines, and the number of the others. */
 export function cutList<Item>(
   items: readonly Item[],
   toLine: (item: Item) => string,
-  most = mostLines,
+  { most = mostLines, command }: { most?: number; command?: string } = {},
 ): string[] {
   const rest = items.length - most;
-  return [...items.slice(0, most).map(toLine), ...(rest > 0 ? [`and ${rest} more`] : [])];
+  const how = command ? `; ${command} lists them` : '';
+  return [...items.slice(0, most).map(toLine), ...(rest > 0 ? [`and ${rest} more${how}`] : [])];
 }
 
-export function formatDue(due: Due): string {
-  const { today, next } = due;
+export function formatDue(due: Due, { all = false }: { all?: boolean } = {}): string {
+  const { today, next, figures, waiting, dates, map, pages, sources } = due;
   if (isNothingDue(due))
     return [
       `Nothing is due on ${formatDate(today)}.`,
       ...(next ? [`The next figures are expected ${describeNext(next)}.`] : []),
+      ...(waiting.length
+        ? [`Not there yet when somebody last looked: ${waiting.map(nameFile).join(', ')}.`]
+        : []),
     ].join(' ');
 
   const sections: string[][] = [];
-  const { figures, dates, map, pages, sources } = due;
+  const cut = { command: allDue, ...(all && { most: Infinity }) };
   if (figures.length)
     sections.push([
       `FIGURES (${figures.length})`,
-      ...cutList(figures, (file) => formatFile(file).join('\n')),
+      ...cutList(figures, (file) => formatFile(file).join('\n'), cut),
     ]);
   const list = <Item extends { file: string }>(
     title: string,
@@ -39,7 +46,7 @@ export function formatDue(due: Due): string {
     advice: string,
   ) => {
     if (!items.length) return;
-    const lines = cutList(items, (item) => `${toText(item)}\n            ${item.file}`);
+    const lines = cutList(items, (item) => `${toText(item)}\n            ${item.file}`, cut);
     sections.push([`${title} (${items.length})`, advice, ...lines.map((line) => `  ${line}`)]);
   };
 
@@ -75,6 +82,13 @@ export function formatDue(due: Due): string {
       `${checkedOn}  ${title}\n            ${uses} ${uses === 1 ? 'record uses' : 'records use'} it. ${url}${byHand ? ' (closed to automated tools)' : ''}`,
     'Open each one, compare the title, the period, the gaps and the terms, and set checkedOn.',
   );
+  // Nobody has to do anything about these, so they come last.
+  if (waiting.length)
+    sections.push([
+      `WAITING FOR THE PUBLISHER (${waiting.length})`,
+      'Somebody looked and they were not there yet. They come back two weeks after that day.',
+      ...cutList(waiting, (file) => `  ${file.lookedOn}  ${nameFile(file)}`, cut),
+    ]);
   return [`What is due on ${formatDate(today)}`, ...sections.map((lines) => lines.join('\n'))].join(
     '\n\n',
   );
@@ -83,6 +97,10 @@ export function formatDue(due: Due): string {
 /** "by 11 January 2027: December 2026, NUPRC oil production table" */
 export const describeNext = ({ title, period, on }: NonNullable<Due['next']>): string =>
   `by ${formatDate(on)}: ${period ? `${formatPeriod(period)}, ` : ''}${title}`;
+
+/** "NMDPRA fact sheet, December 2026" */
+export const nameFile = ({ title, period }: Pick<DueFile, 'title' | 'period'>): string =>
+  period ? `${title}, ${formatPeriod(period)}` : title;
 
 /** "September 2026, expected by 14 October 2026" */
 export function describeWait({ period, on, isLoaded }: DueFile): string {
@@ -101,20 +119,38 @@ export function describeMeasures({ measures }: DueFile, most = 3): string {
 }
 
 function formatFile(file: DueFile): string[] {
-  const { state, title, page, byHand, checkedOn, command, guide, isLoaded } = file;
+  const { state, title, page, byHand, lookedOn, command, guide, isLoaded } = file;
   return [
     `  ${state.toUpperCase()}  ${title}: ${describeWait(file)}`,
     `    Brings    ${describeMeasures(file)}`,
-    `    Page      ${page}`,
-    `    Download  ${describeDownload(byHand)}`,
-    `    Looked at ${checkedOn}`,
-    `    Command   ${command}${command.includes(' -- ') ? '' : ' (lists what can read the file)'}`,
-    ...(isLoaded ? ['              with every file that the tables are made from'] : []),
-    ...(guide ? [`    Read      ${guide} first`] : []),
+    ...(isLoaded
+      ? ['    Download  nothing; load the files again, those of all years together']
+      : [
+          `    Page      ${page}`,
+          `    Download  ${describeDownload(byHand)}`,
+          `    Looked    ${lookedOn}. ${describeNoFile(file)}`,
+        ]),
+    ...(command
+      ? [`    Command   ${command}${command.includes(' -- ') ? '' : ' (lists what can read it)'}`]
+      : []),
+    ...(guide
+      ? [
+          `    Read      ${guide} first. It says ${command ? 'which files the command takes; the names here are examples' : 'how to load the file'}`,
+        ]
+      : []),
   ];
+}
+
+/** What to do when the publisher has no newer file, so that the line does not stay for ever. */
+export function describeNoFile({ file, period, measures }: DueFile): string {
+  const onlyTables = measures.every(({ kind }) => kind === 'table');
+  return [
+    `Not there yet: set "checkedOn" in ${file}, and this waits ${period ? 'two weeks' : 'six months'}.`,
+    ...(onlyTables ? ['No more to come: add "ended": true there.'] : []),
+  ].join(' ');
 }
 
 export const describeDownload = (byHand: string | undefined): string =>
   byHand
-    ? `by a person, in a browser: ${byHand}`
+    ? `only by a person, in a browser: ${byHand}`
     : 'in a browser or with a script; the site is not on the list of closed places';

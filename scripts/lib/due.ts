@@ -5,6 +5,7 @@ import { nextDates } from '../../src/shared/calendar.ts';
 import { addDays, freshnessOf, latestPeriod, type Freshness } from '../../src/shared/freshness.ts';
 import { addMonths, daysInMonth } from '../../src/shared/periods.ts';
 import type { Entity } from '../../src/shared/types.ts';
+import { commandIn, guidePath } from './guides.ts';
 import { documentType, listPageOf, whyByHand } from './publisher-files.ts';
 import { isKeptOut, type KeepOut } from './visitor.ts';
 
@@ -14,11 +15,15 @@ const reviewMonths = 6;
 const reviewNotice = 30;
 /** An expected date should be confirmed this many days before it. */
 const confirmDays = 60;
+/** After somebody has looked for a file that was not there, it is a task again after this many days. */
+const lookAgain = 14;
 
 export interface Due {
   today: string;
   /** What to load, the longest overdue first. */
   figures: DueFile[];
+  /** Expected too, but somebody has just looked, and the publisher did not have them yet. */
+  waiting: DueFile[];
   /** The next figures that will be expected. */
   next?: { title: string; period?: string; on: string };
   dates: DueDate[];
@@ -41,14 +46,19 @@ export interface DueFile {
   measures: Measure[];
   /** The page to download it from. */
   page: string;
-  /** When somebody last looked at the source. */
-  checkedOn: string;
+  /** The record of the source, which holds the day of the last look. */
+  file: string;
+  /** When somebody last looked for the file, or loaded one. */
+  lookedOn: string;
   /** Why only a person may download it. Absent when a script may do so too. */
   byHand?: string;
   /** The newer file is there already, but these tables were not made from it. */
   isLoaded?: true;
-  /** Without the name of an extractor while no file was loaded, and then it lists them. */
-  command: string;
+  /**
+   * With placeholders for the names of the files, the address and the day. Without the name of an
+   * extractor while no file was loaded, and then it lists them. Absent when only the guide can say.
+   */
+  command?: string;
   /** A page in docs/refresh/ about this file. */
   guide?: string;
 }
@@ -104,21 +114,25 @@ export interface DueOptions {
   /** YYYY-MM-DD */
   today: string;
   keepOut: KeepOut[];
-  /** True when docs/refresh/ has a page about the extractor. */
-  hasGuide: (extractor: string) => boolean;
+  /** The page in docs/refresh/ about the extractor, when there is one. */
+  readGuide: (extractor: string) => string | undefined;
 }
 
 export function findDue(data: Data, options: DueOptions): Due {
   const { today, keepOut } = options;
   const files = listFiles(data, today);
   const isDue = (file: ExpectedFile) => file.state !== 'up-to-date';
+  const due = files
+    .filter(isDue)
+    .sort((a, b) => compare(b.state, a.state) || compare(a.on, b.on))
+    .map((file) => describeFile(file, options));
+  const isWaiting = ({ isLoaded, lookedOn, on }: DueFile) =>
+    !isLoaded && lookedOn >= on && today < addDays(lookedOn, lookAgain);
   const [next] = files.filter((file) => !isDue(file)).sort((a, b) => compare(a.on, b.on));
   return {
     today,
-    figures: files
-      .filter(isDue)
-      .sort((a, b) => compare(b.state, a.state) || compare(a.on, b.on))
-      .map((file) => describeFile(file, options)),
+    figures: due.filter((file) => !isWaiting(file)),
+    waiting: due.filter(isWaiting),
     ...(next && {
       next: {
         title: next.source.shortLabel,
@@ -133,7 +147,7 @@ export function findDue(data: Data, options: DueOptions): Due {
   };
 }
 
-/** Nothing needs a person. */
+/** Nothing needs a person. What waits for a publisher does not. */
 export const isNothingDue = ({ figures, dates, map, pages, sources }: Due): boolean =>
   [figures, dates, map, pages, sources].every((list) => !list.length);
 
@@ -180,14 +194,16 @@ function listFiles(data: Data, today: string): ExpectedFile[] {
     const member = { kind: 'series' as const, id, name: shortName, latest, lagDays, ...origin };
     groups.set(key, [...(groups.get(key) ?? []), member]);
   }
-  const tables = data.tables.map((table): Member & { table: Entity.Table } => ({
-    kind: 'table',
-    id: table.id,
-    name: table.shortTitle,
-    latest: (table.asOf ?? table.covers?.to ?? '').slice(0, 7),
-    table,
-    ...originOf(table.release, table.source),
-  }));
+  const tables = data.tables
+    .map((table): Member & { table: Entity.Table } => ({
+      kind: 'table',
+      id: table.id,
+      name: table.shortTitle,
+      latest: (table.asOf ?? table.covers?.to ?? '').slice(0, 7),
+      table,
+      ...originOf(table.release, table.source),
+    }))
+    .filter(({ source }) => !source.ended);
 
   const files: ExpectedFile[] = [];
   const placed = new Set<string>();
@@ -260,10 +276,12 @@ function monthsBetweenIssues(frequency: string): number | undefined {
   return /\b(year|annual)/i.test(frequency) ? 12 : undefined;
 }
 
-function describeFile(file: ExpectedFile, { today, keepOut, hasGuide }: DueOptions): DueFile {
+function describeFile(file: ExpectedFile, { keepOut, readGuide }: DueOptions): DueFile {
   const { source, release, state, period, on, measures, isLoaded } = file;
   const extractor = release?.extractor;
   const byHand = whyByHand(release, source, keepOut);
+  const guide = extractor && readGuide(extractor);
+  const command = release ? commandFor(release, guide, isLoaded) : 'npm run ingest';
   return {
     id: extractor ?? source.id,
     title: source.shortLabel,
@@ -274,11 +292,12 @@ function describeFile(file: ExpectedFile, { today, keepOut, hasGuide }: DueOptio
       .filter(({ latest }) => !period || latest < period)
       .map(({ kind, id, name, latest }) => ({ kind, id, name, latest })),
     page: listPageOf(source),
-    checkedOn: source.checkedOn,
+    file: `data/sources/${source.id}.json`,
+    lookedOn: [source.checkedOn, release?.retrievedOn ?? ''].sort().at(-1) as string,
     ...(byHand && { byHand }),
     ...(isLoaded && { isLoaded }),
-    command: release ? commandFor(release, today) : 'npm run ingest',
-    ...(extractor && hasGuide(extractor) && { guide: `docs/refresh/${extractor}.md` }),
+    ...(command && { command }),
+    ...(extractor && guide && { guide: guidePath(extractor) }),
   };
 }
 
@@ -288,13 +307,31 @@ const types: Record<string, string> = {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
 };
 
-/** What to type once the file is in the Downloads folder. */
-function commandFor({ extractor, fileUrl, mediaType }: Entity.Release, today: string): string {
+/**
+ * What to type once the files are there. The guide knows which ones belong together, and its command
+ * is an example with an address and a day of its own.
+ */
+function commandFor(
+  { extractor, fileUrl, mediaType }: Entity.Release,
+  guide: string | undefined,
+  isLoaded = false,
+): string | undefined {
   const type = documentType(fileUrl);
   // An address without the name of a file always gives the newest one.
-  const address = type ? '<address of the file>' : fileUrl;
+  const address = type ? '<address of the new file>' : fileUrl;
   const file = `~/Downloads/new-file${type ?? types[mediaType] ?? '.csv'}`;
-  return `npm run ingest -- ${extractor} ${file} --url "${address}" --retrieved ${today}`;
+  const command =
+    guide === undefined
+      ? `npm run ingest -- ${extractor} ${file} --url x --retrieved x`
+      : commandIn(guide, extractor);
+  const setOption = (text: string, name: string, value: string) =>
+    text.replace(new RegExp(` --${name} (<[^>]*>|"[^"]*"|\\S+)`, 'g'), () =>
+      // A file that was loaded before is known by its content.
+      isLoaded ? '' : ` --${name} "${value}"`,
+    );
+  return (
+    command && setOption(setOption(command, 'url', address), 'retrieved', '<day of the download>')
+  );
 }
 
 // ---------- Dates and reviews ----------

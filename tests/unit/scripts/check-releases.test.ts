@@ -105,12 +105,16 @@ test('a file of another size is loaded and its new checksum given', async (t) =>
 
 test('a wrong size, a newer date or no details at all are settled by the checksum', async (t) => {
   const later = { 'last-modified': 'Thu, 01 May 2025 10:00:00 GMT' };
-  const wrongSize: Page = ({ method }, response) =>
-    void (method === 'HEAD'
-      ? response.writeHead(200, { 'content-length': '7' }).end()
-      : response.end(report));
+  const wrongSize =
+    (size: string): Page =>
+    ({ method }, response) =>
+      void (method === 'HEAD'
+        ? response.writeHead(200, { 'content-length': size }).end()
+        : response.end(report));
   for (const [page, reason] of [
-    [wrongSize, /the size is 7 bytes and not 27, but the checksum is the same/],
+    [wrongSize('7'), /the size is 7 bytes and not 27, but the checksum is the same/],
+    // Far above every limit.
+    [wrongSize('99999999999'), /not 27, but the checksum is the same/],
     [file(report, later), /the file has the date 2025-05-01, but the checksum is the same/],
     [stream(report), /neither a size nor a date, but the checksum is the same/],
   ] as const) {
@@ -211,12 +215,61 @@ test('a very slow answer and no answer are unclear, and the check goes on', asyn
   assert.equal(hasConnection(result), true);
 });
 
+test('a page that does not begin to come is given up as soon as any other address', async (t) => {
+  const start = performance.now();
+  const { page } = await lookOn(t, () => undefined, {
+    limits: { timeoutMs: 200, loadTimeoutMs: 20_000 },
+  });
+  assert.equal(page.reason, 'it did not answer in time');
+  assert.ok(performance.now() - start < 5000);
+});
+
+test('a site that stops answering is left alone after two files, and the others are looked at', async (t) => {
+  const quick = await site(t, { '/gas-2020.pdf': file(report) });
+  /** It says at once how large its file is, and never delivers it. */
+  const stuck: Page = ({ method }, response) => {
+    response.writeHead(200, { 'content-length': '500' });
+    if (method === 'HEAD') response.end();
+    else response.write('%PDF');
+  };
+  const paths = [2021, 2022, 2023, 2024, 2025].map((year) => `/gas-${year}.pdf`);
+  for (const [page, requested] of [
+    [() => undefined, ['HEAD', 'GET', 'HEAD', 'GET']],
+    [stuck, ['HEAD', 'GET', 'HEAD', 'GET', 'HEAD', 'HEAD', 'HEAD']],
+  ] as const) {
+    const silent = await site(t, Object.fromEntries(paths.map((path) => [path, page])));
+    const releases = [
+      ...paths.map((path) => release(`http://localhost:${silent.port}${path}`, { id: path })),
+      release(`${quick.origin}/gas-2020.pdf`, {
+        id: 'quick',
+        covers: { from: '2020-01', to: '2020-12' },
+      }),
+    ];
+    const { files } = await checkReleases(
+      { releases, sources: [] },
+      { ...policy, timeoutMs: 100, loadTimeoutMs: 100 },
+    );
+    assert.deepEqual(
+      silent.requests.filter((item) => !item.endsWith('robots.txt')).map((r) => r.split(' ')[0]),
+      requested,
+    );
+    assert.deepEqual(
+      files.map(({ outcome }) => outcome),
+      [...paths.map(() => 'unclear'), 'same'],
+    );
+    assert.equal(files[1]?.reason, 'it did not answer in time');
+    assert.match(files[2]?.reason ?? '', /for 2 addresses in a row, so this one was not asked for/);
+  }
+});
+
 test('a file above the limit is not loaded, whether the site gives its size or not', async (t) => {
   const large = await lookAt(t, { '/gas-2025.pdf': file('x'.repeat(1001)) });
-  assert.equal(large.found.outcome, 'changed');
+  // Nobody has compared the content, and the site may give a wrong size.
+  assert.equal(large.found.outcome, 'perhaps changed');
   assert.match(large.found.reason, /not loaded: it is larger than/);
   assert.equal(large.found.found, undefined);
-  assert.deepEqual(large.requests, ['HEAD /gas-2025.pdf']);
+  assert.deepEqual(large.requests, ['HEAD /gas-2025.pdf', 'GET /gas-2025.pdf']);
+  assert.equal(large.loadedBytes, 0);
 
   const secret = await lookAt(t, { '/gas-2025.pdf': stream(Buffer.alloc(5_000_000)) });
   assert.equal(secret.found.outcome, 'unclear');
@@ -386,8 +439,11 @@ test('the command ends with 0 whatever it finds, and writes nothing', async (t) 
   redirectWeb(t, () => origin);
   const { exitCode, output = '' } = await runReleaseCheck([], folder, policy);
   assert.equal(exitCode, 0);
-  assert.match(output, /changed {2}test-combined\n {6}https:\/\/publisher\.example\/combined\.pdf/);
-  assert.match(output, /1 changed, 2 gone, 0 unclear, 1 same, 0 not looked at\./);
+  assert.match(output, /changed {9}test-combined\n {6}https:\/\/publisher\.example\/combined\.pdf/);
+  assert.match(
+    output,
+    /1 changed, 0 perhaps changed, 2 gone, 0 unclear, 1 same, 0 not looked at\./,
+  );
   assert.match(output, /kept nothing\.$/);
 
   const json = await runReleaseCheck(['--json'], folder, policy);
