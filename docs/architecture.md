@@ -154,7 +154,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - **Caching.** Scripts and styles, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Data and other files have an ETag, and the browser asks before it uses its copy. The tag of a page is made of the version, today's date in Lagos and the address, so an unchanged page is not even written again.
 - **One spelling.** Capitals, a slash at the end and `/index.html` lead to the one address of a page, always on the same host.
 - **Errors on a page.** People get a page with the id from the log, and programs get JSON.
-- **The site search.** `/api/find?q=` gives the first eight results as JSON. `src/web/lib/search.ts` ranks them.
+- **The site search.** `src/web/lib/search.ts` ranks what `lib/entries.ts` lists: names first, then everyday words, then texts, and a word that is not there is read as the nearest one. The worker prepares this when it starts and not with the first search. `/search?q=` shows all results by kind, with the answer first when the words name one thing. `/api/find?q=` gives the first eight as JSON for the suggestions below the field. Without them the form still leads to the page.
 - **The feed.** `/feed.xml` has the records in `data/changes/` as Atom.
 - **Long addresses.** More than 4,000 characters get HTTP 414. A search field takes far fewer.
 - **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).

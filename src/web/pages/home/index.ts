@@ -1,4 +1,5 @@
 import { latestPeriod } from '../../../shared/freshness.ts';
+import { entriesOf } from '../../lib/entries.ts';
 import type { PageModule } from '../../lib/page.ts';
 import { HomePage, type HomeProps } from './home.tsx';
 
@@ -22,4 +23,5 @@ export default {
   }),
   component: HomePage,
   addresses: () => ['/'],
+  search: (site) => entriesOf(site, 'home'),
 } satisfies PageModule<HomeProps>;

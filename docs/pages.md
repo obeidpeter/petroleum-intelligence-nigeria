@@ -135,7 +135,7 @@ export default {
 The page works now, with and without JavaScript, and the general tests open it. `examples()` gives addresses with a query, so that the tests open the page with each of its parameters. Three fields are left out here:
 
 - `nav: { order, place }` puts the page into the header, with its short name from `lib/labels.ts`. `bar` is for Explore, Map, Business and Ask, which stand there on every screen but a phone's. `menu` is for the others. The orders are Explore 10, Map 20, Business 30, Ask 40, Licensing 50, Calendar 60, Guide 70, Glossary 80 and Sources 90. A page that is reached in another way has none.
-- `search(site)` gives the entries for the site search. Its `kind` is a word for the reader.
+- `search: (site) => entriesOf(site, 'calendar')`, with `entriesOf()` from `lib/entries.ts`, is all that the site search needs. It finds the page and every record on it. What people say and no record has, such as "light" for gas power plants, goes into `lib/everyday-words.ts`.
 - A page for each record has a second path, `/documents/:id`, and lists every address in `addresses()`. `load()` returns `new NotFound()` when `site.find()` finds nothing.
 
 `load()` also gets `find`, the site search. For words that a reader types, `find(q, { kind: 'Term' })` is better than a search of your own: it ranks the entries of one kind, knows their other names and forgives small mistakes in the spelling. `readAs` says how it read a word. `src/web/pages/glossary/index.ts` uses it.
@@ -179,7 +179,9 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `Notice`, `AddressNotice`                                                            | What changes how the figures beside it are read. What a link asked for that is not on record. With `jumps` it leads to a field that stands far below                                        |
 | `Empty`, `Waiting`, `Failed`, `ProblemLine`                                          | Nothing found, still loading, not loaded, a line about a mistake                                                                                                                            |
 | `Fold`                                                                               | What few readers need. It is open on paper                                                                                                                                                  |
-| `SearchForm`                                                                         | The site search                                                                                                                                                                             |
+| `SearchForm`                                                                         | The site search in the middle of a page: `<SearchForm id="home-words" />`. It suggests while one types                                                                                      |
+| `FindBox`                                                                            | Its field with the suggestions, for another form that leads to `/search`                                                                                                                    |
+| `NamedThing`, `NotCovered`, `ResultGroup`                                            | What the words name, a subject that is not on this site, and the results of one kind                                                                                                        |
 
 A part that a second page needs moves into `components/<name>/`, with a `<name>.gallery.tsx` that shows its states. Nothing imports from another page.
 
@@ -201,8 +203,8 @@ A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts
 `load()` makes a map from the records, and a component of `map/map.tsx` shows it. This is the whole of it for a state:
 
 ```tsx
-load: (({ site }) => ({ map: stateMap(site, 'rivers') }), // index.ts, from map/maps.ts
-  (<PlacedMap {...map} />)); // the page
+// load():  map: stateMap(site, 'rivers')      from components/map/maps.ts
+<PlacedMap {...map} />
 ```
 
 `recordMap(site, id)` makes the small one for a record. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. For filters, a list or the address, use `LiveMap` in an island of your own: `tests/fixtures/pages/map-trial/` does all of it in one file. Give its place a height, and `height: auto` on paper. The list beside it filters with `filterRecords()`, so that both show the same.
@@ -306,7 +308,7 @@ Then look at every state at 1440, 1024, 768, 390 and 320 px, in both themes, wit
 
 ## Limits
 
-A page has at most 200 KB of HTML and takes at most 10 ms to write, also when there is twice as much of every record. `tests/fixtures/double.ts` makes that data from the real records. The scripts that every page loads stay below 40 KB together. `node --test tests/unit/web/limits.test.ts` prints the time of each kind of page.
+A page has at most 200 KB of HTML and takes at most 10 ms to write, also when there is twice as much of every record. `tests/fixtures/double.ts` makes that data from the real records. The scripts that every page loads stay below 40 KB together, and the worker starts in less than 150 ms. `node --test tests/unit/web/limits.test.ts` prints the time of each kind of page.
 
 - `oncePer()` in `src/shared/once.ts` keeps what is worked out from all records, such as a sorted list. The first reader still waits for it.
 - A list that grows with the data is cut, says how many there are, and leads to the rest.

@@ -51,3 +51,10 @@
 .gallery-strips {
   max-width: 288px;
 }
+/* the suggestions of the find box in the flow of the sheet, not above it */
+.gallery-hits {
+  max-width: 24rem;
+}
+.gallery-hits .find-box-hits {
+  position: static;
+}

@@ -160,7 +160,7 @@ test('the search joins what every page offers', async () => {
   };
   const { results } = await find('lathe');
   assert.deepEqual(results[0], {
-    kind: 'Tool',
+    kind: 'Page',
     name: 'Lathe',
     href: '/about',
     text: 'A lathe </script><b>for tests</b>.',

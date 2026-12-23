@@ -3,8 +3,13 @@ import test from 'node:test';
 import type { SearchEntry } from '../../../src/web/lib/page.ts';
 import { makeSearch } from '../../../src/web/lib/search.ts';
 
-const entry = (name: string, aliases: string[] = [], text = 'Nothing more.'): SearchEntry => ({
-  kind: 'Test',
+const entry = (
+  name: string,
+  aliases: string[] = [],
+  text = 'Nothing more.',
+  kind: SearchEntry['kind'] = 'Term',
+): SearchEntry => ({
+  kind,
   name,
   aliases,
   to: 'home',
@@ -65,7 +70,72 @@ test('a small spelling mistake is corrected, and the reader is told', () => {
   }
   // Too short, or too far away, to guess.
   for (const words of ['xyz', 'pmx', 'helicopter', 'dice', '2025'])
-    assert.deepEqual(search(words), { entries: [] }, words);
+    assert.deepEqual([search(words).entries, search(words).readAs], [[], undefined], words);
+});
+
+test('a name of several words is corrected as a whole', () => {
+  // "Filing" is a word of this site too.
+  const { entries, readAs } = makeSearch([
+    entry('Filling station'),
+    entry('Filing dates', [], 'Dates of returns. A pumping station is no part of it.'),
+  ])('filing station');
+  assert.equal(entries[0]?.name, 'Filling station');
+  assert.equal(readAs, 'filling station');
+});
+
+test('it is known how many results have the name that was typed', () => {
+  assert.equal(search('bonny').named, 1);
+  assert.equal(search('Licence').named, 1);
+  assert.equal(search('what is petrol').named, 1);
+  assert.equal(search('petrol').named, 1);
+  assert.equal(search('harcourt').named, 0);
+  // The reader is still typing, or has typed more than the name.
+  assert.equal(search('condensat').named, 0);
+  assert.equal(search('where is bonny on the coast').named, 0);
+});
+
+test('documents come last unless they are named, and an amount is never named', () => {
+  const find = makeSearch([
+    entry('Gas report 2025', [], 'Of the regulator', 'Source'),
+    entry('Gas lift'),
+    entry('Licence to operate', [], '₦1,000,000. Depots', 'Fee'),
+    entry('Licence to operate', [], '₦2,000,000. Stations', 'Fee'),
+  ]);
+  assert.deepEqual(
+    find('gas').entries.map(({ kind }) => kind),
+    ['Term', 'Source'],
+  );
+  assert.equal(find('gas report 2025').named, 1);
+  assert.equal(find('licence to operate').entries.length, 2);
+  assert.equal(find('licence to operate').named, 0);
+});
+
+test('a single letter finds the names that begin with it', () => {
+  assert.deepEqual(names('r'), ['Rice']);
+  assert.deepEqual(names('b'), ['Bonny', 'Bonny LNG plant', 'Bonny Light price']);
+  assert.deepEqual(names('z'), []);
+});
+
+test('without a result for all words, the ones with the rare words come', () => {
+  const { entries, partly, named } = search('bonny helicopter');
+  assert.equal(entries[0]?.name, 'Bonny');
+  assert.equal(partly, true);
+  assert.equal(named, 0);
+  assert.equal(search('bonny').partly, false);
+  assert.deepEqual(search('helicopter helicopters'), {
+    entries: [],
+    named: 0,
+    partly: false,
+    words: ['helicopter'],
+  });
+});
+
+test('names that look like the words are offered when nothing is found', () => {
+  assert.deepEqual(names('condansayt'), []);
+  assert.equal(search.similar('condansayt', 3)[0], 'Condensate');
+  assert.equal(search.similar('port hacort refinry', 1).length, 1);
+  assert.deepEqual(search.similar('xyz', 3), []);
+  assert.deepEqual(search.similar('', 3), []);
 });
 
 test('a whole question finds the entries that fit it', () => {
@@ -80,15 +150,13 @@ test('nothing is found for no words, and signs are no words', () => {
 });
 
 test('the words of one kind of entries are corrected with their own words alone', () => {
-  const entries = [
-    { ...entry('Lease'), kind: 'Term' },
-    { ...entry('Lekki terminal', [], 'A lesse of the port.'), kind: 'Facility' },
-  ];
+  const entries = [entry('Lease'), entry('Lekki terminal', [], 'A lesse of the port.', 'Place')];
   const find = makeSearch(entries);
   // Another kind has the misspelt word, so a search of everything leaves it as it is.
   assert.deepEqual(find('lesse').readAs, undefined);
-  assert.deepEqual(find('lesse', { kind: 'Term' }), { entries: [entries[0]], readAs: 'lease' });
-  assert.deepEqual(find('lease', { kind: 'Permit' }), { entries: [] });
+  const terms = find('lesse', { kind: 'Term' });
+  assert.deepEqual([terms.entries, terms.readAs], [[entries[0]], 'lease']);
+  assert.deepEqual(find('lease', { kind: 'Fee' }).entries, []);
 });
 
 test('a very long text is cut and answered quickly', () => {

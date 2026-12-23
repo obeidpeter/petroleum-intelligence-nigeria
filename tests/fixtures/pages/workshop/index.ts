@@ -56,7 +56,7 @@ export default {
   examples: () => ['/workshop?q=saw', '/workshop?group=hand'],
   search: () =>
     tools.map(({ name }) => ({
-      kind: 'Tool',
+      kind: 'Page',
       name,
       aliases: [],
       to: 'about',

@@ -26,7 +26,8 @@ export function placesOf(data: SiteData): (address: URL) => boolean {
     }
   }
   return ({ pathname, searchParams, hash }) =>
-    known.has(pathname + hash) &&
+    // "#q=gas" is a question for the assistant and no place on its page.
+    known.has(hash.startsWith('#q=') ? pathname : pathname + hash) &&
     [...searchParams].every(
       ([name, value]) =>
         !named.has(`${pathname} ${name}`) ||

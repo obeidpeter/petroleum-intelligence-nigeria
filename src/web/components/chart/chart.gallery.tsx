@@ -184,7 +184,8 @@ function props(id: string, { measures, withoutLine, ...wish }: Wish): ChartIslan
     ...wish,
   };
 }
-const chart = (id: string, wish: Wish) => (
+/** Works its figures out only when the sheet is drawn, not when the worker starts. */
+const chart = (id: string, wish: Wish) => () => (
   <Island of="chart/chart" when="visible" props={props(id, wish)} />
 );
 

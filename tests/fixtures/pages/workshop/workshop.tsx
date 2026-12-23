@@ -2,7 +2,6 @@ import { Downloads } from '../../../../src/web/components/downloads/downloads.ts
 import { LiveForm } from '../../../../src/web/components/live-form/live-form.tsx';
 import { AddressNotice } from '../../../../src/web/components/notice/notice.tsx';
 import type { QueryNotice } from '../../../../src/web/lib/query.ts';
-import { FindBox } from '../../../../src/web/shell/find-box.tsx';
 import { Island } from '../island.tsx';
 
 export interface WorkshopProps {
@@ -80,10 +79,6 @@ export const WorkshopPage = ({
         { name: 'Catalogue', format: 'JSON', href: '/data/v1/index.json', bytes: catalogueSize },
       ]}
     />
-
-    <h2>Finding</h2>
-    {/* The header has it as soon as there is a search page. */}
-    <FindBox id="workshop-find" />
 
     <h2>Copying</h2>
     <p id="citation">Words to copy.</p>

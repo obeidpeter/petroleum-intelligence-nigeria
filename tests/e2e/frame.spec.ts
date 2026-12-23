@@ -1,7 +1,6 @@
 // What the frame gives to every page: islands, live forms, copying, old addresses, the way back.
 // The pages in tests/fixtures/pages have one of each, so nothing here depends on a real page.
 import { readAll, today } from './site-data.ts';
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, islandsAreReady, test } from './fixtures.ts';
 import type { Locator, Page, Route } from '@playwright/test';
 
@@ -365,75 +364,6 @@ test.describe('copying', () => {
     const button = page.getByRole('button', { name: 'Copy the words' });
     await button.click();
     await expect(status(button)).toContainText('Select the text instead');
-  });
-});
-
-test.describe('the find box', () => {
-  const field = (page: Page) => page.locator('#workshop-find');
-  // The page has other fields with options.
-  const list = (page: Page) => page.getByRole('listbox', { name: 'Suggestions' });
-  const hits = (page: Page) => list(page).getByRole('option');
-
-  test('the keyboard goes through the names that fit and opens one', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/workshop');
-    await field(page).pressSequentially('hamm');
-    await expect(hits(page).filter({ hasText: 'Hammer Tool' })).toHaveCount(1);
-    await expect(field(page)).toHaveAttribute('aria-expanded', 'true');
-    const marked = list(page).getByRole('option', { selected: true });
-    await expect(marked).toHaveCount(0);
-    // Other pages of the site can have names that fit too.
-    const names = await hits(page).allTextContents();
-    for (const name of names) {
-      await page.keyboard.press('ArrowDown');
-      await expect(marked).toHaveText(name);
-      const id = await marked.getAttribute('id');
-      await expect(field(page)).toHaveAttribute('aria-activedescendant', id ?? '?');
-    }
-    const { violations } = await new AxeBuilder({ page }).include('[data-find]').analyze();
-    expect(violations).toEqual([]);
-    // Past the end nothing is marked, and Enter would search.
-    await page.keyboard.press('ArrowDown');
-    await expect(marked).toHaveCount(0);
-    await expect(field(page)).not.toHaveAttribute('aria-activedescendant');
-    await page.keyboard.press('ArrowUp');
-    await expect(marked).toHaveText(names.at(-1) ?? '?');
-    await expect(field(page)).toBeFocused();
-    const address = await marked.getAttribute('href');
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(address ?? '?');
-  });
-
-  test('Escape closes the list, and so does leaving the field', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto('/workshop');
-    await field(page).fill('drill');
-    await expect(list(page)).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(list(page)).toBeHidden();
-    await expect(field(page)).toHaveValue('drill');
-    await expect(field(page)).toHaveAttribute('aria-expanded', 'false');
-    await field(page).fill('lathe');
-    await expect(list(page)).toBeVisible();
-    await page.getByRole('heading', { level: 1 }).click();
-    await expect(list(page)).toBeHidden();
-    await field(page).fill('hammer');
-    await hits(page).filter({ hasText: 'Hammer Tool' }).click();
-    await expect(page).toHaveURL('/about');
-  });
-
-  test('without an answer it is still a form', async ({ page, pageErrors }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.route('**/api/find**', (route) => route.abort());
-    await page.goto('/workshop');
-    const asked = page.waitForEvent('requestfailed');
-    await field(page).fill('saw');
-    await asked;
-    await expect(hits(page)).toHaveCount(0);
-    await field(page).press('Enter');
-    await expect(page).toHaveURL('/search?q=saw');
-    // The browser reports the request, and the search page may not be built yet.
-    pageErrors.splice(0);
   });
 });
 

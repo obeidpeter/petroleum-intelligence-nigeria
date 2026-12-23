@@ -4,19 +4,12 @@ import { renderToString } from 'preact-render-to-string';
 import { isId } from '../shared/ids.ts';
 import { linkAddress } from '../shared/links.ts';
 import { oncePer } from '../shared/once.ts';
-import type {
-  ClientFiles,
-  Findings,
-  PageOptions,
-  PageResult,
-  Pages,
-  Problem,
-} from '../shared/rendering.ts';
+import type { ClientFiles, PageOptions, PageResult, Pages, Problem } from '../shared/rendering.ts';
 import { dateInLagos } from '../shared/today.ts';
 import type { SiteData } from '../shared/types.ts';
 import { IslandScripts } from './components/island/island.tsx';
 import { NotFound, Redirect, type PageModule, type SearchEntry } from './lib/page.ts';
-import { makeSearch } from './lib/search.ts';
+import { makeSearch, type Found } from './lib/search.ts';
 import { makeSite } from './lib/site.ts';
 import features from './pages/index.gen.ts';
 import { Document } from './shell/document.tsx';
@@ -54,7 +47,7 @@ export const listPages = (data: SiteData) =>
   }));
 
 /** What the site search finds, the best first. */
-export const findEntries = (data: SiteData, words: string, most?: number): Findings<SearchEntry> =>
+export const findEntries = (data: SiteData, words: string, most?: number): Found =>
   searchOf(data)(words, { most });
 
 // ---------- Addresses ----------

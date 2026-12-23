@@ -1,7 +1,7 @@
 // Sizes and times. docs/architecture.md has the limits and the reasons for them.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, before } from 'node:test';
@@ -66,7 +66,14 @@ test('the worker takes less than 5 MiB', async () => {
   assert.ok(length < 5 * 1024 * 1024, `${length} bytes`);
 });
 
+/** With these the search finds the records of every page, also of those that are not built yet. */
+const extraPages = 'tests/fixtures/pages';
+
 test('the worker is ready within 150 ms and has prepared the first answers', async (t) => {
+  const outDir = join(folder, 'complete');
+  await build({ outDir, mapsDir: join(folder, 'complete-maps'), extraPages });
+  // The host knows that the worker is a module. Without this, Node would read all of it twice.
+  await writeFile(join(outDir, 'package.json'), '{ "type": "module" }');
   // Each start needs a process of its own, because Node keeps a module that it has loaded.
   const starts: { start: number; page: number; find: number }[] = [];
   for (let turn = 0; turn < 5; turn++) {
@@ -74,7 +81,7 @@ test('the worker is ready within 150 ms and has prepared the first answers', asy
       '--input-type=module',
       '--eval',
       firstAnswers,
-      pathToFileURL(join(folder, 'out/server/index.js')).href,
+      pathToFileURL(join(outDir, 'server/index.js')).href,
     ]);
     starts.push(JSON.parse(stdout) as (typeof starts)[number]);
   }
@@ -170,3 +177,28 @@ for (const [name, site] of Object.entries(both))
     }
     assert.deepEqual(slow, []);
   });
+
+// ---------- The search, with everything that it will find ----------
+
+test('the results of a search keep the limits of a page, however many there are', async (t) => {
+  const slow: string[] = [];
+  // Words that stand in very many texts, and one that has to be corrected.
+  const queries = ['gas', 'oil', 'licence', 'a', 'nigeria', 'gas&kind=place', 'oil&kind=term'];
+  for (const [name, { data }] of Object.entries(both)) {
+    const site = await openSite({ extraPages, data });
+    for (const query of [...queries, 'gas&kind=source', 'condesate', 'gas plant in rivers']) {
+      const address = `/search?q=${query.replaceAll(' ', '+')}`;
+      const { html } = await site.open(address);
+      assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
+      const times: number[] = [];
+      for (let turn = 0; turn < 40; turn++) {
+        const time = await processorTime(async () => (await site.fetch(address)).text());
+        if (turn >= 10) times.push(time);
+      }
+      const time = median(times);
+      t.diagnostic(`${address} with ${name}: ${bytes(html)} bytes, ${time.toFixed(2)} ms`);
+      if (time >= 10) slow.push(`${address} takes ${time.toFixed(1)} ms with ${name}`);
+    }
+  }
+  assert.deepEqual(slow, []);
+});

@@ -1,0 +1,120 @@
+import { entriesOf } from '../../lib/entries.ts';
+import type { PageModule, PageRequest, SearchEntry } from '../../lib/page.ts';
+import { readQuery } from '../../lib/query.ts';
+import { resultKinds, type ResultKind } from '../../lib/result-kinds.ts';
+import { shorten, toDescription, toTitle } from '../../lib/text.ts';
+import { simplify } from '../../lib/words.ts';
+import { notCovered, thingsOf } from './answers.ts';
+import { countWanted } from './excerpt.ts';
+import { kindId, kindOf, parameters } from './parameters.ts';
+import { toResult } from './results.ts';
+import { SearchPage, type SearchProps } from './search.tsx';
+
+const most = {
+  /** Things that the words name. More of them would be a list, and that follows anyway. */
+  named: 3,
+  /** Subjects that this site does not have and that the words are only a part of. */
+  notCovered: 2,
+  /** Results of one kind among the others, and on the page of that kind. */
+  ofKind: 4,
+  inList: 100,
+  /** Names that look like the words, when nothing was found. */
+  similar: 4,
+};
+
+function load({ site, query, today, find }: PageRequest): SearchProps {
+  const { values, notices } = readQuery(query, parameters);
+  const { q } = values;
+  if (!q) return { q, notices };
+
+  const { entries, named, partly, readAs, words } = find(q);
+  const kind = kindOf(values.kind);
+  const isSubject = (entry: SearchEntry) => entry.kind === 'Not on this site';
+  const fits = (entry: SearchEntry) => !kind || entry.kind === kind;
+
+  const names = new Set<string>();
+  const things: SearchEntry[] = [];
+  const others: SearchEntry[] = [];
+  for (const [place, entry] of entries.entries()) {
+    if (isSubject(entry) || !fits(entry)) continue;
+    const name = simplify(entry.name);
+    const isThing = place < named && (names.has(name) || names.size < most.named);
+    if (isThing) names.add(name);
+    (isThing ? things : others).push(entry);
+  }
+
+  const groups = new Map<ResultKind, SearchEntry[]>();
+  for (const entry of others) groups.set(entry.kind, [...(groups.get(entry.kind) ?? []), entry]);
+  const nothing = !things.length && !others.length;
+  const subjects = kind ? [] : entries.filter(isSubject);
+  // Where nothing else was found, a subject that only has the words is still the best answer.
+  const isMeant = (entry: SearchEntry) => nothing || entries.indexOf(entry) < named;
+  return {
+    q,
+    notices,
+    found: {
+      ...(readAs ? { readAs } : {}),
+      partly,
+      ...(kind ? { kind: resultKinds[kind] } : {}),
+      things: thingsOf(site, things, today),
+      subjects: subjects
+        .filter(isMeant)
+        .slice(0, most.notCovered)
+        .flatMap((entry) => notCovered(site, entry)),
+      total: others.length,
+      groups: [...groups].map(([own, all]) => {
+        const count = kind ? most.inList : all.length > most.ofKind + 1 ? most.ofKind : all.length;
+        return {
+          title: resultKinds[own],
+          total: all.length,
+          results: all.slice(0, count).map((entry) => toResult(site, entry, words)),
+          ...(kind ? {} : { all: { to: 'search', query: { q, kind: kindId(own) } } }),
+        };
+      }),
+      otherSubjects: subjects
+        // One that only mentions the words helps nobody who has found something else.
+        .filter((entry) => !isMeant(entry) && isAbout(entry, words))
+        .slice(0, most.notCovered)
+        .flatMap((entry) => notCovered(site, entry)),
+      similar: nothing && !subjects.length ? find.similar(q, most.similar) : [],
+    },
+  };
+}
+
+/** True when the names of an entry have all the words. */
+const isAbout = ({ name, aliases }: SearchEntry, words: readonly string[]) =>
+  countWanted([name, ...aliases].join(' '), words) === words.length;
+
+export default {
+  id: 'search',
+  paths: ['/search'],
+  load,
+  head({ q, found }) {
+    if (!found)
+      return {
+        title: 'Search this site',
+        description:
+          'Finds figures, facilities, states, permits, fees, dates, terms and guides by name, also with a small spelling mistake.',
+      };
+    const { kind, things, subjects, total } = found;
+    const [thing] = things;
+    const [subject] = subjects;
+    return {
+      title: toTitle(
+        `“${shorten(q, 40)}”`,
+        kind ? `: search results, ${kind.toLowerCase()}` : ': search results',
+      ),
+      description: toDescription(
+        thing
+          ? `${thing.name}: ${thing.text}`
+          : subject
+            ? `Not on this site: ${subject.subject}. ${subject.reason}`
+            : `Search results on this site for “${q}”: ${total || 'none'}.`,
+      ),
+    };
+  },
+  component: SearchPage,
+  addresses: () => ['/search'],
+  examples: () => ['/search?q=condensate', '/search?q=oil&kind=source'],
+  search: (site) => entriesOf(site, 'search'),
+} satisfies PageModule<SearchProps>;

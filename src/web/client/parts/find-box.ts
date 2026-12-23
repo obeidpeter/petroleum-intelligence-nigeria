@@ -1,127 +1,183 @@
-// The names that fit what the reader types in the header, as a list below the field. The arrows move
-// in it, Enter opens what is marked, and Escape closes it. Without anything marked, Enter leads to
-// the search page, as it does without this.
+// Suggests pages while a reader types into a field with data-find-box around it. The field is part
+// of a form that leads to the search page. When no suggestion arrives, for whatever reason, the form
+// still does.
 
-/** How long to wait for the next letter. */
-const pause = 150;
-
-interface Hit {
-  kind: string;
-  name: string;
-  /** An address of this site. */
-  href: string;
+/** What GET /api/find gives. */
+interface Findings {
+  results: { kind: string; name: string; href: string }[];
+  /** The words as they were read, when their spelling was corrected. */
+  readAs?: string;
 }
 
+/** Long enough that a word typed at once asks the server once. */
+const pause = 150;
+const leastLetters = 2;
+
 export default function startFindBoxes(): void {
-  for (const form of document.querySelectorAll<HTMLFormElement>('form[data-find]')) {
-    const field = form.querySelector('input');
-    if (field) suggest(form, field);
+  for (const box of document.querySelectorAll<HTMLElement>('[data-find-box]')) {
+    const input = box.querySelector('input');
+    if (input) suggest(box, input);
   }
 }
 
-function suggest(form: HTMLFormElement, field: HTMLInputElement) {
-  const list = document.createElement('div');
-  list.className = 'header-hits';
-  list.id = `${field.id}-hits`;
-  list.setAttribute('role', 'listbox');
-  list.setAttribute('aria-label', 'Suggestions');
-  list.hidden = true;
-  const count = document.createElement('p');
-  count.className = 'sr';
-  count.setAttribute('role', 'status');
-  form.append(list, count);
-
-  field.setAttribute('role', 'combobox');
-  field.setAttribute('aria-autocomplete', 'list');
-  field.setAttribute('aria-controls', list.id);
-  field.setAttribute('aria-expanded', 'false');
-
+function suggest(box: HTMLElement, input: HTMLInputElement) {
+  const list = `${input.id}-hits`;
+  const hits = add(box, 'div', { class: 'find-box-hits', hidden: '' });
+  const status = add(box, 'span', { class: 'sr', role: 'status' });
+  const known = new Map<string, Findings>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   let request: AbortController | undefined;
-  let timer: number | undefined;
-  /** The place of the marked one, or -1. */
-  let marked = -1;
-  const options = () => [...list.querySelectorAll<HTMLAnchorElement>('[role="option"]')];
+  let chosen = -1;
 
-  const mark = (place: number) => {
-    marked = place;
-    for (const [index, option] of options().entries()) {
-      option.setAttribute('aria-selected', String(index === place));
-      if (index === place) field.setAttribute('aria-activedescendant', option.id);
-    }
-    if (place < 0) field.removeAttribute('aria-activedescendant');
-  };
+  for (const [name, value] of Object.entries({
+    role: 'combobox',
+    'aria-autocomplete': 'list',
+    'aria-expanded': 'false',
+    'aria-controls': list,
+  }))
+    input.setAttribute(name, value);
+  const addListbox = () =>
+    add(hits, 'div', { id: list, role: 'listbox', 'aria-label': 'Suggestions' });
+  // The element that the field controls is there from the start.
+  addListbox();
 
-  const show = (hits: readonly Hit[]) => {
-    list.replaceChildren(...hits.map(toOption));
-    list.hidden = !hits.length;
-    field.setAttribute('aria-expanded', String(!list.hidden));
-    count.textContent = hits.length
-      ? `${hits.length} ${hits.length === 1 ? 'suggestion' : 'suggestions'}`
-      : '';
-    mark(-1);
-  };
+  const words = () => input.value.trim().replace(/\s+/g, ' ');
+  const options = () => [...hits.querySelectorAll<HTMLAnchorElement>('[role="option"]')];
 
-  const toOption = ({ kind, name, href }: Hit, index: number) => {
-    const option = document.createElement('a');
-    option.id = `${list.id}-${index}`;
-    option.href = href;
-    // The focus stays in the field, and the arrows move the mark.
-    option.tabIndex = -1;
-    option.setAttribute('role', 'option');
-    const kindName = document.createElement('small');
-    kindName.textContent = kind;
-    option.append(name, ' ', kindName);
-    return option;
-  };
-
-  const close = () => {
+  function close() {
     clearTimeout(timer);
     request?.abort();
-    show([]);
-  };
+    hits.hidden = true;
+    status.textContent = '';
+    input.setAttribute('aria-expanded', 'false');
+    choose(-1);
+  }
 
-  const update = async () => {
-    // An older answer must never take the place of a newer one.
+  /** Marks an option. The focus stays in the field, so the reader can go on typing. */
+  function choose(place: number) {
+    chosen = place;
+    for (const [at, option] of options().entries())
+      option.setAttribute('aria-selected', String(at === place));
+    const option = options()[place];
+    if (option) input.setAttribute('aria-activedescendant', option.id);
+    else input.removeAttribute('aria-activedescendant');
+    option?.scrollIntoView({ block: 'nearest' });
+  }
+
+  function show({ results, readAs }: Findings) {
+    const typed = words();
+    const note = readAs
+      ? `Suggestions for “${readAs}”`
+      : results.length
+        ? ''
+        : `Nothing found for “${typed}” so far`;
+    hits.replaceChildren();
+    if (note) add(hits, 'p', { class: 'find-box-note' }, note);
+    const listbox = addListbox();
+    listbox.hidden = !results.length;
+    for (const { name, kind, href } of results) {
+      const option = add(listbox, 'a', { href });
+      add(option, 'span', {}, name);
+      add(option, 'small', {}, kind);
+    }
+    if (results.length) {
+      const { action } = input.form ?? {};
+      const href = `${action ?? ''}?${new URLSearchParams({ [input.name]: typed }).toString()}`;
+      add(listbox, 'a', { href, class: 'find-box-all' }, 'All results');
+    }
+    for (const [at, option] of [...listbox.children].entries())
+      for (const [name, value] of Object.entries({
+        id: `${list}-${at}`,
+        role: 'option',
+        tabindex: '-1',
+      }))
+        option.setAttribute(name, value);
+    hits.hidden = false;
+    input.setAttribute('aria-expanded', String(results.length > 0));
+    choose(-1);
+    const count = results.length === 1 ? 'One suggestion' : `${results.length} suggestions`;
+    status.textContent = results.length ? [note, count].filter(Boolean).join('. ') : note;
+  }
+
+  async function look() {
+    const typed = words();
+    if (typed.length < leastLetters) return close();
     request?.abort();
-    const words = field.value.trim();
-    if (!words) return close();
     const current = (request = new AbortController());
     try {
-      const response = await fetch(`/api/find?${new URLSearchParams({ q: words }).toString()}`, {
-        signal: current.signal,
-      });
-      if (!response.ok) throw new Error(`${response.status} for the suggestions`);
-      const { results } = (await response.json()) as { results: Hit[] };
-      if (request === current) show(results);
-    } catch (error) {
-      // The field works as a form without suggestions, so the reader need not hear of it.
-      if (request !== current || current.signal.aborted) return;
-      console.warn(error);
-      show([]);
+      const findings = known.get(typed) ?? (await fetchFindings(typed, current.signal));
+      known.set(typed, findings);
+      // The reader may have gone on while the answer was on its way.
+      if (typed === words() && document.activeElement === input) show(findings);
+    } catch {
+      // A newer request has taken its place, or there is no connection. The form still works.
+      if (request === current) close();
     }
-  };
+  }
 
-  field.addEventListener('input', (event) => {
-    if ((event as InputEvent).isComposing) return;
+  // Also while a word is being composed: the keyboards of Android compose every word.
+  input.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => void update(), pause) as unknown as number;
+    if (words().length < leastLetters) close();
+    else timer = setTimeout(() => void look(), pause);
   });
-  field.addEventListener('keydown', (event) => {
-    if (list.hidden) return;
-    const last = options().length - 1;
-    if (event.key === 'ArrowDown') mark(marked < last ? marked + 1 : -1);
-    else if (event.key === 'ArrowUp') mark(marked < 0 ? last : marked - 1);
-    // Another press of Escape empties the field, which the browser does by itself.
-    else if (event.key === 'Escape') close();
-    else if (event.key === 'Enter' && marked >= 0) options()[marked]?.click();
-    else return;
-    event.preventDefault();
+
+  input.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    const all = options();
+    switch (event.key) {
+      case 'ArrowDown':
+      case 'ArrowUp': {
+        event.preventDefault();
+        if (hits.hidden) return void look();
+        // The field itself is a stop on the way round, with what the reader has typed.
+        const stops = all.length + 1;
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        return choose(((chosen + 1 + step + stops) % stops) - 1);
+      }
+      case 'Enter': {
+        const option = hits.hidden ? undefined : all[chosen];
+        if (!option) return;
+        event.preventDefault();
+        return option.click();
+      }
+      case 'Escape':
+        if (hits.hidden) return;
+        // Otherwise the browser would empty the field as well.
+        event.preventDefault();
+        return close();
+    }
   });
-  // Otherwise the press would take the focus from the field, and the list would be gone before it
-  // is followed.
-  list.addEventListener('pointerdown', (event) => event.preventDefault());
-  list.addEventListener('mousedown', (event) => event.preventDefault());
-  field.addEventListener('blur', close);
+
+  // A press on a suggestion must not take the focus out of the field: that would close the list.
+  hits.addEventListener('mousedown', (event) => event.preventDefault());
+  input.addEventListener('blur', close);
   // The Back button can show the page as it was left.
   addEventListener('pagehide', close);
+  // The script can arrive after the first letters.
+  if (document.activeElement === input && input.value !== input.defaultValue) void look();
+}
+
+async function fetchFindings(words: string, signal: AbortSignal): Promise<Findings> {
+  const response = await fetch(`/api/find?q=${encodeURIComponent(words)}`, { signal });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const { results, readAs } = (await response.json()) as Findings;
+  // Only pages of this site: "//other.example" is another one.
+  return {
+    results: results.filter(({ href }) => /^\/(?![/\\])/.test(href)),
+    ...(readAs ? { readAs } : {}),
+  };
+}
+
+function add<Name extends keyof HTMLElementTagNameMap>(
+  parent: Element,
+  name: Name,
+  attributes: Record<string, string>,
+  text = '',
+): HTMLElementTagNameMap[Name] {
+  const element = document.createElement(name);
+  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+  element.textContent = text;
+  parent.append(element);
+  return element;
 }
