@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  addMonths,
+  comparePeriods,
+  daysInMonth,
+  formatPeriod,
+  isPeriod,
+  monthNames,
+  monthsBetween,
+  parsePeriod,
+  periodRange,
+  quarterOf,
+  quarterPeriods,
+  toPeriod,
+} from '../../../src/shared/periods.ts';
+
+const notPeriods = [
+  '',
+  '2026',
+  '2026-00',
+  '2026-13',
+  '2026-1',
+  '2026-001',
+  '1999-12',
+  '2100-01',
+  '2026-08-01',
+  ' 2026-08',
+  '2026-08\n',
+  '2026/08',
+  'August 2026',
+];
+
+test('a period is a month from 2000 to 2099', () => {
+  for (const period of ['2000-01', '2026-08', '2099-12']) assert.equal(isPeriod(period), true);
+  for (const text of notPeriods) assert.equal(isPeriod(text), false, JSON.stringify(text));
+});
+
+test('every function refuses text that is not a period', () => {
+  for (const text of notPeriods)
+    for (const call of [
+      () => parsePeriod(text),
+      () => formatPeriod(text),
+      () => monthsBetween('2026-01', text),
+      () => comparePeriods(text, '2026-01'),
+      () => addMonths(text, 1),
+      () => daysInMonth(text),
+      () => periodRange(text, '2026-01'),
+      () => quarterOf(text),
+    ])
+      assert.throws(call, RangeError, JSON.stringify(text));
+});
+
+test('a period is read and written', () => {
+  assert.deepEqual(parsePeriod('2026-08'), { year: 2026, month: 8 });
+  assert.equal(toPeriod(2026, 8), '2026-08');
+  assert.equal(toPeriod(2026, 12), '2026-12');
+  for (const [year, month] of [
+    [2026, 0],
+    [2026, 13],
+    [2026, 1.5],
+    [26, 8],
+    [NaN, 1],
+  ] as const)
+    assert.throws(() => toPeriod(year, month), RangeError);
+});
+
+test('a period is shown with a long or short month name', () => {
+  assert.equal(formatPeriod('2026-08'), 'August 2026');
+  assert.equal(formatPeriod('2026-08', 'short'), 'Aug 2026');
+  assert.equal(formatPeriod('2025-01', 'short'), 'Jan 2025');
+  assert.equal(monthNames.length, 12);
+});
+
+test('months are added across years in both directions', () => {
+  assert.equal(addMonths('2026-08', 0), '2026-08');
+  assert.equal(addMonths('2026-12', 1), '2027-01');
+  assert.equal(addMonths('2026-01', -1), '2025-12');
+  assert.equal(addMonths('2026-08', -20), '2024-12');
+  assert.equal(addMonths('2024-02', 24), '2026-02');
+  assert.throws(() => addMonths('2000-01', -1), RangeError);
+  assert.throws(() => addMonths('2099-12', 1), RangeError);
+});
+
+test('the distance between months carries a sign and sorts them', () => {
+  assert.equal(monthsBetween('2025-11', '2026-02'), 3);
+  assert.equal(monthsBetween('2026-02', '2025-11'), -3);
+  assert.equal(monthsBetween('2026-02', '2026-02'), 0);
+  assert.deepEqual(['2026-10', '2025-12', '2026-02'].sort(comparePeriods), [
+    '2025-12',
+    '2026-02',
+    '2026-10',
+  ]);
+});
+
+test('month lengths follow the calendar', () => {
+  const lengths = periodRange('2026-01', '2026-12').map(daysInMonth);
+  assert.deepEqual(lengths, [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]);
+  assert.equal(daysInMonth('2024-02'), 29);
+  assert.equal(daysInMonth('2000-02'), 29);
+  assert.equal(daysInMonth('2025-02'), 28);
+});
+
+test('a range includes both ends', () => {
+  assert.deepEqual(periodRange('2025-11', '2026-02'), ['2025-11', '2025-12', '2026-01', '2026-02']);
+  assert.deepEqual(periodRange('2026-08', '2026-08'), ['2026-08']);
+  assert.throws(() => periodRange('2026-08', '2026-07'), /2026-08 is after 2026-07/);
+});
+
+test('quarters hold three months each', () => {
+  assert.deepEqual(quarterPeriods('2026-Q2'), ['2026-04', '2026-05', '2026-06']);
+  assert.deepEqual(quarterPeriods('2026-Q4'), ['2026-10', '2026-11', '2026-12']);
+  for (const quarter of ['2026-Q1', '2026-Q2', '2026-Q3', '2026-Q4'])
+    for (const period of quarterPeriods(quarter)) assert.equal(quarterOf(period), quarter);
+  for (const text of ['', '2026-Q0', '2026-Q5', '2026Q1', '2026-q1', '1999-Q4'])
+    assert.throws(() => quarterPeriods(text), RangeError, text);
+});

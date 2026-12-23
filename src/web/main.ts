@@ -1,4 +1,7 @@
+import { toCsv } from '../shared/csv.ts';
+import { formatDate, formatNairaRange, formatNumber } from '../shared/format.ts';
 import { isPublished } from '../shared/observation.ts';
+import { formatPeriod, monthsBetween } from '../shared/periods.ts';
 import type {
   Answer,
   Asset,
@@ -9,9 +12,9 @@ import type {
   Observation,
   Position,
   PublishedObservation,
-  Range,
   Source,
 } from '../shared/types.ts';
+import { headlineQuantity, isDailyRate } from '../shared/units.ts';
 
 /** Finds an element that the page is known to contain. The caller states its type. */
 const find = <T extends HTMLElement = HTMLElement>(selector: string) =>
@@ -51,7 +54,6 @@ const colours: Record<string, string> = {
   terminal: '#a16a28',
   refinery: '#b24f4d',
 };
-const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const entities: Record<string, string> = {
   '&': '&amp;',
   '<': '&lt;',
@@ -61,14 +63,7 @@ const entities: Record<string, string> = {
 };
 const esc = (value: unknown) =>
   String(value ?? '').replace(/[&<>"']/g, (char) => entities[char] as string);
-const periodText = (time: string) => months[Number(time.slice(5, 7)) - 1] + ' ' + time.slice(0, 4);
-const humanDate = (date: string) =>
-  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
-const number = (value: number, digits = 2) =>
-  new Intl.NumberFormat('en-NG', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  }).format(value);
+const periodText = (period: string) => formatPeriod(period, 'short');
 const link = (url: string, label: string) =>
   '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
 const icon = (name: string) => '<span data-icon="' + name + '"></span>';
@@ -77,8 +72,6 @@ const selectedRoute = () => location.hash.replace(/^#/, '').split('/');
 const metricById = (id: string) => data.metrics[id] as Metric;
 const sourceFor = (metric: Metric, row: Observation) =>
   data.sources[row.source || metric.source] as Source;
-const periodIndex = (period: string) =>
-  Number(period.slice(0, 4)) * 12 + Number(period.slice(5, 7));
 /** Set once the dataset has loaded; render() does nothing before that. */
 let data: Dataset;
 let boundaries: Boundaries | undefined;
@@ -187,24 +180,19 @@ function kpi(id: string, label: string, iconName: string) {
   const available = metric.rows.filter(isPublished);
   const row = available.at(-1) as PublishedObservation;
   const previous = available.at(-2);
-  const shortUnit = id === 'domestic' ? 'Bscf/d' : 'm b/d';
-  const dailyValue = (item: PublishedObservation) =>
-    item.value /
-    1000 /
-    (id === 'domestic'
-      ? new Date(Date.UTC(+item.period.slice(0, 4), +item.period.slice(5, 7), 0)).getUTCDate()
-      : 1);
-  const val = dailyValue(row);
-  const change = previous?.value ? (val / dailyValue(previous) - 1) * 100 : null;
+  const headline = (item: PublishedObservation) =>
+    headlineQuantity({ value: item.value, unit: metric.unit }, item.period);
+  const { value, unit } = headline(row);
+  const change = previous?.value ? (value / headline(previous).value - 1) * 100 : null;
   return (
     '<article class="card metric"><div class="metric-head"><span class="metric-icon" data-icon="' +
     iconName +
     '"></span>' +
     label +
     '</div><div class="metric-value">' +
-    number(val, 3) +
+    formatNumber(value, 3) +
     ' <span>' +
-    shortUnit +
+    unit +
     '</span></div><div class="metric-foot"><span>' +
     periodText(row.period) +
     ' · ' +
@@ -215,12 +203,12 @@ function kpi(id: string, label: string, iconName: string) {
         (change < 0 ? 'negative' : 'positive') +
         '">' +
         (change > 0 ? '+' : '') +
-        number(change) +
+        formatNumber(change) +
         '% MoM</span>'
       : '') +
     '</div><div class="metric-foot">' +
     link(sourceFor(metric, row).url, 'NUPRC source') +
-    (id === 'domestic' ? ' · daily average calculated' : '') +
+    (isDailyRate(metric.unit) ? '' : ' · daily average calculated') +
     '</div></article>'
   );
 }
@@ -233,7 +221,7 @@ function renderOverview() {
       '<span class="date-tag">' +
         icon('calendar') +
         'Sources checked ' +
-        humanDate(data.checkedOn) +
+        formatDate(data.checkedOn) +
         '</span>',
     ) +
     '<div class="metrics">' +
@@ -334,17 +322,15 @@ function chartSvg(metric: Metric, comparison: Comparison = chart) {
   const unit = step * Math.ceil(Math.max(1, (hi - lo) / 4) / step);
   const floor = Math.floor(lo / unit) * unit;
   const ceil = Math.ceil(hi / unit) * unit + unit / 5;
-  const firstMonth = periodIndex(first.period),
-    lastMonth = periodIndex(last.period);
+  const span = Math.max(1, monthsBetween(first.period, last.period));
   const x = (row: Observation) =>
-    l +
-    ((periodIndex(row.period) - firstMonth) * (w - l - r)) / Math.max(1, lastMonth - firstMonth);
+    l + (monthsBetween(first.period, row.period) * (w - l - r)) / span;
   const y = (v: number) => t + ((ceil - v) * (h - t - b)) / (ceil - floor);
   // A segment is a run of months without a gap: its first month, its last and all its rows.
   const segments: { from: Observation; to: Observation; rows: PublishedObservation[] }[] = [];
   for (const row of rows) {
     const segment = segments.at(-1);
-    if (!segment || periodIndex(row.period) - periodIndex(segment.to.period) > 1)
+    if (!segment || monthsBetween(segment.to.period, row.period) > 1)
       segments.push({ from: row, to: row, rows: [row] });
     else {
       segment.rows.push(row);
@@ -391,7 +377,7 @@ function chartSvg(metric: Metric, comparison: Comparison = chart) {
         '" y="' +
         (y(v) + 4) +
         '" text-anchor="end">' +
-        number(v, 0) +
+        formatNumber(v, 0) +
         '</text>',
     );
   const marks = rows
@@ -429,7 +415,7 @@ function chartSvg(metric: Metric, comparison: Comparison = chart) {
         '"><title>' +
         periodText(row.period) +
         ' · ' +
-        number(row.value) +
+        formatNumber(row.value) +
         ' ' +
         esc(metric.unit) +
         ' · ' +
@@ -488,9 +474,9 @@ function updateChart() {
   const briefSources = [...new Set([sourceFor(metric, start), sourceFor(metric, end)])];
   const caveats = [...new Set(briefSources.map((item) => item.gaps))].join(' ');
   const delta = end.value - start.value;
-  const signed = (delta > 0 ? '+' : '') + number(delta);
+  const signed = (delta > 0 ? '+' : '') + formatNumber(delta);
   const pct = start.value
-    ? (delta > 0 ? '+' : '') + number((delta / start.value) * 100) + '%'
+    ? (delta > 0 ? '+' : '') + formatNumber((delta / start.value) * 100) + '%'
     : 'Percentage unavailable from a zero baseline';
   const summary =
     periodText(start.period) +
@@ -531,9 +517,9 @@ function updateChart() {
         '</strong><p>' +
         esc(summary) +
         '. The reported figures were ' +
-        number(start.value) +
+        formatNumber(start.value) +
         ' and ' +
-        number(end.value) +
+        formatNumber(end.value) +
         ' ' +
         esc(metric.unit) +
         ', respectively.</p><p>' +
@@ -557,7 +543,7 @@ function updateChart() {
           '<tr><td>' +
           periodText(row.period) +
           '</td><td>' +
-          (row.value === null ? 'Unavailable' : number(row.value)) +
+          (row.value === null ? 'Unavailable' : formatNumber(row.value)) +
           '</td><td>' +
           esc(row.status) +
           '</td></tr>',
@@ -580,9 +566,9 @@ function updateChart() {
           '\n' +
           summary +
           '\n\nReported values: ' +
-          number(start.value) +
+          formatNumber(start.value) +
           ' and ' +
-          number(end.value) +
+          formatNumber(end.value) +
           ' ' +
           metric.unit +
           '.\n' +
@@ -596,7 +582,6 @@ function updateChart() {
       ),
     );
 }
-const csvCell = (value: unknown) => '"' + String(value ?? '').replaceAll('"', '""') + '"';
 function exportCsv(metric: Metric) {
   const head = [
     'metric',
@@ -637,11 +622,7 @@ function exportCsv(metric: Metric) {
       row.revisionNote,
     ];
   });
-  download(
-    'petroleum-' + chart.metric + '.csv',
-    [head, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n',
-    'text/csv;charset=utf-8',
-  );
+  download('petroleum-' + chart.metric + '.csv', toCsv([head, ...rows]), 'text/csv;charset=utf-8');
 }
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
@@ -1010,11 +991,6 @@ function updateAtlas() {
       '</article>'
     : '<p class="caption">Select a map marker or list entry for the asset’s source and location precision.</p>';
 }
-function costRange([low, high]: Range) {
-  const short = (value: number) =>
-    value >= 1000000 ? '₦' + value / 1000000 + 'm' : '₦' + value / 1000 + 'k';
-  return short(low) + '–' + short(high);
-}
 function routeCards() {
   return (
     '<div class="path-grid">' +
@@ -1028,7 +1004,7 @@ function routeCards() {
           '</h3><p>' +
           esc(route.promise) +
           '</p><p class="small">Startup planning range · ' +
-          costRange(route.startup_ngn) +
+          formatNairaRange(route.startup_ngn) +
           '</p><a href="#founders/' +
           esc(route.id) +
           '">Read roadmap <span class="sr-only">for ' +
@@ -1049,7 +1025,7 @@ function renderFounders(detail: string | undefined) {
         'Compare three routes into Nigeria’s petroleum value chain and choose a first-customer experiment.',
       ) +
       '<div class="founder-hero"><div><h2>Start with a customer problem</h2><p>Compare startup and working capital, the evidence to collect, and what you need in place before you can sell.</p></div><span class="tag">Estimates · ' +
-      humanDate(data.founders.estimate_as_of) +
+      formatDate(data.founders.estimate_as_of) +
       '</span></div>' +
       routeCards() +
       '<section class="card pad section"><h2>Compare costs and entry points</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Business route</th><th>Startup</th><th>Working capital</th><th>First-customer strategy</th></tr></thead><tbody>' +
@@ -1061,9 +1037,9 @@ function renderFounders(detail: string | undefined) {
             '">' +
             esc(route.name) +
             '</a></td><td>' +
-            costRange(route.startup_ngn) +
+            formatNairaRange(route.startup_ngn) +
             '</td><td>' +
-            costRange(route.working_capital_ngn) +
+            formatNairaRange(route.working_capital_ngn) +
             '</td><td>' +
             esc(route.first_customer) +
             '</td></tr>',
@@ -1103,12 +1079,12 @@ function renderFounders(detail: string | undefined) {
     target +
     '">Explore related infrastructure</a></section></article>' +
     '<aside class="card pad"><h2>Capital and assumptions</h2><div class="costs"><div>Startup <b>' +
-    costRange(route.startup_ngn) +
+    formatNairaRange(route.startup_ngn) +
     '</b></div><div>Working capital <b>' +
-    costRange(route.working_capital_ngn) +
+    formatNairaRange(route.working_capital_ngn) +
     '</b></div></div>' +
     '<p class="small">Illustrative planning allowances · ' +
-    humanDate(data.founders.estimate_as_of) +
+    formatDate(data.founders.estimate_as_of) +
     '</p><table class="amount-table"><thead><tr><th scope="col">Startup allowance</th><th scope="col">₦m</th></tr></thead><tbody>' +
     route.startup_items_m_ngn
       .map(

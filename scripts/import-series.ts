@@ -1,4 +1,5 @@
 import { readFile, writeFile, rename } from 'node:fs/promises';
+import { comparePeriods, isPeriod } from '../src/shared/periods.ts';
 import type { Dataset, Observation, Source } from '../src/shared/types.ts';
 
 interface Update {
@@ -34,12 +35,7 @@ const changes = [];
 for (const record of update.observations) {
   const { metric: id, period, value, status, source } = record;
   const metric = Object.hasOwn(data.metrics, id) ? data.metrics[id] : null;
-  if (
-    !metric ||
-    !/^20\d\d-(0[1-9]|1[0-2])$/.test(period) ||
-    !Object.hasOwn(sources, source) ||
-    unique.has(id + period)
-  )
+  if (!metric || !isPeriod(period) || !Object.hasOwn(sources, source) || unique.has(id + period))
     throw Error('Invalid series, period, source or duplicate record.');
   if (
     !['reported', 'provisional', 'revised', 'missing'].includes(status) ||
@@ -57,7 +53,7 @@ for (const record of update.observations) {
     changes.push({ id, period, previous: old.value, current: value, reason: record.revisionNote });
   } else if (old?.revisionNote) next.revisionNote = old.revisionNote;
   metric.rows = [...metric.rows.filter((row) => row.period !== period), next].sort(
-    (first, second) => first.period.localeCompare(second.period),
+    (first, second) => comparePeriods(first.period, second.period),
   );
 }
 for (const [part, whole] of [

@@ -1,3 +1,4 @@
+import { isPeriod } from '../shared/periods.ts';
 import type { Data } from './load.ts';
 
 /** The data files hold something the site must not publish. The message lists every problem. */
@@ -34,7 +35,7 @@ export function validate({ dataset, boundaries }: Data): void {
     let previous = '';
     for (const { period, status, value, source } of metric.rows) {
       const row = `${series}, ${period}`;
-      check(/^20\d\d-(0[1-9]|1[0-2])$/.test(period), `${row}: the period is not a month (YYYY-MM)`);
+      check(isPeriod(period), `${row}: the period is not a month (YYYY-MM)`);
       check(!seen.has(period), `${row}: the month appears twice`);
       check(period >= previous, `${row}: the months are not in order`);
       seen.add(period);
