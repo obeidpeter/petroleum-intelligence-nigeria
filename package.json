@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "node scripts/build.ts",
-    "dev": "node scripts/dev.mjs",
+    "dev": "node scripts/dev.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
