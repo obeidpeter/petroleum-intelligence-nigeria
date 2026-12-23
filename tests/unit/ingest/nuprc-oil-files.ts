@@ -34,7 +34,7 @@ const terminals: [name: string, liquid: string, figure: number][] = [
   ['BIRCH (Main Terminal)', 'Condensate', 5],
 ];
 /** What the rows above add up to. */
-export const national = { crude: 520, blended: 12, unblended: 85, total: 617 };
+const national = { crude: 520, blended: 12, unblended: 85, total: 617 };
 
 const blank = monthNames.map(() => '');
 const inMonths = (published: number, print: (month: number) => string) =>

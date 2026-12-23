@@ -7,7 +7,7 @@
   "kind": "statistics",
   "url": "https://www.nuprc.gov.ng/reports/oil-production-report",
   "published": "A new table each month, around the 11th. The files print no release date. NUPRC last updated this page on 11 December 2026.",
-  "period": "The current year, by month. The tables for 2024 and 2025 are separate files.",
+  "period": "The current year, by month",
   "geography": "Nigeria, national",
   "units": "Thousand barrels per day (kb/d)",
   "method": "The site takes the national daily averages on page 2: crude oil, and the total of crude oil and condensate. The rows by terminal are read only to check these figures and to work out the share of the five largest terminals together.",

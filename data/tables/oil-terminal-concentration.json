@@ -9,7 +9,7 @@
   "method": "The crude oil of each terminal is added up for the months shown, and the five largest are divided by the national total. Condensate is not counted. The five are chosen again for each year.",
   "notes": [
     "Each year comes from NUPRC’s table for that year. The current year covers the published months only, and its figures are provisional.",
-    "The terms of the source allow national figures and shares, so the site names no terminal here."
+    "No terms for reusing the source were found, so the site gives the share of the five together and no figure for a single terminal."
   ],
   "columns": [
     { "id": "year", "label": "Year", "type": "year" },

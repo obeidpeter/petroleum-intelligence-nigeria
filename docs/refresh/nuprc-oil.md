@@ -26,7 +26,7 @@ With the new file alone, the two series are updated and the table of the five la
 
 Condensate is not stored, because it is `combined` less `crude`. It can be 0.01 kb/d away from the blended and unblended condensate that NUPRC prints, because each of these is rounded.
 
-The terms allow national figures and shares. The terminals are read to check the national figures, and no figure or name of one leaves the extractor. The output of the command names a terminal only when it says where the largest difference of a check is. Do not copy that into `data/`.
+The site shows national figures and shares only, because no terms for reusing the table were found. The terminals are read to check the national figures, and no figure or name of one leaves the extractor. The output of the command names a terminal only when it says where the largest difference of a check is. Do not copy that into `data/`.
 
 ## The two layouts
 
