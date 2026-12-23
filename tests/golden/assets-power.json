@@ -127,9 +127,11 @@
     "status": "active",
     "origin": "persona",
     "expect": {
-      "kind": ["clarify", "answer"]
+      "kind": ["clarify", "answer"],
+      "mentions": ["Omotosho I Power", "Omotosho II Power"],
+      "options": true
     },
-    "note": "Two plants carry the name. Either ask which one, or show both."
+    "note": "Two plants carry the name. Either ask which one, or show both. Both must be named."
   },
   {
     "id": "assets-power-011",

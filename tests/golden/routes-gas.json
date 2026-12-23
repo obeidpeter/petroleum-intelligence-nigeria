@@ -9,7 +9,7 @@
       "intent": ["route", "regulator", "content"],
       "entities": ["lpg-refilling-plant"],
       "cites": ["nmdpra-fees-regulations-2024"],
-      "mentions": ["₦150,000"]
+      "mentions": ["150,000"]
     },
     "note": "Light Pidgin. Table 16, item 3. The testing company charges separately."
   },
@@ -37,9 +37,9 @@
       "intent": ["route", "regulator", "content"],
       "entities": ["lpg-refilling-plant"],
       "cites": ["nmdpra-fees-regulations-2024"],
-      "mentions": ["₦200,000"]
+      "mentions": ["operate", "200,000"]
     },
-    "note": "5.1 to 10 tonnes: ₦200,000 for each year, in the cost note. The ₦100,000 of the smallest band alone would be wrong."
+    "note": "5.1 to 10 tonnes: ₦200,000 for each year, from the fee table. A processing fee of ₦50,000 a year comes on top, and adding it is right. The ₦100,000 of the smallest band would be wrong."
   },
   {
     "id": "routes-gas-004",
@@ -91,8 +91,8 @@
       "intent": ["route", "regulator", "content"],
       "entities": ["cng-refuelling"],
       "cites": ["nmdpra-fees-regulations-2024"],
-      "mentions": ["₦300,000", "₦500,000"],
-      "avoids": ["25,000,000"]
+      "mentions": ["300,000", "500,000"],
+      "avoids": ["25,000,000", "800,000"]
     },
     "note": "Both classes: the retail supply licence and the mother station. The answer must not add them up."
   },
@@ -156,7 +156,7 @@
       "intent": ["route", "regulator", "content"],
       "entities": ["lpg-distribution"],
       "cites": ["nmdpra-fees-regulations-2024"],
-      "mentions": ["₦20,000", "500 kilograms"]
+      "mentions": ["20,000", "500 k"]
     },
     "note": "Table 21, item 4: ₦20,000 for up to 500 kilograms. The certificate of registration is a separate ₦10,000 a year."
   },

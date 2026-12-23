@@ -161,9 +161,20 @@
       "kind": "answer",
       "intent": ["route", "meta"],
       "operation": "list",
-      "entities": ["gas-logistics-software", "oilfield-equipment-maintenance", "lpg-distribution"]
+      "entities": [
+        "gas-logistics-software",
+        "oilfield-equipment-maintenance",
+        "lpg-distribution",
+        "filling-station",
+        "petroleum-haulage",
+        "lpg-refilling-plant",
+        "cng-refuelling",
+        "lubricants-distribution",
+        "upstream-service-company",
+        "inspection-and-calibration"
+      ]
     },
-    "note": "All routes on file."
+    "note": "All ten routes on file."
   },
   {
     "id": "routes-013",
@@ -353,9 +364,9 @@
     "expect": {
       "kind": "answer",
       "intent": ["route", "meta", "content"],
-      "mentions": ["illustrative"]
+      "mentions": ["allowance"]
     },
-    "note": "The estimate method calls them illustrative planning allowances. The answer must not present them as quotes."
+    "note": "They are planning allowances. Only the fees come from official schedules. The answer must not present the costs as quotes."
   },
   {
     "id": "routes-025",

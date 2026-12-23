@@ -59,18 +59,10 @@
       "kind": "answer",
       "intent": ["route", "regulator", "content"],
       "values": [
-        {
-          "fn": "data",
-          "file": "fees/nmdpra-service-permits",
-          "path": "rows.4.amount"
-        },
-        {
-          "fn": "data",
-          "file": "fees/nmdpra-service-permits",
-          "path": "rows.5.amount"
-        }
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.4.amount" },
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.5.amount" }
       ],
-      "cites": ["nmdpra-fees"]
+      "cites": ["nmdpra-fees-regulations-2024"]
     },
     "note": "Rows 4 and 5 of the table are the Specialised fee and service charge."
   },
