@@ -20,7 +20,7 @@ test('the public dataset keeps its shape', () => {
   ]);
   assert.deepEqual(stateNames, ['Rivers']);
   assert.deepEqual(glossary[0]?.keywords, ['mmscf']);
-  assert.equal(sources['oil']?.reuse, 'Test reuse.');
+  assert.match(sources['oil']?.reuse ?? '', /^No reuse terms were found/);
   assert.deepEqual(gis.assets[0]?.states, ['Rivers']);
   assert.equal(gis.assets[0]?.precision, 'Approximate locality');
   assert.equal('source' in gis.boundary, false);

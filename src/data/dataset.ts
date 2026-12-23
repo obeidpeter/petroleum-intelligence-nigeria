@@ -1,5 +1,6 @@
 // Turns the records in data/ into what the worker serves and what the assistant reads.
 import { costRange, type NairaRange } from '../shared/costs.ts';
+import { describeTerms } from '../shared/terms.ts';
 import type {
   Asset as PublicAsset,
   BusinessRoute,
@@ -181,7 +182,7 @@ const publicSource = (source: Source): PublicSource => ({
   units: source.units ?? 'Not stated',
   method: source.method ?? 'Not stated',
   gaps: source.gaps,
-  reuse: source.terms.statement,
+  reuse: describeTerms(source.terms),
   frequency: source.frequency ?? 'Not stated',
 });
 

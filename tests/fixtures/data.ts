@@ -24,7 +24,7 @@ const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entit
   terms: {
     policy,
     status: 'not-found',
-    statement: 'Test reuse.',
+    statement: 'No reuse terms found.',
     attribution: 'Test publisher',
     decidedOn: checkedOn,
   },
