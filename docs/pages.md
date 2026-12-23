@@ -138,6 +138,7 @@ The page works now, with and without JavaScript, and the general tests open it. 
 
 - `nav: { order, place }` puts the page into the header, with its short name from `lib/labels.ts`. `bar` is for Explore, Map, Business and Ask, which stand there on every screen but a phone's. `menu` is for the others. The orders are Explore 10, Map 20, Business 30, Ask 40, Licensing 50, Calendar 60, Guide 70, Glossary 80 and Sources 90. A page that is reached in another way has none.
 - `search: (site) => entriesOf(site, 'calendar')`, with `entriesOf()` from `lib/entries.ts`, is all that the site search needs. It finds the page and every record on it. What people say and no record has, such as "light" for gas power plants, goes into `lib/everyday-words.ts`.
+- `isWide: true` takes away the gutters, for a page that fills the window as the map does. Its ordinary parts then stand in an element with the class `page`.
 - A page for each record has a second path, `/documents/:id`, and lists every address in `addresses()`. `load()` returns `new NotFound()` when `site.find()` finds nothing.
 
 `load()` also gets `find`, the site search. For words that a reader types, `find(q, { kind: 'Term' })` is better than a search of your own: it ranks the entries of one kind, knows their other names and forgives small mistakes in the spelling. `readAs` says how it read a word. `src/web/pages/glossary/index.ts` uses it.
@@ -171,6 +172,8 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `Amount`, `AmountTotal`, `Steps`                                                     | Money, a sum that says what it leaves out, the steps of a business route                                                                                                                    |
 | `DatedList`                                                                          | Dates with what happens and the source, from `datedItems()` in `lib/dates.ts`                                                                                                               |
 | `LayerShape`, `LayerMark`, `LayerCounts`, `ShapeLegend`, `RecordEntry`, `RecordList` | Kinds of facilities, and a facility in a list                                                                                                                                               |
+| `MarkSheet`                                                                          | The marks of a list of more than about fifty facilities, each drawn once. `RecordEntry` takes its id as `sheet`                                                                             |
+| `RecordFacts`, `StatusValue`, `PositionValue`, `CapacityValue`, `EvidenceList`       | What the sources say about one facility. `toRecordDetails()` in `src/shared/record-details.ts` makes its props                                                                              |
 | `LiveForm`, `FilterItem`                                                             | The filters of a list. `FilterBar` for fields in an island                                                                                                                                  |
 | `TextField`, `SelectField`, `CheckBox`, `CheckBoxes`                                 | Fields with a label. `number` for amounts, `problem` for what is wrong with the value                                                                                                       |
 | `Segmented`, `SegmentedLinks`                                                        | Two to four options of one thing, in an island or as links                                                                                                                                  |
@@ -211,7 +214,7 @@ Its sentence gives the newest, the highest and the lowest figure as they are pub
 <PlacedMap {...map} />
 ```
 
-`recordMap(site, id)` makes the small one for the margin of a record. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. It is as wide as its place, and nearly as high, so put it into a column or beside another one in `MapPair`. The types of the props are `PlacedMapProps` in `map/map.tsx` and `Still` in `map/still.ts`.
+`recordMap(site, id)` makes the small one for the margin of a record, and `stateBox(site, id)` gives the part of the map that shows a state. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. It is as wide as its place, and nearly as high, so put it into a column or beside another one in `MapPair`. The types of the props are `PlacedMapProps` in `map/map.tsx` and `Still` in `map/still.ts`.
 
 For filters, a list or the address, use `LiveMap` in an island of your own:
 
@@ -245,6 +248,7 @@ Write one only for what a form or a link cannot do: a chart to point at, a map, 
 - The worker draws the island first, from its props. The browser must draw the same, so no clock, no window and no stored value before an effect.
 - Props are small JSON. Figures come from `/data/v1/` with `fetchJson()`.
 - `useAddress(values, parameters)` keeps what the reader chose in the address, with the parameters that `load()` reads. Then a shared link, a reload and a print show the same. It also takes away the notices about the values that were replaced. Do not change the address in another way.
+- A link that the island can follow itself is a `SiteLink` with `onFollow`. It stays a link for a new tab and for a page without scripts.
 - Without a script the part must still say something true. Make it a form if you can, with a button that has `data-without-script`. Otherwise mark what needs the script with `data-needs-script`.
 - `when="visible"` is the usual choice. `now` is for what stands at the top.
 - Put the calculation into a `.ts` file beside it, and test it there.

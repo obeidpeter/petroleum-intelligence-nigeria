@@ -1,0 +1,35 @@
+// What the page says about the filters: its title, its count, and what is chosen in words.
+import { formatList } from '../../../shared/format.ts';
+import { upperFirst } from '../../../shared/words.ts';
+import { quote } from '../../lib/query.ts';
+import { toTitle } from '../../lib/text.ts';
+
+/** "162 facilities", or "12 of 162 facilities" when the filters leave some out. */
+export const countWords = (found: number, total = found): string =>
+  `${found === total ? '' : `${found} of `}${total} ${total === 1 ? 'facility' : 'facilities'}`;
+
+export interface Subject {
+  /** The labels of the layers. None of them for all. */
+  layers: readonly string[];
+  /** The name of a state. */
+  state?: string | undefined;
+  q: string;
+}
+
+/** "Refineries in Rivers", "Facilities with “gas” in Delta": what the filters ask for. */
+export const describeSubject = ({ layers, state, q }: Subject): string =>
+  [
+    layers.length && layers.length < 3 ? upperFirst(formatList(layers)) : 'Facilities',
+    q && `with ${quote(q)}`,
+    state && `in ${state}`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+/** The title for an address. The page changes it with the address while it is open. */
+export const titleOf = (subject: Subject, facility?: string): string =>
+  facility
+    ? toTitle(facility, ' on the map of Nigeria', ' on the map')
+    : subject.q || subject.state || subject.layers.length
+      ? toTitle(describeSubject(subject), ' on the map of Nigeria', ' on the map')
+      : 'Map of petroleum facilities in Nigeria';
