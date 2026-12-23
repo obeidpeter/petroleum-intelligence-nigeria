@@ -20,12 +20,27 @@ export function reportError(error: unknown, method: string, route: string): Resp
 /** The kind of error, and the innermost functions it came from as "name line:column". */
 function describe(error: unknown): { name: string; places: string[] } {
   if (!(error instanceof Error)) return { name: typeof error, places: [] };
-  const { name, message, stack = '' } = error;
-  // The stack starts with the message. Without it in sight, no part of the stack is safe to log.
-  const start = stack.indexOf(message);
-  const frames = start < 0 ? '' : stack.slice(start + message.length);
-  const places = [...frames.matchAll(/^\s+at (?:(.+?) \()?.*?:(\d+:\d+)\)?$/gm)]
+  const name: unknown = error.name; // Code can set it to anything.
+  const places = [...frames(error).matchAll(/^\s+at (?:(.+?) \()?.*?:(\d+:\d+)\)?$/gm)]
     .slice(0, 5)
     .map(([, caller = 'anonymous', position]) => `${caller} ${position}`);
-  return { name, places };
+  return { name: typeof name === 'string' ? name : 'Error', places };
+}
+
+/**
+ * The part of the stack after the message, or nothing when it is unclear where the message ends.
+ * An error can get another message after its stack was written, which then still has the old one.
+ */
+function frames(error: Error): string {
+  try {
+    const { message, stack = '' } = error;
+    // The stack starts with "TypeError: message", or "TypeError" when the message is empty.
+    const heading = message ? `: ${message}\n` : '\n';
+    const start = stack.indexOf(heading);
+    if (start < 0 || stack.slice(0, start).includes(':')) return '';
+    return stack.slice(start + heading.length);
+  } catch {
+    // The stack is not text, or could not be written. The visitor still needs an answer.
+    return '';
+  }
 }

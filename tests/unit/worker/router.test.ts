@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import { createWorker } from '../../../src/worker/router.ts';
 import { makeDataset } from '../../fixtures/data.ts';
 
@@ -200,6 +200,61 @@ test('a value that is not an error is reported too', async (t) => {
   });
   assert.equal((await broken.fetch(new Request('https://site.example/'))).status, 500);
   assert.match(String(log.mock.calls[0]?.arguments[0]), /"route":"none","error":"string"/);
+});
+
+/** The log line for an error that is thrown while answering an unknown address. */
+async function logged(t: TestContext, error: unknown) {
+  const log = t.mock.method(console, 'error', () => {});
+  const broken = createWorker({
+    dataset: makeDataset(),
+    version: 'test',
+    files: {
+      get '/404.html'(): never {
+        throw error;
+      },
+    },
+  });
+  const response = await broken.fetch(new Request('https://site.example/private-words?q=private'));
+  assert.equal(response.status, 500);
+  assert.ok(response.headers.get('content-security-policy'));
+  assert.equal(log.mock.callCount(), 1);
+  const line = String(log.mock.calls[0]?.arguments[0]);
+  log.mock.restore();
+  assert.doesNotMatch(line, /private/);
+  return JSON.parse(line) as { route: string; error: string; places: string[] };
+}
+
+test('an unknown address is not written to the log', async (t) => {
+  const { route, places } = await logged(t, new Error('broken'));
+  assert.equal(route, 'none');
+  assert.ok(places.length);
+});
+
+test('an error with unusual fields is still answered and logged', async (t) => {
+  for (const fields of [{ stack: null }, { stack: 7 }, { stack: undefined }, { message: null }]) {
+    const error = new TypeError('private');
+    assert.ok(error.stack); // Written now, with the message.
+    const { error: name, places } = await logged(t, Object.assign(error, fields));
+    assert.deepEqual({ name, places }, { name: 'TypeError', places: [] });
+  }
+  // The stack is written when it is first read, and that fails for a name that is not text.
+  const nameless = Object.assign(new Error('private'), { name: Object.create(null) as unknown });
+  const { error: name, places } = await logged(t, nameless);
+  assert.deepEqual({ name, places }, { name: 'Error', places: [] });
+});
+
+test('a message that was replaced stays out of the log', async (t) => {
+  for (const message of ['new', '', 'words']) {
+    const error = new Error('private words\n    at private words (private:1:1)');
+    // Reading the stack writes it, with the message of this moment.
+    assert.match(error.stack ?? '', /private:1:1/);
+    error.message = message;
+    assert.deepEqual((await logged(t, error)).places, [], message);
+  }
+});
+
+test('an error without a message still has its places in the log', async (t) => {
+  assert.ok((await logged(t, new Error())).places.length);
 });
 
 test('every response has the security headers', async () => {
