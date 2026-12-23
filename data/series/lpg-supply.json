@@ -1,0 +1,157 @@
+{
+  "id": "lpg-supply",
+  "name": "Cooking gas supply",
+  "shortName": "LPG supply",
+  "group": "Fuel supply",
+  "aliases": ["LPG supply", "LPG receipts", "cooking gas receipts"],
+  "unit": "thousand tonnes a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Cooking gas (LPG) received in Nigeria on an average day of the month, imported or made by refineries and gas plants in Nigeria. NMDPRA includes propane.",
+  "method": "The issues for December 2025 to February 2026 call the total “domestic supply”, with imports included. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "thousand tonnes a day", "divisor": 1, "digits": 1, "order": 33 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-01",
+      "value": 4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-02",
+      "value": 4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-03",
+      "value": 3.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-04",
+      "value": 4.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-05",
+      "value": 4.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-06",
+      "value": 4.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-07",
+      "value": 4.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-08",
+      "value": 5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-09",
+      "value": 3.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-10",
+      "value": 4.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-11",
+      "value": 5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 5.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 5.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-02",
+      "value": 4.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 4.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 4.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 4.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 5.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 5.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 4.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 4.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 5.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 5.1,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

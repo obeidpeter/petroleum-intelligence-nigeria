@@ -1,0 +1,107 @@
+{
+  "id": "gas-supply",
+  "name": "Gas supply",
+  "shortName": "Gas supply",
+  "group": "Gas use",
+  "aliases": ["total gas supply", "natural gas supply", "wholesale gas supply"],
+  "unit": "billion cubic feet a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Natural gas supplied on an average day of the month to users in Nigeria and to the plant that exports liquefied natural gas (LNG).",
+  "method": "It is a different measure from the domestic gas sales that NUPRC reports. NMDPRA says that gas exported by pipeline is not part of domestic supply. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 40 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-10",
+      "value": 4.673,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-11",
+      "value": 4.684,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 4.787,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 5.016,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-07",
+      "revisionNote": "First published as 4.837 billion cubic feet a day. The April 2026 issue changed it to 5.015 and the July 2026 issue to 5.016. Neither gives a reason."
+    },
+    {
+      "period": "2026-02",
+      "value": 4.907,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-04",
+      "revisionNote": "First published as 4.771 billion cubic feet a day. The April 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-03",
+      "value": 4.889,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-07",
+      "revisionNote": "First published as 4.888 billion cubic feet a day. The July 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-04",
+      "value": 5.141,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-07",
+      "revisionNote": "First published as 5.142 billion cubic feet a day. The July 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-05",
+      "value": 4.984,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 5.116,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 4.723,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 4.93,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 4.822,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 4.951,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 4.95,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

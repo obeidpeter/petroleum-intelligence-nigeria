@@ -1,0 +1,98 @@
+{
+  "id": "gas-to-power",
+  "name": "Gas to power plants",
+  "shortName": "Gas to power",
+  "group": "Gas use",
+  "aliases": ["gas to power", "gas for electricity", "gas supplied to power plants"],
+  "unit": "billion cubic feet a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Natural gas delivered to power plants on an average day of the month.",
+  "method": "The three groups of users add up to much less than gas supply. Most of the difference is gas for the plant that exports LNG. The newest fact sheets also list a plant that makes liquid fuels from gas, and put the rest down to shrinkage. Each fact sheet prints only its own month, so later corrections would not show.",
+  "partOf": "gas-supply",
+  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 41 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-11",
+      "value": 0.645,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 0.586,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 0.648,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-02",
+      "value": 0.536,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 0.485,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 0.549,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 0.557,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 0.509,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 0.534,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 0.537,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 0.518,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-09"
+    },
+    {
+      "period": "2026-10",
+      "value": 0.571,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-11",
+      "value": 0.592,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

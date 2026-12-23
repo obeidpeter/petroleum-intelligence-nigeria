@@ -1,0 +1,14 @@
+{
+  "id": "nmdpra-factsheet-2026-05",
+  "source": "nmdpra-monthly-factsheet",
+  "title": "NMDPRA fact sheet, May 2026",
+  "fileUrl": "https://alps.blob.core.windows.net/nmdprawebsite/Statistics/Upload-8c4edc1c-6c9b-41a0-affc-c93fa831be6c.pdf",
+  "sha256": "83a89363f63c994a781f819e4d2377583d0488a27caa6661393edfff287077d0",
+  "bytes": 4559231,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "publisherDate": "2026-06-17",
+  "covers": { "from": "2025-05", "to": "2026-05" },
+  "extractor": "nmdpra-factsheet",
+  "notes": "Most figures in this issue are pictures. They were read by eye and checked against the other issues."
+}

@@ -1,0 +1,120 @@
+{
+  "id": "aviation-fuel-supply",
+  "name": "Aviation fuel supply",
+  "shortName": "Aviation fuel supply",
+  "group": "Fuel supply",
+  "aliases": ["ATK supply", "jet fuel supply", "aviation fuel receipts"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Aviation fuel received in Nigeria on an average day of the month: the volumes received into depots and the volumes trucked directly out of refineries. Nearly all of it comes from one refinery.",
+  "method": "In September 2026 NMDPRA brought this figure in line with the definition of supply that it uses for other fuels, and changed several months between November 2025 and May 2026. Months before September 2025 follow another definition and are left out. None of it was imported. The charts in the issues since July 2026 show all of it as deliveries from one refinery. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 30 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-09",
+      "value": 1.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2025-10",
+      "value": 2.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06",
+      "note": "This month is known only from a chart, which gives no reason for the change."
+    },
+    {
+      "period": "2025-11",
+      "value": 1.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-09"
+    },
+    {
+      "period": "2025-12",
+      "value": 3.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-09",
+      "note": "The fact sheet gives no reason.",
+      "revisionNote": "First published as 14 million litres a day. The September 2026 issue applies the definition of supply that NMDPRA uses for other fuels."
+    },
+    {
+      "period": "2026-01",
+      "value": 2.6,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-09",
+      "revisionNote": "First published as 6 million litres a day. The September 2026 issue applies the definition of supply that NMDPRA uses for other fuels."
+    },
+    {
+      "period": "2026-02",
+      "value": 1.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-09",
+      "revisionNote": "First published as 1.6 million litres a day. The September 2026 issue applies the definition of supply that NMDPRA uses for other fuels."
+    },
+    {
+      "period": "2026-03",
+      "value": 2.1,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-06",
+      "revisionNote": "First published as 1.7 million litres a day. The June 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-04",
+      "value": 3,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-06",
+      "note": "The fact sheet gives no reason.",
+      "revisionNote": "First published as 2.6 million litres a day. The June 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-05",
+      "value": 3.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05",
+      "note": "Charts in the issues for June, July and August 2026 say 4.3. The tables, and all newer issues, say 3.6."
+    },
+    {
+      "period": "2026-06",
+      "value": 2.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 1.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 3.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-09",
+      "value": 3.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 2.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 3.7,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11",
+      "note": "NMDPRA reports deliveries by ship as well as loading at a refinery, all from domestic sources."
+    }
+  ]
+}

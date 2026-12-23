@@ -1,0 +1,10 @@
+{
+  "id": "lpg-supply",
+  "title": "Cooking gas from domestic plants and imports",
+  "total": "lpg-supply",
+  "parts": ["lpg-supply-domestic", "lpg-imports"],
+  "tolerance": {
+    "absolute": 0.1
+  },
+  "exceptions": []
+}
