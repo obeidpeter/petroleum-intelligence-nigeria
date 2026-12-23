@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { account } from '../../../src/assistant/account/index.ts';
 import type { Span } from '../../../src/assistant/contract.ts';
+import {
+  figurePhrases,
+  figureRequests,
+  freePhrases,
+  openingPhrases,
+} from '../../../src/assistant/lexicon/filler.ts';
 import { readAndTag } from '../../../src/assistant/pipeline.ts';
 import { largeContext } from '../../fixtures/assistant.ts';
 
@@ -18,7 +24,7 @@ function left(text: string, { uses = ['measure', 'period'], ...rest }: Options =
   const used = question.spans.filter(
     (span) => uses.includes(span.type) && !(span.type === 'period' && span.value.form === 'unread'),
   );
-  const { blocking, notUsed } = account(question, { uses: used, ...rest }, largeContext);
+  const { blocking, notUsed } = account(question, { uses: used, ...rest });
   return {
     blocking: blocking.map((item) => `${item.surface}: ${item.obstacle}`),
     notUsed: [...notUsed],
@@ -44,8 +50,8 @@ test('a word that narrows the question stops the answer', () => {
     'crude oil production in June for the northern part': ['northern part: unknown'],
     'crude oil production in June, onshore': ['onshore: unknown'],
     'Seplat crude oil production June': ['Seplat: unknown'],
-    'crude oil production near Lagos in June': ['near Lagos: unknown'],
-    'why did crude oil production matter in June': ['why: unknown', 'matter: unknown'],
+    'crude oil production near Lagos in June': ['near Lagos: dimension'],
+    'why did crude oil production matter in June': ['why: question', 'matter: unknown'],
     'crude oil 7 June': ['7: unknown'],
     'Seplat: what was crude oil production in June': ['Seplat: unknown'],
   };
@@ -70,30 +76,85 @@ test('time and calculations that the intent does not take into account stop it',
 });
 
 test('something recognised and not used stops the answer, unless it is optional', () => {
-  const question = readAndTag('crude oil in June with extra', largeContext);
+  const question = readAndTag('crude oil in June, extra', largeContext);
   const [measure] = question.spans;
   const place = { type: 'place', value: { kind: 'state', id: 'rivers', states: [] } } as const;
-  const span = { ...measure, ...place, start: 5, end: 6, tokens: [5], surface: 'extra' } as Span;
+  const span = { ...measure, ...place, start: 4, end: 5, tokens: [4], surface: 'extra' } as Span;
   const uses = question.spans;
   const run = (extra: Span) =>
-    account(
-      { ...question, spans: [...question.spans, extra] },
-      { uses },
-      largeContext,
-    ).blocking.map(({ surface, obstacle, span: own }) => [surface, obstacle, own?.type]);
+    account({ ...question, spans: [...question.spans, extra] }, { uses }).blocking.map(
+      ({ surface, obstacle, span: own }) => [surface, obstacle, own?.type],
+    );
   assert.deepEqual(run(span), [['extra', 'dimension', 'place']]);
   assert.deepEqual(run({ ...span, optional: true }), []);
 });
 
-test('what stands before the question or in another sentence is only mentioned', () => {
-  assert.deepEqual(left('Quick favour, what was crude oil production in June?'), {
-    blocking: [],
-    notUsed: ['favour'],
-  });
-  assert.deepEqual(left('I am a student. What was crude oil production in June?'), {
-    blocking: [],
-    notUsed: ['student'],
-  });
+test('a word counts the same wherever it stands', () => {
+  // Every sentence, and every part of one, has to be understood.
+  for (const text of [
+    'Offshore. What was crude oil production in June?',
+    'What was crude oil production in June? Offshore.',
+    'Crude oil in June; offshore',
+    'offshore, crude oil in June',
+    'crude oil in June, offshore please',
+    'OFFSHORE FIGURES ONLY. CRUDE OIL PRODUCTION IN JUNE',
+    'offshore: crude oil in June',
+    'Crude oil in June (offshore)',
+  ])
+    assert.deepEqual(
+      left(text).blocking.map((item) => item.toLowerCase()),
+      ['offshore: unknown'],
+      text,
+    );
+});
+
+test('phrases that only introduce a question may be left out, and some are mentioned', () => {
+  for (const text of [
+    'Quick favour, what was crude oil production in June?',
+    'Hello! Can you help me with crude oil production in June?',
+    'I would like to know crude oil production in June',
+    'Do you have the crude oil production data for June?',
+    "What was the country's crude oil production in June?",
+    'crude oil production across Nigeria in June',
+    'Kindly share the crude oil production figures for June with me',
+  ])
+    assert.deepEqual(left(text), nothing, text);
+  assert.deepEqual(left('I am a student. What was crude oil production in June?').notUsed, [
+    'student',
+  ]);
+  assert.deepEqual(left('My name is Jude, what was crude oil production in June?').notUsed, [
+    'Jude',
+  ]);
+});
+
+test('the same words are no phrase where they say something', () => {
+  const cases: Record<string, string> = {
+    'how much crude oil does Nigeria have in June': 'have',
+    'how much crude oil can we produce in June': 'can',
+    'how much crude oil production does the country need in June': 'need',
+    'how much did Nigeria get from crude oil production in June': 'get from',
+    'crude oil production from June': 'from June',
+    'I want to produce crude oil in June': 'to',
+    'crude oil production in the US in June': 'the US',
+    'crude oil production for us in June, says IT': 'says IT',
+    "Total's crude oil production in June": "Total's",
+    "what was each country's crude oil production in June": "each country's",
+    'My name is Shell, crude oil production in June': 'My name is Shell',
+  };
+  for (const [text, word] of Object.entries(cases)) {
+    const words = left(text).blocking.map((item) => item.replace(/: \w+$/, ''));
+    assert.ok(
+      words.some((item) => word.endsWith(item)),
+      `${text}: ${words.join(', ')}`,
+    );
+  }
+});
+
+test('every phrase that may be left out is written correctly', () => {
+  // A word with a hyphen would never be found, and neither would an unknown condition.
+  const part = /^(\((used|done|figure|word|before|end)\)|(\*|[a-z]+(\|[a-z]+)*)\??)$/;
+  for (const phrase of [...freePhrases, ...openingPhrases, ...figureRequests, ...figurePhrases])
+    for (const item of phrase.split(' ')) assert.match(item, part, phrase);
 });
 
 test('a loose reply only mentions words, but not time or a calculation it ignores', () => {
@@ -103,6 +164,17 @@ test('a loose reply only mentions words, but not time or a calculation it ignore
     notUsed: ['by Shell'],
   });
   assert.deepEqual(left('median crude oil', loose).blocking, ['median: operation']);
+  assert.deepEqual(left('crude oil in 2025', loose).blocking, ['2025: time']);
+});
+
+test('a question word that nobody uses stops a loose reply as well', () => {
+  for (const word of ['who', 'why', 'where', 'how', 'when'])
+    assert.deepEqual(left(`${word} crude oil by Shell`, { uses: ['measure'], loose: true }), {
+      blocking: [`${word}: question`],
+      notUsed: ['by Shell'],
+    });
+  const uses: Options['uses'] = ['measure', 'question'];
+  assert.deepEqual(left('who crude oil', { uses, loose: true }), nothing);
 });
 
 test('words that an intent claims are used', () => {
@@ -112,5 +184,5 @@ test('words that an intent claims are used', () => {
 
 test('capitals mean nothing in a question written in capitals', () => {
   assert.deepEqual(left('WHAT WAS CRUDE OIL PRODUCTION IN JUNE'), nothing);
-  assert.deepEqual(left('Crude Oil Production In Rivers In June').blocking, ['Rivers: unknown']);
+  assert.deepEqual(left('Crude Oil Production In Rivers In June').blocking, ['Rivers: dimension']);
 });

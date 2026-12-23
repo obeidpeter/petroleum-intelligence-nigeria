@@ -1,0 +1,82 @@
+// Checks that a reply keeps what its intent promised in Score.uses. Word accounting trusts that
+// list, so an intent that names a span and then ignores it would give a wrong figure without a
+// word. That is a mistake in the code, never in a question, and so it is thrown.
+import type { Context, Draft, Score, Span, TaggedQuestion } from '../contract.ts';
+import { monthsAskedFor } from '../engine/index.ts';
+import { spansOf } from '../taggers/span.ts';
+
+const isAboutMeasures = ({ query, results = [] }: Draft): boolean =>
+  query.measures.length > 0 || results.length > 0;
+
+/** Whether a reply says anything about figures. Word accounting is then as strict as it can be. */
+export const isAboutFigures = (draft: Draft): boolean =>
+  isAboutMeasures(draft) ||
+  (draft.blocks ?? []).some(
+    (block) =>
+      block.type === 'stat' ||
+      block.type === 'calc' ||
+      (block.type === 'table' && block.columns.some(({ kind }) => kind === 'number')),
+  );
+
+export function checkPromise(
+  name: string,
+  { uses, words = [] }: Score,
+  draft: Draft,
+  question: TaggedQuestion,
+  { measures }: Context,
+): void {
+  const { query, results = [], blocks = [] } = draft;
+  const demand = (condition: boolean, problem: string) => {
+    if (!condition) throw new Error(`The intent "${name}": ${problem}`);
+  };
+  if (!isAboutMeasures(draft)) return;
+
+  const claimed = new Set([...uses.flatMap((span) => span.tokens), ...words]);
+  for (const span of spansOf(question, 'period'))
+    demand(
+      span.value.form !== 'unread' || !span.tokens.some((token) => claimed.has(token)),
+      `it claims "${span.surface}", a time that was not read`,
+    );
+  // A question back is about what the measure or the month may be.
+  if (draft.kind === 'clarify') return;
+
+  const excluded = new Set(
+    uses.flatMap((span) => (span.type === 'polarity' ? span.value.negates : [])),
+  );
+  const asked = new Set(results.flatMap((result) => result.asked));
+  for (const span of uses.filter((item) => !item.tokens.some((token) => excluded.has(token)))) {
+    if (span.type === 'measure')
+      demand(
+        span.value.ids.some((id) => query.measures.includes(id)),
+        `it uses "${span.surface}", which is not among the measures of its reply`,
+      );
+    if (span.type === 'period') checkPeriod(span);
+  }
+  for (const month of query.measures.length ? query.periods : [])
+    demand(asked.has(month), `its reply is about ${month}, and no calculation is`);
+  for (const block of blocks) {
+    if (block.type !== 'stat' || !query.measures.length) continue;
+    const { value, period } = block;
+    demand(
+      results.some((result) =>
+        period === undefined
+          ? result.value === value
+          : result.points.some((point) => point.month === period && point.value === value),
+      ),
+      `the figure "${block.label}" comes from no calculation`,
+    );
+  }
+
+  function checkPeriod({ value, surface }: Extract<Span, { type: 'period' }>) {
+    if (value.form === 'month') {
+      demand(query.periods.includes(value.month), `it uses "${surface}" and leaves that month out`);
+      return;
+    }
+    for (const id of query.measures) {
+      const view = measures.get(id);
+      const months = view ? monthsAskedFor(value, view).filter((it) => view.points.has(it)) : [];
+      const lost = months.filter((month) => !asked.has(month));
+      demand(!lost.length, `it uses "${surface}" and leaves out ${lost.join(', ')} of ${id}`);
+    }
+  }
+}
