@@ -2,7 +2,7 @@ import type { GalleryEntry } from '../../gallery/entry.ts';
 import { RecordEntry, RecordList } from '../record-entry/record-entry.tsx';
 import { SiteLink } from '../link/site-link.tsx';
 import { Table } from '../table/table.tsx';
-import { LayerCounts, LayerShape, ShapeLegend } from './layer-shape.tsx';
+import { LayerCounts, LayerShape, MarkSheet, ShapeLegend } from './layer-shape.tsx';
 import type { LayerGroup, Shape } from './shapes.ts';
 
 const layers: { id: string; count: number; name: string; shape: Shape; group: LayerGroup }[] = [
@@ -130,6 +130,29 @@ export default {
               status="not-stated"
               approximate
             />
+          </RecordList>
+        </div>
+      ),
+    },
+    {
+      name: 'A long list, whose marks are drawn once',
+      content: (
+        <div class="gallery-narrow">
+          <MarkSheet
+            id="gallery-marks"
+            marks={layers.map(({ shape, group }) => ({ shape, group, state: 'running' }))}
+          />
+          <RecordList label="Facilities, drawn from a sheet">
+            {layers.map(({ id, name, shape, group }) => (
+              <RecordEntry
+                name={name}
+                to={`map/${id}`}
+                layer={{ shape, group, singular: name }}
+                status="operating"
+                sheet="gallery-marks"
+                key={id}
+              />
+            ))}
           </RecordList>
         </div>
       ),
