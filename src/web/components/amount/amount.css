@@ -2,9 +2,6 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.amount-none {
-  color: var(--ink-2);
-}
 .amount-total > * {
   display: block;
 }

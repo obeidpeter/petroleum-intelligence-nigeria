@@ -22,7 +22,7 @@ const words: Record<NoAmount, string> = {
 /** One amount or range, in its own currency, or in words why there is none. */
 export const Amount = ({ amount }: { amount: Money | NoAmount }) =>
   typeof amount === 'string' ? (
-    <span class="amount amount-none">{words[amount]}</span>
+    <span class="amount">{words[amount]}</span>
   ) : (
     <span class="amount">{formatMoneyRange(amount)}</span>
   );
@@ -45,7 +45,7 @@ export const AmountTotal = ({ totals, withoutAmount }: TotalProps) => (
         </span>
       ))
     ) : (
-      <span class="amount amount-none">No amount is known yet</span>
+      <span class="amount">No amount is known yet</span>
     )}
     {totals.length > 0 && withoutAmount > 0 && (
       <small>

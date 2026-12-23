@@ -25,13 +25,14 @@
   font-size: var(--t-note);
   line-height: 1.45;
 }
-.steps-authority {
+.steps-authority,
+.steps-note {
   color: var(--ink-2);
 }
 .steps-text,
 .steps-note {
   max-width: var(--measure);
-  margin-top: var(--s1);
+  margin-top: var(--s3);
 }
 .steps-fee {
   text-align: right;
