@@ -1,0 +1,174 @@
+import { formatNumber } from '../../../shared/format.ts';
+import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
+import { SiteLink } from '../../components/link/site-link.tsx';
+import { AddressNotice } from '../../components/notice/notice.tsx';
+import { PageTop } from '../../components/page-top/page-top.tsx';
+import { SearchForm } from '../../components/search-form/search-form.tsx';
+import {
+  NamedThing,
+  NotCovered,
+  ResultGroup,
+  type NamedThingProps,
+  type NotCoveredProps,
+  type ResultGroupProps,
+} from '../../components/search-results/search-results.tsx';
+import { Section } from '../../components/section/section.tsx';
+import { examples } from './examples.ts';
+
+export interface SearchProps {
+  q: string;
+  notices: readonly string[];
+  /** Left out before there are words. */
+  found?: Found;
+}
+
+interface Found {
+  /** The words after a spelling mistake was corrected. */
+  readAs?: string;
+  /** True when no page has all the words. */
+  partly: boolean;
+  /** The kind of result that the page is limited to: "Terms". */
+  kind?: string;
+  /** What the words name. */
+  things: readonly Omit<NamedThingProps, 'id'>[];
+  /** What the words name and the site does not have. */
+  subjects: readonly Omit<NotCoveredProps, 'id'>[];
+  groups: readonly ResultGroupProps[];
+  /** How many results are in the groups together. */
+  total: number;
+  /** Subjects that only have the words somewhere. */
+  otherSubjects: readonly Omit<NotCoveredProps, 'id'>[];
+  similar: readonly string[];
+}
+
+export const SearchPage = ({ q, notices, found }: SearchProps) => (
+  <>
+    <PageTop title="Search">
+      <SearchForm id="search-words" value={q} />
+      <AddressNotice notices={notices} />
+      {found?.readAs && (
+        <p>
+          Nothing here is spelt “{q}”. These are the results for <b>“{found.readAs}”</b>.
+        </p>
+      )}
+    </PageTop>
+    {found ? <Findings q={q} {...found} /> : <Start />}
+  </>
+);
+
+const Findings = ({ q, ...found }: { q: string } & Found) => (
+  <>
+    {found.things.map((thing, index) => (
+      <NamedThing {...thing} id={`named-${index + 1}`} key={thing.name} />
+    ))}
+    <NotCoveredList id="subject" subjects={found.subjects} />
+    <Results q={q} {...found} />
+    <NotCoveredList id="other-subject" subjects={found.otherSubjects} />
+  </>
+);
+
+const NotCoveredList = ({ id, subjects }: { id: string } & Pick<Found, 'subjects'>) => (
+  <>
+    {subjects.map((subject, index) => (
+      <NotCovered {...subject} id={`${id}-${index + 1}`} key={subject.subject} />
+    ))}
+  </>
+);
+
+/** Everything that has the words and is not named by them. */
+function Results({ q, ...found }: { q: string } & Found) {
+  const { partly, kind, groups, total, similar } = found;
+  const isFirst = !found.things.length && !found.subjects.length;
+  const title = !isFirst ? 'Other matches' : total ? 'Results' : `Nothing found for “${q}”`;
+  return (
+    <Section
+      id="results"
+      title={title}
+      intro={
+        <>
+          {describeCount(total, q, isFirst)}
+          {total > 0 && partly && ' No page has all of these words. These have some of them.'}
+          {kind && (
+            <>
+              {` Only ${kind.toLowerCase()} are shown. `}
+              <SiteLink to="search" query={{ q }}>
+                Show every kind
+              </SiteLink>
+            </>
+          )}
+        </>
+      }
+      side={<AskInstead q={q} />}
+      sideLabel="Another way to find it"
+    >
+      {groups.map((group) => (
+        <ResultGroup {...group} key={group.title} />
+      ))}
+      {isFirst && total === 0 && <Suggestions similar={similar} />}
+    </Section>
+  );
+}
+
+function describeCount(total: number, q: string, isFirst: boolean): string {
+  if (total) return `${formatNumber(total, 0)} ${total === 1 ? 'result' : 'results'} for “${q}”.`;
+  return isFirst
+    ? 'Names work best: a place, a company, a permit or a figure, in one or two words.'
+    : `No other page has “${q}”.`;
+}
+
+/** The question travels behind the "#", which the browser keeps to itself. */
+const AskInstead = ({ q }: { q: string }) => (
+  <p>
+    Not what you meant?{' '}
+    <SiteLink to="ask" place={`q=${encodeURIComponent(q)}`}>
+      Ask it as a question
+    </SiteLink>
+    .
+  </p>
+);
+
+/** For a reader who found nothing. */
+const Suggestions = ({ similar }: Pick<Found, 'similar'>) => (
+  <div class="flow-l">
+    {similar.length > 0 && (
+      <div>
+        <h3>Did you mean</h3>
+        <LinkList
+          links={similar.map((name) => ({ to: 'search', query: { q: name }, label: name }))}
+        />
+      </div>
+    )}
+    <NextSteps
+      steps={[
+        { to: 'guide/about-coverage', label: 'What this site covers and what it does not' },
+        { to: 'glossary', label: 'Glossary', note: 'Every word and abbreviation of the industry' },
+        { to: 'assets', label: 'List of facilities', note: 'By layer, state, operator and status' },
+      ]}
+    />
+  </div>
+);
+
+/** The page before there are words. */
+const Start = () => (
+  <Section
+    id="examples"
+    title="What you can find"
+    intro="Figures, places, states, permits, fees, dates and terms, by any name that people use for them. A small spelling mistake does no harm."
+    side={
+      <p>
+        Some subjects are not on this site.{' '}
+        <SiteLink to="guide/about-coverage">What it covers and what it does not</SiteLink>
+      </p>
+    }
+    sideLabel="What this site covers"
+  >
+    <LinkList
+      links={examples.map(({ words, gives }) => ({
+        to: 'search',
+        query: { q: words },
+        label: words,
+        note: gives,
+      }))}
+    />
+  </Section>
+);

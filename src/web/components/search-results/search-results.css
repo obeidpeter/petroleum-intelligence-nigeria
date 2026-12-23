@@ -1,0 +1,44 @@
+.search-results > li {
+  padding-block: var(--s3);
+  border-bottom: 1px solid var(--rule);
+}
+.search-results-link {
+  font-size: var(--t-lede);
+  line-height: 1.4;
+  font-weight: 600;
+}
+.search-results-link a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.search-results p {
+  max-width: 62rem;
+}
+.search-results .note + p {
+  margin-top: 4px;
+}
+.search-results-name {
+  font-size: var(--t-figure);
+}
+.search-results-nearest {
+  margin-bottom: var(--s2);
+}
+.search-results-group + .search-results-group {
+  margin-top: var(--s5);
+}
+.search-results-group .button,
+.search-results-more {
+  margin-top: var(--s3);
+}
+@media (max-width: 44.999em) {
+  .search-results-link a {
+    padding-block: 11px;
+    margin-block: -9px;
+  }
+}
+@media print {
+  .search-results-group .button {
+    display: none;
+  }
+}

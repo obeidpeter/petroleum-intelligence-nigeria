@@ -1,15 +1,18 @@
 // Sizes and times. docs/architecture.md has the limits and the reasons for them.
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { after, before } from 'node:test';
 import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { build } from '../../../scripts/lib/bundle.ts';
 import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
 import { makeLargeSiteData } from '../../fixtures/large.ts';
 import { openSite, Page, type Site } from './site.ts';
 
+const run = promisify(execFile);
 const kilobyte = 1000;
 const bytes = (text: string) => Buffer.byteLength(text);
 
@@ -100,5 +103,60 @@ test('a page is written in less than 10 ms at the median', async (t) => {
       const time = median(times);
       t.diagnostic(`${id}: ${time.toFixed(2)} ms`);
       assert.ok(time < 10, `${id} takes ${time.toFixed(1)} ms`);
+    }
+});
+
+// ---------- The search, with everything that it will find ----------
+
+const extraPages = 'tests/fixtures/pages';
+
+test('the worker starts in less than 150 ms, and is ready to search then', async (t) => {
+  const outDir = join(folder, 'complete');
+  await build({ outDir, mapsDir: join(folder, 'complete-maps'), extraPages });
+  const { href } = pathToFileURL(join(outDir, 'server/index.js'));
+  // Node would first find out which kind of module this is.
+  await writeFile(join(outDir, 'package.json'), '{ "type": "module" }');
+  const script = `
+    const times = [performance.now()];
+    const { default: worker } = await import(${JSON.stringify(href)});
+    times.push(performance.now());
+    await (await worker.fetch(new Request('https://site.example/api/find?q=gas'))).text();
+    times.push(performance.now());
+    console.log(JSON.stringify([times[1] - times[0], times[2] - times[1]]));`;
+  const starts: number[] = [];
+  const searches: number[] = [];
+  // A new process each time. Other programs can only make it slower, so the fastest one counts.
+  for (let turn = 0; turn < 5; turn++) {
+    const { stdout } = await run(process.execPath, ['--input-type=module', '-e', script]);
+    const [start = NaN, search = NaN] = JSON.parse(stdout) as number[];
+    starts.push(start);
+    searches.push(search);
+  }
+  const [start, search] = [Math.min(...starts), Math.min(...searches)];
+  t.diagnostic(`start ${start.toFixed(0)} ms, first search ${search.toFixed(0)} ms`);
+  assert.ok(start < 150, `the start takes ${start} ms`);
+  assert.ok(search < 100, `the first search takes ${search} ms`);
+});
+
+test('the results of a search keep the limits of a page, however many there are', async (t) => {
+  const sites = [
+    await openSite({ extraPages }),
+    await openSite({ extraPages, data: makeLargeSiteData() }),
+  ];
+  // Words that stand in very many texts, and one that has to be corrected.
+  const queries = ['gas', 'oil', 'licence', 'a', 'nigeria', 'gas&kind=place', 'oil&kind=term'];
+  for (const query of [...queries, 'gas&kind=source', 'condesate', 'gas plant in rivers'])
+    for (const site of sites) {
+      const address = `/search?q=${query.replaceAll(' ', '+')}`;
+      const { html } = await site.open(address);
+      assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
+      const times: number[] = [];
+      for (let turn = 0; turn < 25; turn++) {
+        const time = await processorTime(async () => (await site.fetch(address)).text());
+        if (turn >= 10) times.push(time);
+      }
+      const time = median(times);
+      t.diagnostic(`${address}: ${bytes(html)} bytes, ${time.toFixed(2)} ms`);
+      assert.ok(time < 10, `${address} takes ${time.toFixed(1)} ms`);
     }
 });
