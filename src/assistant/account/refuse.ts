@@ -2,7 +2,7 @@
 // recognised, so the visitor can go on from there or put the question differently.
 import type { Context, Draft, Option, ParsedQuery, Span, TaggedQuestion } from '../contract.ts';
 import { linkToRecord } from '../respond/links.ts';
-import { listOf, nameInText } from '../respond/words.ts';
+import { listOf, nameInText, questionFor } from '../respond/words.ts';
 import { spansOf, surfaceOf } from '../taggers/span.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 
@@ -58,11 +58,15 @@ export function refuse(
   blocking: readonly LeftOver[],
   context: Context,
 ): Draft {
-  const kinds = new Map<Obstacle, string[]>();
-  for (const { obstacle, surface } of blocking)
-    kinds.set(obstacle, unique([...(kinds.get(obstacle) ?? []), quote(surface)]));
-  const words = listOf(unique(blocking.map(({ surface }) => quote(surface))));
   const measures = measuresIn(question);
+  // "Yesterday", "5 June", "this week": understood, but the figures are monthly.
+  const days = measures.length ? blocking.filter(dayIn) : [];
+  const kinds = new Map<Obstacle, string[]>();
+  for (const item of blocking)
+    if (!days.includes(item))
+      kinds.set(item.obstacle, unique([...(kinds.get(item.obstacle) ?? []), quote(item.surface)]));
+  const namesOf = (items: readonly LeftOver[]) =>
+    listOf(unique(items.map(({ surface }) => quote(surface))));
   const isAboutPrice = blocking.some(
     ({ span }) => span?.type === 'question' && span.value.word === 'how-much-is',
   );
@@ -71,23 +75,39 @@ export function refuse(
     (kind === 'dimension' && !measures.length ? explanations.question : explanations[kind])(
       listOf(list),
     );
+  const isOnlyDays = days.length > 0 && days.length === blocking.length;
+  const [day, another] = days;
   return {
     kind: 'not_covered',
-    title: 'Part of the question was not understood',
-    reading: `No ${measures.length ? 'figure' : 'answer'} is given, because ${words} would have been left out.`,
+    title: isOnlyDays
+      ? 'The figures are for whole months'
+      : 'Part of the question was not understood',
+    reading: isOnlyDays
+      ? `No figure is given, because ${namesOf(days)} ${another ? 'are not whole months' : 'is not a whole month'}.`
+      : `No ${measures.length ? 'figure' : 'answer'} is given, because ${namesOf(blocking)} would have been left out.`,
     query: emptyQuery(measures),
     blocks: [
       {
         type: 'text',
         label: 'What stood in the way',
-        text: [...[...kinds].map(explain), ...(isAboutPrice ? [priceOrStock] : [])].join(' '),
+        text: [
+          ...(day ? [`The figures are monthly, so there is none for ${namesOf(days)}.`] : []),
+          ...[...kinds].map(explain),
+          ...(isAboutPrice ? [priceOrStock] : []),
+        ].join(' '),
       },
       ...understood(question, blocking),
-      ...whatToAsk(measures, context),
+      ...whatToAsk(measures, context, day && !another ? dayIn(day)?.month : undefined),
     ],
     links: linksIn(question, context),
   };
 }
+
+/** What a day, a week or a part of a month says, when that is what stood in the way. */
+const dayIn = ({ span }: LeftOver) =>
+  span?.type === 'period' && span.value.form === 'unread' && span.value.finer
+    ? span.value
+    : undefined;
 
 /** The measures and months that were recognised, so that the visitor knows what need not change. */
 function understood(
@@ -104,17 +124,25 @@ function understood(
     : [];
 }
 
-function whatToAsk(ids: readonly string[], { measures }: Context): NonNullable<Draft['blocks']> {
-  const names = ids.flatMap((id) => measures.get(id)?.measure ?? []).map(nameInText);
-  return names.length
-    ? [
-        {
-          type: 'text',
-          label: 'What you can ask',
-          text: `The site has national figures by month for ${listOf(names)}.`,
-        },
-      ]
-    : [];
+/** `month` is the one in which a day of the question lies. */
+function whatToAsk(
+  ids: readonly string[],
+  { measures }: Context,
+  month?: string,
+): NonNullable<Draft['blocks']> {
+  const own = ids.flatMap((id) => measures.get(id)?.measure ?? []);
+  const [only, another] = own;
+  if (!only) return [];
+  const names = listOf(own.map(nameInText));
+  const example =
+    month && !another ? [`For the whole month, ask "${questionFor(only, month)}"`] : [];
+  return [
+    {
+      type: 'text',
+      label: 'What you can ask',
+      text: [`The site has national figures by month for ${names}.`, ...example].join(' '),
+    },
+  ];
 }
 
 /** For a word that is misspelt and could be several others: the question again with each of them. */

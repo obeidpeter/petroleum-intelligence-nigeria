@@ -85,6 +85,29 @@ test('a refusal says why, also when no intent wanted the question', () => {
     assert.match(text(ask(question)).replaceAll('\\"', '"'), reason, question);
 });
 
+test('a refusal says that the figures are monthly when a day was asked for', () => {
+  const day = ask('What was crude oil production on 5 June 2026?');
+  assert.equal(day.kind, 'not_covered');
+  assert.equal(day.title, 'The figures are for whole months');
+  assert.match(day.interpretation, /because "5 June 2026" is not a whole month\./);
+  assert.match(text(day), /The figures are monthly, so there is none for/);
+  // The month of that day can be asked for, in words that the assistant understands.
+  const [, question = ''] = /ask \\"(.*?)\\"/.exec(text(day)) ?? [];
+  assert.equal(question, 'What is the figure for crude oil only in June 2026?');
+  assert.equal(ask(question).kind, 'answer');
+
+  assert.match(
+    ask('crude oil production this week and yesterday').interpretation,
+    /"this week" and "yesterday" are not whole months\./,
+  );
+  // What else was not understood is still named.
+  const both = ask('crude oil production by Shell yesterday');
+  assert.match(both.interpretation, /"by Shell" and "yesterday" would have been left out/);
+  assert.match(text(both), /The figures are monthly.* does not know what .*by Shell/);
+  // Without a measure there are no figures to speak of.
+  assert.doesNotMatch(text(ask('Who visited Abadara field yesterday?')), /monthly/);
+});
+
 test('a refusal speaks of a figure only when one was asked for, and links what it knows', () => {
   const figure = ask('crude oil production by Shell');
   assert.match(figure.interpretation, /^No figure is given/);
