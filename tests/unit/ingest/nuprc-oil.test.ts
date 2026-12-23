@@ -98,6 +98,29 @@ test('a month without a figure before the last one is missing', async () => {
   });
 });
 
+test('a month of zeros is a month without a figure', async () => {
+  const fill =
+    (month: number, text: string, from = 1): Edit =>
+    (lines) => {
+      for (const line of lines.slice(from)) if (line[month + 1]) line[month + 1] = text;
+    };
+  const files: [file: Buffer, period: string, status: string][] = [
+    [makeDaily({ edit: fill(12, '0.00') }), '2026-12', 'not_yet_published'],
+    // The last lines of a page only, which are the national figures on page 2. The rest are dashes.
+    [makeDaily({ edit: fill(12, '0.00', -6) }), '2026-12', 'not_yet_published'],
+    [makeDaily({ edit: fill(3, '0.00') }), '2026-03', 'missing'],
+    [makeBarrels({ published: 11, edit: fill(12, '0') }), '2024-12', 'not_yet_published'],
+  ];
+  for (const [file, period, status] of files) {
+    const result = await read(file);
+    assert.deepEqual(failed(result), []);
+    for (const series of ['combined', 'crude'])
+      assert.deepEqual(figure(result, series, period), { series, period, value: null, status });
+  }
+  const [december] = files.map(([file]) => file);
+  assert.equal((await read(december!)).documents[0]?.release.id, 'nuprc-oil-2026-11');
+});
+
 test('the ways in which the files print a figure', async () => {
   const edit: Edit = (lines) => {
     // A figure with a space inside, and one with decimals among whole barrels.

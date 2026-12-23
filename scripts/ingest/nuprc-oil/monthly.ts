@@ -23,7 +23,7 @@ export interface MonthlyTable {
   layout: Layout;
   /** The heading of the table says so. */
   isProvisional: boolean;
-  /** Twelve. Undefined for a month that has dashes all the way down. */
+  /** Twelve. Undefined for a month without figures. */
   months: (Month | undefined)[];
   terminals: TerminalRow[];
   /** Terminals that print crude oil, condensate and the blend of both. */
@@ -120,8 +120,12 @@ export function readMonthlyTable(file: InputFile, pages: readonly PdfPage[]): Mo
 
   const months = monthNames.map((name, index): Month | undefined => {
     const period = toPeriod(Number(year), index + 1);
-    if ([...daily, ...(barrels ?? [])].every(({ cells }) => cells[index] === '-')) {
-      const other = terminals.find(({ cells }) => cells[index] !== undefined);
+    // The file prints dashes for a month to come, and some of its cells have zeros in place of dashes.
+    // A month in which the whole country produced nothing is not a figure.
+    if (
+      [...daily, ...(barrels ?? [])].every(({ cells }) => /^(-|0(\.0+)?)$/.test(cells[index] ?? ''))
+    ) {
+      const other = terminals.find(({ cells }) => cells[index]);
       expectLayout(!other, `${other?.name} has a figure for ${name}, and the country has none`);
       return undefined;
     }
