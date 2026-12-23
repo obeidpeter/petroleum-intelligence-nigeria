@@ -2,13 +2,21 @@
 
 Each file is a list of questions with what a correct answer must contain. They are the exam for the assistant: it is changed until it passes them, and they are not changed to suit it.
 
-Expected figures are rules, such as "the highest month of crude oil in 2026". The test works them out from `data/` when it runs, so a data refresh does not break them.
+Expected figures are rules, such as "the highest month of crude oil in 2026". The test works them out from `data/` when it runs, so no figure in a case needs an edit after a data refresh. See [After a data refresh](#after-a-data-refresh) for what else may.
 
 ## Status of a case
 
 - `active` is graded.
 - `pending` needs data or content that the site does not hold yet. `pendingOn` names it.
 - `flips` marks an active case whose expectation changes when the named data arrives. `next-release` means the next monthly file, and `revision` means a change of status.
+
+## After a data refresh
+
+The first assistant is asked about fixed months only, which `isAsked()` in `subject.ts` lists, so a new month does not move its score. The score can still move when a figure of those months is revised, when a source changes, or when an assistant is asked about every month. Run `npm run test:golden` with `GOLDEN_SHOW=all` before and after the refresh, and compare the lists.
+
+- A case marked `flips` may expect the old state, for example that a month is not published. Correct what it expects.
+- Many cases name the source of a series in `cites`. Correct them when a series gets a source with another id.
+- If nothing else has changed, set `thresholds.json` to the new result, and say why in the commit.
 
 ## How to read a case
 

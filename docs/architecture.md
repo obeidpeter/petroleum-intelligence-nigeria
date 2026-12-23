@@ -105,8 +105,8 @@ Whether a series is up to date depends on today's date. The page works it out wi
 `npm run test:golden` asks the assistant every question in `tests/golden/<category>.json`, prints how many answers are correct in each category, and lists the silent wrong answers. Those are answers that show a figure for another measure, month or operation than the one asked.
 
 - `GOLDEN_SHOW=all npm run test:golden` also lists every other wrong answer. A category name shows that category only.
-- `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`, so a data refresh does not break them.
+- `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`. `tests/golden/README.md` says what to look at after a data refresh.
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
 - `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.
-- `tests/golden/subject.ts` calls the assistant. It translates the answers of the first one until that is replaced.
+- `tests/golden/subject.ts` calls the assistant. It translates the answers of the first one until that is replaced, and asks it about fixed months, so that new figures do not move its score.
