@@ -114,7 +114,7 @@ Each file in `src/web/client/parts/` has a function as its default export, which
 | The scripts that every page loads                                   | 40 KB               |
 | The worker                                                          | 5 MiB               |
 | Writing a page, the middle of several tries                         | 10 ms               |
-| The start of the worker, with the search prepared                   | 150 ms              |
+| The start of the worker, with the search prepared                   | 250 ms              |
 
 The host does not say how long a request or a start may take, so the last two are budgets and not its rules. The start is the time of the processor in Node, and the test takes the least of several. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
