@@ -557,6 +557,11 @@ export interface Calculation {
   used: readonly string[];
   /** Those without a figure. */
   missing: readonly string[];
+  /**
+   * When the value is that of certain months, such as the highest: those. The reply then has the
+   * notes on them and only counts the notes on the others.
+   */
+  months?: readonly string[];
   /** The figures that went into it, in order of month. */
   points: readonly Point[];
   /** The statuses that occur among them. */
