@@ -45,7 +45,8 @@ const html = (body: string, options?: Record<string, string | number>) =>
   reply('text/html; charset=utf-8', body, options);
 const forever = { cache: 'public, max-age=31536000, immutable' };
 
-const page = `<!doctype html><title>Petroleum Intelligence Nigeria</title>
+const siteName = '<meta name="application-name" content="Petroleum Intelligence Nigeria"/>';
+const page = `<!doctype html><title>The newest figures</title>${siteName}
   <link rel="canonical" href="/elsewhere"><link rel="stylesheet" href="/assets/app-1.css" />
   <script type="module" src="/assets/app-2.js"></script>`;
 const answer: Answer = {
@@ -59,6 +60,9 @@ const answer: Answer = {
 /** What a site that works answers. */
 const pages: Record<string, Reply> = {
   'GET /': html(page),
+  'GET /about': html(`<title>About</title>${siteName}<h1>About</h1>`, { cache: 'no-cache' }),
+  'GET /About/': reply('', '', { status: 308, location: '/about' }),
+  'GET /feed.xml': reply('application/atom+xml; charset=UTF-8', '<feed/>'),
   'GET /assets/app-1.css': reply('text/css', 'p{}', forever),
   'GET /assets/app-2.js': reply('text/javascript; charset=utf-8', 'run()', {
     ...forever,
@@ -71,7 +75,7 @@ const pages: Record<string, Reply> = {
   'POST /api/ask': json(answer),
   'GET /api/ask': json({}, { status: 405, allow: 'POST' }),
   'GET /healthz': json({ status: 'ok', version: 'abc123' }),
-  'GET /no-such-page-for-a-check': html('Not found', { status: 404 }),
+  'GET /no-such-page-for-a-check': html(`${siteName}Not found`, { status: 404 }),
   'GET /api/no-such-address-for-a-check': json({}, { status: 404 }),
 };
 const goodSite: Site = ({ method, url }) => pages[`${method} ${url}`] ?? json({}, { status: 404 });
@@ -185,7 +189,42 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
     'GET /',
     html(page.replace('Petroleum', 'Parked')),
     'Page loads',
-    /another title/,
+    /does not name the site/,
+  ],
+  [
+    'the start page for every address',
+    'GET /about',
+    html(page.replace('</title>', '</title><h1>Start</h1>')),
+    'Pages have their own addresses',
+    /\/about gives the same page/,
+  ],
+  [
+    'another page of another site',
+    'GET /about',
+    html('<h1>Parked</h1>'),
+    'Pages have their own addresses',
+    /\/about is not a page of the site/,
+  ],
+  [
+    'an address with two spellings',
+    'GET /About/',
+    html(`${siteName}<h1>About</h1>`),
+    'Pages have their own addresses',
+    /\/About\/ gives HTTP 200/,
+  ],
+  [
+    'another spelling that leads to another site',
+    'GET /About/',
+    reply('', '', { status: 308, location: '//other.example/about' }),
+    'Pages have their own addresses',
+    /Location: \/\/other\.example/,
+  ],
+  [
+    'a feed that is a page',
+    'GET /feed.xml',
+    html(page),
+    'Pages have their own addresses',
+    /\/feed\.xml has the type "text\/html"/,
   ],
   [
     'a missing script',
@@ -407,6 +446,13 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
     html(page),
     'Unknown address is not found',
     /HTTP 200 and not 404/,
+  ],
+  [
+    'the page of the platform for an unknown address',
+    'GET /no-such-page-for-a-check',
+    html('Not found', { status: 404 }),
+    'Unknown address is not found',
+    /does not name the site/,
   ],
   [
     'JSON for a person',

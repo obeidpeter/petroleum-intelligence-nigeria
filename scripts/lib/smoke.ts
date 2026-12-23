@@ -6,7 +6,7 @@ import { formatPeriod, isPeriod } from '../../src/shared/periods.ts';
 import type { Dataset } from '../../src/shared/types.ts';
 import { describeFailure, userAgent } from './http.ts';
 import { gradeAnswer } from './smoke-answer.ts';
-import { assetPaths, firstLook, hasSiteTitle, type Closed, type Reply } from './smoke-gate.ts';
+import { assetPaths, firstLook, namesSite, type Closed, type Reply } from './smoke-gate.ts';
 
 export type Verdict = 'pass' | 'fail' | 'check by hand';
 
@@ -147,7 +147,7 @@ interface Step {
 
 function makeSteps(
   { page, send, replies }: Site,
-  { expected, securityHeaders, expectVersion }: SmokeOptions,
+  { address, expected, securityHeaders, expectVersion }: SmokeOptions,
 ): Step[] {
   const assets = assetPaths(page.body);
   // Loaded once for all the checks that need them.
@@ -164,8 +164,27 @@ function makeSteps(
       name: 'Page loads',
       async run() {
         expectReply(page, '/', 200, 'text/html');
-        expect(hasSiteTitle(page), 'The page has another title.');
+        expect(namesSite(page), 'The page does not name the site.');
         return `HTTP 200, ${page.type}.`;
+      },
+    },
+    {
+      name: 'Pages have their own addresses',
+      async run() {
+        const about = await send('/about', { headers: wantsPage });
+        expectReply(about, '/about', 200, 'text/html');
+        expect(namesSite(about) && /<h1\b/.test(about.body), '/about is not a page of the site.');
+        const title = ({ body }: Reply) => /<title>([^<]*)/.exec(body)?.[1];
+        expect(title(about) !== title(page), '/about gives the same page as /.');
+        // One address has one spelling. The answer must not name another site.
+        const { status, headers } = await send('/About/', { headers: wantsPage });
+        const target = headers.get('location') ?? '';
+        expect(
+          status === 308 && new URL(target, address).href === new URL('/about', address).href,
+          `/About/ gives HTTP ${status} and "Location: ${target}". It should lead to /about.`,
+        );
+        expectReply(await send('/feed.xml'), '/feed.xml', 200, 'application/atom+xml');
+        return '/about loads, another spelling of it leads there, and /feed.xml loads.';
       },
     },
     {
@@ -291,6 +310,7 @@ function makeSteps(
       async run() {
         const forPeople = await send('/no-such-page-for-a-check', { headers: wantsPage });
         expectReply(forPeople, 'An unknown page', 404, 'text/html');
+        expect(namesSite(forPeople), 'The page for an unknown address does not name the site.');
         const forPrograms = await send('/api/no-such-address-for-a-check');
         expectReply(forPrograms, 'An unknown API address', 404, 'application/json');
         return 'HTTP 404, as a page for people and as JSON for programs.';
