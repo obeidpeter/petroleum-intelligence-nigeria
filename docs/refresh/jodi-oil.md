@@ -7,7 +7,7 @@ Read [Refresh the figures](../refresh.md) first. This page has what is special a
 | Fills | The table `crude-sources-compared`, from January 2024                                        |
 | Page  | <https://www.jodidata.org/oil/database/data-downloads.aspx>, annual CSV files, primary table |
 | When  | On or around the 20th of each month, with the figures of two months before                   |
-| Terms | All rights reserved. National figures only, with the name of JODI                            |
+| Terms | All rights reserved. The difference from NUPRC only, with the name of JODI                   |
 
 The table is made anew each time, from the files of JODI for every year since 2024 and from two series in `data/`. Load NUPRC's oil file and the [Central Bank](cbn-crude.md) first, and then:
 
@@ -17,6 +17,7 @@ npm run ingest -- jodi-oil data/series/crude.json data/series/crude-cbn.json ~/D
 
 - The file of the running year has another name than the others. Take each address from the page.
 - Give `--url` once for each file that is new, in the order of the files. JODI also changes the files of earlier years, and a changed file counts as new. Each file gets a release record, and the table names them all.
+- The last column is JODI's figure less NUPRC's. JODI's own monthly figures stay out of `data/`, by [the terms](../data-terms.md).
 - The table repeats the two series, so it also credits NUPRC and the Central Bank. The published CSV file gives the three files behind each row.
 - When JODI, NUPRC or the Central Bank changed a month that is in the table, give `--reason`.
 - Afterwards read the title, the `description`, the `method` and the `notes` of the table, and `data/guide/methods-comparison.json`. They say how many months agree and which gap is the largest.

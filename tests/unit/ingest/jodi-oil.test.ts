@@ -106,11 +106,15 @@ test('the table has one row for each month, whatever the order of the files', as
     ],
   );
   assert.equal(table?.rows.length, 15);
-  assert.deepEqual(table.rows[0], ['2024-01', 1000.25, 1, 1000]);
+  assert.deepEqual(
+    table.rows[0],
+    ['2024-01', 1000.25, 1, -0.25],
+    'JODI has 1,000, which is not given',
+  );
   // The Central Bank has no figure for March yet.
   assert.deepEqual(table.rows.slice(-2), [
-    ['2025-02', 1013.25, 1.01, 1013],
-    ['2025-03', 1014.25, null, 1014],
+    ['2025-02', 1013.25, 1.01, -0.25],
+    ['2025-03', 1014.25, null, -0.25],
   ]);
   assert.deepEqual(
     checks.map(({ compared, difference, ok }) => [compared, difference, ok]),

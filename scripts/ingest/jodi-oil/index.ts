@@ -1,6 +1,8 @@
 // The Joint Organisations Data Initiative (JODI) has one CSV file for each year, with every country.
-// The extractor takes Nigeria's crude oil production from them and sets it beside the figures of
-// NUPRC and the Central Bank, which it reads from data/series/crude.json and crude-cbn.json.
+// The extractor takes Nigeria's crude oil production from them and compares it with the figures of
+// NUPRC and the Central Bank, which it reads from data/series/crude.json and crude-cbn.json. The
+// terms allow the difference from NUPRC, by docs/data-terms.md, so JODI's own monthly figures do not
+// leave this file.
 import {
   addMonths,
   daysInMonth,
@@ -16,6 +18,7 @@ import {
   expectLayout,
   readEach,
   readNumber,
+  roundTo,
   type ExtractedDocument,
   type Extractor,
   type InputFile,
@@ -92,17 +95,19 @@ export default {
         own !== undefined,
         `data/series/crude.json has no figure for ${period}; load the file of NUPRC first`,
       );
-      return [period, own, bank.get(period) ?? null, crude];
+      // The figures of NUPRC have at most three decimals.
+      return [period, own, bank.get(period) ?? null, roundTo(crude - own, 3)];
     });
 
-    /** Compares a column of the table with the figures of NUPRC, in thousand barrels a day. */
-    const besideNuprc = (column: number, factor: number): Pair[] =>
-      rows.flatMap((row) => {
-        const [at, expected, found] = [row[0], row[1], row[column]];
-        return typeof expected === 'number' && typeof found === 'number'
-          ? [{ at: String(at), found: found * factor, expected }]
+    /** Pairs figures in thousand barrels a day with those of NUPRC. */
+    const besideNuprc = (give: (month: Month) => number | undefined): Pair[] =>
+      months.flatMap((month) => {
+        const [found, expected] = [give(month), nuprc.get(month.period)];
+        return found !== undefined && expected !== undefined
+          ? [{ at: month.period, found, expected }]
           : [];
       });
+    const inThousands = (value: number | undefined) => value && value * 1000;
     const unit = { unit: 'kb/d' };
     return {
       documents: [
@@ -137,8 +142,18 @@ export default {
           unit,
         ),
         // The text of the table says that both hold. A larger difference needs another text.
-        compare('Central Bank = NUPRC, rounded to 0.01 mb/d', besideNuprc(2, 1000), 5, unit),
-        compare('JODI is close to NUPRC', besideNuprc(3, 1), 25, unit),
+        compare(
+          'Central Bank = NUPRC, rounded to 0.01 mb/d',
+          besideNuprc(({ period }) => inThousands(bank.get(period))),
+          5,
+          unit,
+        ),
+        compare(
+          'JODI is close to NUPRC',
+          besideNuprc(({ crude }) => crude),
+          25,
+          unit,
+        ),
       ],
     };
   },
