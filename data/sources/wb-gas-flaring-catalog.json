@@ -12,6 +12,7 @@
   "units": "Billion cubic metres",
   "gaps": "Stops at 2021. It gives no field or operator names.",
   "frequency": "Yearly until 2021",
+  "ended": true,
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "publish",

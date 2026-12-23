@@ -12,7 +12,8 @@ This repository is public. Never commit secrets, internal data or files download
 | [docs/architecture.md](docs/architecture.md) | The folders, adding a page or a question type, what the worker sends |
 | [docs/data.md](docs/data.md)                 | The files in `data/` and their checks                                |
 | [docs/data-terms.md](docs/data-terms.md)     | What each publisher allows                                           |
-| [docs/operations.md](docs/operations.md)     | Checking the links, and checking a published copy                    |
+| [docs/operations.md](docs/operations.md)     | The weekly look, the checks of links and files, a published copy     |
+| [docs/maintenance.md](docs/maintenance.md)   | What to do each week, month and half year, and handing the site over |
 
 ## Run the site
 
@@ -38,7 +39,7 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the new assistant, which is being built next to the one in use.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
-`npm run check:links` checks the links in `data/`, and `npm run smoke -- <address>` checks a published copy of the site.
+`npm run due` lists what needs a person: figures to load, dates to confirm and records to review. `npm run check:links` checks the links in `data/`, `npm run check:releases` compares the publishers' files with their records, and `npm run smoke -- <address>` checks a published copy of the site. The first three run every Monday on GitHub, which keeps the result in an issue. [docs/maintenance.md](docs/maintenance.md) says what to do with it.
 
 The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
@@ -74,7 +75,7 @@ The build first checks everything in `data/`: the form of each file, the referen
    `series` is the name of a file in `data/series/`, and `release` the name of the record of the publisher's file in `data/releases/`, which you write first. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. `checkedOn` may not lie in the future. The command prints each change. If anything is wrong, it lists every problem and changes no file.
 
 4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may: a new month changes what a few of them expect, and what the first assistant takes a month without a year to mean. [tests/golden/README.md](tests/golden/README.md) says what to do then. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
-5. Check the files in `data/assets/` and `data/routes/` on their own schedule. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.
+5. Check the files in `data/assets/` and `data/routes/` when `npm run due` lists them. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.
 
 ## Permissions and AI
 

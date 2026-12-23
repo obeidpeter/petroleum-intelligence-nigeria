@@ -46,7 +46,8 @@ export function freshnessOf(latest: string, lagDays: number, today: string): Fre
   return { state: today <= addDays(next.on, patience) ? 'due' : 'late', next };
 }
 
-function addDays(date: string, count: number): string {
+/** The day this many days later, or earlier for a negative number. */
+export function addDays(date: string, count: number): string {
   const day = new Date(`${date}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() + count);
   return day.toISOString().slice(0, 10);
