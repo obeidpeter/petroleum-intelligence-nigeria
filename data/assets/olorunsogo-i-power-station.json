@@ -3,7 +3,7 @@
   "name": "Olorunsogo I Power Station",
   "aliases": ["Olorunsogo I", "Olorunsogo 1", "Olorunsogo Power Plc", "Papalanto power plant"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Olorunsogo, Ogun",
   "states": ["ogun"],
   "offshore": false,

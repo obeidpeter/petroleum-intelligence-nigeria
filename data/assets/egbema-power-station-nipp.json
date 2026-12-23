@@ -3,7 +3,7 @@
   "name": "Egbema Power Station (NIPP)",
   "aliases": ["Egbema power plant", "Egbema NIPP", "Egbema Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ohaji/Egbema, Imo",
   "states": ["imo"],
   "offshore": false,

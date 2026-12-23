@@ -3,7 +3,7 @@
   "name": "Omoku I Power Station",
   "aliases": ["Omoku I", "Omoku 1", "FIPL Omoku", "First Independent Power Omoku"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Omoku, Rivers",
   "states": ["rivers"],
   "offshore": false,

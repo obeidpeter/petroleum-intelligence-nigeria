@@ -3,7 +3,7 @@
   "name": "Notore Onne Power Plant",
   "aliases": ["Notore power plant", "Onne power plant", "Notore Power and Infrastructure"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Onne, Rivers",
   "states": ["rivers"],
   "offshore": false,

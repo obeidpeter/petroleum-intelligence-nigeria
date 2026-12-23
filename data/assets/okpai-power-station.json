@@ -8,7 +8,7 @@
     "Okpai Independent Power Plant"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Okpai, Ndokwa East, Delta",
   "states": ["delta"],
   "offshore": false,

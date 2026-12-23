@@ -9,7 +9,7 @@
     "Aba power station"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Osisioma, Aba, Abia",
   "states": ["abia"],
   "offshore": false,

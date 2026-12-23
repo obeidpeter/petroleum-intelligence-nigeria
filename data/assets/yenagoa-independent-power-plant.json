@@ -9,7 +9,7 @@
     "Yenagoa power plant"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Yenagoa, Bayelsa",
   "states": ["bayelsa"],
   "offshore": false,

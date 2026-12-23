@@ -3,7 +3,7 @@
   "name": "Maiduguri Emergency Power Plant",
   "aliases": ["MEPP", "Maiduguri power plant", "Maiduguri Emergency Power Project"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Maiduguri, Borno",
   "states": ["borno"],
   "offshore": false,

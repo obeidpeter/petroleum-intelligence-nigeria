@@ -9,7 +9,7 @@
     "Azura Power West Africa"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ihovbor, Edo",
   "states": ["edo"],
   "offshore": false,

@@ -9,7 +9,7 @@
     "Transcorp Power plant"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ughelli, Delta",
   "states": ["delta"],
   "offshore": false,

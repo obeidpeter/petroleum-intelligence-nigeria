@@ -9,7 +9,7 @@
     "Benin Generation Company"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ihovbor, near Benin City, Edo",
   "states": ["edo"],
   "offshore": false,

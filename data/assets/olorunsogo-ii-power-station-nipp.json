@@ -3,7 +3,7 @@
   "name": "Olorunsogo II Power Station (NIPP)",
   "aliases": ["Olorunsogo II", "Olorunsogo 2", "Olorunsogo NIPP", "Olorunsogo Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Olorunsogo, Ogun",
   "states": ["ogun"],
   "offshore": false,

@@ -3,7 +3,7 @@
   "name": "Geregu II Power Station (NIPP)",
   "aliases": ["Geregu II", "Geregu 2", "Geregu NIPP", "Geregu Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ajaokuta, Kogi",
   "states": ["kogi"],
   "offshore": false,

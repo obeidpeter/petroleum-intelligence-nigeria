@@ -3,7 +3,7 @@
   "name": "Omotosho II Power Station (NIPP)",
   "aliases": ["Omotosho II", "Omotosho 2", "Omotosho NIPP", "Omotosho Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Omotosho, Ondo",
   "states": ["ondo"],
   "offshore": false,

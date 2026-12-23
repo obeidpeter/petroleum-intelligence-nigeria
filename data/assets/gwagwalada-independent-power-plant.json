@@ -10,7 +10,7 @@
     "GIPP"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Gwagwalada, FCT",
   "states": ["fct"],
   "offshore": false,

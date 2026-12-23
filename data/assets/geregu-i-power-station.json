@@ -3,7 +3,7 @@
   "name": "Geregu I Power Station",
   "aliases": ["Geregu I", "Geregu 1", "Geregu Power", "Geregu Power Plc"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ajaokuta, Kogi",
   "states": ["kogi"],
   "offshore": false,

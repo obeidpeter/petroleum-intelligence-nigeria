@@ -11,7 +11,7 @@
     "Afam Power Plc"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Okoloma, Oyigbo, Rivers",
   "states": ["rivers"],
   "offshore": false,

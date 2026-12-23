@@ -3,7 +3,7 @@
   "name": "Ibom Power Station",
   "aliases": ["Ibom Power", "Ibom power plant", "Ikot Abasi power plant", "Ibom Power Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ikot Abasi, Akwa Ibom",
   "states": ["akwa-ibom"],
   "offshore": false,

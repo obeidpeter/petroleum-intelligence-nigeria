@@ -3,7 +3,7 @@
   "name": "Omotosho I Power Station",
   "aliases": ["Omotosho I", "Omotosho 1", "Omotosho Power Plc"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Omotosho, Ondo",
   "states": ["ondo"],
   "offshore": false,

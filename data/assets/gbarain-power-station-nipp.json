@@ -3,7 +3,7 @@
   "name": "Gbarain Power Station (NIPP)",
   "aliases": ["Gbarain", "Gbarain power plant", "Gbarain NIPP", "Gbarain Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Gbarain, near Yenagoa, Bayelsa",
   "states": ["bayelsa"],
   "offshore": false,

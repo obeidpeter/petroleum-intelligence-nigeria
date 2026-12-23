@@ -3,7 +3,7 @@
   "name": "Omoku II Power Station (NIPP)",
   "aliases": ["Omoku II", "Omoku 2", "Omoku NIPP", "Omoku Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Omoku, Rivers",
   "states": ["rivers"],
   "offshore": false,

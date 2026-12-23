@@ -3,7 +3,7 @@
   "name": "Sapele Power Station (steam)",
   "aliases": ["Sapele Power Plc", "Sapele Power", "Sapele I", "Sapele steam plant"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ogorode, Sapele, Delta",
   "states": ["delta"],
   "offshore": false,

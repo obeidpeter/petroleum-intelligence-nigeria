@@ -9,7 +9,7 @@
     "Ogorode Generation Company"
   ],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Ogorode, Sapele, Delta",
   "states": ["delta"],
   "offshore": false,

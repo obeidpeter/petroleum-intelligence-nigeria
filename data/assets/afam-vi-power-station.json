@@ -3,7 +3,7 @@
   "name": "Afam VI Power Station",
   "aliases": ["Afam VI", "Afam 6", "Afam VI power plant"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Afam, Rivers",
   "states": ["rivers"],
   "offshore": false,

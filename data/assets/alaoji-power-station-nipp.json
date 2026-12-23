@@ -3,7 +3,7 @@
   "name": "Alaoji Power Station (NIPP)",
   "aliases": ["Alaoji", "Alaoji power plant", "Alaoji NIPP", "Alaoji Generation Company"],
   "layer": "power",
-  "sector": "Downstream",
+  "sector": "Power",
   "geography": "Alaoji, near Aba, Abia",
   "states": ["abia"],
   "offshore": false,
