@@ -1,0 +1,26 @@
+{
+  "id": "ifc-nd-refineries",
+  "title": "IFC project disclosure: ND Refineries Ltd (project 40755)",
+  "shortLabel": "IFC on ND Refineries",
+  "publisher": "International Finance Corporation",
+  "publisherId": "ifc",
+  "kind": "reference",
+  "url": "https://disclosures.ifc.org/project-detail/ESRS/40755/nd-refineries-ltd",
+  "published": "22 January 2020",
+  "geography": "Ogbele, Rivers State",
+  "gaps": "It describes the refinery before its second and third units were in service, and does not use the name Aradel. Its figures are not repeated here.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "For the remainder of the Materials, you may make non-commercial uses thereof, but you may not make any derivative work or commercial use.",
+    "termsUrl": "https://www.worldbank.org/ext/en/legal/terms-conditions",
+    "attribution": "International Finance Corporation",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  },
+  "publishedOn": "2020-01-22"
+}

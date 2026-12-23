@@ -1,0 +1,39 @@
+{
+  "id": "enugu-products-depot",
+  "name": "Enugu products depot",
+  "aliases": ["Enugu depot", "NNPC Enugu depot", "NPSC Enugu depot", "Enugu fuel depot"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Enugu, Enugu State",
+  "states": ["enugu"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the city of Enugu. The sources name only Enugu, and the depot itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.49883, 6.44132],
+  "operator": "NNPC (NPSC)",
+  "status": "not-stated",
+  "description": "A fuel depot in the network of NNPC’s pipeline and storage company (NPSC). In December 2026 NNPC said that the national strategic stock of petroleum products, which starts at Suleja, would follow at Enugu by 2027. The release does not say whether the depot is handling products now.",
+  "evidence": [
+    {
+      "source": "nnpc-strategic-reserves",
+      "supports": "Enugu as the site after Suleja for the strategic stock"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Named as a depot in the section on fuel received by road",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Named as a depot in the section on fuel received by road",
+      "date": "2023-01-20"
+    }
+  ],
+  "related": ["suleja-products-depot"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

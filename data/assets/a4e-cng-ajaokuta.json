@@ -1,0 +1,35 @@
+{
+  "id": "a4e-cng-ajaokuta",
+  "name": "A4E gas distribution and CNG project, Ajaokuta",
+  "aliases": ["A4E CNG", "A4E Energy", "Ajaokuta CNG"],
+  "layer": "cng",
+  "sector": "Midstream",
+  "geography": "Ajaokuta, Kogi",
+  "states": ["kogi"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Placed at the middle of Ajaokuta local government area. The source names only Ajaokuta.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "lga-centre"
+  },
+  "point": [6.5813, 7.52351],
+  "operator": "A4E Energy",
+  "status": "planned",
+  "statusAsOf": "2024-10-18",
+  "description": "A gas distribution facility at Ajaokuta that would also supply a CNG plant of A4E Energy. NNPC’s gas marketing company and A4E signed the agreement in October 2024. None of the sources listed here shows that building has started.",
+  "evidence": [
+    {
+      "source": "nnpc-ajaokuta-gas-distribution",
+      "supports": "The agreement of October 2024 and the CNG plant that it would supply"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ajaokuta local government area",
+      "locator": "Entry 8637964"
+    }
+  ],
+  "related": ["ajaokuta-small-lng"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "nerc-q2-2026",
+  "title": "NERC quarterly report, second quarter of 2026",
+  "shortLabel": "NERC Q2 2026 report",
+  "publisher": "Nigerian Electricity Regulatory Commission",
+  "publisherId": "nerc",
+  "kind": "statistics",
+  "url": "https://nerc.gov.ng/wp-content/uploads/2026/09/2026_Q2_Report.pdf",
+  "published": "File posted in September 2026",
+  "geography": "Nigeria",
+  "gaps": "April to June 2026 only. Some plants are named without a site.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://nerc.gov.ng/. Footer: \"© 2026 Nigerian Electricity Regulatory Commission. All rights reserved\".",
+    "attribution": "Nigerian Electricity Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

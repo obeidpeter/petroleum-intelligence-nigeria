@@ -1,0 +1,34 @@
+{
+  "id": "awoba",
+  "name": "Awoba field",
+  "aliases": ["Awoba", "Awoba unit field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Mangrove swamp south of Port Harcourt, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Awoba field outline in open data from 2014. It is not a surveyed point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.83838, 4.53814],
+  "operator": "Newcross Exploration and Production",
+  "status": "not-stated",
+  "description": "An oil field across OML 18 and OML 24, run by Newcross Exploration and Production in a venture with NNPC. NNPC reported that it restarted on 13 April 2024 after a shutdown in February 2022. NUPRC gives the field no row of its own in its monthly table, so its present state is not shown.",
+  "evidence": [
+    {
+      "source": "nnpc-awoba",
+      "supports": "The place, the partners, the shutdown and the restart on 13 April 2024"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named AWOBA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, AWOBA"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

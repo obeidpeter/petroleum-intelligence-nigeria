@@ -1,0 +1,44 @@
+{
+  "id": "oso-gas-plant",
+  "name": "Oso gas processing plant",
+  "aliases": ["Oso", "Oso gas plant", "Oso NGL plant", "Oso platform"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Offshore, south of Akwa Ibom",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "The mark is the Oso central processing facility in open data from 2014. It is not a surveyed point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [7.66183, 4.29763],
+  "operator": "Seplat Energy",
+  "capacity": {
+    "value": 600,
+    "unit": "million standard cubic feet per day",
+    "basis": "Capacity on an undated company page, read on this date",
+    "asOf": "2026-12-23",
+    "source": "seplat-oso-gas-plant"
+  },
+  "status": "not-stated",
+  "description": "An offshore plant that takes condensate and natural gas liquids out of gas from the Oso field. Seplat Energy operates it for a joint venture with NNPC, and the company page about it is undated. The liquids go to the Bonny River Terminal, and gas goes to Nigeria LNG.",
+  "evidence": [
+    {
+      "source": "seplat-oso-gas-plant",
+      "supports": "The plant, its capacity and where its products go"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "The operator, and the leases south of Akwa Ibom"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Oso central processing facility"
+    }
+  ],
+  "related": ["bonny", "nigeria-lng"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "ndphc-generation",
+  "title": "NDPHC: generation projects",
+  "shortLabel": "NDPHC generation projects",
+  "publisher": "Niger Delta Power Holding Company",
+  "publisherId": "ndphc",
+  "kind": "reference",
+  "url": "https://ndphc.net/generation",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A list of ten plants and their states. It does not show whether a plant is running.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://ndphc.net/ and https://ndphc.net/generation. The footer prints \"Terms of Use\" with a link that goes nowhere.",
+    "attribution": "Niger Delta Power Holding Company",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

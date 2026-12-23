@@ -1,0 +1,50 @@
+{
+  "id": "kaduna-refinery",
+  "name": "Kaduna Refining and Petrochemical Company",
+  "aliases": ["KRPC", "Kaduna refinery", "Kaduna Refining"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Kaduna, Kaduna State",
+  "states": ["kaduna"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Drawn just south of the middle of Kaduna city. The sources name only Kaduna, and the refinery itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "sketch"
+  },
+  "point": [7.44, 10.51],
+  "operator": "NNPC Limited",
+  "status": "idle",
+  "statusAsOf": "2026-11-30",
+  "description": "An NNPC refinery at Kaduna. NMDPRA lists it as not producing in November 2026. In October 2025 the regulator described it as shut down and under rehabilitation, and NNPC’s December 2026 partnership covers only Warri and Port Harcourt.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "No production in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 4"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The refinery shut down and under rehabilitation",
+      "date": "2025-10-31",
+      "locator": "October 2025 issue, PDF page 6"
+    },
+    {
+      "source": "nnpc-refinery-partnership",
+      "supports": "A partnership for the Warri and Port Harcourt refineries"
+    },
+    {
+      "source": "nnpc-kaduna-refinery-visit",
+      "supports": "A Senate committee visit to the refinery, reported in April 2024"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Kaduna city",
+      "locator": "Entry 2335727"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "trans-amadi-power-station",
+  "name": "Trans-Amadi Power Station",
+  "aliases": ["Trans Amadi power plant", "Trans-Amadi", "Trans Amadi", "FIPL Trans-Amadi"],
+  "layer": "power",
+  "sector": "Downstream",
+  "geography": "Trans-Amadi, Port Harcourt, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies in Port Harcourt. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.03136, 4.81592],
+  "operator": "First Independent Power Company Limited",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station in Port Harcourt, licensed to First Independent Power Company. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Trans Amadi_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "First Independent Power Company Limited as the licence holder, the site (Trans-Amadi) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

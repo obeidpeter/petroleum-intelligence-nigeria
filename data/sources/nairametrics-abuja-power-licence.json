@@ -1,0 +1,25 @@
+{
+  "id": "nairametrics-abuja-power-licence",
+  "title": "NNPC secures 500MW NERC licence for Abuja Independent Power Plant",
+  "shortLabel": "Nairametrics on the Abuja plant licence",
+  "publisher": "Nairametrics",
+  "publisherId": "nairametrics",
+  "kind": "news",
+  "url": "https://nairametrics.com/2026/12/14/nnpc-secures-500mw-nerc-licence-for-abuja-independent-power-plant/",
+  "published": "14 December 2026",
+  "publishedOn": "2026-12-14",
+  "geography": "Nigeria",
+  "gaps": "A news report of an NNPC statement. It does not show that the plant generates power.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://nairametrics.com/privacy-policy/ and the article. Footer: \"© 2026 Nairametrics. All rights reserved\".",
+    "attribution": "Nairametrics",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "accugas-pipeline-network",
+  "name": "Accugas pipeline network",
+  "aliases": [
+    "Accugas pipeline",
+    "Accugas gas pipeline",
+    "Uquo to Calabar gas pipeline",
+    "Savannah gas pipeline"
+  ],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Akwa Ibom and Cross River",
+  "states": ["akwa-ibom", "cross-river"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. It joins the Uquo field area to Calabar and to the Mfamosing cement plant, which are among the places served.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [8.51, 5.1114],
+  "route": [
+    [8.05868, 4.65832],
+    [8.32695, 4.95893],
+    [8.51, 5.1114]
+  ],
+  "operator": "Accugas",
+  "status": "operating",
+  "statusAsOf": "2026-10-31",
+  "description": "The gas pipelines of Accugas, Savannah Energy’s midstream company. They carry gas from the Uquo plant to customers that include the Calabar power station and the Mfamosing cement plant. Savannah reported gas production for customers in the first ten months of 2026.",
+  "evidence": [
+    {
+      "source": "savannah-nigeria",
+      "supports": "The network, the Uquo plant and the customers"
+    },
+    {
+      "source": "savannah-update-2026-11",
+      "supports": "Gas production set by customer demand in January to October 2026",
+      "date": "2026-10-31",
+      "locator": "Highlights and notes"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Positions of Uquo, Calabar and Mfamosing",
+      "locator": "Entry 2319695, 2346229 and 2330188"
+    }
+  ],
+  "related": ["uquo", "uquo-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

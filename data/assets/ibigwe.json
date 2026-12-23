@@ -1,0 +1,39 @@
+{
+  "id": "ibigwe",
+  "name": "Ibigwe field",
+  "aliases": ["Ibigwe", "Ibigwe marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ohaji/Egbema area, Imo",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Placed by hand about 30 km south-west of Owerri, as the operator describes. The field is not surveyed.",
+  "location": {
+    "source": "waltersmith-production",
+    "method": "sketch"
+  },
+  "point": [6.82, 5.31],
+  "operator": "Waltersmith Petroman Oil",
+  "status": "not-stated",
+  "description": "An onshore oil field operated by Waltersmith Petroman, beside the company’s refinery. The operator describes production there, but its page is undated. NUPRC’s production forecast for the first half of 2025 also lists the field, so its present output is not confirmed.",
+  "evidence": [
+    {
+      "source": "waltersmith-production",
+      "supports": "The operator, the distance and direction from Owerri, and production at the field"
+    },
+    {
+      "source": "ncdmb-waltersmith-2020",
+      "supports": "The field at Ochia, Ohaji/Egbema, and the start of the refinery expansion there"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 35"
+    }
+  ],
+  "related": ["assa", "waltersmith-refinery"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

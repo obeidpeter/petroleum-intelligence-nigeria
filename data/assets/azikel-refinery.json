@@ -1,0 +1,51 @@
+{
+  "id": "azikel-refinery",
+  "name": "Azikel refinery",
+  "aliases": ["Azikel", "Azikel modular refinery", "Gbarain refinery"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Gbarain, Yenagoa, Bayelsa",
+  "states": ["bayelsa"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Gbarantoru town in the Gbarain area. NCDMB names Obunagha, which is not in the open place data used here.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.27986, 4.99949],
+  "operator": "Azikel Petroleum",
+  "capacity": {
+    "value": 12000,
+    "unit": "barrels per day",
+    "basis": "Planned capacity, as NCDMB reports it",
+    "asOf": "2025-03-09",
+    "source": "ncdmb-refinery-equity"
+  },
+  "status": "under-construction",
+  "statusAsOf": "2025-10-31",
+  "description": "A modular refinery by Azikel Petroleum in the Gbarain area, with NCDMB as a partner. NMDPRA listed it under active construction in October 2025. Later fact sheets do not mention it.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The refinery under active construction",
+      "date": "2025-10-31",
+      "locator": "October 2025 issue, PDF page 2"
+    },
+    {
+      "source": "ncdmb-refinery-equity",
+      "supports": "The capacity and the site at Gbarain, Yenagoa, Bayelsa"
+    },
+    {
+      "source": "ncdmb-azikel-refinery",
+      "supports": "NCDMB as a partner and the site at Obunagha, Gbarain"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Gbarantoru town",
+      "locator": "Entry 2341459"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

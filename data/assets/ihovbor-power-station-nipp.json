@@ -1,0 +1,53 @@
+{
+  "id": "ihovbor-power-station-nipp",
+  "name": "Ihovbor Power Station (NIPP)",
+  "aliases": [
+    "Ihovbor power plant",
+    "Ihovbor NIPP",
+    "Ihovbor",
+    "Benin NIPP",
+    "Benin Generation Company"
+  ],
+  "layer": "power",
+  "sector": "Downstream",
+  "geography": "Ihovbor, near Benin City, Edo",
+  "states": ["edo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 400 m from the point for the Azura-Edo plant. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [5.68275, 6.40647],
+  "operator": "Benin Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 507.6,
+    "unit": "MW",
+    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 451 MW net",
+    "asOf": "2026-12-23",
+    "source": "ndphc-ihovbor"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "An open-cycle gas power station with four turbines, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "ndphc-ihovbor",
+      "supports": "Operating company, location, turbines and capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Ihovbor_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Benin Generation Company Limited as the licence holder, the site (Ihonvbor) and gas as the fuel"
+    }
+  ],
+  "related": ["azura-edo-power-station"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

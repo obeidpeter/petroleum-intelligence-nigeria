@@ -1,0 +1,26 @@
+{
+  "id": "nowri-ogim-subset",
+  "title": "NOWRI v0.1.1 (OGIM v3.0 records for Rivers, Bayelsa, Delta and nearby waters)",
+  "shortLabel": "NOWRI OGIM extract",
+  "publisher": "Anas Umar Aliyu, on Zenodo",
+  "publisherId": "nowri",
+  "kind": "geodata",
+  "url": "https://doi.org/10.5281/zenodo.24783975",
+  "published": "3 December 2026",
+  "publishedOn": "2026-12-03",
+  "period": "Source records dated January 2014 to September 2026",
+  "geography": "Rivers, Bayelsa, Delta and nearby waters",
+  "method": "Used for the position of some fields and facilities.",
+  "gaps": "Three states only. Most records give no operator or status. Records marked with source reference 165 are not used.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "This dataset is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0).",
+    "termsUrl": "https://zenodo.org/records/24783975",
+    "licence": "CC BY 4.0",
+    "attribution": "Anas Umar Aliyu, NOWRI v0.1.1, from the OGIM database by Environmental Defense Fund and MethaneSAT, LLC. Licensed CC BY 4.0.",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

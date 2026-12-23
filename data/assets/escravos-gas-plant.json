@@ -1,0 +1,36 @@
+{
+  "id": "escravos-gas-plant",
+  "name": "Escravos gas plant",
+  "aliases": ["EGP", "Escravos Gas Project"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Escravos, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Ugborodo town, near the Escravos terminal. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.17369, 5.59737],
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A gas plant at Escravos on the Delta coast. NMDPRA’s fact sheet for November 2026 reports it processing gas. The fact sheet does not name an operator.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The plant processing gas in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 11"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ugborodo town",
+      "locator": "Entry 2320849"
+    }
+  ],
+  "related": ["escravos-gas-to-liquids-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

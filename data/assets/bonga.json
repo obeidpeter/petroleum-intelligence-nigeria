@@ -1,24 +1,41 @@
 {
   "id": "bonga",
   "name": "Bonga field",
-  "aliases": ["Bonga", "Bonga oil field"],
+  "aliases": ["Bonga", "Bonga oil field", "Bonga deepwater field"],
   "layer": "field",
   "sector": "Upstream",
   "geography": "Deep offshore Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
-  "precisionNote": "The mark shows the broad offshore region, not the position of the field.",
-  "location": { "method": "region" },
-  "point": [4.4, 4],
-  "status": "not-stated",
-  "description": "TotalEnergies describes Bonga as a field deep offshore Nigeria within the OML 118 production sharing contract, which produces mainly oil.",
+  "precisionNote": "Placed by hand in deep water off the Niger Delta. The sources describe the area in words and give no coordinates.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.5, 4.3],
+  "operator": "Shell Nigeria Exploration and Production Company",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "An oil field in OML 118 in the deep offshore, operated by Shell Nigeria Exploration and Production Company (SNEPCo) through a floating production vessel. NUPRC’s monthly output table shows output for every month from January to November 2026.",
   "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row BONGA"
+    },
+    {
+      "source": "shell-annual-report-2025",
+      "supports": "SNEPCo operates OML 118, including the Bonga floating production vessel",
+      "date": "2025-12-31",
+      "locator": "Upstream, Nigeria, Offshore"
+    },
     {
       "source": "totalenergies-bonga",
       "supports": "A field deep offshore Nigeria within the OML 118 production sharing contract, which produces mainly oil"
     }
   ],
+  "related": ["bonga-south-west-aparo", "bonga-fpso"],
   "lastVerified": "2026-12-23",
-  "reviewBy": "2027-03-23"
+  "reviewBy": "2027-12-23"
 }

@@ -1,0 +1,24 @@
+{
+  "id": "transafam-about",
+  "title": "Transafam Power: about us",
+  "shortLabel": "Transafam Power profile",
+  "publisher": "Transcorp Power",
+  "publisherId": "transcorp",
+  "kind": "reference",
+  "url": "https://transcorppower.com/tapl/about-us/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. It gives one capacity for all the Afam units of the company together.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://transcorppower.com/ and https://transcorppower.com/tapl/about-us/. No other page of the site was read for terms.",
+    "attribution": "Transcorp Power",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

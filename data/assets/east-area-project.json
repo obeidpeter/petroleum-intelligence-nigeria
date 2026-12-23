@@ -1,0 +1,42 @@
+{
+  "id": "east-area-project",
+  "name": "East Area Project gas plant",
+  "aliases": ["EAP", "East Area Project", "East Area NGL plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Offshore, south of Akwa Ibom",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the shallow water south of Akwa Ibom, where the operator puts OML 67. No open source gives the position of the plant.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.95, 4.25],
+  "operator": "Seplat Energy",
+  "capacity": {
+    "value": 1000,
+    "unit": "million standard cubic feet per day",
+    "basis": "About 1 billion cubic feet per day on an undated company page, read on this date",
+    "asOf": "2026-12-23",
+    "source": "seplat-east-area-project"
+  },
+  "status": "operating",
+  "statusAsOf": "2025-12-31",
+  "description": "An offshore plant in the OML 67 lease that takes natural gas liquids out of gas from nearby fields. Seplat Energy says it finished an upgrade in 2025 and that sales of the liquids rose after the restart. The liquids go to the Bonny River Terminal.",
+  "evidence": [
+    {
+      "source": "seplat-east-area-project",
+      "supports": "The 2025 upgrade and restart, the capacity and where the liquids go",
+      "date": "2025-12-31",
+      "locator": "The page gives the year 2025 without a month"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "The operator, and OML 67 south of Akwa Ibom"
+    }
+  ],
+  "related": ["bonny"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

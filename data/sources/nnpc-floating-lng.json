@@ -1,0 +1,23 @@
+{
+  "id": "nnpc-floating-lng",
+  "title": "NNPC on the final investment decision for a $2.5bn floating LNG project",
+  "shortLabel": "NNPC floating LNG",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "news",
+  "url": "https://www.nnpcgroup.com/insights/press-release-we-are-committed-to-growing-nigeria-s-lng-portfolio-energy-security-ojulari-as-partners-take-fid-on-2-5bn-floating-lng-project",
+  "published": "22 December 2026",
+  "publishedOn": "2026-12-22",
+  "geography": "Nigeria",
+  "gaps": "A company announcement. It does not show how the site is running today.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

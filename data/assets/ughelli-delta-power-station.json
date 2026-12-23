@@ -1,0 +1,52 @@
+{
+  "id": "ughelli-delta-power-station",
+  "name": "Ughelli Power Station",
+  "aliases": [
+    "Ughelli power plant",
+    "Delta Power Station",
+    "Ughelli (Delta) Power Station",
+    "Transcorp Ughelli",
+    "Transcorp Power plant"
+  ],
+  "layer": "power",
+  "sector": "Downstream",
+  "geography": "Ughelli, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 11 km west of Ughelli town. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [5.91511, 5.53989],
+  "operator": "Transcorp Power",
+  "capacity": {
+    "value": 972,
+    "unit": "MW",
+    "basis": "Installed capacity, as stated on the company page, which has no date",
+    "asOf": "2026-12-23",
+    "source": "transcorp-power"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station at Ughelli, run by Transcorp Power. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026. The capacity shown is the company’s figure; the regulator’s report uses a lower one.",
+  "evidence": [
+    {
+      "source": "transcorp-power",
+      "supports": "Gas-fired plant at Ughelli, Delta State, and its capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Delta_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Transcorp Power Limited as the licence holder, the site (Ughelli) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

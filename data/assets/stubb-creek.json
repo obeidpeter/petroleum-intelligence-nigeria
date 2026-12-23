@@ -1,0 +1,41 @@
+{
+  "id": "stubb-creek",
+  "name": "Stubb Creek field",
+  "aliases": ["Stubb Creek", "Stubbs Creek field", "Stubb Creek marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Coast of Akwa Ibom",
+  "states": ["akwa-ibom"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Placed at Stubbs Creek, a creek of almost the same name in Akwa Ibom. The sources do not give the position or the state of the field.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [7.98735, 4.55923],
+  "operator": "Universal Energy Resources",
+  "status": "operating",
+  "statusAsOf": "2026-10-31",
+  "description": "An oil field with undeveloped gas, operated by Universal Energy Resources, an affiliate of Savannah Energy. Savannah reported output for January to October 2026 and a programme to expand production.",
+  "evidence": [
+    {
+      "source": "savannah-update-2026-11",
+      "supports": "Output for January to October 2026 and the expansion programme",
+      "date": "2026-10-31",
+      "locator": "Highlights"
+    },
+    {
+      "source": "savannah-nigeria",
+      "supports": "A producing oil field, with Universal Energy Resources as operator"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Stubbs Creek",
+      "locator": "Entry 2322834"
+    }
+  ],
+  "related": ["uquo"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

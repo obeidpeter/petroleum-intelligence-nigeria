@@ -10,24 +10,27 @@
   ],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Southern gas network, Rivers to Edo via Delta",
+  "geography": "Rivers to Edo, through Delta",
   "states": ["rivers", "delta", "edo"],
   "offshore": false,
   "precision": "corridor",
-  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline. No single source states the whole route: NNPC names Ndoni in Rivers and Aboh in Delta, and Seplat Energy places the Oben field in Edo.",
-  "location": { "method": "sketch" },
+  "precisionNote": "The line links broad localities and is not the route of the pipeline. No single source states the whole route: NNPC names Ndoni in Rivers and Aboh in Delta, and Seplat Energy places the Oben field in Edo.",
+  "location": {
+    "method": "sketch"
+  },
   "point": [6.4, 5.9],
-  "route": [
-    [6.7, 5.3],
-    [6.4, 5.9],
-    [5.9, 6.3]
-  ],
   "status": "operating",
   "statusAsOf": "2026-12-14",
-  "description": "NNPC identifies OB3 as a link between the eastern and western gas networks and reported completing it in August 2026. The gas minister said that commercial gas transport began in September 2026. The map shows a schematic corridor.",
+  "description": "A gas pipeline that joins the eastern and western gas networks. NNPC reported completing it in August 2026, and the gas minister said that commercial gas transport began in September 2026.",
   "evidence": [
-    { "source": "nnpc-adipec-2026", "supports": "Completion of the pipeline in August 2026" },
-    { "source": "fmino-ob3", "supports": "Commercial gas transport since September 2026" },
+    {
+      "source": "nnpc-adipec-2026",
+      "supports": "Completion of the pipeline in August 2026"
+    },
+    {
+      "source": "fmino-ob3",
+      "supports": "Commercial gas transport since September 2026"
+    },
     {
       "source": "nnpc-ob3-crossing",
       "supports": "The link between the eastern and western gas networks"
@@ -36,8 +39,17 @@
       "source": "nnpc-ob3-inspection",
       "supports": "The crossing of the River Niger between Ndoni in Rivers and Aboh in Delta"
     },
-    { "source": "seplat-western-assets", "supports": "The position of the Oben field in Edo" }
+    {
+      "source": "seplat-western-assets",
+      "supports": "The position of the Oben field in Edo"
+    }
   ],
+  "related": ["ob-ob-gas-plant", "oben-gas-plant", "anoh-ob3-spur-line", "nedogas-kwale-gas-hub"],
   "lastVerified": "2026-12-23",
-  "reviewBy": "2027-03-23"
+  "reviewBy": "2027-06-23",
+  "route": [
+    [6.7, 5.3],
+    [6.4, 5.9],
+    [5.9, 6.3]
+  ]
 }

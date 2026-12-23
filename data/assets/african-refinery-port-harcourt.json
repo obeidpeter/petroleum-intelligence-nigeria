@@ -1,0 +1,42 @@
+{
+  "id": "african-refinery-port-harcourt",
+  "name": "African Refinery Port Harcourt",
+  "aliases": ["ARPHL", "African Refinery", "African Refinery Port Harcourt Limited"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Alesa Eleme, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "On the same point as the Port Harcourt refinery, because NCDMB says that the two share a site.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [7.10543, 4.77004],
+  "operator": "African Refinery Port Harcourt Limited",
+  "capacity": {
+    "value": 100000,
+    "unit": "barrels per day",
+    "basis": "Planned capacity, as NCDMB reports it",
+    "asOf": "2025-03-09",
+    "source": "ncdmb-refinery-equity"
+  },
+  "status": "planned",
+  "statusAsOf": "2025-03-09",
+  "description": "A new refinery planned on the site of the Port Harcourt refinery at Alesa Eleme, promoted by African Refinery Group. NCDMB announced in March 2025 that it had signed a deal to buy a share. None of the sources listed here says that construction has started.",
+  "evidence": [
+    {
+      "source": "ncdmb-refinery-equity",
+      "supports": "The plan, the capacity, the promoter and the shared site"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the Port Harcourt refinery",
+      "locator": "Entry 2591758"
+    }
+  ],
+  "related": ["port-harcourt"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

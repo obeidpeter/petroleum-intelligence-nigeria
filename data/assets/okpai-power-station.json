@@ -1,0 +1,52 @@
+{
+  "id": "okpai-power-station",
+  "name": "Okpai Power Station",
+  "aliases": [
+    "Okpai IPP",
+    "Okpai power plant",
+    "Kwale-Okpai power plant",
+    "Okpai Independent Power Plant"
+  ],
+  "layer": "power",
+  "sector": "Downstream",
+  "geography": "Okpai, Ndokwa East, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 3 km from Okpai. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [6.57539, 5.70911],
+  "operator": "Oando, for its joint venture with NNPC",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A combined-cycle gas power station in two phases, held by the joint venture that Oando operates with NNPC. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026. The report has one entry for Okpai, so it does not show the state of each phase.",
+  "evidence": [
+    {
+      "source": "oando-naoc-acquisition",
+      "supports": "The two phases as assets of the joint venture, and Oando as its operator"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Okpai_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Nigerian Agip Oil Company as the licence holder, the site (Okpai) and gas as the fuel, before Oando bought the company"
+    },
+    {
+      "source": "nnpc-gas-power",
+      "supports": "Okpai I and II among the power plants that NNPC owns"
+    },
+    {
+      "source": "oando-bayelsa-power",
+      "supports": "Okpai as a combined-cycle plant"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

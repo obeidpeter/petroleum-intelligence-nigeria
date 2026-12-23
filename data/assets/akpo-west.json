@@ -1,0 +1,28 @@
+{
+  "id": "akpo-west",
+  "name": "Akpo West field",
+  "aliases": ["Akpo West"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Deep offshore Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand beside the Akpo mark. The source says only that the two fields are close together.",
+  "location": {
+    "method": "region"
+  },
+  "point": [6.7, 3.2],
+  "operator": "TotalEnergies",
+  "status": "not-stated",
+  "description": "A field close to Akpo that sends its output to the Akpo floating production vessel through a subsea link. NNPC announced the start of production on 7 February 2024. NUPRC gives the field no row of its own in its monthly table, so its present state is not shown.",
+  "evidence": [
+    {
+      "source": "nnpc-akpo-west",
+      "supports": "Start of production, the link to the Akpo vessel, and TotalEnergies as operator"
+    }
+  ],
+  "related": ["akpo", "akpo-fpso"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

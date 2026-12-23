@@ -1,0 +1,60 @@
+{
+  "id": "umuseti-igbuku",
+  "name": "Umuseti and Igbuku fields",
+  "aliases": [
+    "Umuseti",
+    "Umusati",
+    "Igbuku",
+    "Umuseti/Igbuku",
+    "Umusati/Igbuku",
+    "Umuseti marginal field"
+  ],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ndokwa area, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Umusati field outline in open data from 2014. It is not a surveyed point. The OPAC refinery is inside the field and shares the point. Igbuku lies to the south.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.42648, 5.66174],
+  "operator": "Pillar Oil",
+  "status": "operating",
+  "statusAsOf": "2025-06-30",
+  "description": "Two onshore fields operated by Pillar Oil. Seplat Energy, a partner, reports output for the first half of 2025 and says that it comes from Umuseti, while Igbuku is a gas field still being appraised. Part of the oil goes to the OPAC refinery at the site.",
+  "evidence": [
+    {
+      "source": "seplat-pml-17",
+      "supports": "The operator, output in the first half of 2025, and the state of each field",
+      "date": "2025-06-30"
+    },
+    {
+      "source": "opac-refinery",
+      "supports": "The OPAC refinery inside the Umuseti field, Ndokwa West, Delta"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 9"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "The spelling Umusati",
+      "date": "2026-11-01",
+      "locator": "Field derived from"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named UMUSATI",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, UMUSATI"
+    }
+  ],
+  "related": ["opac-refinery"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

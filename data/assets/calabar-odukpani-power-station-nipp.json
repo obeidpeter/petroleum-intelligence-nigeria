@@ -1,0 +1,56 @@
+{
+  "id": "calabar-odukpani-power-station-nipp",
+  "name": "Calabar Power Station (NIPP)",
+  "aliases": [
+    "Odukpani",
+    "Odukpani power plant",
+    "Calabar power plant",
+    "Calabar NIPP",
+    "Calabar Generation Company"
+  ],
+  "layer": "power",
+  "sector": "Downstream",
+  "geography": "Odukpani, near Calabar, Cross River",
+  "states": ["cross-river"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It falls in Odukpani, north of Calabar. The Global Power Plant Database puts the plant about 15 km away. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [8.27288, 5.18987],
+  "operator": "Calabar Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 634.5,
+    "unit": "MW",
+    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 562 MW net",
+    "asOf": "2026-12-23",
+    "source": "ndphc-calabar"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "An open-cycle gas power station with five turbines, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026, under the name Odukpani_1.",
+  "evidence": [
+    {
+      "source": "ndphc-calabar",
+      "supports": "Operating company, location, turbines and capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Odukpani_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Calabar Generation Company Limited as the licence holder, the site (Calabar) and gas as the fuel"
+    },
+    {
+      "source": "wri-power-plants",
+      "supports": "A different position for the plant, about 15 km away"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

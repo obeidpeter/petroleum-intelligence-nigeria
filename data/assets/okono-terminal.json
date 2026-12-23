@@ -1,0 +1,45 @@
+{
+  "id": "okono-terminal",
+  "name": "Okono Terminal",
+  "aliases": ["Okono oil terminal", "Okono FPSO", "FPSO Mystras"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Eastern Niger Delta, offshore",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "Placed at the Okono terminal in open data. The entry gives no reference for its point, and the terminal itself is not surveyed.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.3, 3.9833],
+  "operator": "NNPC Exploration and Production",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The offshore export point for the Okono and Okpoho fields, run by NNPC Exploration and Production. NUPRC’s monthly output table shows output for every month from January to November 2026. Company and industry pages name the floating vessel there as Mystras.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row OKONO"
+    },
+    {
+      "source": "nnpc-nepl",
+      "supports": "NNPC Exploration and Production, its offshore block and the vessel Mystras"
+    },
+    {
+      "source": "woodmac-oml-119",
+      "supports": "Okono and Okpoho produce to the Mystras vessel, which offloads to shuttle tankers"
+    },
+    {
+      "source": "wikidata",
+      "supports": "Position of the Okono terminal",
+      "locator": "Item Q111386604"
+    }
+  ],
+  "related": ["okono-okpoho"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

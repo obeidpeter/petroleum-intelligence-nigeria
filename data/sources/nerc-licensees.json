@@ -1,0 +1,21 @@
+{
+  "id": "nerc-licensees",
+  "title": "NERC licensee register",
+  "shortLabel": "NERC licensees",
+  "publisher": "Nigerian Electricity Regulatory Commission",
+  "publisherId": "nerc",
+  "kind": "statistics",
+  "url": "https://nerc.gov.ng/need-help/services/licencees/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A licence does not show that a plant is running.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://nerc.gov.ng/. Footer: \"© 2026 Nigerian Electricity Regulatory Commission. All rights reserved\".",
+    "attribution": "Nigerian Electricity Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

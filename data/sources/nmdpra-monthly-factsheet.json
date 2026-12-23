@@ -1,0 +1,29 @@
+{
+  "id": "nmdpra-monthly-factsheet",
+  "title": "NMDPRA midstream and downstream petroleum statistics, monthly factsheet",
+  "shortLabel": "NMDPRA fact sheet",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "statistics",
+  "url": "https://www.nmdpra.gov.ng/OilGasData",
+  "published": "Fourteen issues. The November 2026 issue is dated 2 December 2026.",
+  "publishedOn": "2026-12-02",
+  "period": "October 2025 to November 2026, with charts reaching back to August 2024",
+  "geography": "Nigeria, national",
+  "units": "Million litres per day, thousand tonnes per day, thousand barrels per day, billion cubic feet per day, days and percent",
+  "method": "Each value is taken from the newest issue that prints it, with the issue and page recorded.",
+  "gaps": "No issue before October 2025 was listed. Consumption means volumes trucked out, not measured use. In early issues \"domestic supply\" means all receipts, imports included. Aviation fuel starts in September 2025. Later issues restate some months.",
+  "frequency": "Monthly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

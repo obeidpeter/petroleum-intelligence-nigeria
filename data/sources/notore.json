@@ -1,0 +1,21 @@
+{
+  "id": "notore",
+  "title": "Notore Chemical Industries Plc",
+  "shortLabel": "Notore",
+  "publisher": "Notore Chemical Industries Plc",
+  "publisherId": "notore",
+  "kind": "reference",
+  "url": "https://www.notore.com/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.notore.com/. Footer: \"© 2026 Notore Chemical Industries Plc all rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Notore Chemical Industries Plc",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

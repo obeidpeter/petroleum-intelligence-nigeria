@@ -1,0 +1,42 @@
+{
+  "id": "matsogo",
+  "name": "Matsogo field",
+  "aliases": ["Matsogo", "Amoji/Matsogo/Igbolo", "Matsogo marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ndokwa area, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Matsogo field outline in open data from 2014. It is not a surveyed point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.45326, 5.81173],
+  "operator": "Chorus Energy",
+  "status": "not-stated",
+  "description": "An onshore field that NUPRC also lists together with Amoji and Igbolo. The production forecast for the first half of 2025 names Chorus Energy as operator. It is a forecast from December 2024, so it does not show whether the field produces today.",
+  "evidence": [
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 11"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "The group name Amoji/Matsogo/Igbolo",
+      "date": "2026-11-01",
+      "locator": "Field derived from"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named MATSOGO",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, MATSOGO"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

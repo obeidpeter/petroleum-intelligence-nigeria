@@ -1,0 +1,46 @@
+{
+  "id": "utapate-terminal",
+  "name": "Utapate Terminal",
+  "aliases": [
+    "Utapate FSO",
+    "Utapate FSO terminal",
+    "Utapate export terminal",
+    "Utapate oil terminal"
+  ],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Eastern Niger Delta, offshore",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand off the coast near OML 13, which the terminal serves. None of the listed sources gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.65, 4.3],
+  "operator": "NNPC Exploration and Production, with Natural Oilfield Services",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A floating storage and offloading terminal for Utapate crude from OML 13. NNPC Exploration and Production runs the lease with Natural Oilfield Services, a Sterling Oil company. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row UTAPATE"
+    },
+    {
+      "source": "nnpc-utapate-crude",
+      "supports": "The Utapate crude terminal, OML 13 and its two operating companies"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "NNPC Exploration and Production applied for the Utapate FSO terminal establishment order",
+      "date": "2025-12-31",
+      "locator": "Section 2.5.5"
+    }
+  ],
+  "related": ["utapate"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

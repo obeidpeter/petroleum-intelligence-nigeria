@@ -1,0 +1,48 @@
+{
+  "id": "ailsa-craig-fso-okoro",
+  "name": "Ailsa Craig FSO (Okoro)",
+  "aliases": ["Ailsa Craig", "Ailsa Craig FSO", "Okoro terminal", "Okoro FSO", "Ex Ima Terminal"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Eastern Niger Delta, offshore",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "Placed at the vessel named Okoro Setu in open data from 2014, on the same point as the Okoro field record. The vessel there may have changed since.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [7.81732, 4.43534],
+  "operator": "Amni International Petroleum Development Company",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The floating storage vessel for crude from the Okoro field, operated by Amni International. NUPRC’s monthly output table lists the stream as Okoro (Ex Ima Terminal) and shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row OKORO (Ex Ima Terminal)"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Okoro crude listed against Amni’s Ailsa Craig FSO",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 1"
+    },
+    {
+      "source": "amni-okoro-setu",
+      "supports": "The field in OML 112 offshore and Amni as operator"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position of the vessel named OKORO SETU",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, OKORO SETU"
+    }
+  ],
+  "related": ["okoro"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

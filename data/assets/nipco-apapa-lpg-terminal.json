@@ -1,0 +1,35 @@
+{
+  "id": "nipco-apapa-lpg-terminal",
+  "name": "NIPCO Apapa LPG terminal",
+  "aliases": [
+    "NIPCO LPG",
+    "NIPCO LPG depot",
+    "NIPCO LPG terminal",
+    "NIPCO cooking gas depot",
+    "NIPCO gas terminal Apapa"
+  ],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Dockyard Road, Apapa, Lagos",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Apapa Quays, on the same point as the NIPCO Apapa terminal, because both company pages carry the Dockyard Road address. The terminal itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.38379, 6.4377],
+  "operator": "NIPCO",
+  "status": "not-stated",
+  "description": "A NIPCO terminal for cooking gas (LPG) that receives vessels at the Apapa jetty. The company says it opened in January 2009, added an LPG plant in 2017 and a propane tank and blending skid in 2023. The page is undated, so it does not show how the terminal is running today.",
+  "evidence": [
+    {
+      "source": "nipco-lpg",
+      "supports": "The terminal, the Apapa jetty and the dates of 2009, 2017 and 2023"
+    }
+  ],
+  "related": ["nipco-apapa-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}
