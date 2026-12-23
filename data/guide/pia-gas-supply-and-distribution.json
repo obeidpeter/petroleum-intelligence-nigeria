@@ -6,11 +6,15 @@
   "summary": "The Act separates three kinds of gas seller. Wholesalers sell in bulk, retailers sell compressed or liquefied gas, and distributors pipe gas to customers inside a set zone.",
   "paragraphs": [
     {
-      "text": "A wholesale gas supply licence lets the holder buy gas from any producer or third party and sell it to wholesale customers and gas distributors anywhere in Nigeria. A company that produces gas under a lease qualifies to apply.",
+      "text": "A wholesale gas supply licence lets the holder buy gas from any producer or third party and sell it to wholesale customers and gas distributors anywhere in Nigeria. A company that produces gas under a lease qualifies to apply. The 2024 guidelines of the Authority also accept others, such as holders of a gas processing licence and trading companies.",
       "cites": [
         {
           "source": "pia-2021",
           "locator": "Section 142"
+        },
+        {
+          "source": "nmdpra-wholesale-supply-guidelines-2024",
+          "locator": "Section 1.4, qualified persons"
         }
       ]
     },

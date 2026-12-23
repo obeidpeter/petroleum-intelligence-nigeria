@@ -7,8 +7,8 @@
   "related": ["environmental-remediation-fund", "nuprc"],
   "cites": [
     {
-      "source": "nosdra-oil-spill-monitor",
-      "locator": "Page \"About oil spills\""
+      "source": "nosdra-about-oil-spills",
+      "locator": "Process of reporting and cleaning up oil spills"
     }
   ]
 }

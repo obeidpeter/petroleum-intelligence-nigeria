@@ -6,7 +6,7 @@
   "summary": "An exploration licence lasts three years and a prospecting licence up to six or ten. A mining lease lasts up to 20 years and can be renewed.",
   "paragraphs": [
     {
-      "text": "An exploration licence lasts three years and can be renewed for three more. A prospecting licence lasts up to six years onshore and in shallow water, in two periods of three years. In deep offshore and frontier areas it lasts up to ten years, in two periods of five. The second period is optional.",
+      "text": "An exploration licence lasts three years and can be renewed for three more. A prospecting licence lasts up to six years onshore and in shallow water, in two periods of three years. In deep offshore and frontier areas it lasts up to ten years, in two periods of five. The second period is optional. The holder applies to the Commission for it at least three months before the first period ends.",
       "cites": [
         {
           "source": "pia-2021",
@@ -15,6 +15,10 @@
         {
           "source": "pia-2021",
           "locator": "Section 77(1) and (2)"
+        },
+        {
+          "source": "nuprc-conversion-regulations-2022",
+          "locator": "Regulations 8(1) and 11(3)"
         }
       ]
     },

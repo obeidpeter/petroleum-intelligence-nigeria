@@ -10,12 +10,12 @@
     "OSCP"
   ],
   "category": "safety",
-  "definition": "A contingency plan sets out what a company will do if there is a spill or a leak. NMDPRA’s environmental rules require licence holders to submit their spill or release contingency plan for review every year. They also provide for a yearly drill.",
+  "definition": "A contingency plan sets out what a company will do if there is a spill or a leak. NMDPRA’s environmental rules require licence and permit holders to submit their spill or release contingency plan for review in the last quarter of every year, so by 31 December. They also provide for a yearly drill, which NMDPRA schedules.",
   "related": ["oil-spill", "remediation", "safety-case"],
   "cites": [
     {
       "source": "nmdpra-environmental-regulations-2023",
-      "locator": "Regulation 26"
+      "locator": "Regulation 26(1) and (2)"
     }
   ]
 }

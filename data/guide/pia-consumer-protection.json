@@ -6,7 +6,7 @@
   "summary": "Fuel and gas suppliers must publish their terms, run a customer service desk and follow customer service codes. The NMDPRA receives and investigates complaints.",
   "paragraphs": [
     {
-      "text": "Licence holders must publish their terms of supply, including tariffs and prices. Privately negotiated prices are the exception. They must also hold a forum at least once a year where customers can raise concerns.",
+      "text": "Licence holders must publish their terms of supply, including tariffs and prices. Only tariffs and prices that were negotiated with the approval of the Authority are excepted. They must also hold a forum at least once a year where customers can raise concerns.",
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -15,6 +15,10 @@
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Regulation 123(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 122(4)"
         }
       ]
     },

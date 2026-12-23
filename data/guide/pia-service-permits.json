@@ -28,7 +28,7 @@
       ]
     },
     {
-      "text": "Both have three categories. General covers minor supplies, works and maintenance that need no special skill. Major and Specialised require technical skills that can be checked. The two regulators do not always put the same service in the same category. Calibration of underground tanks at filling stations, for example, is Specialised in the NUPRC guide and Major in the NMDPRA guide.",
+      "text": "Both have three categories. General covers minor supplies, works and maintenance that need no special skill. In the NMDPRA guide, supplies count as minor up to ₦500,000 at a time. Major and Specialised require technical skills that can be checked. The two regulators do not always put the same service in the same category. Calibration of underground tanks at filling stations, for example, is Specialised in the NUPRC guide and Major in the NMDPRA guide.",
       "cites": [
         {
           "source": "nuprc-service",
@@ -37,6 +37,19 @@
         {
           "source": "nmdpra-service",
           "locator": "Sections 2.2.1 to 2.2.3; Table 6-3, item 5"
+        }
+      ]
+    },
+    {
+      "text": "A permit is not always enough. The NMDPRA must also accredit the facilities of safety training centres, laboratories and waste services before they are used. Working in the midstream or downstream sector without a permit can cost up to ₦1,000,000, a suspension of up to one year, or both.",
+      "cites": [
+        {
+          "source": "nmdpra-service",
+          "locator": "Section 3.3.3"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 8"
         }
       ]
     },
