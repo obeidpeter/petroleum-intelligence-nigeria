@@ -37,7 +37,15 @@ function operation(q: string, window: Window, metrics: Metric[]): Operation {
     return 'rank';
   if (highest.test(q)) return 'max';
   if (lowest.test(q)) return 'min';
-  if (threshold.test(q)) return 'range';
+  if (threshold.test(q)) {
+    if (
+      !months.length &&
+      metrics.some((m) => m.unit === '%') &&
+      !/\b(?:months|how often|each month|monthly|which month)\b/.test(q)
+    )
+      return 'latest';
+    return 'range';
+  }
   if (average.test(q)) return 'mean';
   const share = metrics.some((metric) => metric.unit === '%');
   if (share && !changing.test(q)) return 'share';
@@ -135,7 +143,24 @@ function unsupported(q: string) {
 }
 
 export function series(ctx: Context): AskResponse | undefined {
-  const { q, data, now } = ctx;
+  const { data, now } = ctx;
+  // A fractional threshold is not a calendar quarter. Only convert a fraction
+  // with an explicit comparator and denominator. Keep the comparison strict.
+  const fractions: Record<string, number> = {
+    'a quarter': 25,
+    'one quarter': 25,
+    'a fifth': 20,
+    'one fifth': 20,
+    'a tenth': 10,
+    'one tenth': 10,
+    half: 50,
+    'one half': 50,
+    'three quarters': 75,
+  };
+  const q = ctx.q.replace(
+    /\b(above|below|over|under|higher than|lower than|more than|less than|exceed(?:ed|s)?) (a quarter|one quarter|a fifth|one fifth|a tenth|one tenth|half|one half|three quarters) of\b/g,
+    (_, comparison: string, part: string) => comparison + ' ' + fractions[part] + '% of',
+  );
   const measures = measuresIn(q);
   if (!measures.length) return;
   const metrics = measures.flatMap((id) => {
@@ -398,8 +423,7 @@ export function series(ctx: Context): AskResponse | undefined {
           block.label += ' (published months only)';
       }
     }
-    blocks.push(...computed);
-    blocks.push(...testLimit(q, metric, rows));
+    blocks.push(...testLimit(q, metric, rows), ...computed);
     if (candidate) {
       const tested = rows.find((r) => r.period === candidate);
       const wins =

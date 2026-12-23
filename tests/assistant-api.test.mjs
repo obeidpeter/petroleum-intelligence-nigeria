@@ -211,3 +211,23 @@ test('a founder’s budget is checked against startup and working capital', asyn
   assert.ok(a.lines.some((l) => l.text.includes('₦3,500,000') && /working capital/.test(l.text)));
   assert.ok(a.lines.some((l) => /illustrative/i.test(l.text)));
 });
+
+test('fractional thresholds refer to a share, not a calendar quarter', async () => {
+  const when = '2026-08';
+  const value = (id) => read('series/' + id).observations.find((o) => o.period === when).value;
+  const share = (100 * value('domestic')) / value('gas');
+  for (const [comparison, yes] of [
+    ['over a quarter', share > 25],
+    ['under 25%', share < 25],
+    ['more than half', share > 50],
+  ]) {
+    const a = await ask(
+      'Was the August 2026 volume sold domestically ' + comparison + ' of gross gas production?',
+    );
+    assert.deepEqual(a.query.measures, ['domestic-share']);
+    assert.deepEqual(a.query.periods, [when]);
+    assert.equal(a.lines[0].type, 'Threshold');
+    assert.ok(a.lines[0].text.startsWith(yes ? 'Yes.' : 'No.'));
+    assert.ok(Math.abs(a.blocks.find((b) => b.type === 'stat').value - share) < 1e-8);
+  }
+});

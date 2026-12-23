@@ -257,16 +257,18 @@ export function results(
 
 /** Apply limits only in the same unit as the displayed observations. */
 export const threshold =
-  /\b(above|below|over|under|broke|breaks?|surpass(?:ed|es)?|exceed(?:ed|s)?|higher than|lower than|more than|less than) ([\d,]+(?:\.\d+)?)\s*(kb\/d|mmscf|barrels per day|million (?:barrels (?:per|a) day|b\/d|bpd)|mb\/d|mbpd|bpd|bscf)\b/;
+  /\b(above|below|over|under|broke|breaks?|surpass(?:ed|es)?|exceed(?:ed|s)?|higher than|lower than|more than|less than) ([\d,]+(?:\.\d+)?)\s*(kb\/d|mmscf|barrels per day|million (?:barrels (?:per|a) day|b\/d|bpd)|mb\/d|mbpd|bpd|bscf|percent|%)(?![a-z])/;
 export function testLimit(q: string, metric: Metric, rows: Reading[]): Block[] {
   const limit = q.match(threshold);
   if (!limit || !rows.length) return [];
   const [, direction = '', number = '', unit = ''] = limit;
   const requested = /^million|^mb/.test(unit)
     ? 'million barrels per day'
-    : unit === 'bpd'
-      ? 'barrels per day'
-      : unit;
+    : unit === 'percent'
+      ? '%'
+      : unit === 'bpd'
+        ? 'barrels per day'
+        : unit;
   const value = Number(number.replaceAll(',', ''));
   if (!Number.isFinite(value) || metric.unit.toLowerCase() !== requested)
     return [text('Threshold', 'The threshold cannot be checked in this unit.')];
@@ -276,6 +278,24 @@ export function testLimit(q: string, metric: Metric, rows: Reading[]): Block[] {
     const tolerance = Number.EPSILON * 4 * Math.max(1, Math.abs(value), Math.abs(row.value));
     return low ? row.value < value - tolerance : row.value > value + tolerance;
   });
+  if (rows.length === 1 && rows[0])
+    return [
+      text(
+        'Threshold',
+        (matched.length ? 'Yes. ' : 'No. ') +
+          formatPeriod(rows[0].period) +
+          ' recorded ' +
+          displayValue(rows[0].value, metric.unit) +
+          ' ' +
+          metric.unit +
+          '. The requested test was ' +
+          (low ? 'below ' : 'above ') +
+          displayValue(value, metric.unit) +
+          ' ' +
+          metric.unit +
+          '.',
+      ),
+    ];
   const months =
     matched.length && matched.length < rows.length
       ? ' ' + matched.map((row) => formatPeriod(row.period)).join(', ') + '.'
