@@ -11,6 +11,7 @@
     "generate": "node scripts/generate.ts",
     "validate": "node scripts/validate.ts",
     "import": "node scripts/import.ts",
+    "check:links": "node scripts/check-links.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "npm run generate && eslint .",
