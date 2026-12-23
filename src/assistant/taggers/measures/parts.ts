@@ -130,8 +130,6 @@ function shareWords(readings: readonly Reading[], words: Words, names: MeasureNa
         const isJoined = /^(and|or)$/.test(words.text(at + step));
         if (!isJoined && !words.tokens[step < 0 ? at : at + 1]?.gap.includes(',')) break;
         at += isJoined ? 2 * step : step;
-        // "Rigs active, on standby and stacked"
-        if (step > 0 && words.text(at) === 'on') at++;
         const root = words.roots[at] as string;
         const known = names.loose.get(root) ?? [];
         const name = shared

@@ -105,6 +105,9 @@ export const synonyms: Record<string, string> = {
   'nigeria pump': 'nigeria produce',
   pumped: 'produced',
 
+  // "Rigs active, on standby and stacked" is a list of three
+  'on standby': 'standby',
+
   // Gas that is burnt off is flared, and what is sold abroad is exported
   'burn off': 'flare',
   'burnt off': 'flared',
