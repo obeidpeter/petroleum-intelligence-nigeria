@@ -1,6 +1,7 @@
 // What may be taken from each source, and whether the sources agree with each other.
-import type { Source, Table } from '../schema.ts';
+import type { Source } from '../schema.ts';
 import { fileOf, groupBy, type Folder, type Parsed, type Report } from './shared.ts';
+import { findSingles } from './single.ts';
 
 type Policy = Source['terms']['policy'];
 
@@ -74,48 +75,65 @@ export function checkTerms(data: Parsed, report: Report) {
     if (location.method === 'open-data-point') allowRows(location.source, file, 'location.source');
   }
 
-  const names = [data.states, data.assets, data.blocks].flatMap((records) =>
-    records.flatMap((record) => [
-      record.name,
-      ...('aliases' in record ? record.aliases : []),
-      ...('boundaryName' in record ? [record.boundaryName] : []),
-    ]),
-  );
-  const single = new Set(names.map((name) => name.toLowerCase()));
-  for (const table of data.tables)
-    if (sources.get(table.source)?.terms.policy === 'aggregates')
-      checkAggregates(table, single, report);
+  checkSingles(data, sources, report);
 }
 
-/** A first column with one of these names holds one row per place, company or incident. */
+/** A column of texts with one of these words holds one row per place, company or incident. */
 const singleRows =
-  /^(state|terminal|(crude )?stream|licen[cs]e|licen[cs]ee|lease|block|field|well|facility|plant|refinery|depot|station|company|operator|partner|incident|spill)( name)?$/i;
-/** The number of a licence or lease, such as "OML 118". */
-const licenceNumber = /^(OML|OPL|PML|PPL|PEL|PDL)\s*-?\d/i;
+  /\b(state|terminal|stream|licen[cs]e|licen[cs]ee|lease|block|field|well|facilit|plant|refiner|depot|station|compan|operator|partner|incident|spill)(s|y|ies)?\b/i;
+/** Unless it groups them: "Licence type", "Cause of the spill". */
+const grouping =
+  /\b(type|kind|category|class|group|size|status|stage|cause|terrain|basin|zone)s?\b/i;
 
-/** The terms of the source allow totals, averages and shares, but no row for one place or firm. */
-function checkAggregates(table: Table, single: Set<string>, report: Report) {
-  const file = fileOf('tables', table);
-  const refuse = (field: string, what: string) =>
+/**
+ * Terms with the policy "aggregates" allow totals, averages and shares, but no series and no row
+ * for one place, licence or company. A company that data/ does not name has to be found by eye.
+ */
+function checkSingles(data: Parsed, sources: ReadonlyMap<string, Source>, report: Report) {
+  const isStrict = (id: string | undefined) => sources.get(id ?? '')?.terms.policy === 'aggregates';
+  const strictReleases = new Set(
+    data.releases.filter(({ source }) => isStrict(source)).map(({ id }) => id),
+  );
+  const singleIn = findSingles(data);
+  const refuse = (file: string, field: string, what: string) =>
     report(
       file,
       field,
       `${what}, which the terms policy "aggregates" of the source does not allow`,
     );
-  const first = table.columns[0];
-  if (first && singleRows.test(first.label))
-    refuse('columns[0].label', `"${first.label}" means one row for each`);
-  table.columns.forEach(({ label }, index) => {
-    if (single.has(label.toLowerCase()))
-      refuse(`columns[${index}].label`, `"${label}" is a single state, asset or block`);
-  });
-  table.rows.forEach((row, index) =>
-    row.forEach((cell, column) => {
-      if (typeof cell !== 'string') return;
-      if (single.has(cell.toLowerCase()) || licenceNumber.test(cell))
-        refuse(`rows[${index}][${column}]`, `"${cell}" is a single state, asset, block or licence`);
-    }),
-  );
+  const checkTexts = (file: string, texts: Record<string, string | undefined>) => {
+    for (const [field, text = ''] of Object.entries(texts)) {
+      const single = singleIn(text);
+      if (single === undefined) continue;
+      const which = single === text ? '' : ` ("${single}")`;
+      refuse(file, field, `"${text}" names a single state, asset, licence or company${which}`);
+    }
+  };
+  const inOrder = (field: string, texts: readonly string[]) =>
+    Object.fromEntries(texts.map((text, index) => [`${field}[${index}]`, text]));
+
+  for (const series of data.series) {
+    const { id, name, shortName, aliases, source, observations } = series;
+    if (isStrict(source) || observations.some(({ release }) => strictReleases.has(release ?? '')))
+      checkTexts(fileOf('series', series), { id, name, shortName, ...inOrder('aliases', aliases) });
+  }
+  for (const table of data.tables) {
+    const { id, title, shortTitle, aliases, columns, rows, source, release } = table;
+    if (!isStrict(source) && !strictReleases.has(release)) continue;
+    const file = fileOf('tables', table);
+    checkTexts(file, { id, title, shortTitle, ...inOrder('aliases', aliases) });
+    columns.forEach(({ label, type }, index) => {
+      const field = `columns[${index}].label`;
+      checkTexts(file, { [field]: label });
+      if ((index === 0 || type === 'text') && singleRows.test(label) && !grouping.test(label))
+        refuse(file, field, `"${label}" means one row for each`);
+    });
+    rows.forEach((row, index) =>
+      row.forEach((cell, column) => {
+        if (typeof cell === 'string') checkTexts(file, { [`rows[${index}][${column}]`]: cell });
+      }),
+    );
+  }
 }
 
 /** One id for each publisher and for each address. */

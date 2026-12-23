@@ -1,0 +1,19 @@
+{
+  "id": "gas-utilisation",
+  "term": "Gas utilisation",
+  "aliases": ["gas utilization", "utilised gas", "utilized gas", "gas utilised", "gas utilized"],
+  "category": "gas",
+  "definition": "Gas that was put to a use and not flared. In the NUPRC table it is the sum of field use, domestic sales and export sales.",
+  "example": "In June 2026 it was 226,594.03 MMSCF, or 92.2% of the gas produced.",
+  "related": ["field-use", "gas-flaring", "shrinkage"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.6.2"
+    }
+  ]
+}

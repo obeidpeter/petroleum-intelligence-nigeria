@@ -2,8 +2,9 @@
   "checkedOn": "2026-12-23",
   "notes": {
     "reconciliation": "For October 2026, the latest NUPRC table records 1,687.71 thousand barrels per day for crude oil plus condensate, equivalent to 1,687,710 barrels per day. The October narrative attached “million barrels” to 1,687,710, which is inconsistent with the table. The pilot uses the table.",
-    "mapCoverage": "Selected publicly documented examples only. Absence from the map carries no inference about the existence of assets or local business demand. Asset existence and broad geography are source-confirmed. All display geometry is approximate. Asset marks use broad locality or regional anchors, and pipeline lines are schematic links between broad localities, with no operational alignment or facility coordinates.",
-    "routeEstimates": "Illustrative Nigerian-naira planning allowances prepared for this pilot. The ranges are the sum of the item assumptions below and reflect lean entry models. Supplier quotations and costs for any specific site or tender have yet to be confirmed. Replace allowances with three dated local quotes and the regulator's current fees before committing funds."
+    "mapCoverage": "Selected facilities that a published source documents. A place that is missing from the map may still exist. Every position is approximate: a mark stands at a point from open data, at a nearby town or where a description puts it, and each record says which. Pipeline lines are sketches between named places, not surveyed routes.",
+    "routeEstimates": "The amounts are planning allowances in naira, except published prices and fees taken from a schedule. Where every cost has an amount, the range is the sum of the items listed. Where a cost needs a local quote, no total is given. Get three dated quotes and check the regulator’s current fees before you commit money."
   },
-  "listedSources": ["oil-october", "mpr", "neiti", "nnpc"]
+  "listedSources": ["oil-october", "mpr", "neiti", "nnpc"],
+  "awaitingRelease": ["combined", "crude", "domestic", "gas"]
 }

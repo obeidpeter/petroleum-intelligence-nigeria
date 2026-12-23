@@ -1,0 +1,27 @@
+{
+  "id": "fuel-oil",
+  "term": "Fuel oil (LPFO)",
+  "aliases": [
+    "LPFO",
+    "fuel oil",
+    "low pour fuel oil",
+    "heavy fuel oil",
+    "HFO",
+    "residual fuel oil",
+    "black oil",
+    "bunker fuel"
+  ],
+  "category": "products",
+  "definition": "Fuel oil is the thick, heavy fuel made from what is left after lighter products are taken out of crude oil. Ships, power stations and factory boilers burn it. NMDPRA reports list it as LPFO, short for low pour fuel oil.",
+  "related": ["crude-distillation", "bitumen", "sulphur-in-fuel"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 468, fuel oil"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "October 2025 issue, Low Pour Fuel Oil"
+    }
+  ]
+}

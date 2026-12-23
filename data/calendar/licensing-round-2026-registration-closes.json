@@ -1,0 +1,20 @@
+{
+  "id": "licensing-round-2026-registration-closes",
+  "title": "2026 licensing round: registration closes",
+  "kind": "licensing",
+  "date": "2027-01-15",
+  "deadline": "by",
+  "appliesTo": "Companies that want to bid",
+  "certainty": "confirmed",
+  "text": "Applications must reach NUPRC through the portal by 4.30 p.m. West Africa Time. NUPRC must also have received the fees and the proof of payment by this day. If the money is still on its way, the application is invalid. The guidelines say that later applications are rejected. NUPRC can change the timetable.",
+  "cites": [
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Schedule A, item 2.3; paragraphs 11.3, 11.4 and 11.10"
+    },
+    {
+      "source": "nuprc-news-2026-round-timetable"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

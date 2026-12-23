@@ -1,0 +1,20 @@
+{
+  "id": "suppliers",
+  "label": "Suppliers and wholesale contacts",
+  "aliases": [
+    "supplier",
+    "suppliers",
+    "wholesaler",
+    "wholesale price",
+    "who can supply",
+    "where to buy LPG in bulk",
+    "dealer contacts"
+  ],
+  "reason": "The site keeps no list of suppliers and recommends none. The business routes say which costs need a quote and from whom.",
+  "nearest": [
+    {
+      "label": "Business routes",
+      "to": "business"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "non-associated-gas",
+  "term": "Non-associated gas",
+  "aliases": ["nag", "non associated gas", "nonassociated gas"],
+  "category": "gas",
+  "definition": "Natural gas from a reservoir that holds no significant quantity of crude oil. It is produced for its own sake and not as a by-product of oil.",
+  "example": "In June 2026 non-associated gas was 125,469.78 MMSCF, about 51% of all gas produced in Nigeria.",
+  "related": ["associated-gas", "natural-gas", "reservoir"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    }
+  ]
+}

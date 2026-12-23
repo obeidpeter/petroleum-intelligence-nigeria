@@ -1,0 +1,40 @@
+{
+  "id": "omotosho-ii-power-station-nipp",
+  "name": "Omotosho II Power Station (NIPP)",
+  "aliases": ["Omotosho II", "Omotosho 2", "Omotosho NIPP", "Omotosho Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Omotosho, Ondo",
+  "states": ["ondo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point that has no stated origin and is also given for Omotosho I. It lies about 7 km east of Omotosho town.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [4.71061, 6.73569],
+  "operator": "Omotosho Generation Company Limited (NDPHC)",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station at Omotosho, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Omotosho_2",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Omotosho Generation Co. Ltd as the licence holder, the site (Omotosho II) and gas as the fuel"
+    },
+    {
+      "source": "ndphc-generation",
+      "supports": "Omotosho in Ondo State among the plants of the company"
+    }
+  ],
+  "related": ["omotosho-i-power-station"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

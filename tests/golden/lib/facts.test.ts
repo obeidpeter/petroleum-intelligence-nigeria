@@ -38,7 +38,9 @@ test('value rules compute from the figures', () => {
     [{ fn: 'max', measure: 'oil', over }, 300],
     [{ fn: 'min', measure: 'oil', over }, 100],
     [{ fn: 'sum', measure: 'oil', over }, 760],
-    [{ fn: 'mean', measure: 'oil', over }, 190],
+    // Weighted by 31, 28, 30 and 31 days. The simple average would be 190.
+    [{ fn: 'mean', measure: 'oil', over }, (160 * 31 + 200 * 28 + 100 * 30 + 300 * 31) / 120],
+    [{ fn: 'mean', measure: 'gas', over }, 60],
     [{ fn: 'nth', n: 2, order: 'desc', measure: 'oil', over }, 200],
     [{ fn: 'nth', n: 2, order: 'asc', measure: 'oil', over }, 160],
     [{ fn: 'diff', a: at('2025-04'), b: at('2025-02') }, -100],
@@ -74,16 +76,20 @@ test('a rule that data/ cannot answer is an error', () => {
 });
 
 test('derived measures cover the months both inputs have', () => {
-  const series = (unit: string, values: [string, number][]) => ({ unit, values: new Map(values) });
+  const series = (unit: string, quantity: string, values: [string, number][]) => ({
+    unit,
+    quantity,
+    values: new Map(values),
+  });
   const all = withDerived({
-    combined: series('kb/d', [
+    combined: series('kb/d', 'rate', [
       ['2025-01', 200],
       ['2025-02', 300],
     ]),
-    crude: series('kb/d', [['2025-01', 150]]),
+    crude: series('kb/d', 'rate', [['2025-01', 150]]),
   });
-  assert.deepEqual(all['condensate'], series('kb/d', [['2025-01', 50]]));
-  assert.deepEqual(all['condensate-share'], series('%', [['2025-01', 25]]));
+  assert.deepEqual(all['condensate'], series('kb/d', 'rate', [['2025-01', 50]]));
+  assert.deepEqual(all['condensate-share'], series('%', 'share', [['2025-01', 25]]));
   assert.equal(all['domestic-share'], undefined);
 });
 
@@ -94,4 +100,19 @@ test('the real data can be read', () => {
   const low = { fn: 'data', file: 'routes/lpg-distribution', path: 'startup.low' } as const;
   const high = { ...low, path: 'startup.high' };
   assert.ok(evaluate(low, real) < evaluate(high, real));
+});
+
+test('an assistant that is asked about some months is graded on those', () => {
+  const folder = fileURLToPath(new URL('../../../data', import.meta.url));
+  const all = readFacts(folder).measures;
+  const some = readFacts(
+    folder,
+    (series, period) => series !== 'gas' && period >= '2026-03' && period <= '2026-04',
+  ).measures;
+  const months = (measure = '') => [...(some[measure]?.values.keys() ?? [])];
+  assert.deepEqual(months('combined'), ['2026-03', '2026-04']);
+  assert.deepEqual(months('condensate'), ['2026-03', '2026-04']);
+  assert.deepEqual([months('gas'), months('domestic-share')], [[], []]);
+  assert.equal(some['crude']?.values.get('2026-03'), all['crude']?.values.get('2026-03'));
+  assert.ok((all['combined']?.values.size ?? 0) > 2);
 });

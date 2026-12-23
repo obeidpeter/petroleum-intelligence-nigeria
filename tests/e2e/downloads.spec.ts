@@ -12,9 +12,10 @@ async function save(page: Page, button: string) {
   return { name: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
 }
 
-/** Reads CSV in which every cell is quoted. */
+/** Reads CSV that starts with a byte order mark and in which every cell is quoted. */
 const parseCsv = (text: string) =>
   text
+    .replace(/^\uFEFF/, '')
     .split('\r\n')
     .filter(Boolean)
     .map((line) => line.slice(1, -1).split('","'));
@@ -28,6 +29,8 @@ test('the CSV file holds every month of the chosen series', async ({ page }) => 
     await page.getByLabel('Measure').selectOption(id);
     const file = await save(page, 'Export chart CSV');
     expect(file.name).toBe(`petroleum-${id}.csv`);
+    // Without the mark, Excel shows signs such as the naira sign wrongly.
+    expect(file.text.charAt(0)).toBe('\uFEFF');
     const [columns = [], ...lines] = parseCsv(file.text);
     const records = lines.map((cells) =>
       Object.fromEntries(columns.map((column, index) => [column, cells[index]])),

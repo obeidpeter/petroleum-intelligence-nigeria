@@ -18,6 +18,13 @@ export function checkTables({ tables, fees, releases }: Parsed, report: Report) 
     const release = releases.find(({ id }) => id === table.release);
     if (release && release.source !== table.source)
       tell('release', `"${release.id}" is a file of "${release.source}", not of "${table.source}"`);
+    const day = table.asOf?.slice(0, 7) ?? '';
+    const { from, to } = table.covers ?? { from: day, to: day };
+    if (release && (from < release.covers.from || to > release.covers.to))
+      tell(
+        table.covers ? 'covers' : 'asOf',
+        `is outside the months that "${release.id}" covers (${release.covers.from} to ${release.covers.to})`,
+      );
     checkUnique(
       table.columns.map((column) => column.id),
       (index, id) => tell(`columns[${index}].id`, `"${id}" is used twice`),

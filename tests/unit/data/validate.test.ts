@@ -36,6 +36,8 @@ const release: Entity.Release = {
   covers: { from: '2025-01', to: '2025-01' },
   extractor: 'publisher',
 };
+const withRelease = (edit: Partial<Entity.Release>) => (files: DataFiles) =>
+  (files['releases/oil-2025.json'] = { ...release, ...edit });
 const feeTable: Entity.FeeTable = {
   id: 'registry-fees',
   title: 'Fees',
@@ -92,6 +94,7 @@ const table: Entity.Table = {
   group: 'Licences',
   aliases: [],
   source: 'oil',
+  release: release.id,
   asOf: '2025-01-01',
   description: 'Test table.',
   notes: [],
@@ -121,7 +124,13 @@ const withRecord =
 const withBlock = withRecord('blocks', block);
 const withEvent = withRecord('calendar', event);
 const withSection = withRecord('guide', section);
-const withTable = withRecord('tables', table);
+/** The table, with the release it is from. */
+const withTable =
+  (edit: Partial<Entity.Table> | ((item: Entity.Table) => unknown) = {}) =>
+  (files: DataFiles) => {
+    files['releases/oil-2025.json'] ??= release;
+    withRecord('tables', table)(edit)(files);
+  };
 /** The fee table, with terms that allow it and a permit that refers to its row. */
 const withFees =
   (edit: Partial<Entity.FeeTable> | ((item: Entity.FeeTable) => unknown) = {}) =>
@@ -279,6 +288,17 @@ const faults: Fault[] = [
     inFile<Entity.Site>('site.json')((site) => site.listedSources.push('nope')),
     /site\.json, listedSources\[0\]: unknown source "nope"/,
   ],
+  [
+    'one of several fees of a permit',
+    (files) => {
+      withFees()(files);
+      shop(({ permits: [permit] }) => {
+        delete permit!.fee;
+        permit!.fees = ['basic', 'nope'].map((id) => ({ table: 'registry-fees', row: id }));
+      })(files);
+    },
+    /permits\[0\]\.fees\[1\]\.row: registry-fees has no row "nope"/,
+  ],
   ['the row of a fee', withFees((fees) => (fees.rows[0]!.id = 'other')), /has no row "basic"/],
   [
     'the fee of a guide section',
@@ -412,17 +432,82 @@ const faults: Fault[] = [
   [
     'a table with a row for a state',
     withTable((item) => (item.rows[1]![0] = 'Rivers')),
-    /rows\[1\]\[0\]: "Rivers" is a single state/,
+    /rows\[1\]\[0\]: "Rivers" names a single state/,
   ],
   [
     'a table with a row for a lease',
     withTable((item) => (item.rows[1]![0] = 'OML 118')),
-    /rows\[1\]\[0\]: "OML 118" is a single/,
+    /rows\[1\]\[0\]: "OML 118" names a single/,
   ],
   [
     'a table with a column for an asset',
     withTable((item) => (item.columns[1]!.label = 'Alpha')),
-    /columns\[1\]\.label: "Alpha" is a single/,
+    /columns\[1\]\.label: "Alpha" names a single/,
+  ],
+  [
+    'a table with a row for a state under a longer name',
+    withTable((item) => (item.rows[1]![0] = 'RIVERS STATE')),
+    /rows\[1\]\[0\]: "RIVERS STATE" names a single .* \("Rivers"\), which the terms/,
+  ],
+  [
+    'a table with a row for a company',
+    withTable((item) => (item.rows[1]![0] = 'Delta Drilling Ltd')),
+    /rows\[1\]\[0\]: "Delta Drilling Ltd" names a single state, asset, licence or company/,
+  ],
+  [
+    'a table with a heading in the plural',
+    withTable((item) => (item.columns[0]!.label = 'Terminals and streams')),
+    /columns\[0\]\.label: "Terminals and streams" means one row for each/,
+  ],
+  [
+    'a table with the operator in another column',
+    withTable((item) => Object.assign(item.columns[3]!, { label: 'Main operator', type: 'text' })),
+    /columns\[3\]\.label: "Main operator" means one row for each/,
+  ],
+  [
+    'a table about one state',
+    withTable({ title: 'Licences in Rivers' }),
+    /licences-by-type\.json, title: "Licences in Rivers" names a single/,
+  ],
+  [
+    'a series for one asset',
+    gas((series) => (series.name = 'Petrol from the Alpha terminal')),
+    /gas\.json, name: "Petrol from the Alpha terminal" names a single .* \("Alpha terminal"\)/,
+  ],
+  [
+    'a series that is known by the name of an asset',
+    gas((series) => series.aliases.push('alpha output')),
+    /gas\.json, aliases\[0\]: "alpha output" names a single .* \("Alpha"\)/,
+  ],
+  [
+    'a series for one state',
+    gas((series) => (series.shortName = 'Rivers')),
+    /gas\.json, shortName: "Rivers" names a single/,
+  ],
+  [
+    'a series for one lease',
+    (files) => {
+      const own = { id: 'oml-118', name: 'A', shortName: 'B' };
+      files['series/oml-118.json'] = { ...(files['series/gas.json'] as Entity.Series), ...own };
+    },
+    /oml-118\.json, id: "oml-118" names a single/,
+  ],
+  [
+    'a series with figures from another source, for one asset',
+    (files) => {
+      files['sources/open.json'] = {
+        ...(files['sources/gas.json'] as Entity.Source),
+        id: 'open',
+        url: 'https://publisher.example/open',
+        terms: { ...(files['sources/gas.json'] as Entity.Source).terms, policy: 'publish' },
+      };
+      withRelease({ covers: { from: '2025-01', to: '2025-03' } })(files);
+      gas((series) => {
+        Object.assign(series, { source: 'open', name: 'Alpha' });
+        for (const item of series.observations) item.release = release.id;
+      })(files);
+    },
+    /gas\.json, name: "Alpha" names a single/,
   ],
   [
     'a capacity from a link-only source',
@@ -619,6 +704,15 @@ const faults: Fault[] = [
     /startup: a route has both startup and workingCapital, or neither/,
   ],
   [
+    'a permit with one fee and with several',
+    (files) => {
+      withFees()(files);
+      const fee = { table: 'registry-fees', row: 'basic' };
+      shop((r) => (r.permits[0]!.fees = [fee, fee]))(files);
+    },
+    /permits\[0\]\.fees: takes the place of "fee"/,
+  ],
+  [
     'two permits in one place',
     shop((r) => r.permits.push({ ...r.permits[0]!, id: 'other' })),
     /permits\[1\]\.order: the place 1 is taken twice/,
@@ -680,10 +774,53 @@ const faults: Fault[] = [
   [
     'the release of another source',
     (files) => {
-      files['releases/oil-2025.json'] = { ...release, source: 'gas' };
-      withTable({ release: release.id })(files);
+      withRelease({ source: 'gas' })(files);
+      withTable()(files);
     },
     /release: "oil-2025" is a file of "gas", not of "oil"/,
+  ],
+  [
+    'a table without its release',
+    withTable((item) => Reflect.deleteProperty(item, 'release')),
+    /licences-by-type\.json, release: is missing/,
+  ],
+  [
+    'a table of a day after its release',
+    withTable({ asOf: '2025-02-01' }),
+    /asOf: is outside the months that "oil-2025" covers \(2025-01 to 2025-01\)/,
+  ],
+  [
+    'a table of months outside its release',
+    withTable((item) => {
+      delete item.asOf;
+      item.covers = { from: '2024-12', to: '2025-01' };
+    }),
+    /covers: is outside the months that "oil-2025" covers/,
+  ],
+
+  // Releases
+  [
+    'a file downloaded before the months it covers',
+    withRelease({ retrievedOn: '2024-12-31' }),
+    /oil-2025\.json, retrievedOn: 2024-12-31 is before the last month the file covers \(2025-01\)/,
+  ],
+  [
+    'a file downloaded after the last check',
+    withRelease({ retrievedOn: '2025-04-03' }),
+    /retrievedOn: 2025-04-03 is after the last check of the data \(2025-04-02\)/,
+  ],
+  [
+    'a file downloaded before it was published',
+    withRelease({ publisherDate: '2025-04-03' }),
+    /publisherDate: 2025-04-03 is after the download on 2025-04-02/,
+  ],
+  [
+    'two releases of one file',
+    (files) => {
+      withRelease({})(files);
+      files['releases/oil-copy.json'] = { ...release, id: 'oil-copy' };
+    },
+    /oil-copy\.json, sha256: is the same file as "oil-2025"/,
   ],
   [
     'a section of the law without a source',
@@ -701,18 +838,43 @@ const faults: Fault[] = [
   [
     'an event without a day',
     withEvent((item) => delete item.yearly),
-    /annual-return\.json, date: needs a date, a day of the year or a rule/,
+    /annual-return\.json, date: needs a date, a day of the year or the month, or a rule/,
   ],
   ['a day that no year has', withEvent({ yearly: '02-30' }), /yearly: is not a day of the year/],
   [
     'an event on two days',
-    withEvent({ date: '2025-01-30' }),
-    /yearly: is another day than the date/,
+    withEvent({ date: '2025-01-31' }),
+    /date: takes the place of "yearly" and "monthly"/,
+  ],
+  [
+    'an event of every month and every year',
+    withEvent({ monthly: { day: 31 } }),
+    /date: takes the place of "yearly" and "monthly"/,
+  ],
+  [
+    'a day that no month has',
+    withEvent((item) => {
+      delete item.yearly;
+      item.monthly = { day: 32 };
+    }),
+    /monthly\.day: /,
   ],
   [
     'an event that ends before it starts',
     withEvent({ date: '2025-01-31', endDate: '2025-01-01' }),
     /endDate: needs a date, and is not before it/,
+  ],
+
+  // Topics
+  [
+    'a series that a topic says is not covered',
+    gas((series) => series.aliases.push('Price')),
+    /topics\/prices\.json, aliases: "price" is also a name in series\/gas\.json, so the site covers it/,
+  ],
+  [
+    'a table that a topic says is not covered',
+    withTable({ shortTitle: 'Prices' }),
+    /topics\/prices\.json, aliases: "prices" is also a name in tables\/licences-by-type\.json/,
   ],
 
   // Figures
@@ -744,7 +906,7 @@ const faults: Fault[] = [
   [
     'an unknown unit',
     crude((series) => (series.unit = 'kbd')),
-    /unit: "kbd" is not one of kb\/d, MMSCF/,
+    /unit: "kbd" is not one of kb\/d, mb\/d, MMSCF/,
   ],
   [
     'a unit of another quantity',
@@ -808,6 +970,18 @@ const faults: Fault[] = [
     },
     /crude\.json, 2025-02: the figure names no release/,
   ],
+  [
+    'a new series without releases',
+    (files) => {
+      (files['site.json'] as Entity.Site).awaitingRelease = ['combined', 'crude', 'domestic'];
+    },
+    /series\/gas\.json, observations: the figures name no release; load them from their file/,
+  ],
+  [
+    'an unknown series that waits for its release',
+    (files) => (files['site.json'] as Entity.Site).awaitingRelease?.push('coal'),
+    /site\.json, awaitingRelease\[4\]: unknown series "coal"/,
+  ],
 ];
 
 const problemsOf = (files: DataFiles, today?: string): string[] => {
@@ -852,7 +1026,10 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
 
 test('dates that lie ahead are not limited', () => {
   const files = makeFiles();
-  withEvent({ yearly: '01-31', date: '2999-01-31' })(files);
+  withEvent((item) => {
+    delete item.yearly;
+    item.date = '2999-01-31';
+  })(files);
   withFees({ effectiveOn: '2999-01-01' })(files);
   alpha((asset) => (asset.reviewBy = '2999-01-01'))(files);
   assert.deepEqual(problemsOf(files, '2025-04-02'), []);
@@ -877,9 +1054,9 @@ test('one record of every kind passes', () => {
   withStatutoryCost()(files);
   withEvent()(files);
   withSection()(files);
+  withRelease({ covers: { from: '2025-01', to: '2025-03' } })(files);
   withTable({ covers: { from: '2025-01', to: '2025-03' } })(files);
   change<Entity.Table>(files, 'tables/licences-by-type.json', (item) => delete item.asOf);
-  files['releases/oil-2025.json'] = release;
   files['sources/rounds.json'] = {
     ...(files['sources/oil.json'] as Entity.Source),
     id: 'rounds',
@@ -897,6 +1074,22 @@ test('one record of every kind passes', () => {
     evidence(asset).date = '2025-01-31';
   })(files);
   assert.deepEqual(problemsOf(files), []);
+});
+
+test('the site may name a web page or a mail address as its contact', () => {
+  const problemsWith = (address: string) => {
+    const files = makeFiles();
+    change<Entity.Site>(files, 'site.json', (site) => {
+      site.contact = { label: 'Report a mistake', url: address };
+    });
+    return problemsOf(files);
+  };
+  for (const address of ['https://site.example/contact', 'mailto:desk@site.example'])
+    assert.deepEqual(problemsWith(address), []);
+  for (const address of ['http://site.example', 'mailto:', 'mailto:a@site.example?cc=b@c.example'])
+    assert.deepEqual(problemsWith(address), [
+      'site.json, contact.url: is not an https address or a mailto address',
+    ]);
 });
 
 test('a route may leave out its totals when a cost is a quote', () => {

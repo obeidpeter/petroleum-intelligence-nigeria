@@ -1,0 +1,19 @@
+{
+  "id": "flow-station",
+  "term": "Flow station",
+  "aliases": ["flowstation", "flow stations", "flowstations"],
+  "category": "production",
+  "definition": "A plant in or near an oil field that receives the output of many wells through small pipes and separates the oil, gas and water. The Petroleum Industry Act places the point where output is measured for royalty just after the flow station, unless the field development plan sets another point.",
+  "example": "Seplat Energy describes flow stations with separators at its Ohaji South and Jisike fields.",
+  "related": ["oil-field", "associated-gas", "export-terminal"],
+  "cites": [
+    {
+      "source": "seplat-eastern-assets",
+      "locator": "Oil operations"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, measurement point"
+    }
+  ]
+}

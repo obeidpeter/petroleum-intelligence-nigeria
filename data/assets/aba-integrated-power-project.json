@@ -1,0 +1,50 @@
+{
+  "id": "aba-integrated-power-project",
+  "name": "Aba Integrated Power Project",
+  "aliases": [
+    "Aba IPP",
+    "Geometric Power",
+    "Geometric Power plant",
+    "Aba power plant",
+    "Aba power station"
+  ],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Osisioma, Aba, Abia",
+  "states": ["abia"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Osisioma, where the company says the plant is. The plant itself is not surveyed: Wikidata gives a point about 7 km away.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.32235, 5.15979],
+  "operator": "Geometric Power Aba Limited",
+  "capacity": {
+    "value": 188,
+    "unit": "MW",
+    "basis": "First phase, as stated by the company. The NERC licence is for less",
+    "asOf": "2026-09-11",
+    "source": "geometric-gas-supply-2026"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-09-11",
+  "description": "A gas-fired power plant that supplies the Aba area through its own distribution network, run by Geometric Power Aba. On 11 September 2026 the company said that gas supply had resumed after maintenance at its supplier and that power was coming back.",
+  "evidence": [
+    {
+      "source": "geometric-gas-supply-2026",
+      "supports": "Return of gas supply and power, the location and the capacity"
+    },
+    {
+      "source": "geometric-power",
+      "supports": "The plant with its own distribution area around Aba"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Geometric Power Aba Limited as the licence holder, the site (Aba) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

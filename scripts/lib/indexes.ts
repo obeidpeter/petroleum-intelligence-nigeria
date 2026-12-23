@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { isId } from '../../src/shared/ids.ts';
 
 /** In these folders every subfolder is one feature with an index.ts or index.tsx. */
-export const featureFolders = ['src/web/pages', 'src/assistant/intents', 'scripts/ingest'];
+export const featureFolders = [
+  'src/web/pages',
+  'src/assistant/intents',
+  'src/assistant/taggers',
+  'src/data/publish',
+  'scripts/ingest',
+];
 
 /**
  * Writes index.gen.ts in each feature folder. Its default export maps the name of each subfolder

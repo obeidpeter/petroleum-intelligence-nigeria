@@ -1,0 +1,24 @@
+{
+  "id": "opac-home",
+  "title": "OPAC Refineries: home page",
+  "shortLabel": "OPAC home page",
+  "publisher": "OPAC Refineries",
+  "publisherId": "opac",
+  "kind": "reference",
+  "url": "https://opacrefineries.com/",
+  "published": "No date shown on the page",
+  "geography": "Delta State",
+  "gaps": "The page shows no date. The capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://opacrefineries.com/, https://opacrefineries.com/about-us/, https://opacrefineries.com/the-refinery/.",
+    "attribution": "OPAC Refineries",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

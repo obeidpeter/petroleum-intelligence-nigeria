@@ -1,0 +1,24 @@
+{
+  "id": "sabotage-spill",
+  "term": "Sabotage spill",
+  "aliases": [
+    "sabotage",
+    "third party spill",
+    "third-party interference",
+    "vandalism",
+    "pipeline vandalism",
+    "sabotage and theft"
+  ],
+  "category": "safety",
+  "definition": "A sabotage spill is one that the joint visit puts down to damage or theft by other people, and not to equipment failure or corrosion. The cause is what the visit agreed, and it can be disputed. NOSDRA says that the company still has to clean up.",
+  "related": ["oil-spill", "crude-theft", "remediation", "nosdra"],
+  "cites": [
+    {
+      "source": "nosdra-about-oil-spills",
+      "locator": "Causes of oil spills"
+    },
+    {
+      "source": "nosdra-oil-spill-monitor"
+    }
+  ]
+}

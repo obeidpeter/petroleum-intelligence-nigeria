@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { check, describeProblem } from '../../../src/data/validate.ts';
+import type { Entity } from '../../../src/shared/types.ts';
+import { change, makeFiles } from '../../fixtures/data.ts';
+
+const row = (id: string, amount: number): Entity.FeeRow => ({
+  id,
+  group: 'All',
+  item: id,
+  amount,
+  currency: 'NGN',
+  printed: `N${amount}`,
+  locator: 'page 1',
+});
+const table: Entity.FeeTable = {
+  id: 'licences',
+  title: 'Licences',
+  authority: 'Registry',
+  source: 'registry',
+  status: 'start-date-unconfirmed',
+  retrievedOn: '2025-04-02',
+  rows: [
+    row('small', 100),
+    row('small-processing', 10),
+    row('large-fee', 200),
+    row('large-service-charge', 20),
+  ],
+};
+const paid = (id: string, fee: string, option: string): Entity.Route['costs'][number] => ({
+  id,
+  label: id,
+  basis: 'statutory',
+  fee: { table: 'licences', row: fee },
+  when: { choice: 'size', option },
+});
+
+/** The problems of a shop with a small and a large licence, after a change. */
+function problemsAfter(edit: (route: Required<Entity.Route>) => unknown = () => {}): string[] {
+  const files = makeFiles();
+  files['fees/licences.json'] = structuredClone(table);
+  change<Entity.Source>(files, 'sources/registry.json', (source) => {
+    source.terms.policy = 'aggregates';
+  });
+  change<Entity.Route>(files, 'routes/shop.json', (route) => {
+    delete route.startup;
+    delete route.workingCapital;
+    delete route.workingCapitalBasis;
+    route.choices = [
+      {
+        id: 'size',
+        label: 'Size of the shop',
+        pick: 'one',
+        options: [
+          { id: 'small', label: 'Small' },
+          { id: 'large', label: 'Large' },
+        ],
+        start: ['small'],
+      },
+    ];
+    route.costs = [
+      paid('small-licence', 'small', 'small'),
+      paid('small-licence-processing', 'small-processing', 'small'),
+      paid('large-licence', 'large-fee', 'large'),
+      paid('large-licence-charge', 'large-service-charge', 'large'),
+      { id: 'rent', label: 'Rent', basis: 'quote', note: 'Ask owners.' },
+    ];
+    edit(route as Required<Entity.Route>);
+  });
+  return check(files).problems.map(describeProblem);
+}
+
+test('a route with choices passes', () => {
+  assert.deepEqual(problemsAfter(), []);
+});
+
+test('several options may apply, or none', () => {
+  for (const start of [[], ['small'], ['small', 'large']])
+    assert.deepEqual(
+      problemsAfter(({ choices }) => Object.assign(choices[0]!, { pick: 'any', start })),
+      [],
+    );
+});
+
+const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, problem: RegExp][] =
+  [
+    [
+      'a total beside choices',
+      (route) => (route.startup = { low: 1, high: 2 }),
+      /choices: a route with a total has no choices/,
+    ],
+    [
+      'an option without a cost',
+      ({ choices }) => choices[0]!.options.push({ id: 'huge', label: 'Huge' }),
+      /choices\[0\]\.options\[2\]: no cost belongs to "huge"/,
+    ],
+    [
+      'two starts for one option',
+      ({ choices }) => (choices[0]!.start = ['small', 'large']),
+      /choices\[0\]\.start: one option applies, so it needs one option, not 2/,
+    ],
+    [
+      'no start for one option',
+      ({ choices }) => (choices[0]!.start = []),
+      /choices\[0\]\.start: one option applies, so it needs one option, not 0/,
+    ],
+    [
+      'a start that is no option',
+      ({ choices }) => (choices[0]!.start = ['huge']),
+      /choices\[0\]\.start\[0\]: there is no option "huge"/,
+    ],
+    [
+      'two choices with one id',
+      ({ choices }) => choices.push(choices[0]!),
+      /choices\[1\]\.id: "size" is used twice/,
+    ],
+    [
+      'two options with one id',
+      ({ choices }) => choices[0]!.options.push({ id: 'small', label: 'Smaller' }),
+      /choices\[0\]\.options\[2\]\.id: "small" is used twice/,
+    ],
+    [
+      'a cost of no choice',
+      ({ costs }) => (costs[4]!.when = { choice: 'place', option: 'small' }),
+      /costs\[4\]\.when\.choice: there is no choice "place"/,
+    ],
+    [
+      'a cost of no option',
+      ({ costs }) => (costs[4]!.when = { choice: 'size', option: 'huge' }),
+      /costs\[4\]\.when\.option: "size" has no option "huge"/,
+    ],
+    [
+      'an optional cost without a note',
+      ({ costs }) => (costs[0]!.optional = true),
+      /costs\[0\]\.note: an optional cost needs a note that says when/,
+    ],
+    [
+      'a fee without its processing charge',
+      ({ costs }) => costs.splice(1, 1),
+      /costs\[0\]\.fee: "small-processing" is paid with this fee/,
+    ],
+    [
+      'a processing charge of another option',
+      ({ costs }) => (costs[1]!.when = { choice: 'size', option: 'large' }),
+      /costs\[1\]\.fee: "small" is paid with this fee/,
+    ],
+    [
+      'a service charge that always applies',
+      ({ costs }) => delete costs[3]!.when,
+      /costs\[2\]\.fee: "large-service-charge" is paid with this fee/,
+    ],
+  ];
+
+for (const [name, edit, problem] of faults)
+  test(`${name} is refused`, () => {
+    const problems = problemsAfter(edit);
+    assert.ok(
+      problems.some((item) => problem.test(item)),
+      `Found: ${problems.join('; ') || 'nothing'}`,
+    );
+  });

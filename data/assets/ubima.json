@@ -1,0 +1,35 @@
+{
+  "id": "ubima",
+  "name": "Ubima field",
+  "aliases": ["Ubima", "Ubima marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ubima, Ikwerre, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Ubima town. The field itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.90262, 5.11967],
+  "operator": "All Grace Energy",
+  "status": "not-stated",
+  "description": "An onshore field operated by All Grace Energy. NUPRC’s production forecast for the first half of 2025 lists it. It is a forecast from December 2024, so it does not show whether the field produces today.",
+  "evidence": [
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 5"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ubima town",
+      "locator": "Entry 2339256"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

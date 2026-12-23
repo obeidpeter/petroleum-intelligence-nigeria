@@ -1,0 +1,20 @@
+{
+  "id": "nmdpra-flaring-logs",
+  "title": "Gas flaring logs to NMDPRA",
+  "kind": "filing",
+  "monthly": {
+    "day": 21
+  },
+  "deadline": "by",
+  "rule": "Within 21 days of the end of each month",
+  "appliesTo": "Midstream and downstream licence and permit holders",
+  "certainty": "confirmed",
+  "text": "Licence and permit holders keep a daily log of gas flared in their facilities and send it to NMDPRA.",
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 70(1)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

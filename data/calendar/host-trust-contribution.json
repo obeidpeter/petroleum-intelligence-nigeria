@@ -1,0 +1,25 @@
+{
+  "id": "host-trust-contribution",
+  "title": "Host community trust: 3% yearly contribution",
+  "kind": "levy",
+  "deadline": "by",
+  "rule": "Once a year; the wording gives no clear date",
+  "appliesTo": "Settlors of host community trusts",
+  "certainty": "expected",
+  "text": "Each settlor pays its trust 3% of its operating expenditure of the year before in the area concerned. The first payment falls within one month of the start of the fund. For later years the regulation says “within three months to the end of each year”, which can be read in more than one way, so no date is shown. If it means the last three months of the year, the last day is 31 December. The settlor also sends NUPRC an audited yearly report on this spending, and the date for it has the same unclear words.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 240(2)"
+    },
+    {
+      "source": "nuprc-host-community-regulations-2022",
+      "locator": "Regulation 24(1) and (9)"
+    },
+    {
+      "source": "nmdpra-host-community-regulations-2024",
+      "locator": "Regulation 24(4)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

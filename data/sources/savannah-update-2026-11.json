@@ -1,0 +1,28 @@
+{
+  "id": "savannah-update-2026-11",
+  "title": "Savannah Energy: operational and financial update, 30 November 2026",
+  "shortLabel": "Savannah update, November 2026",
+  "publisher": "Savannah Energy",
+  "publisherId": "savannah",
+  "kind": "news",
+  "url": "https://www.savannah-energy.com/application/files/7117/9602/2390/2026_11_30_Operational_and_Financial_Update_FINAL.pdf",
+  "catalogue": "https://www.savannah-energy.com/operations/hydrocarbons/nigeria/",
+  "published": "30 November 2026",
+  "publishedOn": "2026-11-30",
+  "period": "January to October 2026",
+  "geography": "Nigeria",
+  "gaps": "A company update with unaudited figures, which are not repeated here.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "Such materials may not be copied save to the extent necessary to view them online.",
+    "termsUrl": "https://www.savannah-energy.com/terms-use/",
+    "attribution": "Savannah Energy",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

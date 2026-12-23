@@ -1,0 +1,19 @@
+{
+  "id": "shrinkage",
+  "term": "Shrinkage",
+  "aliases": ["gas shrinkage", "shrinkage gas"],
+  "category": "gas",
+  "definition": "In the NUPRC gas table, the part of the gas produced that was neither utilised nor flared. The table does not explain it. In general the word means a loss of volume in treatment, such as when gas leaves a liquid or the liquid cools.",
+  "example": "In June 2026 it was 2,525.28 MMSCF, about 1% of production. NUPRC marks shrinkage for July and August 2026 as provisional.",
+  "related": ["gas-utilisation", "gas-flaring", "provisional-figure"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "onrr-reporter-glossary",
+      "locator": "Shrinkage"
+    }
+  ]
+}

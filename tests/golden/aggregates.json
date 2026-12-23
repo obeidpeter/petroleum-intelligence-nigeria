@@ -44,7 +44,7 @@
       "periods": { "year": 2026 },
       "values": [{ "fn": "mean", "measure": "combined", "over": { "year": 2026 } }]
     },
-    "note": "Simple mean of the published monthly averages, with the number of months stated. Settled: weighting by days gives a slightly different figure and is not accepted, because the reply must say it is a simple mean."
+    "note": "Mean of the published daily rates weighted by the days in each month, which is the average daily output. The reply states the number of months and that it is weighted."
   },
   {
     "id": "aggregates-004",

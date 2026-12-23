@@ -1,10 +1,13 @@
 // Checks data/ in two passes: each file against its schema, then the files against each other.
 import type { z } from 'zod';
+import { checkBalances } from './checks/balances.ts';
+import { checkChoices } from './checks/choices.ts';
 import { checkDates } from './checks/dates.ts';
 import { checkGuides } from './checks/guides.ts';
 import { checkAssets, checkLayers, checkStates } from './checks/map.ts';
 import { checkNames } from './checks/names.ts';
 import { checkReferences, checkUse, findReferences } from './checks/references.ts';
+import { checkReleases } from './checks/releases.ts';
 import { checkRoutes } from './checks/routes.ts';
 import { checkSeries } from './checks/series.ts';
 import type { Folder, Ids, Kind, Parsed, Report } from './checks/shared.ts';
@@ -77,10 +80,13 @@ export function check(files: DataFiles, today = latestDay()): Checked {
   checkLayers(data, report);
   checkAssets(data, report);
   checkRoutes(data, report);
+  checkChoices(data, report);
+  checkReleases(data, report);
   checkTables(data, report);
   checkGuides(data, report);
   checkSeries(data, ids, report);
   checkDates(data, today, report);
+  checkBalances(data, report);
 
   // Without problems, every single file is present.
   return problems.length ? { problems, unused } : { data: data as Data, problems, unused };

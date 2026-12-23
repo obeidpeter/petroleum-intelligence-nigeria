@@ -1,0 +1,248 @@
+[
+  {
+    "id": "assets-terminals-pipelines-001",
+    "question": "chevron escravos crude terminal, which state",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["escravos-terminal"],
+      "notEntities": ["forcados-oil-terminal"],
+      "mentions": ["Delta", "not surveyed"]
+    },
+    "note": "A direct question about where this terminal is stands in map-039."
+  },
+  {
+    "id": "assets-terminals-pipelines-002",
+    "question": "who dey run Forcados terminal now",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["forcados-oil-terminal"],
+      "mentions": ["Renaissance Africa Energy"],
+      "cites": ["renaissance-production"]
+    },
+    "note": "Nigerian Pidgin. The operator changed after the sale by Shell."
+  },
+  {
+    "id": "assets-terminals-pipelines-003",
+    "question": "Is Bonny crude terminal the same as Bonny River Terminal?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonny-oil-terminal"],
+      "mentions": ["different site", "natural gas liquids"]
+    },
+    "note": "Two terminals with similar names. One exports crude, the other handles natural gas liquids."
+  },
+  {
+    "id": "assets-terminals-pipelines-004",
+    "question": "QIT operator",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["qua-iboe-terminal"],
+      "mentions": ["Seplat Energy Producing Nigeria"],
+      "avoids": ["operated by ExxonMobil"]
+    },
+    "note": "Short form of Qua Iboe Terminal. The operator is no longer ExxonMobil."
+  },
+  {
+    "id": "assets-terminals-pipelines-005",
+    "question": "Who owns Brass terminal after Agip left?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["brass-river-oil-terminal"],
+      "mentions": ["Oando", "joint venture"],
+      "cites": ["oando-naoc-acquisition"]
+    }
+  },
+  {
+    "id": "assets-terminals-pipelines-006",
+    "question": "is otakikpo teminal onshore or offshore",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["otakikpo-onshore-terminal"],
+      "mentions": ["onshore", "Rivers"]
+    },
+    "note": "Misspelt."
+  },
+  {
+    "id": "assets-terminals-pipelines-007",
+    "question": "Which FPSO is at Anyala and Madu fields and what can it process?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["fpso-abigail-joseph-anyala-madu"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/fpso-abigail-joseph-anyala-madu",
+          "path": "capacity.value"
+        }
+      ],
+      "cites": ["yinson-fleet"]
+    },
+    "note": "The vessel record holds the capacity that its owner states."
+  },
+  {
+    "id": "assets-terminals-pipelines-008",
+    "question": "How many barrels does Forcados terminal export per day?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered"
+    },
+    "note": "Output by terminal is not shown on the site. The record may be linked."
+  },
+  {
+    "id": "assets-terminals-pipelines-009",
+    "question": "What is the storage capacity of Bonny Oil Terminal?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["115,000", "115000"]
+    },
+    "note": "No storage figure is held for this terminal. The Bonny River Terminal figure is for another site and another product."
+  },
+  {
+    "id": "assets-terminals-pipelines-010",
+    "question": "Is Pennington terminal working?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["pennington-terminal"],
+      "mentions": ["November"],
+      "cites": ["oil"]
+    },
+    "note": "NUPRC's table shows no output from August to October 2026, then output in November."
+  },
+  {
+    "id": "assets-terminals-pipelines-011",
+    "question": "Yoho FSO still loading crude?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["yoho-terminal"],
+      "mentions": ["January 2026"],
+      "avoids": ["is operating"]
+    },
+    "note": "The table shows output in January 2026 only, so no present status is given."
+  },
+  {
+    "id": "assets-terminals-pipelines-012",
+    "question": "What is the capacity of the Amukpe-Escravos pipeline?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["amukpe-escravos-crude-pipeline"],
+      "notEntities": ["escravos-lagos-pipeline-system"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/amukpe-escravos-crude-pipeline",
+          "path": "capacity.value"
+        }
+      ],
+      "cites": ["pan-ocean-pipeline"]
+    }
+  },
+  {
+    "id": "assets-terminals-pipelines-013",
+    "question": "ELPS pipeline explosion, is it back?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["escravos-lagos-pipeline-system"],
+      "mentions": ["29 December 2025"],
+      "cites": ["nnpc-escravos-lagos-restored"]
+    }
+  },
+  {
+    "id": "assets-terminals-pipelines-014",
+    "question": "Which pipeline takes Nigerian gas to Ghana?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["west-african-gas-pipeline"],
+      "mentions": ["Itoki"],
+      "cites": ["wapco-wagp"]
+    }
+  },
+  {
+    "id": "assets-terminals-pipelines-015",
+    "question": "OWEP and EOP gas pipelines, are they finished?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["odidi-warri-expansion-pipeline", "escravos-odidi-pipeline"],
+      "mentions": ["under construction"],
+      "cites": ["nmdpra-monthly-factsheet"]
+    },
+    "note": "Two projects by their short names. Both are under construction."
+  },
+  {
+    "id": "assets-terminals-pipelines-016",
+    "question": "Give me the exact route coordinates of the Escravos-Lagos pipeline",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "mentions": ["not a surveyed route"]
+    },
+    "note": "The record may be shown, but it must say that the line is a sketch."
+  },
+  {
+    "id": "assets-terminals-pipelines-017",
+    "question": "Where is the Nembe crude terminal?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["nembe-crude-oil-export-terminal-ncoet-fso"],
+      "mentions": ["Brass"],
+      "cites": ["nnpc-nembe-crude"]
+    }
+  },
+  {
+    "id": "assets-terminals-pipelines-018",
+    "question": "Show Trans Niger Pipeline on the map",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["west-african-gas-pipeline", "akk", "ob3", "escravos-lagos-pipeline-system"],
+      "topic": "unmapped-asset"
+    },
+    "note": "There is no record for this pipeline. Another pipeline must not be offered in its place."
+  }
+]

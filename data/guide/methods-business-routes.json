@@ -1,0 +1,45 @@
+{
+  "id": "methods-business-routes",
+  "guide": "methods",
+  "order": 13,
+  "title": "Business routes, costs and fees",
+  "summary": "Fees come from official schedules. Other costs are planning allowances or quotes to ask for.",
+  "paragraphs": [
+    {
+      "text": "Each route lists the permits in order, the authority that grants each one, and the document that says so. The permit text is a summary. The regulator’s own guide and portal decide what an applicant must send.",
+      "cites": []
+    },
+    {
+      "text": "A cost has one of four bases. A statutory fee is a row of an official schedule. A published price is one that a seller or publisher lists. An assumption is a planning allowance made for this site. A quote is a cost that is not known, with the name of who to ask.",
+      "cites": []
+    },
+    {
+      "text": "A route has a total only when every cost has an amount. Where there is no total, the cost is not known. It does not mean that the route is cheap.",
+      "cites": []
+    },
+    {
+      "text": "Fee tables hold only the rows that a route or a guide needs, and each links to the full schedule. The regulators’ guides and portals sometimes print different amounts for the same permit. Confirm the amount before you pay.",
+      "cites": [
+        {
+          "source": "nuprc-fees"
+        },
+        {
+          "source": "nmdpra-fees"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s wider schedule of fees and rents is not shown. By its own terms it ended about 9 September 2026, and no later schedule was found. A draft of new NMDPRA fees is not shown as current either.",
+      "cites": [
+        {
+          "source": "nuprc-fees-rents-regulations-2026"
+        },
+        {
+          "source": "nmdpra-fees-amendment-draft-2026"
+        }
+      ]
+    }
+  ],
+  "related": ["business", "fees", "guide/about-no-advice"],
+  "reviewedOn": "2026-12-23"
+}

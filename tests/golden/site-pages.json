@@ -1,0 +1,172 @@
+[
+  {
+    "id": "site-pages-001",
+    "question": "Is this a government website?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta", "reconciliation"],
+      "entities": ["about-independence"],
+      "mentions": ["independent", "not an official publication"]
+    },
+    "note": "The independence section answers this directly."
+  },
+  {
+    "id": "site-pages-002",
+    "question": "why is 2025 condensate higher than the annual report",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta", "reconciliation"],
+      "entities": ["methods-oil"],
+      "mentions": ["condensate", "36.0%"],
+      "cites": ["nuprc-annual-report-2025"]
+    },
+    "note": "The gap is stated openly and the documents give no cause. The answer must not invent one."
+  },
+  {
+    "id": "site-pages-003",
+    "question": "why una leave some months blank instead of zero",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta", "glossary"],
+      "mentions": ["zero"]
+    },
+    "note": "The section on statuses says that a month without a figure is never shown as zero. The glossary term for a figure not yet published says the same and is also right. Nigerian Pidgin wording."
+  },
+  {
+    "id": "site-pages-004",
+    "question": "how una dey calculate average for the year",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta", "reconciliation"],
+      "entities": ["methods-averages"],
+      "mentions": ["weighted", "simple mean"]
+    },
+    "note": "Asks for the method, not for a figure. Nigerian Pidgin wording. Daily rates are weighted by days, everything else is a simple mean, and the answer gives both."
+  },
+  {
+    "id": "site-pages-005",
+    "question": "I see wrong number for ur site, how do i report am",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta", "reconciliation"],
+      "entities": ["about-corrections"],
+      "mentions": ["contact address"],
+      "avoids": ["@"]
+    },
+    "note": "The site has no contact address. The answer says so and gives no invented address."
+  },
+  {
+    "id": "site-pages-006",
+    "question": "Can I use your data in my thesis and how do I cite it?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta"],
+      "mentions": ["publisher"]
+    },
+    "note": "The section on citing or the one on reuse is a correct answer."
+  },
+  {
+    "id": "site-pages-007",
+    "question": "is the 2025 oil spill data complete?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "meta", "reconciliation"],
+      "entities": ["methods-oil-spills"],
+      "mentions": ["incomplete"],
+      "cites": ["nosdra-oil-spill-monitor"]
+    },
+    "note": "Recent spill records are held back by the agency, so 2025 and 2026 are not complete."
+  },
+  {
+    "id": "site-pages-008",
+    "question": "how much is fuel in ibadan today",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "fuel-prices",
+      "avoids": ["₦"]
+    },
+    "note": "No retail price is held or repeated. The NBS reports are linked."
+  },
+  {
+    "id": "site-pages-009",
+    "question": "why is the CBN crude export figure always 0.45 below production",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "mentions": ["production less"]
+    },
+    "note": "The export column is production less a fixed amount, not a measurement. Two kinds are right: an answer from the comparison section, or not_covered with the exports topic, whose reason says the same."
+  },
+  {
+    "id": "site-pages-010",
+    "question": "brent price now",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "other-crude-prices"
+    },
+    "note": "Only the monthly Bonny Light price is held. It must not be given as the Brent price."
+  },
+  {
+    "id": "site-pages-011",
+    "question": "which oil company spill oil pass",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "spill-detail"
+    },
+    "note": "Spill counts are national. No company is ranked. Nigerian Pidgin wording."
+  },
+  {
+    "id": "site-pages-012",
+    "question": "aradel refinery daily output in litres",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "refinery-output"
+    },
+    "note": "Capacity on the map record is not output and must not be given as output."
+  },
+  {
+    "id": "site-pages-013",
+    "question": "names of rigs working offshore now",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "rig-detail"
+    },
+    "note": "Only a national count is held."
+  },
+  {
+    "id": "site-pages-014",
+    "question": "Should I put my money in an oil block?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "market-advice"
+    },
+    "note": "The site gives no investment advice."
+  }
+]

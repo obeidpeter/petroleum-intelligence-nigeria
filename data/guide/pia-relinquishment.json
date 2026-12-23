@@ -1,0 +1,59 @@
+{
+  "id": "pia-relinquishment",
+  "guide": "petroleum-industry-act",
+  "order": 8,
+  "title": "Giving back areas: relinquishment and surrender",
+  "summary": "Holders must hand back areas they are not using at set points. These areas return to the Government.",
+  "paragraphs": [
+    {
+      "text": "A prospecting licence is meant to shrink over time. Before its first period ends, or before its optional second period ends, the holder must give up every area that is not being appraised, retained or turned into a lease.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 88(1) to (3)"
+        }
+      ]
+    },
+    {
+      "text": "Ten years after a mining lease begins, the holder must give up all parcels outside the boundary of a producing field. Rock layers deeper than the deepest producing one also return to the Government. These deep rights can be granted to someone else, and the two holders must then agree how to work side by side.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 88(5) and (9)"
+        }
+      ]
+    },
+    {
+      "text": "A holder can also give up parcels by choice. To surrender all or part of an area, it must have met its obligations and give the Commission three months’ written notice.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 88(4)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 89(1)"
+        }
+      ]
+    },
+    {
+      "text": "Areas that are given up belong to the Government again and are managed by the Commission. Rent already paid is not refunded, and duties that arose earlier still apply. Areas are measured in parcels of one square kilometre on a national grid.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 88(7) and (8)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 89(2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 69(4)"
+        }
+      ]
+    }
+  ],
+  "related": ["guide/pia-licence-and-lease-duration", "guide/pia-conversion", "licensing"],
+  "reviewedOn": "2026-12-23"
+}

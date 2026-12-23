@@ -1,0 +1,25 @@
+{
+  "id": "von-abuja-power-inspection",
+  "title": "TCN Team Inspects Abuja Independent Power Plant",
+  "shortLabel": "Voice of Nigeria on the Abuja plant",
+  "publisher": "Voice of Nigeria",
+  "publisherId": "von",
+  "kind": "news",
+  "url": "https://von.gov.ng/tcn-team-inspects-abuja-independent-power-plant/",
+  "published": "19 February 2026",
+  "publishedOn": "2026-02-19",
+  "geography": "Nigeria",
+  "gaps": "A news report of one site visit. The commissioning date in it is a plan.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://von.gov.ng/ and the article. Footer: \"© VOICE OF NIGERIA 2026\".",
+    "attribution": "Voice of Nigeria",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

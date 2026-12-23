@@ -1,7 +1,8 @@
 // A small made-up data folder. The figures are round so that expected results are easy to check.
+import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { publicDataset } from '../../src/data/dataset.ts';
+import { toPublicShape } from '../../src/data/dataset.ts';
 import { validate, type DataFiles } from '../../src/data/validate.ts';
 import type { Boundaries, Dataset, Entity } from '../../src/shared/types.ts';
 
@@ -83,6 +84,7 @@ const site: Entity.Site = {
     routeEstimates: 'Test estimate.',
   },
   listedSources: [],
+  awaitingRelease: ['combined', 'crude', 'domestic', 'gas'],
 };
 
 const states: Entity.State[] = [
@@ -254,8 +256,8 @@ export const makeFiles = (): DataFiles =>
     'topics/prices.json': prices,
   });
 
-/** What the worker serves for the made-up data. */
-export const makeDataset = (): Dataset => publicDataset(validate(makeFiles()));
+/** The made-up data in the shape of /data/public.json. */
+export const makeDataset = (): Dataset => toPublicShape(validate(makeFiles()));
 
 /** The states of the made-up data, as the worker serves them. */
 export const makeBoundaries = (): Boundaries => validate(makeFiles()).boundaries;
@@ -268,6 +270,44 @@ export function change<Content>(
 ): void {
   if (!Object.hasOwn(files, path)) throw new Error(`There is no ${path}`);
   edit(files[path] as Content);
+}
+
+/** Gives each series and table without a release one, as if it had been loaded from a file. */
+export function addReleases(files: DataFiles): DataFiles {
+  const { checkedOn: retrievedOn } = files['site.json'] as Entity.Site;
+  const add = (id: string, source: string, covers: Entity.Release['covers']) => {
+    const release: Entity.Release = {
+      id: `test-${id}`,
+      source,
+      title: `Test file of ${id}`,
+      fileUrl: `https://publisher.example/${id}.pdf`,
+      sha256: createHash('sha256').update(id).digest('hex'),
+      bytes: 1,
+      mediaType: 'application/pdf',
+      retrievedOn,
+      covers,
+      extractor: 'test',
+    };
+    files[`releases/${release.id}.json`] = release;
+    return release.id;
+  };
+  for (const [path, content] of Object.entries(files)) {
+    if (path.startsWith('series/')) {
+      const { id, source: from, observations } = content as Entity.Series;
+      const figures = observations.filter((row) => row.value !== null && !row.release);
+      const [first, last] = [figures[0], figures.at(-1)];
+      if (!first || !last) continue;
+      const release = add(id, from, { from: first.period, to: last.period });
+      for (const row of figures) row.release = release;
+    }
+    if (path.startsWith('tables/')) {
+      const table = content as Entity.Table;
+      const month = table.asOf?.slice(0, 7) ?? '';
+      table.release ??= add(table.id, table.source, table.covers ?? { from: month, to: month });
+    }
+  }
+  change<Entity.Site>(files, 'site.json', (item) => delete item.awaitingRelease);
+  return files;
 }
 
 export async function writeDataFiles(folder: string, files: DataFiles): Promise<void> {

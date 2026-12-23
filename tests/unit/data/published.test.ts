@@ -7,8 +7,9 @@ import { publicDataset } from '../../../src/data/dataset.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import { validate, type DataFiles } from '../../../src/data/validate.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { change } from '../../fixtures/data.ts';
+import { addReleases, change } from '../../fixtures/data.ts';
 import { grow } from '../../fixtures/grow.ts';
+import { publicScope } from '../../fixtures/public-scope.ts';
 
 const published = await readDataFiles(join(root, 'data'));
 
@@ -111,6 +112,18 @@ test('the published data is valid', () =>
     [],
   ));
 
+test('only the first series may still wait for their releases, and only while they do', () => {
+  const { awaitingRelease = [] } = published['site.json'] as Entity.Site;
+  for (const id of awaitingRelease) {
+    assert.ok(publicScope.series.includes(id), `load the files of "${id}"; it cannot wait`);
+    const { observations } = published[`series/${id}.json`] as Entity.Series;
+    assert.ok(
+      observations.some(({ value, release }) => value !== null && !release),
+      `take "${id}" off the list in site.json`,
+    );
+  }
+});
+
 for (const [name, edit, problem] of faults)
   test(`the published data cannot hold ${name}`, () => {
     const problems = problemsOf(edit);
@@ -118,35 +131,73 @@ for (const [name, edit, problem] of faults)
   });
 
 test('no figure of any published series can be one billion', () => {
-  for (const [path, content] of Object.entries(published)) {
-    if (!path.startsWith('series/')) continue;
-    (content as Entity.Series).observations.forEach(({ value, period }, index) => {
-      if (value === null) return;
-      const problems = problemsOf((files) =>
-        change<Entity.Series>(files, path, (series) => {
-          (series.observations[index] as Entity.Observation).value = 1e9;
-        }),
-      );
+  const lengths = Object.entries(published).map(([path, content]) =>
+    path.startsWith('series/') ? (content as Entity.Series).observations.length : 0,
+  );
+  // The figures of one place in every series are changed together, which is much faster.
+  for (let index = 0; index < Math.max(...lengths); index++) {
+    const changed: string[] = [];
+    const problems = problemsOf((files) => {
+      for (const [path, content] of Object.entries(files)) {
+        if (!path.startsWith('series/')) continue;
+        const { observations } = content as Entity.Series;
+        const row = observations[index];
+        // A single figure cannot be compared with another one.
+        if (
+          typeof row?.value !== 'number' ||
+          observations.filter(({ value }) => value !== null).length < 2
+        )
+          continue;
+        row.value = 1e9;
+        // A note lets a figure differ from the one before it.
+        for (const item of observations) delete item.note;
+        changed.push(path);
+      }
+    });
+    for (const path of changed)
       assert.ok(
         problems.some((problem) => problem.startsWith(path)),
-        `${path}, ${period}: no problem was found`,
+        `${path}, figure ${index + 1}: no problem was found`,
       );
-    });
   }
 });
 
-test('one more route and asset and another year of figures pass', () => {
-  const count = (files: DataFiles) => {
-    const { founders, gis, metrics } = publicDataset(validate(files));
-    const months = Object.values(metrics).map((metric) => metric.rows.length);
-    return [founders.routes.length, gis.assets.length, ...months];
-  };
-  const files = structuredClone(published);
+test('the public dataset stays the same when records are added', () => {
+  const dataset = (files: DataFiles) => publicDataset(validate(files));
+  const before = dataset(structuredClone(published));
+  const { gis, founders, glossary, metrics } = before;
+  assert.deepEqual(Object.keys(metrics).toSorted(), publicScope.series);
+  for (const { rows } of Object.values(metrics)) assert.equal(rows[0]?.period, publicScope.month);
+  assert.deepEqual(gis.assets.map(({ id }) => id).toSorted(), publicScope.assets);
+  assert.deepEqual(founders.routes.map(({ id }) => id).toSorted(), publicScope.routes);
+  assert.equal(glossary.length, publicScope.glossary.length);
+
+  // With releases, as every series has them once its files are loaded.
+  const files = addReleases(structuredClone(published));
+  assert.deepEqual(dataset(structuredClone(files)), before);
   grow(files);
-  const [routes, assets, ...months] = count(structuredClone(published)) as [
-    number,
-    number,
-    ...number[],
-  ];
-  assert.deepEqual(count(files), [routes + 1, assets + 1, ...months.map((length) => length + 12)]);
+  const add = <Content extends { id: string }>(path: string, edit: Partial<Content>) => {
+    const copy = { ...(structuredClone(files[path]) as Content), ...edit };
+    files[`${path.split('/')[0]}/${copy.id}.json`] = copy;
+  };
+  const publisher = { publisher: 'Test publisher', publisherId: 'test-publisher' };
+  for (const id of ['test-cited', 'test-listed'])
+    add<Entity.Source>('sources/oil.json', {
+      ...publisher,
+      id,
+      title: `Test ${id}`,
+      shortLabel: `Test ${id}`,
+      url: `https://publisher.example/${id}`,
+    });
+  const cites = [{ source: 'test-cited' }];
+  add<Entity.Term>(paths.term, { id: 'test-term', term: 'Test term', aliases: [], cites });
+  add<Entity.Series>('series/gas.json', {
+    id: 'test-series',
+    name: 'Test series',
+    shortName: 'Test series',
+    aliases: [],
+    source: 'test-cited',
+  });
+  change<Entity.Site>(files, 'site.json', (site) => site.listedSources.push('test-listed'));
+  assert.deepEqual(dataset(files), before);
 });

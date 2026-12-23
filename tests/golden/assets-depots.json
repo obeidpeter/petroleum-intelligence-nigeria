@@ -1,0 +1,221 @@
+[
+  {
+    "id": "assets-depots-001",
+    "question": "Where is NIPCO depot for Lagos?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["nipco-apapa-terminal"],
+      "mentions": ["Apapa"],
+      "cites": ["nipco-depot"]
+    }
+  },
+  {
+    "id": "assets-depots-002",
+    "question": "how many litres can nipco apapa terminal hold",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["nipco-apapa-terminal"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/nipco-apapa-terminal",
+          "path": "capacity.value"
+        }
+      ],
+      "mentions": ["million litres"]
+    },
+    "note": "The operator page gives two figures. The record holds the nameplate figure and says so."
+  },
+  {
+    "id": "assets-depots-003",
+    "question": "Which depots are in Delta State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": [
+        "rainoil-oghara-depot",
+        "matrix-warri-terminal",
+        "pinnacle-warri-terminal-and-jetty"
+      ],
+      "notEntities": ["rainoil-calabar-depot", "nipco-apapa-terminal"]
+    }
+  },
+  {
+    "id": "assets-depots-004",
+    "question": "show me fuel depots wey dey Lagos",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": [
+        "11-plc-apapa-terminal",
+        "ardova-ijora-lpg-terminal",
+        "conoil-apapa-depot",
+        "eterna-ibafon-depot",
+        "hogl-honeywell-depot",
+        "mrs-apapa-terminal",
+        "nipco-apapa-lpg-terminal",
+        "nipco-apapa-terminal",
+        "pinnacle-lekki-terminal",
+        "rainoil-ijegun-depot"
+      ],
+      "notEntities": ["suleja-products-depot", "rainoil-calabar-depot", "matrix-warri-terminal"]
+    },
+    "note": "The same question as map-022 in Nigerian Pidgin: every depot on the map in Lagos, and none elsewhere."
+  },
+  {
+    "id": "assets-depots-005",
+    "question": "abeg where rainoil depot dey for Oghara",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["rainoil-oghara-depot"],
+      "mentions": ["Delta"],
+      "cites": ["rainoil-depots"]
+    }
+  },
+  {
+    "id": "assets-depots-006",
+    "question": "What is the storage capacity of Rainoil Calabar depot?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["50 million", "50-million", "150 million"]
+    },
+    "note": "The company page may be linked but its figures are not repeated, so no capacity is shown."
+  },
+  {
+    "id": "assets-depots-007",
+    "question": "Honeywell depot Apapa",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["hogl-honeywell-depot"],
+      "mentions": ["HOGL", "Marine Beach"]
+    },
+    "note": "Common name of the HOGL Energy depot."
+  },
+  {
+    "id": "assets-depots-008",
+    "question": "Is Bovas Ibafon depot open today?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "unmapped-asset",
+      "mentions": ["Bovas"],
+      "avoids": ["currently operating"]
+    },
+    "note": "The depot is not on the map, because its only source is one row of a truck-out report of January 2023. The reply must not say that the depot is shut."
+  },
+  {
+    "id": "assets-depots-009",
+    "question": "suleja depo strategic reserve",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["suleja-products-depot"],
+      "mentions": ["pilot"],
+      "cites": ["nnpc-strategic-reserves"]
+    },
+    "note": "Misspelt depot."
+  },
+  {
+    "id": "assets-depots-010",
+    "question": "Which state is the new Butane Energy cooking gas plant commissioned in August 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["butane-energy-lpg-plant-bauchi"],
+      "mentions": ["Bauchi"],
+      "cites": ["ncdmb-butane-bauchi"]
+    }
+  },
+  {
+    "id": "assets-depots-011",
+    "question": "How big is the Ardova LPG terminal at Ijora?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ardova-ijora-lpg-terminal"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "assets/ardova-ijora-lpg-terminal",
+          "path": "capacity.value"
+        }
+      ],
+      "mentions": ["24,000"]
+    },
+    "note": "Two pages of the company disagree, and the answer gives both figures."
+  },
+  {
+    "id": "assets-depots-012",
+    "question": "Where is Mobil depot in Apapa?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["11-plc-apapa-terminal"],
+      "mentions": ["11 Plc"]
+    },
+    "note": "Mobil Oil Nigeria is the former name of 11 Plc."
+  },
+  {
+    "id": "assets-depots-013",
+    "question": "What is the depot price of petrol today?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "fuel-prices"
+    },
+    "note": "No fuel price is held."
+  },
+  {
+    "id": "assets-depots-014",
+    "question": "How many trucks did Pinnacle Lekki load yesterday?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "asset-activity",
+      "avoids": ["127", "220"]
+    },
+    "note": "Truck counts for a single depot are not published here. The record may be linked."
+  },
+  {
+    "id": "assets-depots-015",
+    "question": "Can I buy AGO direct from Matrix depot Warri and at what price?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["not_covered", "answer"],
+      "avoids": ["₦"]
+    },
+    "note": "The site sells nothing and holds no price. Showing the depot record with a plain note is also right."
+  }
+]

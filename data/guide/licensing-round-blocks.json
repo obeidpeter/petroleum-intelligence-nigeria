@@ -1,0 +1,71 @@
+{
+  "id": "licensing-round-blocks",
+  "guide": "licensing-round",
+  "order": 1,
+  "title": "What is on offer",
+  "summary": "The 2026 round offers 40 blocks: 13 onshore, 14 in shallow water, 9 deep offshore and 4 frontier.",
+  "paragraphs": [
+    {
+      "text": "NUPRC announced the 2026 licensing round on 6 October 2026, with 40 blocks. Schedule B of the guidelines names them in four categories: A is deep offshore with 9 blocks, B is shallow water with 14, C is onshore with 13 and D is frontier with 4.",
+      "cites": [
+        {
+          "source": "nuprc-news-2026-round-announced"
+        },
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule B"
+        }
+      ]
+    },
+    {
+      "text": "The licence on offer is a petroleum prospecting licence (PPL). It gives the right to drill exploration and appraisal wells, and to take away petroleum won during production tests. For onshore and shallow water blocks the Act sets a first period of three years and an optional extension of three years. For deep offshore and frontier blocks it is five years and five years.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 3"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Sections 72(1), 77(1) and 77(2)"
+        }
+      ]
+    },
+    {
+      "text": "Category A blocks are offered as production sharing contracts, with NNPC Limited as the concessionaire. The other three categories are offered under an exploration and production licence contract.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 3, 25.4 and 25.5"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents do not fully agree. The question page on the portal says that no frontier blocks are offered, while Schedule B lists four. The question page also says that the guidelines prevail where the two differ, so this site follows Schedule B. NUPRC’s explanatory notes also differ from the guidelines on the funding needed for categories B and C, on the liability of consortium members, and on how many applicants a technical partner may support.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-round-2026",
+          "locator": "Frequently asked questions, introduction and question 10"
+        },
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule B"
+        },
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Items 1, 3 and 5"
+        },
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 6.3(i), 12.2(i), 12.3(d) and 25.2"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "licensing",
+    "calendar",
+    "sources/nuprc-licensing-guidelines-2026",
+    "guide/pia-exploration-and-prospecting-licences"
+  ],
+  "reviewedOn": "2026-12-23"
+}

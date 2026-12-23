@@ -1,0 +1,50 @@
+{
+  "id": "ebendo-obodeti",
+  "name": "Ebendo-Obodeti field",
+  "aliases": [
+    "Ebendo",
+    "Obodeti",
+    "Ebendo/Obodeti",
+    "Obodugwa",
+    "Obodugwa/Obodeti",
+    "Ebendo marginal field"
+  ],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ndokwa West area, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Obodugwa field outline, the former name, in open data from 2014. It is not a surveyed point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.36047, 5.68355],
+  "operator": "Energia",
+  "status": "not-stated",
+  "description": "An onshore field formerly called Obodugwa/Obodeti. NUPRC’s production forecast for the first half of 2025 lists it, with Energia as operator. It is a forecast from December 2024, so it does not show whether the field produces today.",
+  "evidence": [
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 6"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "The former name Obodugwa/Obodeti",
+      "date": "2026-11-01",
+      "locator": "Field derived from"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named OBODUGWA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, OBODUGWA"
+    }
+  ],
+  "related": ["nedogas-kwale-gas-hub"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

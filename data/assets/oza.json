@@ -1,0 +1,35 @@
+{
+  "id": "oza",
+  "name": "Oza field",
+  "aliases": ["Oza", "Oza marginal field", "Oza oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ukwa West area, Abia",
+  "states": ["abia"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a rounded point for the oil field in GeoNames, not a surveyed one. The state comes from that point.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [7.33333, 4.91667],
+  "operator": "Millenium Oil and Gas",
+  "status": "not-stated",
+  "description": "An onshore oil field operated by Millenium Oil and Gas. NUPRC’s production forecast for the first half of 2025 lists it. It is a forecast from December 2024, so it does not show whether the field produces today.",
+  "evidence": [
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 8"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the Oza oil field",
+      "locator": "Entry 2325186"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -35,7 +35,7 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `src/web/` is the browser code, written in TSX and rendered by Preact. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `data/` holds every published fact, one file per record. `src/data/` describes and checks those files.
-- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy.
+- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the new assistant, which is being built next to the one in use.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
 `npm run check:links` checks the links in `data/`, and `npm run smoke -- <address>` checks a published copy of the site.
@@ -54,18 +54,24 @@ The build first checks everything in `data/`: the form of each file, the referen
 
    Enter only verified national monthly observations. List every month from the first to the last. Zero is a figure; a month without one has the value `null` and the status `missing`, or `not_yet_published`. Use the source's stated provisional or reported status and record documented revisions.
 
-3. Prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
+3. Load the publisher's file with `npm run ingest`, which shows what would change before it writes. [docs/refresh.md](docs/refresh.md) explains it step by step, and how to add a dataset. For figures that no script can read, prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
 
    ```json
    {
      "checkedOn": "2027-01-15",
      "observations": [
-       { "series": "combined", "period": "2026-12", "value": 1700.5, "status": "provisional" }
+       {
+         "series": "combined",
+         "period": "2026-12",
+         "value": 1700.5,
+         "status": "provisional",
+         "release": "nuprc-oil-2026-12"
+       }
      ]
    }
    ```
 
-   `series` is the name of a file in `data/series/`. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. `checkedOn` may not lie in the future. The command prints each change. If anything is wrong, it lists every problem and changes no file.
+   `series` is the name of a file in `data/series/`, and `release` the name of the record of the publisher's file in `data/releases/`, which you write first. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. `checkedOn` may not lie in the future. The command prints each change. If anything is wrong, it lists every problem and changes no file.
 
 4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may: a new month changes what a few of them expect, and what the first assistant takes a month without a year to mean. [tests/golden/README.md](tests/golden/README.md) says what to do then. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
 5. Check the files in `data/assets/` and `data/routes/` on their own schedule. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.

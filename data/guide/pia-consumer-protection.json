@@ -1,0 +1,80 @@
+{
+  "id": "pia-consumer-protection",
+  "guide": "petroleum-industry-act",
+  "order": 31,
+  "title": "Your rights as a fuel or gas customer, and how to complain",
+  "summary": "Fuel and gas suppliers must publish their terms, run a customer service desk and follow customer service codes. The NMDPRA receives and investigates complaints.",
+  "paragraphs": [
+    {
+      "text": "Licence holders must publish their terms of supply, including tariffs and prices. Only tariffs and prices that were negotiated with the approval of the Authority are excepted. They must also hold a forum at least once a year where customers can raise concerns.",
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 122"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 123(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 122(4)"
+        }
+      ]
+    },
+    {
+      "text": "Each licence holder must have customer service codes approved by the Authority. The codes cover meters, repairs, disconnection, billing, complaints and special services for disadvantaged customers. A customer can ask for a copy.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 164(1) to (3)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 125 to 127"
+        }
+      ]
+    },
+    {
+      "text": "Each licence holder must also keep a customer service desk for complaints. The Authority also receives complaints from customers, and investigates them. They can be about prices, product quality, service and billing.",
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 129"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 130"
+        }
+      ]
+    },
+    {
+      "text": "Checking the accuracy of metering pumps is one of the functions of the Authority. The 2025 regulations set penalties for a pump that gives less than it shows.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 32(dd)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 123"
+        }
+      ]
+    },
+    {
+      "text": "If a supplier or distributor fails or loses its licence, the Authority can name another company to serve its customers. The Act calls this a supplier or distributor of last resort.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 165"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-fuel-and-gas-prices",
+    "guide/pia-authority",
+    "sources/nmdpra-operations-regulations-2025"
+  ],
+  "reviewedOn": "2026-12-23"
+}

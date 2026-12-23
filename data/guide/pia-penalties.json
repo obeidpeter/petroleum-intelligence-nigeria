@@ -1,0 +1,69 @@
+{
+  "id": "pia-penalties",
+  "guide": "petroleum-industry-act",
+  "order": 17,
+  "title": "Penalties, and how a licence or lease can be lost",
+  "summary": "Working without a licence and misleading the regulator are offences. The Minister can revoke a prospecting licence or mining lease, but the holder first gets notice and at least 60 days to put things right.",
+  "paragraphs": [
+    {
+      "text": "It is an offence to carry out petroleum operations without a required licence, to damage petroleum facilities, to obstruct officers or to give misleading information. The fines are set in regulations. Failing to supply required information, giving false or incomplete information, or obstructing officers can also lead to a prison term, which regulations set. For refusing access or records to a Commission investigation, the Act itself sets a minimum fine of ₦5,000,000 or five years in prison, and at least ₦100,000 more for each day that the refusal goes on.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 228, 229(1) and 230"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 26(2) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "For breaches named in the Act or its regulations, the regulators can impose administrative penalties without a court. They must first give notice of the facts and the proposed amount. The person then has 30 days to respond.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 231(1) to (4)"
+        }
+      ]
+    },
+    {
+      "text": "For breaches of licence or lease conditions, the Commission can publish a notice that says what must be done and by when. If the holder does not comply, it can issue an enforcement order. It can also order premises to be sealed.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 217(1), (3) and (7)"
+        }
+      ]
+    },
+    {
+      "text": "The grounds for revoking a prospecting licence or mining lease include stopping production for more than 180 days in a row without justification, not paying rents, royalties or taxes, transferring an interest without consent, and not meeting domestic supply or host community duties.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 96(1)(b), (d), (f), (m) and (n)"
+        }
+      ]
+    },
+    {
+      "text": "Before the Minister revokes a licence or lease, the Commission must state the grounds and allow at least 60 days to remedy the default. If only one of several partners is at fault, only that partner’s interest can be revoked, as long as the others take over its duties.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 97(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 99(1) and (6)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-minister",
+    "guide/pia-gas-flaring",
+    "guide/pia-domestic-gas-delivery",
+    "guide/pia-licence-and-lease-duration"
+  ],
+  "reviewedOn": "2026-12-23"
+}

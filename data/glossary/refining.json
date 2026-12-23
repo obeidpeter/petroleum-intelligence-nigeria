@@ -1,0 +1,28 @@
+{
+  "id": "refining",
+  "term": "Refining",
+  "aliases": ["refinery", "oil refinery", "crude oil refining", "refine crude"],
+  "category": "products",
+  "definition": "Refining turns crude oil into products such as petrol, diesel, kerosene and cooking gas. The Petroleum Industry Act lists building and running a refinery under midstream, although people often call it downstream. This site follows the Act when it explains the law, and uses the everyday label, Downstream, on the map records of refineries.",
+  "related": [
+    "crude-distillation",
+    "modular-refinery",
+    "refinery-utilisation",
+    "midstream",
+    "crude-oil"
+  ],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, midstream petroleum liquids operations; section 183"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, crude oil refining"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 5.40"
+    }
+  ]
+}

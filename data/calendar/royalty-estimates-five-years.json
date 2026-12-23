@@ -1,0 +1,21 @@
+{
+  "id": "royalty-estimates-five-years",
+  "title": "Royalty estimates for five years",
+  "kind": "filing",
+  "yearly": "02-28",
+  "deadline": "before",
+  "appliesTo": "Lessees",
+  "certainty": "expected",
+  "text": "Lessees give NUPRC an estimate of the royalty payable for a rolling five years. The regulation says “prior to” 28 February, so the last safe day is 27 February. The regulations are older than the tax Acts of 2025, which moved royalty returns to the Nigeria Revenue Service. This site has not confirmed how NUPRC applies this rule now.",
+  "cites": [
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 39(3)"
+    },
+    {
+      "source": "nigeria-tax-administration-act-2025",
+      "locator": "Sections 18 and 19"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

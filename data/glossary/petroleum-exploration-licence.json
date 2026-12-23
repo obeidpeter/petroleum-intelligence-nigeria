@@ -1,0 +1,14 @@
+{
+  "id": "petroleum-exploration-licence",
+  "term": "Petroleum exploration licence",
+  "aliases": ["PEL", "PELs", "petroleum exploration license", "exploration licence"],
+  "category": "licensing",
+  "definition": "A petroleum exploration licence (PEL) allows a company to explore an area, but not to produce petroleum, and other companies may be allowed to explore the same area. NUPRC grants it for three years, and it can be renewed for another three.",
+  "related": ["petroleum-prospecting-licence", "petroleum-mining-lease", "nuprc"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 70(1) and 71"
+    }
+  ]
+}

@@ -9,6 +9,8 @@ Every published fact is in `data/`, one file per record. `src/data/schema.ts` li
 | `releases/<id>.json` | A downloaded publisher file: address, checksum, size and the months it covers                             |
 | `series/<id>.json`   | One measure by month                                                                                      |
 | `tables/<id>.json`   | A national snapshot that is not a series of months, such as licence counts                                |
+| `balances/<id>.json` | Series that add up to another one, how exactly, and the months in which they do not                       |
+| `changes/<id>.json`  | Something that changed on the site and that a reader would want to know                                   |
 | `states.json`        | The 36 states and the Federal Capital Territory                                                           |
 | `layers.json`        | The layers of the map. Each has its own shape, and a group shares one colour                              |
 | `assets/<id>.json`   | A record on the map                                                                                       |
@@ -29,6 +31,7 @@ A folder without records does not exist yet. To add a record, add a file. No lis
 - Dates are `YYYY-MM-DD` and months are `YYYY-MM`. Positions are longitude, then latitude.
 - Dates that say when something was checked, published or decided cannot lie in the future. One day is allowed for time zones. `reviewBy`, `effectiveOn` and the days of events may.
 - Text is plain and on one line. HTML tags, two spaces in a row, invisible characters and unusual spaces are refused. Links start with `https:` and hold no user name.
+- `contact` in `site.json` is where readers report a mistake: a web page or a `mailto:` address. It is left out, because this site has no public contact address. If that changes, add it and correct `guide/about-corrections.json`, which says so.
 - An unknown or misspelt field is refused. Leave an optional field out when the fact is not known; do not guess it. A field that is given twice is refused too.
 
 ## Sources and terms
@@ -45,7 +48,40 @@ Records name a source by its id. The title, the publisher and the address are ke
 
 The status `not-applicable` also allows `link` only. It is for a page that the site only links to.
 
+A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule that readers have to meet, not a figure of a dataset. A route, a guide section or an event may state it in our own words, with the section, whatever the policy. Sources with the status `restricted` are the exception: no amount is taken from them.
+
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
+
+## Figures and where they come from
+
+Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.
+
+Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A `note` explains an unusual figure to readers.
+
+`release` of a figure or a table names the publisher's file in `data/releases/`. Only the series in `awaitingRelease` of `site.json` may still go without. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.
+
+`smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
+
+## Balances
+
+A balance names a `total`, its `parts`, and a `tolerance`: `absolute` in the unit of the series, `relative` as a fraction of the total (0.001 is 0.1%), or both. A month passes when it meets either.
+
+```json
+{
+  "id": "gas-use",
+  "title": "Field use, domestic sales and exports make up the gas that was used",
+  "total": "gas-utilised",
+  "parts": ["gas-field-use", "domestic", "gas-exports"],
+  "tolerance": { "absolute": 0.05 },
+  "exceptions": [{ "period": "2024-05", "note": "The publisher's own total is 12.4 higher." }]
+}
+```
+
+Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then.
+
+## Changes
+
+`changes/<date>-<a few words>.json` has the same `id`, the `date`, a `kind` (`data` for new figures, `correction`, `content` or `site`), a `title`, a `text` and `links` to pages of the site. Add one for each load of figures and each correction that a reader would care about.
 
 ## Links between pages
 
@@ -66,17 +102,59 @@ Each cost of a business route has a basis:
 
 A row of a fee table keeps the amount and the text as the schedule prints it. An amount of `null` means that there is no single amount and the printed text says what applies. It never means zero. A table has the status `in-force` and the day it took effect in `effectiveOn`, or the status `start-date-unconfirmed`.
 
+### Costs that do not apply to everyone
+
+Some costs are alternatives, such as the classes of a licence, and some come later or never. A sum over every row would then be wrong, so a route names what its reader has to pick:
+
+```json
+"choices": [
+  {
+    "id": "licence-class",
+    "label": "Licence class",
+    "help": "The areas you may supply decide the class.",
+    "pick": "one",
+    "options": [{ "id": "one-state", "label": "One state" }, { "id": "nationwide", "label": "Nationwide" }],
+    "start": ["one-state"]
+  }
+]
+```
+
+- `pick` is `one` when exactly one option applies, and `any` when none, one or several may apply.
+- `start` holds the options to begin with: the smallest usual way to start, not a guess about the reader.
+- A cost with `when: { "choice": "licence-class", "option": "nationwide" }` counts only when that option is picked. A cost without `when` applies to everyone.
+- A cost with `optional: true` is one that the regulator or its fee schedule asks for only in some cases. Its `note` says when.
+
+A route with choices has no `startup`. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
+
+A permit names its fee in `fee`, or in `fees` when the class or the size decides which one applies.
+
+## Events
+
+An event of the calendar has at most one of these:
+
+| Field     | Holds                                                                                          |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| `date`    | One day, or the first of several days with `endDate`                                           |
+| `yearly`  | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February     |
+| `monthly` | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day |
+
+An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day.
+
 ## What is checked between files
 
 - **References.** Every id, fee row and site link names a record that exists. Two records of a kind share no name or alias.
 - **Use.** Something cites every source and refers to every fee row.
 - **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
-- **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A table from an `aggregates` source has no row or column for a single company, licence, incident, terminal, state or asset.
-- **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it needs a `note`. Once one figure of a series names its release, all of them must, and the release must cover the month.
+- **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A series or a table from an `aggregates` source has no name, row or heading for a single state, map record, block or licence. The checks find these names in any spelling and inside a longer text. They know a company only when its name ends in Ltd, Plc or Limited, or when a map record has it, so a person still has to look for company names.
+- **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one.
 - **Units.** `src/data/checks/units.ts` lists the units of series, each with its `quantity`, the ways to show it, and a size that no national figure reaches. A series in a new unit needs an entry there.
-- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice.
+- **Balances.** The parts add up to the total in every month that has all the figures, except in the months listed as exceptions, and there they do not. Parts and total have the same unit.
+- **Releases.** The extractor of a release is a folder in `scripts/ingest/`. A file is not downloaded before the last month it covers, before the day it was published or after `checkedOn` in `site.json`. No two releases are the same file.
+- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release.
+- **Topics.** No series or table has a name that a topic uses for a subject the site does not cover.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. The mark of a `region` or a `corridor` may be 0.5 degrees away. An offshore record lists no state, and lies in none by more than 0.15 degrees. No asset or layer has the id `all` or `gas`, which name views of the map. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order.
+- **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
 - **States.** Each state has one area in the boundary file, and each area has one state.
 

@@ -1,0 +1,40 @@
+{
+  "id": "greenville-lng-rumuji",
+  "name": "Greenville LNG plant",
+  "aliases": ["Greenville", "Greenville LNG", "Rumuji LNG", "Greenville Rumuji"],
+  "layer": "lng",
+  "sector": "Midstream",
+  "geography": "Rumuji, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Rumuji town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.77876, 4.94015],
+  "operator": "Greenville LNG",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "An LNG plant at Rumuji, set up to supply buyers inside Nigeria. NMDPRA’s fact sheet for November 2026 names Greenville among the gas plants that produced condensate in 2026. It does not report LNG output.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "Greenville among the gas plants that produced condensate in January to November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 12"
+    },
+    {
+      "source": "ncdmb-greenville-lng",
+      "supports": "The company and its LNG plant at Rumuji, Rivers"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Rumuji town",
+      "locator": "Entry 2324275"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

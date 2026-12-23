@@ -1,0 +1,30 @@
+{
+  "id": "butane-energy-lpg-plant-bauchi",
+  "name": "Butane Energy LPG plant, Bauchi",
+  "aliases": ["Butane Energy Bauchi", "Bauchi LPG plant", "Bauchi cooking gas plant"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Bauchi, Bauchi State",
+  "states": ["bauchi"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the city of Bauchi, which the plant serves. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [9.84388, 10.31032],
+  "operator": "Butane Energy",
+  "status": "commissioning",
+  "statusAsOf": "2026-08-03",
+  "description": "A storage and supply plant for cooking gas (LPG) that Butane Energy built with the Nigerian Content Development and Monitoring Board (NCDMB). The board reported its commissioning on 3 August 2026. It is the third plant of the partnership, after Katsina and Kaduna.",
+  "evidence": [
+    {
+      "source": "ncdmb-butane-bauchi",
+      "supports": "The commissioning of the plant, the two partners and the area served"
+    }
+  ],
+  "related": ["butane-energy-lpg-plant-kaduna", "butane-energy-lpg-plant-katsina"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

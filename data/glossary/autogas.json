@@ -1,0 +1,21 @@
+{
+  "id": "autogas",
+  "term": "Autogas",
+  "aliases": ["auto gas", "auto-gas", "LPG for cars", "propane autogas", "autogas plant"],
+  "category": "gas",
+  "definition": "Autogas is LPG used as fuel for vehicles. NMDPRA’s gas portal uses the words auto gas more widely, so that they also cover CNG and LNG refuelling. So the word can mean a different gas in different documents.",
+  "related": ["lpg-lng", "cng", "lpg-refilling-plant"],
+  "cites": [
+    {
+      "source": "afdc-propane-basics",
+      "locator": "Propane Fuel Basics"
+    },
+    {
+      "source": "lpg-plant"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 16, page B877"
+    }
+  ]
+}

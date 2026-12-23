@@ -40,7 +40,7 @@
       ],
       "cites": ["oil"]
     },
-    "note": "Simple mean of the three published monthly rates."
+    "note": "Mean of the three published monthly rates, weighted by the days in each month."
   },
   {
     "id": "persona-analyst-003",
@@ -441,7 +441,7 @@
     "status": "active",
     "origin": "persona",
     "expect": { "kind": "not_covered", "notEntities": ["niger"], "topic": "state-production" },
-    "note": "No regulator publishes production by state. Niger Delta is a region, not Niger State."
+    "note": "The site holds no production by state. NUPRC’s annual report prints it for 2025, without permission to reuse. Niger Delta is a region, not Niger State."
   },
   {
     "id": "persona-analyst-019",
@@ -567,10 +567,20 @@
       "kind": "answer",
       "intent": ["asset", "state"],
       "operation": ["list", "locate"],
-      "entities": ["akk", "ob3"],
+      "entities": [
+        "accugas-pipeline-network",
+        "akk",
+        "amukpe-escravos-crude-pipeline",
+        "anoh-ob3-spur-line",
+        "escravos-lagos-pipeline-system",
+        "escravos-odidi-pipeline",
+        "ob3",
+        "odidi-warri-expansion-pipeline",
+        "west-african-gas-pipeline"
+      ],
       "mentions": ["Kogi", "Kaduna", "Kano", "Rivers", "Delta", "Edo"]
     },
-    "note": "More pipelines may be added later; these two must stay in the list."
+    "note": "Every record on the map that fits, and none that does not."
   },
   {
     "id": "persona-analyst-029",
@@ -596,9 +606,29 @@
       "kind": "answer",
       "intent": "asset",
       "operation": ["list", "describe"],
-      "entities": ["anoh", "ahl"],
-      "mentions": ["May 2024", "Imo", "Delta"]
-    }
+      "entities": [
+        "ahl",
+        "anoh",
+        "east-area-project",
+        "escravos-gas-plant",
+        "escravos-gas-to-liquids-plant",
+        "gbaran-ubie-gas-plant",
+        "nedogas-kwale-gas-hub",
+        "ob-ob-gas-plant",
+        "oben-gas-plant",
+        "obite-gas-plant",
+        "oredo-gas-plant",
+        "oso-gas-plant",
+        "ovade-ogharefe-gas-plant",
+        "sapele-gas-plant",
+        "soku-gas-plant",
+        "southfield-utorogu-gas-plant",
+        "uquo-gas-plant",
+        "utorogu-gas-plant"
+      ],
+      "mentions": ["May 2024", "January 2026", "Imo", "Delta"]
+    },
+    "note": "Every record on the map that fits, and none that does not. A date is given where a source has one: the AHL expansion in May 2024 and first gas at ANOH in January 2026."
   },
   {
     "id": "persona-analyst-031",

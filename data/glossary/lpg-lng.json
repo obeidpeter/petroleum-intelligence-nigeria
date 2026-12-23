@@ -1,9 +1,29 @@
 {
   "id": "lpg-lng",
   "term": "LPG and LNG",
-  "aliases": ["lpg", "lng"],
+  "aliases": [
+    "LPG",
+    "LNG",
+    "cooking gas",
+    "liquefied petroleum gas",
+    "liquefied natural gas",
+    "liquified natural gas",
+    "liquified petroleum gas",
+    "propane",
+    "butane"
+  ],
   "category": "products",
-  "definition": "LPG is liquefied petroleum gas, typically propane, butane or both. LNG is liquefied natural gas, primarily methane. The Entrepreneur Hub’s distribution roadmap covers LPG.",
-  "related": [],
-  "cites": [{ "source": "nmdpra" }, { "source": "nbs" }]
+  "definition": "LPG is liquefied petroleum gas: propane, butane or a mix of both, kept liquid by pressure and sold in cylinders as cooking gas. LNG is liquefied natural gas, mainly methane, made liquid by cooling it to about minus 162 degrees Celsius.",
+  "example": "The gas in a kitchen cylinder is LPG, not LNG.",
+  "related": ["lpg-refilling-plant", "lpg-category-d", "autogas", "small-scale-lng", "cng"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, liquefied petroleum gas and liquefied natural gas"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 463, LPG"
+    }
+  ]
 }

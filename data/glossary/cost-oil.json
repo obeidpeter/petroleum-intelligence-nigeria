@@ -1,0 +1,18 @@
+{
+  "id": "cost-oil",
+  "term": "Cost oil",
+  "aliases": ["cost recovery", "cost limit", "cost recovery limit"],
+  "category": "fiscal",
+  "definition": "Cost oil is the share of production that a company takes to recover its costs under a production sharing contract. The Petroleum Industry Act limits it to 70% of production for new areas and 60% for converted ones.",
+  "related": ["profit-oil", "production-sharing-contract", "royalty"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Seventh Schedule, paragraph 14(4) and (9)"
+    },
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Section 108"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "gas-lift",
+  "term": "Gas lift",
+  "aliases": ["gaslift", "gas lifting", "gas-lift"],
+  "category": "production",
+  "definition": "Sending gas down a well to make the column of oil lighter, so that it rises more easily. It is one kind of artificial lift. NUPRC counts gas used this way as utilised.",
+  "related": ["gas-utilisation", "field-use", "gas-reinjection", "workover"],
+  "cites": [
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter G, gas lift"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.6.2, table 22"
+    }
+  ]
+}

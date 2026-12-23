@@ -1,0 +1,46 @@
+{
+  "id": "usan-fpso",
+  "name": "Usan FPSO",
+  "aliases": ["Usan terminal", "Usan oil terminal", "Usan floating production vessel"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Deep offshore, eastern Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the eastern deep water, at about the distance from shore that a report on the block gives. None of the listed sources gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.5, 3.8],
+  "operator": "Esso Exploration and Production (Offshore East) Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The floating production, storage and offloading vessel at the Usan field in OML 138, operated by an Esso company. NUPRC papers give two different Esso company names. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row USAN"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Esso Exploration and Production (Offshore East) Nigeria listed against the Usan FPSO",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 23"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "Esso Exploration and Production Nigeria (Deepwater Venture) as the company on the lease",
+      "locator": "Page 13, OML 138"
+    },
+    {
+      "source": "woodmac-oml-138",
+      "supports": "OML 138 in the eastern Niger Delta, with wells tied back to a floating production vessel"
+    }
+  ],
+  "related": ["usan"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

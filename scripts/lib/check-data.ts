@@ -2,6 +2,9 @@ import { isDeepStrictEqual } from 'node:util';
 import { readFolder } from '../../src/data/load.ts';
 import type { Data } from '../../src/data/schema.ts';
 import { check, type DataFiles, type Problem } from '../../src/data/validate.ts';
+import type { Entity } from '../../src/shared/types.ts';
+import { root } from './bundle.ts';
+import { checkExtractors } from './extractors.ts';
 
 export interface Folder {
   /** What the problems call the folder. */
@@ -52,7 +55,10 @@ export async function checkFolders(base: Folder, drafts: readonly Folder[]): Pro
     file: `${(owners.get(problem.file) ?? base).name}/${problem.file}`,
   });
   const found = check(files);
-  problems.push(...found.problems.map(locate));
+  const releases = Object.entries(files).flatMap(([path, content]) =>
+    path.startsWith('releases/') ? [content as Partial<Entity.Release>] : [],
+  );
+  problems.push(...[...found.problems, ...checkExtractors(releases, root)].map(locate));
   const unused = found.unused.map(locate);
   if (!drafts.length) problems.push(...unused.splice(0));
   return {

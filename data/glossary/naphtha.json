@@ -1,0 +1,14 @@
+{
+  "id": "naphtha",
+  "term": "Naphtha",
+  "aliases": ["naphtha", "nafta"],
+  "category": "products",
+  "definition": "Naphtha is a light oil from refining that does not yet meet the rules for petrol. Refineries process it further into petrol parts with a high octane number, and chemical plants use it as a raw material.",
+  "related": ["petrol", "petrochemicals", "octane-number", "crude-distillation"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 464, naphtha"
+    }
+  ]
+}

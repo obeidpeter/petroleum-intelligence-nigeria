@@ -1,0 +1,76 @@
+{
+  "id": "pia-fuel-and-gas-prices",
+  "guide": "petroleum-industry-act",
+  "order": 28,
+  "title": "Who sets fuel and gas prices, and the competition rules",
+  "summary": "The Act leaves petrol, diesel and other product prices to the market. The NMDPRA sets a yearly base price for gas sold to some Nigerian users, approves tariffs and can act against unfair competition.",
+  "paragraphs": [
+    {
+      "text": "Wholesale and retail prices of petroleum products are based on free market pricing. The Authority can step in and regulate the price of a service that is a monopoly or has an excessively dominant supplier. The regulated price must still let the seller recover reasonable costs and earn a reasonable return.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 205"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 207"
+        }
+      ]
+    },
+    {
+      "text": "For gas, the Authority sets a domestic base price each year. The power sector pays that price. The commercial sector pays US$0.50 per MMBtu more. Gas-based industries pay by a formula, with a floor of US$0.90 per MMBtu and the base price as the ceiling. The cost of transport comes on top. This control can end once the market meets conditions in the Act.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 167(1), (3), (5), (6) and (8)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 168(1) to (4)"
+        }
+      ]
+    },
+    {
+      "text": "Tariffs for pipelines, processing and distribution must reflect cost, allow a reasonable return and not discriminate between similar customers. A company whose tariffs are regulated must get them approved by the Authority before it charges them.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 122(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 124(1)"
+        }
+      ]
+    },
+    {
+      "text": "The Authority can order a company to stop anti-competitive conduct, investigate it, and fine it up to 5% of its turnover for the previous year. This power is subject to the Federal Competition and Consumer Protection Act.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 211(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 215"
+        }
+      ]
+    },
+    {
+      "text": "One licence holder cannot buy an interest in another, or merge with it, without prior written consent from the Authority.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 212(3)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "glossary/domestic-base-price",
+    "guide/pia-consumer-protection",
+    "guide/pia-domestic-gas-delivery"
+  ],
+  "reviewedOn": "2026-12-23"
+}

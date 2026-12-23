@@ -1,0 +1,27 @@
+{
+  "id": "nosdra-oil-spill-monitor",
+  "title": "Nigerian Oil Spill Monitor",
+  "shortLabel": "NOSDRA spill monitor",
+  "publisher": "National Oil Spill Detection and Response Agency",
+  "publisherId": "nosdra",
+  "kind": "statistics",
+  "url": "https://nosdra.oilspillmonitor.ng/data.html",
+  "published": "Updated continuously, with no publication date",
+  "period": "Records since 2006, updated continuously",
+  "geography": "Nigeria, national",
+  "units": "Incidents and barrels",
+  "gaps": "The website offers the file with all records to the agency’s own staff only, so this site links to the map and shows no counts from it until the agency agrees. The agency holds many recent records back for some months and takes contested ones down while it checks them. Volumes come from the oil companies, and some records give none.",
+  "frequency": "Continuous",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://nosdra.oilspillmonitor.ng/, https://nosdra.oilspillmonitor.ng/data.html, https://nosdra.oilspillmonitor.ng/about.html, https://nosdra.oilspillmonitor.ng/getinvolved.html, https://oilspillmonitor.ng/ (also rendered), https://nosdra.gov.ng/, https://nosdra.gov.ng/privacy-policy/, https://nosdra.gov.ng/foi/, https://nosdra.gov.ng/?s=disclaimer. The disclaimer covers accuracy, not reuse: \"No party involved with any data available on this website takes any responsibility for the accuracy of the information made available or the use of that information by any other third party.\" The links to download the records appear only for signed-in staff of the agency.",
+    "attribution": "National Oil Spill Detection and Response Agency",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

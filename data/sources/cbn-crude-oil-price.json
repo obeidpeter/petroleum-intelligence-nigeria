@@ -1,0 +1,30 @@
+{
+  "id": "cbn-crude-oil-price",
+  "title": "CBN crude oil price (Bonny Light), monthly",
+  "shortLabel": "CBN Bonny Light price",
+  "publisher": "Central Bank of Nigeria",
+  "publisherId": "cbn",
+  "kind": "statistics",
+  "url": "https://www.cbn.gov.ng/rates/crudeoil.html",
+  "catalogue": "https://www.cbn.gov.ng/rates/",
+  "published": "The page shows no publication date",
+  "period": "January 2006 to October 2026",
+  "geography": "Nigeria",
+  "units": "US dollars per barrel; production in million barrels per day",
+  "method": "Monthly records are used exactly as CBN gives them. The page does not explain its method.",
+  "gaps": "No November 2026 record on the day of checking. Eleven months disagree with the daily prices CBN publishes and carry a note. The export column always equals production minus 0.45, so it is not used. CBN reports for November 2019 and April 2020 say that the production figure for those months includes condensate.",
+  "frequency": "Monthly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "It is permitted to copy material from this Internet address - either electronically or in paper form - provided that CBN is stated expressly as the source. It is however, not permitted to amend or distort the contents of the materials.",
+    "termsUrl": "https://www.cbn.gov.ng/Legal.html",
+    "attribution": "Central Bank of Nigeria, www.cbn.gov.ng",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

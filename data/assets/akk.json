@@ -10,27 +10,36 @@
   ],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Kogi to northern demand centres via the FCT area",
+  "geography": "Kogi to Kano, through the FCT area and Kaduna",
   "states": ["kogi", "fct", "kaduna", "kano"],
   "offshore": false,
   "precision": "corridor",
-  "precisionNote": "The line is a schematic link between broad localities, not the alignment of the pipeline. It also crosses Niger State, which the source does not mention.",
-  "location": { "method": "sketch" },
+  "precisionNote": "The line links broad localities and is not the route of the pipeline. The drawn line also crosses parts of Nasarawa and Niger states, which the source does not mention.",
+  "location": {
+    "method": "sketch"
+  },
   "point": [7.2, 9],
+  "status": "not-stated",
+  "description": "A gas pipeline from Ajaokuta towards Kano. NNPC says that first gas reached Abuja on 14 December 2026 and expects deliveries to Kaduna and Kano in 2027, while NMDPRA’s fact sheet for November 2026 still counts the project as incomplete. No single status is given because the sections are at different stages.",
+  "evidence": [
+    {
+      "source": "nnpc-akk-first-gas",
+      "supports": "First gas in Abuja on 14 December 2026, and deliveries to Kaduna and Kano expected in 2027"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The project shown as incomplete in November 2026",
+      "date": "2026-11-30",
+      "locator": "Section G, major gas pipeline projects"
+    }
+  ],
+  "related": ["ajaokuta-small-lng", "gwagwalada-independent-power-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23",
   "route": [
     [6.7, 7.5],
     [7.2, 9],
     [7.5, 10.6],
     [8.6, 12.1]
-  ],
-  "status": "not-stated",
-  "description": "NNPC announced first gas in Abuja on 14 December 2026, with Kaduna and Kano deliveries expected in 2027. Mapped segments depict the named corridor; delivery status varies along it.",
-  "evidence": [
-    {
-      "source": "nnpc-akk-first-gas",
-      "supports": "First gas in Abuja on 14 December 2026, and deliveries to Kaduna and Kano expected in 2027"
-    }
-  ],
-  "lastVerified": "2026-12-23",
-  "reviewBy": "2027-03-23"
+  ]
 }

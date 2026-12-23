@@ -1,0 +1,14 @@
+{
+  "id": "revised-figure",
+  "term": "Revised figure",
+  "aliases": ["revision", "revised data", "corrected figure"],
+  "category": "data",
+  "definition": "A figure that replaces one published earlier, because new information came in or an error was corrected. This site marks such a figure as revised.",
+  "related": ["provisional-figure", "reported-figure", "reconciliation"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraphs 10.22 and 10.23"
+    }
+  ]
+}

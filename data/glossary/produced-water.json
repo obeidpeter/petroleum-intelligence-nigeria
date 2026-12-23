@@ -1,0 +1,18 @@
+{
+  "id": "produced-water",
+  "term": "Produced water",
+  "aliases": ["formation water", "produced formation water", "PFW", "oilfield water"],
+  "category": "safety",
+  "definition": "Produced water is water that comes up from the reservoir with oil and gas. It can include water that was pumped in and chemicals added on the way. NMDPRA’s rules ban midstream plants from releasing it on land or within 12 nautical miles of the shore. NMDPRA can allow it there in an emergency, for safety, or when life is in danger. Farther out, a release needs its consent.",
+  "related": ["reservoir", "flow-station", "oil-spill"],
+  "cites": [
+    {
+      "source": "epa-oil-gas-effluent-guidelines",
+      "locator": "Wastestreams covered, produced water"
+    },
+    {
+      "source": "nmdpra-environmental-regulations-2023",
+      "locator": "Regulations 18(1) and (2) and 37"
+    }
+  ]
+}

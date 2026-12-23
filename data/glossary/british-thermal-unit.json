@@ -1,0 +1,22 @@
+{
+  "id": "british-thermal-unit",
+  "term": "British thermal unit",
+  "aliases": ["btu", "mmbtu", "british thermal units", "million british thermal units"],
+  "category": "units",
+  "definition": "A unit of heat: what it takes to warm one pound of water by one degree Fahrenheit. MMBtu means one million of these units. The Petroleum Industry Act states gas prices in US dollars per MMBtu, so by energy and not by volume.",
+  "related": ["standard-cubic-foot", "natural-gas", "barrel-of-oil-equivalent"],
+  "cites": [
+    {
+      "source": "onrr-reporter-glossary",
+      "locator": "British thermal unit"
+    },
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 47, MMBtu"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Sections 167 and 168; section 318, interpretation"
+    }
+  ]
+}

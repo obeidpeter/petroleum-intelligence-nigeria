@@ -1,0 +1,19 @@
+{
+  "id": "dpr",
+  "term": "Department of Petroleum Resources (former)",
+  "aliases": [
+    "DPR",
+    "Department of Petroleum Resources",
+    "Directorate of Petroleum Resources",
+    "former DPR"
+  ],
+  "category": "institutions",
+  "definition": "DPR was the department of the petroleum ministry that regulated the industry before the Petroleum Industry Act. Its assets, rights and obligations passed to NUPRC and NMDPRA. Licences and permits it issued stayed valid under the Act for the rest of their term.",
+  "related": ["nuprc", "nmdpra", "pppra"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 311(3) and (6), 312, 313 and 318"
+    }
+  ]
+}

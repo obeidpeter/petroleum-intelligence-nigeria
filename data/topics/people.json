@@ -1,0 +1,25 @@
+{
+  "id": "people",
+  "label": "People and office holders",
+  "aliases": [
+    "president",
+    "who is the minister",
+    "head of NUPRC",
+    "head of NNPC",
+    "chief executive",
+    "CEO",
+    "GMD",
+    "commission chief executive"
+  ],
+  "reason": "The site does not record who holds an office. Each organisation’s website does.",
+  "nearest": [
+    {
+      "label": "Organisations and their websites",
+      "to": "sources"
+    },
+    {
+      "label": "What the Act says about the Minister",
+      "to": "guide/pia-minister"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "butane-energy-lpg-plant-kaduna",
+  "name": "Butane Energy LPG plant, Kaduna",
+  "aliases": ["Butane Energy Kaduna", "Kaduna LPG plant", "Kaduna cooking gas plant"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Kaduna State",
+  "states": ["kaduna"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Placed at the state capital to stand for Kaduna State. The source names the state and not the town.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "region"
+  },
+  "point": [7.43879, 10.52641],
+  "operator": "Butane Energy",
+  "status": "not-stated",
+  "description": "A plant for cooking gas (LPG) in Kaduna State, from the partnership of Butane Energy and the Nigerian Content Development and Monitoring Board (NCDMB). In August 2026 the board said that it had been set up before the plant in Bauchi. The report does not describe its deliveries.",
+  "evidence": [
+    {
+      "source": "ncdmb-butane-bauchi",
+      "supports": "The earlier plant in Kaduna State and the two partners"
+    }
+  ],
+  "related": ["butane-energy-lpg-plant-bauchi", "butane-energy-lpg-plant-katsina"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

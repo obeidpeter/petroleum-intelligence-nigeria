@@ -1,0 +1,19 @@
+{
+  "id": "blending",
+  "term": "Blending",
+  "aliases": ["fuel blending", "blend", "blended fuel", "blendstock", "E10", "ethanol blend"],
+  "category": "products",
+  "definition": "Blending is mixing two or more liquids or gases to get a product with the right quality. Examples are propane with butane for cooking gas, and base oil with additives for engine oil.",
+  "example": "E10 is 90% petrol and 10% fuel-grade ethanol by volume.",
+  "related": ["octane-number", "lubricants", "petrol", "lpg-lng"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, blending operations"
+    },
+    {
+      "source": "nmdpra-biofuel-guidelines-2026",
+      "locator": "Definitions, E10"
+    }
+  ]
+}

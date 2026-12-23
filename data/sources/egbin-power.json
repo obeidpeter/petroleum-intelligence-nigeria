@@ -1,0 +1,21 @@
+{
+  "id": "egbin-power",
+  "title": "Egbin Power: home page",
+  "shortLabel": "Egbin Power",
+  "publisher": "Egbin Power PLC",
+  "publisherId": "egbin",
+  "kind": "reference",
+  "url": "https://egbin-power.com/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://egbin-power.com/. Footer: \"© 2026 Egbin Power PLC. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Egbin Power PLC",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

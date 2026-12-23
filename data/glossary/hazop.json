@@ -1,0 +1,18 @@
+{
+  "id": "hazop",
+  "term": "HAZOP",
+  "aliases": ["hazard and operability study", "hazard and operability", "HAZOP study"],
+  "category": "safety",
+  "definition": "HAZOP is short for hazard and operability study. A team goes through a plant’s design part by part and asks what happens if something differs from the plan, such as no flow or too much pressure. NMDPRA’s safety rules name it among the technical safety studies.",
+  "related": ["safety-case", "permit-to-work"],
+  "cites": [
+    {
+      "source": "doe-process-hazards-handbook",
+      "locator": "Section 4.4"
+    },
+    {
+      "source": "lpg-safety",
+      "locator": "Regulation 56, technical safety studies"
+    }
+  ]
+}

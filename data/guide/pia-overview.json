@@ -1,0 +1,95 @@
+{
+  "id": "pia-overview",
+  "guide": "petroleum-industry-act",
+  "order": 1,
+  "title": "What the Petroleum Industry Act is and when it began",
+  "summary": "The Petroleum Industry Act, 2021 sets the legal framework for oil and gas in Nigeria. It began on 16 August 2021 and set up two regulators, one for the upstream and one for the midstream and downstream.",
+  "paragraphs": [
+    {
+      "text": "The Petroleum Industry Act, 2021 is Act No. 6 of 2021. It began on 16 August 2021. The Act calls this the effective date, and many of its deadlines are counted from it. Petroleum in Nigeria, including offshore, belongs to the Government of the Federation.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Commencement note"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 1"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 318, \"effective date\""
+        }
+      ]
+    },
+    {
+      "text": "The Act was passed with five chapters: institutions, administration, host communities, the fiscal framework and miscellaneous provisions. Most of the fiscal chapter has since been removed and now sits in the Nigeria Tax Act.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Arrangement of sections"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Section 196(1)"
+        }
+      ]
+    },
+    {
+      "text": "It created two regulators. The Nigerian Upstream Petroleum Regulatory Commission covers exploration and production. The Nigerian Midstream and Downstream Petroleum Regulatory Authority covers what comes after. The Act also required the Minister to have NNPC Limited incorporated as a company within six months.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 4(1) and (3)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 29(1) and (3)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 53(1)"
+        }
+      ]
+    },
+    {
+      "text": "Licence and lease holders must set up trusts for their host communities. Each year they pay in 3% of what they spent the year before on running the upstream operations that affect those communities.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 235(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 240(2)"
+        }
+      ]
+    },
+    {
+      "text": "Several older laws were repealed, some at once and some in stages. The Act kept four older laws in use for old licences and leases that did not move to the new terms: the Petroleum Act, the Oil Pipelines Act, and the laws on petroleum profits tax and on deep offshore contracts. The Nigeria Tax Act repealed the last two from 1 January 2026. This guide describes the law in plain words. The gazetted text is the official record.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 310(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 311(9)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Section 195(d) and (h)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-changes",
+    "guide/pia-commission",
+    "glossary/upstream",
+    "glossary/midstream",
+    "glossary/downstream",
+    "sources/pia-2021"
+  ],
+  "reviewedOn": "2026-12-23"
+}

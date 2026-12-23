@@ -1,0 +1,13 @@
+{
+  "id": "neiti",
+  "term": "Nigeria Extractive Industries Transparency Initiative",
+  "aliases": ["NEITI", "EITI Nigeria", "Nigeria EITI"],
+  "category": "institutions",
+  "definition": "NEITI carries out the Extractive Industries Transparency Initiative in Nigeria and publishes reports on the oil, gas and mining industries. Nigeria joined the international initiative in 2007.",
+  "related": ["nnpc", "nuprc", "nigeria-revenue-service"],
+  "cites": [
+    {
+      "source": "eiti-nigeria"
+    }
+  ]
+}

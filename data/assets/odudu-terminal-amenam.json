@@ -1,0 +1,52 @@
+{
+  "id": "odudu-terminal-amenam",
+  "name": "Odudu Terminal",
+  "aliases": [
+    "Odudu oil terminal",
+    "Odudu (Amenam Blend)",
+    "Amenam terminal",
+    "Amenam Blend terminal"
+  ],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Eastern Niger Delta, offshore, off Akwa Ibom",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "Placed at the Odudu terminal in open data, a point rounded to about 2 km. The terminal itself is not surveyed.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.76667, 4],
+  "operator": "TotalEnergies EP Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "An offshore export terminal run by TotalEnergies EP Nigeria for the Amenam Blend crude. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row ODUDU (AMENAM BLEND)"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "TotalEnergies EP Nigeria listed against the Odudu (Amenam Blend) stream",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 46"
+    },
+    {
+      "source": "nairametrics-terminals-2023",
+      "supports": "The terminal, its operator and the fields that feed it"
+    },
+    {
+      "source": "wikidata",
+      "supports": "Position of the Odudu terminal",
+      "locator": "Item Q111386603"
+    }
+  ],
+  "related": ["amenam-kpono"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

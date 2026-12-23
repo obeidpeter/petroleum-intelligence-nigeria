@@ -1,0 +1,27 @@
+{
+  "id": "causes",
+  "label": "Why a figure changed",
+  "aliases": [
+    "why",
+    "reason for the drop",
+    "reason for the rise",
+    "what caused",
+    "what is responsible",
+    "affect"
+  ],
+  "reason": "Most published tables give figures, not reasons. NUPRC’s 2025 annual report lists reasons for lost oil output in each month of 2025. The site does not guess at a cause.",
+  "nearest": [
+    {
+      "label": "National figures by month",
+      "to": "explore"
+    },
+    {
+      "label": "How the figures are read",
+      "to": "guide/methods-oil"
+    },
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
+    }
+  ]
+}

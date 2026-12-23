@@ -1,0 +1,25 @@
+{
+  "id": "modular-refinery",
+  "term": "Modular refinery",
+  "aliases": ["modular refineries", "mini refinery", "small refinery", "modular plant"],
+  "category": "products",
+  "definition": "A modular refinery is a small refinery made of units that are built in a factory, moved to the site and joined together. The petroleum ministry promotes them to cut reliance on imported fuel, and says they can be built faster and at lower cost. The Petroleum Industry Act does not define the word or set a size limit for it.",
+  "example": "NCDMB calls the Waltersmith plant at Ibigwe, Imo State, a modular refinery.",
+  "related": ["refining", "crude-distillation", "nameplate-capacity"],
+  "cites": [
+    {
+      "source": "mpr-policies",
+      "locator": "The Promotion of Modular Refineries Development"
+    },
+    {
+      "source": "aipcc-modular-refinery"
+    },
+    {
+      "source": "ncdmb-waltersmith-2020"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, which has no entry for the word"
+    }
+  ]
+}

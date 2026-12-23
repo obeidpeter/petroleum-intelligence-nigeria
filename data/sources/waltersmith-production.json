@@ -1,0 +1,21 @@
+{
+  "id": "waltersmith-production",
+  "title": "Waltersmith: Oil & Gas Production",
+  "shortLabel": "Waltersmith production",
+  "publisher": "Waltersmith Group",
+  "publisherId": "waltersmith",
+  "kind": "reference",
+  "url": "https://waltersmithng.com/oil-gas-production/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://waltersmithng.com/oil-gas-production/. Footer: \"Copyright © 2025 — Waltersmith Group. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Waltersmith Group",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

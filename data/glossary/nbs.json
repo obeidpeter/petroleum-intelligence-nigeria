@@ -1,0 +1,22 @@
+{
+  "id": "nbs",
+  "term": "National Bureau of Statistics",
+  "aliases": ["NBS", "statistics bureau"],
+  "category": "institutions",
+  "definition": "NBS is the national agency responsible for official statistics in Nigeria. Its publications include monthly reports on retail fuel and cooking gas prices.",
+  "related": ["central-bank-of-nigeria", "lpg-lng"],
+  "cites": [
+    {
+      "source": "nbs-about"
+    },
+    {
+      "source": "nbs-lpg"
+    },
+    {
+      "source": "nbs-petrol-price-watch"
+    },
+    {
+      "source": "nbs-diesel-price-watch"
+    }
+  ]
+}

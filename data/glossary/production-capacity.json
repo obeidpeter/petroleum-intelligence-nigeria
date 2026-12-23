@@ -1,0 +1,15 @@
+{
+  "id": "production-capacity",
+  "term": "Production capacity",
+  "aliases": ["oil production capacity", "technical allowable rate", "technical allowable"],
+  "category": "production",
+  "definition": "How much could be produced if wells and facilities ran as intended. For oil NUPRC sets a technical allowable rate twice a year, after well tests by the operators, and describes it as the optimised capacity of all wells in the country.",
+  "related": ["deferred-production", "shut-in", "barrels-a-day"],
+  "example": "For the second half of 2025 NUPRC set the rate at 2,155,599 barrels a day of oil and condensate. Reconciled output for the whole of 2025 averaged 1,615,344.",
+  "cites": [
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.2.1, technical allowable rate; section 2.3, reconciled production"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "levy-authority-fund",
+  "title": "0.5% levy on petroleum products, NMDPRA Authority Fund",
+  "kind": "levy",
+  "monthly": {
+    "day": 21
+  },
+  "deadline": "by",
+  "rule": "By the 21st of the month after the sale",
+  "appliesTo": "Wholesale suppliers of petroleum products",
+  "certainty": "confirmed",
+  "text": "Suppliers collect 0.5% of the wholesale price of petroleum products from wholesale customers and pay it to the Authority Fund. The regulations also say that the levy falls due immediately on the sale. An unpaid levy costs a further 10% for each month or part of a month after the due date. NMDPRA may direct another date.",
+  "cites": [
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Regulation 4(1), (4) and (10)"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 7(1), (4) and (10)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

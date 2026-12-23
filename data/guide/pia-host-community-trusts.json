@@ -1,0 +1,114 @@
+{
+  "id": "pia-host-community-trusts",
+  "guide": "petroleum-industry-act",
+  "order": 32,
+  "title": "Host community trusts: who must set one up and who runs it",
+  "summary": "Oil and gas companies must set up a development trust for the communities that host their operations. A board of trustees and a management committee run it.",
+  "paragraphs": [
+    {
+      "text": "The Act places the duty on the settlor, which is the holder of an interest in a prospecting licence or mining lease. In a joint venture, the operator acts for all partners. Facilities such as pipelines, refineries, tank farms and gas plants are also covered. For offshore work, the host communities are those along the coast and any others the company adds.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 235(1) to (3)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 236"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 318, \"settlor\" and \"designated facilities\""
+        }
+      ]
+    },
+    {
+      "text": "The deadline depends on the asset. Holders of oil mining leases and facilities that existed on 16 August 2021 had 12 months. Under a prospecting licence, or a mining lease granted under the Act, the trust must exist before the company applies for approval of a field development plan. A new facility needs its trust before commercial operations start. Midstream licence holders got 12 months from 30 October 2024 under later regulations.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 236"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 6"
+        }
+      ]
+    },
+    {
+      "text": "The regulator approves the trust documents before the trust is registered. The NUPRC requires them at least 60 days before the deadline and has 30 days to answer. The NMDPRA has 60 days to answer. A company that still has no trust after a written warning can be fined and can lose its licence or lease.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 238"
+        },
+        {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulations 7, 8(1) and 9"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulations 7, 8(1), 9 and 37(2) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "The company appoints the board of trustees in consultation with the communities, and the regulator approves the members. The trustees must come from the host communities and choose their own chair. They serve four years and can be reappointed once.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 242"
+        }
+      ]
+    },
+    {
+      "text": "The trustees set up a management committee, which prepares the budget, chooses contractors and supervises projects. The trustees approve the budget and the contracts. Each host community nominates one member. An advisory committee, with at least one member from each community, puts forward projects and monitors them.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 247(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 248"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 249(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 250"
+        }
+      ]
+    },
+    {
+      "text": "Before the trust begins, the company must assess the needs of the communities and consult women, youth and community leaders. The regulations give six months from the grant of a licence or lease for this, and ask for a new assessment every five years. The development plan is based on that work. Midstream companies send it to the Authority within 30 days of the assessment.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 251"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 252"
+        },
+        {
+          "source": "nuprc-host-community-regulations-2022",
+          "locator": "Regulation 20(1) to (3)"
+        },
+        {
+          "source": "nmdpra-host-community-regulations-2024",
+          "locator": "Regulation 20(1) to (3) and (7)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "glossary/host-community-development-trust",
+    "guide/pia-host-community-money",
+    "sources/nuprc-host-community-regulations-2022",
+    "sources/nmdpra-host-community-regulations-2024"
+  ],
+  "reviewedOn": "2026-12-23"
+}

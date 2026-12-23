@@ -29,21 +29,29 @@ const period = z.string().refine(isPeriod, 'is not a month (YYYY-MM)');
 const months = z
   .strictObject({ from: period, to: period })
   .refine(({ from, to }) => from <= to, 'ends before it starts');
-/** A day that comes round every year. 29 February is allowed. */
+/** A day that comes round every year. 29 February stands for the last day of the month. */
 const dayOfYear = z
   .string()
   .refine(
     (value) => z.iso.date().safeParse(`2024-${value}`).success,
     'is not a day of the year (MM-DD)',
   );
+const isWebAddress = (value: string) =>
+  /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value);
+// "https://regulator.example@other.example/" leads to other.example.
+const namesUser = (value: string) => /^https:\/*[^/?#]*@/.test(value);
 const url = z
   .string()
+  .refine(isWebAddress, 'is not an https address')
+  .refine((value) => !namesUser(value), 'has a user name before the host');
+const contactLink = z
+  .string()
   .refine(
-    (value) => /^https:\/\/[^\s<>"'`\\]+$/.test(value) && URL.canParse(value),
-    'is not an https address',
-  )
-  // "https://regulator.example@other.example/" leads to other.example.
-  .refine((value) => !/^https:\/*[^/?#]*@/.test(value), 'has a user name before the host');
+    (value) =>
+      (isWebAddress(value) && !namesUser(value)) ||
+      /^mailto:[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(value),
+    'is not an https address or a mailto address',
+  );
 
 /** A page of this site, or a page and the record it shows. */
 const siteLink = z
@@ -78,7 +86,7 @@ export const zones = [
   'south-west',
 ] as const;
 const zone = z.enum(zones);
-const sector = z.enum(['Upstream', 'Midstream', 'Downstream']);
+const sector = z.enum(['Upstream', 'Midstream', 'Downstream', 'Power']);
 
 // ---------- One file each ----------
 
@@ -95,6 +103,10 @@ export const siteSchema = z.strictObject({
   }),
   /** Sources that the Sources page lists although no record cites them. */
   listedSources: z.array(id),
+  /** Where a reader reports a mistake. Left out while there is no public address. */
+  contact: optional(z.strictObject({ label: text, url: contactLink })),
+  /** Series with figures from before releases were recorded. Loading their files empties it. */
+  awaitingRelease: optional(z.array(id)),
 });
 
 export const stateSchema = z.strictObject({
@@ -271,6 +283,11 @@ export const seriesSchema = z.strictObject({
   partOf: optional(id),
   /** True when another series is the main record of the same measure. */
   secondary: optional(z.boolean()),
+  /**
+   * A change of this size or less, in the unit of the series, needs no note. It is meant for small
+   * counts and remainders, where a few more or less is a large percentage.
+   */
+  smallChange: optional(z.number().positive()),
   /** The headline figure: the value divided by the divisor, and by the days when perDay is set. */
   display: z.strictObject({
     unit: text,
@@ -357,6 +374,18 @@ export const assetSchema = z.strictObject({
   reviewBy: date,
 });
 
+const choiceSchema = z.strictObject({
+  id,
+  label: text,
+  /** What the choice means, for a reader who has to pick. */
+  help: optional(text),
+  /** "one" of the options applies, or "any" number of them, also none. */
+  pick: z.enum(['one', 'any']),
+  options: z.array(z.strictObject({ id, label: text })).min(1),
+  /** The options to begin with: the smallest usual way to start, not a guess about the reader. */
+  start: z.array(id),
+});
+
 export const routeSchema = z.strictObject({
   id,
   name: text,
@@ -370,6 +399,8 @@ export const routeSchema = z.strictObject({
   startup: optional(amountRange),
   workingCapital: optional(amountRange),
   workingCapitalBasis: optional(text),
+  /** What a reader picks, because some costs are alternatives or come later. */
+  choices: optional(z.array(choiceSchema).min(1)),
   costs: z
     .array(
       z.strictObject({
@@ -388,6 +419,10 @@ export const routeSchema = z.strictObject({
         fee: optional(feeRow.extend({ quantity: optional(z.int().positive()) })),
         source: optional(id),
         note: optional(text),
+        /** The cost counts only when this option of a choice is picked. */
+        when: optional(z.strictObject({ choice: id, option: id })),
+        /** The regulator asks for it only in some cases. The note says when. */
+        optional: optional(z.literal(true)),
       }),
     )
     .min(1),
@@ -405,6 +440,8 @@ export const routeSchema = z.strictObject({
       /** Where to apply. */
       apply: optional(url),
       fee: optional(feeRow),
+      /** In place of "fee" when the class or the size decides which fee applies. */
+      fees: optional(z.array(feeRow).min(2)),
       cites: z.array(cite).min(1),
     }),
   ),
@@ -492,6 +529,8 @@ export const eventSchema = z
     endDate: optional(date),
     /** The day of an event that comes round every year. */
     yearly: optional(dayOfYear),
+    /** The day of an event that comes round every month. A shorter month has it on its last day. */
+    monthly: optional(z.strictObject({ day: z.int().min(1).max(31) })),
     /** With "before", the last safe day is the day before the date. */
     deadline: z.enum(['on', 'by', 'before']),
     /** How the date is set, in words, when it is not a fixed day. */
@@ -505,17 +544,18 @@ export const eventSchema = z
     cites: z.array(cite).min(1),
     reviewedOn: date,
   })
-  .refine((event) => event.date ?? event.yearly ?? event.rule, {
+  .refine((event) => event.date ?? event.yearly ?? event.monthly ?? event.rule, {
     path: ['date'],
-    error: 'needs a date, a day of the year or a rule',
+    error: 'needs a date, a day of the year or the month, or a rule',
   })
+  .refine(
+    ({ date, yearly, monthly }) =>
+      [date, yearly, monthly].filter((item) => item !== undefined).length < 2,
+    { path: ['date'], error: 'takes the place of "yearly" and "monthly"; keep only one of them' },
+  )
   .refine(({ date, endDate }) => endDate === undefined || (date !== undefined && date <= endDate), {
     path: ['endDate'],
     error: 'needs a date, and is not before it',
-  })
-  .refine(({ date, yearly }) => !date || !yearly || date.endsWith(yearly), {
-    path: ['yearly'],
-    error: 'is another day than the date',
   });
 
 export const blockSchema = z.strictObject({
@@ -554,7 +594,7 @@ export const tableSchema = z
     group: text,
     aliases: z.array(text),
     source: id,
-    release: optional(id),
+    release: id,
     /** The day the figures describe, or the months they cover. */
     asOf: optional(date),
     covers: optional(months),
@@ -581,6 +621,42 @@ export const tableSchema = z
     error: 'needs either a day (asOf) or the months it covers (covers), not both',
   });
 
+/** Series that add up to another one in every month. */
+export const balanceSchema = z.strictObject({
+  id,
+  title: text,
+  total: id,
+  parts: z.array(id).min(2),
+  /** How far the sum of the parts may be from the total. A month passes when it meets either. */
+  tolerance: z
+    .strictObject({
+      /** In the unit of the series. */
+      absolute: optional(z.number().min(0)),
+      /** As a fraction of the total: 0.001 is 0.1%. */
+      relative: optional(z.number().min(0).max(0.1)),
+    })
+    .refine(({ absolute, relative }) => (absolute ?? relative) !== undefined, 'gives no limit'),
+  /** Months in which the publisher's own figures do not add up. */
+  exceptions: z.array(z.strictObject({ period, note: text })),
+});
+
+/** Something that changed on the site and that a reader would want to know. */
+export const changeSchema = z
+  .strictObject({
+    /** The date and a few words: 2026-12-23-oil-history. */
+    id,
+    date,
+    /** data: new figures. correction: a figure or text was wrong. content: guides, terms, map. */
+    kind: z.enum(['data', 'correction', 'content', 'site']),
+    title: text,
+    text,
+    links: optional(z.array(siteLink).min(1)),
+  })
+  .refine(({ id, date }) => id.startsWith(`${date}-`), {
+    path: ['id'],
+    error: 'does not start with the date of the change',
+  });
+
 // ---------- Where the files are ----------
 
 /** Folders of data/ that hold one record per file. The name of the file is the id. */
@@ -597,6 +673,8 @@ export const folders = {
   blocks: blockSchema,
   topics: topicSchema,
   tables: tableSchema,
+  balances: balanceSchema,
+  changes: changeSchema,
 };
 
 /** Files of data/ that hold a list of records. */
@@ -621,6 +699,8 @@ export type Event = z.infer<typeof eventSchema>;
 export type Block = z.infer<typeof blockSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type Table = z.infer<typeof tableSchema>;
+export type Balance = z.infer<typeof balanceSchema>;
+export type Change = z.infer<typeof changeSchema>;
 
 type Records = { [Name in keyof typeof folders]: z.infer<(typeof folders)[Name]>[] } & {
   [Name in keyof typeof lists]: z.infer<(typeof lists)[Name]>[];

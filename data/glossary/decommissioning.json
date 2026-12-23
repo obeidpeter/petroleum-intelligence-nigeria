@@ -1,0 +1,28 @@
+{
+  "id": "decommissioning",
+  "term": "Decommissioning",
+  "aliases": [
+    "abandonment",
+    "decommissioning and abandonment",
+    "D&A",
+    "well abandonment",
+    "plug and abandon"
+  ],
+  "category": "safety",
+  "definition": "Decommissioning is closing wells, plants or pipelines for good, removing what has to go and restoring the site. The Petroleum Industry Act requires the regulator’s written approval before it starts.",
+  "related": ["decommissioning-fund", "remediation", "environmental-impact-assessment"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 232 and 318"
+    },
+    {
+      "source": "nmdpra-decommissioning-regulations-2023",
+      "locator": "Regulation 33"
+    },
+    {
+      "source": "nuprc-decommissioning-regulations-2026",
+      "locator": "Regulation 2, application"
+    }
+  ]
+}

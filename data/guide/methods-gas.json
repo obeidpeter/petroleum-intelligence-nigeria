@@ -1,0 +1,56 @@
+{
+  "id": "methods-gas",
+  "guide": "methods",
+  "order": 4,
+  "title": "Gas production, use and flaring",
+  "summary": "Monthly national volumes from NUPRC since January 2021. Flaring for late 2025 differs between two NUPRC documents.",
+  "paragraphs": [
+    {
+      "text": "The figures come from NUPRC’s gas production status reports, in million standard cubic feet (MMSCF) a month, from January 2021 to August 2026. They cover production, field use, domestic sales, exports, flaring and shrinkage. Shrinkage is the volume left after gas used and gas flared are taken from production. It is much larger in 2026 than in 2025: 1,946 to 4,525 MMSCF a month from January to June 2026, against 10 to 276 in the months of 2025. The files do not explain the change.",
+      "cites": [
+        {
+          "source": "nuprc-gas-production-status"
+        }
+      ]
+    },
+    {
+      "text": "The site reads NUPRC’s workbooks for 2021 to 2024 and its PDFs for 2025 and 2026. The PDF that NUPRC lists under 2022 holds January to June 2024, so it is not used.",
+      "cites": [
+        {
+          "source": "nuprc-gas-production-status"
+        }
+      ]
+    },
+    {
+      "text": "Flaring in the last three months of 2025 is uncertain. NUPRC’s annual report gives figures that are 13.5% higher for October, 18.8% higher for November and 33.5% higher for December. The site shows the monthly file as provisional, with a note. NUPRC does not say which is final.",
+      "cites": [
+        {
+          "source": "nuprc-gas-production-status"
+        },
+        {
+          "source": "nuprc-annual-report-2025",
+          "locator": "Page 34, Table 23"
+        }
+      ]
+    },
+    {
+      "text": "A daily rate is the volume for the month divided by the days in the month. Percentages are calculated from the volumes.",
+      "cites": []
+    },
+    {
+      "text": "Domestic sales are gas sold in Nigeria. They do not measure demand, and they leave out gas that producers use in the field. The report has no split by state or company.",
+      "cites": [
+        {
+          "source": "gas"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "explore/gas",
+    "explore/domestic",
+    "glossary/gas-flaring",
+    "guide/methods-satellite-flaring"
+  ],
+  "reviewedOn": "2026-12-23"
+}

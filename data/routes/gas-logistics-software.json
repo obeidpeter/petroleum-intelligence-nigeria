@@ -6,8 +6,14 @@
   "promise": "Help a licensed gas distributor reconcile completed deliveries and invoices from one dispatch office.",
   "sector": "Downstream",
   "atlasTarget": "gas",
-  "startup": { "low": 1200000, "high": 4500000 },
-  "workingCapital": { "low": 900000, "high": 3000000 },
+  "startup": {
+    "low": 1300000,
+    "high": 4500000
+  },
+  "workingCapital": {
+    "low": 900000,
+    "high": 3000000
+  },
   "workingCapitalBasis": "Three months at ₦0.3m–₦1m per month for hosting, maintenance, onboarding and support. Assumes a founder-led build with limited contractor time, no fleet and no commodity inventory.",
   "costs": [
     {
@@ -28,11 +34,11 @@
       "id": "administration-and-contingency",
       "label": "Company administration, privacy review and contingency",
       "basis": "assumption",
-      "low": 250000,
+      "low": 350000,
       "high": 1000000
     }
   ],
-  "costNote": "Use CAC and NMDPRA fee schedules for statutory items and vendor pricing for hosting. The remaining prototype, device and field support allowances are illustrative.",
+  "costNote": "The three ranges are illustrative allowances, not quotes. Company registration, the NMDPRA service permit and registration with the Data Protection Commission are paid from the administration allowance, not on top of it. Its low end covers a Specialised permit (₦257,500 with the service charge), the registration of a company with ₦1,000,000 of share capital (₦11,000) and data protection registration at the lowest level (₦10,000), which come to ₦278,500. At the level that names oil and gas companies, data protection registration costs ₦250,000 once, and the yearly audit return costs at least ₦500,000. With a Specialised permit and company registration that comes to ₦1,018,500, which is more than the high end of the allowance. Ask the Commission which level applies before you budget. Price hosting from a current vendor page.",
   "steps": [
     {
       "id": "customers",
@@ -47,7 +53,7 @@
     {
       "id": "launch",
       "title": "Prepare to launch",
-      "text": "Prototype one dispatch-to-invoice workflow with synthetic data. Agree a pilot scope, data handling terms and the baseline metric before connecting to live operations."
+      "text": "Prototype one dispatch-to-invoice workflow with synthetic data. Ask NMDPRA in writing which service permit category fits, and apply before you agree a paid pilot. Then agree the pilot scope, a written data processing agreement and the baseline metric before connecting to live operations."
     },
     {
       "id": "first-customer",
@@ -57,17 +63,17 @@
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "One developer, mobile-friendly workflow, offline data capture, audit trail and CSV export. Partner with a dispatcher at a licensed distributor and a privacy adviser."
+      "text": "One developer, mobile-friendly workflow, offline data capture, audit trail and CSV export. Partner with a dispatcher at a licensed distributor and a privacy adviser. Ask the hosting company where it stores the data, because the Data Protection Act sets conditions for sending personal data abroad."
     },
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "Register the company with CAC. Confirm applicable NMDPRA service permit classification before offering services to licensees. Where driver, customer or delivery records contain personal data, clarify controller and processor responsibilities under the Nigeria Data Protection Act and define access and retention. Check tender-specific Nigerian content and qualification requirements against NCDMB guidance. Confirm any separate licensing with NMDPRA before taking on gas trading, storage or carriage."
+      "text": "Work in this order: company, NMDPRA service permit, data protection, then NOGIC JQS only if a tender asks for it. The 2025 Operations Regulations bar a company from providing services in the sector without a permit, and tell licence holders to hire only companies that have one. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. A client that works upstream comes under NUPRC, which has its own permit. Gas trading, storage or carriage needs other licences, so confirm them with NMDPRA before adding any of these."
     },
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "For the initial workflow, keep vehicle and safety decisions with the licensed operator. Agree operator-approved exception escalation and keep driver-facing updates for safe stops."
+      "text": "For the initial workflow, keep vehicle and safety decisions with the licensed operator. Agree operator-approved exception escalation and keep driver-facing updates for safe stops. Collect only the driver and customer details that the delivery record needs, and delete them on an agreed date."
     },
     {
       "id": "intelligence",
@@ -80,44 +86,177 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Register the company with CAC.",
+      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it. The NMDPRA permit application asks, among other papers, for the certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category the guide accepts one only for some services, such as legal work and accounting, and does not name software.",
       "order": 1,
-      "cites": [{ "source": "cac" }]
+      "apply": "https://icrp.cac.gov.ng/",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "3.2.2 and Table 3-2"
+        }
+      ]
     },
     {
       "id": "service-permit",
-      "title": "Midstream and downstream service permit",
+      "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "Confirm applicable NMDPRA service permit classification before offering services to licensees.",
+      "text": "Hardware and software management is a listed service, but two NMDPRA guidelines of 2023 put it in different categories. The PDF guide lists it as Specialised, ₦257,500 in total on the portal. The Word edition lists it as Major, ₦27,500 in total. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals, and the PDF guide of 2023 prints higher ones. Ask NMDPRA in writing which category applies, and whether hosted software counts as this service. The PDF guide gives three working days, or longer for these two categories. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 2,
-      "cites": [{ "source": "nmdpra-service" }]
+      "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
+      "apply": "https://mdogisp.nmdpra.gov.ng/",
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 3(4) and 10(1) and (4), and Schedule, item 8, page B2174"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Section 2.4(iv); sections 3.3 to 3.5, and Table 6-4, item 33(g)"
+        },
+        {
+          "source": "nmdpra-service-guidelines-2023",
+          "locator": "1.2.3, item 7"
+        },
+        {
+          "source": "nmdpra-fees",
+          "locator": "Schedule of Permit Fee"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 19, page B879"
+        }
+      ]
     },
     {
       "id": "data-protection",
-      "title": "Personal data responsibilities",
+      "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "Where driver, customer or delivery records contain personal data, clarify controller and processor responsibilities under the Nigeria Data Protection Act and define access and retention.",
+      "text": "The Commission’s 2024 notice counts a service provider in the oil and gas sector as of major importance if it processes personal data and keeps or has access to a filing system. The Nigeria Data Protection Act gives such a company six months to register, with a named data protection officer, and 60 days to report a change. The notice has three levels: ₦250,000 for oil and gas companies and for more than 5,000 people in six months, ₦100,000 for more than 1,000 people and ₦10,000 for more than 200. It does not say whether a software supplier to the sector counts as an oil and gas company, so ask the Commission which level applies. The lowest level renews each year. The other two register once and file a yearly audit return through a licensed compliance organisation. A new company files the first one within 15 months. The return costs from ₦100,000 at the middle level and from ₦500,000 at the highest, and half as much again if it is late. The Commission can order a penalty of up to ₦10,000,000 or 2% of yearly revenue, whichever is higher.",
       "order": 3,
-      "cites": [{ "source": "ndpc" }]
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Sections 44, 48 and 65"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 3"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 7(i), 9 and 10, and Schedule 10"
+        }
+      ]
+    },
+    {
+      "id": "data-processing-agreement",
+      "title": "Data processing agreement with each distributor",
+      "authority": "Agreed between the parties under the Data Protection Act",
+      "text": "The distributor usually decides why driver, customer and delivery data is used, which makes it the controller. The software company then acts as its processor. The Act calls for a written agreement between the two, and the 2025 directive lists what it should contain. On learning of a breach, the processor tells the controller. The controller has 72 hours to tell the Commission if people are at risk. Sending personal data abroad needs a basis that the Act accepts, and a record of it.",
+      "order": 4,
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Sections 29, 40, 41 and 65"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 33, 34 and 45"
+        }
+      ]
     },
     {
       "id": "nigerian-content",
-      "title": "Nigerian content and qualification",
+      "title": "NOGIC JQS registration, only if a tender asks for it",
       "authority": "NCDMB",
-      "text": "Check tender-specific Nigerian content and qualification requirements against NCDMB guidance.",
-      "order": 4,
-      "cites": [{ "source": "ncdmb-jqs" }]
+      "text": "Check each tender for Nigerian content and prequalification terms. NCDMB describes NOGIC JQS as the sole system for registering and prequalifying contractors, and has separate guidelines for information technology in the industry. The site asks for a NUPRC or NMDPRA permit, so apply after the service permit. NCDMB opens the account on request: send the letter of intent, the CAC papers and the permit to support@nogicjqs.com. NCDMB’s service level agreement says that there is no fee.",
+      "order": 5,
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "cites": [
+        {
+          "source": "nogic-jqs"
+        },
+        {
+          "source": "nogic-jqs-service-companies",
+          "locator": "Steps 1 and 2"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 10"
+        },
+        {
+          "source": "ncdmb-ict"
+        },
+        {
+          "source": "ncdmb-jqs"
+        }
+      ]
     }
+  ],
+  "stopIf": [
+    "Five distributors cannot name a delivery or invoicing problem that costs them time or money each week.",
+    "No distributor will share redacted records or give a dispatcher’s time for a pilot.",
+    "The permit turns out to be Specialised and the first contract does not cover its yearly cost.",
+    "The client will not sign a data processing agreement."
   ],
   "sources": [
     "cac",
-    "ndpc",
-    "nmdpra-service",
-    "ncdmb-ict",
-    "ncdmb-jqs",
     "cac-fees",
+    "nmdpra-service",
+    "nmdpra-service-guidelines-2023",
     "nmdpra-fees",
-    "cloud-pricing"
+    "nmdpra-operations-regulations-2025",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025",
+    "nogic-jqs",
+    "nogic-jqs-service-companies",
+    "ncdmb-jqs",
+    "ncdmb-sla-2026",
+    "ncdmb-ict",
+    "cloud-pricing",
+    "nmdpra-fees-regulations-2024"
   ],
   "reviewedOn": "2026-12-23"
 }

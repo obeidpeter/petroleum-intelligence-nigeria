@@ -1,0 +1,18 @@
+{
+  "id": "sole-risk",
+  "term": "Sole risk",
+  "aliases": ["SR", "sole risk contract", "sole risk basis"],
+  "category": "licensing",
+  "definition": "Sole risk (SR) is a contract type that the NUPRC annual report for 2025 lists beside joint ventures and production sharing contracts. The Petroleum Industry Act refers to older licences and leases awarded to indigenous companies on a sole risk basis but does not define the term.",
+  "related": ["joint-venture", "production-sharing-contract", "marginal-field"],
+  "cites": [
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Table 6, reserves by contract type"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 311(2)(c)"
+    }
+  ]
+}

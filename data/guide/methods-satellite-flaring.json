@@ -1,0 +1,56 @@
+{
+  "id": "methods-satellite-flaring",
+  "guide": "methods",
+  "order": 11,
+  "title": "Flaring seen by satellite",
+  "summary": "Yearly World Bank estimates for 2017 to 2021, as a second view beside NUPRC’s reported flaring.",
+  "paragraphs": [
+    {
+      "text": "The World Bank’s open data catalogue has yearly estimates of gas flared, in billion cubic metres, for 2017 to 2021. They are worked out from the heat of flares seen by satellite. NUPRC’s figures are what is reported to the regulator, so the two are not the same measure.",
+      "cites": [
+        {
+          "source": "wb-gas-flaring-catalog"
+        },
+        {
+          "source": "nuprc-gas-production-status"
+        }
+      ]
+    },
+    {
+      "text": "The two can be compared for one year. For 2021 the Nigerian flares in the World Bank file add up to 6.64 billion cubic metres. NUPRC’s twelve months add up to 252,579 MMSCF, or about 7.15 billion cubic metres. The satellite figure is about 7% lower.",
+      "cites": [
+        {
+          "source": "wb-gas-flaring-catalog",
+          "locator": "2021 file"
+        },
+        {
+          "source": "nuprc-gas-production-status",
+          "locator": "2021 workbook"
+        }
+      ]
+    },
+    {
+      "text": "The World Bank has newer estimates, up to 2025, on another page. The terms found there do not allow works derived from them, so this site links to the page and shows no figures from it.",
+      "cites": [
+        {
+          "source": "wb-gfmr-flaring-2012-2025"
+        }
+      ]
+    },
+    {
+      "text": "NOSDRA also runs a flare tracker that uses satellite data. It calls its volumes indicative, and cloud hides flares for much of the year. No terms for reuse were found. The tracker is linked and its figures are not used.",
+      "cites": [
+        {
+          "source": "nosdra-gas-flare-tracker"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "glossary/gas-flaring",
+    "explore/gas",
+    "guide/methods-gas",
+    "sources/nosdra-gas-flare-tracker"
+  ],
+  "reviewedOn": "2026-12-23"
+}

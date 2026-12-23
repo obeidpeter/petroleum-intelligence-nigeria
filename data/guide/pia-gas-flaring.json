@@ -1,0 +1,81 @@
+{
+  "id": "pia-gas-flaring",
+  "guide": "petroleum-industry-act",
+  "order": 13,
+  "title": "Gas flaring rules and penalties",
+  "summary": "Flaring or venting gas is an offence unless it is an emergency, has an exemption or is an accepted safety practice. Since February 2026 the penalty money goes to the Federation Account.",
+  "paragraphs": [
+    {
+      "text": "A licence holder, lease holder or marginal field operator that flares or vents natural gas commits an offence and can be fined. The exceptions are an emergency, an exemption from the Commission, and an accepted safety practice under the regulations. The fine cannot be deducted from tax or recovered as a cost.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 104(1) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "A regulator can permit flaring for a set period, for a facility start-up or for operational reasons such as testing. The Commission can take gas that is about to be flared, free of charge.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 105(2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 107"
+        }
+      ]
+    },
+    {
+      "text": "Meters must be in place before production starts at every facility that may flare or vent gas. Gas producers had 12 months from 16 August 2021 to submit a plan to end flaring and sell the gas. A new field development plan must provide for an end to routine flaring.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 106(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 108"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 79(2)(j)"
+        }
+      ]
+    },
+    {
+      "text": "Under the Act, penalty money is meant for cleaning up the environment and for relief of the host communities concerned, through the Midstream and Downstream Gas Infrastructure Fund. Executive Order No. 9 of 2026 changed the practice: since 13 February 2026 the Commission must pay it into the Federation Account.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 52(7)(d) and 104(4)"
+        },
+        {
+          "source": "eo9-2026",
+          "locator": "Paragraph 3(1)"
+        }
+      ]
+    },
+    {
+      "text": "The amount of the fine is left to regulations. The copy of the 2023 flaring regulations on the Commission’s website has no day, month or signature, so this guide does not give a rate.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 104(1)"
+        },
+        {
+          "source": "nuprc-flaring-regulations-2023",
+          "locator": "Commencement note"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "glossary/gas-flaring",
+    "explore/gas",
+    "guide/pia-environment",
+    "sources/nuprc-flaring-regulations-2023"
+  ],
+  "reviewedOn": "2026-12-23"
+}

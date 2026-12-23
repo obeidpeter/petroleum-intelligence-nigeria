@@ -6,12 +6,11 @@
     "origin": "audit",
     "expect": {
       "kind": "answer",
-      "intent": "regulator",
-      "entities": ["nuprc"],
-      "cites": ["nuprc"],
-      "mentions": ["upstream"]
+      "intent": ["regulator", "content", "glossary"],
+      "notEntities": ["nmdpra"],
+      "mentions": ["NUPRC", "upstream"]
     },
-    "note": "Mandate entry: upstream technical and commercial regulation."
+    "note": "The upstream side. The glossary entry or the section on the Commission may answer."
   },
   {
     "id": "regulators-002",
@@ -36,10 +35,10 @@
       "kind": "answer",
       "intent": ["regulator", "route"],
       "entities": ["ncdmb"],
-      "cites": ["ncdmb-jqs"],
+      "cites": ["nogic-jqs"],
       "mentions": ["NOGIC JQS"]
     },
-    "note": "The register holds the NCDMB services and procedures page for NOGIC JQS."
+    "note": "Registration goes through NOGIC JQS. The glossary entry or a business route may answer."
   },
   {
     "id": "regulators-004",
@@ -133,7 +132,7 @@
       "kind": "answer",
       "intent": "regulator",
       "entities": ["neiti"],
-      "cites": ["neiti"],
+      "cites": ["eiti-nigeria"],
       "mentions": ["transparency"]
     }
   },
@@ -173,10 +172,10 @@
       "kind": "answer",
       "intent": "regulator",
       "entities": ["nnpc"],
-      "cites": ["nnpc"],
+      "cites": ["pia-2021"],
       "mentions": ["company"]
     },
-    "note": "The register treats NNPC Limited as a company source. The answer must not call it a regulator."
+    "note": "NNPC Limited is a company set up under the Petroleum Industry Act. The answer must not call it a regulator."
   },
   {
     "id": "regulators-014",
@@ -215,7 +214,7 @@
       "entities": ["ncdmb"],
       "mentions": ["Nigerian Content Development and Monitoring Board"]
     },
-    "note": "Full name is on the Port Harcourt map record."
+    "note": "The full name is the title of the glossary entry."
   },
   {
     "id": "regulators-017",
@@ -239,7 +238,7 @@
       "kind": "answer",
       "intent": ["regulator", "meta", "content"],
       "entities": ["nbs"],
-      "cites": ["nbs"],
+      "cites": ["nbs-lpg"],
       "mentions": ["National Bureau of Statistics"]
     },
     "note": "Asks who publishes, not what the price is, so a price refusal is wrong."
@@ -278,12 +277,11 @@
     "origin": "persona",
     "expect": {
       "kind": "answer",
-      "intent": "regulator",
-      "entities": ["nmdpra"],
-      "cites": ["nmdpra"],
-      "mentions": ["retail"]
+      "intent": ["regulator", "content"],
+      "notEntities": ["nuprc"],
+      "mentions": ["NMDPRA"]
     },
-    "note": "Light Pidgin. The glossary places retail downstream, which NMDPRA oversees."
+    "note": "Light Pidgin. NMDPRA regulates the downstream side. The glossary entry or the section on the Authority may answer."
   },
   {
     "id": "regulators-022",
@@ -313,60 +311,100 @@
     "note": "Two swapped letters. Count a swap of neighbours as one edit, so this has one candidate. The interpretation shows NUPRC."
   },
   {
-    "id": "regulators-024",
-    "question": "How much are CAC registration fees?",
-    "status": "active",
-    "flips": "fees",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["CAC"] },
-    "note": "The fee schedule is linked but no amounts are held."
-  },
-  {
-    "id": "regulators-025",
-    "question": "How much is the NUPRC service permit fee?",
-    "status": "active",
-    "flips": "fees",
-    "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["NUPRC"] },
-    "note": "The fee schedule is linked but no amounts are held. The cost allowances of a route are not the fee."
-  },
-  {
     "id": "regulators-026",
     "question": "What is the NMDPRA general category permit fee?",
     "status": "active",
-    "flips": "fees",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["NMDPRA"] }
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "values": [
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.0.amount" },
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.1.amount" }
+      ],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["NMDPRA", "General"]
+    },
+    "note": "The fee and the service charge of the General category, from the table in the 2024 Fees Regulations. The portal shows the same amounts."
   },
   {
     "id": "regulators-027",
     "question": "How much is the NUPRC service permit fee?",
-    "status": "pending",
-    "pendingOn": "fees",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": ["regulator", "content"], "cites": ["nuprc-fees"] },
-    "note": "Replaces regulators-025 when fee tables land. Add a data rule on the fee row then."
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "values": [
+        { "fn": "data", "file": "fees/nuprc-service-permits", "path": "rows.0.amount" },
+        { "fn": "data", "file": "fees/nuprc-service-permits", "path": "rows.2.amount" },
+        { "fn": "data", "file": "fees/nuprc-service-permits", "path": "rows.4.amount" }
+      ],
+      "cites": ["nuprc-fees"],
+      "mentions": ["General", "Major", "Speciali"]
+    },
+    "note": "The question names no category, so the reply gives the fee of all three. The service charge is a row of its own."
   },
   {
     "id": "regulators-028",
     "question": "How much are CAC registration fees?",
-    "status": "pending",
-    "pendingOn": "fees",
+    "status": "active",
     "origin": "persona",
-    "expect": { "kind": "answer", "intent": ["regulator", "content"], "cites": ["cac-fees"] },
-    "note": "Replaces regulators-024 when fee tables land."
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "values": [
+        { "fn": "data", "file": "fees/cac-fees-2025", "path": "rows.0.amount" },
+        { "fn": "data", "file": "fees/cac-fees-2025", "path": "rows.1.amount" }
+      ],
+      "cites": ["cac-fees"],
+      "mentions": ["share capital"]
+    },
+    "note": "The rows for a small company: the name reservation, and the registration fee for each ₦1,000,000 of share capital."
   },
   {
     "id": "regulators-029",
     "question": "What replaced the DPR?",
-    "status": "pending",
-    "pendingOn": "guide",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
       "intent": ["regulator", "content", "glossary"],
-      "entities": ["nuprc", "nmdpra"]
+      "entities": ["dpr"],
+      "cites": ["pia-2021"],
+      "mentions": ["NUPRC", "NMDPRA"]
     },
-    "note": "Nothing in the data mentions the former Department of Petroleum Resources yet."
+    "note": "The glossary entry for the former department says that its rights and duties passed to both regulators."
+  },
+  {
+    "id": "regulators-030",
+    "question": "how much is NDPC registration",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "values": [
+        { "fn": "data", "file": "fees/ndpc-registration-2024", "path": "rows.0.amount" },
+        { "fn": "data", "file": "fees/ndpc-registration-2024", "path": "rows.1.amount" },
+        { "fn": "data", "file": "fees/ndpc-registration-2024", "path": "rows.2.amount" }
+      ],
+      "cites": ["ndpc-registration-notice-2024"],
+      "mentions": ["level"]
+    },
+    "note": "One of three levels applies. The reply gives the fee of all three, because the question does not say which."
+  },
+  {
+    "id": "regulators-031",
+    "question": "We sell cooking gas and keep records of 3,000 customers. Which NDPC level do we register at?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content", "route"],
+      "cites": ["ndpc-registration-notice-2024"],
+      "mentions": ["100,000", "250,000", "Commission"]
+    },
+    "note": "The number of people points to the Extra-High level, ₦100,000. The notice also names oil and gas companies at the highest level, ₦250,000, and does not settle it for a small seller. The reply gives both and sends the reader to the Commission."
   }
 ]

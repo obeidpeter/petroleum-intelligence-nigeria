@@ -1,0 +1,25 @@
+{
+  "id": "epa-oil-gas-effluent-guidelines",
+  "title": "US EPA: Oil and Gas Extraction Effluent Guidelines",
+  "shortLabel": "US EPA on produced water",
+  "publisher": "United States Environmental Protection Agency",
+  "publisherId": "us-epa",
+  "kind": "reference",
+  "url": "https://www.epa.gov/eg/oil-and-gas-extraction-effluent-guidelines",
+  "published": "Last updated 2 June 2026",
+  "geography": "United States",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "stated",
+    "statement": "These documents may be freely distributed and used for non-commercial, scientific and educational purposes.",
+    "termsUrl": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers",
+    "attribution": "United States Environmental Protection Agency",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

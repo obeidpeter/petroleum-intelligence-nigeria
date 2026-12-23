@@ -1,0 +1,25 @@
+{
+  "id": "remediation",
+  "term": "Remediation",
+  "aliases": [
+    "clean-up",
+    "cleanup",
+    "spill clean-up",
+    "environmental remediation",
+    "site restoration",
+    "oil spill cleanup"
+  ],
+  "category": "safety",
+  "definition": "Remediation is the work of removing or reducing pollution in soil, water or air after a spill or other damage. NMDPRA’s environmental rules require its approval before a remediation project starts.",
+  "related": ["oil-spill", "contingency-plan", "environmental-remediation-fund", "decommissioning"],
+  "cites": [
+    {
+      "source": "nmdpra-remediation-fund-regulations-2023",
+      "locator": "Regulation 14, environmental remediation"
+    },
+    {
+      "source": "nmdpra-environmental-regulations-2023",
+      "locator": "Regulation 30"
+    }
+  ]
+}

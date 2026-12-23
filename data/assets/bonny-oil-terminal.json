@@ -1,0 +1,52 @@
+{
+  "id": "bonny-oil-terminal",
+  "name": "Bonny Oil Terminal",
+  "aliases": [
+    "Bonny terminal",
+    "Bonny Oil and Gas Terminal",
+    "Bonny Offshore Terminal",
+    "Bonny crude oil terminal",
+    "Bonny export terminal",
+    "BOGT"
+  ],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Bonny Island, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the port of Bonny in open place-name data. The terminal itself is not surveyed, and tankers load at sea.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [7.15702, 4.42808],
+  "operator": "Renaissance Africa Energy",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The crude oil export terminal on Bonny Island, run by Renaissance Africa Energy. NUPRC’s monthly output table shows output for every month from January to November 2026. It is a different site from the Bonny River Terminal, which handles natural gas liquids.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row BONNY"
+    },
+    {
+      "source": "renaissance-production",
+      "supports": "Renaissance lists an export terminal on Bonny Island in Rivers State"
+    },
+    {
+      "source": "nuprc-news-2026-08",
+      "supports": "NUPRC names the Bonny Terminal in its August 2026 production report"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the port of Bonny",
+      "locator": "Entry 11876773"
+    }
+  ],
+  "related": ["bonny", "cawthorne-fso"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

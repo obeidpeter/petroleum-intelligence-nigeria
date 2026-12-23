@@ -1,0 +1,30 @@
+{
+  "id": "truck-out",
+  "term": "Truck-out and loading gantry",
+  "aliases": [
+    "truck out",
+    "truckout",
+    "trucked out",
+    "gantry",
+    "loading gantry",
+    "gantry loading",
+    "loading arm",
+    "depot loading"
+  ],
+  "category": "business",
+  "definition": "Truck-out is the volume of fuel that leaves a depot or refinery by road tanker. The tankers fill at the loading gantry, a frame with meters and loading arms. NMDPRA counts fuel trucked out into the home market as consumption, which is not the same as fuel burned.",
+  "related": ["depot", "bridging", "stock-days", "retail-outlet"],
+  "cites": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, How to read the figures"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 36"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01"
+    }
+  ]
+}

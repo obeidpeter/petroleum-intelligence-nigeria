@@ -1,0 +1,246 @@
+[
+  {
+    "id": "glossary-law-001",
+    "question": "what is the 1% NCDF they deduct from my contract",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["nigerian-content-development-fund"],
+      "mentions": ["1%", "NCDMB"],
+      "cites": ["ncdmb-fund-guideline"]
+    },
+    "note": "Abbreviation inside a longer question. The definition gives the share and who manages the fund."
+  },
+  {
+    "id": "glossary-law-002",
+    "question": "whats the difference between a PPL and a PML?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["petroleum-prospecting-licence", "petroleum-mining-lease"],
+      "mentions": ["exploration and appraisal wells", "commercial discovery"],
+      "cites": ["pia-2021"]
+    },
+    "note": "Two terms in one question. Both definitions are needed."
+  },
+  {
+    "id": "glossary-law-003",
+    "question": "What does OML stand for?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["oil-mining-lease"],
+      "mentions": ["oil mining lease"],
+      "cites": ["pia-2021"]
+    },
+    "note": "An older title, still held by many companies."
+  },
+  {
+    "id": "glossary-law-004",
+    "question": "wetin be signature bonus",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["signature-bonus"],
+      "mentions": ["before the grant"],
+      "cites": ["pia-2021"]
+    },
+    "note": "Nigerian Pidgin."
+  },
+  {
+    "id": "glossary-law-005",
+    "question": "what is the royalty rate for onshore oil now",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "entities": ["royalty"],
+      "mentions": ["15%", "Nigeria Tax Act 2025"],
+      "cites": ["nigeria-tax-act-2025"]
+    },
+    "note": "The rate comes from the Nigeria Tax Act 2025, not from the deleted schedule of the Petroleum Industry Act."
+  },
+  {
+    "id": "glossary-law-006",
+    "question": "Do small companies pay company income tax in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "entities": ["companies-income-tax"],
+      "mentions": ["0%", "₦100,000,000"],
+      "cites": ["nigeria-tax-act-2025"]
+    },
+    "note": "The answer gives the rate for a small company and the two limits. It gives no tax advice."
+  },
+  {
+    "id": "glossary-law-007",
+    "question": "is DPR still issuing licences?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["dpr"],
+      "mentions": ["NUPRC", "NMDPRA"],
+      "cites": ["pia-2021"]
+    },
+    "note": "DPR no longer exists. The answer names the two bodies that took over."
+  },
+  {
+    "id": "glossary-law-008",
+    "question": "What is hosst community development trust",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["host-community-development-trust"],
+      "mentions": ["3%"],
+      "cites": ["pia-2021"]
+    },
+    "note": "Misspelt."
+  },
+  {
+    "id": "glossary-law-009",
+    "question": "meaning of NCEC certificate",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["ncec"],
+      "mentions": ["Nigerian Content Equipment Certificate"],
+      "cites": ["ncdmb-equipment-certificate"]
+    },
+    "note": "Abbreviation with a redundant word."
+  },
+  {
+    "id": "glossary-law-010",
+    "question": "What does SR mean in the NUPRC report?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["sole-risk"],
+      "mentions": ["sole risk", "does not define"],
+      "cites": ["nuprc-annual-report-2025"]
+    },
+    "note": "The answer says that the Act does not define the term."
+  },
+  {
+    "id": "glossary-law-011",
+    "question": "How much is the gas flaring penalty per mscf?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "avoids": ["US$2", "US$0.5", "US$3.50", "$2.00"]
+    },
+    "note": "The penalty may be explained, but its rate is not shown on this site."
+  },
+  {
+    "id": "glossary-law-012",
+    "question": "What is an overriding royalty interest?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "undefined-term",
+      "avoids": ["12.5%"]
+    },
+    "note": "Not in the glossary. The royalty definition does not answer it."
+  },
+  {
+    "id": "glossary-law-013",
+    "question": "What is a bill of lading?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "undefined-term"
+    },
+    "note": "Not in the glossary."
+  },
+  {
+    "id": "glossary-law-014",
+    "question": "I need TIN before I can do contract with government abi?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "entities": ["tax-identification-number"],
+      "mentions": ["government contracts"],
+      "cites": ["nigeria-tax-administration-act-2025"]
+    },
+    "note": "Nigerian English. TIN is the older name for the Tax ID."
+  },
+  {
+    "id": "glossary-law-015",
+    "question": "PPPRA still dey? who take over",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "regulator"],
+      "entities": ["pppra"],
+      "cites": ["pia-2021"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Light Pidgin. The agency is gone, and its assets and liabilities passed to NMDPRA."
+  },
+  {
+    "id": "glossary-law-016",
+    "question": "What does OPL mean, and is it the same as a PPL?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "entities": ["oil-prospecting-licence"],
+      "cites": ["pia-2021"],
+      "mentions": ["oil prospecting licence", "petroleum prospecting licence"]
+    },
+    "note": "No. An OPL is the older title, granted before the Petroleum Industry Act took effect. A PPL is the title under the Act, and an OPL could be converted to one. The entry for the OPL says both."
+  },
+  {
+    "id": "glossary-law-017",
+    "question": "Do I still pay oil royalty to FIRS?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content", "regulator"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["Nigeria Revenue Service"]
+    },
+    "note": "FIRS became the Nigeria Revenue Service, and royalty returns go there. The glossary entry, the calendar or the section on taxes and royalties may answer."
+  },
+  {
+    "id": "glossary-law-018",
+    "question": "my DPR permit for oil servicing don expire, which office go renew am",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "clarify"],
+      "intent": ["glossary", "regulator", "route", "content", "none"],
+      "mentions": ["NUPRC", "NMDPRA"],
+      "options": true
+    },
+    "note": "Nigerian English. NUPRC issues the permit for upstream work and NMDPRA the one for midstream and downstream work. The question does not say which side, so the reply names both, or asks and offers both."
+  }
+]

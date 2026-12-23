@@ -1,0 +1,27 @@
+{
+  "id": "about-corrections",
+  "guide": "about",
+  "order": 5,
+  "title": "If you find a mistake",
+  "summary": "Use the publisher’s document, which is the official record. This site has no public contact address.",
+  "paragraphs": [
+    {
+      "text": "This site has no public contact address, so it cannot take reports of mistakes.",
+      "cites": []
+    },
+    {
+      "text": "If a figure or a rule here differs from the publisher’s document, use the document. Each figure links to its source, and the source page links to the document.",
+      "cites": []
+    },
+    {
+      "text": "If the publisher’s own document is wrong, only the publisher can correct it.",
+      "cites": []
+    },
+    {
+      "text": "When a figure on this site is corrected, it keeps a note that says what changed and why. The page of changes lists it.",
+      "cites": []
+    }
+  ],
+  "related": ["changes", "sources"],
+  "reviewedOn": "2026-12-23"
+}

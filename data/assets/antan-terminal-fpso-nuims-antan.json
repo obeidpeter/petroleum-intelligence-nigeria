@@ -1,0 +1,55 @@
+{
+  "id": "antan-terminal-fpso-nuims-antan",
+  "name": "Antan Terminal (FPSO NUIMS Antan)",
+  "aliases": [
+    "Antan terminal",
+    "FPSO NUIMS Antan",
+    "NUIMS Antan",
+    "Antan Blend terminal",
+    "Antan FPSO"
+  ],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "South-eastern Niger Delta, offshore",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the south-eastern shallow water, from a description of the OML 123 block. An open data point for this terminal falls on land and is not used.",
+  "location": {
+    "method": "region"
+  },
+  "point": [8.4, 4.3],
+  "operator": "Antan Producing",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The offshore export point for the Antan Blend from OML 123, operated by Antan Producing. NNPC named a floating production vessel called NUIMS Antan in October 2024. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row ANTAN"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Antan Producing and the OML 123 fields listed against the Antan Blend stream",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 38"
+    },
+    {
+      "source": "nnpc-antan-fpso",
+      "supports": "The floating production vessel NUIMS Antan"
+    },
+    {
+      "source": "woodmac-oml-123",
+      "supports": "OML 123 in the shallow water of the south-east, next to the Cameroon border, and Antan Producing as operator"
+    },
+    {
+      "source": "wikidata",
+      "supports": "A point for the Antan oil terminal that falls on land and is not used",
+      "locator": "Item Q111386874"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

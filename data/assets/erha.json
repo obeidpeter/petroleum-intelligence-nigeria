@@ -1,0 +1,43 @@
+{
+  "id": "erha",
+  "name": "Erha field",
+  "aliases": ["Erha", "Erha oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Deep offshore Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the deep offshore west of the Niger Delta. No open source gives the position of the field.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.3, 5.2],
+  "operator": "Esso Exploration and Production Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A deepwater oil field in OML 133, operated by Esso, with a floating production vessel. Shell holds an interest but does not run it. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row ERHA"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 22"
+    },
+    {
+      "source": "shell-annual-report-2025",
+      "supports": "A non-operated Shell interest in OML 133, including the Erha floating production vessel",
+      "date": "2025-12-31",
+      "locator": "Upstream, Nigeria, Offshore"
+    }
+  ],
+  "related": ["erha-fpso"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

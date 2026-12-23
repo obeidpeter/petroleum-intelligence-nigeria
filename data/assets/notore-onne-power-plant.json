@@ -1,0 +1,32 @@
+{
+  "id": "notore-onne-power-plant",
+  "name": "Notore Onne Power Plant",
+  "aliases": ["Notore power plant", "Onne power plant", "Notore Power and Infrastructure"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Onne, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Onne town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.15262, 4.72444],
+  "operator": "Notore Power and Infrastructure Limited",
+  "status": "not-stated",
+  "description": "A gas-fired power plant at Onne, where Notore makes fertiliser. The electricity regulator, NERC, licenses it to Notore Power and Infrastructure as embedded generation. The licence was changed from a grid-connected one. No dated source for its state was found.",
+  "evidence": [
+    {
+      "source": "nerc-licensees",
+      "supports": "Notore Power and Infrastructure Limited as the licence holder, the site (Onne) and gas as the fuel, as embedded generation, changed from a grid-connected licence"
+    },
+    {
+      "source": "notore",
+      "supports": "Notore at Onne, with a power and infrastructure business"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

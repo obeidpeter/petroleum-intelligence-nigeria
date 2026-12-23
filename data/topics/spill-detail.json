@@ -1,0 +1,24 @@
+{
+  "id": "spill-detail",
+  "label": "Oil spills by company, place or single incident",
+  "aliases": [
+    "spills by company",
+    "which company spills the most",
+    "spill in my community",
+    "spill location",
+    "list of spills",
+    "spill compensation",
+    "report a spill"
+  ],
+  "reason": "The site holds national spill counts by year. Single records, with the company and the place, are on the website of the spill agency, NOSDRA. To report a spill, use the email address or the emergency numbers at the foot of that website.",
+  "nearest": [
+    {
+      "label": "NOSDRA Oil Spill Monitor",
+      "to": "sources/nosdra-oil-spill-monitor"
+    },
+    {
+      "label": "How spill records are read",
+      "to": "guide/methods-oil-spills"
+    }
+  ]
+}

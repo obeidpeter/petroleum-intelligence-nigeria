@@ -1,0 +1,23 @@
+{
+  "id": "nnpc-cawthorne-crude",
+  "title": "NNPC Ltd Launches Cawthorne Crude onto Global Market",
+  "shortLabel": "NNPC Cawthorne crude",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "news",
+  "url": "https://nnpcgroup.com/insights/press-release-nnpc-ltd-launches-cawthorne-crude-onto-global-market-exports-first-cargo-to-netherlands-reinforcing-production-growth-export-diversification-strategy",
+  "published": "8 April 2026",
+  "publishedOn": "2026-04-08",
+  "geography": "Nigeria",
+  "gaps": "A company announcement. It does not show how the site is running today.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

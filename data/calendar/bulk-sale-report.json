@@ -1,0 +1,17 @@
+{
+  "id": "bulk-sale-report",
+  "title": "Report on each bulk sale of petroleum products",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "Within 14 days of each bulk sale",
+  "appliesTo": "Wholesale suppliers of petroleum products",
+  "certainty": "confirmed",
+  "text": "The supplier gives NMDPRA the details of the sale and, where it applies, its own costs of producing or supplying the product.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 206(3)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

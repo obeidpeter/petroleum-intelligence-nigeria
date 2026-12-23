@@ -1,20 +1,40 @@
 {
   "id": "fuel-prices",
-  "label": "Fuel and cooking gas prices",
+  "label": "Petrol, diesel, kerosene and cooking gas prices",
   "aliases": [
     "petrol price",
-    "diesel price",
-    "kerosene price",
-    "pump price",
+    "price of petrol",
+    "PMS price",
+    "fuel pump price today",
     "fuel price",
+    "cost of fuel",
+    "diesel price",
+    "price of diesel",
+    "AGO price",
+    "kerosene price",
     "LPG price",
-    "cooking gas price"
+    "cooking gas price",
+    "price of cooking gas",
+    "price of gas cylinder",
+    "how much is fuel"
   ],
-  "reason": "The site holds no retail fuel prices. The National Bureau of Statistics publishes a monthly price survey for cooking gas.",
+  "reason": "The site holds no retail fuel prices. The National Bureau of Statistics publishes monthly surveys, but its data may not be passed on without its written agreement, so the reports are linked.",
   "nearest": [
     {
-      "label": "NBS LPG Price Watch",
-      "to": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160"
+      "label": "NBS petrol price reports",
+      "to": "sources/nbs-petrol-price-watch"
+    },
+    {
+      "label": "NBS diesel price reports",
+      "to": "sources/nbs-diesel-price-watch"
+    },
+    {
+      "label": "NBS kerosene price reports",
+      "to": "sources/nbs-kerosene-price-watch"
+    },
+    {
+      "label": "NBS cooking gas price reports",
+      "to": "sources/nbs-lpg"
     }
   ]
 }

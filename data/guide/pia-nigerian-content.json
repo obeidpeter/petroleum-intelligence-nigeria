@@ -1,0 +1,126 @@
+{
+  "id": "pia-nigerian-content",
+  "guide": "petroleum-industry-act",
+  "order": 36,
+  "title": "Nigerian content: rules on local companies, goods and jobs",
+  "summary": "These rules come from a separate law, the Nigerian Oil and Gas Industry Content Development Act, 2010. It gives Nigerian companies, goods and workers first consideration in oil and gas work.",
+  "paragraphs": [
+    {
+      "text": "The 2010 Act began on 22 April 2010 and applies to all operations in the oil and gas industry. The Nigerian Content Development and Monitoring Board (NCDMB) puts it into effect. A Nigerian company, in this Act, is one registered in Nigeria with at least 51% of its shares held by Nigerians.",
+      "cites": [
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 1"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Sections 4 and 5"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 106"
+        }
+      ]
+    },
+    {
+      "text": "An operator must send the Board a Nigerian content plan when it bids for a licence, permit or interest, and before it carries out a project. If the plan meets the Act, the Board issues a certificate for the project. The Schedule to the Act sets minimum levels for many kinds of work. Contracts expected to exceed US$1,000,000 go to the Board for approval of the adverts, bid documents and bidder lists.",
+      "cites": [
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Sections 7 and 8"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 11"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 17(1)"
+        }
+      ]
+    },
+    {
+      "text": "Operators also have fixed dates. They send the Board a list of the contracts above US$1,000,000 planned for each quarter, 30 days before that quarter starts. Within 30 days of the end of each quarter, they list the contracts awarded above that amount. The Board can set another limit for that list. Within 60 days of the start of each year, they report on the Nigerian content of all their projects.",
+      "cites": [
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 18(1)"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 24(1)"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 60"
+        }
+      ]
+    },
+    {
+      "text": "When bids are within 1% of each other, the one with the most Nigerian content wins if its share is at least 5% above that of its closest rival. A capable Nigerian company cannot be ruled out only for price if it is within 10% of the lowest bid. Junior and intermediate jobs are for Nigerians only.",
+      "cites": [
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 14"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 16"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 35"
+        }
+      ]
+    },
+    {
+      "text": "Contractors register and prequalify through the Joint Qualification System, known as NOGIC JQS. The service list of the Board, an undated file made in November 2026, shows no fee for registration but asks for a valid NUPRC certificate. The Board also calls its equipment certificate, the NCEC, one of the key requirements for taking part in contracts.",
+      "cites": [
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Sections 55 and 56"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 10"
+        },
+        {
+          "source": "ncdmb-equipment-certificate",
+          "locator": "Section 1.0"
+        }
+      ]
+    },
+    {
+      "text": "On upstream contracts, 1% of the value is deducted at source and paid into the Nigerian Content Development Fund. Breaking the Act can lead to a fine of 5% of the project sum or cancellation of the project. The copy read for this guide does not show later changes to the Act.",
+      "cites": [
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 104(2)"
+        },
+        {
+          "source": "ncdmb-fund-guideline",
+          "locator": "Legal basis"
+        },
+        {
+          "source": "nigerian-content-act-2010",
+          "locator": "Section 68"
+        }
+      ]
+    }
+  ],
+  "fees": [
+    {
+      "table": "ncdmb-sla-2026",
+      "row": "sla-10"
+    }
+  ],
+  "related": [
+    "glossary/nigerian-content",
+    "glossary/nogic-jqs",
+    "glossary/ncec",
+    "glossary/nigerian-content-development-fund",
+    "business/upstream-service-company",
+    "fees/ncdmb-sla-2026"
+  ],
+  "reviewedOn": "2026-12-23"
+}

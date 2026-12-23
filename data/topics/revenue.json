@@ -1,10 +1,24 @@
 {
   "id": "revenue",
-  "label": "Oil and gas revenue",
-  "aliases": ["revenue", "oil revenue", "government revenue", "earnings"],
-  "reason": "The site holds volumes, not revenue. The Sources page links the NEITI industry audit.",
+  "label": "Government revenue from oil and gas",
+  "aliases": [
+    "oil revenue",
+    "gas revenue",
+    "oil earnings",
+    "how much does Nigeria earn from oil",
+    "royalties collected",
+    "FAAC allocation",
+    "derivation"
+  ],
+  "reason": "The site holds no revenue series. NEITI publishes audits of the oil and gas industry. NUPRC’s 2025 annual report gives the oil and gas revenue that it records for 2023 to 2025, by type, such as royalties, gas flare penalties and signature bonuses.",
   "nearest": [
-    { "label": "NEITI industry audit", "to": "sources/neiti" },
-    { "label": "Reported national production", "to": "explore/combined" }
+    {
+      "label": "NEITI audit reports",
+      "to": "sources/neiti"
+    },
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
+    }
   ]
 }

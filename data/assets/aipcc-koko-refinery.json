@@ -1,0 +1,48 @@
+{
+  "id": "aipcc-koko-refinery",
+  "name": "AIPCC Koko refinery",
+  "aliases": ["Koko refinery", "AIPCC Koko"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Koko, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Koko town, which the company names. The refinery itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.45523, 6.00084],
+  "operator": "AIPCC Energy",
+  "capacity": {
+    "value": 130000,
+    "unit": "barrels per day",
+    "basis": "Planned capacity of all three units on an undated company page, read on this date",
+    "asOf": "2026-12-23",
+    "source": "aipcc-operations"
+  },
+  "status": "under-construction",
+  "statusAsOf": "2025-10-31",
+  "description": "A refinery that AIPCC Energy plans in three units at Koko on the Benin River. NMDPRA listed an AIPCC refinery under active construction in October 2025. Later fact sheets do not mention it, and the company page still gives February 2025 as the completion date.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "An AIPCC refinery under active construction",
+      "date": "2025-10-31",
+      "locator": "October 2025 issue, PDF page 2"
+    },
+    {
+      "source": "aipcc-operations",
+      "supports": "The site at Koko, the three units and the planned capacity"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Koko town",
+      "locator": "Entry 2334154"
+    }
+  ],
+  "related": ["edo-refinery"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

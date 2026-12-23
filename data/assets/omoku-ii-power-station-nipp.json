@@ -1,0 +1,46 @@
+{
+  "id": "omoku-ii-power-station-nipp",
+  "name": "Omoku II Power Station (NIPP)",
+  "aliases": ["Omoku II", "Omoku 2", "Omoku NIPP", "Omoku Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Omoku, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies near Obrikom, about 5 km north of Omoku town. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [6.66472, 5.38575],
+  "operator": "Omoku Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 264.7,
+    "unit": "MW",
+    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 225 MW net. No source shows that the plant is running",
+    "asOf": "2026-12-23",
+    "source": "ndphc-omoku"
+  },
+  "status": "not-stated",
+  "description": "A gas power plant with two turbines, a project of the Niger Delta Power Holding Company (NDPHC). It is not among the 28 plants that the electricity regulator, NERC, lists on the national grid for the second quarter of 2026, and no dated source for its state was found.",
+  "evidence": [
+    {
+      "source": "ndphc-omoku",
+      "supports": "Operating company, location, turbines and capacity"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Omoku Generation Company Limited as the licence holder, the site (Omoku) and gas as the fuel"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "No entry for the plant in the list of plants on the national grid",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    }
+  ],
+  "related": ["omoku-power-station"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

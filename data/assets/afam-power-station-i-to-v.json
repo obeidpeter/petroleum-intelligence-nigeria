@@ -1,0 +1,55 @@
+{
+  "id": "afam-power-station-i-to-v",
+  "name": "Afam Power Station (I to V)",
+  "aliases": [
+    "Afam I to V",
+    "Afam III",
+    "Afam IV",
+    "Afam V",
+    "Transafam",
+    "Transafam Power plant",
+    "Afam Power Plc"
+  ],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Okoloma, Oyigbo, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 1 km from Okoloma, the village that the company names.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.25461, 4.85144],
+  "operator": "Transafam Power",
+  "capacity": {
+    "value": 966,
+    "unit": "MW",
+    "basis": "Installed capacity of Afam I to V together with the newer Afam Three plant, as stated on the company page, which has no date",
+    "asOf": "2026-12-23",
+    "source": "transafam-about"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station at Okoloma village, run by Transafam Power, a company of the Transcorp group. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with very little of its installed capacity available on average.",
+  "evidence": [
+    {
+      "source": "transafam-about",
+      "supports": "Location, the units Afam I to V and Afam Three, and the capacity of all of them together"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Afam_1, with a very low availability factor",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Afam Power Plc as the licence holder, the site (Okoloma-Afam) and gas as the fuel"
+    }
+  ],
+  "related": ["afam-vi-power-station"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

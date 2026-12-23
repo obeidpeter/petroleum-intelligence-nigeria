@@ -1,0 +1,21 @@
+{
+  "id": "ndphc-egbema",
+  "title": "NDPHC: Egbema Power Plant",
+  "shortLabel": "NDPHC Egbema plant",
+  "publisher": "Niger Delta Power Holding Company",
+  "publisherId": "ndphc",
+  "kind": "reference",
+  "url": "https://ndphc.net/egbema",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "No date on the capacity figure. It does not show current output.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://ndphc.net/ and https://ndphc.net/egbema. The footer prints \"Terms of Use\" with a link that goes nowhere.",
+    "attribution": "Niger Delta Power Holding Company",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

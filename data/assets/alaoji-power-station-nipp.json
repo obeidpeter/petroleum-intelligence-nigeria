@@ -1,0 +1,50 @@
+{
+  "id": "alaoji-power-station-nipp",
+  "name": "Alaoji Power Station (NIPP)",
+  "aliases": ["Alaoji", "Alaoji power plant", "Alaoji NIPP", "Alaoji Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Alaoji, near Aba, Abia",
+  "states": ["abia"],
+  "offshore": false,
+  "precision": "site",
+  "precisionNote": "The mark is a Wikidata point. GeoNames gives a point for the same plant about 200 m away.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.32164, 5.06697],
+  "operator": "Alaoji Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 504,
+    "unit": "MW",
+    "basis": "Four gas turbines of 126 MW each (ISO), as stated on the company page, which has no date. The steam turbines are not counted, because the page calls the combined cycle unfinished",
+    "asOf": "2026-12-23",
+    "source": "ndphc-alaoji"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station near Aba, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, says that it resumed operations temporarily in the second quarter of 2026, after a year with no capacity available because of gas supply constraints. On average, very little of its installed capacity was available in that quarter.",
+  "evidence": [
+    {
+      "source": "ndphc-alaoji",
+      "supports": "Operating company, location, the four gas turbines and the unfinished combined cycle"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "Temporary return to operation in the second quarter of 2026 after gas supply constraints, listed as Alaoji_1 with a very low availability factor",
+      "date": "2026-06-30",
+      "locator": "Sections 2.1.1 and 2.1.2, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Alaoji Generation Co. Ltd as the licence holder, the site (Alaoji) and gas as the fuel"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "A second point for the plant (entry 10399958)"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

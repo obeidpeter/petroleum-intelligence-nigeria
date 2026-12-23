@@ -1,0 +1,15 @@
+{
+  "id": "deferred-production",
+  "term": "Deferred production",
+  "aliases": ["deferment", "production deferment", "deferred oil", "deferments"],
+  "category": "production",
+  "definition": "Oil or condensate that could have been produced but was not, because of a fault, planned maintenance or a blocked route to the terminal. NUPRC gives it as barrels a day with the reasons for each month. The report does not print a formula.",
+  "example": "For 2025 NUPRC names pipeline outages as the most common cause, followed by maintenance and delays in loading tankers.",
+  "related": ["shut-in", "production-capacity", "crude-theft"],
+  "cites": [
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.3.3, table 14"
+    }
+  ]
+}

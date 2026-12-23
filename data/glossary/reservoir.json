@@ -1,0 +1,18 @@
+{
+  "id": "reservoir",
+  "term": "Reservoir",
+  "aliases": ["oil reservoir", "gas reservoir", "reservoirs"],
+  "category": "production",
+  "definition": "A body of rock underground that holds its own accumulation of oil or gas under one pressure system. The liquids and gas sit in small spaces in the rock, not in an open pool.",
+  "related": ["oil-field", "associated-gas", "gas-reinjection", "reserves"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter R, reservoir"
+    }
+  ]
+}

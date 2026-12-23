@@ -151,9 +151,10 @@
       "kind": "answer",
       "intent": ["regulator", "route", "content", "glossary"],
       "entities": ["ncdmb"],
-      "cites": ["ncdmb-jqs"],
+      "cites": ["nogic-jqs"],
       "mentions": ["NCDMB"]
-    }
+    },
+    "note": "NCDMB runs the register. The glossary entry or a business route may answer."
   },
   {
     "id": "persona-founder-011",
@@ -163,18 +164,27 @@
     "expect": {
       "kind": "answer",
       "intent": ["regulator", "route", "content"],
-      "cites": ["nmdpra-fees"]
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["NMDPRA"]
     },
-    "note": "Asks where to look, so a link to the fee schedule is a complete answer. Fee rows may be added later."
+    "note": "Asks where to look. The fees stand in the 2024 Fees Regulations, and the portal shows the same amounts. A link is a complete answer."
   },
   {
     "id": "persona-founder-012",
     "question": "How much is CAC going to charge me to register my company?",
     "status": "active",
-    "flips": "fees",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "statutory-fees", "mentions": ["CAC"] },
-    "note": "No amount is held yet, so none may be shown; link the gazetted schedule. After fee tables land: the registration rows, with the point that they depend on share capital."
+    "expect": {
+      "kind": "answer",
+      "mentions": ["CAC", "share capital"],
+      "intent": ["regulator", "content", "route"],
+      "values": [
+        { "fn": "data", "file": "fees/cac-fees-2025", "path": "rows.0.amount" },
+        { "fn": "data", "file": "fees/cac-fees-2025", "path": "rows.1.amount" }
+      ],
+      "cites": ["cac-fees"]
+    },
+    "note": "The rows for a small company. The registration fee depends on the share capital, and the reply says so."
   },
   {
     "id": "persona-founder-013",
@@ -244,12 +254,11 @@
     "origin": "persona",
     "expect": {
       "kind": "answer",
-      "intent": "regulator",
-      "operation": "describe",
-      "entities": ["nmdpra"],
+      "intent": ["regulator", "content"],
+      "notEntities": ["nuprc"],
       "mentions": ["NMDPRA"]
     },
-    "note": "Petroleum product retail is downstream."
+    "note": "The same question as regulators-021. Petroleum product retail is downstream."
   },
   {
     "id": "persona-founder-020",
@@ -274,11 +283,11 @@
       "kind": "answer",
       "intent": ["state", "asset"],
       "operation": ["list", "locate"],
-      "entities": ["rivers", "port-harcourt"],
+      "entities": ["african-refinery-port-harcourt", "aradel-refinery", "port-harcourt"],
       "notEntities": ["dangote"],
       "mentions": ["Port Harcourt"]
     },
-    "note": "Must not suggest that the refinery is producing now. The Port Harcourt record stays: the link survey found an official page that supports Eleme, Rivers."
+    "note": "Every refinery on the map in Rivers State. The reply must not suggest that they all produce now."
   },
   {
     "id": "persona-founder-022",
@@ -289,10 +298,43 @@
       "kind": "answer",
       "intent": ["state", "asset"],
       "operation": ["list", "locate"],
-      "entities": ["delta", "ahl", "ob3"],
+      "entities": [
+        "ahl",
+        "aipcc-koko-refinery",
+        "amukpe-escravos-crude-pipeline",
+        "ebendo-obodeti",
+        "egbaoma",
+        "egwa-ii",
+        "escravos-gas-plant",
+        "escravos-gas-to-liquids-plant",
+        "escravos-lagos-pipeline-system",
+        "escravos-odidi-pipeline",
+        "escravos-terminal",
+        "forcados-oil-terminal",
+        "matrix-warri-terminal",
+        "matsogo",
+        "nedogas-kwale-gas-hub",
+        "ob3",
+        "odidi-warri-expansion-pipeline",
+        "okpai-power-station",
+        "opac-refinery",
+        "ovade-ogharefe-gas-plant",
+        "pinnacle-warri-terminal-and-jetty",
+        "rainoil-oghara-depot",
+        "sapele-gas-plant",
+        "sapele-ogorode-power-station-nipp",
+        "sapele-power-station-steam",
+        "southfield-utorogu-gas-plant",
+        "starzs-gas-cng-utorogu",
+        "ughelli-delta-power-station",
+        "umusadege",
+        "umuseti-igbuku",
+        "utorogu-gas-plant",
+        "warri-refinery"
+      ],
       "mentions": ["Kwale"]
     },
-    "note": "Pidgin for 'what is in Delta State on your map'. The gas plant and the pipeline corridor both touch Delta."
+    "note": "Pidgin for 'what is in Delta State on your map'. Every record that lists Delta."
   },
   {
     "id": "persona-founder-023",
@@ -303,7 +345,7 @@
       "kind": "answer",
       "intent": ["state", "asset"],
       "operation": ["locate", "list"],
-      "entities": ["imo", "anoh"],
+      "entities": ["anoh"],
       "notEntities": ["ahl"],
       "mentions": ["Ohaji"]
     }
@@ -378,11 +420,11 @@
       "kind": "answer",
       "intent": "route",
       "operation": ["describe", "compare"],
-      "entities": ["lpg-distribution"],
+      "entities": ["lpg-refilling-plant"],
       "cites": ["lpg-plant"],
-      "mentions": ["separate"]
+      "mentions": ["separate", "Category D"]
     },
-    "note": "No. A filling plant has a separate approval pathway."
+    "note": "No. The route for the plant says that it goes through a separate approval pathway from Category D shops. Naming the shop route as well is right."
   },
   {
     "id": "persona-founder-030",
@@ -507,33 +549,35 @@
     "expect": {
       "kind": "answer",
       "intent": ["route", "meta", "content"],
-      "mentions": ["illustrative"]
+      "mentions": ["allowance"]
     },
-    "note": "They are illustrative planning allowances, to be replaced with dated quotes and current fees."
+    "note": "They are planning allowances, to be replaced with dated quotes. Only the fees come from official schedules."
   },
   {
     "id": "persona-founder-038",
     "question": "What do I need before I can export crude oil from Nigeria?",
     "status": "active",
-    "flips": "guide",
     "origin": "persona",
-    "expect": { "kind": "not_covered", "topic": "crude-export-permit" },
-    "note": "Export permits are not held yet, so no steps may be invented; naming NUPRC as the upstream regulator is fine. After the Act guide lands: the relevant section, cited."
+    "expect": {
+      "kind": "not_covered",
+      "topic": "crude-export-permit"
+    },
+    "note": "The guides describe what NUPRC does at export terminals but not how to get an export permit, so no steps may be invented. Naming NUPRC is fine."
   },
   {
     "id": "persona-founder-039",
     "question": "I want to open a filling station. Which licence do I need and what are the steps?",
-    "status": "pending",
-    "pendingOn": "routes",
+    "status": "active",
     "origin": "persona",
     "expect": {
       "kind": "answer",
       "intent": "route",
       "operation": ["describe", "list"],
+      "entities": ["filling-station"],
       "notEntities": ["lpg-distribution"],
-      "mentions": ["NMDPRA"]
+      "mentions": ["NMDPRA", "licence to establish", "licence to construct", "licence to operate"]
     },
-    "note": "Needs a petrol station route, if one of the new routes covers it. Must not fall back to the LPG route. Add the route id once it exists."
+    "note": "The three licences in order, from the filling station route."
   },
   {
     "id": "persona-founder-040",

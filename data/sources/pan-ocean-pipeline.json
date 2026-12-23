@@ -1,0 +1,21 @@
+{
+  "id": "pan-ocean-pipeline",
+  "title": "Pan Ocean Oil: Amukpe-Escravos Pipeline",
+  "shortLabel": "Amukpe to Escravos pipeline",
+  "publisher": "Pan Ocean Oil Corporation (Nigeria) Ltd",
+  "publisherId": "pan-ocean",
+  "kind": "reference",
+  "url": "https://panoceanoilnigeria.com/amukpe-escravos-pipeline/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://panoceanoilnigeria.com/amukpe-escravos-pipeline/. Footer: \"© 2024 Pan Ocean Oil Corporation (Nigeria) Ltd. All Rights Reserved\". The footer prints \"Terms of Use\" with no link. No other page of the site was read for terms.",
+    "attribution": "Pan Ocean Oil Corporation (Nigeria) Ltd",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

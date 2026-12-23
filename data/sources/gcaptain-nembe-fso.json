@@ -1,0 +1,25 @@
+{
+  "id": "gcaptain-nembe-fso",
+  "title": "Nigeria Turns To Tiny Tankers To Replace Big Broken Oil Pipeline",
+  "shortLabel": "gCaptain on Nembe crude",
+  "publisher": "gCaptain",
+  "publisherId": "gcaptain",
+  "kind": "news",
+  "url": "https://gcaptain.com/nigeria-turns-to-tiny-tankers-to-replace-big-broken-oil-pipeline/",
+  "published": "21 October 2023",
+  "publishedOn": "2023-10-21",
+  "geography": "Offshore Bayelsa State",
+  "gaps": "A news report from 2023. It places the vessel near another terminal and gives no coordinates.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: the article. https://gcaptain.com/terms-of-service/ was tried and returned a 404 error.",
+    "attribution": "gCaptain",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "flaring-detail",
+  "label": "Gas flaring by state, field or company",
+  "aliases": [
+    "flaring by state",
+    "flaring by company",
+    "flaring by field",
+    "who flares the most gas",
+    "flare sites",
+    "flare locations"
+  ],
+  "reason": "The site holds national flaring only. NUPRC’s 2025 annual report prints gas flared by company. No permission to republish that table was found, so the report is linked. The spill agency also runs a flare tracker with satellite estimates by place, which is linked too.",
+  "nearest": [
+    {
+      "label": "NOSDRA gas flare tracker",
+      "to": "sources/nosdra-gas-flare-tracker"
+    },
+    {
+      "label": "How flaring figures are read",
+      "to": "guide/methods-gas"
+    },
+    {
+      "label": "NUPRC annual report for 2025",
+      "to": "sources/nuprc-annual-report-2025"
+    }
+  ]
+}

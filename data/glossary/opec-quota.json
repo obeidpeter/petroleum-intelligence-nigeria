@@ -1,0 +1,18 @@
+{
+  "id": "opec-quota",
+  "term": "OPEC quota",
+  "aliases": ["opec", "opec target", "oil quota", "opec allocation", "production quota"],
+  "category": "production",
+  "definition": "The level of crude oil output that OPEC, the Organisation of the Petroleum Exporting Countries, sets for a member country. For Nigeria NUPRC compares it with crude oil alone. Condensate is left out.",
+  "example": "For November 2026 NUPRC gives a quota of 1.50 million barrels a day. Crude oil output of 1,522.42 kb/d that month was 101% of it.",
+  "related": ["crude-oil", "condensate", "barrels-a-day"],
+  "cites": [
+    {
+      "source": "oil",
+      "locator": "Page 2, remarks on November production"
+    },
+    {
+      "source": "oil-october"
+    }
+  ]
+}

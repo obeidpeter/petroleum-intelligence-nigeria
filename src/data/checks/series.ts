@@ -8,6 +8,14 @@ const largestJump = 0.4;
 /** The dashboard and the first assistant name these series in their code. */
 const neededSeries = ['combined', 'crude', 'gas', 'domestic'];
 
+/** True when a figure is so far from the one before it that a note must explain it. */
+export const isJump = (
+  { smallChange = 0 }: Pick<Series, 'smallChange'>,
+  value: number,
+  before: number | undefined,
+): boolean =>
+  before !== undefined && Math.abs(value - before) > Math.max(largestJump * before, smallChange);
+
 export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, report: Report) {
   for (const series of all) {
     checkMonths(series);
@@ -19,7 +27,10 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
 
   function checkMonths(series: Series) {
     const file = fileOf('series', series);
-    const usesReleases = series.observations.some((row) => row.release !== undefined);
+    const figures = series.observations.filter((row) => row.value !== null);
+    const usesReleases = figures.some((row) => row.release !== undefined);
+    if (figures.length && !usesReleases && site && !site.awaitingRelease?.includes(series.id))
+      report(file, 'observations', 'the figures name no release; load them from their file');
     const seen = new Set<string>();
     let previous = '';
     let published: number | undefined;
@@ -39,8 +50,7 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
       const release = releases.find((item) => item.id === id);
       if (release && (period < release.covers.from || period > release.covers.to))
         report(file, period, `the release "${id}" does not cover this month`);
-      const jump = published === undefined ? 0 : Math.abs(value - published) / published;
-      if (jump > largestJump && !note)
+      if (isJump(series, value, published) && !note)
         report(
           file,
           period,

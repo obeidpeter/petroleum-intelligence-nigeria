@@ -1,0 +1,14 @@
+{
+  "id": "ncec",
+  "term": "Nigerian Content Equipment Certificate",
+  "aliases": ["NCEC", "equipment certificate", "NCEC certificate"],
+  "category": "business",
+  "definition": "The Nigerian Content Equipment Certificate (NCEC) is a certificate that NCDMB gives to a service company for the equipment, facilities and staff it has to do its work. There are eight categories, such as manufacturing, fabrication and consultancy, valid for one or two years. NCDMB charges no fee for it.",
+  "related": ["ncdmb", "nogic-jqs", "nigerian-content"],
+  "cites": [
+    {
+      "source": "ncdmb-equipment-certificate",
+      "locator": "Sections 2.0 and 3.0"
+    }
+  ]
+}

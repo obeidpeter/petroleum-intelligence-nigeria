@@ -1,0 +1,68 @@
+{
+  "id": "pia-strategic-stocks",
+  "guide": "petroleum-industry-act",
+  "order": 30,
+  "title": "National strategic stocks of petroleum products",
+  "summary": "The law provides for a national reserve of petroleum products, up to 60 days of demand, to use when supply is disrupted. A levy of up to 5% of the retail price can pay for it.",
+  "paragraphs": [
+    {
+      "text": "The Authority sets up and administers the stocks and chooses the locations after consulting the national security agencies. The 2023 regulations let it name the products by notice and build the reserve in steps, up to a maximum of 60 days of national demand.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 181(a) and (c)"
+        },
+        {
+          "source": "nmdpra-strategic-stocks-regulations-2023",
+          "locator": "Regulation 3(2)"
+        },
+        {
+          "source": "nmdpra-strategic-stocks-regulations-2023",
+          "locator": "Regulation 6"
+        }
+      ]
+    },
+    {
+      "text": "A levy pays for the stocks. It cannot be more than 5% of the retail price and is collected at the wholesale stage. The Authority must publish the amount and sends wholesalers a debit note, which is due within 21 days. Late payment adds 10% for each month or part of a month. The Act and the regulations do not state a rate in use, and this guide has not confirmed one.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 181(b)"
+        },
+        {
+          "source": "nmdpra-strategic-stocks-regulations-2023",
+          "locator": "Regulations 8(1), (3) and (5) and 20(1)"
+        }
+      ]
+    },
+    {
+      "text": "Stock can be released when supply is disrupted, when the price needs to be stabilised, or when supply is under serious threat. The buyer must sell it at the stated place and within the price band of the Authority. No one can release it without written authorisation.",
+      "cites": [
+        {
+          "source": "nmdpra-strategic-stocks-regulations-2023",
+          "locator": "Regulation 4"
+        },
+        {
+          "source": "nmdpra-strategic-stocks-regulations-2023",
+          "locator": "Regulation 17(1) and (3)"
+        }
+      ]
+    },
+    {
+      "text": "NNPC said on 19 December 2026 that it had signed a memorandum of understanding with the Authority to put the stocks into operation. It named Suleja as the pilot site, with Enugu to follow.",
+      "cites": [
+        {
+          "source": "nnpc-strategic-reserves",
+          "locator": "Press release of 19 December 2026"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "assets/suleja-products-depot",
+    "assets/enugu-products-depot",
+    "guide/pia-nnpc-limited",
+    "guide/pia-third-party-access"
+  ],
+  "reviewedOn": "2026-12-23"
+}

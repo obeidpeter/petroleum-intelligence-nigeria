@@ -1,0 +1,50 @@
+{
+  "id": "egbin-power-station",
+  "name": "Egbin Power Station",
+  "aliases": ["Egbin", "Egbin power plant", "Egbin Thermal Power Station", "Egbin Power Plc"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ijede, Ikorodu, Lagos",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. The company gives its address as Ijede, Ikorodu, about 3 km to the west.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [3.61519, 6.56319],
+  "operator": "Egbin Power Plc",
+  "capacity": {
+    "value": 1320,
+    "unit": "MW",
+    "basis": "Installed capacity, as stated on the company page, which has no date",
+    "asOf": "2026-12-23",
+    "source": "egbin-power"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A steam power station with six units at Ijede, Ikorodu, run by Egbin Power. It burns natural gas and can also burn fuel oil. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "egbin-power",
+      "supports": "Location, the six units and the installed capacity"
+    },
+    {
+      "source": "egbin-power-about",
+      "supports": "Natural gas and fuel oil as fuels, and steam turbines"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Egbin_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Egbin Power Plc as the licence holder, the site (Egbin) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

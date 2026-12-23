@@ -1,0 +1,17 @@
+{
+  "id": "domestic-gas-demand-requirement",
+  "title": "Domestic gas demand requirement determined",
+  "kind": "publication",
+  "yearly": "03-01",
+  "deadline": "before",
+  "appliesTo": "NMDPRA",
+  "certainty": "expected",
+  "text": "NMDPRA determines how much gas wholesale customers in the strategic sectors need, and informs NUPRC. This is the legal deadline. This site has not checked on what day it is met in practice.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 173(1) and (2)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

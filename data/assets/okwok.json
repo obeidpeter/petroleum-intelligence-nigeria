@@ -1,0 +1,41 @@
+{
+  "id": "okwok",
+  "name": "Okwok field",
+  "aliases": ["Okwok", "Okwok oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Shallow water, eastern Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand east of the Ebok mark, as the operator describes. No open source gives the position of the field.",
+  "location": {
+    "method": "region"
+  },
+  "point": [8.3, 4.1],
+  "operator": "Oriental Energy Resources",
+  "status": "planned",
+  "statusAsOf": "2025-12-31",
+  "description": "An offshore oil field in OML 67, east of Ebok, that Oriental Energy plans to develop. An undated company page calls it undeveloped. NUPRC reports that an application for an Okwok export terminal was started in 2025, and its lease list of 1 November 2026 names Oriental Okwok as operator.",
+  "evidence": [
+    {
+      "source": "oriental-okwok",
+      "supports": "An undeveloped field in OML 67 east of Ebok, and the development plan"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "An application in 2025 to establish the Okwok terminal",
+      "date": "2025-12-31",
+      "locator": "Section 2.5.5"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "Oriental Okwok as operator of the Okwok lease",
+      "date": "2026-11-01",
+      "locator": "PML 15"
+    }
+  ],
+  "related": ["ebok", "okwok-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

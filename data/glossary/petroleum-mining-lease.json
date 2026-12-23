@@ -1,0 +1,14 @@
+{
+  "id": "petroleum-mining-lease",
+  "term": "Petroleum mining lease",
+  "aliases": ["PML", "PMLs", "mining lease"],
+  "category": "licensing",
+  "definition": "A petroleum mining lease (PML) gives a company the exclusive right to produce petroleum from an area and sell it. It is granted for each commercial discovery, for at most 20 years, and can be renewed. The Minister of Petroleum grants it on the recommendation of NUPRC.",
+  "related": ["petroleum-prospecting-licence", "oil-mining-lease", "royalty", "relinquishment"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 3, 70, 81, 82 and 86"
+    }
+  ]
+}

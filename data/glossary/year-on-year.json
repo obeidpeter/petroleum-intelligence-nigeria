@@ -1,0 +1,22 @@
+{
+  "id": "year-on-year",
+  "term": "Year on year",
+  "aliases": ["yoy", "y/y", "year-on-year", "year over year"],
+  "category": "data",
+  "definition": "The change between a month and the same month of the year before, usually in percent. Both months fall at the same time of year, so seasonal ups and downs disturb the comparison less.",
+  "example": "Oil and condensate output in November 2026 was 1,716.74 kb/d, 7.4% above the 1,599.05 kb/d of November 2025. The 2026 figure is provisional.",
+  "related": ["month-on-month", "daily-average", "provisional-figure"],
+  "cites": [
+    {
+      "source": "insee-year-on-year"
+    },
+    {
+      "source": "oil",
+      "locator": "Page 2, national daily average"
+    },
+    {
+      "source": "nuprc-oil-2025",
+      "locator": "Page 2, national daily average"
+    }
+  ]
+}

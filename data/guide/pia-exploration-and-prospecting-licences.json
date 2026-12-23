@@ -1,0 +1,81 @@
+{
+  "id": "pia-exploration-and-prospecting-licences",
+  "guide": "petroleum-industry-act",
+  "order": 5,
+  "title": "Licences to explore and prospect for oil and gas",
+  "summary": "An exploration licence allows surveys and gives no exclusive right. A prospecting licence gives one holder the right to drill exploration and appraisal wells in an area.",
+  "paragraphs": [
+    {
+      "text": "The Act has three upstream titles: the petroleum exploration licence, the petroleum prospecting licence and the petroleum mining lease. Only a company incorporated in Nigeria under the Companies and Allied Matters Act can hold one.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 70(1) and (2)"
+        }
+      ]
+    },
+    {
+      "text": "An exploration licence allows surveys but gives no right to extract petroleum. It can cover areas that others already hold under a prospecting licence or a mining lease. The survey data belongs to the Commission.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 71(2), (3), (4) and (6)"
+        }
+      ]
+    },
+    {
+      "text": "A prospecting licence covers up to 350 square kilometres onshore or in shallow water, 1,000 in deep offshore and 1,500 in frontier areas. The holder commits to drill at least one exploration well in each licence period. In frontier areas the first period can consist of geophysical work only. Deep offshore means water deeper than 200 metres. Frontier areas are those on land that the Commission names in a regulation.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 72(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 77(3)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 78(2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 318, \"deep offshore\" and \"frontier acreages\""
+        }
+      ]
+    },
+    {
+      "text": "A discovery must be reported within 180 days, with the holder’s view on whether it merits appraisal. If it does, the holder submits an appraisal programme of up to three years for approval within one year. A significant gas or oil discovery that is not yet commercial can be held for a period that the Commission sets, up to 10 years.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 78(3), (4) and (9)"
+        }
+      ]
+    },
+    {
+      "text": "Prospecting licences and mining leases are normally awarded by open, competitive bidding. The winner can be chosen on a signature bonus, a royalty interest, a profit split, a work programme or another stated measure, or on a mix scored by points. There are exceptions, such as awards under an agreement between Nigeria and another country.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 73(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 74(2) and (3)"
+        },
+        {
+          "source": "licensing-round-regulations-2026",
+          "locator": "Regulation 3"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-licence-and-lease-duration",
+    "guide/pia-mining-leases",
+    "licensing",
+    "glossary/upstream"
+  ],
+  "reviewedOn": "2026-12-23"
+}

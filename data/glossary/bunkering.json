@@ -1,0 +1,18 @@
+{
+  "id": "bunkering",
+  "term": "Bunkering",
+  "aliases": ["oil bunkering", "fuel bunkering", "bunker fuel supply", "bunkering vessel"],
+  "category": "business",
+  "definition": "Bunkering is storing and supplying petroleum products with vessels and barges. The 2025 regulations require a licence, permit or authorisation from NMDPRA for it. People also use the word for stealing crude oil, which this site describes under crude theft.",
+  "related": ["crude-theft", "nmdpra"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 9(1)(l); Schedule, item 140"
+    },
+    {
+      "source": "nosdra-about-oil-spills",
+      "locator": "Causes of oil spills"
+    }
+  ]
+}

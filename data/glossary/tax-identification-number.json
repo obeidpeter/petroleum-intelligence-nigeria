@@ -1,0 +1,14 @@
+{
+  "id": "tax-identification-number",
+  "term": "Tax ID",
+  "aliases": ["TIN", "tax identification number", "tax number", "tax identity number"],
+  "category": "business",
+  "definition": "A Tax ID is the number that identifies a taxpayer in Nigeria. The Nigeria Tax Administration Act 2025 requires every taxable person to register for one, and it is needed for government contracts and bank accounts. The Act is cited from a copy hosted by a newspaper.",
+  "related": ["nigeria-revenue-service", "companies-income-tax", "cac"],
+  "cites": [
+    {
+      "source": "nigeria-tax-administration-act-2025",
+      "locator": "Sections 4, 7 and 8"
+    }
+  ]
+}

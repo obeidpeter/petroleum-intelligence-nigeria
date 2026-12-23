@@ -16,6 +16,8 @@ const words: Record<Kind, string> = {
   blocks: 'block',
   topics: 'topic',
   tables: 'table',
+  balances: 'balance',
+  changes: 'change',
   states: 'state',
   layers: 'layer',
 };
@@ -62,7 +64,9 @@ export function findReferences(data: Parsed): References {
   };
 
   from('geo/boundary.json').refer('sources', data.boundary?.source, 'source');
-  from('site.json').referToAll('sources', data.site?.listedSources, 'listedSources');
+  const site = from('site.json');
+  site.referToAll('sources', data.site?.listedSources, 'listedSources');
+  site.referToAll('series', data.site?.awaitingRelease, 'awaitingRelease');
   for (const release of data.releases)
     from(fileOf('releases', release)).refer('sources', release.source, 'source');
   for (const series of data.series) {
@@ -76,6 +80,15 @@ export function findReferences(data: Parsed): References {
     const { refer } = from(fileOf('tables', table));
     refer('sources', table.source, 'source');
     refer('releases', table.release, 'release');
+  }
+  for (const balance of data.balances) {
+    const { refer, referToAll } = from(fileOf('balances', balance));
+    refer('series', balance.total, 'total');
+    referToAll('series', balance.parts, 'parts');
+  }
+  for (const change of data.changes) {
+    const { link } = from(fileOf('changes', change));
+    change.links?.forEach((to, index) => link(to, `links[${index}]`));
   }
   for (const asset of data.assets) {
     const { refer, referToAll } = from(fileOf('assets', asset));
@@ -98,6 +111,7 @@ export function findReferences(data: Parsed): References {
     route.permits.forEach((permit, index) => {
       cite(permit, `permits[${index}].`);
       referToFee(permit.fee, `permits[${index}].fee`);
+      permit.fees?.forEach((fee, at) => referToFee(fee, `permits[${index}].fees[${at}]`));
     });
   }
   for (const table of data.fees)

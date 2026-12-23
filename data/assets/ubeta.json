@@ -1,0 +1,49 @@
+{
+  "id": "ubeta",
+  "name": "Ubeta field",
+  "aliases": ["Ubeta", "Ubeta gas field", "Ubeta gas project"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ahoada East area, Rivers",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Ubeta field outline in open data from 2014. It is not a surveyed point. Ubeta town is about 2 km away.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.60554, 5.15339],
+  "operator": "TotalEnergies EP Nigeria",
+  "status": "under-construction",
+  "statusAsOf": "2024-09-17",
+  "description": "A gas field in OML 58, operated by TotalEnergies. The partners took the final investment decision in June 2024, and NNPC said on 17 September 2024 that the project had started. The plan in June 2024 was to begin production in 2027. Later progress is not shown here.",
+  "evidence": [
+    {
+      "source": "nnpc-ubeta",
+      "supports": "The investment decision in June 2024 and the start of the project"
+    },
+    {
+      "source": "totalenergies-nigeria-projects",
+      "supports": "OML 58, development with new wells, and the plan to link the field to the Obite plant"
+    },
+    {
+      "source": "ncdmb-ubeta-2024",
+      "supports": "TotalEnergies as operator and the plan to begin production in 2027"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named UBETA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, UBETA"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ubeta town",
+      "locator": "Entry 2321034"
+    }
+  ],
+  "related": ["obite-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

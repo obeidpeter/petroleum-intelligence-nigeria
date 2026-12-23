@@ -1,0 +1,27 @@
+{
+  "id": "fpso",
+  "term": "FPSO",
+  "aliases": [
+    "fso",
+    "floating production storage and offloading",
+    "floating production, storage and offloading",
+    "floating storage and offloading",
+    "fpsos"
+  ],
+  "category": "production",
+  "definition": "A floating production, storage and offloading vessel. It is moored at an offshore field, treats what the wells produce, stores the oil and passes it to tankers. An FSO is a floating storage and offloading vessel, without the production part.",
+  "example": "NNPC reported that the first cargo of Cawthorne crude, in April 2026, was loaded from an FSO.",
+  "related": ["export-terminal", "oil-field", "crude-stream"],
+  "cites": [
+    {
+      "source": "bsee-deepwater-systems"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Abbreviations"
+    },
+    {
+      "source": "nnpc-cawthorne-crude"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "small-scale-lng",
+  "term": "Small-scale LNG",
+  "aliases": ["mini LNG", "mini-LNG", "SSLNG", "small scale LNG", "micro LNG", "trucked LNG"],
+  "category": "gas",
+  "definition": "Small-scale LNG means plants that cool natural gas into liquid in small amounts, for delivery by truck, rail or vessel to buyers without a pipeline. Under the Petroleum Industry Act, some of these plants need a retail gas supply licence and no gas processing licence.",
+  "example": "NNPC reported a groundbreaking ceremony for mini-LNG plants at Ajaokuta, Kogi State, in January 2025.",
+  "related": ["lpg-lng", "virtual-pipeline", "cng"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 146(1)(b)"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 17B, page B878"
+    },
+    {
+      "source": "nnpc-ajaokuta-mini-lng"
+    }
+  ]
+}

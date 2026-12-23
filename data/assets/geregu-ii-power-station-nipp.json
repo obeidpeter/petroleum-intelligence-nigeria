@@ -1,0 +1,40 @@
+{
+  "id": "geregu-ii-power-station-nipp",
+  "name": "Geregu II Power Station (NIPP)",
+  "aliases": ["Geregu II", "Geregu 2", "Geregu NIPP", "Geregu Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ajaokuta, Kogi",
+  "states": ["kogi"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "On the same point as Geregu I, because Wikidata gives one point for both plants and no origin for it. It lies about 10 km south of Ajaokuta town. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [6.66086, 7.47106],
+  "operator": "Geregu Generation Company Limited (NDPHC)",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station in Ajaokuta, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Geregu_2",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Geregu Generation Company Limited as the licence holder, the site (Geregu II) and gas as the fuel"
+    },
+    {
+      "source": "ndphc-generation",
+      "supports": "Geregu in Kogi State among the plants of the company"
+    }
+  ],
+  "related": ["geregu-i-power-station"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

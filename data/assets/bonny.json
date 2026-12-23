@@ -1,24 +1,46 @@
 {
   "id": "bonny",
   "name": "Bonny River Terminal",
-  "aliases": ["Bonny terminal", "Bonny River LPG terminal"],
+  "aliases": ["Bonny River LPG terminal", "BRT", "Bonny LPG terminal"],
   "layer": "terminal",
   "sector": "Midstream",
   "geography": "Bonny area, Rivers",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",
-  "precisionNote": "The mark shows the broad locality, not the position of the facility. The source names Rivers State. The Bonny area comes from the name of the terminal.",
-  "location": { "method": "sketch" },
-  "point": [7.2, 4.5],
-  "status": "not-stated",
-  "description": "Seplat Energy reported the first domestic LPG supply from the Bonny River Terminal in Rivers State in August 2025. A terminal listing does not imply access to wholesale supply or a vendor contract.",
+  "precisionNote": "Placed at Bonny town. The sources name Rivers State, and the Bonny area comes from the name of the terminal.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.17074, 4.4516],
+  "operator": "Seplat Energy",
+  "capacity": {
+    "value": 115000,
+    "unit": "barrels per day",
+    "basis": "Natural gas liquids through two trains, on an undated company page read on this date",
+    "asOf": "2026-12-23",
+    "source": "seplat-bonny-river-terminal"
+  },
+  "status": "operating",
+  "statusAsOf": "2025-08-18",
+  "description": "A terminal that splits natural gas liquids from two offshore plants, Oso and the East Area Project, then stores them and ships them. Seplat Energy reported its first LPG supply to the Nigerian market in August 2025. A listing here does not mean that a buyer can get supply or a contract.",
   "evidence": [
     {
       "source": "seplat-bonny-lpg",
-      "supports": "The first domestic LPG supply from the terminal in August 2025"
+      "supports": "The first LPG supply to the Nigerian market in August 2025"
+    },
+    {
+      "source": "seplat-bonny-river-terminal",
+      "supports": "The state, the capacity and the two offshore plants"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Bonny town",
+      "locator": "Entry 2346812"
     }
   ],
+  "related": ["oso-gas-plant", "east-area-project", "bonny-oil-terminal"],
   "lastVerified": "2026-12-23",
-  "reviewBy": "2027-03-23"
+  "reviewBy": "2027-12-23"
 }

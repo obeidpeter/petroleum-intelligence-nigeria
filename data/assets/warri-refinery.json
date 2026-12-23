@@ -1,0 +1,45 @@
+{
+  "id": "warri-refinery",
+  "name": "Warri Refining and Petrochemical Company",
+  "aliases": ["WRPC", "Warri refinery", "Warri Refining"],
+  "layer": "refinery",
+  "sector": "Downstream",
+  "geography": "Warri area, Delta",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "site",
+  "precisionNote": "The mark is the Warri refinery point in open data. It is not a surveyed point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [5.71685, 5.5679],
+  "operator": "NNPC Limited",
+  "status": "rehabilitation",
+  "statusAsOf": "2026-12-15",
+  "description": "An NNPC refinery near Warri. NMDPRA says it restarted in December 2024 and shut down in January 2025 over safety concerns, and lists it as not producing in November 2026. NNPC announced a rehabilitation partnership in December 2026, with work on site planned for early 2027.",
+  "evidence": [
+    {
+      "source": "nnpc-refinery-partnership",
+      "supports": "A rehabilitation partnership, with mobilisation planned for early 2027"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "No production in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 4"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The restart in December 2024 and the shutdown in January 2025",
+      "date": "2025-10-31",
+      "locator": "October 2025 issue, PDF page 6"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Warri refinery"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

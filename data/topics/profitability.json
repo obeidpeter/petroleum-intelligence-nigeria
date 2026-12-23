@@ -1,7 +1,23 @@
 {
   "id": "profitability",
   "label": "Profit and returns",
-  "aliases": ["profit", "profitability", "profit margin", "return on investment"],
-  "reason": "The site does not estimate profit. The business routes show illustrative startup and working capital only.",
-  "nearest": [{ "label": "Business routes", "to": "business" }]
+  "aliases": [
+    "profit",
+    "profitable",
+    "margin",
+    "return on investment",
+    "payback",
+    "how much can I make"
+  ],
+  "reason": "The business routes give permits, fees and costs. They hold no figures on sales, margins or profit.",
+  "nearest": [
+    {
+      "label": "Business routes",
+      "to": "business"
+    },
+    {
+      "label": "How costs are worked out",
+      "to": "guide/methods-business-routes"
+    }
+  ]
 }

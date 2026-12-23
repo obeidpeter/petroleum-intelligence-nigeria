@@ -1,0 +1,21 @@
+{
+  "id": "price-deregulation",
+  "term": "Price deregulation",
+  "aliases": [
+    "deregulation",
+    "deregulated market",
+    "fuel price deregulation",
+    "market pricing",
+    "free market pricing",
+    "downstream deregulation"
+  ],
+  "category": "business",
+  "definition": "Price deregulation means that sellers set fuel prices and the government does not. The Petroleum Industry Act bases wholesale and retail prices of petroleum products on free market pricing. The Act lets NMDPRA regulate prices where a service is a monopoly or one supplier is too dominant.",
+  "related": ["subsidy", "pump-price", "landing-cost", "pppra"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 205"
+    }
+  ]
+}

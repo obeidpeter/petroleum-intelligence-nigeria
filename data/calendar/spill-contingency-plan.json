@@ -1,0 +1,18 @@
+{
+  "id": "spill-contingency-plan",
+  "title": "Spill or release contingency plan to NMDPRA",
+  "kind": "filing",
+  "yearly": "12-31",
+  "deadline": "by",
+  "rule": "In the last quarter of each calendar year",
+  "appliesTo": "Midstream and downstream licence and permit holders",
+  "certainty": "confirmed",
+  "text": "Licence and permit holders submit their current spill or release contingency plan to NMDPRA for review between 1 October and this date.",
+  "cites": [
+    {
+      "source": "nmdpra-environmental-regulations-2023",
+      "locator": "Regulation 26(1)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}
