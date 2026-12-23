@@ -1,0 +1,34 @@
+{
+  "id": "licences-by-expiry",
+  "title": "Oil and gas licences and leases by expiry date",
+  "shortTitle": "Licences by expiry",
+  "group": "Licences",
+  "aliases": ["licence expiry", "licences expiring", "expiring leases", "when licences expire"],
+  "source": "nuprc-concession-situation-report",
+  "description": "How many licences and leases for oil and gas reach the expiry date printed in NUPRC’s register in each year or group of years. Dates are compared with the day of the register.",
+  "method": "Each serial number in the register is one licence or lease. Licences that the register names only as the block another one was cut from are not counted. A licence whose date is the day of the register itself is counted under “Later in” that year.",
+  "notes": [
+    "Past the printed expiry date does not mean expired. The register marks most of these licences as being processed for a possible extension, and one may have been granted since.",
+    "On 23 December 2026, 16 licences of this register were past the printed expiry date.",
+    "A licence with “Conversion in progress” has no date in the register."
+  ],
+  "columns": [
+    { "id": "expires", "label": "Printed expiry date", "type": "text" },
+    { "id": "licences", "label": "Licences and leases", "type": "number" }
+  ],
+  "rows": [
+    ["Past the printed expiry date", 9],
+    ["Later in 2026", 9],
+    ["2027", 37],
+    ["2028", 43],
+    ["2029", 12],
+    ["2030 to 2034", 57],
+    ["2035 to 2039", 53],
+    ["2040 or later", 41],
+    ["No date, conversion in progress", 8],
+    ["All licences and leases", 269]
+  ],
+  "release": "nuprc-licences-2026-11",
+  "asOf": "2026-11-01",
+  "checkedOn": "2026-12-23"
+}
