@@ -1,0 +1,165 @@
+{
+  "id": "diesel-supply-domestic",
+  "name": "Diesel from domestic refineries",
+  "shortName": "Domestic diesel",
+  "group": "Fuel supply",
+  "aliases": ["domestic diesel supply", "domestic AGO supply", "locally refined diesel"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "The part of diesel supply that came from refineries in Nigeria, small ones included, on an average day of the month.",
+  "method": "It counts what reached the domestic market, and not what the refineries made. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "partOf": "diesel-supply",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 26 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-01",
+      "value": 6.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-02",
+      "value": 6.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-03",
+      "value": 4.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-04",
+      "value": 6.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11",
+      "note": "This month is known only from a chart, which gives no reason for the change."
+    },
+    {
+      "period": "2025-05",
+      "value": 3.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-06",
+      "value": 8.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11",
+      "note": "This month is known only from a chart, which gives no reason for the change."
+    },
+    {
+      "period": "2025-07",
+      "value": 7.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-08",
+      "value": 8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-09",
+      "value": 6.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-10",
+      "value": 7.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-11",
+      "value": 6.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-01",
+      "value": 11.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-02",
+      "value": 8.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-03",
+      "revisionNote": "First published as 8.8 million litres a day. A chart in the March 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-03",
+      "value": 3.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-04",
+      "value": 8.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04",
+      "note": "Domestic supply returned to about the level of February 2026. The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-05",
+      "value": 18.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05",
+      "note": "The fact sheet gives no reason."
+    },
+    {
+      "period": "2026-06",
+      "value": 16.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 15.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 13.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 8.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 10.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 14.6,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

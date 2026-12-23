@@ -1,0 +1,183 @@
+{
+  "id": "petrol-stock-days",
+  "name": "Days of petrol stock",
+  "shortName": "Petrol stock",
+  "group": "Fuel supply",
+  "aliases": ["petrol stock", "PMS stock", "petrol stock days", "petrol sufficiency"],
+  "unit": "days",
+  "quantity": "days",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Average petrol stock during the month, given as the number of days of consumption it would cover. NMDPRA compares the figure with a threshold of 30 days. It adds stock on land and on ships offshore.",
+  "method": "The issues for December 2025 and January 2026 leave out petrol that one refinery held for the domestic market. It is included from February 2026, so the months before and after cannot be compared. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 24 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2024-10",
+      "value": 19.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2024-11",
+      "value": 18.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2024-12",
+      "value": 22.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-01",
+      "value": 19.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-02",
+      "value": 17.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-03",
+      "value": 17.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-04",
+      "value": 17.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-05",
+      "value": 15.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-06",
+      "value": 17.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-07",
+      "value": 18.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-08",
+      "value": 17.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-09",
+      "value": 16.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-10",
+      "value": 11.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-11",
+      "value": 16.5,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2025-12",
+      "note": "NMDPRA reports imports in this month that were meant to build up stock.",
+      "revisionNote": "First published as 16.65 days. A chart in the December 2025 issue changed it and gives no reason."
+    },
+    {
+      "period": "2025-12",
+      "value": 29.3,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-09",
+      "note": "This figure leaves out petrol that one refinery held for the domestic market. NMDPRA links the rise to better supply.",
+      "revisionNote": "First published as 29.2 days. The September 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-01",
+      "value": 33,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01",
+      "note": "This figure leaves out petrol that one refinery held for the domestic market."
+    },
+    {
+      "period": "2026-02",
+      "value": 30.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02",
+      "note": "From this month the figure includes the petrol that one refinery holds, so it cannot be compared with the months before."
+    },
+    {
+      "period": "2026-03",
+      "value": 21.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 17.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 16.2,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-06",
+      "revisionNote": "First published as 16 days. The June 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-06",
+      "value": 19.6,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-07",
+      "revisionNote": "First published as 19.7 days. A chart in the July 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-07",
+      "value": 22.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 22.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 23.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 21.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 21.3,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

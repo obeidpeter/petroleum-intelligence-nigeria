@@ -1,0 +1,195 @@
+{
+  "id": "petrol-supply-domestic",
+  "name": "Petrol from domestic refineries",
+  "shortName": "Domestic petrol",
+  "group": "Fuel supply",
+  "aliases": ["domestic petrol supply", "domestic PMS supply", "locally refined petrol"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "The part of petrol supply that came from refineries in Nigeria, on an average day of the month.",
+  "method": "It counts what reached the domestic market, and not what the refineries made. It can include petrol that was blended from imported components. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "partOf": "petrol-supply",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 21 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2024-08",
+      "value": 0,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-09",
+      "value": 3.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10",
+      "note": "These are the first petrol volumes from domestic refineries in the series, which starts in August 2024."
+    },
+    {
+      "period": "2024-10",
+      "value": 9.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10",
+      "note": "Domestic supply had only started the month before, so the figures move a lot."
+    },
+    {
+      "period": "2024-11",
+      "value": 18.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10",
+      "note": "Domestic supply had only started in September 2024, so the figures move a lot."
+    },
+    {
+      "period": "2024-12",
+      "value": 9.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10",
+      "note": "Domestic supply had only started in September 2024, so the figures move a lot."
+    },
+    {
+      "period": "2025-01",
+      "value": 19.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10",
+      "note": "Domestic supply had only started in September 2024, so the figures move a lot."
+    },
+    {
+      "period": "2025-02",
+      "value": 24.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-03",
+      "value": 22.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-04",
+      "value": 21.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-05",
+      "value": 18.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-06",
+      "value": 18.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-07",
+      "value": 16.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-08",
+      "value": 19.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-09",
+      "value": 17.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-10",
+      "value": 17.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-11",
+      "value": 19.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2025-12",
+      "value": 32,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12",
+      "note": "NMDPRA links the rise to more supply from domestic refining."
+    },
+    {
+      "period": "2026-01",
+      "value": 40.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-02",
+      "value": 29.4,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-05",
+      "revisionNote": "First published as 36.5 million litres a day. The May 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-03",
+      "value": 34.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 40.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 41.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 32.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 25.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 35.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 28.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 31.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 37.7,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

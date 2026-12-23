@@ -1,0 +1,177 @@
+{
+  "id": "petrol-consumption",
+  "name": "Petrol consumption",
+  "shortName": "Petrol consumption",
+  "group": "Fuel supply",
+  "aliases": ["PMS consumption", "petrol trucked out", "fuel consumption"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Petrol trucked out into the domestic market on an average day of the month. NMDPRA calls this consumption. It is not a measurement of what people used.",
+  "method": "Volumes that are trucked out may be stored, sold later or taken out of the country. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 23 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2024-10",
+      "value": 47.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-11",
+      "value": 56,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2024-12",
+      "value": 52.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-01",
+      "value": 51.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-02",
+      "value": 50.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-03",
+      "value": 50.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-04",
+      "value": 55.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-05",
+      "value": 54.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-06",
+      "value": 48,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-07",
+      "value": 47.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-08",
+      "value": 48.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-09",
+      "value": 43.8,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2025-12",
+      "revisionNote": "First published as 43 million litres a day. The December 2025 issue changed it and gives no reason."
+    },
+    {
+      "period": "2025-10",
+      "value": 56.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-11",
+      "value": 52.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 63.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 60.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-02",
+      "value": 56.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 47.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 51.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 46.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 47.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 48.3,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-08",
+      "revisionNote": "First published as 35.7 million litres a day. The August 2026 issue changed it. The October 2026 issue gives internal reconciliation as the reason."
+    },
+    {
+      "period": "2026-08",
+      "value": 41.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 44.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 46.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 50.6,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

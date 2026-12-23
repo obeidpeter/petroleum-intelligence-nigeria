@@ -1,0 +1,98 @@
+{
+  "id": "gas-to-commercial",
+  "name": "Gas to commercial users",
+  "shortName": "Commercial gas",
+  "group": "Gas use",
+  "aliases": ["gas to commercial"],
+  "unit": "billion cubic feet a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Natural gas delivered to commercial users on an average day of the month. The fact sheets do not say which users this group covers.",
+  "method": "Each fact sheet prints only its own month, so later corrections would not show.",
+  "partOf": "gas-supply",
+  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 42 },
+  "cadence": { "lagDays": 15 },
+  "observations": [
+    {
+      "period": "2025-11",
+      "value": 0.581,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 0.569,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 0.573,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-02",
+      "value": 0.628,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02"
+    },
+    {
+      "period": "2026-03",
+      "value": 0.601,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03"
+    },
+    {
+      "period": "2026-04",
+      "value": 0.671,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 0.635,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 0.643,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 0.552,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 0.633,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 0.653,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-09"
+    },
+    {
+      "period": "2026-10",
+      "value": 0.627,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-11",
+      "value": 0.654,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}
