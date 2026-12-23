@@ -18,7 +18,7 @@
   "grain": "national",
   "source": "cbn-crude-oil-price",
   "description": "The price of a barrel of Bonny Light, a Nigerian crude oil, for each month since January 2006, as the Central Bank of Nigeria publishes it. It is not the price of Brent or of any other crude oil.",
-  "method": "The prices are shown exactly as the Central Bank prints them. It does not explain how it works out the price of a month. From January 2024 to October 2026 the price is within US$0.05 of the average of its own daily prices in 27 of 34 months, and never more than US$1.31 away. In 11 months from 2012 to 2021 the gap is more than US$2, and a note gives the average. Months before December 2009, and seven later ones with few or no daily prices, could not be compared.",
+  "method": "The prices are shown exactly as the Central Bank prints them. It does not explain how it works out the price of a month. From January 2024 to October 2026 the price is within US$0.05 of the average of its own daily prices in 27 of 34 months, and never more than US$1.31 away. In 11 months from 2012 to 2021 the gap is more than US$2, and a note gives the average. December 2022 differs too, but there one daily price looks wrong. Months before December 2009, and seven later ones with few or no daily prices, could not be compared.",
   "display": { "unit": "US$/barrel", "divisor": 1, "digits": 2, "order": 60 },
   "cadence": { "lagDays": 45 },
   "observations": [

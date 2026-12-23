@@ -6,7 +6,7 @@
   "aliases": ["NUPRC, CBN and JODI compared", "JODI crude oil production", "JODI Nigeria"],
   "source": "jodi-oil-nigeria",
   "description": "Crude oil production in Nigeria, without condensate, from three publishers side by side: the regulator NUPRC, the Central Bank of Nigeria and the Joint Organisations Data Initiative (JODI). There is one row for each month from January 2024 to October 2026.",
-  "method": "Each figure is as its publisher prints it. NUPRC and JODI count in thousand barrels a day, and the Central Bank in million barrels a day with two decimals. The figures of JODI are from its yearly files for 2024, 2025 and 2026.",
+  "method": "No figure was changed. NUPRC printed barrels a day in 2024 and 2025, shown here in thousands, and thousand barrels a day in 2026. The Central Bank prints million barrels a day with two decimals, so 1.4 stands for 1.40. JODI gives thousand barrels a day, in one file for each year.",
   "notes": [
     "The three are not independent. The Central Bank credits NUPRC for its production chart, and JODI takes the Nigerian figures from OPEC, to which Nigeria reports. That they agree shows that the same figures were passed on, not that they are right.",
     "The figure of the Central Bank equals the one of NUPRC, rounded, in all 34 months.",
@@ -14,8 +14,14 @@
   ],
   "columns": [
     { "id": "month", "label": "Month", "type": "text" },
-    { "id": "nuprc", "label": "NUPRC", "type": "number", "unit": "kb/d" },
-    { "id": "central-bank", "label": "Central Bank of Nigeria", "type": "number", "unit": "mb/d" },
+    { "id": "nuprc", "label": "NUPRC", "type": "number", "unit": "kb/d", "series": "crude" },
+    {
+      "id": "central-bank",
+      "label": "Central Bank of Nigeria",
+      "type": "number",
+      "unit": "mb/d",
+      "series": "crude-cbn"
+    },
     { "id": "jodi", "label": "JODI", "type": "number", "unit": "kb/d" }
   ],
   "rows": [
@@ -55,6 +61,7 @@
     ["2026-10", 1513.43, 1.51, 1513]
   ],
   "release": "jodi-oil-2026-10",
-  "asOf": "2026-10-31",
+  "otherReleases": ["jodi-oil-2024-12", "jodi-oil-2025-12"],
+  "covers": { "from": "2024-01", "to": "2026-10" },
   "checkedOn": "2026-12-23"
 }

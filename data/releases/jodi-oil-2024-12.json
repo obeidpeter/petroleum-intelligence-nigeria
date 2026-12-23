@@ -7,10 +7,7 @@
   "bytes": 11603543,
   "mediaType": "text/plain",
   "retrievedOn": "2026-12-23",
-  "covers": {
-    "from": "2024-01",
-    "to": "2024-12"
-  },
+  "covers": { "from": "2024-01", "to": "2024-12" },
   "extractor": "jodi-oil",
   "notes": "A file with every country. The site uses only the crude oil production of Nigeria."
 }
