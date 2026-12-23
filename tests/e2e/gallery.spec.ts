@@ -1,7 +1,7 @@
 // The page of test builds with every component in every state: forced colours, narrow screens, large
 // text, paper, the menu and the theme button. every-page.spec.ts checks it like any other page.
 import { AxeBuilder } from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { importModule } from '../../scripts/lib/bundle.ts';
 import { expect, pageTypes, test } from './fixtures.ts';
 
@@ -89,6 +89,37 @@ test('nothing stands out or is broken, at 320 px and with text of twice the size
     expect(await standsOut(page), `${width} px wide, text of ${size} px`).toEqual([]);
     expect(await broken(page), `${width} px wide, text of ${size} px`).toEqual([]);
   });
+});
+
+test('a register of titles has a publisher below each, and short words in one line', async ({
+  page,
+}) => {
+  await page.goto('/gallery');
+  const row = page.getByRole('row', { name: /Petroleum Industry Act, 2021/ });
+  const kind = row.getByRole('cell', { name: 'Laws and regulations' });
+  const use = row.getByRole('cell', { name: 'Linked only' });
+  const place = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    return box ?? { x: 0, y: 0, width: 0, height: 0 };
+  };
+  await expect(row.locator('th a')).toHaveCSS('font-weight', '400');
+  for (const width of [1440, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const range = await kind.evaluate((cell) => {
+      const words = document.createRange();
+      words.selectNodeContents(cell);
+      return new Set([...words.getClientRects()].map(({ top }) => top)).size;
+    });
+    expect(range, `lines at ${width} px`).toBe(1);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const [title, publisher] = [
+    await place(row.locator('th a')),
+    await place(row.locator('.table-below')),
+  ];
+  expect(publisher.y).toBeGreaterThan(title.y + 10);
+  expect((await place(use)).y).toBe((await place(kind)).y);
+  expect((await place(kind)).y).toBeLessThan(publisher.y + 40);
 });
 
 test('the header has room for every page of the design', async ({ page }) => {
@@ -238,6 +269,9 @@ test('paper is light, has no controls and shows what is folded', async ({ page }
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await expect(page.getByRole('button')).toHaveCount(0);
   await expect(page.locator('#fold .fold-content').first()).toBeVisible();
+  // The first lines say what the footer says, which could stand alone on a last sheet.
+  await expect(page.getByRole('contentinfo')).toHaveCount(0);
+  await expect(page.getByText('not a government publication')).toBeVisible();
   // The address of a source is printed beside its name.
   expect(await standsOut(page)).toEqual([]);
 });
