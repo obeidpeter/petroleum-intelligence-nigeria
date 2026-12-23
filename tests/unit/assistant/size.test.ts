@@ -44,10 +44,9 @@ test('the assistant needs nothing but itself and src/shared', async () => {
   );
 });
 
-/** For everything that is not listed here. */
-const ownBudget = 7_000;
-/** The parts of the base that do more than one module will. */
-const budgets: Record<string, number> = { 'taggers/measures': 15_000 };
+/** For a folder that is not listed here. Ten such modules fit into the whole, see the last test. */
+const ownBudget = 5_000;
+const budgets: Record<string, number> = { 'taggers/measures': 13_000, 'intents/figure': 6_500 };
 
 test('no module takes the space of another one', async () => {
   const { parts } = await bundle(false);

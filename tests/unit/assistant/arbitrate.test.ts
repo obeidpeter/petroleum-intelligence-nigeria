@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import type {
   Block,
@@ -205,9 +206,16 @@ test('an answer never rests on a guess', () => {
   assert.equal(decide('rigs', { a: { score: 0.9, draft: { kind: 'clarify' } } }).winner, 'a');
 });
 
-test('no two intents have the same priority', () => {
-  const priorities = Object.values(intents as Record<string, IntentModule>).map(
-    (item) => item.priority,
+test('every intent has the priority that docs/assistant.md gives it, and no two are equal', () => {
+  const docs = readFileSync(new URL('../../../docs/assistant.md', import.meta.url), 'utf8');
+  const planned = new Map(
+    [...docs.matchAll(/^\|.*`intents\/([a-z-]+)\/`.*\| (\d+) +\|$/gm)].map(([, name, number]) => [
+      name,
+      Number(number),
+    ]),
   );
-  assert.equal(new Set(priorities).size, priorities.length);
+  assert.ok(planned.size > 10);
+  assert.equal(new Set(planned.values()).size, planned.size);
+  for (const [name, { priority }] of Object.entries(intents as Record<string, IntentModule>))
+    assert.equal(priority, planned.get(name), `the priority of intents/${name}/`);
 });
