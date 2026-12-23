@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { formatDate } from '../../../shared/format.ts';
 import { ExternalLink } from '../../components/link/external-link.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
@@ -21,6 +22,7 @@ export interface AboutProps {
 }
 
 export function AboutPage({ sections, citation, reviewedOn, contact }: AboutProps) {
+  // What the site is for stands at the top of the page, so its section does not repeat it.
   const [purpose] = sections;
   return (
     <>
@@ -29,7 +31,7 @@ export function AboutPage({ sections, citation, reviewedOn, contact }: AboutProp
           <h1>About this reference</h1>
           {purpose && <p class="lede">{purpose.summary}</p>}
           <nav aria-label="On this page">
-            <ol class="links about-contents">
+            <ol class="about-links about-contents">
               {sections.map(({ id, title }) => (
                 <li key={id}>
                   <JumpLink to={id}>{title}</JumpLink>
@@ -48,7 +50,11 @@ export function AboutPage({ sections, citation, reviewedOn, contact }: AboutProp
         </aside>
       </div>
       {sections.map((section) => (
-        <Section key={section.id} {...section}>
+        <Section
+          key={section.id}
+          {...section}
+          summary={section === purpose ? undefined : section.summary}
+        >
           {section.id === 'about-citing' && (
             <div class="about-citation">
               <p id="about-citation">{citation}</p>
@@ -77,15 +83,18 @@ function Section({
   paragraphs,
   related,
   children,
-}: AboutProps['sections'][number] & { children: preact.ComponentChildren }) {
+}: Omit<AboutProps['sections'][number], 'summary'> & {
+  summary: string | undefined;
+  children: ComponentChildren;
+}) {
   const heading = `${id}-title`;
   return (
     <section class="sec row" id={id} aria-labelledby={heading}>
-      <div class="body flow prose">
+      <div class="body">
         <h2 id={heading}>{title}</h2>
-        <p class="lede">{summary}</p>
+        {summary && <p class="lede about-summary">{summary}</p>}
         {paragraphs.map(({ text, cites }) => (
-          <div key={text}>
+          <div key={text} class="about-paragraph">
             <p>{text}</p>
             {cites.length > 0 && (
               <ul class="about-sources">
@@ -103,7 +112,7 @@ function Section({
       </div>
       {related.length > 0 && (
         <aside class="side" aria-label={`Related to: ${title}`}>
-          <ul class="links">
+          <ul class="about-links">
             {related.map(({ to, label }) => (
               <li key={to}>
                 <SiteLink to={to}>{label}</SiteLink>

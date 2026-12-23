@@ -1,16 +1,62 @@
-.about-contents > li,
-.about-sources > li {
-  padding-block: 4px;
-}
+.about-links,
 .about-sources {
-  margin-top: 4px;
+  margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.8125rem;
+}
+.about-links a {
+  display: inline-block;
+  padding-block: 3px;
+}
+.about-contents {
+  columns: 2;
+  column-gap: var(--s6);
+}
+.about-contents li {
+  break-inside: avoid;
+}
+.about-summary {
+  margin-block: var(--s2);
+}
+.about-paragraph {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s1) var(--s6);
+  padding-block: var(--s2);
+}
+.about-paragraph p {
+  max-width: var(--measure);
+}
+.about-sources {
+  color: var(--ink-2);
+  font-size: var(--t-note);
 }
 .about-citation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
+  max-width: var(--measure);
+  padding-block: var(--s2);
+}
+.about-citation p {
+  margin-bottom: var(--s2);
+  padding-left: var(--s3);
+  border-left: 1px solid var(--edge);
+}
+
+@media (min-width: 1280px) {
+  .about-paragraph {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+  }
+  .about-sources {
+    padding-left: var(--s4);
+    border-left: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 719.98px) {
+  .about-contents {
+    columns: 1;
+  }
+  /* Large enough for a finger. */
+  .about-links a {
+    padding-block: 10px;
+  }
 }

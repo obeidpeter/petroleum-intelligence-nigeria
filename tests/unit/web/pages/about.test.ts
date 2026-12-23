@@ -15,11 +15,12 @@ test('every section about the site is there, in order, with its text', () => {
     page.all('main section').map(({ attribs }) => attribs['id']),
     sections.map(({ id }) => id),
   );
-  for (const { id, title, paragraphs } of sections) {
+  for (const { id, title, summary, paragraphs } of sections) {
     const [section] = page.all(`#${id}`);
     assert.ok(section);
     assert.equal(page.text(page.one('h2', section)), title);
     const text = page.text(section);
+    assert.ok(page.text('main').includes(summary), summary);
     for (const paragraph of paragraphs) {
       assert.ok(text.includes(paragraph.text.replace(/\s+/g, ' ')), paragraph.text);
       for (const { source, locator = '' } of paragraph.cites) {
@@ -29,6 +30,10 @@ test('every section about the site is there, in order, with its text', () => {
       }
     }
   }
+});
+
+test('what the site is for stands at the top and is not said twice', () => {
+  assert.equal(page.text('main').split(sections[0]?.summary ?? '').length, 2);
 });
 
 test('the list at the top leads to every section', () => {
