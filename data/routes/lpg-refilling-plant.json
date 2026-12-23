@@ -1,0 +1,447 @@
+{
+  "id": "lpg-refilling-plant",
+  "name": "LPG refilling plant",
+  "aliases": [
+    "LPG filling plant",
+    "gas refilling plant",
+    "gas filling plant",
+    "cooking gas plant",
+    "cooking gas refilling plant",
+    "LPG skid plant"
+  ],
+  "tier": "Cost depends on the site",
+  "promise": "Refill customers’ cylinders by weight from a small licensed plant, after supply and site approval are confirmed in writing.",
+  "sector": "Downstream",
+  "atlasTarget": "depot",
+  "costs": [
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      }
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "site-assessment",
+      "label": "Environmental site assessment of a retail facility",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-6"
+      },
+      "note": "The schedule charges it “as per requirement”. Ask NMDPRA whether your plant needs it. The consultant’s fee is separate."
+    },
+    {
+      "id": "lte",
+      "label": "Licence to establish, plant up to 5 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-1-t1"
+      }
+    },
+    {
+      "id": "ltc",
+      "label": "Licence to construct or install, plant up to 5 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-2-t1"
+      }
+    },
+    {
+      "id": "pressure-test",
+      "label": "Pressure test authorisation",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-3"
+      },
+      "note": "The fee is for the authorisation. The testing company charges separately."
+    },
+    {
+      "id": "tank-burial",
+      "label": "Tank burial authorisation, only for a buried tank",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-6"
+      }
+    },
+    {
+      "id": "safety-equipment",
+      "label": "Certification of safety equipment in a downstream facility",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-10-downstream",
+        "quantity": 1
+      },
+      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your plant needs it."
+    },
+    {
+      "id": "calibration",
+      "label": "Instrument or dispenser calibration",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-7"
+      }
+    },
+    {
+      "id": "lto",
+      "label": "Licence to operate for two years, plant up to 5 tonnes",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t1",
+        "quantity": 2
+      },
+      "note": "The fee is charged for each year and the schedule sets renewal every two years, so two years are counted."
+    },
+    {
+      "id": "land",
+      "label": "Land or lease, survey and site documents",
+      "basis": "quote",
+      "note": "Ask the landowner, a registered surveyor and a solicitor. Make the agreement conditional on site approval."
+    },
+    {
+      "id": "local-approvals",
+      "label": "Building plan, local planning and fire service approvals",
+      "basis": "quote",
+      "note": "Ask the state planning authority and the state or federal fire service for the site."
+    },
+    {
+      "id": "consultants",
+      "label": "Engineering design, environmental and safety studies",
+      "basis": "quote",
+      "note": "Ask consultants that hold the matching NMDPRA service permit."
+    },
+    {
+      "id": "plant",
+      "label": "Storage tank, pump, pipework, scales and dispensers, installed",
+      "basis": "quote",
+      "note": "Ask three suppliers for the same written specification, with test certificates and delivery included."
+    },
+    {
+      "id": "civil-works",
+      "label": "Foundations, fence, drainage, office and electrical work",
+      "basis": "quote",
+      "note": "Ask building contractors to price the approved drawings."
+    },
+    {
+      "id": "fire-and-gas",
+      "label": "Fire protection, gas detection and earthing",
+      "basis": "quote",
+      "note": "Ask the plant designer for a list, then three suppliers for prices."
+    },
+    {
+      "id": "power",
+      "label": "Grid connection and standby power",
+      "basis": "quote",
+      "note": "Ask the electricity distribution company and a generator supplier."
+    },
+    {
+      "id": "first-stock",
+      "label": "First delivery of LPG",
+      "basis": "quote",
+      "note": "Ask licensed suppliers for a price per kilogram delivered to your site, the smallest load and the payment terms."
+    },
+    {
+      "id": "staff",
+      "label": "Manager, operators and safety training",
+      "basis": "quote",
+      "note": "Ask training centres on the NMDPRA list for course fees."
+    },
+    {
+      "id": "insurance",
+      "label": "Fire, public liability and staff cover",
+      "basis": "quote",
+      "note": "Ask an insurance broker for a quote based on the approved design."
+    }
+  ],
+  "costNote": "No total is given, because land, the plant and the first stock need local quotes. The fees shown are for the smallest band, 0.1 to 5 tonnes. Each licence costs ₦200,000 for 5.1 to 10 tonnes, ₦300,000 for 10.1 to 60 tonnes and ₦500,000 for 60.1 to 300 tonnes. The licence to operate is charged at that rate for each year, and plants of 5 to 100 tonnes also pay a ₦50,000 processing fee a year, with more above 100 tonnes. Fees are not refundable, and paying one does not grant a licence.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Households that bring cylinders to refill, food businesses, and shops that resell small cylinders. The plant buys LPG in bulk and sells it by weight."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Count the refilling plants and cylinder shops near the site, and ask what they charge and how often they run out. Interview twenty households and ten food businesses on kilograms bought each month. Get three written supply offers for the smallest truckload. Work out the kilograms a month needed to cover fuel, staff, power, rent and loan payments."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Ask NMDPRA in writing whether the site is acceptable before you buy land. Choose the tank size with the fee bands and the smallest truckload in mind. Do not start construction before the licence to construct, or sales before the licence to operate."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Agree monthly volumes with three food businesses and one cylinder shop that holds its own registration. Set the start date after the licence to operate is issued."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "A storage tank with safety valves, a pump, scales, dispensers, gas detection and fire protection. Check that each contractor holds an NMDPRA service permit: licence holders may hire only companies that have one. Refill only cylinders that meet the rules of the Standards Organisation of Nigeria: a life of 15 years for steel cylinders, requalification every five years, and the maker and year of manufacture on the metal."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "The order is site approval, licence to establish, licence to construct, tests, then licence to operate. The Operations Regulations set penalties for building or running a plant without these licences and for changing it without approval. NCDMB rules matter only if you bid for oil and gas industry contracts."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "Appoint a manager and a compliance officer in writing. The Safety Regulations give 72 hours to tell NMDPRA about the manager. The later Operations Regulations give five working days for each appointment. Pass a safety audit before start-up and keep an approved safety case or clearance. Check fire equipment monthly, with a competent person’s inspection twice a year. Have relief valves inspected at least every 18 months. Keep a cleared strip of at least three metres around the fence. Report a death, serious injury, fire or explosion to NMDPRA within 24 hours. Nobody under 18 may work in a dangerous area. The Operations Regulations also penalise selling while a truck is unloading, short measure, and vehicle repairs inside the plant."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "The map shows a few LPG terminals and plants, not all of them. Confirm supply by phone. NBS surveys cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
+      "order": 1,
+      "apply": "https://cac.gov.ng/services/company-registration",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        }
+      ]
+    },
+    {
+      "id": "site-approval",
+      "title": "Site, planning, fire and environmental requirements",
+      "authority": "NMDPRA, state planning authority and fire service",
+      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The fee schedule lists an environmental site assessment for petroleum products retail facilities. It does not name LPG plants there, so ask whether it applies. The local rules differ by state and are not covered here.",
+      "order": 2,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-6"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Fourth Schedule, Table 2, item 6, page B882"
+        },
+        {
+          "source": "lpg-safety",
+          "locator": "Regulation 4, page B776"
+        }
+      ]
+    },
+    {
+      "id": "licence-to-establish",
+      "title": "Licence to establish (LTE)",
+      "authority": "NMDPRA",
+      "text": "The first NMDPRA licence for the plant. LPG plant applications go through a separate approval pathway from Category D shops, on the Automated Gas Systems portal. The fee shown is for a plant up to 5 tonnes.",
+      "order": 3,
+      "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-1-t1"
+      },
+      "cites": [
+        {
+          "source": "lpg-plant",
+          "locator": "LPG plant"
+        },
+        {
+          "source": "nmdpra-licence-categories"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 16, item 1, page B877"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 8(1)(a)(vii), page B2116"
+        }
+      ]
+    },
+    {
+      "id": "licence-to-construct",
+      "title": "Licence to construct or install (LTC)",
+      "authority": "NMDPRA",
+      "text": "Needed before building starts. The 2025 Operations Regulations penalise building a plant without it. The fee shown is for a plant up to 5 tonnes.",
+      "order": 4,
+      "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-2-t1"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 16, item 2, page B877"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 143, page B2183"
+        }
+      ]
+    },
+    {
+      "id": "tank-tests",
+      "title": "Pressure test and tank burial authorisations",
+      "authority": "NMDPRA",
+      "text": "The tank is pressure tested before use. A buried tank also needs a burial authorisation, and the regulations penalise burying a tank that has not been tested. The fee shown is for the pressure test.",
+      "order": 5,
+      "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-3"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 16, items 3 and 6, page B877"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Schedule, item 129, page B2182"
+        }
+      ]
+    },
+    {
+      "id": "safety-training",
+      "title": "Minimum industry safety training for staff (MISTDO)",
+      "authority": "NMDPRA, through its approved training centres",
+      "text": "The Safety Regulations require minimum industry safety training at a centre that NMDPRA has approved. NMDPRA says it applies to all operations staff in downstream facilities, that certificates from other centres are not recognised, and that the employer is responsible for compliance. Registration on the portal is free. The training centre sets the course fee.",
+      "order": 6,
+      "validity": "Generally two years. It can differ by module.",
+      "apply": "https://mistdo.nmdpra.gov.ng/",
+      "cites": [
+        {
+          "source": "nmdpra-mistdo",
+          "locator": "General information and questions"
+        },
+        {
+          "source": "lpg-safety",
+          "locator": "Regulation 10(b) and (c), page B779"
+        }
+      ]
+    },
+    {
+      "id": "safety-clearance",
+      "title": "Safety audit and approval before start-up",
+      "authority": "NMDPRA",
+      "text": "A safety audit and NMDPRA’s approval come before commissioning. The facility also needs a safety case or safety clearance that NMDPRA has approved. The schedule has a separate fee for certifying safety equipment, charged as required.",
+      "order": 7,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-10-downstream"
+      },
+      "cites": [
+        {
+          "source": "lpg-safety",
+          "locator": "Regulation 4(1)(e) and (f), page B776"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Fourth Schedule, Table 4, item 10, page B884"
+        }
+      ]
+    },
+    {
+      "id": "licence-to-operate",
+      "title": "Licence to operate (LTO)",
+      "authority": "NMDPRA",
+      "text": "Needed before the first sale, together with calibrated scales or dispensers. The fee shown is for one year and a plant up to 5 tonnes.",
+      "order": 8,
+      "validity": "The fee schedule sets renewal every two years. The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires. Follow the date on the licence.",
+      "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-16-4-t1"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 16, items 4 and 7, page B877"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 3, page B2112, and Schedule, item 142, page B2183"
+        }
+      ]
+    },
+    {
+      "id": "distribution-licence",
+      "title": "Distribution licence, only if you supply other sellers",
+      "authority": "NMDPRA",
+      "text": "The Act describes a petroleum product distribution licence for supply to customers and retailers, and the regulations require a licence for bulk cylinder exchange with resellers. The fee is charged per kilogram of gas products. Ask NMDPRA whether a plant that supplies cylinder shops needs it.",
+      "order": 9,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-1-t2"
+      },
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 201 and 202"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 8(1)(h), page B2116"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 21, item 1, page B879"
+        }
+      ]
+    }
+  ],
+  "stopIf": [
+    "NMDPRA, the planning authority or the fire service will not accept the site.",
+    "No licensed supplier will put a delivered price and a smallest load in writing.",
+    "The monthly volume needed to cover costs is higher than the demand you have counted.",
+    "The plan depends on selling gas before the licence to operate is issued.",
+    "You cannot pay for a trained manager, safety equipment and regular inspections."
+  ],
+  "sources": [
+    "cac",
+    "cac-fees",
+    "nmdpra-fees-regulations-2024",
+    "nmdpra-operations-regulations-2025",
+    "lpg-plant",
+    "nmdpra-licence-categories",
+    "lpg-safety",
+    "nmdpra-mistdo",
+    "son-lpg-cylinder-notice",
+    "pia-2021",
+    "nmdpra-service",
+    "nbs-lpg",
+    "ncdmb-jqs"
+  ],
+  "reviewedOn": "2026-12-23"
+}

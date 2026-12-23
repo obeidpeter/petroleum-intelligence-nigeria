@@ -1,13 +1,28 @@
 {
   "id": "lpg-distribution",
   "name": "LPG distribution",
-  "aliases": ["LPG business", "LPG outlet", "cooking gas business", "cooking gas distribution"],
+  "aliases": [
+    "LPG business",
+    "LPG outlet",
+    "cooking gas business",
+    "cooking gas distribution",
+    "cooking gas shop",
+    "cooking gas retailer",
+    "Category D outlet",
+    "micro distribution centre"
+  ],
   "tier": "Higher capital",
   "promise": "Test demand from a small group of repeat buyers before financing an authorised retail location.",
   "sector": "Downstream",
   "atlasTarget": "bonny",
-  "startup": { "low": 8000000, "high": 25000000 },
-  "workingCapital": { "low": 4000000, "high": 12000000 },
+  "startup": {
+    "low": 8000000,
+    "high": 25000000
+  },
+  "workingCapital": {
+    "low": 4000000,
+    "high": 12000000
+  },
   "workingCapitalBasis": "₦2.5m–₦8m for initial LPG purchases and supplier payment timing plus ₦1.5m–₦4m for overhead and receivables. Assumes an authorised, leased Category D model. Excludes land purchase, own delivery fleet, construction of a filling plant and its engineering approvals.",
   "costs": [
     {
@@ -39,7 +54,7 @@
       "high": 5000000
     }
   ],
-  "costNote": "NBS April 2026 household retail prices support sales-price benchmarking. Ask three licensed suppliers for delivered product quotes and ask the regulator for payable licence charges for the approved model.",
+  "costNote": "The ranges are illustrative allowances. NMDPRA and CAC fees are shown with each permit and are part of the permitting allowance, not extra to it. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model.",
   "steps": [
     {
       "id": "customers",
@@ -49,7 +64,7 @@
     {
       "id": "validation",
       "title": "Validate demand",
-      "text": "Interview ten nearby households and five food businesses. Record purchase volumes, missed deliveries and current pricing. Obtain three delivered supplier quotes and use NBS retail price data to benchmark customer interviews. Calculate contribution per kilogram as collected price less delivered gas and variable fulfilment cost."
+      "text": "Interview ten nearby households and five food businesses. Record purchase volumes, missed deliveries and current pricing. Obtain three delivered supplier quotes. Compare the prices you hear with the linked NBS reports. Calculate contribution per kilogram as collected price less delivered gas and variable fulfilment cost."
     },
     {
       "id": "launch",
@@ -64,66 +79,173 @@
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "Contract with a licensed LPG supplier and approved service partners. Confirm premises and equipment specifications, cylinder conformity, inspection requirements and allowable delivery or exchange arrangements."
+      "text": "Contract with a licensed LPG supplier and approved service partners. Confirm premises and equipment specifications, and allowable delivery or exchange arrangements. Check every cylinder: the Standards Organisation of Nigeria gives a steel LPG cylinder a life of 15 years, asks for requalification every five years, and requires the maker, country of origin, test pressure, empty weight, registration number and year of manufacture on the metal."
     },
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "Use NMDPRA’s Category D and micro-scale portal to confirm your licence route, existing supplier licences and authorised activities. An LPG filling plant has a separate approval pathway. Before financing premises, obtain written guidance on acceptable site use and any planning, fire and environmental requirements. Check Nigerian content documentation for any relevant industry contract."
+      "text": "Register the company, get written guidance on the site, then apply through NMDPRA’s Category D and micro-scale portal. The fee schedule covers outlets that hold up to 500 kilograms. An LPG filling plant has a separate approval pathway. Penalties apply to a distributor that sells to an unlicensed outlet, so a supplier may ask for your licence first. Check Nigerian content documentation for any relevant industry contract."
     },
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Have the regulator and competent advisers confirm operating, training, fire safety, emergency response, cylinder condition and transport requirements. Launch only after approvals and inspection. Keep filling, storage and transport within the scope of the appropriate licence."
+      "text": "Have the regulator and competent advisers confirm operating, training, fire safety, emergency response, cylinder condition and transport requirements. Launch only after approvals and inspection. Keep filling, storage and transport within the scope of the appropriate licence. The Safety Regulations ask for a manager appointed in writing, trained staff, fire equipment checked every month, no smoking in restricted areas, and a report to NMDPRA within 24 hours of a death, serious injury, fire or explosion."
     },
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "Use available public asset profiles for regional context. Verify nearby supplier delivery prices, local demand and available premises through direct calls and visits."
+      "text": "Use available public asset profiles for regional context. Verify nearby supplier delivery prices, local demand and available premises through direct calls and visits. NBS cooking gas prices are linked, not shown."
     }
   ],
   "permits": [
     {
-      "id": "lpg-category-d",
-      "title": "LPG Category D and micro-scale distribution licence",
-      "authority": "NMDPRA",
-      "text": "Use NMDPRA’s Category D and micro-scale portal to confirm your licence route, existing supplier licences and authorised activities.",
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
       "order": 1,
-      "cites": [{ "source": "lpg-category-d" }]
-    },
-    {
-      "id": "lpg-filling-plant",
-      "title": "LPG filling plant approval",
-      "authority": "NMDPRA",
-      "text": "An LPG filling plant has a separate approval pathway.",
-      "order": 2,
-      "cites": [{ "source": "lpg-plant" }]
+      "apply": "https://cac.gov.ng/services/company-registration",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        }
+      ]
     },
     {
       "id": "site-requirements",
       "title": "Site use, planning, fire and environment",
       "authority": "NMDPRA and local authorities",
-      "text": "Before financing premises, obtain written guidance on acceptable site use and any planning, fire and environmental requirements.",
+      "text": "Before financing premises, obtain written guidance on acceptable site use and any planning, fire and environmental requirements. Local rules differ by state and are not covered here.",
+      "order": 2,
+      "cites": [
+        {
+          "source": "lpg-safety"
+        }
+      ]
+    },
+    {
+      "id": "lpg-registration",
+      "title": "Certificate of registration, Category D and micro distribution centres",
+      "authority": "NMDPRA",
+      "text": "The fee schedule prices this certificate per year, with ₦20,000 for two years. It lists it apart from the Category D licence and does not say whether one applicant pays both. Confirm on the invoice.",
       "order": 3,
-      "cites": [{ "source": "lpg-safety" }]
+      "validity": "One or two years, by the fee paid",
+      "apply": "https://lpgretailer.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-3"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 21, item 3, page B879"
+        },
+        {
+          "source": "lpg-category-d"
+        }
+      ]
+    },
+    {
+      "id": "lpg-category-d",
+      "title": "LPG Category D and micro-scale distribution licence",
+      "authority": "NMDPRA",
+      "text": "Use NMDPRA’s Category D and micro-scale portal to confirm your licence route, existing supplier licences and authorised activities. The fee covers a new licence or a renewal for an outlet that holds no more than 500 kilograms. LPG retailing without a licence is barred.",
+      "order": 4,
+      "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires.",
+      "apply": "https://lpgretailer.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-4"
+      },
+      "cites": [
+        {
+          "source": "lpg-category-d"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 21, item 4, page B879"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 3, page B2112, and regulation 8(1)(h) and (i), page B2116"
+        }
+      ]
+    },
+    {
+      "id": "safety-training",
+      "title": "Minimum industry safety training for staff (MISTDO)",
+      "authority": "NMDPRA, through its approved training centres",
+      "text": "The Safety Regulations require minimum industry safety training at a centre that NMDPRA has approved. NMDPRA says it applies to all operations staff in downstream facilities, that certificates from other centres are not recognised, and that the employer is responsible for compliance. Registration on the portal is free. The training centre sets the course fee.",
+      "order": 5,
+      "validity": "Generally two years. It can differ by module.",
+      "apply": "https://mistdo.nmdpra.gov.ng/",
+      "cites": [
+        {
+          "source": "nmdpra-mistdo",
+          "locator": "General information and questions"
+        },
+        {
+          "source": "lpg-safety",
+          "locator": "Regulation 10(b) and (c), page B779"
+        }
+      ]
+    },
+    {
+      "id": "lpg-filling-plant",
+      "title": "LPG filling plant approval, only if you fill cylinders",
+      "authority": "NMDPRA",
+      "text": "An LPG filling plant has a separate approval pathway, with licences to establish, construct and operate. See the LPG refilling plant route.",
+      "order": 6,
+      "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "cites": [
+        {
+          "source": "lpg-plant"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 16, page B877"
+        }
+      ]
     },
     {
       "id": "nigerian-content",
-      "title": "Nigerian content documentation",
+      "title": "Nigerian content documentation, only for industry contracts",
       "authority": "NCDMB",
       "text": "Check Nigerian content documentation for any relevant industry contract.",
-      "order": 4,
-      "cites": [{ "source": "ncdmb-jqs" }]
+      "order": 7,
+      "cites": [
+        {
+          "source": "ncdmb-jqs"
+        }
+      ]
     }
   ],
   "sources": [
     "cac",
+    "cac-fees",
     "lpg-category-d",
+    "nmdpra-fees-regulations-2024",
+    "nmdpra-operations-regulations-2025",
     "lpg-plant",
     "lpg-safety",
+    "nmdpra-mistdo",
+    "son-lpg-cylinder-notice",
     "nbs-lpg",
-    "ncdmb-jqs",
-    "cac-fees"
+    "ncdmb-jqs"
   ],
-  "reviewedOn": "2026-12-23"
+  "reviewedOn": "2026-12-23",
+  "stopIf": [
+    "No licensed supplier will put a delivered price in writing.",
+    "NMDPRA or the local authority will not accept the premises.",
+    "The price customers pay now does not cover delivered gas, delivery and rent.",
+    "You would have to store more than 500 kilograms, or fill cylinders, without the licence for it."
+  ]
 }

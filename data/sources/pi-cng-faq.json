@@ -1,0 +1,24 @@
+{
+  "id": "pi-cng-faq",
+  "title": "Pi-CNG and EV: frequently asked questions",
+  "shortLabel": "Pi-CNG questions and answers",
+  "publisher": "Presidential CNG Initiative",
+  "publisherId": "pi-cng",
+  "kind": "guidance",
+  "url": "https://pci.gov.ng/faq.html",
+  "published": "Live page with no date",
+  "geography": "Nigeria",
+  "gaps": "Written for vehicle owners. It does not say how a workshop becomes an approved centre.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://pci.gov.ng/, https://pci.gov.ng/faq.html, https://pci.gov.ng/programmes.html, https://pci.gov.ng/contact.html",
+    "attribution": "Presidential CNG Initiative",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "naddc-cng-ev-portal",
+  "title": "NADDC CNG and Electric Vehicle portal",
+  "shortLabel": "NADDC CNG workshops",
+  "publisher": "National Automotive Design and Development Council",
+  "publisherId": "naddc",
+  "kind": "guidance",
+  "url": "https://naddc.gov.ng/portals/cng-ev",
+  "published": "Live page with no date",
+  "geography": "Nigeria",
+  "gaps": "The page gives no requirements, fee or processing time for accreditation. Its application button leads to a separate site, cng.naddc.gov.ng. When read on 23 December 2026, that site carried links that had nothing to do with the Council, so it is not linked here. Contact the Council before entering company details there.",
+  "coverage": "Accreditation of CNG conversion workshops and the register of accredited ones",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://naddc.gov.ng/terms-and-conditions, https://naddc.gov.ng/privacy-policy. The terms bar automated scraping of the NARP databases and misrepresentation of NADDC certificates. Footer: \"© 2026 National Automotive Design and Development Council (NADDC). All Rights Reserved.\"",
+    "termsUrl": "https://naddc.gov.ng/terms-and-conditions",
+    "attribution": "National Automotive Design and Development Council",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}
