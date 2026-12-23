@@ -40,7 +40,10 @@ const measures: Tagger = {
   tag(question, context) {
     const names = measureNames(context);
     const words = new Words(question);
-    const found = [...fullNames(question, context, names), ...looseNames(words, names)];
+    const found = [...fullNames(question, context, names), ...looseNames(words, names)].filter(
+      // findShares() knows whether the words after "share of" are the part or the whole.
+      ({ tokens: [at = 0] }) => !shareWords.has(words.text(at)) || words.text(at + 1) !== 'of',
+    );
     let readings = chooseLongest(splitJointNames(found, words), names);
     readings = mergeNeighbours(
       readings.map((reading) => extend(reading, readings, words, names)),

@@ -141,6 +141,45 @@ test('a share is read as the derived measure', () => {
   });
 });
 
+test('a share of something else than all gas or oil is two measures', () => {
+  check(
+    {
+      'domestic gas sales as a share of gas utilised': ['domestic', 'gas-utilised'],
+      'What share of gas utilised is exported?': ['gas-utilised', 'gas-exports'],
+      'share of domestic gas sales in gas utilised': ['domestic', 'gas-utilised'],
+      'share of domestic gas sales and gas exports in gas utilised': [
+        'domestic',
+        'gas-exports',
+        'gas-utilised',
+      ],
+      'gas flared as a share of gas': ['gas-flared-share'],
+      'condensate as a share of oil production': ['condensate-share'],
+      // The name of a share, and nothing after it that it could be a share of.
+      'share of gas utilised': ['gas-utilised-share'],
+      'Compare the flared share with the domestic share of gas': [
+        'gas-flared-share',
+        'domestic-share',
+      ],
+    },
+    real,
+  );
+});
+
+test('gas that is burnt off is flared, and gas that is sold abroad is exported', () => {
+  check(
+    {
+      'how much gas did we burn off in May': ['gas-flared'],
+      'gas wey dem burn for August': ['gas-flared'],
+      'how much gas did we sell abroad': ['gas-exports'],
+      'gas sold abroad in May': ['gas-exports'],
+      // Nobody publishes how much crude oil is exported.
+      'crude sold abroad': ['crude'],
+      'illegal refineries wey dem burn': [],
+    },
+    real,
+  );
+});
+
 test('"share" as a verb, or with an owner, makes no share', () => {
   check({
     'Kindly share condensate figures for August 2026': ['condensate'],
@@ -232,6 +271,13 @@ test('two figures share the words that both have', () => {
       'petrol, diesel and LPG supply': ['petrol-supply', 'diesel-supply', 'lpg-supply'],
       'associated and non-associated gas': ['gas-associated', 'gas-nonassociated'],
       'active and stacked rigs': ['rigs-active', 'rigs-stacked'],
+      'rigs active, on standby and stacked': ['rigs-active', 'rigs-standby', 'rigs-stacked'],
+      'petrol, diesel and cooking gas supply': ['petrol-supply', 'diesel-supply', 'lpg-supply'],
+      'petrol, diesel or aviation fuel consumption': [
+        'petrol-consumption',
+        'diesel-consumption',
+        'aviation-fuel-consumption',
+      ],
       'gas to power, industry and commercial': [
         'gas-to-power',
         'gas-to-industry',

@@ -105,6 +105,17 @@ export const synonyms: Record<string, string> = {
   'nigeria pump': 'nigeria produce',
   pumped: 'produced',
 
+  // Gas that is burnt off is flared, and what is sold abroad is exported
+  'burn off': 'flare',
+  'burnt off': 'flared',
+  'burned off': 'flared',
+  'gas dem burn': 'gas flared',
+  'gas wey dem burn': 'gas flared',
+  'gas wey dem dey burn': 'gas flared',
+  'gas wey we burn': 'gas flared',
+  'sell abroad': 'export',
+  'sold abroad': 'exported',
+
   // Short forms in messages
   wat: 'what',
   wats: 'what is',

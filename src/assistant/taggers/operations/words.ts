@@ -171,7 +171,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'share if percentage': ['what|which? percentage|percent', 'what|which share|proportion|fraction'],
   ratio: ['ratio|ratios', 'more|less than? doubled|tripled|halved'],
   'ratio if measured': ['double|doubled|twice|triple|tripled|halve|halved', 'how many times'],
-  parts: ['breakdown'],
+  parts: ['breakdown', 'made up|composed of'],
   'parts if parts': ['break|broken down'],
 
   'list month': ['by month|months', 'month by month'],
