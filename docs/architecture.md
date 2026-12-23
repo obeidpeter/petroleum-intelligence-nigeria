@@ -15,12 +15,14 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `data/`                         | The only place for published facts, one file per record. See [data.md](data.md) |                                   |
 | `src/shared/`                   | Types, months, units, number formats, CSV and ids. No page and no Node          | types from `src/data/schema.ts`   |
 | `src/data/`                     | Describes, reads and checks `data/`. Runs at build time only, never in a bundle | `shared`                          |
+| `src/data/publish/<name>/`      | Makes files that the site serves under `/data/v1/`                              | `data`, `shared`                  |
 | `src/assistant/contract.ts`     | The response of the new assistant                                               | nothing                           |
 | `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
 | `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
 | `src/web/`                      | Browser code, with `pages/<name>/` for one page each. See below                 | `shared`, `assistant/contract.ts` |
-| `scripts/`                      | Build, dev server and import, with `ingest/<publisher>/` for one extractor each | all of `src/` except `src/web/`   |
+| `scripts/`                      | Build, dev server and the commands that load figures                            | all of `src/` except `src/web/`   |
+| `scripts/ingest/<id>/`          | Reads one kind of publisher file. See [refresh.md](refresh.md)                  | `scripts/lib`, `src/shared`       |
 | `tests/unit/`                   | Unit tests, in the same folders as the code they test                           | anything                          |
 | `tests/golden/`                 | Questions with the answers they need, one `<category>.json` each                | see below                         |
 | `tests/e2e/`                    | Browser tests                                                                   | nothing from `src/`               |
@@ -55,7 +57,7 @@ Each component or page imports a stylesheet of its own, and holds its rules for 
 
 ## Lists are generated
 
-Pages, assistant intents and data extractors are found by folder, so there is no common list to edit.
+Pages, assistant intents, published files and data extractors are found by folder, so there is no common list to edit.
 
 1. Add a folder named with lower-case words and hyphens, for example `src/assistant/intents/state/`.
 2. Give it an `index.ts` or `index.tsx` whose default export describes the feature.
@@ -86,12 +88,24 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - **Health check.** `/healthz` gives `version`, a short hash of the built worker, and `dataCheckedOn`. Two builds of the same files have the same version, so it shows whether a build is live.
 - **Crawlers.** `public/robots.txt` asks all of them to stay away until the owner decides otherwise.
 
-## The two forms of the data
+## The forms of the data
 
 `src/data/dataset.ts` assembles the records in two ways:
 
-- `publicDataset()` gives `/data/public.json`, which the page and the first assistant read. Its shape is older than the files in `data/` and stays the same until nothing reads it. Its types are in `src/shared/types.ts`.
+- `publicDataset()` gives `/data/public.json`, which the page and the first assistant read. Its shape is older than the files in `data/` and stays the same until nothing reads it. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
 - `siteData()` gives every record in full, in the order to show it. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
+
+From `siteData()`, the publications in `src/data/publish/` make the files under `/data/v1/`:
+
+| Address                                   | Holds                                                                                                                      |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `index.json`                              | Every series and table: name, unit, months, statuses, when the next month is expected, rule, credit and links to its files |
+| `series/<id>.json` and `tables/<id>.json` | The description, the figures, the sources and the files of the publisher that they are from                                |
+| `series/<id>.csv` and `tables/<id>.csv`   | The figures, with the source of each row                                                                                   |
+
+A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`.
+
+Whether a series is up to date depends on today's date. The page works it out with `freshnessOf()` in `src/shared/freshness.ts`, and nothing stores it.
 
 ## Golden questions
 

@@ -1,9 +1,16 @@
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { readDataFiles } from '../../src/data/load.ts';
-import { date, id, observationSchema } from '../../src/data/schema.ts';
-import { DataError, parseWith, validate } from '../../src/data/validate.ts';
+import { date, id, observationSchema, seriesSchema, siteSchema } from '../../src/data/schema.ts';
+import {
+  DataError,
+  describeProblem,
+  parseWith,
+  validate,
+  type DataFiles,
+} from '../../src/data/validate.ts';
 import { comparePeriods } from '../../src/shared/periods.ts';
 import type { Entity } from '../../src/shared/types.ts';
 import { toJsonFile } from './json.ts';
@@ -37,9 +44,9 @@ export interface ImportResult {
  */
 export async function importObservations(folder: string, input: unknown): Promise<ImportResult> {
   const files = await readDataFiles(folder);
-  const { site, series: allSeries } = validate(files);
-
+  const site = readSite(files);
   const problems: string[] = [];
+  const allSeries = readSeries(files, (problem) => problems.push(problem));
   const report = (field: string, message: string) =>
     problems.push(`reviewed file${field && `, ${field}`}: ${message}`);
   const update = parseWith(updateSchema, input, report);
@@ -47,41 +54,9 @@ export async function importObservations(folder: string, input: unknown): Promis
   if (update.checkedOn < site.checkedOn)
     report('checkedOn', `is before the last check on ${site.checkedOn}`);
 
-  const changes: Change[] = [];
-  const seen = new Set<string>();
-  update.observations.forEach(({ series: seriesId, ...next }, index) => {
-    const field = `observations[${index}]`;
-    const series = allSeries.find((item) => item.id === seriesId);
-    if (!series) return report(`${field}.series`, `unknown series "${seriesId}"`);
-    const key = `${seriesId} ${next.period}`;
-    if (seen.has(key)) return report(field, `${key} is listed twice`);
-    seen.add(key);
-
-    const before = series.observations.find((row) => row.period === next.period);
-    const revised = before !== undefined && before.value !== null && before.value !== next.value;
-    if (revised && !next.revisionNote)
-      return report(
-        `${field}.revisionNote`,
-        `${key} changes from ${before.value} to ${next.value}; give the reason`,
-      );
-    // Notes and the release stay with a figure that has not changed.
-    const after = before?.value === next.value ? { ...before, ...next } : next;
-    if (JSON.stringify(before) !== JSON.stringify(after))
-      changes.push({ series: seriesId, period: next.period, before, after });
-  });
+  const { changes, changed } = mergeObservations(allSeries, update.observations, report);
   if (problems.length) throw new DataError(problems);
 
-  const changed = new Map<string, object>();
-  for (const series of allSeries) {
-    const rows = new Map(series.observations.map((row) => [row.period, row]));
-    const own = changes.filter((change) => change.series === series.id);
-    for (const { period, after } of own) rows.set(period, after);
-    if (own.length)
-      changed.set(`series/${series.id}.json`, {
-        ...series,
-        observations: [...rows.values()].sort((a, b) => comparePeriods(a.period, b.period)),
-      });
-  }
   if (update.checkedOn !== site.checkedOn)
     changed.set('site.json', { ...site, checkedOn: update.checkedOn });
   validate({ ...files, ...Object.fromEntries(changed) });
@@ -98,20 +73,95 @@ export async function importObservations(folder: string, input: unknown): Promis
   };
 }
 
-/** Replaces all the files or none. After a failure the folder is as it was. */
+/** The site file. Throws a DataError with every problem in data/ when it cannot be read. */
+export const readSite = (files: DataFiles): Entity.Site =>
+  siteSchema.safeParse(files['site.json']).data ?? validate(files).site;
+
+/**
+ * Every series, also a new one whose figures are still to come. A series with another fault is
+ * reported and left out.
+ */
+export function readSeries(files: DataFiles, report: (problem: string) => void): Entity.Series[] {
+  return Object.entries(files).flatMap(([file, content]) => {
+    if (!file.startsWith('series/')) return [];
+    const series = parseWith(
+      seriesSchema,
+      { observations: [], ...(content as object) },
+      (field, message) => report(describeProblem({ file, field, message })),
+    );
+    return series ? [series] : [];
+  });
+}
+
+/**
+ * Puts the figures into their series, in order of month. Gives the months that differ from before,
+ * and the series they belong to by path.
+ */
+export function mergeObservations(
+  allSeries: readonly Entity.Series[],
+  observations: readonly (Entity.Observation & { series: string })[],
+  report: (field: string, message: string) => void,
+): { changes: Change[]; changed: Map<string, object> } {
+  const changes: Change[] = [];
+  const seen = new Set<string>();
+  observations.forEach(({ series: seriesId, ...next }, index) => {
+    const field = `observations[${index}]`;
+    const series = allSeries.find((item) => item.id === seriesId);
+    if (!series) return report(field, `unknown series "${seriesId}"`);
+    const key = `${seriesId} ${next.period}`;
+    if (seen.has(key)) return report(field, `${key} is listed twice`);
+    seen.add(key);
+
+    const before = series.observations.find((row) => row.period === next.period);
+    const revised = before !== undefined && before.value !== null && before.value !== next.value;
+    if (revised && !next.revisionNote)
+      return report(
+        `${field}.revisionNote`,
+        `${key} changes from ${before.value} to ${next.value}; give the reason`,
+      );
+    // Notes and the release stay with a figure that has not changed.
+    const after = before?.value === next.value ? { ...before, ...next } : next;
+    if (!isDeepStrictEqual(before, after))
+      changes.push({ series: seriesId, period: next.period, before, after });
+  });
+
+  const changed = new Map<string, object>();
+  for (const series of allSeries) {
+    const rows = new Map(series.observations.map((row) => [row.period, row]));
+    const own = changes.filter((change) => change.series === series.id);
+    for (const { period, after } of own) rows.set(period, after);
+    if (own.length)
+      changed.set(`series/${series.id}.json`, {
+        ...series,
+        observations: [...rows.values()].sort((a, b) => comparePeriods(a.period, b.period)),
+      });
+  }
+  return { changes, changed };
+}
+
+/** Replaces or adds all the files or none. After a failure every file is as it was. */
 export async function replaceFiles(folder: string, texts: Map<string, string>): Promise<void> {
   const temporary = (path: string) =>
     join(folder, dirname(path), `.${basename(path)}.${process.pid}.tmp`);
-  const replaced = new Map<string, Buffer>();
+  /** The content each file had. Undefined for a file that is new. */
+  const replaced = new Map<string, Buffer | undefined>();
   try {
-    for (const [path, text] of texts) await writeFile(temporary(path), text, { flag: 'wx' });
+    for (const [path, text] of texts) {
+      await mkdir(join(folder, dirname(path)), { recursive: true });
+      await writeFile(temporary(path), text, { flag: 'wx' });
+    }
     for (const path of texts.keys()) {
-      const original = await readFile(join(folder, path));
+      const original = await readFile(join(folder, path)).catch((error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return undefined;
+        throw error;
+      });
       await rename(temporary(path), join(folder, path));
       replaced.set(path, original);
     }
   } catch (error) {
-    for (const [path, original] of replaced) await writeFile(join(folder, path), original);
+    for (const [path, original] of replaced)
+      if (original) await writeFile(join(folder, path), original);
+      else await rm(join(folder, path));
     throw error;
   } finally {
     for (const path of texts.keys()) await rm(temporary(path), { force: true });

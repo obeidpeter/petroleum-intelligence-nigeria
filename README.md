@@ -54,7 +54,7 @@ The build first checks everything in `data/`: the form of each file, the referen
 
    Enter only verified national monthly observations. List every month from the first to the last. Zero is a figure; a month without one has the value `null` and the status `missing`, or `not_yet_published`. Use the source's stated provisional or reported status and record documented revisions.
 
-3. Prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
+3. Load the publisher's file with `npm run ingest`, which shows what would change before it writes. [docs/refresh.md](docs/refresh.md) explains it step by step, and how to add a dataset. For figures that no script can read, prepare a reviewed JSON file and run `npm run import -- /absolute/path/reviewed-observations.json`:
 
    ```json
    {

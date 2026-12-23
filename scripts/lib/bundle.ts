@@ -6,7 +6,9 @@ import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 import { publicDataset, siteData } from '../../src/data/dataset.ts';
 import { loadData } from '../../src/data/load.ts';
+import { DataError, describeProblem } from '../../src/data/validate.ts';
 import { notFoundPage } from '../../src/worker/static-files.ts';
+import { checkExtractors } from './extractors.ts';
 import { writeIndexes } from './indexes.ts';
 import { FileCollection } from './static-files.ts';
 
@@ -40,6 +42,8 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   const manifest = await readFile(join(root, '.openai/hosting.json'), 'utf8');
   JSON.parse(manifest); // Stops the build if the file is broken.
   const data = await loadData(dataDir);
+  const unknown = checkExtractors(data.releases, root);
+  if (unknown.length) throw new DataError(unknown.map(describeProblem));
   await writeIndexes(root);
 
   const client = await bundleClient();
@@ -49,6 +53,11 @@ export async function build({ outDir, mapsDir, dataDir = join(root, 'data') }: B
   for (const asset of client.assets) files.add(asset.name, asset.content, { hashedPath: true });
   files.add('/data/public.json', Buffer.from(JSON.stringify(publicDataset(data))));
   files.add('/data/nigeria-adm1.geojson', Buffer.from(JSON.stringify(data.boundaries)));
+  // Loaded only now, because it imports the list of publications that writeIndexes() has written.
+  const { publishFiles } = await importWebModule<
+    typeof import('../../src/data/publish/publish.ts')
+  >('src/data/publish/publish.ts');
+  for (const [path, content] of publishFiles(siteData(data))) files.add(path, Buffer.from(content));
   await files.addFolder(join(root, 'public'));
 
   const worker = await bundleWorker({
@@ -135,7 +144,10 @@ async function bundleClient() {
   };
 }
 
-/** Bundles a browser module and loads it into Node, which cannot read TSX or import styles. */
+/**
+ * Bundles a module and loads it into Node, which cannot read TSX or import styles. It is loaded
+ * afresh each time, so the dev server sees a change.
+ */
 export async function importWebModule<T>(entryPoint: string): Promise<T> {
   const { files } = await bundle({
     entryPoints: [entryPoint],

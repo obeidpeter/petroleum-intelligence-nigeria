@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { freshnessOf, latestPeriod, nextExpected } from '../../../src/shared/freshness.ts';
+
+test('the next month is expected some days after it ends', () => {
+  assert.deepEqual(nextExpected('2026-10', 20), { period: '2026-11', on: '2026-12-20' });
+  assert.deepEqual(nextExpected('2026-11', 0), { period: '2026-12', on: '2026-12-31' });
+  assert.deepEqual(nextExpected('2028-01', 1), { period: '2028-02', on: '2028-03-01' });
+  assert.deepEqual(nextExpected('2026-12', 45), { period: '2027-01', on: '2027-03-17' });
+});
+
+test('a series is due from the expected day and late two weeks after it', () => {
+  const state = (today: string) => freshnessOf('2026-10', 20, today).state;
+  assert.deepEqual(
+    ['2026-11-01', '2026-12-19', '2026-12-20', '2027-01-03', '2027-01-04', '2028-01-01'].map(state),
+    ['up-to-date', 'up-to-date', 'due', 'due', 'late', 'late'],
+  );
+  assert.equal(freshnessOf('2026-10', 20, '2027-01-04').next.period, '2026-11');
+});
+
+test('the latest month is the last one with a figure', () => {
+  const rows = [
+    { period: '2026-01', value: 1 },
+    { period: '2026-02', value: null },
+    { period: '2026-03', value: 0 },
+    { period: '2026-04', value: null },
+  ];
+  assert.equal(latestPeriod(rows), '2026-03');
+  assert.equal(latestPeriod(rows.slice(1, 2)), undefined);
+});
