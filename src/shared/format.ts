@@ -4,12 +4,25 @@ import { daysInMonth } from './periods.ts';
 
 // ---------- Numbers ----------
 
+/** Making a formatter takes longer than writing a hundred numbers with it, so each is kept. */
+const numberFormats = new Map<string, Intl.NumberFormat>();
+
+function writeNumber(value: number, least: number, most: number): string {
+  const key = `${least} ${most}`;
+  let format = numberFormats.get(key);
+  if (!format) {
+    format = new Intl.NumberFormat('en-NG', {
+      minimumFractionDigits: least,
+      maximumFractionDigits: most,
+    });
+    numberFormats.set(key, format);
+  }
+  return format.format(value);
+}
+
 /** "1,716.74". A negative number has a real minus sign, as wide as the plus. */
 export function formatNumber(value: number, digits = 2): string {
-  const text = Math.abs(value).toLocaleString('en-NG', {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  });
+  const text = writeNumber(Math.abs(value), digits, digits);
   // -0.001 is written as 0.00.
   return value < 0 && /[1-9]/.test(text) ? `−${text}` : text;
 }
@@ -62,7 +75,7 @@ export function formatAnySize(value: number): string {
   const size = Math.abs(value);
   if (size > 0 && size < 1e-12) return 'less than 0.000000000001';
   const [scale, name] = scales.find(([least]) => size >= least) ?? [1, ''];
-  const text = (size / scale).toLocaleString('en-NG', { maximumFractionDigits: 12 });
+  const text = writeNumber(size / scale, 0, 12);
   return `${value < 0 ? '−' : ''}${text}${name && ` ${name}`}`;
 }
 
@@ -98,9 +111,10 @@ export const formatNairaRange = ([low, high]: readonly [low: number, high: numbe
 
 // ---------- Dates ----------
 
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+
 /** "23 December 2026" for "2026-12-23". Throws a RangeError when the text is not a date. */
-export const formatDate = (date: string): string =>
-  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+export const formatDate = (date: string): string => dateFormat.format(new Date(date));
 
 /**
  * Several days in a row: "11 to 13 January 2027", "28 January to 2 February 2027" or
