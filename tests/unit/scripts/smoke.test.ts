@@ -636,6 +636,19 @@ test('an access token opens the site and stays out of the report', async (t) => 
   assert.equal(refused.closed, 'sign-in');
 });
 
+test('a token does not go to another site that the page names', async (t) => {
+  const seen: IncomingMessage[] = [];
+  const { host } = await serve(t, goodSite, seen);
+  const address = await serve(t, (request) =>
+    request.url === '/'
+      ? html(page.replace('/assets/app-2.js', `/\\${host}/a.js`))
+      : goodSite(request),
+  );
+  const [first] = failures(await run(address, { accessToken: 'made-up-token' }));
+  assert.equal(first?.detail, `/\\${host}/a.js leads to another site.`);
+  assert.equal(seen.length, 0);
+});
+
 test('a token that the site repeats is hidden', async (t) => {
   const accessToken = 'made/up+token=';
   const echo = `Bearer ${accessToken} ${encodeURIComponent(accessToken)}`;

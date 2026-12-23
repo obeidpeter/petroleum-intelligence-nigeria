@@ -58,8 +58,11 @@ export async function smoke(options: SmokeOptions): Promise<SmokeReport> {
   const replies: Site['replies'] = [];
 
   const send = async (path: string, init: RequestInit = {}): Promise<Reply> => {
+    const url = new URL(path, address.origin);
+    // A path from the page can name another host, for example as "/\host/". The token stays here.
+    expect(url.origin === address.origin, `${path} leads to another site.`);
     try {
-      const response = await fetch(new URL(path, address.origin), {
+      const response = await fetch(url, {
         ...init,
         // Never followed, so that the token cannot reach another site.
         redirect: 'manual',
