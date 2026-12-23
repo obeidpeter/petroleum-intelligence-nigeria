@@ -1,126 +1,107 @@
-import type { ComponentChildren } from 'preact';
 import { formatDate } from '../../../shared/format.ts';
+import { Citation } from '../../components/citation/citation.tsx';
+import { CitedText, type CitedParagraph } from '../../components/cited-text/cited-text.tsx';
+import { Facts } from '../../components/facts/facts.tsx';
+import { LinkList } from '../../components/link-list/link-list.tsx';
 import { ExternalLink } from '../../components/link/external-link.tsx';
-import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
+import { JumpLink } from '../../components/link/site-link.tsx';
+import { PageTop } from '../../components/page-top/page-top.tsx';
+import { Section } from '../../components/section/section.tsx';
+
+interface Link {
+  to: string;
+  label: string;
+}
 
 export interface AboutProps {
   sections: {
     id: string;
     title: string;
     summary: string;
-    paragraphs: {
-      text: string;
-      cites: { title: string; url: string; locator: string | undefined }[];
-    }[];
-    related: { to: string; label: string }[];
+    paragraphs: CitedParagraph[];
+    related: Link[];
   }[];
+  /** The sections of the guide on how each kind of figure is collected. */
+  methods: Link[];
   /** How to cite this page if it is opened today. */
   citation: string;
   reviewedOn: string | undefined;
-  /** Where readers report a mistake. Absent while there is no public address. */
+  checkedOn: string;
+  /** Absent while there is no public address. Then the page does not speak of one. */
   contact: { label: string; url: string } | undefined;
 }
 
-export function AboutPage({ sections, citation, reviewedOn, contact }: AboutProps) {
+export function AboutPage(props: AboutProps) {
+  const { sections, methods, citation, reviewedOn, checkedOn, contact } = props;
   // What the site is for stands at the top of the page, so its section does not repeat it.
   const [purpose] = sections;
   return (
     <>
-      <div class="row top">
-        <div class="body flow">
-          <h1>About this reference</h1>
-          {purpose && <p class="lede">{purpose.summary}</p>}
-          <nav aria-label="On this page">
-            <ol class="about-links about-contents">
-              {sections.map(({ id, title }) => (
-                <li key={id}>
-                  <JumpLink to={id}>{title}</JumpLink>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </div>
-        <aside class="side flow" aria-label="About this page">
-          {reviewedOn && <p>Reviewed {formatDate(reviewedOn)}.</p>}
-          {contact && (
-            <p>
-              Report an error: <ExternalLink href={contact.url}>{contact.label}</ExternalLink>
-            </p>
-          )}
-        </aside>
-      </div>
+      <PageTop
+        title="About this site"
+        lede={purpose?.summary}
+        side={{
+          label: 'About this page',
+          content: (
+            <Facts
+              facts={[
+                { term: 'Sources checked', value: formatDate(checkedOn) },
+                ...(reviewedOn ? [{ term: 'Text reviewed', value: formatDate(reviewedOn) }] : []),
+                ...(contact
+                  ? [
+                      {
+                        term: 'Contact',
+                        value: <ExternalLink href={contact.url}>{contact.label}</ExternalLink>,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
+          ),
+        }}
+      >
+        <nav aria-label="On this page">
+          <ol class="about-contents" role="list">
+            {sections.map(({ id, title }) => (
+              <li key={id}>
+                <JumpLink to={id}>{title}</JumpLink>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </PageTop>
       {sections.map((section) => (
         <Section
           key={section.id}
-          {...section}
-          summary={section === purpose ? undefined : section.summary}
+          id={section.id}
+          title={section.title}
+          intro={section === purpose ? undefined : section.summary}
+          sideLabel={`Related to: ${section.title}`}
+          side={
+            section.related.length > 0 && (
+              <Facts
+                facts={[
+                  { term: 'Related', value: <LinkList links={section.related} />, wide: true },
+                ]}
+              />
+            )
+          }
         >
+          <CitedText paragraphs={section.paragraphs} />
+          {section.id === 'about-checking' && methods.length > 0 && (
+            <div class="about-more">
+              <h3>Methods</h3>
+              <LinkList links={methods} columns={2} />
+            </div>
+          )}
           {section.id === 'about-citing' && (
-            <div class="about-citation">
-              <p id="about-citation">{citation}</p>
-              <button
-                type="button"
-                class="button"
-                data-copy="#about-citation"
-                data-with-address
-                data-needs-script
-              >
-                Copy this citation
-              </button>
-              <span role="status" />
+            <div class="about-more">
+              <h3>This page</h3>
+              <Citation id="about-citation" text={citation} withAddress />
             </div>
           )}
         </Section>
       ))}
     </>
-  );
-}
-
-function Section({
-  id,
-  title,
-  summary,
-  paragraphs,
-  related,
-  children,
-}: Omit<AboutProps['sections'][number], 'summary'> & {
-  summary: string | undefined;
-  children: ComponentChildren;
-}) {
-  const heading = `${id}-title`;
-  return (
-    <section class="sec row" id={id} aria-labelledby={heading}>
-      <div class="body">
-        <h2 id={heading}>{title}</h2>
-        {summary && <p class="lede about-summary">{summary}</p>}
-        {paragraphs.map(({ text, cites }) => (
-          <div key={text} class="about-paragraph">
-            <p>{text}</p>
-            {cites.length > 0 && (
-              <ul class="about-sources">
-                {cites.map(({ title, url, locator }) => (
-                  <li key={`${url} ${locator}`}>
-                    <ExternalLink href={url}>{title}</ExternalLink>
-                    {locator && `, ${locator}`}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-        {children}
-      </div>
-      {related.length > 0 && (
-        <aside class="side" aria-label={`Related to: ${title}`}>
-          <ul class="about-links">
-            {related.map(({ to, label }) => (
-              <li key={to}>
-                <SiteLink to={to}>{label}</SiteLink>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      )}
-    </section>
   );
 }

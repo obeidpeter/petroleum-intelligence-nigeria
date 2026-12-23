@@ -30,8 +30,8 @@ test('a reader finds a section from the list at the top', async ({ page }) => {
 test('a copied citation names the site, the day and the address', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/about');
-  await page.getByRole('button', { name: 'Copy this citation' }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Copied.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Copy the citation' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Citation copied.' })).toBeVisible();
   const shown = await page.locator('#about-citation').innerText();
   expect(shown).toContain('Petroleum Intelligence Nigeria');
   expect(shown).toContain(`opened on ${Number(today.slice(8))} `);

@@ -1,62 +1,30 @@
-.about-links,
-.about-sources {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.about-links a {
+.about-contents a {
   display: inline-block;
   padding-block: 3px;
-}
-.about-contents {
-  columns: 2;
-  column-gap: var(--s6);
 }
 .about-contents li {
   break-inside: avoid;
 }
-.about-summary {
-  margin-block: var(--s2);
+.about-more {
+  padding-top: var(--s3);
 }
-.about-paragraph {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s1) var(--s6);
-  padding-block: var(--s2);
-}
-.about-paragraph p {
-  max-width: var(--measure);
-}
-.about-sources {
-  color: var(--ink-2);
-  font-size: var(--t-note);
-}
-.about-citation {
-  max-width: var(--measure);
-  padding-block: var(--s2);
-}
-.about-citation p {
+.about-more h3 {
   margin-bottom: var(--s2);
-  padding-left: var(--s3);
-  border-left: 1px solid var(--edge);
 }
-
-@media (min-width: 80em) {
-  .about-paragraph {
-    grid-template-columns: minmax(0, 1fr) 12rem;
-  }
-  .about-sources {
-    padding-left: var(--s4);
-    border-left: 1px solid var(--rule);
-  }
-}
-
-@media (max-width: 44.999em) {
+@media (min-width: 45em) {
   .about-contents {
-    columns: 1;
+    columns: 2;
+    column-gap: var(--s6);
+    max-width: 46rem;
   }
-  /* Large enough for a finger. */
-  .about-links a {
+}
+@media (max-width: 44.999em) {
+  .about-contents a {
     padding-block: 10px;
+  }
+}
+@media print {
+  .about-contents {
+    display: none;
   }
 }

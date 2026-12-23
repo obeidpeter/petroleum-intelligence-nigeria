@@ -72,13 +72,21 @@ interface CopyProps {
   from: `#${string}` | 'address';
   /** The sentence that is shown and read out afterwards. */
   said?: string;
+  /** True for a text that should end with the address of the page. */
+  withAddress?: boolean;
   children: ComponentChildren;
 }
 
 /** src/web/client/parts/copy-buttons.ts copies the text and writes the result beside the button. */
-export const CopyButton = ({ from, said = 'Copied.', children }: CopyProps) => (
+export const CopyButton = ({ from, said = 'Copied.', withAddress, children }: CopyProps) => (
   <span class="button-copy" data-needs-script>
-    <button type="button" class="button" data-copy={from} data-say={said}>
+    <button
+      type="button"
+      class="button"
+      data-copy={from}
+      data-say={said}
+      data-with-address={withAddress ? '' : undefined}
+    >
       {children}
     </button>
     <span class="button-said" role="status" />

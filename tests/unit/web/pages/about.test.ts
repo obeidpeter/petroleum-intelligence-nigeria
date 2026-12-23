@@ -48,7 +48,35 @@ test('the citation names the day on which the page was opened', () => {
   assert.equal(page.one('button[data-copy="#about-citation"]').attribs['type'], 'button');
 });
 
-test('a page without a public contact offers none', () => {
-  const contact = site.data.site.contact;
-  assert.equal(/Report an error:/.test(page.text('main')), contact !== undefined);
+test('every section of the guide on methods is linked from what is said about checking', () => {
+  const [section] = page.all('#about-checking');
+  assert.ok(section);
+  for (const { id, title } of site.data.guide.filter(({ guide }) => guide === 'methods'))
+    assert.ok(
+      page.all(`a[href="/guide/${id}"]`, section).some((link) => page.text(link) === title),
+      id,
+    );
+});
+
+test('the page says when the sources were checked and when its text was reviewed', () => {
+  const [oldest] = sections.map(({ reviewedOn }) => reviewedOn).sort();
+  assert.ok(oldest);
+  const about = page.text('aside[aria-label="About this page"]');
+  assert.ok(about.includes(`Sources checked${formatDate(site.data.site.checkedOn)}`));
+  assert.ok(about.includes(`Text reviewed${formatDate(oldest)}`));
+});
+
+test('a public address is shown when the site has one, and nothing stands in for it', async () => {
+  const contactOf = async (contact?: { label: string; url: string }) => {
+    const own = { ...site.data.site };
+    delete own.contact;
+    const data = { ...site.data, site: contact ? { ...own, contact } : own };
+    const aside = (await (await openSite({ data })).open('/about')).all(
+      'aside[aria-label="About this page"] a',
+    );
+    return aside.map(({ attribs }) => attribs['href']);
+  };
+  assert.deepEqual(await contactOf(), []);
+  const url = 'https://site.example/contact';
+  assert.deepEqual(await contactOf({ label: 'Write to the editor', url }), [url]);
 });
