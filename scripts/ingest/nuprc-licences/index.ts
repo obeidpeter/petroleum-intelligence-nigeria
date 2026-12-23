@@ -13,7 +13,6 @@ import {
 } from '../extractor.ts';
 import { columnsOf, readPdf, toGrid, type PdfPage, type PdfText } from '../../lib/pdf.ts';
 import { formatDate } from '../../../src/shared/format.ts';
-import { toPeriod } from '../../../src/shared/periods.ts';
 
 // ---------- What the register holds ----------
 
@@ -102,21 +101,20 @@ export default {
             0,
             { unit: 'licences' },
           ),
-          // A new edition has no second count until someone makes one.
-          ...(known
-            ? [
-                compare(
-                  `${formatDate(asOf)}: the totals are the ones of the second count`,
-                  Object.entries(known).map(([at, expected]) => ({
-                    at,
-                    found: totals[at] ?? 0,
-                    expected,
-                  })),
-                  0,
-                  { unit: 'licences' },
-                ),
-              ]
-            : []),
+          // Nothing else shows that the end of a table is missing or that a cell was misread. So the
+          // check of a new edition has nothing to compare and fails until someone counts it again.
+          compare(
+            known
+              ? `${formatDate(asOf)}: the totals are the ones of the second count`
+              : `${formatDate(asOf)}: this edition has no second count yet; docs/refresh/nuprc-licences.md says how to make one`,
+            Object.entries(known ?? {}).map(([at, expected]) => ({
+              at,
+              found: totals[at] ?? 0,
+              expected,
+            })),
+            0,
+            { unit: 'licences' },
+          ),
         ];
       }),
     };
@@ -297,17 +295,24 @@ function readTable(
 
   const numbers = cellsOf('CONCESSION NO.');
   const locations = cellsOf('GEOLOGICAL LOCATION/ TERRAIN');
+  const grants = cellsOf('DATE OF GRANT');
   const dates = cellsOf('DATE OF EXPIRATION');
   const kinds = type === 'PEL' ? undefined : cellsOf('CONTRACT TYPE');
   return serials.map(({ text }, index) => {
     // The serial number is enough to find the row, and says nothing about the licence.
     const where = `page ${page}, type ${type}, serial number ${text}`;
+    const granted = readDate(grants[index] ?? '', 'a date of grant', where);
+    const expiry = readExpiry(dates[index] ?? '', where);
+    expectLayout(
+      expiry === undefined || expiry > granted,
+      `${where}: the expiry date is not later than the date of grant`,
+    );
     return {
       type,
       number: readLicence(numbers[index] ?? '', type, where),
       terrain: readTerrain(locations[index] ?? '', type, where),
       contract: kinds && readContract(kinds[index] ?? '', where),
-      expiry: readExpiry(dates[index] ?? '', where),
+      expiry,
     };
   });
 }
@@ -341,9 +346,13 @@ function readContract(printed: string, where: string): keyof typeof contracts {
 /** Undefined for "Conversion in progress". */
 function readExpiry(printed: string, where: string): string | undefined {
   if (/^conversion in progress$/i.test(printed)) return undefined;
+  return readDate(printed, 'an expiry date', where);
+}
+
+function readDate(printed: string, kind: string, where: string): string {
   // One date is typed with a full stop: "07/07.2031".
-  const [, day, month, year] = /^(\d{1,2})[/.](\d{1,2})[/.](20\d\d)$/.exec(printed) ?? [];
-  expectLayout(year, `${where}: "${printed}" is not an expiry date`);
+  const [, day, month, year] = /^(\d{1,2})[/.](\d{1,2})[/.]((?:19|20)\d\d)$/.exec(printed) ?? [];
+  expectLayout(year, `${where}: "${printed}" is not ${kind}`);
   return toDay(Number(year), Number(month), Number(day), where);
 }
 
@@ -353,7 +362,7 @@ function toDay(year: number, month: number, day: number, where: string): string 
     date.getUTCMonth() === month - 1 && date.getUTCDate() === day,
     `${where}: ${day}/${month}/${year} is not a day`,
   );
-  return `${toPeriod(year, month)}-${String(day).padStart(2, '0')}`;
+  return date.toISOString().slice(0, 10);
 }
 
 // ---------- Counting ----------
@@ -437,27 +446,32 @@ function countByContract(entries: readonly Entry[]): Row[] {
 function countByExpiry(entries: readonly Entry[], asOf: string): Row[] {
   const year = Number(asOf.slice(0, 4));
   expectLayout(year < 2029, 'the bands of expiry dates start too early; choose new ones');
-  const bands: [name: string, from: number, to: number][] = [
-    [`Later in ${year}`, year, year],
-    ...Array.from({ length: 2029 - year }, (_, index): [string, number, number] => {
-      const next = year + 1 + index;
+  // On the day itself a licence still runs.
+  const isPast = ({ expiry }: Entry) => expiry !== undefined && expiry < asOf;
+  const countIn = (from: number, to: number) =>
+    countOf(entries, (entry) => {
+      const expires = Number(entry.expiry?.slice(0, 4));
+      return !isPast(entry) && expires >= from && expires <= to;
+    });
+  // Late in a year very few licences may be left for it. They then go together with the next year.
+  const rest = countIn(year, year);
+  const isJoined = rest > 0 && rest < smallest;
+  const start: [name: string, from: number, to: number] = isJoined
+    ? [`Later in ${year} or in ${year + 1}`, year, year + 1]
+    : [`Later in ${year}`, year, year];
+  const bands: (typeof start)[] = [
+    start,
+    ...Array.from({ length: 2029 - start[2] }, (_, index): typeof start => {
+      const next = start[2] + 1 + index;
       return [String(next), next, next];
     }),
     ['2030 to 2034', 2030, 2034],
     ['2035 to 2039', 2035, 2039],
     ['2040 or later', 2040, Infinity],
   ];
-  // On the day itself a licence still runs.
-  const isPast = ({ expiry }: Entry) => expiry !== undefined && expiry < asOf;
   const rows: Row[] = [
     ['Past the printed expiry date', countOf(entries, isPast)],
-    ...bands.map(([name, from, to]): Row => {
-      const isInside = (entry: Entry) => {
-        const expires = Number(entry.expiry?.slice(0, 4));
-        return !isPast(entry) && expires >= from && expires <= to;
-      };
-      return [name, countOf(entries, isInside)];
-    }),
+    ...bands.map(([name, from, to]): Row => [name, countIn(from, to)]),
     ['No date, conversion in progress', countOf(entries, ({ expiry }) => expiry === undefined)],
   ];
   expectLayout(

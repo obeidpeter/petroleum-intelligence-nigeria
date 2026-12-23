@@ -14,6 +14,7 @@ interface Entry {
   licence?: string;
   contract?: string;
   terrain?: string[];
+  grant?: string;
   expiry?: string[];
   /** The block that the licence was cut from. It is not an entry of its own. */
   parent?: string;
@@ -155,6 +156,7 @@ function makeReport(register: Register, layout: Layout = {}): Buffer {
 
 function printEntry(entry: Entry, type: Type, serial: number, y: number): PrintedText[] {
   const { licence = `${type} ${200 + serial}`, contract = '', terrain = [], expiry = [] } = entry;
+  const { grant = '28/06/2022' } = entry;
   const isExploration = type === 'PEL';
   return [
     ...cell([entry.serial ?? String(serial)], 34, y),
@@ -165,7 +167,7 @@ function printEntry(entry: Entry, type: Type, serial: number, y: number): Printe
     ...cell([isExploration ? 'GravMag' : contract], isExploration ? 222 : 231, y),
     ...cell(['12.784'], isExploration ? 294 : 261, y),
     ...cell(terrain, isExploration ? 383 : 333, y),
-    ...cell(['28/06/2022'], isExploration ? 432 : 383, y),
+    ...cell([grant], isExploration ? 432 : 383, y),
     ...cell(expiry, isExploration ? 480 : 431, y),
     ...(entry.parent
       ? printTable([['Made-up', entry.parent]], { x: [482, 533], y, size: 4.5 })
@@ -188,7 +190,11 @@ test('the register gives three tables of counts', async () => {
   const { documents, checks } = await read(makeRegister());
   assert.deepEqual(
     checks.map(({ compared, difference, ok }) => [compared, difference, ok]),
-    [[5, 0, true]],
+    [
+      [5, 0, true],
+      // Nobody has counted this edition a second time.
+      [0, 0, false],
+    ],
   );
   const [document] = documents;
   assert.deepEqual(document?.release, {
@@ -262,17 +268,125 @@ test('licence numbers that differ only in their ending are different licences', 
 test('a licence that is listed twice fails the check and names the type', async () => {
   const { checks } = await read(changed('PPL', 1, { licence: '*PPL 201' }));
   assert.deepEqual(
-    checks.map(({ at, difference, ok }) => [at, difference, ok]),
+    checks.slice(0, 1).map(({ at, difference, ok }) => [at, difference, ok]),
     [['PPL', 1, false]],
   );
 });
 
-test('an edition that was counted before must give the totals of that count', async () => {
-  const { checks } = await read(makeRegister(), { day: '1ST NOVEMBER 2026' });
-  assert.equal(checks.length, 2);
-  assert.equal(checks[0]?.ok, true);
+test('a new edition fails until somebody has counted it a second time', async () => {
+  const { checks } = await read(makeRegister());
   assert.equal(checks[1]?.ok, false);
+  assert.match(
+    checks[1].name,
+    /^15 May 2027: this edition has no second count yet; docs\/refresh\/nuprc-licences\.md /,
+  );
+});
+
+/** Made-up entries with the totals that NUPRC's register of November 2026 has. */
+function makeCountedRegister(): Register {
+  const expiry = ['30/06/2033'];
+  const fill = (
+    [land, sea, far]: [number, number, number],
+    contracts: Record<string, number>,
+  ): Entry[] => {
+    const places = [
+      ...several(land, { terrain: onshore }),
+      ...several(sea, { terrain: shelf }),
+      ...several(far, { terrain: deep }),
+    ];
+    const kinds = Object.entries(contracts).flatMap(([contract, count]) =>
+      several(count, { contract, expiry }),
+    );
+    assert.equal(places.length, kinds.length);
+    return places.map((place, index) => ({ ...place, ...kinds[index] }));
+  };
+  const PPL = fill([35, 39, 21], { SR: 84, JVC: 7, PSC: 4 });
+  for (const entry of PPL.slice(0, 9)) entry.expiry = ['31/10/2026'];
+  for (const entry of PPL.slice(9, 17)) entry.expiry = ['Conversion in', 'progress'];
+  return {
+    PEL: several(5, { terrain: ['Anambra Basin'], expiry }),
+    PPL,
+    PML: fill([34, 21, 6], { SR: 56, JVC: 5 }),
+    OPL: fill([5, 6, 3], { SR: 3, PSC: 11 }),
+    OML: fill([57, 25, 12], { JVC: 72, PSC: 22 }),
+  };
+}
+
+test('an edition that was counted before must give the totals of that count', async () => {
+  const day = '1ST NOVEMBER 2026';
+  const { checks } = await read(makeCountedRegister(), { day });
+  assert.deepEqual(
+    checks.map(({ compared, ok }) => [compared, ok]),
+    [
+      [5, true],
+      [15, true],
+    ],
+  );
   assert.match(checks[1]?.name ?? '', /^1 November 2026: the totals/);
+
+  // Nothing in the file itself shows that the end of the last table is missing.
+  const cut = makeCountedRegister();
+  cut.OML.pop();
+  const [serials, totals] = (await read(cut, { day })).checks;
+  assert.equal(serials?.ok, true);
+  assert.equal(totals?.ok, false);
+  assert.equal(totals.difference, 1);
+});
+
+/** The names and counts of the expiry dates of makeRegister(), with some entries changed. */
+async function expiryRows(day: string, change: (register: Register) => void = () => undefined) {
+  const register = makeRegister();
+  change(register);
+  const { documents } = await read(register, { day });
+  return documents[0]?.tables?.[2]?.rows;
+}
+
+test('the last few licences of a year are counted with the next year', async () => {
+  const rows = (count: number) =>
+    expiryRows('10TH DECEMBER 2027', ({ OML }) => {
+      for (const entry of OML.slice(0, count)) entry.expiry = ['31/12/2027'];
+    });
+  const later = [
+    ['2035 to 2039', 3],
+    ['2040 or later', 3],
+    ['No date, conversion in progress', 3],
+    ['All licences and leases', 65],
+  ];
+  for (const count of [1, 2])
+    assert.deepEqual(await rows(count), [
+      ['Past the printed expiry date', 6],
+      ['Later in 2027 or in 2028', 7 + count],
+      ['2029', 0],
+      ['2030 to 2034', 43 - count],
+      ...later,
+    ]);
+  // None at all points to no licence, and three are enough for a line of their own.
+  for (const count of [0, 3])
+    assert.deepEqual(await rows(count), [
+      ['Past the printed expiry date', 6],
+      ['Later in 2027', count],
+      ['2028', 7],
+      ['2029', 0],
+      ['2030 to 2034', 43 - count],
+      ...later,
+    ]);
+});
+
+test('the last few licences of 2028 are counted with 2029', async () => {
+  const rows = await expiryRows('20TH DECEMBER 2028', ({ OML }) => {
+    for (const entry of OML.slice(0, 2)) entry.expiry = ['25/12/2028'];
+    for (const entry of OML.slice(2, 5)) entry.expiry = ['01/02/2029'];
+  });
+  assert.deepEqual(rows?.slice(0, 3), [
+    ['Past the printed expiry date', 13],
+    ['Later in 2028 or in 2029', 5],
+    ['2030 to 2034', 38],
+  ]);
+});
+
+test('a lease from the last century is read', async () => {
+  const { documents } = await read(changed('OML', 0, { grant: '14/06/1997' }));
+  assert.equal(documents.length, 1);
 });
 
 /** The headings of a type with one of them changed. */
@@ -387,6 +501,24 @@ const layouts: [name: string, register: Register, layout: Layout, message: RegEx
     changed('OML', 0, { expiry: ['31/02/2030'] }),
     {},
     /31\/2\/2030 is not a day/,
+  ],
+  [
+    'an expiry date comes before the date of grant',
+    changed('OML', 0, { expiry: ['30/06/2021'] }),
+    {},
+    /type OML, serial number 1: the expiry date is not later than the date of grant/,
+  ],
+  [
+    'an expiry date is the date of grant',
+    changed('OML', 0, { expiry: ['28/06/2022'] }),
+    {},
+    /the expiry date is not later than the date of grant/,
+  ],
+  [
+    'a date of grant is missing',
+    changed('PPL', 7, { grant: '' }),
+    {},
+    /type PPL, serial number 8: "" is not a date of grant/,
   ],
   [
     'an expiry date is another text',
