@@ -10,6 +10,7 @@ import {
   min,
   monthsAskedFor,
   nth,
+  overall,
   point,
   range,
   rank,
@@ -225,4 +226,29 @@ test('a share over several months is total by total', () => {
   assert.deepEqual([result.unit, result.measures], ['%', ['part', 'test']]);
   assert.match(share(gas, oil, months).refusal ?? '', /MMSCF/);
   assert.equal(share(part, oil, ['2025-02']).value, null);
+});
+
+test('several months come to a total, an average or a share, as the measure needs it', () => {
+  const measures = new Map([['whole', oil]]);
+  const spring = ['2025-01', '2025-02'];
+  assert.deepEqual(overall(gas, spring, { measures }), sumVolume(gas, spring));
+  assert.deepEqual(overall(gas, spring, { measures }, 'mean'), mean(gas, spring));
+  assert.deepEqual(overall(oil, spring, { measures }), mean(oil, spring));
+  assert.deepEqual(overall(oil, spring, { measures }, 'sum'), sumVolume(oil, spring));
+
+  // A percentage is one total divided by the other, and not the average of the percentages.
+  const part = makeView('rate', 'kb/d', '2025-01', [50, 10], 'part');
+  const percent = makeView('share', '%', '2025-01', [50, 5], 'percent');
+  const derived = {
+    ...percent,
+    measure: {
+      ...percent.measure,
+      formula: { kind: 'share' as const, part: 'part', whole: 'whole' },
+    },
+  };
+  measures.set('part', part);
+  const result = overall(derived, spring, { measures });
+  assert.equal(result.value, share(part, oil, spring).value);
+  assert.notEqual(result.value, mean(derived, spring).value);
+  assert.deepEqual([result.measures, result.used], [['percent'], spring]);
 });
