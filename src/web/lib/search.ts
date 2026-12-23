@@ -2,6 +2,7 @@
 // do not matter. The entries come from the page modules and are prepared once.
 import type { Findings } from '../../shared/rendering.ts';
 import type { SearchEntry } from './page.ts';
+import { resultKinds } from './result-kinds.ts';
 import { closest, likeness, pairsOf } from './spelling.ts';
 import { simplify, tellingWords } from './words.ts';
 
@@ -70,11 +71,7 @@ const ranks = {
 
 export function makeSearch(entries: readonly SearchEntry[]): Search {
   const prepared = entries.map(prepare);
-  // The words of the names come first: of two equally close spellings, a name is meant.
-  const vocabulary = new Set([
-    ...prepared.flatMap(({ inNames }) => inNames.split(' ')),
-    ...prepared.flatMap(({ inAll }) => inAll.split(' ')),
-  ]);
+  const vocabulary = makeVocabulary(prepared);
   const names = new Map(
     prepared.flatMap(({ entry, names: own }) =>
       own.map(({ text }, at) => [text, at ? (entry.aliases[at - 1] ?? '') : entry.name] as const),
@@ -171,7 +168,12 @@ const isNamed = ({ rank }: Ranked) => rank <= ranks.sameDocument;
 /** Readers look for a document less often than for anything else. */
 const isLate = (ranked: Ranked) => ranked.item.entry.kind === 'Source' && !isNamed(ranked);
 
-/** The entries that have a rank, the best first. Of two equal ones, the shorter name is first. */
+const kinds = Object.keys(resultKinds);
+
+/**
+ * The entries that have a rank, the best first. Of two equal ones, the shorter name is first, and of
+ * two with one name, the kind that stands first in result-kinds.ts.
+ */
 function rankAll(
   items: readonly Prepared[],
   rank: (item: Prepared) => number | undefined,
@@ -186,6 +188,7 @@ function rankAll(
       Number(isLate(a)) - Number(isLate(b)) ||
       a.rank - b.rank ||
       length(a) - length(b) ||
+      kinds.indexOf(a.item.entry.kind) - kinds.indexOf(b.item.entry.kind) ||
       a.item.place - b.item.place,
   );
 }
@@ -258,16 +261,37 @@ function findSome(items: readonly Prepared[], { phrase, words }: Wanted): Ranked
 
 // ---------- Spelling ----------
 
-function correct(phrase: string, vocabulary: ReadonlySet<string>): string {
+interface Vocabulary {
+  has(word: string): boolean;
+  /** True when a word begins like this. */
+  hasBeginning(word: string): boolean;
+  /** The nearest word, when one is near enough. */
+  closest(word: string): string | undefined;
+}
+
+/** The words of all entries. A list of them is made only for the first word that is not there. */
+function makeVocabulary(items: readonly Prepared[]): Vocabulary {
+  // The words of the names come first: of two equally close spellings, a name is meant.
+  const text = [...items.map(({ inNames }) => inNames), ...items.map(({ inAll }) => inAll)].join(
+    '',
+  );
+  let words: ReadonlySet<string> | undefined;
+  return {
+    has: (word) => text.includes(` ${word} `),
+    hasBeginning: (word) => text.includes(` ${word}`),
+    closest: (word) => closest(word, (words ??= new Set(text.split(' ')))),
+  };
+}
+
+function correct(phrase: string, vocabulary: Vocabulary): string {
   const words = phrase.split(' ');
   return words
     .map((word, at) => {
       // A number or a code such as "2a127" is right or wrong, and nothing is close to it.
       if (vocabulary.has(word) || !/^\p{L}+$/u.test(word)) return word;
-      if (at === words.length - 1)
-        // The reader may still be typing.
-        for (const known of vocabulary) if (known.startsWith(word)) return word;
-      return closest(word, vocabulary) ?? word;
+      // The reader may still be typing the last one.
+      if (at === words.length - 1 && vocabulary.hasBeginning(word)) return word;
+      return vocabulary.closest(word) ?? word;
     })
     .join(' ');
 }

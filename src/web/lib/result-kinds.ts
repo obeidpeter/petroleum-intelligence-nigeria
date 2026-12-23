@@ -1,4 +1,7 @@
-/** What the site search finds, in the words of a reader, and the title of a list of them. */
+/**
+ * What the site search finds, in the words of a reader, and the title of a list of them. Of two
+ * results that fit equally well, the one whose kind stands first here comes first.
+ */
 export const resultKinds = {
   Page: 'Pages',
   Figure: 'Figures',
@@ -19,5 +22,3 @@ export const resultKinds = {
 } as const;
 
 export type ResultKind = keyof typeof resultKinds;
-
-export const isResultKind = (text: string): text is ResultKind => Object.hasOwn(resultKinds, text);

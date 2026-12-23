@@ -232,14 +232,19 @@ test('every page that a link names is built', (t) => {
   assert.ok(true);
 });
 
-test('what the search finds has a page', async () => {
-  const kinds = new Set<string>();
-  for (const { kind, name, to, text } of site.pages.listEntries(site.data)) {
-    kinds.add(kind);
-    assert.ok(name.trim() && text.trim(), `${kind} "${name}"`);
-    assert.doesNotThrow(() => site.pages.findEntries(site.data, name), to);
+test('what the search finds has an address that exists, with its place on the page', async () => {
+  const problems: string[] = [];
+  const entries = site.pages.listEntries(site.data);
+  assert.ok(entries.length);
+  for (const { kind, name, to, query, place } of entries) {
+    const url = new URL(linkAddress(to, query, place), origin);
+    if (awaitedPage(url.pathname)) continue;
+    const { status, ids } = await target(url.pathname + url.search);
+    const id = url.hash.slice(1);
+    if (status !== 200 || (id && !ids.has(id)))
+      problems.push(`${kind} "${name}": ${url.pathname}${url.search}${url.hash}`);
   }
-  assert.ok(kinds.size);
+  assert.deepEqual(problems, []);
 });
 
 export type { Site };

@@ -3,17 +3,23 @@
 
 /** Lower-case words without accents and signs, with one space between them. */
 export function simplify(text: string): string {
-  const plain = text
-    .normalize('NFKD')
-    .replace(/[\p{Mark}'’]/gu, '')
-    .toLowerCase();
-  // The second one is ten times as fast, and all but a few texts have no other letters.
-  const words = plain.match(/[^\0-\x7f]/.test(plain) ? /[\p{L}\p{N}]+/gu : /[a-z0-9]+/g);
-  return (words ?? []).map(singular).join(' ');
+  return (wordsOf(text) ?? []).map(singular).join(' ');
+}
+
+function wordsOf(text: string): string[] | null {
+  // The worker reads every text of the site when it starts, and all but a few have only these
+  // signs. This way is several times as fast as the one for every script.
+  if (/^[\0-\x7f‘’“”–—…₦]*$/.test(text))
+    return text
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .match(/[a-z0-9]+/g);
+  const plain = text.normalize('NFKD').replace(/[\p{Mark}'’]/gu, '');
+  return plain.toLowerCase().match(/[\p{L}\p{N}]+/gu);
 }
 
 function singular(word: string): string {
-  // Most words end here, and the search reads every text of the site when the worker starts.
+  // Most words end here.
   if (word.length < 4 || !word.endsWith('s') || /[^s]ss$|us$|is$/.test(word)) return word;
   return word.replace(/ies$/, 'y').replace(/s$/, '');
 }
