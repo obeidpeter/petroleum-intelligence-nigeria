@@ -23,8 +23,9 @@ export const LinkList = ({
   columns?: 1 | 2;
 }) => (
   <ul class={columns === 2 ? 'link-list link-list-two' : 'link-list'} role="list">
-    {links.map(({ label, note, ...target }) => (
-      <li key={target.to + JSON.stringify(target.query)}>
+    {links.map(({ label, note, ...target }, index) => (
+      // Two links can have one address, such as two dates on one page.
+      <li key={index}>
         <SiteLink {...target}>{label}</SiteLink>
         {note && <>: {note}</>}
       </li>
@@ -42,8 +43,8 @@ interface NextStep extends Target {
 /** The few places to go from here, each with a line about it. */
 export const NextSteps = ({ steps }: { steps: readonly NextStep[] }) => (
   <ul class="link-list-steps" role="list">
-    {steps.map(({ label, note, ...target }) => (
-      <li key={target.to + JSON.stringify(target.query)}>
+    {steps.map(({ label, note, ...target }, index) => (
+      <li key={index}>
         <SiteLink {...target}>
           <b>{label}</b>
           {note && <small>{note}</small>}
