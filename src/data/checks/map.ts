@@ -11,12 +11,16 @@ const borderTolerance = { site: 0.15, locality: 0.15, region: 0.5, corridor: 0.5
 /** "Operating" needs a source from this day or later. */
 const recentFrom = '2025-01-01';
 
-export function checkStates({ states, boundary, boundaries }: Parsed, report: Report) {
+export function checkStates({ states, boundary, boundaries, ground }: Parsed, report: Report) {
   const codes = new Set<string>();
   for (const { id, code } of states) {
     if (codes.has(code)) report('states.json', id, `the code ${code} is used twice`);
     codes.add(code);
   }
+  if (ground)
+    for (const { id } of states)
+      if (!ground.states.some((state) => state.id === id))
+        report('geo/ground.json', 'states', `has no "${id}"; run npm run ground`);
   if (!boundary || !boundaries) return;
   const areas = boundaries.features.map((feature) => feature.properties.name);
   const file = `geo/${boundary.localFile}`;

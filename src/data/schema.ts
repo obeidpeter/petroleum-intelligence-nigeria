@@ -670,6 +670,60 @@ export const changeSchema = z
     error: 'does not start with the date of the change',
   });
 
+/** A line in map units: the first point, then the steps to the others, "2741-6372 5-3 12 8". */
+const mapLine = z.string().regex(/^-?\d+(?: \d+|-\d+)+$/, 'is not a line');
+const mapPoint = z.tuple([z.int(), z.int()]);
+
+/**
+ * What lies under the marks of the map: the states, the land round the country and the distances
+ * from the coast. `npm run ground` makes it; nobody edits it. A map unit is a small part of a degree
+ * of latitude, x runs to the right and y down.
+ */
+export const groundSchema = z.strictObject({
+  credit: text,
+  madeFrom: z
+    .array(
+      z.strictObject({
+        source: id,
+        /** The file that the publisher or the package offers. */
+        file: text,
+        sha256: z.string().regex(/^[0-9a-f]{64}$/, 'is not a SHA-256 checksum'),
+        /** What was taken from it, and what was changed. */
+        use: text,
+      }),
+    )
+    .min(1),
+  /** The latitude at which the map is true to scale. */
+  parallel: z.number(),
+  unitsPerDegree: count,
+  states: z.array(
+    z.strictObject({
+      id,
+      /** In square map units. The names of large states are written first. */
+      area: count,
+      /** Where the name of the state has the most room. */
+      at: mapPoint,
+      /** The closed lines round the state, each from arcs. -1 is arc 0 from its end to its start. */
+      border: z.array(z.array(z.int()).min(1)).min(1),
+    }),
+  ),
+  arcs: z.array(mapLine),
+  /** The land outside the country. It runs on under the states, which are drawn over it. */
+  beyond: z.array(mapLine),
+  /** Between other countries. */
+  borders: z.array(mapLine),
+  /** Everything up to so many kilometres from the coast, with the land behind it. */
+  sea: z.array(z.strictObject({ km: count, outline: mapLine })),
+  names: z.array(
+    z.strictObject({
+      name: text,
+      kind: z.enum(['country', 'water']),
+      /** Where the name may stand. The first place with room is taken. */
+      at: z.array(mapPoint).min(1),
+    }),
+  ),
+});
+
 // ---------- Where the files are ----------
 
 /** Folders of data/ that hold one record per file. The name of the file is the id. */
@@ -698,6 +752,7 @@ export type State = z.infer<typeof stateSchema>;
 export type Layer = z.infer<typeof layerSchema>;
 export type Boundary = z.infer<typeof boundarySchema>;
 export type Boundaries = z.infer<typeof boundariesSchema>;
+export type Ground = z.infer<typeof groundSchema>;
 export type Source = z.infer<typeof sourceSchema>;
 export type Release = z.infer<typeof releaseSchema>;
 export type Observation = z.infer<typeof observationSchema>;
@@ -724,4 +779,5 @@ export interface Data extends Records {
   site: Site;
   boundary: Boundary;
   boundaries: Boundaries;
+  ground: Ground;
 }

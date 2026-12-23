@@ -143,6 +143,9 @@ function listCitations(data: SiteData): Map<string, Citation[]> {
   for (const { id, title, cites } of data.calendar) add('calendar', title, `calendar/${id}`, cites);
   for (const { id, name, source } of data.blocks)
     add('blocks', name, `licensing/${id}`, [{ source }]);
-  add('boundary', data.boundary.name, 'map', [{ source: data.boundary.source }]);
+  add('boundary', data.boundary.name, 'map', [
+    { source: data.boundary.source },
+    ...data.ground.madeFrom.map(({ source }) => ({ source })),
+  ]);
   return groupBy(pairs);
 }

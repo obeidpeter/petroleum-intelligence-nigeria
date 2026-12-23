@@ -17,6 +17,7 @@ import {
   boundariesSchema,
   boundarySchema,
   folders,
+  groundSchema,
   lists,
   siteSchema,
   type Data,
@@ -158,6 +159,7 @@ function parseFiles(files: DataFiles, report: Report): { data: Parsed; ids: Ids 
   const site = parseOne('site.json', siteSchema);
   const boundary = parseOne('geo/boundary.json', boundarySchema);
   const boundaries = boundary && parseOne(`geo/${boundary.localFile}`, boundariesSchema);
+  const ground = parseOne('geo/ground.json', groundSchema);
   if (!boundary)
     for (const file of unread) if (/^geo\/[^/]+\.geojson$/.test(file)) unread.delete(file);
 
@@ -192,5 +194,6 @@ function parseFiles(files: DataFiles, report: Report): { data: Parsed; ids: Ids 
   if (site) data.site = site;
   if (boundary) data.boundary = boundary;
   if (boundaries) data.boundaries = boundaries;
+  if (ground) data.ground = ground;
   return { data, ids };
 }

@@ -21,7 +21,9 @@ Every published fact is in `data/`, one file per record. `src/data/schema.ts` li
 | `calendar/<id>.json` | A regulatory event                                                                                        |
 | `blocks/<id>.json`   | A block of a licensing round                                                                              |
 | `topics/<id>.json`   | A subject the site does not cover, with the reason and the nearest thing it does cover                    |
-| `geo/`               | The boundary file, and `boundary.json` with its credit, licence and changes                               |
+| `geo/`               | The boundary file, `boundary.json` with its credit, licence and changes, and `ground.json`                |
+
+`geo/ground.json` is what the map draws under its marks: the states, the coasts and borders round them, and the distances from the coast. Nobody edits it. `npm run ground -- <file>` makes it from the publisher's file of the states and from Natural Earth, which comes with the package `world-atlas`. `sourceDownload` in `boundary.json` says where the first one is. Run it again when either has changed; it takes a minute or two. The boundary file beside it only checks where records lie.
 
 A folder without records does not exist yet. To add a record, add a file. No list, count or unit test needs a change.
 

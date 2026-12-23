@@ -1,0 +1,26 @@
+{
+  "id": "natural-earth",
+  "title": "Natural Earth 1:10m countries",
+  "shortLabel": "Natural Earth",
+  "publisher": "Natural Earth",
+  "publisherId": "natural-earth",
+  "kind": "geodata",
+  "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+  "published": "Version 4.1.0, no date",
+  "geography": "The whole world",
+  "units": "Longitude and latitude in degrees",
+  "method": "Country borders and coasts for maps at a scale of 1 to 10 million. This site takes them from the package world-atlas 2.0.2.",
+  "gaps": "Used for the coasts and the borders of other countries round Nigeria. The lines are simplified and are no statement about where a border runs.",
+  "frequency": "Irregular",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "\"All versions of Natural Earth raster + vector map data found on this website are in the public domain. You may use the maps in any manner, including modifying the content and design, electronic dissemination, and offset printing.\"",
+    "termsUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "licence": "Public domain",
+    "attribution": "Made with Natural Earth.",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

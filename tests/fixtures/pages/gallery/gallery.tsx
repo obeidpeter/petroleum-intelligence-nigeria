@@ -1,14 +1,16 @@
 import { PageTop } from '../../../../src/web/components/page-top/page-top.tsx';
 import { Section } from '../../../../src/web/components/section/section.tsx';
 import type { GalleryEntry } from '../../../../src/web/gallery/entry.ts';
+import type { Site } from '../../../../src/web/lib/site.ts';
 import { look } from './look.tsx';
 
 export interface GalleryProps {
+  site: Site;
   entries: readonly ({ id: string } & GalleryEntry)[];
 }
 
 /** Every component in every state, one below the other. */
-export const GalleryPage = ({ entries }: GalleryProps) => (
+export const GalleryPage = ({ site, entries }: GalleryProps) => (
   <>
     <PageTop
       title="Components and their states"
@@ -24,7 +26,7 @@ export const GalleryPage = ({ entries }: GalleryProps) => (
         {examples.map(({ name, content }) => (
           <div class="gallery-example" key={name}>
             <p class="gallery-name">{name}</p>
-            {content}
+            {typeof content === 'function' ? content(site) : content}
           </div>
         ))}
       </Section>

@@ -1,0 +1,490 @@
+/* The map. Its file has this name so that a page can have the name "map". */
+.map-view text {
+  fill: var(--ink);
+  font-size: var(--t-axis);
+  text-anchor: middle;
+}
+.map-view-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--sea-far);
+  forced-color-adjust: none;
+}
+
+/* the ground */
+.map-view-sea-200,
+.map-view-sea-100,
+.map-view-sea-50 {
+  stroke: var(--sea-line);
+  vector-effect: non-scaling-stroke;
+}
+.map-view-sea-200 {
+  fill: var(--sea-200);
+}
+.map-view-sea-100 {
+  fill: var(--sea-100);
+}
+.map-view-sea-50 {
+  fill: var(--sea-50);
+}
+.map-view-beyond {
+  fill: var(--beyond);
+  stroke: var(--land-edge);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+.map-view-state {
+  fill: var(--land);
+  stroke: var(--land-edge);
+  vector-effect: non-scaling-stroke;
+}
+.map-view-border {
+  fill: none;
+  stroke: var(--land-edge);
+  stroke-width: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+.map-view-here {
+  fill: none;
+  stroke: var(--here);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.map-view-route {
+  fill: none;
+  stroke: var(--pipelines);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+/* the names */
+.map-view .map-view-name-state,
+.map-view .map-view-name-here {
+  paint-order: stroke;
+  stroke: var(--land);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.map-view .map-view-name-here {
+  font-weight: 600;
+}
+.map-view .map-view-name-country {
+  fill: var(--ink-2);
+  letter-spacing: 0.06em;
+}
+.map-view .map-view-name-water {
+  fill: var(--ink-2);
+  font-style: italic;
+}
+.map-view .map-view-degree {
+  fill: var(--ink-2);
+}
+.map-view .map-view-from {
+  text-anchor: start;
+}
+
+/* the marks */
+.map-view-halo {
+  fill: var(--paper);
+  stroke: var(--paper);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+.map-view-plate {
+  fill: var(--paper);
+}
+.map-view-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+}
+.map-view .map-view-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.map-view-chosen {
+  fill: var(--paper);
+  stroke: var(--here);
+  stroke-width: 3;
+}
+
+/* the edge, the scale bar and the frame of another map */
+.map-view-edge {
+  fill: var(--paper);
+}
+.map-view-block {
+  fill: var(--ink);
+}
+.map-view-bar,
+.map-view-line,
+.map-view-frame {
+  fill: none;
+  stroke: var(--ink);
+}
+.map-view-frame {
+  stroke-width: 1.5;
+}
+/* the outer half lies outside of the picture */
+.map-view-line {
+  stroke-width: 2;
+}
+
+.map-view-notes {
+  display: grid;
+  gap: 2px;
+  padding-top: 6px;
+  color: var(--ink-2);
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+
+/* ---- the map that works ---- */
+.map-view-area {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sea-far);
+}
+/* the first drawing keeps its shape in the middle, and the ground goes on round it */
+.map-view-area > .map-view-picture {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  margin: auto;
+  /* the edge round the map is 6 pixels wide */
+  max-width: calc(100% - 12px);
+  max-height: calc(100% - 12px);
+  overflow: visible;
+}
+/* the edge of the first drawing, without the degrees */
+.map-view-rim {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--ink);
+  box-shadow: inset 0 0 0 5px var(--paper);
+  pointer-events: none;
+}
+.map-view-of-state .map-view-area {
+  height: 22rem;
+}
+.map-view-of-record .map-view-area {
+  height: 13rem;
+}
+@media (min-width: 45em) {
+  .map-view-of-state .map-view-area {
+    height: 30rem;
+  }
+}
+/* the page gives the height */
+.map-view-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.map-view-page .map-view-area {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.map-view-drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--sea-far);
+  cursor: grab;
+  forced-color-adjust: none;
+  /* one finger moves the page, and two move the map */
+  touch-action: pan-x pan-y;
+  user-select: none;
+}
+.map-view-page .map-view-drawing {
+  touch-action: none;
+}
+.map-view-drawing[data-moving] {
+  cursor: grabbing;
+}
+/* the numbers come back when the map is at rest */
+.map-view-drawing[data-moving] .map-view-degree {
+  visibility: hidden;
+}
+.map-view-drawing:focus-visible {
+  outline-offset: -6px;
+}
+.map-view-press {
+  cursor: pointer;
+}
+.map-view-press:hover {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.map-view-here {
+  pointer-events: none;
+}
+.map-view-route-chosen {
+  stroke-width: 3.5;
+}
+.map-view-drawing text,
+.map-view-over,
+.map-view-lead,
+.map-view-name-plate {
+  pointer-events: none;
+}
+.map-view-lead {
+  fill: var(--ink-2);
+  stroke: var(--ink-2);
+}
+.map-view-mark {
+  cursor: pointer;
+}
+.map-view-focus {
+  fill: none;
+}
+.map-view-drawing:focus .map-view-active .map-view-focus {
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+.map-view-name-plate rect {
+  fill: var(--paper);
+  stroke: var(--here);
+  stroke-width: 1.5;
+}
+.map-view .map-view-name-plate text {
+  font-size: var(--t-note);
+  font-weight: 600;
+}
+
+.map-view-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+.map-view-tools-flat {
+  grid-auto-flow: column;
+}
+.map-view-tools button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+}
+.map-view-tools button + button {
+  border-top: 1px solid var(--rule);
+}
+.map-view-tools-flat button + button {
+  border-top: 0;
+  border-left: 1px solid var(--rule);
+}
+.map-view-tools button:hover {
+  background: var(--wash);
+}
+.map-view-tools svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* over the map: what it cannot show, and the facilities at one point */
+.map-view-message,
+.map-view-stack {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: min(34rem, calc(100% - 28px));
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  font-size: var(--t-note);
+}
+.map-view-message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  align-items: center;
+  padding: var(--s2) var(--s3);
+}
+.map-view-stack {
+  display: flex;
+  flex-direction: column;
+  width: 21rem;
+  max-height: calc(100% - 28px);
+}
+.map-view-stack-top {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s2) var(--s2) var(--s2) var(--s3);
+  border-bottom: 1px solid var(--ink);
+  font-weight: 600;
+}
+.map-view-stack ul {
+  overflow: auto;
+}
+.map-view-stack li button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 0 6px;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 6px var(--s3) 6px 8px;
+  text-align: left;
+}
+.map-view-stack li + li {
+  border-top: 1px solid var(--rule);
+}
+.map-view-stack li button:hover {
+  background: var(--wash);
+}
+.map-view-stack li button:focus-visible {
+  outline-offset: -3px;
+}
+.map-view-stack li svg {
+  grid-row: 1 / 3;
+  width: 24px;
+  height: 24px;
+  forced-color-adjust: none;
+}
+.map-view-stack small {
+  color: var(--ink-2);
+}
+
+/* one height, whatever is named: the map above keeps its size */
+.map-view-foot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  justify-content: space-between;
+}
+.map-view-credit {
+  flex: 1 1 15rem;
+}
+.map-view-named,
+.map-view-foot summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+.map-view-foot summary {
+  gap: 8px;
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+}
+.map-view-foot summary::before {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  content: '';
+  transform: rotate(-45deg);
+}
+.map-view-foot [open] > summary::before {
+  /* the list opens upwards */
+  transform: rotate(-135deg);
+}
+.map-view-foot summary::-webkit-details-marker {
+  display: none;
+}
+.map-view-foot summary:hover {
+  text-decoration: underline;
+}
+.map-view-foot details > p {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  padding: var(--s2) var(--s3);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+.map-view-hint {
+  display: none;
+  color: var(--ink-2);
+  font-size: var(--t-note);
+}
+@media (pointer: coarse) {
+  .map-view-hint {
+    display: block;
+  }
+}
+.map-view-pressed {
+  min-height: 3.5rem;
+  padding-top: var(--s2);
+}
+
+/* two pictures, as on the start page */
+.map-view-pair {
+  display: grid;
+  gap: var(--s4);
+}
+@media (min-width: 45em) {
+  .map-view-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* the names for a small and for a wide picture */
+.map-view-wide {
+  display: none;
+}
+@media (min-width: 62.5em) {
+  .map-view-wide {
+    display: revert;
+  }
+  .map-view-small {
+    display: none;
+  }
+}
+
+@media print {
+  .map-view-tools,
+  .map-view-message,
+  .map-view-stack,
+  .map-view-hint,
+  .map-view-pressed,
+  .map-view-foot summary {
+    display: none;
+  }
+  .map-view-foot details > p {
+    position: static;
+    padding: 0;
+    border: 0;
+  }
+  .map-view {
+    height: auto;
+    break-inside: avoid;
+  }
+  .map-view .map-view-area {
+    height: auto;
+  }
+  .map-view-area > .map-view-picture,
+  .map-view-drawing {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: none;
+  }
+}
+/* Paper shows the names as well. The rule stands alone, because a browser that does not know the
+   selector drops all of it. */
+@media print {
+  .map-view-foot details::details-content {
+    display: block;
+    height: auto;
+    content-visibility: visible;
+  }
+}

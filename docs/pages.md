@@ -160,6 +160,7 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `FreshnessStrip`                                                                     | The newest month of each publication and when the next is expected                                                                                                                          |
 | `LineKey`, `LineLegend`, `lineOf()`                                                  | The line of a measure. A measure has the same line on every page                                                                                                                            |
 | `chart/chart`, `chart/bars`, `Chart`, `Bars`                                         | Lines over time, and bars for the parts of a total or for years. See [Charts](#charts)                                                                                                      |
+| `MapStill`, `PlacedMap`, `LiveMap`                                                   | Facilities on the map: a picture, one state or one record, and the map of an island. See [The map](#the-map)                                                                                |
 | `Facts`, `NotStated`                                                                 | Terms with values in the margin. `across` for a record in the wide column                                                                                                                   |
 | `SourceLink`, `Sources`, `SourceList`                                                | One source in a sentence, some below a figure, a list at the end of a page                                                                                                                  |
 | `CitedText`                                                                          | Paragraphs of a guide, each with its sources beside it                                                                                                                                      |
@@ -194,6 +195,17 @@ A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts
 ```
 
 `mode` shows an index or a change. `partsProps()` in the same file makes the parts of a total for `chart/bars`, and `barsProps()` any other bars. An island of your own takes `Chart`, `ChartTable` and `ChartFiles` with the figures of `showMeasures()`, because an island cannot stand inside another one.
+
+### The map
+
+`load()` makes a map from the records, and a component of `map/map.tsx` shows it. This is the whole of it for a state:
+
+```tsx
+load: (({ site }) => ({ map: stateMap(site, 'rivers') }), // index.ts, from map/maps.ts
+  (<PlacedMap {...map} />)); // the page
+```
+
+`recordMap(site, id)` makes the small one for a record. `stillMap(site, { label: 'Map of Nigeria', show: 'nigeria' })` makes a picture for `<MapStill id="country" still={still} />`, which needs no script and adds about 30 KB to a page. For filters, a list or the address, use `LiveMap` in an island of your own: `tests/fixtures/pages/map-trial/` does all of it in one file. Give its place a height, and `height: auto` on paper. The list beside it filters with `filterRecords()`, so that both show the same.
 
 ## Lists that follow the reader
 

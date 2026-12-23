@@ -1,0 +1,221 @@
+// The ground of the map: its lines as they come in the data, made ready to draw and to ask.
+import {
+  boxOf,
+  cutRing,
+  doMeet,
+  isInside,
+  readLine,
+  simplify,
+  toPath,
+  writeLine,
+  type Box,
+  type Line,
+  type Point,
+} from '../../../shared/geometry.ts';
+import type { MapGround } from '../../../shared/map-records.ts';
+import { oncePer } from '../../../shared/once.ts';
+
+export interface StateShape {
+  id: string;
+  name: string;
+  /** Where its name has the most room, in degrees. */
+  at: Point;
+  /** The length of a side, if it were a square, in degrees. */
+  side: number;
+  box: Box;
+  /** In the units of the file. */
+  path: string;
+}
+
+export interface Ground {
+  /** Units of the paths in one degree. */
+  units: number;
+  states: StateShape[];
+  /** The outline of the whole country. */
+  outline: string;
+  beyond: string;
+  borders: string;
+  /** The bands of the sea, the widest first. */
+  sea: { km: number; path: string; line: Line }[];
+  names: { name: string; kind: 'country' | 'water'; at: Point[] }[];
+  /** True for a place in the country, in degrees. Within 5 km of the border it can be wrong. */
+  isLand(point: Point): boolean;
+}
+
+/** Makes the ground ready, once for each file. */
+export const readGround = oncePer((file: MapGround): Ground => {
+  const units = file.unitsPerDegree;
+  const arcs = file.arcs.map(readLine);
+  const toDegrees = ([x, y]: Point): Point => [x / units, y / units];
+  const country = joinArcs(outerArcs(file), arcs);
+  const rough = country.map((ring) => simplify(ring, units * 0.03).map(toDegrees));
+  return {
+    units,
+    states: file.states.map(({ id, name, at, area, border }) => {
+      const rings = border.map((parts) => joinRing(parts, arcs));
+      const [left, top, right, bottom] = boxOf(rings.flat());
+      return {
+        id,
+        name,
+        at: toDegrees(at),
+        side: Math.sqrt(area) / units,
+        box: [left / units, top / units, right / units, bottom / units],
+        path: rings.map((ring) => toPath(writeLine(ring), true)).join(''),
+      };
+    }),
+    outline: country.map((ring) => toPath(writeLine(ring), true)).join(''),
+    beyond: file.beyond.map((line) => toPath(line, true)).join(''),
+    borders: file.borders.map((line) => toPath(line, false)).join(''),
+    sea: [...file.sea]
+      .sort((a, b) => b.km - a.km)
+      .map(({ km, outline }) => ({
+        km,
+        path: toPath(outline, true),
+        line: readLine(outline).map(toDegrees),
+      })),
+    names: file.names.map(({ name, kind, at }) => ({ name, kind, at: at.map(toDegrees) })),
+    isLand: rememberLand(rough),
+  };
+});
+
+/** The same places are asked for with every step of the map, so each is worked out once. */
+function rememberLand(rings: readonly Line[]): (point: Point) => boolean {
+  /** Squares of 5 km. */
+  const inDegree = 20;
+  const known = new Map<string, boolean>();
+  return ([x, y]) => {
+    const [column, row] = [Math.round(x * inDegree), Math.round(y * inDegree)];
+    const key = `${column},${row}`;
+    let isLand = known.get(key);
+    if (isLand === undefined) {
+      const middle: Point = [column / inDegree, row / inDegree];
+      isLand = rings.some((ring) => isInside(middle, ring));
+      known.set(key, isLand);
+    }
+    return isLand;
+  };
+}
+
+/** The arcs that only one state has. */
+function outerArcs({ states }: MapGround): number[] {
+  const all = states.flatMap(({ border }) => border.flat());
+  const known = new Set(all);
+  return all.filter((arc) => !known.has(~arc));
+}
+
+const readArc = (arc: number, arcs: readonly Line[]): Line =>
+  arc < 0 ? [...(arcs[~arc] ?? [])].reverse() : (arcs[arc] ?? []);
+
+/** The arcs of one border follow each other. */
+const joinRing = (parts: readonly number[], arcs: readonly Line[]): Line =>
+  parts.flatMap((arc, index) => readArc(arc, arcs).slice(index ? 1 : 0));
+
+/** Joins arcs in any order into rings. */
+function joinArcs(parts: readonly number[], arcs: readonly Line[]): Line[] {
+  const from = new Map(parts.map((arc) => [String(readArc(arc, arcs)[0]), arc]));
+  const rings: Line[] = [];
+  for (const [start] of from) {
+    const ring: number[] = [];
+    let key = start;
+    for (let arc = from.get(key); arc !== undefined; arc = from.get(key)) {
+      ring.push(arc);
+      from.delete(key);
+      const line = readArc(arc, arcs);
+      key = String(line[line.length - 1]);
+    }
+    rings.push(joinRing(ring, arcs));
+  }
+  return rings;
+}
+
+// ---------- For a picture in the page ----------
+
+/** The ground as few paths, in steps of `grid` units, for a picture that is part of a page. */
+export interface GroundPicture {
+  /** The box of the picture in these steps: x, y, width and height, for a viewBox. */
+  box: [number, number, number, number];
+  sea: { km: number; path: string }[];
+  beyond: string;
+  borders: string;
+  country: string;
+  /** Each border between states once. */
+  states: string;
+  /** The state that the picture is about. */
+  chosen?: string;
+}
+
+/** What several pictures have in common: every line without the points that nobody would see. */
+const simplified = oncePer((file: MapGround) => {
+  const byGrid = new Map<number, ReturnType<typeof simplifyGround>>();
+  return (grid: number) => {
+    const known = byGrid.get(grid) ?? simplifyGround(file, grid);
+    byGrid.set(grid, known);
+    return known;
+  };
+});
+
+function simplifyGround(file: MapGround, grid: number) {
+  const ready = (text: string): Line =>
+    simplify(readLine(text), grid * 0.8).map(([x, y]) => [x / grid, y / grid]);
+  const arcs = file.arcs.map(ready);
+  const outer = outerArcs(file);
+  const known = new Set(outer.map((arc) => (arc < 0 ? ~arc : arc)));
+  return {
+    arcs,
+    country: joinArcs(outer, arcs),
+    inner: arcs.filter((_, index) => !known.has(index)),
+    beyond: file.beyond.map(ready),
+    borders: file.borders.map(ready),
+    sea: [...file.sea]
+      .sort((a, b) => b.km - a.km)
+      .map(({ km, outline }) => ({ km, line: ready(outline) })),
+  };
+}
+
+/**
+ * The part of the ground inside a box in degrees, in steps of `grid` units. `more` is how much
+ * more is drawn on each side, as a share of the box, for a place on the page that is wider.
+ */
+export function drawPicture(
+  file: MapGround,
+  box: Box,
+  { grid, more, chosen }: { grid: number; more: number; chosen?: string | undefined },
+): GroundPicture {
+  const { arcs, country, inner, beyond, borders, sea } = simplified(file)(grid);
+  const steps = file.unitsPerDegree / grid;
+  const [left, top, right, bottom] = box.map((value) => value * steps) as unknown as Box;
+  const [width, height] = [right - left, bottom - top];
+  const around: Box = [
+    left - width * more,
+    top - height * more,
+    right + width * more,
+    bottom + height * more,
+  ];
+  const closed = (rings: readonly Line[]) =>
+    rings
+      .map((ring) => cutRing(ring, around))
+      .filter((ring) => ring.length > 2)
+      .map((ring) => toPath(writeLine(ring), true))
+      .join('');
+  const open = (lines: readonly Line[]) =>
+    lines
+      .filter((line) => line.length > 1 && doMeet(boxOf(line), around))
+      .map((line) => toPath(writeLine(line), false))
+      .join('');
+  const state = file.states.find(({ id }) => id === chosen);
+  return {
+    box: windowOf(box, steps),
+    sea: sea.map(({ km, line }) => ({ km, path: closed([line]) })),
+    beyond: closed(beyond),
+    borders: open(borders),
+    country: closed(country),
+    states: open(inner),
+    ...(state ? { chosen: closed(state.border.map((parts) => joinRing(parts, arcs))) } : {}),
+  };
+}
+
+/** A box in degrees, for a viewBox: x, y, width and height in steps of the ground. */
+export const windowOf = ([left, top, right, bottom]: Box, steps: number): GroundPicture['box'] => {
+  const write = (value: number) => Math.round(value * steps * 10) / 10;
+  return [write(left), write(top), write(right - left), write(bottom - top)];
+};
