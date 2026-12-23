@@ -52,13 +52,15 @@ A page is a folder with an `index.ts`, whose default export has the type `PageMo
 1. `paths` are the addresses, such as `/glossary` and `/glossary/:id`.
 2. `load()` gets the records, the ids and the query from the address, and today's date in Lagos. It returns what the page shows, a `NotFound`, or a `Redirect`. It reads no clock, so a test can open the page on any day.
 3. `head()` gives the title and the description, and `component` draws the page.
-4. `addresses()` lists every address. The tests open all of them, so a new page is tested without a line in a test.
+4. `addresses()` lists every address, and `examples()` some with a query. The tests open all of them, so a new page is tested without a line in a test.
 5. With `nav` the page appears in the navigation, and with `search()` in the site search.
+
+All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, because a start may take longer than an answer.
 
 Rules:
 
-- **Links.** `SiteLink` takes a link as the data writes it, such as `glossary/condensate`. `ExternalLink` shows plain text when an address is not safe to open. Lint refuses `<a>` everywhere else. Only `src/shared/links.ts` knows where a page is.
-- **The query.** A page lists its parameters with `readQuery()` from `lib/query.ts`. It gives a value for each, and a notice for each value that it had to replace. The page shows the notices.
+- **Links.** `SiteLink` takes a link as the data writes it, such as `glossary/condensate`. `ExternalLink` shows plain text when an address is not safe to open. Lint refuses `<a>` everywhere else. Only `src/shared/links.ts` knows where a page is, and `lib/labels.ts` how it is called.
+- **The query.** A page lists its parameters with `readQuery()` from `lib/query.ts`. It gives a value for each, and a notice for each value that it had to replace. The page shows them with `AddressNotice`.
 - **HTML.** Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like. The `style` attribute is refused too, because the security policy blocks it: use a class, or an attribute in SVG.
 - **Styles.** The build joins `styles/tokens.css`, `styles/base.css`, then the `.css` files of `components/`, `shell/` and `pages/` in alphabetical order. No file imports a stylesheet. Every class starts with the name of its file, so the order between components does not matter. A page has one file, named after its folder. The breakpoints are 45, 62.5, 80 and 90em, and colours stand only in the tokens. `tests/unit/web/styles.test.ts` checks this.
 - **Components have a gallery.** A file `<name>.gallery.tsx` beside a component shows it in every state. `npm run gallery` serves them all at `/gallery`, a page that only test builds have. The browser tests open it like any other page, so a component is tested in both themes before a page uses it.
@@ -77,7 +79,7 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 - **The first drawing must equal the worker's HTML.** Preact does not repair an attribute that differs. Read the clock, the window or the stored settings in an effect. Lint refuses the usual causes, and a browser test compares both drawings.
 - **Props are plain JSON and small.** They are part of the page. Fetch what grows with the data from `/data/v1/`, with `fetchJson()` from `lib/fetch-json.ts`.
 - **What the reader chose belongs in the address.** `useAddress()` from `lib/address.ts` keeps it there, with the parameters that `load()` reads.
-- **Controls that need the script have `data-needs-script`.** They stay hidden without JavaScript and when the script fails. `data-without-script` is for what only readers without JavaScript need.
+- **Controls that need the script have `data-needs-script`.** They stay hidden without JavaScript, until the script of the part runs, and when it fails. `data-without-script` is for the button of a form that the script answers by itself. It comes back when the script fails.
 - **A failure keeps the page readable.** When a script does not load or a part throws, the HTML of the worker comes back with a note.
 - **What was typed before the script arrived stays**, and the part gets an `input` and a `change` event for it.
 - No part takes the focus while the page loads. When a control moves or is disabled after it was pressed, use `useFocusAfterRender()`.
@@ -85,13 +87,16 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 
 ### Lists with filters
 
-A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it. Values in the address that belong to an island on the same page are named in `keep`, and stay when a filter changes.
+A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it. The sentence about a wrong value in the address goes when the reader changes that value. Values in the address that belong to an island on the same page are named in `keep`, and stay when a filter changes.
 
 ### What runs on every page
 
-Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text. `client/first-paint.ts` is a small file of its own that sets the theme before anything is drawn.
+Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text. `client/parts/find-box.ts` adds suggestions to the search in the header, which without it is a form that leads to the search page.
 
-After midnight the Back button would show yesterday's page with yesterday's "days left". `client/parts/kept-pages.ts` loads it again.
+`client/first-paint.ts` is a small file of its own that sets the theme before anything is drawn and says that scripts run. When the main script does not arrive, it takes that back, and the page is the one for readers without JavaScript.
+
+- **The address.** Live forms and islands put what the reader chose into the address without a step in the history, always through `lib/shown-address.ts`. When the Back button leads to an address that is not the one shown, `client/parts/back-button.ts` loads the page.
+- **After midnight** the Back button or an open tab would show yesterday's page with yesterday's "days left". `client/parts/kept-pages.ts` loads it again. When the reader has typed something, it offers that instead.
 
 ### Limits
 
@@ -102,8 +107,9 @@ After midnight the Back button would show yesterday's page with yesterday's "day
 | The scripts that every page loads                                   | 40 KB               |
 | The worker                                                          | 5 MiB               |
 | Writing a page, the middle of several tries                         | 10 ms               |
+| The start of the worker, with the search prepared                   | 150 ms              |
 
-The host does not say how long a request may take, so the last one is a budget and not its rule. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes.
+The host does not say how long a request or a start may take, so the last two are budgets and not its rules. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
 ### Browsers
 
@@ -112,7 +118,7 @@ The oldest supported browsers are Chrome and Edge 93, Firefox 92 and Safari 15.4
 ### Tests
 
 - `tests/unit/web/site.ts` opens an address in Node as the worker would and gives the page to query. Tests of a page are in `tests/unit/web/pages/<name>.test.ts` and pass a fixed day.
-- `tests/unit/web/every-address.test.ts` opens every address of the site: headings, titles, ids, links, forgotten values, and elements that a browser would nest in another way.
+- `tests/unit/web/every-address.test.ts` opens every address of the site: headings, titles, ids, links, parameters, classes, forgotten values, and elements that a browser would nest in another way.
 - `tests/e2e/every-page.spec.ts` opens one address for each pattern in a browser: accessibility in both themes, 320 px and large text, the security policy, no JavaScript.
 - `tests/fixtures/pages/` has pages that only test builds contain. They show the frame at work and fail on purpose, so the tests of the frame depend on no real page.
 - Expected values come from `data/` and never from the code under test.
@@ -150,6 +156,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - **Errors on a page.** People get a page with the id from the log, and programs get JSON.
 - **The site search.** `/api/find?q=` gives the first eight results as JSON. `src/web/lib/search.ts` ranks them.
 - **The feed.** `/feed.xml` has the records in `data/changes/` as Atom.
+- **Long addresses.** More than 4,000 characters get HTTP 414. A search field takes far fewer.
 - **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
 - **Health check.** `/healthz` gives `version`, a short hash of the built worker, and `dataCheckedOn`. Two builds of the same files have the same version, so it shows whether a build is live.
 - **Crawlers.** `public/robots.txt` asks all of them to stay away until the owner decides otherwise.
@@ -169,7 +176,7 @@ From `siteData()`, the publications in `src/data/publish/` make the files under 
 | `series/<id>.json` and `tables/<id>.json` | The description, the figures, the sources and the files of the publisher that they are from                                |
 | `series/<id>.csv` and `tables/<id>.csv`   | The figures, with the notes and the source of each row                                                                     |
 
-A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
+A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`. A publication can also make `.geojson`, `.ics` and `.xml` files. [pages.md](pages.md#files-that-a-page-offers) has an example.
 
 `src/shared/csv.ts` writes every CSV file, also those that a page makes. They are UTF-8 and start with a byte order mark, without which Excel shows signs such as ₦ wrongly. A program may have to skip the mark: Python reads such a file with the encoding `utf-8-sig`. A text that a spreadsheet would run as a formula starts with an apostrophe.
 
