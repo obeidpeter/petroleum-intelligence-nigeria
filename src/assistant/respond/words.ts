@@ -6,10 +6,11 @@ import type { Calculation, OperationValue, PeriodValue, SeriesView } from '../co
 import type { Change } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
 
-/** "a", "a and b", "a, b and c". */
+/** "a", "a and b", "a, b and c", and "oil and condensate, and gas". */
 export function listOf(items: readonly string[], joint = 'and'): string {
   const last = items.at(-1) ?? '';
-  return items.length > 1 ? `${items.slice(0, -1).join(', ')} ${joint} ${last}` : last;
+  const comma = items.length === 2 && items.some((item) => item.includes(' and ')) ? ',' : '';
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')}${comma} ${joint} ${last}` : last;
 }
 
 /**
@@ -17,7 +18,7 @@ export function listOf(items: readonly string[], joint = 'and'): string {
  * for measures. The names of places, companies and terms keep their capital: "Bonga field".
  */
 export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
-  /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(shortName)
+  /^\p{Lu}(?=[\p{Ll}-]*(?: \P{Lu}| ?$))/u.test(shortName)
     ? shortName[0]?.toLowerCase() + shortName.slice(1)
     : shortName;
 

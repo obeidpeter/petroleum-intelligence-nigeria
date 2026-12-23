@@ -326,12 +326,17 @@ test('words for lists, figures and periods', () => {
     [listOf([]), listOf(['a']), listOf(['a', 'b']), listOf(['a', 'b', 'c'], 'or')],
     ['', 'a', 'a and b', 'a, b or c'],
   );
-  assert.deepEqual(
-    ['Gross gas', 'LPG supply', 'Bonny Light price', 'Crude oil', 'Petrol'].map((shortName) =>
-      nameInText({ shortName }),
-    ),
-    ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol'],
-  );
+  // Without the comma it could be a list of three.
+  assert.equal(listOf(['oil and condensate', 'gross gas']), 'oil and condensate, and gross gas');
+  const names = [
+    ['Gross gas', 'gross gas'],
+    ['LPG supply', 'LPG supply'],
+    ['Bonny Light price', 'Bonny Light price'],
+    ['Crude oil', 'crude oil'],
+    ['Petrol', 'petrol'],
+    ['Non-associated gas', 'non-associated gas'],
+  ];
+  for (const [shortName = '', inText] of names) assert.equal(nameInText({ shortName }), inText);
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
   assert.equal(figure(87.9, 'US$/barrel', 2), 'US$87.90 a barrel');
