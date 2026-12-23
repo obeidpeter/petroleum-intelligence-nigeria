@@ -1,0 +1,13 @@
+{
+  "id": "cbn-crude-oil-price-2026-10",
+  "source": "cbn-crude-oil-price",
+  "title": "CBN monthly crude oil price, January 2006 to October 2026",
+  "fileUrl": "https://www.cbn.gov.ng/api/GetAllCrudeOilPrices",
+  "sha256": "fb640dd0ff8de022a9aeb28dd0de9135d62a39a1c7c8d599264e94a1539a8407",
+  "bytes": 30052,
+  "mediaType": "application/json",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2006-01", "to": "2026-10" },
+  "extractor": "cbn-crude",
+  "notes": "The site uses the price of every month, and production from January 2021. It does not use the export column, which is production less a fixed amount."
+}

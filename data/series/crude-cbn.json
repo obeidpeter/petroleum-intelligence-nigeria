@@ -1,0 +1,445 @@
+{
+  "id": "crude-cbn",
+  "name": "Crude oil production, Central Bank figures",
+  "shortName": "Crude oil (Central Bank)",
+  "group": "Oil production",
+  "aliases": [
+    "CBN crude production",
+    "CBN oil production",
+    "Central Bank crude production",
+    "Central Bank oil production"
+  ],
+  "unit": "mb/d",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "cbn-crude-oil-price",
+  "description": "Crude oil production in million barrels a day, without condensate, as the Central Bank of Nigeria publishes it. It repeats the figure of the regulator, NUPRC, rounded to two decimals. It is not an independent check of that figure.",
+  "method": "The figures are shown as printed. In all 34 months from January 2024 to October 2026 they equal the crude oil figure of NUPRC, rounded. In 11 of 12 months of 2021 they are within 0.004 million barrels a day of the crude oil figure of JODI. The years 2022 and 2023 were not compared. The series starts in January 2021, because the Central Bank counted more than crude oil before that. Its table does not say so, and its reports for November 2019 and April 2020 say that condensate was included.",
+  "secondary": true,
+  "display": { "unit": "mb/d", "divisor": 1, "digits": 2, "order": 9 },
+  "cadence": { "lagDays": 45 },
+  "observations": [
+    {
+      "period": "2021-01",
+      "value": 1.36,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-02",
+      "value": 1.42,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-03",
+      "value": 1.43,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-04",
+      "value": 1.37,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-05",
+      "value": 1.34,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-06",
+      "value": 1.31,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-07",
+      "value": 1.32,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-08",
+      "value": 1.24,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-09",
+      "value": 1.25,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-10",
+      "value": 1.23,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-11",
+      "value": 1.23,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2021-12",
+      "value": 1.2,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-01",
+      "value": 1.4,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-02",
+      "value": 1.26,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-03",
+      "value": 1.24,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-04",
+      "value": 1.22,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-05",
+      "value": 1.02,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-06",
+      "value": 1.16,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-07",
+      "value": 1.08,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-08",
+      "value": 0.97,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-09",
+      "value": 0.94,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-10",
+      "value": 1.01,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-11",
+      "value": 1.19,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2022-12",
+      "value": 1.24,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-01",
+      "value": 1.27,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-02",
+      "value": 1.29,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-03",
+      "value": 1.27,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-04",
+      "value": 1,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-05",
+      "value": 1.19,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-06",
+      "value": 1.26,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-07",
+      "value": 1.09,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-08",
+      "value": 1.18,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-09",
+      "value": 1.35,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-10",
+      "value": 1.35,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-11",
+      "value": 1.25,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2023-12",
+      "value": 1.34,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-01",
+      "value": 1.43,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-02",
+      "value": 1.32,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-03",
+      "value": 1.23,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-04",
+      "value": 1.28,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-05",
+      "value": 1.25,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-06",
+      "value": 1.28,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-07",
+      "value": 1.31,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-08",
+      "value": 1.35,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-09",
+      "value": 1.32,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-10",
+      "value": 1.33,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-11",
+      "value": 1.49,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2024-12",
+      "value": 1.48,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-01",
+      "value": 1.54,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-02",
+      "value": 1.47,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-03",
+      "value": 1.4,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-04",
+      "value": 1.49,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-05",
+      "value": 1.45,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-06",
+      "value": 1.51,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-07",
+      "value": 1.51,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-08",
+      "value": 1.43,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-09",
+      "value": 1.39,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-10",
+      "value": 1.4,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-11",
+      "value": 1.44,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2025-12",
+      "value": 1.42,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-01",
+      "value": 1.46,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-02",
+      "value": 1.31,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-03",
+      "value": 1.38,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-04",
+      "value": 1.49,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-05",
+      "value": 1.53,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-06",
+      "value": 1.56,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-07",
+      "value": 1.51,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-08",
+      "value": 1.5,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-09",
+      "value": 1.53,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 1.51,
+      "status": "reported",
+      "release": "cbn-crude-oil-price-2026-10"
+    }
+  ]
+}
