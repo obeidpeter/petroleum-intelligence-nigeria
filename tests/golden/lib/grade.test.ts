@@ -116,7 +116,11 @@ test('a figure counts in a calculation or a table, but not in running text', () 
   const text: GradedBlock = { type: 'text', label: 'Oil', text: 'It was 200.00 kb/d.' };
   fails(february, makeResponse({ blocks: [text] }), /no figure 200\.00/);
   passes(february, makeResponse({ blocks: [{ ...text, type: 'calc', value: 200 }] }));
-  const table = { type: 'table' as const, label: 'Oil', columns: ['Month', 'kb/d'] };
+  const table = {
+    type: 'table' as const,
+    label: 'Oil',
+    columns: [{ label: 'Month' }, { label: 'Oil', unit: 'kb/d' }],
+  };
   passes(february, makeResponse({ blocks: [{ ...table, rows: [['Feb 2025', 200]] }] }));
   fails(
     february,

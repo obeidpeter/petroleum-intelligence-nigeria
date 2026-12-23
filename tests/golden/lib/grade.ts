@@ -74,7 +74,7 @@ function textOf(response: GradedResponse): string {
       case 'table':
         return [
           block.label,
-          ...block.columns,
+          ...block.columns.flatMap(({ label, unit }) => [label, unit]),
           ...block.rows.flat().flatMap((cell) => (typeof cell === 'number' ? written(cell) : cell)),
         ];
       case 'list':
@@ -147,6 +147,9 @@ export function grade({ expect }: GoldenCase, response: GradedResponse, facts: F
     if (!check(valid, problem) && response.kind === 'answer') silentWrong = true;
   };
   const { query } = response;
+  /** The new assistant names the kind as well: "asset/bonga". A case may leave it out. */
+  const isAbout = (id: string) =>
+    query.entities.some((entity) => entity === id || entity.endsWith(`/${id}`));
   const shown = figuresIn(response);
   const text = textOf(response);
   const expected = [expect.kind].flat();
@@ -165,10 +168,8 @@ export function grade({ expect }: GoldenCase, response: GradedResponse, facts: F
 
   for (const phrase of expect.mentions ?? [])
     check(text.includes(phrase.toLowerCase()), `does not mention "${phrase}"`);
-  for (const id of expect.entities ?? [])
-    check(query.entities.includes(id), `entity ${id} is missing`);
-  for (const id of expect.notEntities ?? [])
-    check(!query.entities.includes(id), `entity ${id} does not belong`);
+  for (const id of expect.entities ?? []) check(isAbout(id), `entity ${id} is missing`);
+  for (const id of expect.notEntities ?? []) check(!isAbout(id), `entity ${id} does not belong`);
   if (expect.intent)
     check(
       [expect.intent].flat().includes(query.intent),

@@ -1,36 +1,58 @@
 import { formatPeriods } from '../../shared/periods.ts';
-import type { Calculation, Context, Coverage } from '../contract.ts';
+import type { Calculation, Context, Coverage, SeriesView } from '../contract.ts';
 import { describeAbsence } from '../engine/index.ts';
-import { upperFirst } from './words.ts';
+import { storedInputs } from './inputs.ts';
+import { listOf, upperFirst } from './words.ts';
 
-/** How many of the months have figures, which ones do not and why, and how final the figures are. */
-export function coverageOf(results: readonly Calculation[], { measures, now }: Context): Coverage {
-  const asked = unite(results.map((result) => result.asked));
-  const missing = unite(results.map((result) => result.missing));
-  const used = asked.length - missing.length;
-
-  // Measures with the same gaps share their sentences.
-  const reasons = new Map<string, string[]>();
+/**
+ * How many of the figures asked for are published, which ones are not and why, and how final they
+ * are. Worked out for each measure, because one can have a month that another does not have yet.
+ */
+export function coverageOf(results: readonly Calculation[], context: Context): Coverage {
+  const asked = new Map<string, Set<string>>();
   for (const result of results)
-    for (const id of result.measures) {
-      const view = measures.get(id);
-      if (!view || view.measure.formula) continue;
-      const own = result.missing.filter((month) => !view.points.has(month));
-      for (const sentence of describeAbsence(own, view, now))
-        reasons.set(sentence, [...(reasons.get(sentence) ?? []), view.measure.name]);
-    }
-  const several = new Set([...reasons.values()].flat()).size > 1;
-  const texts = [
-    count(used, asked),
-    ...[...reasons].map(([sentence, names]) =>
-      several ? `${[...new Set(names)].join(' and ')}: ${sentence}` : sentence,
-    ),
-    ...finality(results),
-  ];
-  return { text: texts.filter(Boolean).join(' '), used, expected: asked.length, missing };
+    for (const id of result.measures)
+      asked.set(id, new Set([...(asked.get(id) ?? []), ...result.asked]));
+  const all = [...asked].flatMap(([id, months]) => {
+    const view = context.measures.get(id);
+    return view ? [{ view, asked: [...months].sort() }] : [];
+  });
+
+  const names = new Map<string, string[]>();
+  for (const { view, asked: months } of all) {
+    const text = describe(view, months, all.length > 1, context);
+    names.set(text, [...(names.get(text) ?? []), view.measure.name]);
+  }
+  const missing = all.flatMap(({ view, asked: months }) =>
+    months.filter((month) => !view.points.has(month)),
+  );
+  const expected = all.reduce((sum, { asked: months }) => sum + months.length, 0);
+  return {
+    // Measures that agree in everything share one text.
+    text: [...names]
+      .map(([text, own]) => (names.size > 1 ? `${listOf(own)}: ${text}` : text))
+      .join(' '),
+    used: expected - missing.length,
+    expected,
+    missing: [...new Set(missing)].sort(),
+  };
 }
 
-const unite = (lists: readonly (readonly string[])[]) => [...new Set(lists.flat())].sort();
+function describe(
+  view: SeriesView,
+  asked: readonly string[],
+  isOneOfSeveral: boolean,
+  context: Context,
+): string {
+  const missing = asked.filter((month) => !view.points.has(month));
+  return [
+    count(asked.length - missing.length, asked),
+    ...reasons(view, missing, context),
+    ...finality(view, asked, isOneOfSeveral),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
 
 function count(used: number, asked: readonly string[]): string {
   const names = formatPeriods(asked);
@@ -41,23 +63,39 @@ function count(used: number, asked: readonly string[]): string {
   return `${used || 'None'} of the ${asked.length} months asked for ${used === 1 ? 'is' : 'are'} published.`;
 }
 
+/** Why months are missing. A derived measure lacks a month when one of its parts does. */
+function reasons(
+  view: SeriesView,
+  missing: readonly string[],
+  { measures, now }: Context,
+): string[] {
+  const parts = view.measure.formula ? storedInputs(view.measure.id, measures) : [];
+  const found = new Map<string, string[]>();
+  for (const id of parts) {
+    const part = measures.get(id);
+    const own = missing.filter((month) => !part?.points.has(month));
+    for (const sentence of part ? describeAbsence(own, part, now) : [])
+      found.set(sentence, [...(found.get(sentence) ?? []), part?.measure.name ?? id]);
+  }
+  if (!found.size) return describeAbsence(missing, view, now);
+  return [...found].map(([sentence, names]) =>
+    names.length === parts.length ? sentence : `${listOf(names)}: ${sentence}`,
+  );
+}
+
 /** The regulator may still change a provisional figure. */
-function finality(results: readonly Calculation[]): string[] {
-  const points = results.flatMap((result) => result.points);
-  const monthsWith = (status: string) =>
-    unite([points.filter((point) => point.status === status).map((point) => point.month)]);
-  const all = unite([points.map((point) => point.month)]);
+function finality(view: SeriesView, asked: readonly string[], isOneOfSeveral: boolean): string[] {
+  const points = asked.flatMap((month) => view.points.get(month) ?? []);
   return (['provisional', 'revised'] as const).flatMap((status) => {
-    const months = monthsWith(status);
+    const months = points.filter((point) => point.status === status).map(({ month }) => month);
     if (!months.length) return [];
+    const isPlural = months.length > 1 || (isOneOfSeveral && points.length === 1);
     const subject =
-      months.length === all.length
-        ? all.length > 1
-          ? 'The figures are'
-          : 'The figure is'
+      months.length === points.length
+        ? `The figure${isPlural ? 's are' : ' is'}`
         : `${upperFirst(formatPeriods(months))} ${months.length > 1 ? 'are' : 'is'}`;
     return status === 'provisional'
-      ? `${subject} provisional, so the source may still change ${months.length > 1 ? 'them' : 'it'}.`
+      ? `${subject} provisional, so the source may still change ${isPlural ? 'them' : 'it'}.`
       : `${subject} revised from an earlier publication.`;
   });
 }
