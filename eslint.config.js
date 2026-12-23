@@ -25,6 +25,11 @@ const bareLinks = [
   'JSXOpeningElement[name.name="a"] > JSXSpreadAttribute',
 ].map((selector) => ({ selector, message: linkMessage }));
 
+const importCalls = {
+  selector: 'ImportExpression',
+  message: 'Import at the top of the file. The site is one script, and lint checks only those.',
+};
+
 // ---------- What each folder may import: the table in docs/architecture.md ----------
 
 const topFolders = ['src', 'data', 'shared', 'assistant', 'worker', 'web', 'scripts', 'tests'];
@@ -48,6 +53,8 @@ const imports = (files, ...patterns) => ({
 });
 const webFolders = [onlyFolders('shared', 'assistant'), onlyTheContract];
 const webImports = [...webFolders, onlyPackages('preact')];
+const pageMessage = 'Only src/web/app/ imports pages. Move what they share to src/web/lib/.';
+const noPages = { regex: '^\\.\\.?/(\\.\\./)*pages/', message: pageMessage };
 
 // ---------- What the oldest supported browsers do not have ----------
 // src/web/tsconfig.json refuses newer functions of the language itself.
@@ -72,10 +79,11 @@ export default defineConfig(
     extends: [tseslint.configs.recommended],
   },
   { rules: { 'no-restricted-syntax': ['error', ...htmlStrings] } },
+  { files: ['src/**'], rules: { 'no-restricted-syntax': ['error', importCalls, ...htmlStrings] } },
   {
     files: ['src/web/**'],
     ignores: ['src/web/components/external-link/**'],
-    rules: { 'no-restricted-syntax': ['error', ...htmlStrings, ...bareLinks] },
+    rules: { 'no-restricted-syntax': ['error', importCalls, ...htmlStrings, ...bareLinks] },
   },
   {
     files: ['src/web/**', 'src/shared/**'],
@@ -93,13 +101,17 @@ export default defineConfig(
   imports(['src/data/**'], onlyFolders('shared')),
   imports(['src/assistant/**'], onlyFolders('assistant', 'shared'), onlyPackages('')),
   imports(['src/worker/**'], onlyFolders('assistant', 'shared'), onlyPackages('virtual')),
-  imports(['src/web/**'], ...webImports),
+  imports(['src/web/**'], ...webImports, noPages),
+  imports(['src/web/app/**'], ...webImports),
   // This file runs during the build.
   imports(['src/web/prerender.tsx'], ...webFolders, onlyPackages('preact|preact-render-to-string')),
-  imports(['src/web/pages/*/*'], ...webImports, {
-    regex: '^\\.\\./(?!\\.\\./)',
-    message: 'A page does not import another page. Move what they share to src/web/lib/.',
-  }),
+  // Files of a page, and of folders inside it.
+  ...[1, 2, 3].map((depth) =>
+    imports([`src/web/pages/${'*/'.repeat(depth)}*`], ...webImports, noPages, {
+      regex: `^(\\.\\./){${depth}}(?!\\.\\./)`,
+      message: pageMessage,
+    }),
+  ),
   imports(
     ['scripts/**'],
     { regex: '^(\\.\\./)+src/web/', message: 'Scripts bundle the page and do not import it.' },

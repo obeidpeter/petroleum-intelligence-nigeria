@@ -67,6 +67,10 @@ test('a folder imports only what the architecture allows', async () => {
     [page, '../../../data/schema.ts'],
     [page, '../../../assistant/legacy/index.ts'],
     [page, '../overview/exports.ts'],
+    [page, '../../pages/overview/exports.ts'],
+    ['src/web/pages/sources/parts/a.tsx', '../../overview/exports.ts'],
+    ['src/web/lib/a.ts', '../pages/overview/exports.ts'],
+    ['src/web/main.tsx', './pages/overview/exports.ts'],
     [page, 'zod'],
     [page, 'node:fs'],
     ['src/web/lib/a.ts', '../../worker/headers.ts'],
@@ -90,6 +94,9 @@ test('a folder imports only what the architecture allows', async () => {
     [page, '../../../assistant/contract.ts'],
     [page, '../../lib/records.ts'],
     [page, 'preact/hooks'],
+    ['src/web/pages/sources/parts/a.tsx', '../exports.ts'],
+    ['src/web/pages/sources/parts/a.tsx', '../../../lib/records.ts'],
+    ['src/web/app/pages.ts', '../pages/index.gen.ts'],
     ['src/worker/handlers/a.ts', '../../assistant/legacy/index.ts'],
     ['src/worker/index.ts', 'virtual:version'],
     ['src/assistant/intents/a/index.ts', '../../contract.ts'],
@@ -99,6 +106,11 @@ test('a folder imports only what the architecture allows', async () => {
   ];
   for (const [file, from] of allowed)
     assert.deepEqual(await refusals(file, `import { a } from '${from}'; a();`), [], from);
+});
+
+test('an import cannot hide in a call', async () => {
+  for (const file of [page, 'src/web/components/external-link/a.tsx', 'src/worker/handlers/a.ts'])
+    assert.deepEqual(await refusals(file, "export const a = import('./b.ts');"), syntax, file);
 });
 
 test('shared code may use the types of the schemas and nothing else of them', async () => {
