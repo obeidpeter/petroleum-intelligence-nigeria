@@ -760,6 +760,18 @@ const faults: Fault[] = [
     /endDate: needs a date, and is not before it/,
   ],
 
+  // Topics
+  [
+    'a series that a topic says is not covered',
+    gas((series) => series.aliases.push('Price')),
+    /topics\/prices\.json, aliases: "price" is also a name in series\/gas\.json, so the site covers it/,
+  ],
+  [
+    'a table that a topic says is not covered',
+    withTable({ shortTitle: 'Prices' }),
+    /topics\/prices\.json, aliases: "prices" is also a name in tables\/licences-by-type\.json/,
+  ],
+
   // Figures
   [
     'the month',
