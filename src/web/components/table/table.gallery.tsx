@@ -4,6 +4,7 @@ import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { YearCoverage } from '../average/average.tsx';
 import { SourceLink } from '../source/source.tsx';
+import { sourceKinds, sourceUses } from '../../lib/labels.ts';
 import { StatusWord } from '../status/status.tsx';
 import { SiteLink } from '../link/site-link.tsx';
 import { Table } from './table.tsx';
@@ -39,6 +40,23 @@ const facilities = [
     capacity: undefined,
   },
 ];
+
+const titles = [
+  {
+    id: 'pia-2021',
+    title: 'Petroleum Industry Act, 2021 (Act No. 6 of 2021)',
+    publisher: 'Nigerian Upstream Petroleum Regulatory Commission',
+    kind: 'legal',
+    use: 'link',
+  },
+  {
+    id: 'nmdpra-monthly-factsheet',
+    title: 'NMDPRA midstream and downstream petroleum statistics, monthly factsheet',
+    publisher: 'Nigerian Midstream and Downstream Petroleum Regulatory Authority',
+    kind: 'statistics',
+    use: 'aggregates',
+  },
+] as const;
 
 /** From the NMDPRA fees of 2024. */
 const costs = [
@@ -134,6 +152,27 @@ export default {
             },
             { head: 'Operator', cell: ({ operator }) => operator },
             { head: 'Capacity', number: true, cell: ({ capacity }) => capacity },
+          ]}
+        />
+      ),
+    },
+    {
+      name: 'Titles with their publishers',
+      content: (
+        <Table
+          caption="Sources"
+          phones="brief"
+          rows={titles}
+          rowId={({ id }) => id}
+          columns={[
+            {
+              head: 'Title',
+              plain: true,
+              cell: ({ id, title }) => <SiteLink to={`sources/${id}`}>{title}</SiteLink>,
+              below: ({ publisher }) => publisher,
+            },
+            { head: 'Kind', small: true, oneLine: true, cell: ({ kind }) => sourceKinds[kind] },
+            { head: 'Use', small: true, oneLine: true, cell: ({ use }) => sourceUses[use].label },
           ]}
         />
       ),
