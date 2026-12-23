@@ -1,0 +1,17 @@
+{
+  "id": "nmdpra-decommissioning-fund-contribution",
+  "title": "Decommissioning fund contribution, midstream and downstream",
+  "kind": "levy",
+  "yearly": "12-31",
+  "deadline": "by",
+  "appliesTo": "Midstream licensees, and downstream licensees that NMDPRA names",
+  "certainty": "confirmed",
+  "text": "Licensees pay the yearly contribution set in their decommissioning plan into the fund. Downstream facilities pay only if NMDPRA names them.",
+  "cites": [
+    {
+      "source": "nmdpra-decommissioning-regulations-2023",
+      "locator": "Regulations 2(2) and (3) and 25(5)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

@@ -6,20 +6,24 @@
   "summary": "The guidelines set US$10,000 for registration, US$25,000 for each bid, and a signature bonus of US$3 million to US$7 million for each block.",
   "paragraphs": [
     {
-      "text": "The registration fee is US$10,000 and the bid application fee is US$25,000 for each bid. Both apply to all terrains.",
+      "text": "The registration fee is US$10,000 and the bid application fee is US$25,000 for each bid. Both apply to all terrains. The question page on the portal says that the fees are not refunded.",
       "cites": [
         {
           "source": "nuprc-licensing-guidelines-2026",
           "locator": "Schedule F"
+        },
+        {
+          "source": "nuprc-licensing-round-2026",
+          "locator": "Frequently asked questions, question 27"
         }
       ]
     },
     {
-      "text": "Viewing data in person at the National Data Repository costs US$10,000 for each session and block, and is not mandatory. A competent person’s report costs US$50,000. A processing fee of US$500 applies to each transaction. The fee to lease data is separate, and the guidelines do not state it.",
+      "text": "Viewing data in person at the National Data Repository costs US$10,000 for each session and block, and is not mandatory. A competent person’s report costs US$50,000 for a block, and bidders must buy it where NUPRC offers one. A processing fee of US$500 applies to each transaction. The fee to lease data is separate, and the guidelines do not state it.",
       "cites": [
         {
           "source": "nuprc-licensing-guidelines-2026",
-          "locator": "Schedule F; paragraphs 9.2 to 9.4"
+          "locator": "Schedule F; paragraphs 7.9 and 9.2 to 9.4"
         }
       ]
     },

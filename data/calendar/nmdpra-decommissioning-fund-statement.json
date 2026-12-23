@@ -1,0 +1,22 @@
+{
+  "id": "nmdpra-decommissioning-fund-statement",
+  "title": "Decommissioning fund statement of accounts to NMDPRA",
+  "kind": "filing",
+  "date": "2027-03-31",
+  "deadline": "by",
+  "rule": "Within 90 days of the end of each calendar year",
+  "appliesTo": "Midstream and downstream licensees that pay into a fund",
+  "certainty": "confirmed",
+  "text": "Licensees send NMDPRA a statement of accounts of their contributions to the fund. The Act also asks for a copy to the tax service. For 2026, 90 days end on 31 March 2027. In a leap year they end on 30 March.",
+  "cites": [
+    {
+      "source": "nmdpra-decommissioning-regulations-2023",
+      "locator": "Regulation 28"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 233(9)(b)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

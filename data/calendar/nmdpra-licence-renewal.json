@@ -1,0 +1,18 @@
+{
+  "id": "nmdpra-licence-renewal",
+  "title": "NMDPRA licences: apply for renewal",
+  "kind": "filing",
+  "yearly": "12-01",
+  "deadline": "by",
+  "rule": "At least 30 days before the licence ends",
+  "appliesTo": "Holders of NMDPRA licences that end on 31 December",
+  "certainty": "confirmed",
+  "text": "A licence ends on 31 December of the year of issue, unless the licence says otherwise. The application to renew is due at least 30 days before. This site worked out the date shown for a licence that ends on 31 December. NMDPRA may ask for it earlier. For some licences, such as those of filling stations, CNG facilities, depots, refineries and blending plants, a renewal after 31 March brings a penalty.",
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 3(2) and (4); Schedule, items 30, 38, 131 and 132"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

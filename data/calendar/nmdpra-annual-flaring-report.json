@@ -1,0 +1,17 @@
+{
+  "id": "nmdpra-annual-flaring-report",
+  "title": "Annual gas flaring report to NMDPRA",
+  "kind": "filing",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "Midstream and downstream licensees",
+  "certainty": "confirmed",
+  "text": "Licensees report the gas flared in the year before, with data for each facility and the quantity of flare gas used.",
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 72(1) and (2)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

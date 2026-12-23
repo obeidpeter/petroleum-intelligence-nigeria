@@ -1,0 +1,21 @@
+{
+  "id": "nmdpra-remediation-fund-contribution",
+  "title": "Environmental remediation fund contribution, midstream and downstream",
+  "kind": "levy",
+  "deadline": "by",
+  "rule": "Once a year; the regulations name both 31 March and 31 December",
+  "appliesTo": "Midstream and downstream licensees",
+  "certainty": "expected",
+  "text": "Licensees pay into the environmental remediation fund before the licence is granted and then every year. They work out the amount themselves. One regulation names 31 December and another names 31 March, so no date is shown. Ask NMDPRA which date applies.",
+  "cites": [
+    {
+      "source": "nmdpra-remediation-fund-regulations-2023",
+      "locator": "Regulations 5(1) and 6(1) and (3)"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 103(1) and (5)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}
