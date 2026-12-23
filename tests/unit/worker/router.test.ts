@@ -82,6 +82,9 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
     '/nope',
     '/atlas/lagos',
     '/old.html',
+    '/INDEX.HTML',
+    '/about.htm',
+    '/apiary',
     '/constructor',
     '/__proto__',
     '/404.html',
@@ -94,11 +97,15 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
   for (const path of [
     '/api',
     '/api/nope',
+    '/API/nope',
+    '/api%2Fnope',
+    '//api/ask',
     '/data/',
     '/data/nope.json',
     '/assets/app-00000000.js',
     '/favicon.ico',
     '/.well-known/security.txt',
+    '/.well-known/openid-configuration',
     '/.env',
   ]) {
     const response = await send(path);
@@ -106,6 +113,21 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
     assert.equal(response.headers.get('content-type'), 'application/json', path);
     assert.ok(((await response.json()) as { error: string }).error, path);
   }
+});
+
+test('a person who opens an address with a dot in it gets the page', async () => {
+  const type = async (path: string, mode: string) => {
+    const response = await send(path, { headers: { 'sec-fetch-mode': mode } });
+    assert.equal(response.status, 404, path);
+    return response.headers.get('content-type');
+  };
+  for (const path of ['/index.php', '/v1.2', '/favicon.ico']) {
+    assert.equal(await type(path, 'navigate'), 'text/html; charset=UTF-8', path);
+    for (const mode of ['no-cors', 'cors', 'same-origin'])
+      assert.equal(await type(path, mode), 'application/json', `${mode} ${path}`);
+  }
+  for (const path of ['/api/nope', '/data/nope.json', '/assets/app.js', '/.well-known/nope'])
+    assert.equal(await type(path, 'navigate'), 'application/json', path);
 });
 
 test('the health check names the build and the day the data was checked', async () => {

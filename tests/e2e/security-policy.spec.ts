@@ -30,12 +30,15 @@ test('the security policy blocks nothing the pages need', async ({ page }) => {
 });
 
 test('an unknown address shows a page that leads back', async ({ page, pageErrors }) => {
-  const response = await page.goto('/nope');
-  expect(response?.status()).toBe(404);
-  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
-  await expectNoHorizontalOverflow(page);
-  // The browser itself reports the status of the page, and nothing else may be wrong.
-  expect(pageErrors.splice(0)).toEqual([expect.stringMatching(/status of 404/)]);
+  // The second one looks like a file, but the browser says that a person opened it.
+  for (const address of ['/nope', '/v1.2']) {
+    const response = await page.goto(address);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    // The browser itself reports the status of the page, and nothing else may be wrong.
+    expect(pageErrors.splice(0)).toEqual([expect.stringMatching(/status of 404/)]);
+  }
   await page.getByRole('link', { name: 'Go to the overview' }).click();
   await expect(
     page.getByRole('heading', { level: 1, name: 'Petroleum Intelligence' }),
