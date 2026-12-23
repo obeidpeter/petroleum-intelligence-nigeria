@@ -1,4 +1,5 @@
-import { answerQuestion } from '../../assistant/legacy/index.ts';
+import { answerQuestion } from '../../assistant/index.ts';
+import { present } from '../../assistant/present.ts';
 import { readJsonObject } from '../read-json.ts';
 import { json, Refusal } from '../respond.ts';
 import { reviewerFixture } from '../reviewer-fixture.ts';
@@ -16,5 +17,8 @@ export const ask: Handler = async ({ request, env, dataset }) => {
   if (question.length > maxCharacters)
     throw new Refusal(`The question is too long. Use ${maxCharacters} characters at most.`, 400);
   const record = isReviewer(request, env) ? reviewerFixture.value : undefined;
-  return json(answerQuestion(dataset, question, record));
+  // Calendar references are evaluated on the server in Nigerian time (UTC+1).
+  const now = new Date(Date.now() + 3600000).toISOString().slice(0, 10);
+  const result = answerQuestion(dataset, question, now, record);
+  return json(present(result, dataset, question));
 };

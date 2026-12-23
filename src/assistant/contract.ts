@@ -1,5 +1,4 @@
-// The response of the new assistant. The first assistant in legacy/ still returns the Answer type
-// from src/shared/types.ts. The golden suite in tests/golden grades this shape.
+// Structured response shared by the API and the golden evaluation.
 
 export type Kind = 'answer' | 'clarify' | 'not_covered' | 'help' | 'denied';
 

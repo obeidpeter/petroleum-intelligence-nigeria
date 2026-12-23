@@ -7,9 +7,18 @@ import { download } from '../../lib/download.ts';
 import { latestFigures, metricById } from '../../lib/records.ts';
 import { answerText } from './briefing.ts';
 
-export function AnswerView({ dataset, answer }: { dataset: Dataset; answer: Answer }) {
+export function AnswerView({
+  dataset,
+  answer,
+  onChoose,
+}: {
+  dataset: Dataset;
+  answer: Answer;
+  onChoose?: (question: string) => void;
+}) {
   const metric = answer.metric ? metricById(dataset, answer.metric) : undefined;
-  const [start, end] = answer.periods ?? [];
+  const start = answer.periods?.[0];
+  const end = answer.periods?.at(-1);
   const openChart = () => {
     if (!answer.metric || !metric) return;
     const { previous, latest } = latestFigures(metric);
@@ -28,10 +37,56 @@ export function AnswerView({ dataset, answer }: { dataset: Dataset; answer: Answ
       {answer.lines.map((line, index) => (
         <div key={index} class="answer-line">
           <strong>{line.type}</strong>
-          <p>{line.text}</p>
+          {line.table ? (
+            <div class="assistant-table" role="region" aria-label={line.type} tabIndex={0}>
+              <table aria-label={line.type}>
+                <thead>
+                  <tr>
+                    {line.table.columns.map((col, i) => (
+                      <th key={i} scope="col">
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {line.table.rows.map((row, i) => (
+                    <tr key={i}>
+                      {row.map((cell, j) => (
+                        <td key={j}>{cell}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>{line.text}</p>
+          )}
         </div>
       ))}
-      {answer.chart && metric && <SeriesChart metric={metric} start={start} end={end} />}
+      {answer.options && onChoose && (
+        <div class="assistant-samples">
+          {answer.options.map((o) => (
+            <button
+              key={o.question}
+              type="button"
+              class="button"
+              onClick={() => onChoose(o.question)}
+            >
+              {o.question}
+            </button>
+          ))}
+        </div>
+      )}
+      {answer.chart && metric && (
+        <>
+          <p class="caption">
+            Full published series · {metric.name} ({metric.unit})
+          </p>
+          <SeriesChart metric={metric} start={start} end={end} />
+        </>
+      )}
       {answer.sources.length > 0 && (
         <div>
           <strong>Evidence</strong>
@@ -55,6 +110,19 @@ export function AnswerView({ dataset, answer }: { dataset: Dataset; answer: Answ
             View in atlas
           </a>
         )}
+        {answer.links
+          ?.filter((link) => link.href !== '#atlas/' + answer.atlas)
+          .map(({ label, href }) =>
+            /^#[a-z0-9/-]+$/.test(href) ? (
+              <a key={href} href={`#${href.slice(1)}`} class="button tonal">
+                {label}
+              </a>
+            ) : (
+              <ExternalLink key={href} href={href}>
+                {label}
+              </ExternalLink>
+            ),
+          )}
         {answer.title.startsWith('Briefing') && (
           <button
             type="button"

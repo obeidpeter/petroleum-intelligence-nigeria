@@ -15,9 +15,9 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `data/`                         | The only place for published facts, one file per record. See [data.md](data.md) |                                   |
 | `src/shared/`                   | Types, months, units, number formats, CSV and ids. No page and no Node          | types from `src/data/schema.ts`   |
 | `src/data/`                     | Describes, reads and checks `data/`. Runs at build time only, never in a bundle | `shared`                          |
-| `src/assistant/contract.ts`     | The response of the new assistant                                               | nothing                           |
-| `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
-| `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
+| `src/assistant/contract.ts`     | The public structured response                                                  | nothing                           |
+| `src/assistant/intents/<name>/` | Public handlers with explicit priorities                                        | `assistant`, `shared`             |
+| `src/assistant/legacy/`         | Historical implementation used only by its own regression tests                 | `shared`                          |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
 | `src/web/`                      | Browser code, with `pages/<name>/` for one page each. See below                 | `shared`, `assistant/contract.ts` |
 | `scripts/`                      | Build, dev server and import, with `ingest/<publisher>/` for one extractor each | all of `src/` except `src/web/`   |
@@ -63,7 +63,7 @@ Pages, assistant intents and data extractors are found by folder, so there is no
 
 `scripts/generate.ts` writes the `index.gen.ts` files. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
-Nothing uses the lists of `src/assistant/intents/` and `scripts/ingest/` yet, so a new folder there has no effect until the new assistant and the first extractor arrive.
+The assistant loads the generated list from `src/assistant/intents/`. Each entry exports a numeric `priority` and an `answer(ctx)` function. Return `undefined` to continue to the next handler. The public handlers receive validated records, a normalised question and the server date in Nigeria. The access decision runs first and stays outside this registry. See [assistant.md](assistant.md) for details. The list in `scripts/ingest/` is reserved for future extractors.
 
 To add another discovered folder, add its path to `scripts/lib/indexes.ts`.
 
@@ -90,7 +90,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 `src/data/dataset.ts` assembles the records in two ways:
 
-- `publicDataset()` gives `/data/public.json`, which the page and the first assistant read. Its shape is older than the files in `data/` and stays the same until nothing reads it. Its types are in `src/shared/types.ts`.
+- `publicDataset()` gives `/data/public.json`, which the page reads. Its shape is older than the files in `data/` and stays the same until nothing reads it. Its types are in `src/shared/types.ts`.
 - `siteData()` gives every record in full, in the order to show it. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
 
 ## Golden questions
@@ -102,4 +102,4 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
 - `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.
-- `tests/golden/subject.ts` calls the assistant. It translates the answers of the first one until that is replaced.
+- `tests/golden/subject.ts` calls the production assistant and supplies the case clock. The built Worker is graded separately by `tests/assistant-api.test.mjs`.

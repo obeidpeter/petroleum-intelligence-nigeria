@@ -3,12 +3,16 @@ import type { Answer } from '../../../shared/types.ts';
 import type { PageProps } from '../../app/page.ts';
 import { Icon } from '../../components/icon/icon.tsx';
 import { PageHeader } from '../../components/page-header/page-header.tsx';
+import { useFocusAfterRender } from '../../lib/focus.ts';
 import { fetchJson } from '../../lib/fetch-json.ts';
 import type { Memory } from '../../lib/memory.ts';
 import { AnswerView } from './answer-view.tsx';
 import './assistant.css';
 
 const samples = [
+  'What was peak crude oil output?',
+  'What share of gross gas was sold domestically in August 2026?',
+  'How much capital do I need for LPG distribution?',
   'Compare oil and condensate in October and November 2026',
   'Chart domestic gas sales in July and August 2026',
   'Draft a briefing on crude oil in November 2026',
@@ -43,12 +47,15 @@ export function Assistant({ dataset }: PageProps) {
   const [busy, setBusy] = useState(false);
   /** An answer, or the reason there is none. */
   const [result, setResult] = useState<Answer | string | undefined>(lastAnswer.current?.answer);
+  const focus = useFocusAfterRender();
+  const resultPanel = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLFormElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
   const submit = async (event: Event) => {
     event.preventDefault();
     const question = field.current?.value.trim();
+    if (busy) return;
     if (!question) {
       field.current?.focus();
       return;
@@ -58,6 +65,7 @@ export function Assistant({ dataset }: PageProps) {
     const answer = await ask(question);
     // Kept even if the visitor has left the page.
     if (typeof answer === 'object') lastAnswer.current = { question, answer };
+    focus(() => resultPanel.current);
     setResult(answer);
     setBusy(false);
   };
@@ -71,7 +79,7 @@ export function Assistant({ dataset }: PageProps) {
       <PageHeader
         label="Ask the evidence"
         title="Evidence assistant"
-        summary="Ask about published figures, compare two months, find infrastructure, or draft a short briefing."
+        summary="Compare production, find infrastructure, explore a business route or draft a briefing."
       />
       <div class="assistant-grid">
         <section class="card pad">
@@ -99,9 +107,15 @@ export function Assistant({ dataset }: PageProps) {
               Ask
             </button>
           </form>
-          <div class="assistant-result" id="answer" aria-live="polite">
+          <div
+            class="assistant-result"
+            id="answer"
+            aria-live="polite"
+            ref={resultPanel}
+            tabIndex={-1}
+          >
             {typeof result === 'object' ? (
-              <AnswerView dataset={dataset} answer={result} />
+              <AnswerView dataset={dataset} answer={result} onChoose={tryQuestion} />
             ) : busy ? (
               <p role="status" class="small">
                 Checking the pilot’s evidence…
@@ -115,14 +129,20 @@ export function Assistant({ dataset }: PageProps) {
           <h2>Try a question</h2>
           <div class="assistant-samples">
             {samples.map((sample) => (
-              <button key={sample} class="button" type="button" onClick={() => tryQuestion(sample)}>
+              <button
+                key={sample}
+                disabled={busy}
+                class="button"
+                type="button"
+                onClick={() => tryQuestion(sample)}
+              >
                 {sample}
               </button>
             ))}
           </div>
           <p class="caption">
-            The pilot uses text matching and read-only queries. Answers cover the built-in datasets.
-            Data permissions apply on the server.
+            The assistant reads a verified snapshot. Check the dates and sources before using a
+            figure. Data permissions apply on the server.
           </p>
         </aside>
       </div>

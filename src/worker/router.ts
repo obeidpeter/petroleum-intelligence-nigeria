@@ -1,4 +1,4 @@
-import type { Dataset } from '../shared/types.ts';
+import type { SiteData } from '../shared/types.ts';
 import { ask } from './handlers/ask.ts';
 import { health } from './handlers/health.ts';
 import { notFound } from './handlers/not-found.ts';
@@ -17,7 +17,7 @@ export interface Env {
 
 /** What the worker serves. */
 export interface Content {
-  dataset: Dataset;
+  dataset: SiteData;
   files: StaticFiles;
   /** A short hash of the built worker. */
   version: string;

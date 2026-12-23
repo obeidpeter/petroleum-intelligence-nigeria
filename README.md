@@ -10,6 +10,7 @@ This repository is public. Never commit secrets, internal data or files download
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | This page                                    | Running the site, refreshing the figures, and who may see what       |
 | [docs/architecture.md](docs/architecture.md) | The folders, adding a page or a question type, what the worker sends |
+| [docs/assistant.md](docs/assistant.md)       | Assistant capabilities, checks, benchmark and limitations            |
 | [docs/data.md](docs/data.md)                 | The files in `data/` and their checks                                |
 | [docs/data-terms.md](docs/data-terms.md)     | What each publisher allows                                           |
 | [docs/operations.md](docs/operations.md)     | Checking the links, and checking a published copy                    |
@@ -67,7 +68,7 @@ The build first checks everything in `data/`: the form of each file, the referen
 
    `series` is the name of a file in `data/series/`. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. `checkedOn` may not lie in the future. The command prints each change. If anything is wrong, it lists every problem and changes no file.
 
-4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may: a new month changes what a few of them expect, and what the first assistant takes a month without a year to mean. [tests/golden/README.md](tests/golden/README.md) says what to do then. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
+4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. Most tests derive figures from `data/`. Check dated scenarios in `tests/unit/assistant/`, browser journeys and golden questions when a release fills a gap or changes the implicit reporting year. [tests/golden/README.md](tests/golden/README.md) says what to do then. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
 5. Check the files in `data/assets/` and `data/routes/` on their own schedule. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.
 
 ## Permissions and AI
@@ -83,4 +84,4 @@ The setting is a list of user ids with commas between them, such as `id-one, id-
 
 Do not load any internal data on the strength of this role. How far the visitor's identity can be trusted, and how the data is classified, must be reviewed first.
 
-The assistant uses text matching and allowlisted operations over the same structured data as the dashboard. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.
+The [assistant](docs/assistant.md) parses questions into read-only operations on the same validated records that feed the dashboard. It supports period comparisons, thresholds, rankings, derived measures, map and business queries, and source checks. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.

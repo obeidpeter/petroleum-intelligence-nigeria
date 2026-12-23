@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
 import { createWorker } from '../../../src/worker/router.ts';
-import { makeDataset } from '../../fixtures/data.ts';
+import { makeSiteData } from '../../fixtures/data.ts';
 
 const image = new Uint8Array([0, 255, 128]);
 const worker = createWorker({
-  dataset: makeDataset(),
+  dataset: makeSiteData(),
   version: 'test',
   files: {
     '/': { type: 'text/html; charset=UTF-8', hash: 'a', body: '<p>₦</p>' },
@@ -136,7 +136,7 @@ test('the health check names the build and the day the data was checked', async 
   assert.deepEqual(await response.json(), {
     status: 'ok',
     version: 'test',
-    dataCheckedOn: makeDataset().checkedOn,
+    dataCheckedOn: makeSiteData().site.checkedOn,
   });
 });
 
@@ -146,7 +146,7 @@ test('a failure gives an id to the visitor and one log line without the question
   const broken = createWorker({
     files: {},
     version: 'test',
-    dataset: new Proxy(makeDataset(), {
+    dataset: new Proxy(makeSiteData(), {
       get() {
         throw new TypeError(`Cannot read ${secret}\n    at ${secret} (secret:1:1)`);
       },
@@ -190,7 +190,7 @@ test('a failure gives an id to the visitor and one log line without the question
 test('a value that is not an error is reported too', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
   const broken = createWorker({
-    dataset: makeDataset(),
+    dataset: makeSiteData(),
     version: 'test',
     files: {
       get '/'(): never {
@@ -206,7 +206,7 @@ test('a value that is not an error is reported too', async (t) => {
 async function logged(t: TestContext, error: unknown) {
   const log = t.mock.method(console, 'error', () => {});
   const broken = createWorker({
-    dataset: makeDataset(),
+    dataset: makeSiteData(),
     version: 'test',
     files: {
       get '/404.html'(): never {

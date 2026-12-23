@@ -1,5 +1,5 @@
 {
   "minimumCases": 545,
-  "minimumAccuracy": 0.187,
-  "maximumSilentWrong": 134
+  "minimumAccuracy": 1,
+  "maximumSilentWrong": 0
 }

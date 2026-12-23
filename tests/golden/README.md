@@ -16,7 +16,7 @@ Expected figures are rules, such as "the highest month of crude oil in 2026". Th
 
 - Many cases name the source of a series in `cites`. They fail when the series has a source with another id, so update the existing source file where you can, as the main README describes. After a change of id, correct `cites`.
 - A case marked `flips` may expect the old state, for example that a month is not published. Correct what it expects.
-- The first assistant answers some questions with the latest month whatever was asked. Such an answer is right only while that month is the latest. It also reads a month without a year as one in the year of the latest figure. If nothing else has changed, set `thresholds.json` to the new result, and say so in the commit.
+- A month without a year uses the reporting year. Relative dates use the test clock. Review the intended period and any date-sensitive cases after a refresh. Keep the pass threshold at 100% with zero silent errors. Correct stale evidence or fix the implementation before accepting a change. Record the reason for any new or revised expectation.
 
 ## How to read a case
 

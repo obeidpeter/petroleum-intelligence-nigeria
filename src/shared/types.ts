@@ -180,9 +180,12 @@ export interface Answer {
   chart?: boolean;
   /** The atlas view to offer: a layer id or "all". */
   atlas?: string;
+  options?: { label: string; question: string }[];
+  links?: { label: string; href: string }[];
 }
 
 export interface AnswerLine {
+  table?: { columns: string[]; rows: string[][] };
   type: string;
   text: string;
 }
