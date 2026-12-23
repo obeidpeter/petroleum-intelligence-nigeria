@@ -8,9 +8,9 @@ import {
   hasConnection,
   newlyDead,
   recordResults,
-  type LinkPolicy,
 } from './check-links.ts';
 import { requireCertificateChecks } from './http.ts';
+import type { VisitPolicy } from './visitor.ts';
 
 export interface CommandResult {
   /** 1 only when the link of a source worked at the last check and is dead now, 2 without a check. */
@@ -28,7 +28,7 @@ const noConnection =
 export async function runLinkCheck(
   args: string[],
   folder: string,
-  policy: LinkPolicy,
+  policy: VisitPolicy,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<CommandResult> {
   try {

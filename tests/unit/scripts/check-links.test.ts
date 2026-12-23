@@ -13,13 +13,12 @@ import {
   checkLinks,
   collectAddresses,
   formatResults,
-  isKeptOut,
   newlyDead,
   recordResults,
-  type LinkPolicy,
   type LinkResult,
 } from '../../../scripts/lib/check-links.ts';
 import { describeFailure, requireCertificateChecks } from '../../../scripts/lib/http.ts';
+import { isKeptOut, type VisitPolicy } from '../../../scripts/lib/visitor.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
@@ -53,14 +52,14 @@ async function site(t: TestContext, pages: Record<string, Page>) {
   return { origin: `http://127.0.0.1:${port}`, port, requests, seen, times };
 }
 
-const policy: LinkPolicy = { keepOut: [], pauseMs: 0, maxPauseMs: 60_000, timeoutMs: 2000 };
+const policy: VisitPolicy = { keepOut: [], pauseMs: 0, maxPauseMs: 60_000, timeoutMs: 2000 };
 
-const check = (urls: string[], changes: Partial<LinkPolicy> = {}) =>
+const check = (urls: string[], changes: Partial<VisitPolicy> = {}) =>
   checkLinks(
     urls.map((url) => ({ url, usedBy: ['sources/test.json url'] })),
     { ...policy, ...changes },
   );
-async function checkOne(url: string, changes?: Partial<LinkPolicy>): Promise<LinkResult> {
+async function checkOne(url: string, changes?: Partial<VisitPolicy>): Promise<LinkResult> {
   const [result] = await check([url], changes);
   assert.ok(result);
   return result;
