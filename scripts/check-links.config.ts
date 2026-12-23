@@ -14,7 +14,7 @@ export const keepOut: KeepOut[] = [
 
 export const linkPolicy: LinkPolicy = {
   keepOut,
-  /** The pause after each request to a host. */
   pauseMs: 1000,
+  maxPauseMs: 60_000,
   timeoutMs: 20_000,
 };

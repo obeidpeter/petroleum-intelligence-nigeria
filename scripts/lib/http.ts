@@ -36,19 +36,23 @@ export function describeFailure(error: unknown): string {
   return 'the request failed';
 }
 
-/** Runs tasks for the same host one after the other, with a pause after each. */
+/** Runs tasks for the same host one after the other, with a pause between them. */
 export class Turns {
-  readonly #last = new Map<string, Promise<unknown>>();
+  /** When the last task for a host ended, whether it worked or not. */
+  readonly #lastEnd = new Map<string, Promise<number>>();
 
+  /** The pause is asked for again while waiting, because the task before may make it longer. */
   take<T>(host: string, pauseMs: () => number, task: () => Promise<T>): Promise<T> {
-    const result = (this.#last.get(host) ?? Promise.resolve()).then(task);
-    this.#last.set(
-      host,
-      result.then(
-        () => sleep(pauseMs()),
-        () => sleep(pauseMs()),
-      ),
-    );
+    const lastEnd = this.#lastEnd.get(host);
+    const result = (async () => {
+      const end = await lastEnd;
+      if (end !== undefined)
+        for (let rest; (rest = end + pauseMs() - performance.now()) > 0;)
+          await sleep(Math.ceil(rest));
+      return task();
+    })();
+    const now = () => performance.now();
+    this.#lastEnd.set(host, result.then(now, now));
     return result;
   }
 }

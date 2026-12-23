@@ -51,6 +51,8 @@ test('wildcards, the end sign, queries and escaped characters', () => {
     ['/upload/', '/%75pload/x', false],
     ['/caf%C3%A9', '/café', false],
     ['/', '/%', false],
+    ['/my%20files/', '/my%20files/a%E9.pdf', false],
+    ['/my%20files/%ZZ', '/my%20files/%ZZ', false],
   ];
   for (const [rule, path, allowed] of cases)
     assert.equal(allows(`User-agent: *\nDisallow: ${rule}`, path), allowed, `${rule} ${path}`);

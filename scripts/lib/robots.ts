@@ -57,14 +57,12 @@ export function parseRobots(text: string, agent: string): Robots {
   };
 }
 
-/** Rules and addresses may write the same character differently, such as "a" and "%61". */
-function decode(path: string): string {
-  try {
-    return decodeURIComponent(path);
-  } catch {
-    return path;
-  }
-}
+/** Replaces "%61" with "a". Gives one character for each byte, so it also works without UTF-8. */
+export const unescapePath = (path: string): string =>
+  path.replace(/%[0-9a-f]{2}/gi, (escape) => String.fromCharCode(parseInt(escape.slice(1), 16)));
+
+/** Rules and addresses may write the same character differently. */
+const decode = (path: string): string => unescapePath(Buffer.from(path, 'utf8').toString('latin1'));
 
 /** "*" stands for any characters, and "$" at the end for the end of the address. */
 function matches(pattern: string, path: string): boolean {

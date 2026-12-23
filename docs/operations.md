@@ -15,7 +15,7 @@ Visits every address in `data/` once and prints a table with the problems first.
 
 `--write` records the result, the day and a note in the `link` of each source in `data/sources/` and changes nothing else. It leaves a source that was not checked as it is. A note written by hand stays until the status changes or the check has something to say.
 
-The command ends with 1 only when the link of a source was `ok` in `data/` and is dead now. It ends with 2 when it could not run.
+The command ends with 1 only when the link of a source was `ok` in `data/` and is dead now. It ends with 2 when it could not run. That includes a computer without a connection: when fewer than half of the visited addresses gave any answer, nothing is recorded.
 
 `keepOut` in `scripts/check-links.config.ts` lists places that must never be requested automatically, whatever their robots.txt says. Do not remove an entry to get a link checked. Add one when a site's terms ask for it.
 

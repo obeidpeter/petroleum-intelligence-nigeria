@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import type { DataFiles } from '../../src/data/validate.ts';
 import { readDataFiles } from '../../src/data/load.ts';
 import { validate } from '../../src/data/validate.ts';
@@ -6,7 +6,7 @@ import type { Entity } from '../../src/shared/types.ts';
 import { describeFailure, isRedirect, Turns, userAgent } from './http.ts';
 import { replaceFiles } from './import.ts';
 import { toJsonFile } from './json.ts';
-import { noRobots, parseRobots, type Robots } from './robots.ts';
+import { noRobots, parseRobots, unescapePath, type Robots } from './robots.ts';
 
 /** A host, or some folders of it, that must never be requested automatically. */
 export interface KeepOut {
@@ -17,7 +17,10 @@ export interface KeepOut {
 
 export interface LinkPolicy {
   keepOut: KeepOut[];
+  /** The pause between two requests to a host. A site may ask for a longer one in robots.txt. */
   pauseMs: number;
+  /** The longest pause that a site can ask for. */
+  maxPauseMs: number;
   timeoutMs: number;
 }
 
@@ -46,7 +49,6 @@ export interface LinkResult extends Address {
 const stayOut = 'the site asks automated tools to stay out';
 const maxRedirects = 10;
 const maxRobotsBytes = 500_000;
-const maxCrawlDelay = 60;
 /** Hosts that are visited at the same time. */
 const hostsAtOnce = 8;
 
@@ -88,20 +90,28 @@ export function isKeptOut(url: URL, keepOut: KeepOut[]): boolean {
   const hostName = (host: string) =>
     host
       .toLowerCase()
-      .replace(/\.$/, '')
+      .replace(/\.+$/, '')
       .replace(/^www\./, '');
-  let path = url.pathname;
-  try {
-    path = decodeURIComponent(path);
-  } catch {
-    // Compared as it is written.
-  }
-  path = `${path}/`.replace(/[\\/]+/g, '/').toLowerCase();
+  const paths = readings(url.pathname);
   return keepOut.some(
-    ({ host, paths }) =>
+    ({ host, paths: folders }) =>
       hostName(host) === hostName(url.hostname) &&
-      (!paths || paths.some((folder) => path.startsWith(folder))),
+      (!folders || folders.some((folder) => paths.some((path) => path.startsWith(folder)))),
   );
+}
+
+/** What a server may take the path for: escaped once, twice or more, and with ".." resolved. */
+function readings(pathname: string): string[] {
+  const found: string[] = [];
+  let path = pathname;
+  let before;
+  do {
+    const plain = `${path}/`.replace(/[\\/]+/g, '/').toLowerCase();
+    found.push(plain, posix.normalize(plain));
+    before = path;
+    path = unescapePath(path);
+  } while (path !== before);
+  return found;
 }
 
 /** Visits every address once and returns the results in the same order. */
@@ -197,7 +207,10 @@ class Visitor {
       if (robots.crawlDelay !== undefined)
         this.#pauses.set(
           new URL(origin).hostname,
-          Math.max(this.#policy.pauseMs, Math.min(robots.crawlDelay, maxCrawlDelay) * 1000),
+          Math.max(
+            this.#policy.pauseMs,
+            Math.min(robots.crawlDelay * 1000, this.#policy.maxPauseMs),
+          ),
         );
       return robots;
     }
@@ -295,6 +308,13 @@ export function newlyDead(files: DataFiles, results: LinkResult[]): string[] {
   return sourcesIn(files)
     .filter(([, source]) => source.link.status === 'ok' && dead.has(withoutFragment(source.url)))
     .map(([path]) => path);
+}
+
+/** False when so few sites answered that the fault must lie with this computer. */
+export function hasConnection(results: LinkResult[]): boolean {
+  const tried = results.filter((item) => item.outcome !== 'not checked');
+  const answered = tried.filter((item) => item.status !== undefined || item.redirects.length);
+  return answered.length * 2 >= tried.length;
 }
 
 /**

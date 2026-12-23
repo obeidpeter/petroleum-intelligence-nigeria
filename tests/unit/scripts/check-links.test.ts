@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
@@ -7,6 +7,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { keepOut, linkPolicy } from '../../../scripts/check-links.config.ts';
+import { root } from '../../../scripts/lib/bundle.ts';
+import { runLinkCheck } from '../../../scripts/lib/check-links-command.ts';
 import {
   checkLinks,
   collectAddresses,
@@ -21,7 +23,7 @@ import { describeFailure, requireCertificateChecks } from '../../../scripts/lib/
 import { readDataFiles } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles, writeDataFiles } from '../../fixtures/data.ts';
-import { listen, listenHttp } from '../../fixtures/http.ts';
+import { closedPort, listen, listenHttp } from '../../fixtures/http.ts';
 
 type Page = (request: IncomingMessage, response: ServerResponse) => void;
 
@@ -45,13 +47,13 @@ async function site(t: TestContext, pages: Record<string, Page>) {
     seen.push(request);
     const time = { start: performance.now(), end: Infinity };
     times.push(time);
-    response.on('finish', () => (time.end = performance.now()));
+    response.on('close', () => (time.end = performance.now()));
     (pages[request.url ?? ''] ?? answer(404))(request, response);
   });
   return { origin: `http://127.0.0.1:${port}`, port, requests, seen, times };
 }
 
-const policy: LinkPolicy = { keepOut: [], pauseMs: 0, timeoutMs: 2000 };
+const policy: LinkPolicy = { keepOut: [], pauseMs: 0, maxPauseMs: 60_000, timeoutMs: 2000 };
 
 const check = (urls: string[], changes: Partial<LinkPolicy> = {}) =>
   checkLinks(
@@ -63,6 +65,9 @@ async function checkOne(url: string, changes?: Partial<LinkPolicy>): Promise<Lin
   assert.ok(result);
   return result;
 }
+/** The milliseconds between the end of each request and the start of the next. */
+const pauses = (times: { start: number; end: number }[]) =>
+  times.slice(1).map(({ start }, index) => start - (times[index]?.end ?? NaN));
 const pageRequests = (requests: string[]) =>
   requests.filter((request) => !request.endsWith('/robots.txt'));
 
@@ -195,8 +200,9 @@ test('one lost connection does not matter', async (t) => {
 });
 
 test('a server that is not there is unreachable', async () => {
-  const result = await checkOne('http://127.0.0.1:1/');
+  const result = await checkOne(`http://127.0.0.1:${await closedPort()}/`);
   assert.equal(result.outcome, 'unreachable');
+  assert.equal(result.reason, 'it refused the connection');
 });
 
 test('a certificate that cannot be verified is unreachable, with the reason', async (t) => {
@@ -248,15 +254,20 @@ test('requests to a host come one at a time, with a pause after each', async (t)
     { pauseMs },
   );
   assert.equal(times.length, 4);
-  for (const [index, { start }] of times.slice(1).entries()) {
-    const pause = start - (times[index]?.end ?? NaN);
-    // Timers may fire a moment early.
-    assert.ok(pause >= pauseMs - 5, `a pause of ${pause} ms`);
-  }
+  // The server may see the end of an answer a moment after the script does.
+  for (const pause of pauses(times)) assert.ok(pause >= pauseMs - 5, `a pause of ${pause} ms`);
+});
+
+test('the pause is kept after a lost connection too', async (t) => {
+  const { origin, times } = await site(t, { '/lost': ({ socket }) => void socket.destroy() });
+  await checkOne(`${origin}/lost`, { pauseMs: 60 });
+  assert.equal(times.length, 3);
+  for (const pause of pauses(times)) assert.ok(pause >= 55, `a pause of ${pause} ms`);
 });
 
 test('the real settings are polite', () => {
   assert.equal(linkPolicy.pauseMs, 1000);
+  assert.equal(linkPolicy.maxPauseMs, 60_000);
   assert.equal(linkPolicy.timeoutMs, 20_000);
 });
 
@@ -288,14 +299,33 @@ test('robots.txt may be a redirect, and an unreadable one closes the site', asyn
   assert.deepEqual(broken.requests, ['GET /robots.txt']);
 });
 
-test('robots.txt may ask for a longer pause', async (t) => {
+test('after 429 for robots.txt the host gets no further request', async (t) => {
+  const { origin, requests } = await site(t, { '/robots.txt': answer(429), '/page': answer(200) });
+  const result = await checkOne(`${origin}/page`);
+  assert.equal(result.outcome, 'not checked');
+  assert.match(result.reason ?? '', /robots\.txt could not be read \(HTTP 429\)/);
+  assert.deepEqual(requests, ['GET /robots.txt']);
+});
+
+test('robots.txt may ask for a longer pause, also before the first page', async (t) => {
   const { origin, times } = await site(t, {
     '/robots.txt': robots('User-agent: *\nCrawl-delay: 0.2'),
     '/a': answer(200),
     '/b': answer(200),
   });
   await check([`${origin}/a`, `${origin}/b`]);
-  assert.ok((times[2]?.start ?? 0) - (times[1]?.end ?? NaN) >= 195);
+  assert.equal(times.length, 3);
+  for (const pause of pauses(times)) assert.ok(pause >= 195, `a pause of ${pause} ms`);
+});
+
+test('a pause without reason is cut short', async (t) => {
+  const { origin } = await site(t, {
+    '/robots.txt': robots('User-agent: *\nCrawl-delay: 86400'),
+    '/page': answer(200),
+  });
+  const started = performance.now();
+  assert.equal((await checkOne(`${origin}/page`, { maxPauseMs: 20 })).outcome, 'ok');
+  assert.ok(performance.now() - started < 5000);
 });
 
 test('a place on the list is never requested, not even its robots.txt or after a redirect', async (t) => {
@@ -308,6 +338,12 @@ test('a place on the list is never requested, not even its robots.txt or after a
     assert.equal(result.outcome, 'not checked');
     assert.equal(result.reason, 'the site asks automated tools to stay out');
   }
+  const rulesMoved = await site(t, {
+    '/robots.txt': redirect(`${closedOrigin}/upload/robots.txt`),
+  });
+  const result = await checkOne(`${rulesMoved.origin}/page`, { keepOut: list });
+  assert.equal(result.outcome, 'not checked');
+  assert.deepEqual(rulesMoved.requests, ['GET /robots.txt']);
   assert.deepEqual(closed.requests, []);
 });
 
@@ -318,7 +354,14 @@ test('the list closes the places that asked for it, however the address is writt
     'https://www.nuprc.gov.ng/upload',
     'https://WWW.NUPRC.gov.ng./Upload/report.pdf',
     'https://nuprc.gov.ng/upload/report.pdf',
+    'https://www.nuprc.gov.ng../upload/report.pdf',
     'http://www.nuprc.gov.ng/%75pload/report.pdf',
+    'https://www.nuprc.gov.ng/%75pload/a%E9.pdf',
+    'https://www.nuprc.gov.ng/%75pload/%ZZ',
+    'https://www.nuprc.gov.ng/%2575pload/report.pdf',
+    'https://www.nuprc.gov.ng/x/..%2fupload/report.pdf',
+    'https://www.nuprc.gov.ng/x/%252e%252e%252fupload/report.pdf',
+    'https://www.nuprc.gov.ng/upload/..%2freport.pdf',
     'https://www.nuprc.gov.ng//upload/report.pdf',
     'https://www.nuprc.gov.ng/about/../api/reports',
     'https://br2025.nuprc.gov.ng/',
@@ -451,4 +494,111 @@ test('the table shows problems first, where they are used, and a count', () => {
   assert.match(text, /in sources\/gone\.json url/);
   assert.match(text, /redirects to https:\/\/new\.example\//);
   assert.match(text, /1 dead, 0 unreachable, 1 not checked, 1 ok\.$/);
+});
+
+// ---------- The command ----------
+
+/** Sends every request of this process to a server on this computer, or to a port nobody uses. */
+function redirectWeb(t: TestContext, originFor: (url: URL) => string) {
+  const { fetch } = globalThis;
+  t.mock.method(globalThis, 'fetch', (address: URL, options: RequestInit) =>
+    fetch(new URL(address.pathname, originFor(address)), options),
+  );
+}
+
+/** The made-up data uses eight addresses, and four of them are the sources of one publisher. */
+const allPages = {
+  ...Object.fromEntries(
+    ['oil', 'gas', 'borders', 'registry'].map((id) => [`/${id}`, answer(200)] as const),
+  ),
+  '/licenses/by/4.0/': answer(200),
+  '/': answer(200),
+  '/file': answer(200),
+  '/alpha': answer(200),
+};
+const linkOf = async (folder: string, id: string) =>
+  ((await readDataFiles(folder))[`sources/${id}.json`] as Entity.Source).link;
+const texts = async (folder: string) =>
+  JSON.stringify(
+    await Promise.all(
+      Object.keys(await readDataFiles(folder)).map((path) => readFile(join(folder, path), 'utf8')),
+    ),
+  );
+
+test('the command ends with 1 only when a link that worked is dead now', async (t) => {
+  const folder = await dataFolder(t);
+  const { origin } = await site(t, { ...allPages, '/oil': answer(404) });
+  redirectWeb(t, () => origin);
+  const first = await runLinkCheck(['--write'], folder, policy);
+  assert.equal(first.exitCode, 1);
+  assert.match(first.output ?? '', /1 dead, 0 unreachable, 0 not checked, 7 ok\./);
+  assert.match(first.output ?? '', /dead now: sources\/oil\.json\./);
+  assert.match(first.output ?? '', /Updated 4 files/);
+  assert.equal((await linkOf(folder, 'oil')).status, 'dead');
+  // The next run finds the same link dead, which is no news.
+  const second = await runLinkCheck([], folder, policy);
+  assert.equal(second.exitCode, 0);
+  assert.match(second.output ?? '', /^dead /m);
+});
+
+test('without --write the command changes no file', async (t) => {
+  const folder = await dataFolder(t);
+  const before = await texts(folder);
+  const { origin } = await site(t, { ...allPages, '/oil': answer(404) });
+  redirectWeb(t, () => origin);
+  const { exitCode, output = '' } = await runLinkCheck(['--json'], folder, policy);
+  assert.equal(exitCode, 1);
+  const report = JSON.parse(output) as Record<string, unknown[]>;
+  assert.deepEqual(report['newlyDead'], ['sources/oil.json']);
+  assert.deepEqual(report['written'], []);
+  assert.equal(report['results']?.length, 8);
+  assert.equal(await texts(folder), before);
+});
+
+test('a computer without a connection records nothing and says so', async (t) => {
+  const folder = await dataFolder(t);
+  const before = await texts(folder);
+  const { origin } = await site(t, allPages);
+  const nowhere = `http://127.0.0.1:${await closedPort()}`;
+  // Nothing answers, or one site of four, such as one inside the same network.
+  for (const reachable of ['', 'operator.example']) {
+    t.mock.restoreAll();
+    redirectWeb(t, ({ hostname }) => (hostname === reachable ? origin : nowhere));
+    const { exitCode, output, error } = await runLinkCheck(['--write'], folder, policy);
+    assert.equal(exitCode, 2);
+    assert.match(output ?? '', /it refused the connection/);
+    assert.match(error ?? '', /no connection to the web.*NODE_USE_ENV_PROXY=1/);
+    assert.equal(await texts(folder), before);
+  }
+});
+
+test('one large site that does not answer is recorded as unreachable', async (t) => {
+  const folder = await dataFolder(t);
+  const { origin } = await site(t, allPages);
+  const nowhere = `http://127.0.0.1:${await closedPort()}`;
+  redirectWeb(t, ({ hostname }) => (hostname === 'publisher.example' ? nowhere : origin));
+  assert.equal((await runLinkCheck(['--write'], folder, policy)).exitCode, 0);
+  const { status, note } = await linkOf(folder, 'oil');
+  assert.deepEqual({ status, note }, { status: 'unreachable', note: 'It refused the connection.' });
+});
+
+test('the command makes no request when it is not used correctly', async (t) => {
+  const folder = await dataFolder(t);
+  const { origin, requests } = await site(t, allPages);
+  redirectWeb(t, () => origin);
+  const env = { NODE_TLS_REJECT_UNAUTHORIZED: '0' };
+  const unsafe = await runLinkCheck([], folder, policy, env);
+  assert.equal(unsafe.exitCode, 2);
+  assert.match(unsafe.error ?? '', /turns certificate checking off/);
+  const wrong = await runLinkCheck(['--fast'], folder, policy);
+  assert.equal(wrong.exitCode, 2);
+  assert.match(wrong.error ?? '', /--fast[^]*Usage: npm run check:links/);
+  await rm(join(folder, 'site.json'));
+  assert.match((await runLinkCheck([], folder, policy)).error ?? '', /site\.json/);
+  assert.deepEqual(requests, []);
+
+  const script = [`${root}scripts/check-links.ts`, '--fast'];
+  const { status, stderr } = spawnSync(process.execPath, script, { encoding: 'utf8' });
+  assert.equal(status, 2);
+  assert.match(stderr, /Usage: npm run check:links/);
 });
