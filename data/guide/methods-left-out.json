@@ -18,7 +18,7 @@
       ]
     },
     {
-      "text": "Pump prices and cooking gas prices. The National Bureau of Statistics publishes monthly surveys of them, but does not allow its data to be passed on without its written agreement. The reports are linked.",
+      "text": "Pump prices and cooking gas prices. The National Bureau of Statistics publishes monthly surveys of them, but does not allow its data to be passed on without its written agreement. NMDPRA’s monthly fact sheet prints the lowest and highest petrol prices in several places since its October 2025 issue, and cooking gas prices by place since its June 2026 issue. No permission to republish them was found. The reports are linked.",
       "cites": [
         {
           "source": "nbs-petrol-price-watch"
@@ -31,6 +31,9 @@
         },
         {
           "source": "nbs"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet"
         }
       ]
     },

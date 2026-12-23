@@ -3,7 +3,7 @@
   "name": "Nembe Crude Oil Export Terminal",
   "aliases": ["NCOET", "Nembe terminal", "Nembe export terminal", "Nembe FSO", "Galilean 7"],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Offshore, near Brass",
   "states": [],
   "offshore": true,

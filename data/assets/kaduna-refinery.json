@@ -3,7 +3,7 @@
   "name": "Kaduna Refining and Petrochemical Company",
   "aliases": ["KRPC", "Kaduna refinery", "Kaduna Refining"],
   "layer": "refinery",
-  "sector": "Downstream",
+  "sector": "Midstream",
   "geography": "Kaduna, Kaduna State",
   "states": ["kaduna"],
   "offshore": false,

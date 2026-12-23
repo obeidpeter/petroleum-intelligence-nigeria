@@ -3,7 +3,7 @@
   "name": "Forcados Oil Terminal",
   "aliases": ["Forcados terminal", "Forcados export terminal", "Forcados"],
   "layer": "terminal",
-  "sector": "Upstream",
+  "sector": "Midstream",
   "geography": "Forcados area, Delta",
   "states": ["delta"],
   "offshore": false,

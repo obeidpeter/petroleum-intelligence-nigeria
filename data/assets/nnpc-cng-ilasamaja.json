@@ -3,7 +3,7 @@
   "name": "NNPC CNG station, Ilasamaja",
   "aliases": ["Ilasamaja CNG", "Ilasamaja CNG station", "Ilasamaja gas station"],
   "layer": "cng",
-  "sector": "Midstream",
+  "sector": "Downstream",
   "geography": "Ilasamaja, Lagos",
   "states": ["lagos"],
   "offshore": false,
