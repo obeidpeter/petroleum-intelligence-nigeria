@@ -2,10 +2,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answer } from '../../../../src/assistant/index.ts';
+import type { Tagger } from '../../../../src/assistant/contract.ts';
 import { otherCountries, regions } from '../../../../src/assistant/lexicon/places.ts';
 import { townsOf } from '../../../../src/assistant/lexicon/towns.ts';
+import { readQuestion } from '../../../../src/assistant/normalise/index.ts';
 import { contextFor, readAndTag } from '../../../../src/assistant/pipeline.ts';
-import { spansOf } from '../../../../src/assistant/taggers/span.ts';
+import taggerFolders from '../../../../src/assistant/taggers/index.gen.ts';
+import { tag } from '../../../../src/assistant/taggers/resolve.ts';
 import { realContext, tagged, today } from '../../../fixtures/assistant.ts';
 import { hardNames, plainNames } from '../../../fixtures/names.ts';
 import { mistakesIn, readingOf } from '../../../fixtures/reading.ts';
@@ -18,6 +21,8 @@ const linesOf = (list: string) =>
       const [question = '', expected = ''] = line.split(' -> ');
       return { question, expected };
     });
+
+const taggers: Readonly<Record<string, Tagger>> = taggerFolders;
 
 const plain = linesOf(plainNames);
 const hard = linesOf(hardNames);
@@ -52,29 +57,27 @@ test('a name never takes a word away from a question about a figure', () => {
       term,
     );
 
-  const frames: [text: (name: string) => string, operation?: string][] = [
-    [(name) => `${name} in June 2026`],
-    [(name) => `What was the ${name} for June 2026?`],
-    [(name) => `daily average ${name} June 2026`, 'average'],
-    [(name) => `${name} in barrels a day, June 2026`],
-    [(name) => `month on month change in ${name} June 2026`, 'change'],
-    [(name) => `highest ${name} until June 2026`, 'highest'],
+  const frames: ((name: string) => string)[] = [
+    (name) => `${name} in June 2026`,
+    (name) => `What was the ${name} for June 2026?`,
+    (name) => `daily average ${name} June 2026`,
+    (name) => `${name} in barrels a day, June 2026`,
+    (name) => `month on month change in ${name} June 2026`,
+    (name) => `highest ${name} until June 2026`,
   ];
-  for (const { id, words } of realContext.lexicon.entries('measure'))
-    for (const [frame, operation] of frames) {
+  const { entities, places, ...others } = taggers;
+  assert.ok(entities && places);
+  /** What the taggers of figures, time and calculations find, with and without those of names. */
+  const read = (text: string, own: readonly Tagger[]) =>
+    tag(readQuestion(text, realContext.lexicon), own, realContext)
+      .filter(({ type }) => type !== 'entity' && type !== 'place')
+      .map(({ type, surface }) => `${type}: ${surface}`);
+  for (const { words } of realContext.lexicon.entries('measure'))
+    for (const frame of frames) {
       const text = frame(words.join(' '));
-      const question = readAndTag(text, realContext);
-      const measures = spansOf(question, 'measure').flatMap(({ value }) => value.ids);
-      assert.ok(measures.includes(id), `${id}: ${text}`);
-      assert.ok(
-        spansOf(question, 'period').some(({ surface }) => /June 2026$/.test(surface)),
-        text,
-      );
-      if (operation)
-        assert.ok(
-          spansOf(question, 'operation').some(({ surface }) => surface.endsWith(operation)),
-          text,
-        );
+      const found = read(text, Object.values(taggers));
+      assert.deepEqual(found, read(text, Object.values(others)), text);
+      assert.ok(found.some((span) => span.startsWith('measure: ')) && found.length > 1, text);
     }
 });
 
@@ -112,7 +115,8 @@ test('several records that fit are all reported, and another word can settle it'
 });
 
 test('getting the names of the site ready is fast', () => {
-  // The first question to a new worker waits for this, and it prepares a part itself.
+  // The first question to a new worker waits for this, and it prepares a part itself. Generous,
+  // because machines differ. docs/assistant.md has measured times.
   const times = Array.from({ length: 10 }, () => {
     const start = process.cpuUsage();
     const context = contextFor({ ...realContext.data }, today);
@@ -120,5 +124,5 @@ test('getting the names of the site ready is fast', () => {
     const { user, system } = process.cpuUsage(start);
     return (user + system) / 1000;
   });
-  assert.ok(Math.min(...times) < 40, `${times.map(Math.round).join(', ')} ms`);
+  assert.ok(Math.min(...times) < 60, `${times.map(Math.round).join(', ')} ms`);
 });

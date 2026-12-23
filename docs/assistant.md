@@ -243,6 +243,6 @@ Measured with Node 22 on the build machine while other programs kept it busy, fo
 
 A new process needs more, because nothing in it has run before: 23 to 41 ms for preparing today's records and 10 to 25 ms for the first question, which prepares the towns and the words of the map records.
 
-Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Tests stop at 50 ms for preparing the made-up set, at 40 ms for preparing today's records together with a first question, and at a generous limit for each question.
+Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
 The code is 99 KB when it is fully minified, and 129 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form, and at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The largest part is the list of ordinary words with 11 KB. Only about a third of its 2,765 words comes close to a name in the data, so it can be shortened.
