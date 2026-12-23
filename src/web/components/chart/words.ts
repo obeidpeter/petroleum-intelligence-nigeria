@@ -121,7 +121,7 @@ export function notesFor(figures: ChartFigures, frames: readonly Frame[]): strin
 }
 
 function noteOnMode({ mode, base, measures }: ChartFigures): string[] {
-  if (mode === 'yoy' || mode === 'mom') return ['The dark line is zero: no change.'];
+  if (mode === 'yoy' || mode === 'mom') return ['The strong line is zero: no change.'];
   if (mode !== 'index' || !base) return [];
   const all = measures.length > 1 ? ', the first month that all of them have' : '';
   return [`Every line is 100 in ${formatPeriod(base)}${all}.`];

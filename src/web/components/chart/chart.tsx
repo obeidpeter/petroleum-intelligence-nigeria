@@ -225,7 +225,7 @@ function pointing(
 interface ReadoutProps {
   figures: ChartFigures;
   index: number;
-  /** After a change of the width it may become lower again. */
+  /** After a change of the width it may become lower again. Undefined until the chart is drawn. */
   width: number | undefined;
 }
 
@@ -238,7 +238,7 @@ function Readout({ figures: { periods, measures }, index, width }: ReadoutProps)
   }, [width, measures]);
   useLayoutEffect(() => {
     const { current } = box;
-    if (!current) return;
+    if (!current || width === undefined) return;
     current.style.minHeight = '';
     height.current = Math.max(height.current, current.offsetHeight);
     current.style.minHeight = `${height.current}px`;

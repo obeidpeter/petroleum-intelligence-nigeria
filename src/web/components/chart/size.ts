@@ -1,6 +1,6 @@
 // How much room a chart has. Only the browser knows, so a chart is drawn after its first effect.
 import type { RefObject } from 'preact';
-import { useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { axisText, type TextWidth } from './drawing.ts';
 
 export interface Size {
@@ -21,7 +21,8 @@ const gap = 16;
  */
 export function useSize(chart: RefObject<HTMLElement | null>, part: string): Size | undefined {
   const [size, setSize] = useState<Size>();
-  useLayoutEffect(() => {
+  // Not a layout effect: the first drawing of the browser must stay the one of the worker.
+  useEffect(() => {
     const root = chart.current;
     if (!root) return;
     const measure = () => {

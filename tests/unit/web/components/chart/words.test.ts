@@ -86,7 +86,7 @@ test('the notes say where an axis starts, which month is 100 and what is missing
     notes([rigs, charted('b', monthsFrom('2025-08', [1]))]).at(-1),
     'b has no line: before the first month on record.',
   );
-  assert.equal(notes([oil], {}, 'mom')[0], 'The dark line is zero: no change.');
+  assert.equal(notes([oil], {}, 'mom')[0], 'The strong line is zero: no change.');
   assert.equal(
     notes([oil, rigs], {}, 'index')[0],
     'Every line is 100 in January 2025, the first month that all of them have.',
