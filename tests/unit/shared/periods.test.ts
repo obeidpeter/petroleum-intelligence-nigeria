@@ -13,7 +13,9 @@ import {
   periodRange,
   quarterOf,
   quarterPeriods,
+  spanName,
   toPeriod,
+  wholeSpans,
 } from '../../../src/shared/periods.ts';
 
 const notPeriods = [
@@ -132,4 +134,27 @@ test('several months become one phrase', () => {
     [['2025-06', '2026-06'], 'June 2025 and June 2026'],
   ];
   for (const [months, expected] of phrases) assert.equal(formatPeriods(months), expected);
+});
+
+test('whole years, halves and quarters have a name of their own', () => {
+  const names: [string[], string][] = [
+    [periodRange('2025-01', '2025-12'), '2025'],
+    [periodRange('2025-07', '2025-12'), 'H2 2025'],
+    [periodRange('2026-04', '2026-06'), 'Q2 2026'],
+    // As long as a year, a half or a quarter, but not one of the calendar.
+    [periodRange('2025-02', '2026-01'), 'February 2025 to January 2026'],
+    [periodRange('2026-02', '2026-04'), 'February to April 2026'],
+    [periodRange('2026-01', '2026-08'), 'January to August 2026'],
+    [['2026-06'], 'June 2026'],
+  ];
+  for (const [months, expected] of names) assert.equal(spanName(months), expected);
+});
+
+test('the whole quarters and years that some months lie in', () => {
+  assert.deepEqual(wholeSpans(['2026-02', '2026-03', '2026-08'], 3), [
+    ['2026-01', '2026-02', '2026-03'],
+    ['2026-07', '2026-08', '2026-09'],
+  ]);
+  assert.deepEqual(wholeSpans(['2025-12', '2026-01'], 12).map(spanName), ['2025', '2026']);
+  assert.deepEqual(wholeSpans([], 3), []);
 });
