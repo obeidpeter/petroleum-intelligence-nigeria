@@ -13,8 +13,9 @@
     "format:check": "prettier --check .",
     "lint": "npm run generate && eslint .",
     "typecheck": "npm run generate && tsc && tsc -p src/web && tsc -p src/worker",
-    "test": "npm run build && npm run test:unit",
+    "test": "npm run build && npm run test:unit && npm run test:golden",
     "test:unit": "npm run generate && node --test \"tests/*.test.mjs\" \"tests/unit/**/*.test.ts\"",
+    "test:golden": "npm run generate && node --test \"tests/golden/**/*.test.ts\"",
     "test:e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:e2e"
   },

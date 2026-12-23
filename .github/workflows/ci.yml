@@ -57,6 +57,9 @@ jobs:
       - name: Run unit tests
         run: npm run test:unit
 
+      - name: Run golden questions
+        run: npm run test:golden
+
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
 
