@@ -5,6 +5,8 @@ import { StillNotes } from './notes.tsx';
 import { Picture } from './picture.tsx';
 import type { Still } from './still.ts';
 
+export type { PlacedMapProps };
+
 interface StillProps {
   /** The start of the ids inside. Different for each map on a page. */
   id: string;

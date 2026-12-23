@@ -72,7 +72,7 @@ export function LiveMap(props: LiveMapProps) {
   const frame = useFrame(host);
   const [missing, setMissing] = useState<readonly string[]>();
   return (
-    <div class={isPage ? 'map-view map-view-page' : 'map-view'}>
+    <div class={isPage ? 'map-view map-view-live map-view-page' : 'map-view map-view-live'}>
       <div class="map-view-area" ref={host}>
         {loaded.state === 'ready' && frame ? (
           <Drawing {...props} content={loaded.content} frame={frame} onNames={setMissing} />
