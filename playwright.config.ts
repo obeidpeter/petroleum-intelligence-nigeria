@@ -1,7 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
 const port = Number(process.env['E2E_PORT'] || 4173);
 const ci = Boolean(process.env['CI']);
+/** The pages and the browser show the day on which the data was checked, in every year. */
+const { checkedOn } = JSON.parse(
+  readFileSync(new URL('data/site.json', import.meta.url), 'utf8'),
+) as { checkedOn: string };
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -28,7 +33,7 @@ export default defineConfig({
     // Builds the site before serving it, so the tests always run against the current source.
     command: 'node scripts/dev.ts',
     url: `http://localhost:${port}`,
-    env: { PORT: String(port) },
+    env: { PORT: String(port), DEV_TODAY: checkedOn, DEV_PAGES: 'tests/fixtures/pages' },
     reuseExistingServer: false,
   },
 });
