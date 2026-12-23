@@ -25,13 +25,15 @@ export interface MovingView {
 
 interface Options {
   size: Size;
+  /** A new one changes the scale by as much. */
+  zoom: number;
   /** The view for a size, until the reader has moved the map. */
   start: () => View;
   /** Puts what is drawn where it belongs now. It changes attributes and nothing else. */
   paint: (now: View, drawn: View, isMoving: boolean) => void;
 }
 
-export function useMovingView({ size, start, paint }: Options): MovingView {
+export function useMovingView({ size, zoom, start, paint }: Options): MovingView {
   const latest = useRef({ size, paint });
   latest.current = { size, paint };
   const state = useRef<Moving | undefined>(undefined);
@@ -63,11 +65,13 @@ export function useMovingView({ size, start, paint }: Options): MovingView {
   const isFirst = useRef(true);
   useLayoutEffect(() => {
     if (!isFirst.current) {
-      own.now = clamp(own.isMoved ? own.now : start(), size);
+      const scale = (own.now.scale * zoom) / own.zoom;
+      own.now = clamp(own.isMoved ? { ...own.now, scale } : start(), size);
       stop();
     }
+    own.zoom = zoom;
     isFirst.current = false;
-  }, [width, height]);
+  }, [width, height, zoom]);
   // After every drawing the moved parts go back to where the drawing put them.
   useLayoutEffect(paintNow);
   useLayoutEffect(
@@ -105,6 +109,7 @@ interface Moving {
   /** True once the reader or the page has moved the map. */
   isMoved: boolean;
   isGliding: boolean;
+  zoom: number;
   frame: number;
   timer: number;
 }
@@ -114,6 +119,7 @@ const firstOf = (view: View): Moving => ({
   drawn: view,
   isMoved: false,
   isGliding: false,
+  zoom: 1,
   frame: 0,
   timer: 0,
 });

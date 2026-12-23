@@ -464,7 +464,19 @@
     border: 0;
   }
   .map-view {
+    height: auto;
     break-inside: avoid;
+  }
+  .map-view .map-view-area {
+    height: auto;
+  }
+  .map-view-area > .map-view-picture,
+  .map-view-drawing {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-width: none;
+    max-height: none;
   }
 }
 /* Paper shows the names as well. The rule stands alone, because a browser that does not know the

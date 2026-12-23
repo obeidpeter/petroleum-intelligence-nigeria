@@ -437,16 +437,27 @@ test.describe('without JavaScript', () => {
   });
 });
 
-test('paper shows the map as wide as the page, without the buttons', async ({ page }) => {
+test('paper shows the same part of the map, arranged for a page, without the buttons', async ({
+  page,
+}) => {
   await openMap(page);
-  const before = await marksOf(page).count();
+  await mapOf(page).press('+');
+  const viewBox = () => mapOf(page).getAttribute('viewBox');
+  const [before, view] = [await viewBox(), await readView(page)];
   await page.emulateMedia({ media: 'print' });
-  await page.setViewportSize({ width: 700, height: 1000 });
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
   await expect(page.getByRole('button', { name: 'Zoom in' })).toBeHidden();
+  const [, , width = 0] = ((await viewBox()) ?? '').split(' ').map(Number);
+  expect(width).toBeLessThanOrEqual(700);
+  await expect(marksOf(page)).not.toHaveCount(0);
+  // The names are readable: at most a little smaller than on the screen.
   const box = await mapOf(page).boundingBox();
-  expect(box?.width).toBeLessThanOrEqual(700);
-  expect(box?.height).toBeGreaterThan(200);
-  expect(before).toBeGreaterThan(0);
+  expect((box?.width ?? 0) / width).toBeGreaterThan(0.9);
+
+  await page.emulateMedia({ media: null });
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await expect.poll(viewBox).toBe(before);
+  expect((await readView(page)).scale).toBeCloseTo(view.scale, 3);
 });
 
 test('the map stays smooth with four times as many facilities', async ({ page }) => {
@@ -519,6 +530,5 @@ test('the map stays smooth with four times as many facilities', async ({ page })
     type: 'frames',
     description: `median ${at(0.5).toFixed(1)} ms, one in ten over ${at(0.9).toFixed(1)} ms`,
   });
-  console.log(`median ${at(0.5).toFixed(1)} ms, one in ten over ${at(0.9).toFixed(1)} ms`);
   expect(at(0.5)).toBeLessThan(34);
 });

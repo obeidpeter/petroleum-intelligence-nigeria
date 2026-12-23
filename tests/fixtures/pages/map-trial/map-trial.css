@@ -9,3 +9,8 @@
 .map-trial-list {
   max-width: 100%;
 }
+@media print {
+  .map-trial-map {
+    height: auto;
+  }
+}

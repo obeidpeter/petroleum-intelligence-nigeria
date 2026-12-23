@@ -38,7 +38,7 @@ export interface Ground {
   /** The bands of the sea, the widest first. */
   sea: { km: number; path: string; line: Line }[];
   names: { name: string; kind: 'country' | 'water'; at: Point[] }[];
-  /** True for a place in the country, in degrees. Near the border it can be wrong. */
+  /** True for a place in the country, in degrees. Within 5 km of the border it can be wrong. */
   isLand(point: Point): boolean;
 }
 
@@ -74,9 +74,27 @@ export const readGround = oncePer((file: MapGround): Ground => {
         line: readLine(outline).map(toDegrees),
       })),
     names: file.names.map(({ name, kind, at }) => ({ name, kind, at: at.map(toDegrees) })),
-    isLand: (point) => rough.some((ring) => isInside(point, ring)),
+    isLand: rememberLand(rough),
   };
 });
+
+/** The same places are asked for with every step of the map, so each is worked out once. */
+function rememberLand(rings: readonly Line[]): (point: Point) => boolean {
+  /** Squares of 5 km. */
+  const inDegree = 20;
+  const known = new Map<string, boolean>();
+  return ([x, y]) => {
+    const [column, row] = [Math.round(x * inDegree), Math.round(y * inDegree)];
+    const key = `${column},${row}`;
+    let isLand = known.get(key);
+    if (isLand === undefined) {
+      const middle: Point = [column / inDegree, row / inDegree];
+      isLand = rings.some((ring) => isInside(middle, ring));
+      known.set(key, isLand);
+    }
+    return isLand;
+  };
+}
 
 /** The arcs that only one state has. */
 function outerArcs({ states }: MapGround): number[] {

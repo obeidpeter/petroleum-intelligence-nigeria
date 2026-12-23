@@ -53,7 +53,7 @@ const nobody: MapFilter = {};
 export function Drawing(props: Props) {
   const { id, still, home, homeLabel, filter = nobody, chosen, content, frame, onNames } = props;
   const { ground, places, layers } = content;
-  const { width, height, text, gap, measure } = frame;
+  const { width, height, text, gap, measure, zoom } = frame;
   const size = useMemo((): Size => ({ width, height }), [width, height]);
 
   // ---------- What is shown ----------
@@ -95,6 +95,7 @@ export function Drawing(props: Props) {
   };
   const { now, drawn, glide, jump, stay } = useMovingView({
     size,
+    zoom,
     start: () => readPlace(props.place ?? '') ?? usualView(),
     paint(view, base, isMoving) {
       const [x, y] = toScreen(view, size, [0, 0]);
