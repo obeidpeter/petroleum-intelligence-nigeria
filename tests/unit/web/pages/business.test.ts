@@ -387,6 +387,8 @@ test('a payment that the law asks for and nobody has confirmed stands beside eve
       const amount = formatMoneyRange(yearly);
       assert.match(shown[index] ?? '', /^Not in the sum: .+ this site has not confirmed whether /);
       assert.ok(shown[index]?.includes(`whether ${authority} charges it`), address);
+      // One rate for each licence: with two licences the reader has to know that it comes twice.
+      assert.ok(shown[index]?.includes(`${amount} a year for each licence`), address);
       for (const part of ['.business-left-out', '#first-year', '#later-years']) {
         assert.ok(page.text(part).includes(amount), `${address} ${part}`);
         assert.ok(page.text(part).toLowerCase().includes(name), `${address} ${part}`);
@@ -431,14 +433,17 @@ test('the places on the map are the ones that the business names', async () => {
 });
 
 test('a business around cooking gas shows every place on record that handles it', () => {
-  const handles = site.data.assets
-    .filter(({ description }) => /\bLPG\b/.test(description))
-    .map(({ id }) => id);
+  const handles = site.data.assets.filter(({ description }) => /\bLPG\b/.test(description));
   assert.ok(handles.length > 3);
   for (const id of ['lpg-distribution', 'lpg-refilling-plant', 'gas-logistics-software']) {
     const targets = mapTargets(routes.find((route) => route.id === id)!);
+    // By its own name, or with all the others of its kind.
+    const shown = targets.flatMap((target) => (target === 'gas' ? gasLayers : target));
+    const missing = handles.filter(
+      (place) => ![place.id, place.layer].some((is) => shown.includes(is)),
+    );
     assert.deepEqual(
-      handles.filter((place) => !targets.includes(place)),
+      missing.map((place) => place.id),
       [],
       id,
     );

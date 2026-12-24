@@ -55,7 +55,7 @@ interface Unconfirmed {
   /** In the middle of a sentence: "environmental remediation fund". */
   name: string;
   authority: string;
-  /** What a full year comes to. */
+  /** What a full year comes to for one licence. */
   amount: Money;
   note: string;
   /** The page that explains it. */
@@ -405,7 +405,7 @@ const Answer = ({
 /** Stands beside every sum that leaves it out. */
 const NotInSum = ({ name, authority, amount, to }: Unconfirmed) => (
   <>
-    <b>Not in the sum:</b> {formatMoneyRange(amount)} a year for the{' '}
+    <b>Not in the sum:</b> {formatMoneyRange(amount)} a year for each licence, for the{' '}
     <SiteLink to={to}>{name}</SiteLink>. The law asks for it with a licence, and this site has not
     confirmed whether {authority} charges it to a business like this.
   </>
@@ -442,7 +442,7 @@ const unconfirmedGroup = (payments: readonly Unconfirmed[]) =>
           title: 'Asked for by law, not confirmed for this business, not added',
           rows: payments.map(({ id, name, amount, note, to, sources }) => ({
             id,
-            label: <SiteLink to={to}>{upperFirst(name)}, for a year</SiteLink>,
+            label: <SiteLink to={to}>{upperFirst(name)}, for each licence and year</SiteLink>,
             amount,
             note,
             source: <Sources sources={sources} />,

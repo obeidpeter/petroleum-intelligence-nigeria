@@ -469,7 +469,7 @@ export const routeSchema = z.strictObject({
           name: text,
           /** Who would charge it. */
           authority: text,
-          /** What a full year comes to. */
+          /** What a full year comes to for one licence. */
           yearly: z
             .strictObject({
               currency: z.enum(['NGN', 'USD']),
