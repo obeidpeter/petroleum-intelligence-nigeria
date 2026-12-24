@@ -8,7 +8,7 @@
   "guide": ["pia-service-permits"],
   "task": "renew",
   "certainty": "confirmed",
-  "text": "A service permit ends on the anniversary of the day it was issued, so every permit has a date of its own. NUPRC’s guidelines take applications at any time of the year and do not say how long before the end to apply. They give three working days for an application, and up to two weeks when more documents have to be checked.",
+  "text": "A service permit ends on the anniversary of the day it was issued, so every permit has a date of its own. NUPRC’s guidelines take applications at any time of the year and do not say how long before the end to apply. They give three working days for an application. In the major and specialised categories it can take up to two weeks, when more documents have to be checked.",
   "cites": [
     {
       "source": "nuprc-service",
