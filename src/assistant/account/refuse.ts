@@ -14,6 +14,7 @@ import { listOf, noFigureFor, questionFor } from '../respond/words.ts';
 import { spansOf, surfaceOf, tokensOf } from '../taggers/span.ts';
 import { formatPeriod } from '../../shared/periods.ts';
 import { unique } from '../../shared/unique.ts';
+import { closestTexts } from './closest.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 import { noQuery, prose } from '../respond/blocks.ts';
 
@@ -27,6 +28,8 @@ const priceOrStock =
   'A product without a word such as "production" or "sales" could mean its price or what is left in the ground.';
 
 const quote = (words: string) => `"${words}"`;
+
+const mayDiffer = 'So what comes closest on this site may be about something else.';
 
 const emptyQuery = (measures: string[] = []): ParsedQuery => ({
   ...noQuery,
@@ -86,6 +89,15 @@ export function refuse(
   const [asked] = spansOf(q, 'period').flatMap(({ value }) =>
     value.form === 'month' ? value.month : value.form === 'span' ? (value.label ?? []) : [],
   );
+  const closest = isLacking || isOnlyDays || !strange.length ? undefined : closestTexts(q, ctx);
+  if (closest)
+    return {
+      kind: 'not_covered',
+      reading: `The assistant did not understand ${namesOf(blocking)}. ${mayDiffer}`,
+      query: emptyQuery(),
+      ...closest,
+      links: [...closest.links, ...linksToNamed(q, ctx)],
+    };
   return {
     kind: 'not_covered',
     title: isLacking
@@ -197,6 +209,15 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
       query: emptyQuery(),
     };
   const words = tokensOf(blocking);
+  const closest = closestTexts(q, ctx);
+  if (closest)
+    return {
+      kind: 'not_covered',
+      reading: `This site has no answer that fits all of ${quote(surfaceOf(q, words))}. ${mayDiffer}`,
+      query: emptyQuery(),
+      ...closest,
+      links: [...closest.links, ...linksToNamed(q, ctx)],
+    };
   const measures = measuresIn(q);
   const known = q.spans.filter(
     ({ type }: Span) => !['question', 'operation', 'polarity'].includes(type),

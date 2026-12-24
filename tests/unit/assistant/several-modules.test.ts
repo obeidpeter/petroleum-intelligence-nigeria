@@ -12,7 +12,7 @@ const questions: Record<string, [intent: string, first: RegExp]> = {
   'What is the difference between LPG and CNG?': ['glossary', /^LPG and CNG/],
   'What is the difference between an LPG and a CNG business?': ['route', /to start/],
   'What does condensate production mean?': ['glossary', /^Condensate/],
-  'How much is an oil prospecting licence?': ['none', /not understood/],
+  'How much is an oil prospecting licence?': ['none', /No direct answer/],
   // A name of a body, a company or a grade.
   'Is NMDPRA a government agency?': ['glossary', /Regulatory Authority/],
   'Is NNPC a company?': ['glossary', /^NNPC Limited/],

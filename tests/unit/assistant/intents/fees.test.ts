@@ -101,8 +101,9 @@ test('a size that decides one fee of many is not the answer to all of them', () 
 });
 
 test('the fee of a new outlet is not given for a renewal', () => {
-  const response = ask('How much is the renewal of a filling station licence to operate?');
-  assert.ok(!hasAmount(response, fee('second-13-3a-t1')));
+  const { kind, title } = ask('How much is the renewal of a filling station licence to operate?');
+  assert.equal(kind, 'not_covered');
+  assert.doesNotMatch(title, /₦/);
 });
 
 test('a licence without a business is asked back, with questions that work', () => {

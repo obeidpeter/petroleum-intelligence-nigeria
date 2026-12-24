@@ -21,11 +21,11 @@ export interface TextRecord {
   parts: readonly Part[];
 }
 
-/** A paragraph, a definition, its example or a summary. A summary has no sources of its own. */
+/** A paragraph, a definition, its example, a line of a fee table or a summary, which has no sources. */
 export interface Part {
   sentences: readonly string[];
   cites: readonly Cite[];
-  role?: 'summary' | 'example';
+  role?: 'summary' | 'example' | 'fee';
 }
 
 /** Not the end of a sentence: "Order No. 9 of 2026", "4.30 p.m. West Africa Time". */

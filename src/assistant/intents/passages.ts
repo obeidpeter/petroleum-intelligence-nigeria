@@ -61,9 +61,9 @@ const asksWhen = new RegExp(
   `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
 );
 const allows =
-  /\b(may|can|cannot|must|only|(do|does|is|are) not|need|right|offence|grounds|qualif(y|ies)|at most|no more than)\b/;
+  /\b(may|can|cannot|must|[Oo]nly|([Dd]o|does|is|are) not|[Nn]obody|need|right|offence|grounds|qualif(y|ies)|at most|no more than)\b/;
 /** The same without words that any sentence may have. */
-const rules = /\b(may|can|cannot|must|only|allowed|let|right|offence)\b/;
+const rules = /\b(may|can|cannot|must|[Oo]nly|[Dd]o not|[Nn]obody|allowed|let|right|offence)\b/;
 /** Only a date of the calendar lies ahead for sure, and no text does. */
 const isAhead = /(?!)/;
 const inPercent = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;

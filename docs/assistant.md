@@ -21,7 +21,7 @@ The site still uses the first assistant, in `src/assistant/legacy/`. This page i
 | 9. The first of two  | `intents/parts.ts`   | "What was oil production in March, and can I export it?" When no reply takes in the whole message, the first question, the question behind a statement or the half with a figure gets its own answer, see [Two questions in one message](#two-questions-in-one-message) |
 | 10. Respond          | `respond/`           | The draft is checked, and gets its sources, coverage line, notes on months, method and links                                                                                                                                                                            |
 
-When a word stops a reply, the next intent is asked. It may answer only when it accounts for every word, and refuse only when its score is within `reach` (0.25) of the one that was stopped. Otherwise "oil production by Shell" would get the definition of oil. When nobody may reply, `account/refuse.ts` names the words that stood in the way once, in one sentence, gives a question that does have an answer, and links the records that the question names.
+When a word stops a reply, the next intent is asked. It may answer only when it accounts for every word, and refuse only when its score is within `reach` (0.25) of the one that was stopped. Otherwise "oil production by Shell" would get the definition of oil. When nobody may reply, `account/refuse.ts` names the words that stood in the way once, in one sentence, gives a question that does have an answer, and links the records that the question names. A question about rules gets the [closest texts](#the-closest-texts) instead of such a question.
 
 `contract.ts` has the types of everything that is passed on, and says what each field means. To see all steps for a question, call `trace()` from `pipeline.ts`.
 
@@ -338,6 +338,17 @@ Every other word stops the reply. Few words are free anywhere, such as "the" and
 - after another intent was stopped by a word.
 
 **Time words that are not about time.** "Start", "first" and "months" count as time only beside a date or a measure. In other places no tagger takes them, and an intent that is not about figures claims the ones it understands in `Score.words`: "start" in "how do I start an LPG business", "days" in "how many days does a permit take". Never claim a word that belongs to a date. For a reply about a measure, claiming an `unread` period is thrown as a mistake.
+
+### The closest texts
+
+"How many bidders may one technical partner back?" is refused, because nobody knows what "back" means here. Yet one section of a guide speaks of all the rest. `closestTexts()` in `account/closest.ts` finds up to two such texts for the refusal. They are no answer: the kind stays `not_covered`, the first line says "No direct answer", and `query` stays empty, so that no test and no page can take them for one.
+
+- **Only for rules, licences, dates and businesses.** For a question that asks for a figure, the figure of a text would pass for the answer.
+- **Never a line of a fee table, and never a reason not to start.** The fee of a new outlet would pass for that of a renewal, and "no fleet wants it" is a condition and no fact.
+- **When an amount is asked for** and the text has one, its title has to have two words of the question.
+- A text needs two words that say something. A month, a number and "not" are in many texts.
+
+`closest.test.ts` has examples of each. Before a limit there is changed, look at what the refusals of all practice questions show.
 
 ## Add a tagger
 

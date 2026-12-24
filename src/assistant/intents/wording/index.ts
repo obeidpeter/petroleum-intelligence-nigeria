@@ -18,13 +18,13 @@ const risk = 'Reasons not to start';
 /** A record for each permit, fee, step and note, because each has a subject of its own. */
 const library = libraryOf(({ data }) =>
   data.routes.flatMap((route) => {
-    const make = (name: string, text = '', cites: readonly Cite[] = []) => ({
+    const make = (name: string, text = '', cites: readonly Cite[] = [], role?: 'fee') => ({
       kind: 'route' as const,
       id: route.id,
       aliases: [],
       scope: [route.name, ...route.aliases].join(' ; '),
       name,
-      parts: [partOfText(text, cites)],
+      parts: [{ ...partOfText(text, cites), ...(role ? { role } : {}) }],
     });
     return [
       ...route.permits.map(({ title, text, validity = '', cites }) =>
@@ -37,6 +37,7 @@ const library = libraryOf(({ data }) =>
             label,
             fee ? `${capital(label)}: ${sayFee(fee)}. ${note}`.trim() : note,
             fee ? [{ source: fee.table.source, locator: fee.row.locator }] : [],
+            'fee',
           ),
         ),
       ...route.steps.map(({ title, text }) => make(title, text)),
@@ -45,6 +46,10 @@ const library = libraryOf(({ data }) =>
     ];
   }),
 );
+
+/** The first sentence of a reason not to start is a condition, and no fact. */
+export const isCondition = ({ record, part, text }: Passage): boolean =>
+  record.name === risk && part.sentences[0] === text;
 
 /** The best sentence of each record, for the reply and for tests. */
 export const wordedIn = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>
@@ -91,9 +96,7 @@ function replyTo(q: TaggedQuestion, ctx: Context): Draft | null {
   const alike = passages.filter(
     ({ record, score }) => record.id === route.id && best.score - score < 0.01,
   );
-  // The first sentence of a reason not to start is a condition, and no fact.
-  const isCondition = best.record.name === risk && best.part.sentences[0] === best.text;
-  if (!taken || isCondition || alike.length > 3) return null;
+  if (!taken || isCondition(best) || alike.length > 3) return null;
   const heading = recordHeadline(
     route.name,
     'business route',
