@@ -1,0 +1,73 @@
+.changes-list > li {
+  padding-block: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.changes-list > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.changes-kind {
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+.changes-correction {
+  font-weight: 600;
+  color: var(--ink);
+}
+.changes-entry {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+}
+.changes-links li {
+  padding-block: 2px;
+}
+.changes-corrections li + li {
+  margin-top: var(--s1);
+}
+.changes-rest {
+  padding-bottom: var(--s4);
+}
+@media (min-width: 45em) {
+  .changes-list > li {
+    display: grid;
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--s4);
+  }
+  .changes-links {
+    grid-column: 2;
+  }
+  /* on one line with the title beside it */
+  .changes-kind {
+    line-height: calc(1.4 * var(--t-body));
+  }
+}
+@media (min-width: 62.5em) {
+  .changes-list > li {
+    grid-template-columns: 8.5rem minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .changes-links {
+    grid-column: 3;
+  }
+}
+@media (max-width: 44.999em) {
+  .changes-links {
+    padding-top: var(--s2);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .changes-links a {
+    display: inline-block;
+    padding-block: 9px;
+  }
+  .changes-corrections a {
+    display: inline-block;
+    padding-block: 11px;
+    margin-block: -7px;
+  }
+}
+@media print {
+  .changes-list > li {
+    break-inside: avoid;
+  }
+}
