@@ -16,7 +16,7 @@
   "point": [7.25681, 4.84961],
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "A gas-fired power station next to the older Afam units. The electricity regulator, NERC, names the Shell Petroleum Development Company, now Renaissance Africa Energy, as the licence holder, and NNPC lists the plant among those it owns; these sources do not name the operator. NERC lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "description": "A gas-fired power station next to the older Afam units. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026. It names the Shell Petroleum Development Company, now Renaissance Africa Energy, as the licence holder, while NNPC lists the plant among those it owns. These sources do not name the operator.",
   "evidence": [
     {
       "source": "nerc-q2-2026",
