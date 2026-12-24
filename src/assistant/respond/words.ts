@@ -250,3 +250,6 @@ export const changeQuestionFor = (
   against === 'month-before'
     ? `How did ${nameInText(measure)} change in ${formatPeriod(month)}?`
     : `What was the year-on-year change in ${nameInText(measure)} for ${formatPeriod(month)}?`;
+
+/** For a figure that no publisher gives, in the words of the question. */
+export const noFigureFor = (words: string): string => `This site has no figure for "${words}"`;

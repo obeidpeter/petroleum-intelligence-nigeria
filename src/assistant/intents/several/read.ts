@@ -1,8 +1,8 @@
 // Which figures a question names, for which months each of them, and what to do with them.
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
-import { wholeOf } from '../../engine/index.ts';
+import { isPartOf, wholeOf } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, surfaceOf } from '../../taggers/span.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
 import { isYesNo } from '../claims.ts';
 import { isAlike, partOf, type Part } from '../figures.ts';
@@ -30,6 +30,8 @@ export interface Request {
   parts: OwnPart[];
   operations: OperationValue[];
   isYesNo: boolean;
+  /** "Associated gas flared": what one name says about the other, which nobody publishes. */
+  limited: string | undefined;
   /** Shares of one part in another, which a comparison of the two shows anyway. */
   shares: string[];
   uses: Span[];
@@ -117,6 +119,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   );
   return {
     task,
+    limited: task === 'side' ? limitedIn(question, wanted, named, context) : undefined,
     parts: wanted.filter(({ id }) => !shares.includes(id)),
     shares,
     operations: [
@@ -230,6 +233,29 @@ function inUnits(
 /** The highest or lowest is asked for, and nothing else is to be worked out. */
 const extremesOnly = (operations: readonly Span<'operation'>[]) =>
   operations.length > 0 && operations.every(({ value }) => /^(max|min|list)$/.test(value.name));
+
+/** Two names for one figure: "domestic gas flared", "how much of the associated gas was exported". */
+function limitedIn(
+  question: TaggedQuestion,
+  parts: readonly Part[],
+  [first, second = first, ...others]: readonly Span<'measure'>[],
+  context: Context,
+): string | undefined {
+  const { tokens, original } = question;
+  const [{ id: a } = { id: '' }, { id: b } = { id: '' }] = parts;
+  const between = tokens.slice(first?.end, second?.start).map(({ text }) => text);
+  const isOne =
+    first === second ||
+    (/\b(how much|percentage|share|part) of\b/.test(original) && !between.includes('and')) ||
+    (between.length > 0 && between.every((it) => /^(that|which|is|was|were|got)$/.test(it)));
+  return isOne &&
+    parts.length === 2 &&
+    !others.length &&
+    !isPartOf(a, b, context) &&
+    !isPartOf(b, a, context)
+    ? surfaceOf(question, tokens.slice(first?.start, second?.end))
+    : undefined;
+}
 
 /** "Rise" and "change" are about time. "The difference between" is about whatever is named twice. */
 const isMovement = ({ surface, value }: Span<'operation'>) =>

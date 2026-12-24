@@ -1,6 +1,7 @@
 // Several figures in one reply: side by side, one against another, the same calculation for each,
 // or added up where a balance says that they are parts of one whole. read.ts decides which.
 import type { Context, Draft, IntentModule, Score, TaggedQuestion } from '../../contract.ts';
+import { noFigureFor } from '../../respond/words.ts';
 import { confidence } from '../confidence.ts';
 import { against } from './against.ts';
 import { forEach } from './each.ts';
@@ -37,7 +38,12 @@ const several: IntentModule = {
     const draft = request && replies[request.task](request, context);
     if (!draft) return null;
     const { query } = draft;
-    return { ...draft, query: { ...query, measures: [...query.measures, ...request.shares] } };
+    const { limited, shares } = request;
+    return {
+      ...draft,
+      ...(limited && { kind: 'not_covered', title: noFigureFor(limited) }),
+      query: { ...query, measures: [...query.measures, ...shares] },
+    };
   },
 };
 export default several;

@@ -19,6 +19,7 @@ import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import intentFolders from './intents/index.gen.ts';
 import { firstOf, leftOut } from './intents/parts.ts';
+import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
@@ -144,12 +145,13 @@ export function trace(
  * the way, even when no intent wanted the question.
  */
 function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, context: Context): Draft {
-  if (stopped) return refuse(question, stopped.account.blocking, context);
+  const lacking = figureNamed(question);
+  if (stopped) return refuse(question, stopped.account.blocking, context, lacking);
   const isRead = (span: Span) =>
     span.type === 'measure' || (span.type === 'period' && span.value.form !== 'unread');
   const asksForFigure = spansOf(question, 'period').length > 0 || question.spans.some(isRead);
   const { blocking } = account(question, { uses: question.spans.filter(isRead) });
   return asksForFigure && blocking.length
-    ? refuse(question, blocking, context)
+    ? refuse(question, blocking, context, lacking)
     : notUnderstood(question, context);
 }

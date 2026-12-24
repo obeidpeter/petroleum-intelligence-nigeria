@@ -134,7 +134,7 @@ export const subjects: readonly Subject[] = [
     id: 'market-advice',
     ways: [
       'buy|invest|put _1 money|put it & should (i|we)|good|best|advise|wise|right|better|which & share|stock|oil|block|field|<company>',
-      '(<company>|company|oil|energy) (share|stock)(?! of)|share (of|in) _1 <company>|good time to (buy|sell|invest)',
+      '(<company>|company|oil|energy) (share|stock)(?! of| in \\S+ <month>)|share (of|in) _1 <company>|good time to (buy|sell|invest)',
     ],
     not: `do you (give|offer|provide)|be sold|site|profit|hold|government|market share|<company> share (of|in)(?! \\d)|${cooking}|${motorFuel}`,
   },
@@ -218,7 +218,7 @@ export const subjects: readonly Subject[] = [
     id: 'imports',
     ways: [
       `import|importer & ${motorFuel}|lpg & who|where|(by|which) _1 (company|marketer|port|country)`,
-      `import|importer|brought in|bring|discharge & ${motorFuel}|gas|lpg|cng|crude|product|<refinery>|<company>`,
+      `import|importer|brought in|bring|discharge & ${motorFuel}|gas|lpg|cng|product|<refinery>|<company>`,
       `(${motorFuel}|${cooking}) (_2 come from|from (abroad|<country>))|buy (${motorFuel}) from`,
     ],
     not: 'duty|how (do|can|to) i|<terminal>|export|legal|allow|ban|cheaper|money',

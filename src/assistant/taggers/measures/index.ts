@@ -236,7 +236,14 @@ function chooseLongest(readings: Reading[], names: MeasureNames): Reading[] {
       rival.tokens.length === reading.tokens.length &&
       !reading.ids.some((id) => rival.ids.includes(id))
     ) {
-      rival.ids = names.sort([...rival.ids, ...reading.ids]);
+      // What is used in the country is used by the country: "domestic petrol consumption".
+      rival.ids = names
+        .sort([...rival.ids, ...reading.ids])
+        .filter(
+          (id, _, all) =>
+            !id.endsWith('supply-domestic') ||
+            !all.includes(id.replace('supply-domestic', 'consumption')),
+        );
       rival.tokens = [...new Set([...rival.tokens, ...reading.tokens])].sort((a, b) => a - b);
     }
   }

@@ -1,8 +1,16 @@
 // What to say when no intent may answer. It names the words that stood in the way and links what was
 // recognised, so the visitor can go on from there or put the question differently.
-import type { Context, Draft, Option, ParsedQuery, Span, TaggedQuestion } from '../contract.ts';
+import type {
+  Context,
+  Draft,
+  Option,
+  ParsedQuery,
+  Span,
+  TaggedQuestion,
+  Token,
+} from '../contract.ts';
 import { linksToNamed } from '../respond/links.ts';
-import { listOf, nameInText, questionFor } from '../respond/words.ts';
+import { listOf, nameInText, noFigureFor, questionFor } from '../respond/words.ts';
 import { spansOf, surfaceOf } from '../taggers/span.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 
@@ -36,13 +44,27 @@ const measuresIn = (question: TaggedQuestion): string[] =>
     ),
   );
 
-/** For a question with words that no answer takes into account. */
+/** A figure, a month or a calculation that was read. It may not go with the rest of the question. */
+const isRead = ({ span }: LeftOver): boolean =>
+  (span?.type === 'measure' && !span.value.partial) ||
+  (span?.type === 'period' && span.value.form !== 'unread') ||
+  (span?.type === 'operation' && span.value.name !== 'unsupported') ||
+  (span?.type === 'entity' && span.value.kind === 'term');
+
+/**
+ * For a question with words that no answer takes into account. `lacking` is the name of a figure that
+ * the site does not have: "diesel exports".
+ */
 export function refuse(
   question: TaggedQuestion,
-  blocking: readonly LeftOver[],
+  all: readonly LeftOver[],
   context: Context,
+  lacking?: readonly Token[],
 ): Draft {
   const measures = measuresIn(question);
+  const isLacking = lacking !== undefined && !measures.length;
+  const strange = all.filter((item) => !isRead(item));
+  const blocking = strange.length ? strange : all;
   // "Yesterday", "5 June", "this week": understood, but the figures are monthly.
   const days = measures.length ? blocking.filter(dayIn) : [];
   const kinds = new Map<Obstacle, string[]>();
@@ -63,29 +85,65 @@ export function refuse(
   const [day, another] = days;
   return {
     kind: 'not_covered',
-    title: isOnlyDays
-      ? 'The figures are for whole months'
-      : 'Part of the question was not understood',
-    reading: isOnlyDays
-      ? `No figure is given, because ${namesOf(days)} ${another ? 'are not whole months' : 'is not a whole month'}.`
-      : `No ${measures.length ? 'figure' : 'answer'} is given, because ${namesOf(blocking)} would have been left out.`,
+    title: isLacking
+      ? noFigureFor(surfaceOf(question, lacking))
+      : isOnlyDays
+        ? 'The figures are for whole months'
+        : strange.length
+          ? 'Part of the question was not understood'
+          : 'This site has no answer to all of this together',
+    reading: isLacking
+      ? 'A figure that this site does not have.'
+      : isOnlyDays
+        ? `No figure is given, because ${namesOf(days)} ${another ? 'are not whole months' : 'is not a whole month'}.`
+        : strange.length
+          ? `The assistant did not understand ${namesOf(blocking)}, so it gives no ${measures.length ? 'figure' : 'answer'}.`
+          : `The assistant knows ${namesOf(blocking)}, but cannot put them together.`,
     query: emptyQuery(measures),
     blocks: [
-      {
-        type: 'text',
-        label: 'What stood in the way',
-        text: [
-          ...(day ? [`The figures are monthly, so there is none for ${namesOf(days)}.`] : []),
-          ...[...kinds].map(explain),
-          ...(isAboutPrice ? [priceOrStock] : []),
-        ].join(' '),
-      },
-      ...understood(question, blocking),
-      ...whatToAsk(measures, context, day && !another ? dayIn(day)?.month : undefined),
+      ...(isLacking
+        ? [
+            {
+              type: 'text' as const,
+              label: 'Why',
+              text: 'It is not among the national monthly figures that this site has.',
+            },
+          ]
+        : !strange.length
+          ? [
+              {
+                type: 'text' as const,
+                label: 'Why',
+                text: 'Each of them is known here, but not all of them in one question. Ask for one figure and one time.',
+              },
+            ]
+          : [
+              {
+                type: 'text' as const,
+                label: 'What stood in the way',
+                text: [
+                  ...(day
+                    ? [`The figures are monthly, so there is none for ${namesOf(days)}.`]
+                    : []),
+                  ...[...kinds].map(explain),
+                  ...(isAboutPrice ? [priceOrStock] : []),
+                ].join(' '),
+              },
+              ...understood(question, blocking),
+            ]),
+      ...whatToAsk(
+        isLacking ? closestTo(question) : measures,
+        context,
+        day && !another ? dayIn(day)?.month : undefined,
+      ),
     ],
     links: linksToNamed(question, context),
   };
 }
+
+/** What the site has about the same product or the same activity. */
+const closestTo = (question: TaggedQuestion): string[] =>
+  unique(spansOf(question, 'measure').flatMap(({ value }) => value.ids)).slice(0, 5);
 
 /** What a day, a week or a part of a month says, when that is what stood in the way. */
 const dayIn = ({ span }: LeftOver) =>

@@ -12,6 +12,7 @@ import type {
   TaggedQuestion,
   Token,
 } from '../contract.ts';
+import { namesQuantity } from '../lexicon/roots.ts';
 import { spansOf } from '../taggers/span.ts';
 import { confidence } from './confidence.ts';
 import { asksMeaning, asksWho, wordsOf, type Passage } from './passages.ts';
@@ -100,12 +101,38 @@ export function isForOthers(question: TaggedQuestion): boolean {
 }
 
 /**
+ * "Diesel exports in 2026", whether or not the site has them: a product, what is counted of it and a
+ * time. The words, without the time.
+ */
+export function figureNamed(question: TaggedQuestion): Token[] | undefined {
+  const { tokens, spans } = question;
+  const periods = spansOf(question, 'period');
+  const isTime = ({ index }: Token) => periods.some((span) => span.tokens.includes(index));
+  const named = tokens.filter(
+    (token) => (saysSomething(token) || namesQuantity(token.text)) && !isTime(token),
+  );
+  const isNamed = ({ index, text }: Token) =>
+    namesQuantity(text) ||
+    spans.some(
+      ({ type, tokens: own }) => /^(measure|entity|topic)$/.test(type) && own.includes(index),
+    );
+  return periods.some(({ value }) => /^(month|span)$/.test(value.form)) &&
+    named.some(({ text }) => namesQuantity(text)) &&
+    named.every(isNamed) &&
+    !tokens.some(({ text }) => asksDay.test(text)) &&
+    !spansOf(question, 'question').some(({ value }) => /^(meaning|why|who|when)$/.test(value.word))
+    ? named
+    : undefined;
+}
+
+/**
  * "Crude oil production in June 2026 for the royalty return", "how much gas is flared by NNPC": a
  * figure is asked for, and not a day, a reason or a meaning. No text has that figure, and another
  * one that stands in a text would pass for the answer.
  */
 export function asksForFigure(question: TaggedQuestion): boolean {
   const { tokens } = question;
+  if (figureNamed(question)) return true;
   const names = spansOf(question, 'entity').filter(({ value }) => textKinds.includes(value.kind));
   const isInName = (own: readonly number[]) =>
     names.some(
