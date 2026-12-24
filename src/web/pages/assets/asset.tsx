@@ -325,33 +325,32 @@ const Evidence = ({ documents }: Pick<AssetProps, 'documents'>) => (
       </>
     }
   >
-    <Table
-      caption="The documents that support this record"
-      phones="stack"
-      rows={documents.map((document, index) => ({ ...document, index }))}
-      rowId={({ index }) => String(index)}
-      columns={[
-        {
-          head: 'Source',
-          plain: true,
-          cell: ({ name, url, link }) => <SourceLink name={name} url={url} link={link} />,
-          below: ({ id, publisher }) => (
-            <>
-              {publisher}.{' '}
-              <span class="assets-about">
-                <SiteLink to={`sources/${id}`}>About this source</SiteLink>
-              </span>
-            </>
-          ),
-        },
-        {
-          head: 'What it supports',
-          cell: ({ supports }) => supports,
-          below: ({ locator }) => locator && upperFirst(formatLocator(locator)),
-        },
-        { head: 'Date', small: true, cell: ({ date }) => date },
-      ]}
-    />
+    <div class="assets-evidence">
+      <Table
+        caption="The documents that support this record"
+        phones="stack"
+        rows={documents.map((document, index) => ({ ...document, index }))}
+        rowId={({ index }) => String(index)}
+        columns={[
+          {
+            head: 'Source',
+            plain: true,
+            cell: ({ name, url, link }) => <SourceLink name={name} url={url} link={link} />,
+            below: ({ id, publisher }) => (
+              <>
+                {publisher}. <SiteLink to={`sources/${id}`}>About this source</SiteLink>
+              </>
+            ),
+          },
+          {
+            head: 'What it supports',
+            cell: ({ supports }) => supports,
+            below: ({ locator }) => locator && upperFirst(formatLocator(locator)),
+          },
+          { head: 'Date', small: true, cell: ({ date }) => date },
+        ]}
+      />
+    </div>
   </Section>
 );
 

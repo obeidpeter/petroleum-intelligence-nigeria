@@ -28,10 +28,6 @@
   padding-block: 4px;
 }
 @media (max-width: 44.999em), (pointer: coarse) {
-  /* On its line it stands below the link to the document, and above words. */
-  .assets-about a {
-    padding-block: 4px 22px;
-  }
   .assets-alone a {
     padding-block: 13px;
   }
@@ -39,5 +35,16 @@
   .assets-map-link a,
   .assets-side-more a {
     padding-block: 12px;
+  }
+}
+/* The link to the page of the source stands below the one to the document. */
+@media (pointer: coarse) {
+  .assets-evidence .table-below a {
+    padding-block: 4px 14px;
+  }
+}
+@media (max-width: 44.999em) {
+  .assets-evidence .table-below a {
+    padding-block: 4px 22px;
   }
 }
