@@ -41,6 +41,8 @@ export interface Problem {
   message: string;
   /** Names the line in the log that belongs to an error. */
   requestId?: string | undefined;
+  /** The path of the page whose form was sent, such as "/ask". */
+  form?: string | undefined;
 }
 
 export interface PageAddress {

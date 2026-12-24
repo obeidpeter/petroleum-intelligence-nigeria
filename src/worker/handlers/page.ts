@@ -1,3 +1,4 @@
+import { tooLongQuestion } from '../../shared/asking.ts';
 import { dateInLagos } from '../../shared/today.ts';
 import { answerFor } from '../assistant.ts';
 import { cacheControl } from '../headers.ts';
@@ -13,7 +14,9 @@ const maxFormBytes = 8000;
 /** Answers the address of a page with its HTML. */
 export const page: Handler = async (context) => {
   const { request, url, data, pages, client, files, version, now } = context;
-  const form = request.method === 'POST' ? await readForm(request, maxFormBytes) : undefined;
+  // Every form that a page sends with POST asks a question.
+  const form =
+    request.method === 'POST' ? await readForm(request, maxFormBytes, tooLongQuestion) : undefined;
   const moment = now();
   const sizeOf = (path: string) => (Object.hasOwn(files, path) ? files[path]?.size : undefined);
   const result = pages.renderPage(url, data, moment, {

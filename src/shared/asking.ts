@@ -9,6 +9,24 @@ export const longestQuestion = 420;
 /** The end of a question often holds what narrows it down, so nothing is left out of it. */
 export const tooLongQuestion = `This question is too long. The assistant reads ${longestQuestion} characters at most, so ask in fewer words, or ask one thing at a time.`;
 
+/**
+ * A question as it is shown, sent and cited. Signs that nobody sees are taken out: one of them turns
+ * the text after it round, and a question of nothing else would look empty.
+ */
+export const cleanQuestion = (text: string): string =>
+  text
+    .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu, '')
+    .replace(/[\p{Cc}\s]+/gu, ' ')
+    .trim();
+
+/** Why the page does not ask a question that was typed, sent with a form or read from a link. */
+export const problemWith = (question: string): string | undefined =>
+  !question
+    ? 'Type a question first.'
+    : question.length > longestQuestion
+      ? tooLongQuestion
+      : undefined;
+
 /** The address that asks a question when it is opened: "/ask#q=What%20is%20a%20barrel%3F". */
 export const askAddress = (question: string): string =>
   linkAddress(
@@ -27,7 +45,7 @@ export function questionIn(hash: string): string | undefined {
   } catch {
     // Somebody wrote a lone "%" by hand. The words can be read all the same.
   }
-  return question.trim() || undefined;
+  return cleanQuestion(question) || undefined;
 }
 
 const beginnings =

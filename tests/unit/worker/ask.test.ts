@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { AskResponse } from '../../../src/assistant/contract.ts';
 import type { SiteData } from '../../../src/shared/types.ts';
 import { prepare } from '../../../src/worker/assistant.ts';
-import { makeWorker } from '../../fixtures/worker.ts';
+import { makeWorker, pages } from '../../fixtures/worker.ts';
 
 const worker = makeWorker();
 const send = (body: BodyInit | null, headers: Record<string, string> = {}, asked = worker) =>
@@ -189,12 +189,36 @@ test('nothing in a request chooses the day or who may ask', async () => {
     );
 });
 
+/** A worker whose page asks the assistant what the form says, as /ask does. */
+const asking = (changes: Parameters<typeof makeWorker>[0] = {}) =>
+  makeWorker({
+    ...changes,
+    pages: {
+      ...pages,
+      renderPage: (_url, _data, _now, { form, ask: answerTo }) => ({
+        kind: 'page',
+        html: () => JSON.stringify(answerTo?.(form?.get('q') ?? '')),
+      }),
+    },
+  });
+const sendForm = (asked: ReturnType<typeof makeWorker>, q: string) =>
+  asked.fetch(
+    new Request('https://site.example/form', {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html' },
+      body: new URLSearchParams({ q }).toString(),
+    }),
+  );
+
 test('no question is logged, neither with an answer nor when the assistant fails', async (t) => {
   const lines: unknown[][] = [];
   for (const name of ['error', 'warn', 'log', 'info', 'debug'] as const)
     t.mock.method(console, name, (...line: unknown[]) => void lines.push(line));
-  for (const text of ['What was oil in Private Village?', 'Private words', '???'])
+  for (const text of ['What was oil in Private Village?', 'Private words', '???']) {
     await send(JSON.stringify({ question: text }));
+    const { kind } = JSON.parse(await (await sendForm(asking(), text)).text()) as AskResponse;
+    assert.ok(kind);
+  }
   assert.deepEqual(lines, []);
 
   const secret = 'private oil production';
@@ -218,4 +242,12 @@ test('no question is logged, neither with an answer nor when the assistant fails
   const { route, error, places } = JSON.parse(line) as Record<string, unknown>;
   assert.deepEqual([route, error], ['/api/ask', 'TypeError']);
   assert.match(String(places), /^\S.* \d+:\d+/);
+
+  // The page with the form asks the assistant in the same way.
+  const page = await sendForm(asking({ data }), secret);
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /not_covered/);
+  assert.equal(lines.length, 2);
+  assert.doesNotMatch(String(lines[1]), /\n|private|oil/);
+  assert.equal((JSON.parse(String(lines[1])) as { route: string }).route, '/form');
 });

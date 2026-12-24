@@ -43,7 +43,9 @@ export function failure(
   const { message, requestId } = problem;
   if (isOpened(request) && !isMachineFolder(url.pathname))
     try {
-      const page = pages.renderProblem(url, data, now(), { files: client }, problem);
+      const found = request.method === 'POST' ? pages.findPage(url.pathname) : undefined;
+      const shown = { ...problem, form: found?.acceptsForm ? found.pattern : undefined };
+      const page = pages.renderProblem(url, data, now(), { files: client }, shown);
       return html(page, status, headers);
     } catch {
       // The page for errors fails as well, so the reader gets the words alone.

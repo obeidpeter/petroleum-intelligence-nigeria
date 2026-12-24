@@ -25,11 +25,15 @@ export async function readJsonObject(
   return value as Record<string, unknown>;
 }
 
-/** Reads the fields of a form that a page of this site has sent, of at most `maxBytes`. */
-export async function readForm(request: Request, maxBytes: number): Promise<URLSearchParams> {
+/** Reads the fields of a form that a page of this site has sent, in the same way. */
+export async function readForm(
+  request: Request,
+  maxBytes: number,
+  tooLong?: string,
+): Promise<URLSearchParams> {
   if (mediaType(request) !== 'application/x-www-form-urlencoded')
     throw new Refusal('This address accepts only the form on its page.', 415);
-  return new URLSearchParams(await readText(request, maxBytes));
+  return new URLSearchParams(await readText(request, maxBytes, tooLong));
 }
 
 /** "application/json; charset=utf-8" is JSON; "text/plain; note=application/json" is not. */
