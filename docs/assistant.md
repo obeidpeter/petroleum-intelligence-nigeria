@@ -345,7 +345,7 @@ Every other word stops the reply. Few words are free anywhere, such as "the" and
 
 - **Only for rules, licences, dates and businesses.** For a question that asks for a figure, the figure of a text would pass for the answer.
 - **Never a line of a fee table, and never a reason not to start.** The fee of a new outlet would pass for that of a renewal, and "no fleet wants it" is a condition and no fact.
-- **When an amount is asked for** and the text has one, its title has to have two words of the question.
+- **When an amount is asked for**, the title of the text has a word of the question. Where the question names a term and the text has an amount, it has two of them: a text about the hydrocarbon tax mentions prospecting licences, and its 30% is not their price.
 - A text needs two words that say something. A month, a number and "not" are in many texts.
 
 `closest.test.ts` has examples of each. Before a limit there is changed, look at what the refusals of all practice questions show.

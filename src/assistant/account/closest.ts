@@ -38,6 +38,7 @@ export function closestTexts(q: TaggedQuestion, ctx: Context): Closest | undefin
   const saysMuch = (at: number) =>
     !times.has(at) && !q.tokens[at]!.number && !denying.has(q.tokens[at]!.text);
   const isAmount = hasWord(q.tokens, asksAmount);
+  const hasSubject = spansOf(q, 'entity').some(({ value }) => value.kind === 'term');
   const isNear = (passage: Passage) => {
     const { isClear, isVague, score, near, titled, part, text, rest } = passage;
     const hasAmount = /[₦%$]/.test(`${text} ${rest}`);
@@ -48,7 +49,7 @@ export function closestTexts(q: TaggedQuestion, ctx: Context): Closest | undefin
       // The fee for a new outlet would pass for that of a renewal, and so would the amount in a text
       // about another subject.
       part.role !== 'fee' &&
-      !(isAmount && titled.filter(saysMuch).length < (hasAmount ? 2 : 1)) &&
+      !(isAmount && titled.filter(saysMuch).length < (hasAmount && hasSubject ? 2 : 1)) &&
       !isCondition(passage)
     );
   };
