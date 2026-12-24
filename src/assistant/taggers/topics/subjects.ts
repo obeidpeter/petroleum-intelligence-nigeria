@@ -235,7 +235,7 @@ export const subjects: readonly Subject[] = [
       `${motorFuel}|gas|lpg|cng & ${prices}|(sell|sold|go|going) (for|at)(?! _1 <month>)|is sell|(how much|\\d+) naira|how much(?= (now |today )?$)|how much (is|be|are|was|na|for|to (buy|fill|refill))(?! your)|pay _1 for`,
       `cylinder|\\d+(\\.\\d+)? kg|refill & ${prices}|how much`,
     ],
-    not: 'control|set|fix|publish|fee|levy|tax|penalty|fine|sector|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _2 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
+    not: '(left|remain|remaining|is|be) (in|inside|for) (my|the|a|our) cylinder|control|set|fix|publish|fee|levy|tax|penalty|fine|sector|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _2 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
   },
   {
     id: 'demand',

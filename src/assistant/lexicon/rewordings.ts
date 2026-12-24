@@ -58,6 +58,11 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     `${fuel} (?:that )?(?:is |was )?(?:made|refined) (?:in|inside|within) nigeria`,
   ],
   [
+    'crude received by refineries',
+    `(?:crude oil|crude) (?:that |which )?(?:do |does |did |is |was )?(?:the |${local} )*refineries (?:get|got|receive|received|take|took|were given)`,
+    `(?<=(?:less|minus) )what (?:the |${local} )*refineries (?:get|got|receive|received|take|took|were given)`,
+  ],
+  [
     'domestic $1 as a share of $1 supply',
     `(?:share|percentage|proportion|percent) of (?:the )?${fuel}(?: supply)? (?:that )?(?:is |was |comes? |came |coming |supplied )*(?:from|by) (?:the )?${local} (?:refineries|plants|production)`,
   ],
