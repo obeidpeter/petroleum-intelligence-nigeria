@@ -68,15 +68,15 @@ function suggest(box: HTMLElement, input: HTMLInputElement) {
 
   function show({ results, readAs }: Findings) {
     const typed = words();
+    const canAsk = isQuestion(typed);
     const note = readAs
       ? `Suggestions for “${readAs}”`
-      : results.length
+      : results.length || canAsk
         ? ''
         : `Nothing found for “${typed}” so far`;
     hits.replaceChildren();
     if (note) add(hits, 'p', { class: 'find-box-note' }, note);
     const listbox = addListbox();
-    const canAsk = isQuestion(typed);
     listbox.hidden = !results.length && !canAsk;
     if (canAsk) {
       const option = add(listbox, 'a', { href: askAddress(typed) });
@@ -112,6 +112,8 @@ function suggest(box: HTMLElement, input: HTMLInputElement) {
     const typed = words();
     if (typed.length < leastLetters) return close();
     request?.abort();
+    // An address stands in logs, and a question belongs in none. The page /ask answers it.
+    if (isQuestion(typed)) return show({ results: [] });
     const current = (request = new AbortController());
     try {
       const findings = known.get(typed) ?? (await fetchFindings(typed, current.signal));
