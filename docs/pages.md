@@ -239,7 +239,7 @@ It fills its place, so give the place a height, and `height: auto` on paper. `sh
 
 Only the list, the count and the notices are put in place. What else depends on a filter, such as a sentence above the list, goes into the element with the results.
 
-With `purpose="choices"` the same form changes a whole page, as on the page of a business: its texts, steps and sums stand in the element with the results. A group of boxes that begins with one ticked needs `otherwise={{ name, value }}` in `CheckBoxes`, which is sent when none is ticked. What an island keeps behind the "#" of the address stays there after a change.
+With `purpose="choices"` the same form changes a whole page, as on the page of a business: its texts, steps and sums stand in the element with the results. A group of boxes that begins with one ticked needs `otherwise={{ name, value }}` in `CheckBoxes`, which is sent when none is ticked. What an island keeps behind the "#" of the address, such as `#quotes=land:5`, stays there after a change.
 
 ## Islands
 
