@@ -60,9 +60,23 @@ export function checkTables({ tables, fees, releases, sources }: Parsed, report:
       if (covers && months && (months.to < covers.from || covers.to < months.from))
         tell(`rowReleases[${index}]`, `"${rowReleases?.[index]}" does not cover ${name}`);
     });
-    table.columns.forEach(({ series }, index) => {
+    table.columns.forEach(({ series, releases: files }, index) => {
       if (series !== undefined && !table.rows.every(([name]) => isPeriod(String(name))))
         tell(`columns[${index}].series`, 'needs rows that are named by months, such as 2025-01');
+      if (!files) return;
+      const field = `columns[${index}].releases`;
+      if (index === 0)
+        tell(field, 'belongs to a column with figures, not to the names of the rows');
+      if (series !== undefined || rowReleases)
+        tell(field, `says the same as ${series === undefined ? 'rowReleases' : 'series'}`);
+      if (files.length === 1 && files[0] === table.release)
+        tell(field, 'names only the release of the table; leave it out');
+      checkUnique(files, (at, id) => tell(`${field}[${at}]`, `"${id}" is named twice`));
+      files.forEach((id, at) => {
+        const covers = releases.find((release) => release.id === id)?.covers;
+        if (covers && (from < covers.from || covers.to < to))
+          tell(`${field}[${at}]`, `"${id}" covers ${covers.from} to ${covers.to} only`);
+      });
     });
     checkUnique(
       table.columns.map((column) => column.id),

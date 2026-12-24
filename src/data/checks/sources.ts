@@ -129,7 +129,10 @@ function checkSingles(
   }
   for (const table of data.tables) {
     const { id, title, shortTitle, aliases, columns, rows, source, release } = table;
-    const files = [release, ...(table.rowReleases ?? [])];
+    const files = [
+      ...[release, ...(table.rowReleases ?? [])],
+      ...columns.flatMap(({ releases = [] }) => releases),
+    ];
     const beside = data.series.filter((series) =>
       columns.some((item) => item.series === series.id),
     );

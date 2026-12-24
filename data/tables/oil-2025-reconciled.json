@@ -8,17 +8,22 @@
   "description": "This table shows the two sets of figures that NUPRC published for each month of 2025: its monthly production table, which the oil series on this site use, and the reconciled figures in its 2025 annual report.",
   "method": "All figures are national daily averages. Condensate in the monthly table is its blended and unblended condensate added together. The last row is for the whole year: averages weighted by the days in each month. The difference is the monthly figure less the reconciled one, as a percentage of the reconciled one. For the year it is worked out from the two averages.",
   "notes": [
-    "The columns headed “monthly table” come from NUPRC’s production table for 2025, not from the annual report. The site lists that table as a source of its own, “NUPRC oil production, January to December 2025”.",
+    "The columns headed “monthly table” come from NUPRC’s production table for 2025, and the reconciled ones from its annual report. The difference is worked out from both.",
     "The monthly table gives 36.0% more condensate for the year than the annual report, 1.5% less crude oil and 1.7% more in total. The documents read do not explain the gap."
   ],
   "lastRow": "year",
   "columns": [
-    { "id": "month", "label": "Month", "type": "text" },
+    {
+      "id": "month",
+      "label": "Month",
+      "type": "text"
+    },
     {
       "id": "crude-monthly",
       "label": "Crude oil, monthly table",
       "type": "number",
-      "unit": "kb/d"
+      "unit": "kb/d",
+      "releases": ["nuprc-oil-2025"]
     },
     {
       "id": "crude-reconciled",
@@ -30,7 +35,8 @@
       "id": "condensate-monthly",
       "label": "Condensate, monthly table",
       "type": "number",
-      "unit": "kb/d"
+      "unit": "kb/d",
+      "releases": ["nuprc-oil-2025"]
     },
     {
       "id": "condensate-reconciled",
@@ -42,13 +48,15 @@
       "id": "condensate-difference",
       "label": "Difference in condensate",
       "type": "number",
-      "unit": "%"
+      "unit": "%",
+      "releases": ["nuprc-oil-2025", "nuprc-annual-report-2025"]
     },
     {
       "id": "total-monthly",
       "label": "Oil and condensate, monthly table",
       "type": "number",
-      "unit": "kb/d"
+      "unit": "kb/d",
+      "releases": ["nuprc-oil-2025"]
     },
     {
       "id": "total-reconciled",
@@ -73,6 +81,9 @@
     ["Year 2025", 1453.172, 1475.882, 189.678, 139.462, 36, 1642.85, 1615.344]
   ],
   "release": "nuprc-annual-report-2025",
-  "covers": { "from": "2025-01", "to": "2025-12" },
+  "covers": {
+    "from": "2025-01",
+    "to": "2025-12"
+  },
   "checkedOn": "2026-12-23"
 }

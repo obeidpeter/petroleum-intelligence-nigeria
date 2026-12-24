@@ -142,6 +142,13 @@ const withLastRow = (lastRow: NonNullable<Entity.Table['lastRow']>, counts: numb
     columns: [table.columns[0]!, { id: 'count', label: 'Number', type: 'number' }],
     rows: counts.map((count, index) => [`Type ${index}`, count]),
   });
+/** Gives a table with a file for each row a file for a column in its place. */
+const withoutRowReleases = (files: Parameters<typeof change>[0]) =>
+  change<Entity.Table>(files, `tables/${table.id}.json`, (item) => {
+    delete item.rowReleases;
+    item.covers = { from: '2025-01', to: '2025-01' };
+    item.columns[1]!.releases = ['oil-2024'];
+  });
 /** Makes a table by month, with the figures of a series, from two releases. */
 function byMonth(item: Entity.Table) {
   delete item.asOf;
@@ -959,6 +966,29 @@ const faults: Fault[] = [
     'a column that repeats a series in rows that are not months',
     withTable((item) => (item.columns[1]!.series = 'crude')),
     /columns\[1\]\.series: needs rows that are named by months/,
+  ],
+  [
+    'a column from an unknown file',
+    withTable((item) => (item.columns[1]!.releases = ['nothing'])),
+    /columns\[1\]\.releases\[0\]: unknown release "nothing"/,
+  ],
+  [
+    'a column from the file of the table',
+    withTable((item) => (item.columns[1]!.releases = [release.id])),
+    /columns\[1\]\.releases: names only the release of the table/,
+  ],
+  [
+    'a file for the names of the rows',
+    withTable((item) => (item.columns[0]!.releases = ['oil-2024', release.id])),
+    /columns\[0\]\.releases: belongs to a column with figures/,
+  ],
+  [
+    'a column with a file of other months',
+    (files) => {
+      withRowReleases(['oil-2024', release.id])(files);
+      withoutRowReleases(files);
+    },
+    /columns\[1\]\.releases\[0\]: "oil-2024" covers 2024-01 to 2024-12 only/,
   ],
   [
     'a total that does not add up',

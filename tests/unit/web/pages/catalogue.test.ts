@@ -218,6 +218,28 @@ test('the files of the publisher have their address and their checksum', async (
   }
 });
 
+test('a table from two documents names both, each with the columns that it gives', async () => {
+  const mixed = tables.filter(({ columns }) => columns.some((column) => column.releases));
+  assert.ok(mixed.length);
+  for (const { id, columns, release } of mixed) {
+    const page = await site.open(`/catalogue/${id}`);
+    const [files, citation] = [page.text('#publisher-files'), page.text('#dataset-citation')];
+    const used = new Set([release, ...columns.flatMap((column) => column.releases ?? [])]);
+    assert.ok(used.size > 1);
+    for (const file of releases.filter((item) => used.has(item.id))) {
+      assert.ok(files.includes(file.sha256), `${id}: ${file.id}`);
+      assert.ok(page.text('main').includes(sourceOf(file.source).shortLabel), `${id}: ${file.id}`);
+      const given = columns
+        .slice(1)
+        .filter((column) => (column.releases ?? [release]).join() === file.id)
+        .map(({ label }) => `“${label}”`);
+      assert.ok(given.length);
+      for (const text of [files, citation])
+        for (const name of given) assert.ok(text.includes(name), `${id}: ${name}`);
+    }
+  }
+});
+
 test('the figure of a month without one is not written as zero, and the page says why', async () => {
   const item = series.find(({ observations }) =>
     observations.some(({ status }) => status === 'missing'),

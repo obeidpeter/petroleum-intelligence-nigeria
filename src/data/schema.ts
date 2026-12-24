@@ -734,6 +734,11 @@ export const tableSchema = z
           unit: optional(text),
           /** The figures repeat this series, so its source and its files count for them. */
           series: optional(id),
+          /**
+           * The releases that this column is from, when it is not from that of the table alone. A
+           * column that the site works out from two of them names both.
+           */
+          releases: optional(z.array(id).min(1)),
         }),
       )
       .min(2),

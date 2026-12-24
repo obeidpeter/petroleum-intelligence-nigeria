@@ -109,15 +109,16 @@ export function originCells(data: SiteData, sourceId: string, releaseId?: string
 }
 
 /**
- * The same cells for one row of a table. A row with figures of several publishers names each of
- * them, in the order of the columns, and the earliest day of a check.
+ * The same cells for one row of a table. A row with figures of several publishers or files names
+ * each of them, in the order of the columns, and the earliest day of a check.
  */
 export function originCellsOfRow(data: SiteData, table: Entity.Table, index: number): string[] {
   const { columns, rows, source, release, rowReleases } = table;
   const own = originCells(data, source, rowReleases?.[index] ?? release);
   const row = rows[index] ?? [];
-  const cells = columns.flatMap(({ series: id }, column) => {
+  const cells = columns.flatMap(({ series: id, releases }, column) => {
     if (column === 0 || row[column] == null) return [];
+    if (releases) return releases.map((file) => originCells(data, source, file));
     const series = data.series.find((item) => item.id === id);
     if (!series) return [own];
     const month = series.observations.find(({ period }) => period === row[0]);

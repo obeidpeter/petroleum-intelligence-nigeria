@@ -88,9 +88,16 @@ export function nameSources(site: Site, main: string, ids: readonly string[]): N
 export const nameUses = (rules: readonly SourceRule[]): string =>
   [...new Set(rules.map(({ use }) => use))].join('; ');
 
-/** A citation of every document, with what is cited in the first one. */
-export const citationOf = (site: Site, { sources }: Origin, statement: string): string =>
-  citeAll(
-    [...new Set(sources)].map((source) => sourceForChart(site, source)),
-    statement,
-  ).join(' ');
+/** A citation of every document, with what is cited in the first one, and what each of them gives. */
+export const citationOf = (
+  site: Site,
+  { sources }: Origin,
+  statement: string,
+  given: ReadonlyMap<string, string> = new Map(),
+): string =>
+  [...new Set(sources)]
+    .flatMap((source, index) => {
+      const statements = [index === 0 ? statement : '', given.get(source) ?? ''].filter(Boolean);
+      return citeAll([sourceForChart(site, source)], statements.join('. '));
+    })
+    .join(' ');

@@ -1,11 +1,17 @@
-import { formatDate, formatNumber } from '../../../shared/format.ts';
+import { formatDate, formatList, formatNumber } from '../../../shared/format.ts';
 import { originOfTable } from '../../../shared/origins.ts';
 import { formatPeriod, formatPeriodSpan, isPeriod } from '../../../shared/periods.ts';
 import { spellOutUnit } from '../../../shared/units.ts';
 import { newestFirst, publisherFile } from '../../components/publisher-files/files.ts';
 import type { PageRequest } from '../../lib/page.ts';
-import type { RecordOf } from '../../lib/site.ts';
-import { citationOf, textOf, type DatasetFiles, type DatasetText } from './dataset.ts';
+import type { RecordOf, Site } from '../../lib/site.ts';
+import {
+  citationOf,
+  textOf,
+  type DatasetFiles,
+  type DatasetText,
+  type NamedSources,
+} from './dataset.ts';
 import { downloadsOf, isLinkOnly } from './files.ts';
 
 type Table = RecordOf<'tables'>;
@@ -47,6 +53,7 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
   const units = new Set(columns.flatMap(({ unit }) => unit ?? []));
   return {
     ...text,
+    sources: [...text.sources, ...besideThem(site, table, text.sources)],
     time,
     isOneDay: !covers,
     checkedOn,
@@ -64,9 +71,35 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
     repeats: columns.flatMap(({ label, series }) =>
       series ? [{ column: label, id: series, name: site.get('series', series).name }] : [],
     ),
-    publisherFiles: newestFirst(origin.releases).map((release) => publisherFile(release)),
-    citation: citationOf(site, origin, `${title}, ${covers ? time : `as of ${time}`}`),
+    publisherFiles: newestFirst(origin.releases).map((release) => {
+      const file = publisherFile(release);
+      const given = columnsFrom(table, release.id);
+      return given ? { ...file, note: [file.note, `${given}.`].filter(Boolean).join(' ') } : file;
+    }),
+    citation: citationOf(
+      site,
+      origin,
+      `${title}, ${covers ? time : `as of ${time}`}`,
+      new Map(origin.releases.map(({ id: file, source }) => [source, columnsFrom(table, file)])),
+    ),
   };
+}
+
+/** The documents that single columns are from, beside the ones that are named already. */
+const besideThem = (site: Site, { columns }: Table, named: NamedSources) =>
+  [
+    ...new Set(
+      columns.flatMap(({ releases = [] }) => releases).map((id) => site.get('releases', id).source),
+    ),
+  ]
+    .filter((id) => named.every((source) => source.id !== id))
+    .map((id) => ({ id, label: site.get('sources', id).shortLabel }));
+
+/** Which columns a file gives, when the columns of a table are from several: 'Columns “A” and “B”'. */
+function columnsFrom({ columns, release }: Table, file: string): string {
+  if (!columns.some(({ releases }) => releases)) return '';
+  const own = columns.slice(1).filter(({ releases = [release] }) => releases.join() === file);
+  return `${own.length === 1 ? 'Column' : 'Columns'} ${formatList(own.map(({ label }) => `“${label}”`))}`;
 }
 
 type Value = Table['rows'][number][number];

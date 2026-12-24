@@ -326,6 +326,29 @@ test('a table from several files says for each row which file it is from', () =>
   );
 });
 
+test('a table names the files of its columns, and the rows name them in the same order', () => {
+  const data = makePublished();
+  data.releases.push({
+    ...release,
+    id: 'gas-review',
+    title: 'Gas review',
+    fileUrl: 'https://publisher.example/gas-review.pdf',
+    sha256: 'c'.repeat(64),
+    retrievedOn: '2025-03-01',
+  });
+  data.tables[0]!.columns[1]!.releases = ['gas-review', release.id];
+  const files = publishFiles(data);
+  assert.deepEqual(files.get('/data/v1/tables/gas-buyers.csv')?.split('\r\n').slice(1, 3), [
+    '"Power","60","2025-03-01","","Test publisher, Gas review; Test publisher, Gas report, first quarter","https://publisher.example/gas-review.pdf; https://publisher.example/gas-q1.pdf","2025-03-01"',
+    '"Homes ""and"" shops","","2025-03-01","","Test publisher, Gas report, first quarter","https://publisher.example/gas-q1.pdf","2025-04-01"',
+  ]);
+  const { releases } = json(files, 'tables/gas-buyers.json');
+  assert.deepEqual(
+    (releases as Entity.Release[]).map(({ id }) => id),
+    ['gas-q1', 'gas-review'],
+  );
+});
+
 test('a JSON file has the description, the credit and the files of the publisher', () => {
   const files = publishFiles(makePublished());
   const { observations, releases, sources, credit, rule, unit } = json(files, 'series/gas.json');

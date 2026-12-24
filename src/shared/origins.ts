@@ -54,7 +54,10 @@ const joinOrigins = (all: readonly Origin[]): Origin => ({
   ],
 });
 
-/** The same for a table. The series that its columns repeat come first, for the months it shows. */
+/**
+ * The same for a table. The series that its columns repeat come first, for the months it shows, and
+ * the files of single columns last.
+ */
 export function originOfTable(
   data: Records,
   { source, release, rowReleases = [], columns, rows }: Omit<Table, 'id'>,
@@ -66,5 +69,9 @@ export function originOfTable(
     const observations = series.observations.filter(({ period }) => months.has(period));
     return [originOfSeries(data, { source: series.source, observations })];
   });
-  return joinOrigins([...beside, originOf(data, source, [release, ...rowReleases])]);
+  const own = originOf(data, source, [release, ...rowReleases]);
+  const files = columns.flatMap(({ releases = [] }) => releases);
+  // One by one, so that they come in the order of the columns.
+  const others = files.map((id) => originOf(data, source, [id]));
+  return joinOrigins([...beside, own, ...others]);
 }
