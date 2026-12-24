@@ -14,6 +14,7 @@ import {
   textBlock,
   timeOf,
   titleOf,
+  titleTime,
   type Part,
 } from '../figures.ts';
 import type { Request } from './read.ts';
@@ -64,7 +65,7 @@ export function sideBySide(
   return replyOf(parts, context, {
     title: isShort
       ? `${titleOf(shown)}${lacking.length ? `; no figure for ${namesOf(lacking, 'or')}` : ''}`
-      : headline(names, time ?? formatPeriods(results.flatMap(({ used }) => used))),
+      : headline(names, titleTime(parts) ?? formatPeriods(results.flatMap(({ used }) => used))),
     reading,
     operation,
     blocks: [

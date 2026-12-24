@@ -100,7 +100,7 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
     title: shown.length
       ? upperFirst([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
       : headline(`No result for ${names}`, when),
-    reading: headline(`${listOf(words)}: ${names}`, when || formatPeriods(months)),
+    reading: headline(`${listOf(words).toLowerCase()}: ${names}`, when || formatPeriods(months)),
     operation: findings[0]?.name ?? 'list',
     blocks: [
       ...findings.flatMap(({ part, blocks }) => (missing.has(part) ? [] : blocks)),
