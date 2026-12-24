@@ -85,9 +85,10 @@ export function sourceForChart(site: Site, id: string): ChartSource {
 }
 
 /**
- * The parts of a total in the newest month in which the total has a figure, or in the given one. In
- * the unit of the publisher, so that what its rounding leaves over can be seen. A part without a
- * figure says so. Undefined when there is no such month.
+ * The parts of a total in the newest month in which the total has a figure, or in the given one, in
+ * the unit of every other page. The figures of the publisher stand below them, and what its rounding
+ * leaves over comes from those. A part without a figure says so. Undefined when there is no such
+ * month.
  */
 export function partsProps(
   site: Site,
@@ -96,28 +97,36 @@ export function partsProps(
   const total = measureOf(site, wish.total);
   const newest = latestPeriod(total.months);
   const month = wish.month ?? newest;
-  const monthOf = ({ months }: ShownMeasure) => {
-    const own = months.find(({ period }) => period === month);
-    return own && { ...own, value: own.published ?? own.value };
-  };
+  const monthOf = ({ months }: ShownMeasure) => months.find(({ period }) => period === month);
+  const printedOf = (own: ReturnType<typeof monthOf>) => own?.published ?? own?.value ?? 0;
   const whole = monthOf(total);
   if (!month || !whole || whole.value === null) return undefined;
   const measures = wish.parts.map((name) => measureOf(site, name));
   const parts = measures.map(monthOf);
-  const { unit, digits } = total.published ?? total;
-  const rest = restOf(
-    parts.map((part) => part?.value ?? 0),
-    whole.value,
-    digits,
-  );
+  const { unit, digits, published } = total;
+  const rest = restOf(parts.map(printedOf), printedOf(whole), (published ?? total).digits);
+  const asPrinted = (own: ReturnType<typeof monthOf>) =>
+    published && own?.published !== undefined ? { printed: own.published } : {};
   const data: BarsData = {
     ...{ title: `${wish.title}, ${formatPeriod(month)}`, of: 'Part', unit, digits },
+    ...(published ? { printed: published } : {}),
     bars: measures.map(({ id, name }, index) => {
       const { value = null, status = 'missing' } = parts[index] ?? {};
-      return { name, value, status, line: lineOf(id) };
+      return { name, value, status, line: lineOf(id), ...asPrinted(parts[index]) };
     }),
-    total: { name: total.name, value: whole.value, status: whole.status },
-    ...(rest ? { rest } : {}),
+    total: { name: total.name, value: whole.value, status: whole.status, ...asPrinted(whole) },
+    ...(rest
+      ? {
+          rest: published
+            ? {
+                name: rest.name,
+                // "+ 0" turns a rounded −0 into 0.
+                value: Number(((rest.value / printedOf(whole)) * whole.value).toFixed(digits)) + 0,
+                printed: rest.value,
+              }
+            : rest,
+        }
+      : {}),
   };
   const sources = [whole, ...parts].flatMap((part) => part?.sources ?? []);
   return { ...barsProps(site, { id: wish.id, data, sources }), month };

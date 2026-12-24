@@ -74,13 +74,24 @@ test('the parts of the gas and what is left over make up the total', () => {
   for (const { period } of known) {
     const props = partsProps(site, { id: 'a', title: 'Gas', total, parts, month: period });
     assert.ok(props, period);
-    const { bars, total: whole, rest } = props.data;
+    const { unit, digits, printed, bars, total: whole, rest } = props.data;
+    const { display } = series(total);
+    assert.deepEqual(
+      [unit, digits, printed?.unit],
+      [display.unit, display.digits, series(total).unit],
+    );
     parts.forEach((id, index) => {
       const own = series(id).observations.find((month) => month.period === period);
-      assert.equal(bars[index]?.value, own?.value ?? null, `${id} ${period}`);
+      const bar = bars[index];
+      assert.equal(bar?.printed ?? null, own?.value ?? null, `${id} ${period}`);
+      const average = own?.value ? own.value / 1000 / daysIn(period) : own?.value;
+      assert.ok(Math.abs((bar?.value ?? 0) - (average ?? 0)) < 1e-9, `${id} ${period}`);
     });
-    const sum = bars.reduce((all, { value }) => all + (value ?? 0), 0) + (rest?.value ?? 0);
-    assert.ok(Math.abs(sum - (whole?.value ?? NaN)) < 0.001, period);
+    // The volumes add up, and so do the daily averages, but for what is left out by rounding.
+    const sumOf = (figure: 'value' | 'printed') =>
+      [...bars, ...(rest ? [rest] : [])].reduce((all, bar) => all + (bar[figure] ?? 0), 0);
+    assert.ok(Math.abs(sumOf('printed') - (whole?.printed ?? NaN)) < 0.001, period);
+    assert.ok(Math.abs(sumOf('value') - (whole?.value ?? NaN)) < 0.001, period);
   }
   const newest = partsProps(site, { id: 'a', title: 'Gas', total, parts });
   assert.equal(newest?.month, known.at(-1)?.period);

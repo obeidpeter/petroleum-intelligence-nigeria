@@ -98,7 +98,7 @@ const activeRigs = measure('rigs-active', 'Active rigs', 'rigs', 0, rigs);
 const petrol = measure('petrol-stock-days', 'Petrol stock', 'days', 1, petrolStock);
 
 /** Volumes of a month in MMSCF, shown as a daily average like those of shownMeasures(). */
-const gas = (id: string, name: string, shortName: string, values: readonly number[]) =>
+const gas = (id: string, name: string, values: readonly number[]) =>
   measure(
     ...([id, name, 'Bscf/d', 3] as const),
     row('2025-01', values, (period) => (period < '2026-07' ? 'reported' : 'provisional'), 4).map(
@@ -107,11 +107,10 @@ const gas = (id: string, name: string, shortName: string, values: readonly numbe
         value: value && withoutNoise(dailyAverage(value / 1000, month.period)),
       }),
     ),
-    { shortName, published: { unit: 'MMSCF', digits: 2 } },
+    { published: { unit: 'MMSCF', digits: 2 } },
   );
 const gasExports = gas(
   'gas-exports',
-  'Gas export sales',
   'Gas exports',
   [
     83476.39, 58985.16, 81524.33, 77036.65, 80337.02, 78540.78, 90337.36, 65732.24, 45434.99,
@@ -122,7 +121,6 @@ const gasExports = gas(
 const gasFlared = gas(
   'gas-flared',
   'Gas flared',
-  'Gas flared',
   [
     18718.64, 15852.83, 16377.65, 17295.39, 17465.45, 17252.74, 18328.22, 16729.35, 17952.52,
     16699.77, 15846.89, 15445.19, 17166.08, 14085.55, 15575.1, 16517.95, 17644.56, 16636.4,
@@ -131,7 +129,6 @@ const gasFlared = gas(
 );
 const domesticGas = gas(
   'domestic',
-  'Domestic gas sales',
   'Domestic gas',
   [
     64206.09, 58473.65, 64303.75, 70442.91, 72966.26, 69443.16, 70620.9, 71378.32, 64560.55,
@@ -141,7 +138,6 @@ const domesticGas = gas(
 );
 const fieldUse = gas(
   'gas-field-use',
-  'Gas used in the field',
   'Field use of gas',
   [
     69649.56, 66191.65, 68896.17, 67996.12, 73417.8, 73513.99, 71383.68, 72899.51, 70185.57,
@@ -194,19 +190,29 @@ const chart = (id: string, wish: Wish) => () => (
 const all = { from: '2024-01', to: '2026-12' };
 const both = { measures: [combined, crude], ...all };
 
+/** The volume of June 2026 with its daily average, as partsProps() gives them. */
+const inJune = (volume: number) => ({
+  value: withoutNoise(dailyAverage(volume / 1000, '2026-06')),
+  printed: volume,
+});
 const gasParts: BarsData = {
-  ...{ title: 'Where the gas went, June 2026', of: 'Part', unit: 'MMSCF', digits: 2 },
+  ...{ title: 'Where the gas went, June 2026', of: 'Part', unit: 'Bscf/d', digits: 3 },
+  printed: { unit: 'MMSCF', digits: 2 },
   bars: [
-    { name: 'Gas used in the field', value: 69605.69, line: 2 },
-    { name: 'Domestic gas sales', value: 67577.97, line: 6 },
-    { name: 'Gas export sales', value: 89410.37, line: 5 },
-    { name: 'Gas flared', value: 16636.4, line: 4, status: 'provisional' },
-    { name: 'Gas shrinkage', value: 2525.28, line: 1 },
+    { name: 'Field use of gas', ...inJune(69605.69), line: 2 },
+    { name: 'Domestic gas', ...inJune(67577.97), line: 6 },
+    { name: 'Gas exports', ...inJune(89410.37), line: 5 },
+    { name: 'Gas flared', ...inJune(16636.4), line: 4, status: 'provisional' },
+    { name: 'Gas shrinkage', ...inJune(2525.28), line: 1 },
   ],
   // The publisher prints 0.01 less. This sheet needs something that is left over.
-  total: { name: 'Gross gas production', value: 245755.72 },
+  total: { name: 'Gross gas', ...inJune(245755.72) },
 };
-const parts = gasParts.bars.map(({ value }) => value ?? 0);
+const leftOver = restOf(
+  gasParts.bars.map(({ printed = 0 }) => printed),
+  gasParts.total?.printed ?? 0,
+  2,
+);
 const bars = (id: string, data: BarsData, source: string) => (
   <Island
     of="chart/bars"
@@ -317,7 +323,8 @@ export default {
         'parts',
         {
           ...gasParts,
-          rest: restOf(parts, gasParts.total?.value ?? 0, 2) ?? { name: 'Left over', value: 0 },
+          // Too small for the decimals of a daily average.
+          rest: { name: leftOver?.name ?? 'Left over', value: 0, printed: leftOver?.value ?? 0 },
         },
         'gas',
       ),

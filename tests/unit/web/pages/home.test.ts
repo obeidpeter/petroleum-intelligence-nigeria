@@ -6,7 +6,7 @@ import { compareMonths } from '../../../../src/shared/change.ts';
 import { statusWords } from '../../../../src/shared/coverage.ts';
 import { formatChange, formatDaysAway, formatNumber } from '../../../../src/shared/format.ts';
 import { addDays, nextExpected } from '../../../../src/shared/freshness.ts';
-import { addMonths, formatPeriod } from '../../../../src/shared/periods.ts';
+import { addMonths, daysInMonth, formatPeriod } from '../../../../src/shared/periods.ts';
 import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
 import type { Entity, SiteData } from '../../../../src/shared/types.ts';
 import { openSite, type Page } from '../site.ts';
@@ -227,23 +227,29 @@ const parts = ['gas-field-use', 'domestic', 'gas-exports', 'gas-flared', 'gas-sh
 const barsOf = (page: Page) =>
   page.all('#gas tbody tr').map((row) => page.all('th, td', row).map((cell) => page.text(cell)));
 
-test('the gas section has a bar for each part, and the total, as published', () => {
+test('the gas section has a bar for each part and the total, with the published volumes', () => {
   const gas = measureOf('gas');
   const rows = barsOf(home);
-  assert.ok(home.text('#gas-title').endsWith(` in ${formatPeriod(gas.newest.period)}`));
+  const { period } = gas.newest;
+  assert.ok(home.text('#gas-title').endsWith(` in ${formatPeriod(period)}`));
+  /** "2.209 68,482.84 MMSCF": the daily average, and below it the volume of the month. */
+  const written = ({ unit, display }: SiteData['series'][number], volume: number) => {
+    const perDay = volume / display.divisor / daysInMonth(period);
+    return `${formatNumber(perDay, display.digits)}${formatNumber(volume)} ${unit}`;
+  };
   for (const id of parts) {
     const series = seriesOf(id);
-    const month = series.observations.find(({ period }) => period === gas.newest.period);
-    const row = rows.find(([name]) => name?.startsWith(series.name));
+    const month = series.observations.find((other) => other.period === period);
+    const row = rows.find(([name]) => name?.startsWith(series.shortName));
     const value = month?.value ?? null;
-    assert.ok(row, series.name);
+    assert.ok(row, series.shortName);
     assert.equal(
       row[1],
-      value === null ? statusWords[month?.status ?? 'missing'] : formatNumber(value),
+      value === null ? statusWords[month?.status ?? 'missing'] : written(series, value),
     );
   }
   const total = rows.at(-1);
-  assert.equal(total?.[1], formatNumber(gas.newest.published ?? NaN));
+  assert.equal(total?.[1], written(seriesOf('gas'), gas.newest.published ?? NaN));
   assert.ok(home.text('#gas .sec-head p').includes('cubic feet of gas a day: '));
 });
 
@@ -272,7 +278,7 @@ test('what the rounding of the publisher leaves over has a row of its own', asyn
   const page = await openHome(data);
   const rows = barsOf(page);
   const rest = rows.find(([name]) => name?.startsWith('Left over by the publisher’s rounding'));
-  assert.equal(rest?.[1], '0.01');
+  assert.equal(rest?.[1], '0.0000.01 MMSCF');
   assert.ok(page.text('#gas .sec-head p').endsWith('flared 6.0% and lost to shrinkage 1.0%.'));
 });
 
