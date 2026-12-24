@@ -15,14 +15,10 @@
   },
   "point": [7.10543, 4.77004],
   "operator": "NNPC Limited",
-  "status": "rehabilitation",
-  "statusAsOf": "2026-12-15",
-  "description": "An NNPC refinery at Eleme. NMDPRA says it restarted in November 2024 and shut down in May 2025, and lists it as not producing in November 2026. NNPC announced a rehabilitation partnership in December 2026, with work on site planned for early 2027.",
+  "status": "idle",
+  "statusAsOf": "2026-11-30",
+  "description": "An NNPC refinery at Eleme that has been shut since 24 May 2025, according to NMDPRA. It had restarted in November 2024, and was shut down for planned maintenance and an assessment. The regulator still listed it as not producing in November 2026. On 15 December 2026 NNPC announced a partnership for its rehabilitation, with work on site planned for early 2027.",
   "evidence": [
-    {
-      "source": "nnpc-refinery-partnership",
-      "supports": "A rehabilitation partnership, with mobilisation planned for early 2027"
-    },
     {
       "source": "nmdpra-monthly-factsheet",
       "supports": "No production in November 2026",
@@ -31,9 +27,13 @@
     },
     {
       "source": "nmdpra-monthly-factsheet",
-      "supports": "The restart in November 2024 and the shutdown in May 2025",
+      "supports": "The restart on 26 November 2024, and the shutdown on 24 May 2025 for maintenance and an assessment",
       "date": "2025-10-31",
       "locator": "October 2025 issue, PDF page 6"
+    },
+    {
+      "source": "nnpc-refinery-partnership",
+      "supports": "The rehabilitation partnership, with early works on site to begin by the first quarter of 2027"
     },
     {
       "source": "ncdmb-refinery-equity",

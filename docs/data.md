@@ -124,6 +124,22 @@ No alias repeats the name or another alias with other signs or capitals. The sea
 
 For a plant that compresses gas onto trailers, a mother station, the Act and the fee schedule mostly point to `Downstream` without settling it. The records and the business routes use `Downstream`. Where the documents do not settle the sector of a record, its description says so.
 
+## Status of a map record
+
+`status` says how things stood on the day in `statusAsOf`, as a source reports them. A plan, an agreement or a target date does not change it; the description tells about those.
+
+| Status               | Holds when                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `operating`          | A source reports it running, producing or in use                                                                                           |
+| `commissioning`      | A source reports its start-up or its opening, and none says yet that it is in regular use                                                  |
+| `under-construction` | Building has begun, by a groundbreaking or later, and it is not finished                                                                   |
+| `rehabilitation`     | Work to restore it has begun on the site. An agreement on such work is not enough                                                          |
+| `planned`            | It is not built, and no source shows that building has begun. An investment decision does not show it                                      |
+| `idle`               | It has been built and stands still: a source reports it shut or without any output, whatever is planned for it                             |
+| `not-stated`         | No source says how things stand, the sources disagree, the newest report is too old to go by, or the parts of it stand at different stages |
+
+The first sentence of a record that is shut says since when, if a source does.
+
 ## Changes
 
 `changes/<date>-<a few words>.json` has the same `id`, the `date`, a `kind` (`data` for new figures, `correction`, `content` or `site`), a `title`, a `text` and `links` to pages of the site. Add one for each load of figures and each correction that a reader would care about.
