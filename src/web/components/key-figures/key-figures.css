@@ -21,6 +21,13 @@
 .key-figures-change {
   white-space: nowrap;
 }
+/* A long unit, such as "million litres a day", takes two lines beside its number. */
+.key-figures-value small {
+  display: inline-grid;
+  max-width: 6.2em;
+  text-align: left;
+  white-space: normal;
+}
 .key-figures-month small a {
   display: inline-block;
   padding-block: 4px;
@@ -63,6 +70,15 @@
   fill: var(--paper);
 }
 
+/* The month and its status stay on one line where there is room for all columns. */
+@media (min-width: 80em) {
+  .key-figures-month {
+    white-space: nowrap;
+  }
+  .key-figures-month small {
+    white-space: normal;
+  }
+}
 @media (min-width: 45em) and (max-width: 89.999em) {
   .key-figures th[scope='row'] {
     width: auto;
@@ -136,7 +152,9 @@
   }
   .key-figures-value small {
     display: block;
+    max-width: none;
     margin-top: 3px;
+    text-align: inherit;
   }
   .key-figures tbody .key-figures-month {
     grid-row: 2;
