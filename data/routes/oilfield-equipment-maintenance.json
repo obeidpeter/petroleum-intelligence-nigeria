@@ -3,7 +3,7 @@
   "name": "Oilfield equipment maintenance",
   "aliases": ["oilfield maintenance", "equipment maintenance", "oilfield services"],
   "tier": "Medium capital",
-  "promise": "Win a small subcontract first: take equipment that is disconnected and belongs to no safety system, repair it on a bench, and keep a record of every job.",
+  "promise": "Win a small subcontract first: take equipment that is disconnected and whose failure would endanger nobody, repair it on a bench, and keep a record of every job.",
   "sector": "Upstream",
   "atlasTarget": ["terminal", "field", "processing"],
   "startup": {
@@ -298,7 +298,7 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Work to a quality and safety plan that the buyer has approved, with skilled staff and calibrated equipment. Agree on when a job counts as accepted, and on the records of how equipment is isolated and handed over. Leave work on parts that hold pressure, in hazardous areas and on running plant to companies that are qualified for it. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
+      "text": "Work to a quality plan and a plan for health, safety and environment (HSE) that the buyer has approved, with skilled staff and calibrated equipment. Agree on when a job counts as accepted, and on the records of how equipment is isolated and handed over. Leave work on parts that hold pressure, in hazardous areas and on running plant to companies that are qualified for it. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
     },
     {
       "id": "intelligence",

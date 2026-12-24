@@ -149,7 +149,7 @@
         "low": 11680,
         "high": 14600
       },
-      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is for the days that are left in the year of the grant.",
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year.",
       "link": "glossary/environmental-remediation-fund",
       "cites": [
         {
@@ -178,7 +178,7 @@
     {
       "id": "launch",
       "title": "Prepare to launch",
-      "text": "There are two ways to begin. You can open a licensed Category D outlet of your own. Or a partner who holds the right licence stays the seller and delivers the gas, under an agreement with you. Compare the two. Have the one you choose confirmed in writing before you sign a lease or take an order."
+      "text": "There are two ways to begin. You can open a licensed Category D outlet of your own. Or a partner who holds the right licence stays the seller and delivers the gas, under an agreement with you. Compare the two. Before you sign a lease or take an order, ask NMDPRA to confirm in writing that the one you choose is allowed."
     },
     {
       "id": "first-customer",
@@ -203,7 +203,7 @@
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "The map shows a few terminals, depots and plants for cooking gas, not all of them. Use it to see where gas is landed and stored in your part of the country. Then phone suppliers for their price with delivery, and visit the area to see who buys and which premises are free. The NBS and NMDPRA reports with cooking gas prices are linked, and their prices are not shown."
+      "text": "The map shows a few terminals, depots and plants for cooking gas, not all of them. Use it to see where gas is landed and stored in your part of the country. A mark does not show that a place is open or that it sells to you. Then phone suppliers for their price with delivery, and visit the area to see who buys and which premises are free. The NBS and NMDPRA reports with cooking gas prices are linked, and their prices are not shown."
     }
   ],
   "permits": [
