@@ -164,6 +164,9 @@ async function processorTime(task: () => Promise<unknown>): Promise<number> {
   return (user + system) / 1000;
 }
 
+/** Reads an answer as the host does, which passes the bytes on and makes no text of them again. */
+const send = (response: Response) => response.arrayBuffer();
+
 for (const [name, site] of Object.entries(both))
   test(`a page is written in less than 10 ms at the median with ${name}`, async (t) => {
     const slow: string[] = [];
@@ -172,7 +175,7 @@ for (const [name, site] of Object.entries(both))
       // Every address once, or a few of them several times, after a start that does not count.
       for (let turn = 0; turn < Math.max(40, addresses.length); turn++) {
         const address = addresses[turn % addresses.length] ?? '';
-        const time = await processorTime(async () => (await site.fetch(address)).text());
+        const time = await processorTime(async () => send(await site.fetch(address)));
         if (turn >= 10) times.push(time);
       }
       const time = median(times);
@@ -196,7 +199,7 @@ test('the results of a search keep the limits of a page, however many there are'
       assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
       const times: number[] = [];
       for (let turn = 0; turn < 40; turn++) {
-        const time = await processorTime(async () => (await site.fetch(address)).text());
+        const time = await processorTime(async () => send(await site.fetch(address)));
         if (turn >= 10) times.push(time);
       }
       const time = median(times);

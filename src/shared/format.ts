@@ -113,8 +113,15 @@ export const formatNairaRange = ([low, high]: readonly [low: number, high: numbe
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
 
+/** The dates written so far. The records have a few hundred, and a page repeats many of them. */
+const writtenDates = new Map<string, string>();
+
 /** "23 December 2026" for "2026-12-23". Throws a RangeError when the text is not a date. */
-export const formatDate = (date: string): string => dateFormat.format(new Date(date));
+export function formatDate(date: string): string {
+  const text = writtenDates.get(date) ?? dateFormat.format(new Date(date));
+  writtenDates.set(date, text);
+  return text;
+}
 
 /**
  * Several days in a row: "11 to 13 January 2027", "28 January to 2 February 2027" or
