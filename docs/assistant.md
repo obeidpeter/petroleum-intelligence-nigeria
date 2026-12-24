@@ -103,7 +103,7 @@ Four intents share the questions about business routes, permits and fees. `inten
 - **A penalty** is given only for the act that the question names. Otherwise all penalties of the route are listed with their acts.
 - **A sentence of a route that names no document** gets a note that says so. `documents` in `intents/business.ts` lists the words that stand for a document.
 
-`tests/fixtures/business.ts` has 282 questions with what each reply has to say, and 62 more that look alike and must get no reply about a route.
+`tests/fixtures/business.ts` has 285 questions with what each reply has to say, and 62 more that look alike and must get no reply about a route.
 
 ### What a question asks for
 
@@ -388,4 +388,4 @@ The first question in a new process takes 60 to 80 ms, the second and third 10 t
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
-The code is 228 KB when it is fully minified, and 294 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/`, `operations/` and `fees/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
+The code is 228 KB when it is fully minified, and 295 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/`, `operations/` and `fees/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.

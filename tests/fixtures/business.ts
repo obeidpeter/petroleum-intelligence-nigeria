@@ -175,6 +175,7 @@ export const permits = [
   ask('How many permits does a filling station need?', station, ['LTE', 'LTC', 'LTO']),
   ask('What permits does an NDT company need?', testing, ['OGISP', 'MDOGISP']),
   ask('do I need NUPRC or NMDPRA permit to calibrate depot tanks', testing, ['MDOGISP']),
+  ask('How can I secure a licence for my gas shop?', shop, ['Category D']),
 ];
 
 /** How much a licence, a permit or another official charge is. */
@@ -502,6 +503,14 @@ export const choosing = [
     { amounts: startup(shop) },
   ),
   ask('cheapest oil and gas business', software, ['lowest'], { amounts: startup(software) }),
+  ask(
+    'compare the ranges of start up cost for gas software and gas shop',
+    `${software} ${shop}`,
+    [],
+    {
+      amounts: [...startup(software), ...startup(shop)],
+    },
+  ),
 ];
 
 /** Rules, penalties and "can I": the sentence that answers, with its conditions. */
@@ -553,6 +562,9 @@ export const conditions = [
   ask('is a filling station licence transferable', station, ['consent']),
   ask('distance between two filling stations', station, ['no distance']),
   ask('Do I need insurance for a tanker business', haulage, ['insurance broker']),
+  ask('is the licence for a gas plant different from the one for a gas shop', shop, [
+    'separate approval pathway',
+  ]),
 ];
 
 /** One part of a route: customers, demand, equipment, safety, risks. */

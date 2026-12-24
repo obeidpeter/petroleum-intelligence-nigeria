@@ -218,26 +218,24 @@ function rule(business: Business): Plan | undefined {
  * statement begins, and never before a condition. The whole of it follows below the title.
  */
 function titleFrom(sentence: string): string | undefined {
-  const text = upperFirst(
+  const all = upperFirst(
     sentence
       .replace(/^[^:.]{5,40}: (?=the |a )/, '')
       // What the sentence adds to the one before it is no part of an answer that stands alone.
       .replace(/ also\b|the same (?=\d)|\.$/g, ''),
   );
-  if (
-    /\b(this|these|such(?! as)) |^(It|They|This|That|These|Its|He|But|However|Ask|Before|The (later|other|two|fees shown)|For)\b/.test(
-      text,
-    )
-  )
-    return undefined;
-  if (text.length <= 150) return text;
-  const end = [
-    ...text.matchAll(
+  const ends = [
+    ...all.matchAll(
       /, (?!(?:unless|if|but|except|only|which|where|although|or|when|while|with|for|as|so|not)\b)/g,
     ),
   ]
     .map(({ index }) => index)
-    .filter((index) => index > 40 && index <= 150)
-    .at(-1);
-  return end ? text.slice(0, end) : undefined;
+    .filter((index) => index > 40 && index <= 150);
+  const text = all.length <= 150 ? all : all.slice(0, ends.at(-1) ?? 0);
+  return !text ||
+    /\b(this|these|them|such(?! as))\b|^(It|They|This|That|These|Its|He|But|However|Ask|Before|The (later|other|two|fees shown)|For)\b/.test(
+      text,
+    )
+    ? undefined
+    : text;
 }

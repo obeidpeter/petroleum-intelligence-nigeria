@@ -140,6 +140,7 @@ const meanings = [
   'transfer transferable move',
   'refill fill',
   'report notify',
+  'separate same different',
 ].map((line) => line.split(' ').map(stemOf));
 const byStem = new Map(meanings.flatMap((stems) => stems.map((stem) => [stem, stems[0] ?? stem])));
 
@@ -306,7 +307,7 @@ const regulators = /^(nmdpra|nuprc|ncdmb|cac|ndpc|son|frsc|naddc|dpr|commission|
  */
 export const plainWords = [
   'e(?= (?:fit|go|is|be|get|take) )|(?:some|any|every)(?:body|one)|persons?|people|brother|sister|friends?|partner|small|new|own',
-  'want(?:s|ing)?|wan|wish|like|plan(?:ning)?|hope|intend|interested|need(?:s|ed)?|requires?|required|gets?|got|getting|obtain|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(?:in|around) (?:my|our|this|the) (?:area|town|village|city|street)|(?:in|for|on) (?:my|a|the) (?:cars?|vehicles?|bus|buses|taxis?|keke)',
+  'want(?:s|ing)?|wan|wish|like|plan(?:ning)?|hope|intend|interested|need(?:s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(?:in|around) (?:my|our|this|the) (?:area|town|village|city|street)|(?:in|for|on) (?:my|a|the) (?:cars?|vehicles?|bus|buses|taxis?|keke)',
   'start(?:s|ed|ing)?|begin(?:s|ning)?|open(?:s|ing)?|set(?:ting)?|setup|up|run(?:ning)?|launch|becom(?:e|ing)|enter(?:ing)?|establish|build(?:ing)?|create|owning|operat(?:e|ing)|buy|sell(?:ing)?|retail(?:ing)?|apply(?:ing)?',
   'business(?:es)?|shops?|outlets?|compan(?:y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|upstream|small scale',
 ].join('|');
@@ -559,7 +560,14 @@ export function replyAbout(
       operation,
       measures: [],
       periods: [],
-      entities: [...routes.map(({ id }) => `route/${id}`), ...entities],
+      entities: [
+        ...new Set([
+          ...routes.map(({ id }) => `route/${id}`),
+          // Those that the question names.
+          ...business.authorities.map((name) => `body/${name.toLowerCase()}`),
+          ...entities,
+        ]),
+      ],
     },
     blocks: [
       ...blocks,

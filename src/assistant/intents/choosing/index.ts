@@ -25,7 +25,7 @@ export default intentFrom(44, [], (business) => choosing(business) ?? basis(busi
 type Reply = () => Draft | null;
 
 const costWords =
-  'how much|costs?|costing|price|capital|money|amount|budget|spend|expensive|cheap(?:er|est)?|dearer|start ?up|working capital|(?:in )?total|estimate[sd]?|naira|enough|afford|low(?:er|est)?|high(?:er|est)?|least|fewest|most|2nd|second|third|more|less|than|between|versus|compared?|difference|rank(?:ing)?|order|carry|cover|only|way|better|best|which one|one of';
+  'how much|costs?|costing|price|capital|money|amount|budget|spend|expensive|cheap(?:er|est)?|dearer|ranges?|start ?up|working capital|(?:in )?total|estimate[sd]?|naira|enough|afford|low(?:er|est)?|high(?:er|est)?|least|fewest|most|2nd|second|third|more|less|than|between|versus|compared?|difference|rank(?:ing)?|order|carry|cover|only|way|better|best|which one|one of';
 /** The question names routes only as such: "which business", "all routes". */
 const allRoutes =
   '(?:which|what|list|all|any|every|how many|these|other|rank|cheapest|dearest)(?: \\w+){0,6} (?:business|businesses|routes?)|business routes?|(?:enter|into) (?:\\w+ ){0,4}(?:business|industry)|business to start|what can i start';
