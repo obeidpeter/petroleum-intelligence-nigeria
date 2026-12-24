@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AskResponse } from '../../../src/assistant/contract.ts';
 import type { SiteData } from '../../../src/shared/types.ts';
+import { prepare } from '../../../src/worker/assistant.ts';
 import { makeWorker } from '../../fixtures/worker.ts';
 
 const worker = makeWorker();
@@ -197,13 +198,15 @@ test('no question is logged, neither with an answer nor when the assistant fails
   assert.deepEqual(lines, []);
 
   const secret = 'private oil production';
-  const failing = makeWorker({
-    data: new Proxy({} as SiteData, {
-      get() {
-        throw new TypeError(`Cannot read ${secret}\n    at ${secret} (private:1:1)`);
-      },
-    }),
+  const data = new Proxy({} as SiteData, {
+    get() {
+      throw new TypeError(`Cannot read ${secret}\n    at ${secret} (private:1:1)`);
+    },
   });
+  // The start of the worker goes on without the assistant, because the pages do not need it.
+  prepare(data);
+  assert.deepEqual(lines, []);
+  const failing = makeWorker({ data });
   const response = await send(JSON.stringify({ question: secret }), {}, failing);
   assert.equal(response.status, 200);
   const { kind, title, interpretation } = (await response.json()) as AskResponse;

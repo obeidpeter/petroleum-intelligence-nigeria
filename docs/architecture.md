@@ -54,7 +54,7 @@ A page is a folder with an `index.ts`, whose default export has the type `PageMo
 4. `addresses()` lists every address, and `examples()` some with a query. The tests open all of them, so a new page is tested without a line in a test.
 5. With `nav` the page appears in the header, or `within` names the page there that it belongs to. With `search()` its records are in the site search.
 
-All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, because a start may take longer than an answer.
+All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, and `prepare()` in `src/worker/assistant.ts` the names that the assistant knows, because a start may take longer than an answer.
 
 Rules:
 
@@ -113,9 +113,10 @@ Each file in `src/web/client/parts/` has a function as its default export, which
 | The scripts that every page loads                                   | 40 KB               |
 | The worker                                                          | 5 MiB               |
 | Writing a page, the middle of several tries                         | 10 ms               |
-| The start of the worker, with the search prepared                   | 250 ms              |
+| The start of the worker, with the search and the assistant prepared | 250 ms              |
+| The first question after a start                                    | 100 ms              |
 
-The host does not say how long a request or a start may take, so the last two are budgets and not its rules. The start is the time of the processor in Node, and the test takes the least of several. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
+The host does not say how long a request or a start may take, so the last three are budgets and not its rules. The last two are the time of the processor in Node, and the test takes the least of several. It also measures the first page and the first search after a start, which wait for nothing that is prepared. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
 ### Browsers
 
