@@ -8,7 +8,7 @@ import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
 import { addUp, point, viewIn } from '../../engine/index.ts';
 import { monthsTable, statOf, prose } from '../../respond/blocks.ts';
-import { figure, listOf, textOf, capital } from '../../respond/words.ts';
+import { figure, listOf, textOf, capital, lowerFirst } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
 import { also, passagesOn } from './passages.ts';
 import { monthsOf, replyTo, subjectOf } from './reply.ts';
@@ -69,6 +69,36 @@ export function claimIn(
           : []),
       ],
       passages: verdict === 'No' ? passagesOn(measure.id, 'news', month) : [],
+    },
+    ctx,
+  );
+}
+
+/** "Crude 1,513.43 kb/d, condensate 174.28 kb/d: is this correct?" */
+export function claimsIn(
+  claims: readonly (readonly [view: SeriesView, amount: WrittenAmount])[],
+  month: string,
+  ctx: Context,
+): Draft | null {
+  const drafts = claims.flatMap(([view, amount]) => claimIn(view, month, amount, ctx) ?? []);
+  if (drafts.length < claims.length || drafts.some(({ kind }) => kind !== 'answer')) return null;
+  const wrong = drafts.filter(({ title }) => title.startsWith('No'));
+  const when = ` in ${formatPeriod(month)}`;
+  const isMixed = wrong.length > 0 && wrong.length < drafts.length;
+  const lines = drafts.map((draft, at) => {
+    const { value, unit = '', decimals } = claims[at]![1];
+    const line = draft.title.replace(/^[^.]+\. /, '').replace(when, '');
+    const own = isMixed && wrong.includes(draft) ? `, not ${figure(value, unit, decimals)}` : '';
+    return `${at ? lowerFirst(line) : line}${own}`;
+  });
+  const verdict = isMixed ? 'Not all of it' : wrong.length ? 'No' : 'Yes';
+  return replyTo(
+    {
+      title: `${verdict}. ${lines.join('; ')}${when}`,
+      reading: drafts.map(({ reading }) => reading).join(' '),
+      views: claims.map(([view]) => view),
+      months: [month],
+      blocks: drafts.flatMap(({ blocks = [] }) => blocks),
     },
     ctx,
   );

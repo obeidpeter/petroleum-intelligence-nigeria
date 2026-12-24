@@ -13,11 +13,34 @@ const abroad =
 const local = '(?:domestic|local|nigerian|our(?: own)?)';
 const month =
   '(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)';
+const changedBy =
+  'drop|dropped|fall|fell|decline|declined|decrease|decreased|reduced|rise|rose|increase|increased|grew|went up|went down|go up|go down';
 /** Where the name of a figure ends. */
 const end = `(?= in | for | between | from | since | during | last | this | ${month}| \\d|[,.]|$)`;
 
-/** The words that are read, and the patterns that they stand for. "$1" is the first group. */
+/** "We dey pump", where synonyms.ts reads "dey" as "is". */
+const doing = `(?:that |do |does |did )?(?:nigeria|we|our people|the country) (?:is |do |does |are |take |don |has |have )*`;
+/** "Going up", as people say it of a figure. */
+const risingOr = (more: string) =>
+  `(?:is|are|was|were) ${doing}(?:producing|pumping|making) ${more} (oil|crude oil|crude|gas)(?: now| today| these days| lately)?(?=[,.]|$)`;
+const flaringOr = (more: string) =>
+  `(?:is|are) ${doing}(?:flaring|burning) ${more} gas(?: now| today| these days| lately)?(?=[,.]|$)`;
+
+/**
+ * The words that are read, and the patterns that they stand for. "$1" is the first group. An empty
+ * first entry takes away words that say nothing about what is asked.
+ */
 const lines: readonly (readonly [to: string, ...from: string[]])[] = [
+  // Words around the question. What somebody said is asked as a claim.
+  [
+    'is it true that $1',
+    `(?<=^|[,.] )(?:my \\w+|(?:the )?(?:news|papers?|radio|tv|minister|government|people)|people|they|somebody|someone|he|she|i)(?: \\w+)? (?:says?|said|claims?|claimed|reports?|reported|heard|read|told me|tell me)(?: that)?,? (?!.*\\b(?:what|how|which|who|when|where|why)\\b)(.+?)(?:[,.] (?:is (?:it|this|that) (?:true|correct|right|so)|true or false|(?:is it )?a lie))?$`,
+    '^(?!.*\\b(?:what|how|which|who|when|where|is it)\\b.*[.,] )(.+?)[,.]? (?:is (?:it|this|that) (?:true|correct|right)|true or false|(?:is it |na )?true or (?:a )?lie)$',
+  ],
+  // Which production is not said, so the reply asks.
+  ['did $1 $2', `is it true that (production) (${changedBy})`],
+  ['', '(?:please )?(?:help me |assist me )?with the source(?: too| also| as well)?$'],
+
   // Trade
   [
     '$1 exports',
@@ -43,6 +66,67 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   [
     'what was the oil price',
     '(?:what|how much) (?:was|is|did|does) (?:a|one|the|our|1) barrel(?: of (?:nigerian |our )?(?:crude oil|crude|oil|bonny light))? (?:selling|going|trading|sell|sold|costing|cost|go|fetch|fetching)(?: for| at)?',
+  ],
+
+  // Everyday sentences and Pidgin
+  [
+    '$1 consumption',
+    `how (?:many|much) (?:litres? of |litres? )?(petrol|diesel) ${doing}(?:use|used|burn|burnt|consume|consumed)(?: (?:per|a|each|every) day| daily| everyday)?`,
+  ],
+  [
+    'petrol consumption',
+    `how (?:many|much) (?:litres? of |litres? )?fuel ${doing}(?:use|used|burn|burnt|consume|consumed)(?: (?:per|a|each|every) day| daily| everyday)?`,
+  ],
+  [
+    'how many days of $1 are in stock',
+    `how many days? (?:of )?(petrol|diesel) (?:${doing}(?:get|got|have|hold) )?(?:is |are )?(?:remain|remains|remaining|left|for ground|on ground|available)(?: (?:for|in) (?:the |our )?(?:country|nigeria))?`,
+  ],
+  [
+    'how many days of petrol are in stock',
+    `how many days? (?:of )?fuel (?:${doing}(?:get|got|have|hold) )?(?:is |are )?(?:remain|remains|remaining|left|for ground|on ground|available)(?: (?:for|in) (?:the |our )?(?:country|nigeria))?`,
+  ],
+  [
+    'which $1 had the highest $3 $2',
+    `(month|year) ${doing}(flare|produce|import|export|sell) (gas|crude oil|crude|oil|petrol|diesel) pass(?: for| in)?`,
+  ],
+  [
+    '$1 consumption and $2 consumption',
+    `which (?:one )?${doing}(?:use|burn|consume) (?:pass|more|most),? (petrol|diesel) or (petrol|diesel)`,
+    'which (?:one )?is (?:used|consumed) (?:more|most),? (petrol|diesel) or (petrol|diesel)',
+    `(?:do|does) ${doing}(?:use|burn|consume) more (petrol|diesel) (?:than|or) (petrol|diesel)`,
+  ],
+  [
+    'domestic gas sales',
+    `gas (?:that )?${doing}(?:sell|sold) (?:for |to )?(?:inside|within|in) (?:the |our )?(?:country|nigeria)`,
+  ],
+  [
+    'how much is $1 production',
+    `how much (oil|crude oil|crude|gas) ${nation} (?:is )?(?:pump|produce|bring out|make)(?: every ?day| daily| (?:per|a|each) day| now| today)?(?=[,.]|$)`,
+  ],
+  [
+    '$1 $2 production ever',
+    `(highest|lowest|biggest) (oil|crude oil|crude|gas) (?:that )?(?:nigeria|we) (?:has |have |is |don )?ever (?:do|did|done|produce|produced|make|made|pump|reach|reached)`,
+  ],
+  ['', `(?<= stocks? )(?:do|does) ${nation} (?:have|has|get)(?: left| now| today)?(?=[,.]|$)`],
+  ['is $1 production going down', risingOr('less')],
+  ['is $1 production going up', risingOr('more')],
+  ['is gas flaring going down', flaringOr('less')],
+  ['is gas flaring going up', flaringOr('more')],
+  [
+    '$1 going down',
+    '((?:is|are) (?:gas )?(?:flaring|production|oil production|gas production|petrol imports)) (?:reducing|decreasing|coming down|shrinking|getting (?:less|lower))',
+  ],
+  [
+    'worst $1 for flaring',
+    '(?:which|what) (month|year) (?:was|is) (?:the )?worst (?:for|in|of) (?:gas )?flaring',
+  ],
+  [
+    'domestic $1 as a share of $1 supply',
+    `(?:is|does) (?:most|half|the majority) of (?:our |the |nigerian )?${fuel} (?:is |now )?(?:local|domestic|made here|made in nigeria|refined here|refined in nigeria|from (?:local|domestic|our own) refineries|come from (?:local|domestic) refineries)(?: now| today)?`,
+  ],
+  [
+    '',
+    '(?<=(?:up|down|rising|falling|increasing|dropping|rise|fall|drop) )(?:lately|recently|these days|of late|now)(?=[,.]|$)',
   ],
 
   // Highest and lowest
@@ -73,7 +157,7 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     'did oil production reach $1',
-    `(?:did|has|have) ${nation} (?:ever |already |finally |really |don )?(?:hit|reach|reached|cross|crossed|touch|touched|pass|passed|made?|get to|got to) (\\d\\S*(?: million| thousand)? barrels(?: of oil)?(?: a day| per day| daily)?)(?= in | for |[,.]|$)`,
+    `(?:did|has|have|is it true that) ${nation} (?:ever |already |finally |really |don )?(?:hit|reach|reached|cross|crossed|touch|touched|pass|passed|made?|get to|got to) (\\d\\S*(?: million| thousand)? barrels(?: of oil)?(?: a day| per day| daily)?)(?= in | for |[,.]|$)`,
   ],
   [
     'was $1 $2',

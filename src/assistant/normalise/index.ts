@@ -54,7 +54,7 @@ function correct(
 ): Token {
   if (token.number !== undefined || lexicon.isKnown(token.text)) return token;
   const candidates = lookUp(token.text).filter(
-    (word) => !monthSet.has(word) || mayBeMonth(token, all, lexicon),
+    (word) => !monthSet.has(word) || mayBeMonth(token, all, lexicon, lookUp),
   );
   // "Wari" may be "warm" or "Warri", and only one of them goes with "refinery".
   const from = Math.max(0, token.index - 2);
@@ -91,7 +91,12 @@ const afterDates = /^(in|for|and|or|vs|versus|to|than|compared|please|pls)$/;
  * a month: "Hello Jule, ..." must not ask for July. So the word has to follow a preposition, stand
  * beside a year or a day, or open or close a question about a measure: "gas production agust".
  */
-function mayBeMonth({ index }: Token, all: readonly Token[], lexicon: Lexicon): boolean {
+function mayBeMonth(
+  { index }: Token,
+  all: readonly Token[],
+  lexicon: Lexicon,
+  lookUp: Lexicon['closest'],
+): boolean {
   const endsPart = (at: number) => !all[at] || /[,.;:?!]/.test(all[at].gap);
   const [before, after] = [
     endsPart(index) ? undefined : all[index - 1],
@@ -100,8 +105,12 @@ function mayBeMonth({ index }: Token, all: readonly Token[], lexicon: Lexicon): 
   const isDate = (word: Token | undefined) =>
     word?.number !== undefined &&
     (word.number <= 31 || (word.number >= 1900 && word.number < 2100));
+  const names = measureWords(lexicon);
+  // "Prodution ocotber": the word for the figure may be misspelt as well.
   const isMeasure = (word: Token | undefined) =>
-    word !== undefined && measureWords(lexicon).has(word.text);
+    word !== undefined &&
+    (names.has(word.text) ||
+      (!lexicon.isKnown(word.text) && lookUp(word.text).some((read) => names.has(read))));
   if (isDate(before) || isDate(after)) return true;
   if (before && beforeDates.test(before.text)) return true;
   // "June, Agust and October".

@@ -11,7 +11,7 @@ import { unique } from '../../../shared/unique.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { certain, likely, possible } from '../confidence.ts';
 import { differ, isBank, overview, bothIn } from './differ.ts';
-import { balance, claimIn, equal, statusOf } from './figures.ts';
+import { balance, claimIn, claimsIn, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
 
 type Answer = () => Draft | null;
@@ -112,8 +112,13 @@ export function readRequest(
   );
   // JODI and the Central Bank are compared for crude oil, whatever oil figure was asked for. And
   // in "did Nigeria produce 1.7 million barrels" the verb is no measure of its own.
+  // "Did Nigeria export 2 mb/d" is not about what it produced.
+  const isMade = (own: readonly number[]) =>
+    own.every((at) =>
+      /^(produc|pump|output|oil|crude|petrol?eum|make|made)/.test(tokens[at]!.text),
+    );
   for (const { value, tokens: own } of measures)
-    if (isBanks || (!ids.length && isBarrels && value.partial)) words.push(...own);
+    if (isBanks || (!ids.length && isBarrels && value.partial && isMade(own))) words.push(...own);
   // "What is reconciliation?" next to the question is for the glossary, which explains both.
   if (has('what (is|are|does|do) (an? |the )?(reconcil\\w+|provisional|revised)')) score = possible;
   return account(q, { uses, words }).blocking.length
@@ -135,6 +140,27 @@ export function readRequest(
     if (sum)
       return isOurs && !year && has('add(s|ed)? up|equals?|sum|match') && allows('sum compare')
         ? () => balance(sum, month, ctx)
+        : undefined;
+
+    // One amount for each figure, and right after it.
+    const named = measures.flatMap((span) => {
+      const [own, ...rest] = span.value.partial ? [] : span.value.ids;
+      const about = rest.length ? undefined : ctx.measures.get(own ?? '');
+      return about ? [{ view: about, end: span.end }] : [];
+    });
+    const isPaired = named.every(
+      ({ end }, at) =>
+        end <= (amounts[at]?.start ?? 0) &&
+        (amounts[at]?.end ?? 0) <= (named[at + 1]?.end ?? Infinity),
+    );
+    if (named.length > 1 && named.length === amounts.length && isPaired && month)
+      return isOurs && allows('') && (isYesNo || has('true|correct|right'))
+        ? () =>
+            claimsIn(
+              named.map((it, at) => [it.view, amounts[at]!] as const),
+              month,
+              ctx,
+            )
         : undefined;
 
     const { gasSupply } = also;
