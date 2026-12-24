@@ -213,3 +213,23 @@ const scaleSize = (scale: string) =>
 /** "Millions" or "thousands", without a unit after it. */
 export const scaleAlone = (word: string): string | undefined =>
   word.endsWith('s') ? scaleWords.get(word) : undefined;
+
+/** An amount in a question, with its place and the decimal places that were written. */
+export interface WrittenAmount extends Amount {
+  start: number;
+  decimals: number;
+}
+
+/** All amounts of a question, without the numbers at the places that belong to something else. */
+export function amountsIn(question: Question, others: readonly number[] = []): WrittenAmount[] {
+  let after = 0;
+  return question.tokens.flatMap(({ index }) => {
+    const amount =
+      index < after || others.includes(index) ? undefined : readAmount(question, index);
+    if (!amount) return [];
+    after = amount.end;
+    const number = question.tokens.slice(index, after).find((token) => token.number !== undefined);
+    const decimals = /\.(\d+)$/.exec(number?.surface ?? '')?.[1]?.length ?? 0;
+    return { ...amount, start: index, decimals };
+  });
+}

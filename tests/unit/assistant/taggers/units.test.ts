@@ -4,6 +4,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { convert, readUnit, whyNotConverted } from '../../../../src/shared/conversion.ts';
+import { readAndTag } from '../../../../src/assistant/pipeline.ts';
+import { amountsIn } from '../../../../src/assistant/taggers/units/read.ts';
 import { largeContext, realContext, tagged } from '../../../fixtures/assistant.ts';
 
 const read = (text: string) =>
@@ -158,6 +160,28 @@ test('an amount is not a unit that is asked for', () => {
     plan b => -
     the D category permit => -
   `);
+});
+
+test('the amounts of a question, with the decimals that were written', () => {
+  const read = (text: string, others: readonly number[] = []) =>
+    amountsIn(readAndTag(text, realContext), others).map(
+      ({ value, unit, decimals, start, end }) => [value, unit, decimals, end - start],
+    );
+  assert.deepEqual(read('Is 1,687.71 kb/d the same as 1,687,710 barrels per day?'), [
+    [1687.71, 'thousand barrels a day', 2, 3],
+    [1687710, 'barrels a day', 0, 4],
+  ]);
+  assert.deepEqual(read('was it 1.70 million barrels, or 80 dollars?'), [
+    [1.7, 'million barrels', 2, 3],
+    [80, 'US$', 0, 2],
+  ]);
+  assert.deepEqual(read('Were 40 rigs active in 2026?'), [
+    [40, undefined, 0, 1],
+    [2026, undefined, 0, 1],
+  ]);
+  // The year belongs to the period, so the caller leaves it out.
+  assert.deepEqual(read('Were 40 rigs active in 2026?', [5]), [[40, undefined, 0, 1]]);
+  assert.deepEqual(read('What was oil production in June?'), []);
 });
 
 test('every unit that is recognised can be read by the conversions', () => {
