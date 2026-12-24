@@ -1,6 +1,6 @@
 // Works out the page of one state from the records.
 import { formatList } from '../../../shared/format.ts';
-import { gasLayers } from '../../../shared/links.ts';
+import { gasLayers, mapTargets } from '../../../shared/links.ts';
 import { oncePer } from '../../../shared/once.ts';
 import { labelInText, upperFirst } from '../../../shared/words.ts';
 import { stateMap, stateOutline } from '../../components/map/maps.ts';
@@ -22,7 +22,7 @@ type State = RecordOf<'states'>;
 const mostOfKind = 14;
 /** The same for the facilities at sea. */
 const mostAtSea = 10;
-const mostRoutes = 5;
+const mostRoutes = 6;
 
 export function loadState(site: Site, state: State): StateProps {
   const summary = summaryOf(site, state.id);
@@ -184,37 +184,40 @@ const inOrder = oncePer((site: Site) =>
   [...site.routes].sort((a, b) => a.name.localeCompare(b.name, 'en')),
 );
 
-/** The routes that go with what is on record here, the ones for a single facility first. */
+/** The routes that go with what is on record here, the closest first, then those with most to show. */
 function routesFor(site: Site, { count, kinds }: Summary): StateProps['routes'] {
   const own = kinds.flatMap(({ records }) => records);
-  const found = inOrder(site).flatMap(({ id, name, atlasTarget }) => {
-    const route = { id, name };
-    const asset = own.find((item) => item.id === atlasTarget);
-    if (asset) return [{ ...route, rank: 0, fits: `${asset.name} is on record here` }];
-    const matching = kinds.filter(
-      ({ layer }) =>
-        layer.id === atlasTarget || (atlasTarget === 'gas' && gasLayers.includes(layer.id)),
-    );
-    if (matching.length)
-      return [
-        {
-          ...route,
-          rank: atlasTarget === 'gas' ? 2 : 1,
-          fits: `${upperFirst(formatList(matching.map(countInText)))} on record here`,
-        },
-      ];
-    return atlasTarget === 'all' && count > 1
-      ? [
-          {
-            ...route,
-            rank: 3,
-            fits: 'Goes with every kind of facility on record here',
-          },
-        ]
-      : [];
+  const found = inOrder(site).flatMap((route) => {
+    const targets = mapTargets(route);
+    const named = own.filter(({ id }) => targets.includes(id));
+    const matching = kinds.flatMap((kind) => {
+      const place = targets.findIndex(
+        (target) => target === kind.layer.id || (target === 'gas' && isGas(kind.layer)),
+      );
+      return place < 0 ? [] : [{ kind, place }];
+    });
+    if (!named.length && !matching.length && !(targets.includes('all') && count > 1)) return [];
+    // The single records of a route are all as close as the first of them.
+    const record = named.length ? targets.findIndex((id) => site.find('assets', id)) : Infinity;
+    const layer = Math.min(...matching.map(({ place }) => place));
+    return [
+      {
+        ...route,
+        rank: Math.min(record, layer),
+        size: matching.reduce((sum, { kind }) => sum + kind.records.length, named.length),
+        fits:
+          record < layer
+            ? `${formatList(named.map(({ name }) => name))} ${named.length > 1 ? 'are' : 'is'} on record here`
+            : matching.length
+              ? `${upperFirst(formatList(matching.map(({ kind }) => countInText(kind))))} on record here`
+              : 'Goes with every kind of facility on record here',
+      },
+    ];
   });
   return found
-    .sort((a, b) => a.rank - b.rank)
+    .sort((a, b) => (a.rank === b.rank ? b.size - a.size : a.rank - b.rank))
     .slice(0, mostRoutes)
     .map(({ id, name, fits }) => ({ id, name, fits }));
 }
+
+const isGas = ({ id }: { id: string }) => gasLayers.includes(id);

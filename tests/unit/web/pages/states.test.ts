@@ -1,6 +1,7 @@
 // The pages of the states as the worker writes them. What to expect is counted from the records.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { mapTargets } from '../../../../src/shared/links.ts';
 import type { Entity } from '../../../../src/shared/types.ts';
 import { withoutOperator } from '../../../../src/web/pages/states/state-data.ts';
 import { openSite, type Page } from '../site.ts';
@@ -207,7 +208,7 @@ test('each thing that the site does not have for a state has a reason and a way 
 
 test('the business routes fit the kinds on record', async () => {
   const depot = firstState((own) => own.some(({ layer }) => layer === 'depot'));
-  const fitting = site.data.routes.filter(({ atlasTarget }) => atlasTarget === 'depot');
+  const fitting = site.data.routes.filter((route) => mapTargets(route).includes('depot'));
   const shown = linked(await openState(depot), '#business', 'business');
   assert.ok(fitting.some(({ id }) => shown.includes(id)));
   assert.deepEqual(linked(await openState(firstState(isEmpty)), '#business', 'business'), []);

@@ -12,7 +12,16 @@
   "tier": "Cost depends on the site",
   "promise": "Refill customers’ cylinders by weight from a small licensed plant, after supply and site approval are confirmed in writing.",
   "sector": "Downstream",
-  "atlasTarget": "depot",
+  "atlasTarget": [
+    "nipco-apapa-lpg-terminal",
+    "ardova-ijora-lpg-terminal",
+    "matrix-warri-terminal",
+    "butane-energy-lpg-plant-bauchi",
+    "butane-energy-lpg-plant-kaduna",
+    "butane-energy-lpg-plant-katsina",
+    "bonny",
+    "oredo-gas-plant"
+  ],
   "choices": [
     {
       "id": "plant-size",

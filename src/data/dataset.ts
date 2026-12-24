@@ -1,5 +1,6 @@
 // Turns the records in data/ into what the worker serves and what the assistant reads.
 import { costRange, isInTotal, type NairaRange } from '../shared/costs.ts';
+import { mapTargets } from '../shared/links.ts';
 import { describeTerms } from '../shared/terms.ts';
 import type {
   Asset as PublicAsset,
@@ -266,7 +267,8 @@ function publicRoute(route: RouteWithTotals, fees: readonly FeeTable[]): Busines
     intelligence_link: step('intelligence'),
     source_ids: route.sources.map(publicSourceId),
     cost_basis_note: route.costNote,
-    atlas_target: route.atlasTarget,
+    // The older format has room for one.
+    atlas_target: mapTargets(route)[0] ?? 'all',
   };
 }
 

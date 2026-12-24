@@ -223,6 +223,10 @@ A permit names its fee in `fee`, or in `fees` when it has several or when the cl
 
 `dates` of a permit holds the ids of the events that come with it, such as its renewal. The page shows them only when the step belongs to what is picked, so nobody who needs a permit sees the last day of a licence. `dates` of a route holds the events that apply to whoever runs the business, whichever options are picked. An event stands in one of the two places. The page lists what has to be renewed first, the main permits before the others, and then the rest by day.
 
+### Places
+
+`atlasTarget` says what the page of a business marks on its map: the id of a record or of a layer, `gas` for the three gas layers, or `all`. Several of them stand in a list, the closest to the business first: `["depot", "refinery"]`. Single records are for a business that no layer fits, such as one around cooking gas, whose places lie in three layers. A new record that handles LPG has to join the list of the routes around cooking gas; a unit test says so. The pages of the states and of the facilities find the business that goes with them by the same field.
+
 ## Events
 
 An event of the calendar has at most one of these:

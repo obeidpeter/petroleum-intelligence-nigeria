@@ -292,6 +292,16 @@ const faults: Fault[] = [
   ['a layer', alpha((asset) => (asset.layer = 'nope')), /layer: unknown layer "nope"/],
   ['the target on the map', shop((r) => (r.atlasTarget = 'nope')), /atlasTarget: "nope" is not an/],
   [
+    'one of several targets on the map',
+    shop((r) => (r.atlasTarget = ['alpha', 'nope'])),
+    /atlasTarget\[1\]: "nope" is not an/,
+  ],
+  [
+    'a target on the map that is named twice',
+    shop((r) => (r.atlasTarget = ['alpha', 'alpha'])),
+    /atlasTarget\[1\]: "alpha" is named twice/,
+  ],
+  [
     'the source of a permit',
     shop((r) => (r.permits[0]!.cites[0]!.source = 'nope')),
     /permits\[0\]\.cites\[0\]\.source: unknown source/,

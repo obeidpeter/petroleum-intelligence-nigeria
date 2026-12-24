@@ -415,8 +415,11 @@ export const routeSchema = z.strictObject({
   tier: text,
   promise: text,
   sector,
-  /** What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all". */
-  atlasTarget: id,
+  /**
+   * What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all".
+   * Several of them stand in a list, the closest to the business first.
+   */
+  atlasTarget: z.union([id, z.array(id).min(2)], 'is not an id or a list of two or more ids'),
   /**
    * The sum of the allowances and published prices, in naira. Fees set by law are not in it. Left
    * out when the amount of such a cost is not known.

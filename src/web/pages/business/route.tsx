@@ -1,6 +1,6 @@
 import type { Amount as Money, NairaRange } from '../../../shared/costs.ts';
 import { formatCount, formatList, formatMoneyRange } from '../../../shared/format.ts';
-import { linkAddress } from '../../../shared/links.ts';
+import { linkAddress, type Query } from '../../../shared/links.ts';
 import { upperFirst } from '../../../shared/words.ts';
 import { Amount } from '../../components/amount/amount.tsx';
 import { LinkButton } from '../../components/button/button.tsx';
@@ -125,7 +125,8 @@ export interface RouteProps {
   today: string;
   terms: LinkTo[];
   map: {
-    to: string;
+    /** The map with the layers that the places stand in. */
+    link: { query: Query; label: string };
     marked: (LinkTo & { note?: string | number })[];
     still?: Still;
     text: string | undefined;
@@ -841,7 +842,7 @@ const LaterYears = ({ later, validity, unconfirmed, assumptions }: RouteProps) =
 
 // ---------- Places, terms and next steps ----------
 
-const Places = ({ to, marked, still, text }: RouteProps['map']) => (
+const Places = ({ link, marked, still, text }: RouteProps['map']) => (
   <Section
     id="places"
     title="Places on the map"
@@ -858,8 +859,8 @@ const Places = ({ to, marked, still, text }: RouteProps['map']) => (
     )}
     {still ? <MapStill id="route-map" still={still} /> : <LinkList links={marked} />}
     <p class="business-map-link business-alone">
-      <SiteLink to={to}>
-        Open {marked.length === 1 && !still ? 'it' : 'these places'} on the map
+      <SiteLink to="map" query={link.query}>
+        {link.label}
       </SiteLink>
     </p>
   </Section>

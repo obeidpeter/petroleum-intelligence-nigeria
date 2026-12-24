@@ -5,7 +5,7 @@ import test from 'node:test';
 import { nextDates } from '../../../../src/shared/calendar.ts';
 import { startOptions, type Picked } from '../../../../src/shared/costs.ts';
 import { formatMoneyRange } from '../../../../src/shared/format.ts';
-import { linkAddress } from '../../../../src/shared/links.ts';
+import { gasLayers, linkAddress, mapTargets } from '../../../../src/shared/links.ts';
 import { planOf, type Plan, type Route } from '../../../../src/web/pages/business/plan.ts';
 import { tasksOf } from '../../../../src/web/pages/business/tasks.ts';
 import { openSite, origin, type Element, type Page } from '../site.ts';
@@ -411,4 +411,36 @@ test('the payment into the remediation fund is the same for every business that 
     permits.every(({ title }) => !/licen/i.test(title)),
   );
   for (const { id, unconfirmed } of workshops) assert.equal(unconfirmed, undefined, id);
+});
+
+test('the places on the map are the ones that the business names', async () => {
+  const { assets, layers } = site.data;
+  for (const route of routes) {
+    const page = await site.open(`/business/${route.id}`);
+    const targets = mapTargets(route);
+    for (const target of targets) {
+      const place = assets.find(({ id }) => id === target);
+      const name = place?.name ?? layers.find(({ id }) => id === target)?.label;
+      if (name) assert.ok(page.text('#places').includes(name), `${route.id} ${target}`);
+    }
+    const kinds = targets.flatMap((target) => (target === 'gas' ? gasLayers : target));
+    const fits = assets.filter(({ id, layer }) => kinds.includes(id) || kinds.includes(layer));
+    // A place or two are only in the list.
+    assert.equal(page.all('#places .map-view').length, fits.length > 2 ? 1 : 0, route.id);
+  }
+});
+
+test('a business around cooking gas shows every place on record that handles it', () => {
+  const handles = site.data.assets
+    .filter(({ description }) => /\bLPG\b/.test(description))
+    .map(({ id }) => id);
+  assert.ok(handles.length > 3);
+  for (const id of ['lpg-distribution', 'lpg-refilling-plant', 'gas-logistics-software']) {
+    const targets = mapTargets(routes.find((route) => route.id === id)!);
+    assert.deepEqual(
+      handles.filter((place) => !targets.includes(place)),
+      [],
+      id,
+    );
+  }
 });

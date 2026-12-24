@@ -2,7 +2,7 @@
 import { nextDates } from '../../../shared/calendar.ts';
 import { findFee } from '../../../shared/costs.ts';
 import { formatLocator } from '../../../shared/format.ts';
-import { gasLayers } from '../../../shared/links.ts';
+import { gasLayers, mapTargets, type Query } from '../../../shared/links.ts';
 import { oncePer } from '../../../shared/once.ts';
 import { recordsMap } from '../../components/map/maps.ts';
 import type { Still } from '../../components/map/still.ts';
@@ -124,7 +124,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
       to: `glossary/${id}`,
       label: term,
     })),
-    map: { ...placesOf(site, route.atlasTarget), text: route.steps.find(onPlaces)?.text },
+    map: { ...placesOf(site, route), text: route.steps.find(onPlaces)?.text },
     guides: guidesFor(site, route),
   };
 }
@@ -229,9 +229,9 @@ function datesOf(site: Site, { dates = [] }: Route, { steps }: Plan, today: stri
 }
 
 interface Places {
-  /** What the map link leads to: "map/depot". */
-  to: string;
-  /** What is marked: one record, or each kind with how many of it there are. */
+  /** The map with the layers that the places stand in. */
+  link: { query: Query; label: string };
+  /** What is marked: single records, and each kind with how many of it there are. */
   marked: { to: string; label: string; note?: string | number }[];
   /** Left out for a place or two, which a list names better than a map. */
   still?: Still;
@@ -240,34 +240,52 @@ interface Places {
 /** With fewer places than this, a map would be empty ground with a mark on it. */
 const leastOnMap = 3;
 
-/** The places that a route sends its reader to: one record, one layer, or several. */
-function placesOf(site: Site, target: string): Places {
-  const wanted = target === 'all' ? undefined : target === 'gas' ? gasLayers : [target];
-  const layers = site.layers.filter(({ id }) => !wanted || wanted.includes(id));
-  const shown = assetsByLayer(site);
-  const ids = site.find('assets', target)
-    ? [target]
-    : layers.flatMap(({ id }) => shown.get(id) ?? []);
-  const to = `map/${target}`;
-  if (ids.length < leastOnMap)
-    return {
-      to,
-      marked: ids.map((id) => {
-        const { name, geography } = site.get('assets', id);
-        return { to: `assets/${id}`, label: name, note: geography };
-      }),
-    };
+/** The places that a route sends its reader to: single records, layers, or both. */
+function placesOf(site: Site, route: Route): Places {
+  const targets = mapTargets(route);
+  const wanted = targets.flatMap((target) => (target === 'gas' ? gasLayers : target));
+  const layers = site.layers.filter(({ id }) => wanted.includes('all') || wanted.includes(id));
+  const single = targets.flatMap((target) => site.find('assets', target) ?? []);
+  const inLayers = assetsByLayer(site);
+  const ids = [
+    ...new Set([
+      ...single.map(({ id }) => id),
+      ...layers.flatMap(({ id }) => inLayers.get(id) ?? []),
+    ]),
+  ];
+  const kinds = site.layers.filter(
+    (layer) => layers.includes(layer) || single.some((asset) => asset.layer === layer.id),
+  );
+  const [only] = ids.length === 1 ? ids : [];
   return {
-    to,
-    marked: layers.map(({ id, label }) => ({
-      to: `map/${id}`,
-      label,
-      note: shown.get(id)?.length ?? 0,
-    })),
-    still: recordsMap(site, {
-      label: `Map with the facilities on record: ${layers.map(({ label }) => label).join(', ')}`,
-      ids,
-    }),
+    link: only
+      ? { query: { asset: only }, label: 'Open it on the map' }
+      : {
+          query: kinds.length < site.layers.length ? { layers: kinds.map(({ id }) => id) } : {},
+          label: single.length
+            ? 'Open the map with everything of these kinds'
+            : 'Open these places on the map',
+        },
+    marked: [
+      ...single.map(({ id, name, geography }) => ({
+        to: `assets/${id}`,
+        label: name,
+        note: geography,
+      })),
+      ...layers.map(({ id, label }) => ({
+        to: `map/${id}`,
+        label,
+        note: inLayers.get(id)?.length ?? 0,
+      })),
+    ],
+    ...(ids.length < leastOnMap
+      ? {}
+      : {
+          still: recordsMap(site, {
+            label: `Map with the facilities on record: ${[...single.map(({ name }) => name), ...layers.map(({ label }) => label)].join(', ')}`,
+            ids,
+          }),
+        }),
   };
 }
 

@@ -13,7 +13,7 @@
   "tier": "Cost depends on the service",
   "promise": "Supply one defined product or service to oil and gas operators, with the permit that matches it.",
   "sector": "Upstream",
-  "atlasTarget": "field",
+  "atlasTarget": ["field", "terminal", "processing", "lng", "refinery"],
   "choices": [
     {
       "id": "upstream-permit",

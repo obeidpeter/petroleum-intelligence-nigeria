@@ -1,7 +1,7 @@
 // Which record names which. Every id must lead to a record, and nothing may be left unused.
 import { findFee } from '../../shared/costs.ts';
-import { kindsOn, parseSiteLink } from '../../shared/links.ts';
-import { fileOf, type Ids, type Kind, type Parsed, type Report } from './shared.ts';
+import { kindsOn, mapTargets, parseSiteLink } from '../../shared/links.ts';
+import { checkUnique, fileOf, type Ids, type Kind, type Parsed, type Report } from './shared.ts';
 
 const words: Record<Kind, string> = {
   sources: 'source',
@@ -196,13 +196,20 @@ export function checkReferences(data: Parsed, found: References, ids: Ids, repor
     if (mapViews.includes(id))
       report('layers.json', `[${index}].id`, `"${id}" already names a view of the map`);
   });
-  for (const route of data.routes)
-    if (![ids.assets, ids.layers, new Set(mapViews)].some((set) => set.has(route.atlasTarget)))
+  for (const route of data.routes) {
+    const targets = mapTargets(route);
+    const tell = (index: number, message: string) =>
       report(
         fileOf('routes', route),
-        'atlasTarget',
-        `"${route.atlasTarget}" is not an asset, a layer, "all" or "gas"`,
+        typeof route.atlasTarget === 'string' ? 'atlasTarget' : `atlasTarget[${index}]`,
+        message,
       );
+    targets.forEach((target, index) => {
+      if (![ids.assets, ids.layers, new Set(mapViews)].some((set) => set.has(target)))
+        tell(index, `"${target}" is not an asset, a layer, "all" or "gas"`);
+    });
+    checkUnique(targets, (index, id) => tell(index, `"${id}" is named twice`));
+  }
   for (const table of data.tables)
     if (ids.series.has(table.id))
       report(

@@ -64,6 +64,13 @@ export const mapLayers: readonly string[] = [
 /** The layers that "map/gas" shows. */
 export const gasLayers: readonly string[] = ['processing', 'lng', 'cng'];
 
+/** What the map shows for a business route, as a list: assets, layers, "gas" or "all". */
+export const mapTargets = ({
+  atlasTarget,
+}: {
+  atlasTarget: string | readonly string[];
+}): readonly string[] => [atlasTarget].flat();
+
 /** The part of an address after the "?", by name. A list becomes one value with commas. */
 export type Query = Readonly<Record<string, string | number | readonly string[] | undefined>>;
 

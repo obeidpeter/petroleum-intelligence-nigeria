@@ -1,7 +1,7 @@
 // What a record does not say, and where a reader can go from it. Both depend on the kind of the
 // facility: who reads about a depot wants something else than who reads about an oil field.
 import { formatCount } from '../../../shared/format.ts';
-import { gasLayers } from '../../../shared/links.ts';
+import { gasLayers, mapTargets } from '../../../shared/links.ts';
 import type { MissingItem } from '../../components/missing/missing.tsx';
 import { linkLabel } from '../../lib/link-label.ts';
 import { kindInText, stateInText } from '../../lib/places.ts';
@@ -72,7 +72,7 @@ export interface Step {
 
 /**
  * The route that goes with a facility: one that names it, then one that names its kind, and then
- * one for everything around gas.
+ * one for everything around gas. Of several, the one to which it is closest.
  */
 export const routeAround = (
   site: Site,
@@ -80,7 +80,13 @@ export const routeAround = (
   layer: string,
 ): RecordOf<'routes'> | undefined =>
   [id, layer, ...(gasLayers.includes(layer) ? ['gas'] : [])]
-    .map((target) => site.routes.find(({ atlasTarget }) => atlasTarget === target))
+    .map((target) => {
+      const places = (route: RecordOf<'routes'>) => mapTargets(route).indexOf(target);
+      const [closest] = site.routes
+        .filter((route) => places(route) >= 0)
+        .sort((a, b) => places(a) - places(b));
+      return closest;
+    })
     .find((route) => route !== undefined);
 
 export function stepsFrom(site: Site, { id, layer, states }: Asset): Step[] {

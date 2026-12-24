@@ -13,7 +13,7 @@
   "tier": "Cost depends on the site",
   "promise": "Sell petrol and diesel by the litre from a licensed site, after the location, the supply and the monthly sales are tested on paper.",
   "sector": "Downstream",
-  "atlasTarget": "depot",
+  "atlasTarget": ["depot", "refinery"],
   "costs": [
     {
       "id": "name-reservation",

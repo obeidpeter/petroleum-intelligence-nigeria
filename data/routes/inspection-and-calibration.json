@@ -14,7 +14,7 @@
   "tier": "Cost depends on the service",
   "promise": "Test or calibrate one type of petroleum equipment, with traceable reference standards and records that a client and a regulator can check.",
   "sector": "Downstream",
-  "atlasTarget": "all",
+  "atlasTarget": ["depot", "terminal", "processing", "refinery"],
   "choices": [
     {
       "id": "downstream-permit",

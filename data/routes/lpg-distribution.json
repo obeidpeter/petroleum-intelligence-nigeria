@@ -14,7 +14,16 @@
   "tier": "Higher capital",
   "promise": "Find a small group of repeat buyers for cooking gas (LPG) first, and only then put money into a licensed shop.",
   "sector": "Downstream",
-  "atlasTarget": "bonny",
+  "atlasTarget": [
+    "nipco-apapa-lpg-terminal",
+    "ardova-ijora-lpg-terminal",
+    "matrix-warri-terminal",
+    "butane-energy-lpg-plant-bauchi",
+    "butane-energy-lpg-plant-kaduna",
+    "butane-energy-lpg-plant-katsina",
+    "bonny",
+    "oredo-gas-plant"
+  ],
   "startup": {
     "low": 8000000,
     "high": 25000000
@@ -194,7 +203,7 @@
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "Use the map to see where cooking gas is stored and landed in your part of the country. Then phone suppliers for their price with delivery, and visit the area to see who buys and which premises are free. The NBS and NMDPRA reports with cooking gas prices are linked, and their prices are not shown."
+      "text": "The map shows a few terminals, depots and plants for cooking gas, not all of them. Use it to see where gas is landed and stored in your part of the country. Then phone suppliers for their price with delivery, and visit the area to see who buys and which premises are free. The NBS and NMDPRA reports with cooking gas prices are linked, and their prices are not shown."
     }
   ],
   "permits": [
