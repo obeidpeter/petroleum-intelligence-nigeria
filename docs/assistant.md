@@ -52,6 +52,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
 | `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
+| `intents/business.ts`                                  | Which business route a question means, and what its other words have in common with the records  |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
@@ -67,8 +68,10 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Several months of one measure: list, highest, lowest, ranking, average, total | `intents/calculation/`                                        | 65       |
 | One figure. Finished                                                          | `intents/figure/`                                             | 50       |
 | Records on the map, and states                                                | `intents/places/`                                             | 45       |
-| Business routes                                                               | `intents/routes/`                                             | 42       |
-| Fees and permits                                                              | `intents/fees/`                                               | 41       |
+| Business routes: which to choose, a budget, two side by side. Finished        | `intents/choosing/`                                           | 44       |
+| Business routes: penalties, conditions, "can I". Finished                     | `intents/rules/`                                              | 43       |
+| Business routes: how to start, permits, how long they last, steps. Finished   | `intents/routes/`                                             | 42       |
+| Business routes: official fees, cost to start, quotes. Finished               | `intents/fees/`                                               | 41       |
 | Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
 | Guide, calendar, blocks and tables                                            | `intents/content/`                                            | 35       |
 | Glossary                                                                      | `intents/glossary/`                                           | 30       |
@@ -88,6 +91,19 @@ The priority settles two intents with the same score: calculations before lookup
 - **"How much" and "how many"** ask for an amount. The glossary declines them, because a definition does not say how much: "How much is the flare penalty?" is a question for the content or for a refusal. The one exception is how many of one unit are in another, "how many litres are in a barrel": there the definition of the unit is the answer, and the intent uses the question span. A loose reply that does not use such a span is stopped.
 - **"How much is petrol"** is a question span `how-much-is` and asks for a price. "How much gas is sold" asks for a figure.
 - **A name that several kinds of record have** goes to one intent, see [Names of records](#names-of-records).
+
+### Business routes
+
+Four intents share the questions about business routes, permits and fees. `intentFrom()` in `intents/business.ts` reads the question once for all of them, and gives them the route, the regulators, the town and `rest()`, the words that nobody has explained yet. An intent claims the words it understands with a pattern, and may leave a word over only as "Not used".
+
+- **Which route.** The name in the data comes first, then the everyday names in `everyday`, each with a weight. The work counts more than the place where it is done: "software for LPG distributors" is about software.
+- **Words with the same meaning.** `meanings` lists the words that mean the same in these texts: "licence", "permit" and "approval". Add a word there when a visitor uses one that the texts do not have. It is not for synonyms that hold everywhere, which go into `lexicon/synonyms.ts`.
+- **An amount that depends on a choice** is given for every option, unless the question names one. A size between two bands belongs to none of them.
+- **Three kinds of money.** An official fee, a planning allowance and a cost that needs a quote never stand in one table, and a route with a quote in it has no total.
+- **A penalty** is given only for the act that the question names. Otherwise all penalties of the route are listed with their acts.
+- **A sentence of a route that names no document** gets a note that says so. `documents` in `intents/business.ts` lists the words that stand for a document.
+
+`tests/fixtures/business.ts` has 282 questions with what each reply has to say, and 62 more that look alike and must get no reply about a route.
 
 ### What a question asks for
 
@@ -368,8 +384,8 @@ Measured with Node 22 on the build machine while other programs kept it busy, fo
 
 A new process needs more, because nothing in it has run before. Preparing today's records takes 28 to 42 ms on the clock, from the best to the median of 20 processes, so it passes the aim of 40 ms when the machine is busy. That is about 6 ms more than before the figures of several years arrived, because there are 2,885 names to read now and there were 2,236. No single step stands out any more.
 
-The first question in a new process takes 60 to 80 ms, the second and third 10 to 17 ms, and the later ones 1 to 4 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern.
+The first question in a new process takes 60 to 80 ms, the second and third 10 to 17 ms, and the later ones 1 to 4 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. The first question about a fee and the first about a rule of a business route take about 30 ms of processor time each, because the fees and the texts of all routes are read once. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern.
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
-The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/` and `operations/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
+The code is 228 KB when it is fully minified, and 294 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/`, `operations/` and `fees/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
