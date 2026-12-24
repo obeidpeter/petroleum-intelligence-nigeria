@@ -11,11 +11,11 @@
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
   "description": "The part of cooking gas (LPG) supply that was imported by oil marketing companies, on an average day of the month.",
-  "method": "Imports come in few cargoes, so months differ a lot. Zero means that the fact sheet reports no imports for the month. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "method": "Imports come in few cargoes, so months differ a lot. Zero means that the fact sheet reports no imports for the month. The November 2026 issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
   "partOf": "lpg-supply",
   "smallChange": 1.5,
   "display": { "unit": "thousand tonnes a day", "divisor": 1, "digits": 1, "order": 55 },
-  "cadence": { "lagDays": 15 },
+  "cadence": { "lagDays": 24 },
   "observations": [
     {
       "period": "2025-01",
@@ -119,7 +119,7 @@
       "value": 0.2,
       "status": "revised",
       "release": "nmdpra-factsheet-2026-08",
-      "note": "The May 2026 issue gives 0.085 in full. Only the August 2026 issue prints 0.2, and newer charts leave the figure out.",
+      "note": "The May 2026 issue gives 0.085 in full. Only the August 2026 issue prints 0.2, and later charts leave the figure out.",
       "revisionNote": "First published as 0.1 thousand tonnes a day. The August 2026 issue changed it and gives no reason."
     },
     {

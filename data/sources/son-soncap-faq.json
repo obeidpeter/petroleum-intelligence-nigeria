@@ -6,9 +6,9 @@
   "publisherId": "son",
   "kind": "guidance",
   "url": "https://son.gov.ng/soncap-faq/",
-  "published": "Web page with no date",
+  "published": "No date shown on the page",
   "geography": "Nigeria",
-  "gaps": "The page does not name lubricants, either as regulated or as exempt. Check the customs code of the product with SON.",
+  "gaps": "The page does not name lubricants, either as regulated or as exempt. SON can say which rule applies to the customs code (HS code) of a product.",
   "coverage": "Certification of regulated products before import",
   "checkedOn": "2026-12-23",
   "terms": {

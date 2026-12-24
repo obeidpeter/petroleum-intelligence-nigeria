@@ -53,7 +53,7 @@ The table with December completes the year, and its release is called `nuprc-oil
 
 ## When an annual report comes out
 
-Load it together with the complete monthly table of the same year. It fills `oil-<year>-reconciled`, and gives each month of `combined` a note with the reconciled figure. Before that, write by hand:
+Load it together with the complete monthly table of the same year. It fills `oil-<year>-reconciled`, and gives the months of `combined` a note that points to that table. The note is the same for every month, so that the pages show it once. Before that, write by hand:
 
 - `data/sources/nuprc-annual-report-<year>.json`
 - `data/tables/oil-<year>-reconciled.json`, copied from 2025 without its rows
@@ -64,7 +64,7 @@ The report for 2025 has the months in Table 13. The report for 2024 has no such 
 
 ## Known differences
 
-- Condensate for 2025 is 27.2% to 52.9% higher in the monthly table than in the annual report. The series keeps the monthly table, because reconciled months exist for 2025 only. The note on each month of `combined` also shows on condensate, because a derived month keeps the notes of its inputs.
+- Condensate for 2025 is 27.2% to 52.9% higher in the monthly table than in the annual report. The series keeps the monthly table, because reconciled months exist for 2025 only. The note on the months of `combined` also shows on condensate, because a derived month keeps the notes of its inputs.
 - For 2024, the annual report for 2025 gives reconciled figures for the year only (Table 11). In the monthly table crude oil is 2.2% higher, condensate 1.1% lower and the total 1.8% higher. The method of both series says so.
 - The files for 2024 and 2025 have three decimals and the one for 2026 has two. The data keeps all of them. Texts show two, so that no figure gets a decimal that NUPRC did not print.
 - A news item of NUPRC from October 2026 gives a volume as "1,687,710 million barrels", which cannot be right. This extractor reads no news items.

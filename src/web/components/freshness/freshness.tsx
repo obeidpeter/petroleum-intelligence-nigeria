@@ -12,7 +12,7 @@ export interface FreshnessItem {
   status: MonthStatus;
   /** Later months that came out without a figure that can be used, in order. */
   leftOut?: readonly string[];
-  /** From freshnessOf(). A next month that is due or late is named. */
+  /** From freshnessOf(). A next month that could be out by now is named. */
   freshness?: Freshness;
 }
 

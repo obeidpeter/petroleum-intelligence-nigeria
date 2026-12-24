@@ -176,7 +176,9 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
     return settle({ ...row, release }, before, { note, reason, unit: series?.unit ?? '' });
   });
   for (const key of notes.keys()) report(`--note names ${key}, which is not in the files`);
-  const { changes, changed } = mergeObservations(allSeries, next, (_, message) => report(message));
+  const { changes, unchanged, changed } = mergeObservations(allSeries, next, (_, message) =>
+    report(message),
+  );
 
   // Tables.
   const tables: TableChange[] = [];
@@ -241,7 +243,7 @@ export async function ingest(options: IngestOptions): Promise<IngestResult> {
     files: listed,
     checks,
     changes: changes.map((change) => ({ ...change, ...measureStep(change, changed) })),
-    unchanged: next.length - changes.length,
+    unchanged,
     vanished: findVanished(id, allSeries, files, documents, found),
     older: [...older.values()],
     tables,

@@ -123,6 +123,16 @@ test('each series, derived measure and table has a JSON and a CSV file, and the 
   ]);
 });
 
+test('the index names no day for a publisher that gives none', () => {
+  const data = makePublished();
+  for (const series of data.series) series.cadence = { lookAfterDays: 10 };
+  const { series } = json(publishFiles(data), 'index.json') as {
+    series: { id: string; lagDays: unknown; next: unknown }[];
+  };
+  const gas = series.find(({ id }) => id === 'gas');
+  assert.deepEqual([gas?.lagDays, gas?.next], [null, { period: '2025-04', on: null }]);
+});
+
 test('each measure has a file as the pages show it, also one that the site works out', () => {
   const data = makePublished();
   const files = publishFiles(data);
@@ -197,6 +207,12 @@ test('a CSV file says where each figure is from', () => {
       `"Homes ""and"" shops","","2025-03-01","",${from},"2025-04-01"`,
       '',
     ].join('\r\n'),
+  );
+  const summed = makePublished();
+  Object.assign(summed.tables[0]!, { lastRow: 'total', notes: ['Counted by hand.'] });
+  assert.match(
+    publishFiles(summed).get('/data/v1/tables/gas-buyers.csv') ?? '',
+    /"60","2025-03-01","Counted by hand\."[^\n]*\n[^\n]*"","2025-03-01","This row is the total of the rows above\. Counted by hand\."/,
   );
   const years = makePublished();
   delete years.tables[0]!.asOf;

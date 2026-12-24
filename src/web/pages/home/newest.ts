@@ -125,7 +125,7 @@ export function findingOf(site: Site, today: string): Finding {
   };
 }
 
-/** The newest month of each publication, and whether the next one is due or late. */
+/** The newest month of each publication, and what is known about when the next one comes. */
 export const freshnessItems = (site: Site, today: string): FreshnessItem[] =>
   publications.flatMap(([name, id]) => {
     const measure = shownMeasures(site).get(id);

@@ -20,7 +20,7 @@ const source = (
   publisherId: 'publisher',
   kind: 'statistics',
   url: `https://publisher.example/${id}`,
-  published: '1 April 2025',
+  published: 'April 2025',
   period: 'January to March 2025',
   method: 'Test method.',
   gaps: 'Test gaps.',

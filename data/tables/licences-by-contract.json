@@ -16,6 +16,7 @@
     "Mining leases of both kinds are counted together, because one of the counts would be so small that it points to single leases.",
     "The register gives no type of contract for exploration licences."
   ],
+  "lastRow": "total",
   "columns": [
     { "id": "type", "label": "Type of licence", "type": "text" },
     { "id": "sole-risk", "label": "Sole risk (SR)", "type": "number" },

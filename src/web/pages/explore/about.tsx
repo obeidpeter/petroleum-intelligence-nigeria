@@ -69,14 +69,14 @@ export const AboutMeasures = ({ measures, lines, range, today, sources, terms }:
   </div>
 );
 
-/** The newest month on record and when the next one is expected, whatever the months shown. */
+/** The newest month on record and when the next one comes, whatever the months shown. */
 function NewestMonth({ measure, today }: { measure: ShownMeasure; today: string }) {
-  const { months, lagDays } = measure;
+  const { months, cadence } = measure;
   const newest = months.filter(hasFigure).at(-1);
   // A month that was left out has come out all the same, so the next one is expected.
   const latest = months.filter(({ status }) => status !== 'not_yet_published').at(-1);
   if (!newest || !latest) return null;
-  return <p>{describeFreshness(newest.period, freshnessOf(latest.period, lagDays, today))}</p>;
+  return <p>{describeFreshness(newest.period, freshnessOf(latest.period, cadence, today))}</p>;
 }
 
 /** For the margin of the yearly averages. */

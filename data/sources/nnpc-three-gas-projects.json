@@ -8,7 +8,6 @@
   "url": "https://nnpcgroup.com/insights/fg-reiterates-commitment-to-utilise-gas-for-economic-growth-prosperity-as-tinubu-lauds-nnpc-ltd-partners-over-three-commissioned-gas-projects-1",
   "published": "15 May 2024",
   "publishedOn": "2024-05-15",
-  "period": "May 2024 commissioning",
   "geography": "Nigeria",
   "gaps": "A company announcement. It does not show how the site is running today.",
   "checkedOn": "2026-12-23",
@@ -20,5 +19,8 @@
     "attribution": "NNPC Limited",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -8,10 +8,11 @@
   "description": "How many licences and leases for oil and gas reach the expiry date printed in NUPRC’s register in each year or group of years. Dates are compared with the day of the register.",
   "method": "Each serial number in the register is one licence or lease. Licences that the register names only as the block another one was cut from are not counted. A licence whose date is the day of the register itself is counted under “Later in” that year.",
   "notes": [
-    "Past the printed expiry date does not mean expired. The register marks all nine of these licences as being processed for a possible extension, and one may have been granted since.",
-    "On 23 December 2026, 16 licences of this register were past the printed expiry date.",
+    "Past the printed expiry date does not mean expired. The register of 1 November 2026 marks every one of these licences as being processed for a possible extension, and one may have been granted since.",
+    "The table keeps to the day of the register. By 23 December 2026, 16 of these licences were past their printed date.",
     "A licence with “Conversion in progress” has no date in the register."
   ],
+  "lastRow": "total",
   "columns": [
     { "id": "expires", "label": "Printed expiry date", "type": "text" },
     { "id": "licences", "label": "Licences and leases", "type": "number" }

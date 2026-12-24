@@ -8,7 +8,6 @@
   "url": "https://seplatpetroleum.com/news-media/news/president-bola-tinubu-commissions-anoh-gas-processing-plant/",
   "published": "15 May 2024",
   "publishedOn": "2024-05-15",
-  "period": "May 2024 commissioning",
   "geography": "Nigeria",
   "gaps": "It reports the opening ceremony. It does not show current output.",
   "checkedOn": "2026-12-23",
@@ -19,5 +18,8 @@
     "attribution": "Seplat Energy",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

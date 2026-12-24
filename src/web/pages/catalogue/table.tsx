@@ -1,4 +1,5 @@
 import { formatCount, formatDate } from '../../../shared/format.ts';
+import { upperFirst } from '../../../shared/words.ts';
 import { Downloads } from '../../components/downloads/downloads.tsx';
 import { Facts } from '../../components/facts/facts.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
@@ -14,7 +15,7 @@ type Row = TableProps['rows'][number];
 
 export const TablePage = (props: TableProps) => {
   const { name, shortName, group, lede, time, isOneDay, checkedOn, sources, rules, files } = props;
-  const { columns, rows, units, notes, repeats } = props;
+  const { columns, rows, last, units, notes, repeats } = props;
   const shown = columns.map(({ head, number }, at): Column<Row> => ({
     head,
     number,
@@ -52,7 +53,7 @@ export const TablePage = (props: TableProps) => {
       <Section
         id="table"
         title="The whole table"
-        intro={`${formatCount(rows.length, 'row').replace(/^./, (sign) => sign.toUpperCase())}, ${isOneDay ? 'as of ' : ''}${time}.${units.length ? ` ${units.join(' ')}` : ''}`}
+        intro={`${upperFirst(formatCount(rows.length, 'row'))}${last ? ` and their ${last.kind}` : ''}, ${isOneDay ? 'as of ' : ''}${time}.${units.length ? ` ${units.join(' ')}` : ''}`}
         side={
           notes.length > 0 && (
             <ul class="catalogue-notes" role="list">
@@ -69,6 +70,7 @@ export const TablePage = (props: TableProps) => {
           tight={rows.length > 12}
           columns={shown as [Column<Row>, ...Column<Row>[]]}
           rows={rows}
+          {...(last && { sum: last.row })}
           rowId={([first]) => first ?? ''}
         />
       </Section>

@@ -1,4 +1,5 @@
 // What may be taken from each source, and whether the sources agree with each other.
+import { formatDate } from '../../shared/format.ts';
 import type { SiteData } from '../../shared/types.ts';
 import type { Source } from '../schema.ts';
 import { fileOf, groupBy, type Folder, type Parsed, type Report } from './shared.ts';
@@ -150,8 +151,20 @@ function checkSingles(
   }
 }
 
-/** One id for each publisher and for each address. */
+/** One id for each publisher and for each address, and one date in both forms. */
 export function checkSources({ sources }: Parsed, report: Report) {
+  for (const source of sources) {
+    const { published, publishedOn } = source;
+    const isDay = /^\d{1,2} \p{Lu}\p{Ll}+ \d{4}$/u.test(published);
+    const [day] = publishedOn ? [formatDate(publishedOn)] : [];
+    if (day ? !published.startsWith(day) : isDay)
+      report(
+        fileOf('sources', source),
+        'published',
+        day ? `starts with another day than publishedOn, ${day}` : 'is a day; add publishedOn',
+      );
+  }
+
   const byAddress = groupBy(sources, ({ url }) => addressKey(url));
   for (const same of byAddress.values())
     for (const source of same) {

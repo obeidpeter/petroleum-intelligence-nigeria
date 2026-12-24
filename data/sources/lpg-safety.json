@@ -8,8 +8,8 @@
   "url": "https://faolex.fao.org/docs/pdf/nig218790.pdf",
   "published": "10 May 2023",
   "publishedOn": "2023-05-10",
-  "gaps": "Ask NMDPRA and competent local authorities for site-specific conditions.",
-  "coverage": "Official gazette on Nigerian midstream and downstream petroleum safety, archived by FAOLEX",
+  "gaps": "The regulations are general. They do not settle what applies to one particular site.",
+  "coverage": "Safety rules for midstream and downstream petroleum operations, in a copy held by FAOLEX",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
@@ -19,5 +19,8 @@
     "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority, copy held by FAOLEX",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

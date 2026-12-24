@@ -200,8 +200,11 @@ export const sourceSchema = z.strictObject({
   url,
   /** The page that lists this document and its later versions. */
   catalogue: optional(url),
-  /** The publication date in words. publishedOn is the same as a date, when there is one. */
-  published: text,
+  /**
+   * The date first, and in brackets what it is the date of: "6 July 2026 (PDF created)". A list of
+   * documents shows it on one line. publishedOn is the same day.
+   */
+  published: text.max(90, 'is too long: give the date, and put the rest in frequency or gaps'),
   publishedOn: optional(date),
   period: optional(text),
   geography: optional(text),
@@ -307,8 +310,15 @@ export const seriesSchema = z.strictObject({
     kpi: optional(z.boolean()),
     icon: optional(id),
   }),
-  /** How many days after the end of a month its figure usually appears. */
-  cadence: z.strictObject({ lagDays: count }),
+  /**
+   * How long after the end of a month its figure comes. `lagDays` needs several issues that show the
+   * delay. A publisher without a fixed day has `lookAfterDays`: the site then names no day, and only
+   * `npm run due` counts the days, to remind whoever looks after the data.
+   */
+  cadence: z.union(
+    [z.strictObject({ lagDays: count }), z.strictObject({ lookAfterDays: count })],
+    'needs either lagDays or lookAfterDays, as a whole number of days',
+  ),
   observations: z.array(observationSchema),
 });
 
@@ -692,6 +702,8 @@ export const tableSchema = z
       .min(2),
     /** Null where the source gives no figure. */
     rows: z.array(z.array(z.union([text, z.number(), z.null()]))).min(1),
+    /** Set when the last row is the total of the rows above it, or their average. */
+    lastRow: optional(z.enum(['total', 'average'])),
     checkedOn: date,
   })
   .refine(({ asOf, covers }) => (asOf === undefined) !== (covers === undefined), {

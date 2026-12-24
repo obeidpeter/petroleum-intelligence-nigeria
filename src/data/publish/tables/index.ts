@@ -44,7 +44,10 @@ export default ((data) =>
             ...rows.map((row, index) => [
               ...row,
               monthsOfRow(data, table, index),
-              note,
+              // Whoever adds up a column has to leave this row out.
+              table.lastRow && index === rows.length - 1
+                ? `This row is the ${table.lastRow} of the rows above. ${note}`
+                : note,
               ...originCellsOfRow(data, table, index),
             ]),
           ]),

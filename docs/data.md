@@ -54,6 +54,8 @@ A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule 
 
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
 
+`published` starts with the date, and says in brackets what it is the date of when that is not the publication: “6 July 2026 (PDF created)”. A page without a date has “No date shown on the page”. How often an issue comes goes into `frequency`, and anything a reader has to know into `gaps`.
+
 `"ended": true` says that no newer issue will come under this record: the publisher has stopped, or the next one has a record of its own, such as the annual report of the next year. `npm run due` then stops asking for a newer version of the tables from it.
 
 Only a statement with the status `stated` is in the worker. The build leaves out the others, so no page can show them.
@@ -64,11 +66,18 @@ Only a statement with the status `stated` is in the worker. The build leaves out
 
 Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.
 
-Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A `note` explains an unusual figure to readers.
+Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A month before the newest figure is never still to come. A `note` explains an unusual figure to readers.
 
 `release` of a figure or a table names the publisher's file in `data/releases/`. Only the series in `awaitingRelease` of `site.json` may still go without. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.
 
 When the rows of a table are from several files of one publisher, such as one for each year, `rowReleases` names the release of each row, in order, and `release` is the newest of them. The CSV file then gives each row the address of its own file. A column that repeats the figures of a series names it in `series`. The published files then also credit the source of that series and list its files. The rows of such a table are named by months.
+
+`lastRow` marks a last row that is the `total` or the `average` of the rows above it. The page sets it apart, and the files say so, so that nobody adds it up again.
+
+`cadence` of a series says how long after the end of a month its figure comes. No publisher here promises a day, so the pages say "expected", and "later than usual" two weeks after that:
+
+- `{ "lagDays": 13 }` when several issues show about the same delay. It is the number of days within which nearly all of them were there, counted from the day on which the file could be downloaded and not from a date printed in it.
+- `{ "lookAfterDays": 90 }` when the files come irregularly, or when too few of them have a known day. The pages then say that the month is not out yet and that the publisher gives no fixed day, and they never call it late. The number is for `npm run due` only, which asks for a look from that day on.
 
 `smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
 
@@ -202,13 +211,13 @@ A title names what happens, not what has happened: "evaluation of applications",
 
 - **References.** Every id, fee row and site link names a record that exists. Two records of a kind share no name or alias.
 - **Use.** Something cites every source and refers to every fee row.
-- **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
+- **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name. `published` starts with the day in `publishedOn`.
 - **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A series or a table from an `aggregates` source has no name, row or heading for a single state, map record, block or licence. The checks find these names in any spelling and inside a longer text. They know a company only when its name ends in Ltd, Plc or Limited, or when a map record has it, so a person still has to look for company names.
-- **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one. Each series has its own place in `display.order`, and those of a group stand together.
+- **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. None before the newest figure is `not_yet_published`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one. Each series has its own place in `display.order`, and those of a group stand together.
 - **Units.** `src/data/checks/units.ts` lists the units of series, each with its `quantity`, the ways to show it, and a size that no national figure reaches. A series in a new unit needs an entry there.
 - **Balances.** The parts add up to the total in every month that has all the figures, except in the months listed as exceptions, and there they do not. Parts and total have the same unit.
 - **Releases.** The extractor of a release is a folder in `scripts/ingest/`. A file is not downloaded before the last month it covers, before the day it was published or after `checkedOn` in `site.json`. No two releases are the same file.
-- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release, or of all its releases together. `rowReleases` has one release for each row, and the release of a row that is named by a month or a year covers it. A column that names a `series` needs rows that are named by months.
+- **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release, or of all its releases together. `rowReleases` has one release for each row, and the release of a row that is named by a month or a year covers it. A column that names a `series` needs rows that are named by months. A last row that is marked as the total adds up, and one that is marked as the average lies between the others.
 - **Topics.** No series or table has a name that a topic uses for a subject the site does not cover.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. The mark of a `region` or a `corridor` may be 0.5 degrees away. An offshore record lists no state, and lies in none by more than 0.15 degrees. No asset or layer has the id `all` or `gas`, which name views of the map. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
 - **Business routes.** The allowances and published prices add up to `startup`. Every fee that a permit names is a cost of the route. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order, and at least one is marked as `main`.

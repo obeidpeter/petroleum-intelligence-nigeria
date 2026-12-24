@@ -8,7 +8,6 @@
   "url": "https://totalenergies.com/newsroom/nigeria-totalenergies-divests-its-non-operated-interest-bonga-field/?lang=eng",
   "published": "29 May 2025",
   "publishedOn": "2025-05-29",
-  "period": "2025 partner announcement",
   "geography": "Nigeria",
   "gaps": "A company announcement from May 2025.",
   "checkedOn": "2026-12-23",
@@ -19,5 +18,8 @@
     "attribution": "TotalEnergies",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -6,7 +6,8 @@
   "publisherId": "geoboundaries",
   "kind": "geodata",
   "url": "https://www.geoboundaries.org/api/current/gbOpen/NGA/ADM1/",
-  "published": "Release of 2 November 2026",
+  "published": "2 November 2026",
+  "publishedOn": "2026-11-02",
   "period": "Boundaries of 2022",
   "geography": "Nigeria, 36 states and FCT",
   "units": "WGS84 longitude and latitude",
@@ -17,7 +18,7 @@
   "terms": {
     "policy": "publish",
     "status": "open-licence",
-    "statement": "\"boundaryLicense\": \"Creative Commons Attribution 4.0 International (CC BY 4.0)\" [...] Attribution to geoBoundaries is required.",
+    "statement": "Creative Commons Attribution 4.0 International (CC BY 4.0) [...] Attribution to geoBoundaries is required.",
     "termsUrl": "https://www.geoboundaries.org/",
     "licence": "CC BY 4.0",
     "attribution": "GRID3 via geoBoundaries (www.geoboundaries.org), Nigeria ADM1, 2022. Simplified for this site. Licensed CC BY 4.0.",

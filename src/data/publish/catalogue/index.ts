@@ -1,7 +1,8 @@
 // index.json: every series, every measure that the site works out and every table, what it covers and
 // where its files are.
-import { latestPeriod, nextExpected } from '../../../shared/freshness.ts';
+import { hasFixedDay, latestPeriod, nextExpected } from '../../../shared/freshness.ts';
 import { listMeasures } from '../../../shared/measures.ts';
+import { addMonths } from '../../../shared/periods.ts';
 import type { Entity, SiteData } from '../../../shared/types.ts';
 import {
   creditFor,
@@ -25,6 +26,8 @@ export default ((data) => ({
       );
       const { credit, rule } = creditFor(data, origin.sources, 'aggregates');
       const latest = latestPeriod(observations);
+      // A publisher without a fixed day has neither a usual delay nor an expected day.
+      const lagDays = hasFixedDay(cadence) ? cadence.lagDays : null;
       return {
         id,
         name,
@@ -33,9 +36,9 @@ export default ((data) => ({
         quantity,
         ...figuresIn(observations),
         /** Days after the end of a month until its figure usually appears. */
-        lagDays: cadence.lagDays,
-        /** The page compares this with today's date. */
-        next: latest === undefined ? null : nextExpected(latest, cadence.lagDays),
+        lagDays,
+        /** Whoever reads the file compares this with today's date. */
+        next: latest === undefined ? null : nextMonth(latest, lagDays),
         rule,
         credit,
         files: fileLinks('series', id),
@@ -73,6 +76,9 @@ export default ((data) => ({
     }),
   },
 })) satisfies Publication;
+
+const nextMonth = (latest: string, lagDays: number | null) =>
+  lagDays === null ? { period: addMonths(latest, 1), on: null } : nextExpected(latest, lagDays);
 
 /** The index holds counts and months of every series and table, so it credits all their sources. */
 function creditOfAll(data: SiteData) {

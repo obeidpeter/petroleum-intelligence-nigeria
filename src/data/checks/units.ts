@@ -27,14 +27,16 @@ export const units: Record<string, Unit> = {
   /** Millions of standard cubic feet in the month. */
   MMSCF: {
     quantity: 'volume',
-    displays: [{ unit: 'Bscf/d', divisor: 1000, perDay: true }, asStored('MMSCF')],
+    displays: [
+      { unit: 'Bscf/d', divisor: 1000, perDay: true },
+      /** For volumes that would be nought in billions. */
+      { unit: 'MMSCF/d', divisor: 1, perDay: true },
+      asStored('MMSCF'),
+    ],
     largest: 1_000_000,
   },
-  'billion cubic feet a day': {
-    quantity: 'rate',
-    displays: [asStored('billion cubic feet a day')],
-    largest: 50,
-  },
+  /** Billions of standard cubic feet a day. */
+  'Bscf/d': { quantity: 'rate', displays: [asStored('Bscf/d')], largest: 50 },
   'million litres a day': {
     quantity: 'rate',
     displays: [asStored('million litres a day')],

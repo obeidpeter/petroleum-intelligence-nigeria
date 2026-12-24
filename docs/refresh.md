@@ -58,7 +58,7 @@ Load the oil production of NUPRC first, then the file of the Central Bank, then 
 ## Rules for figures
 
 - Values are stored as published. Do not round them, and do not add digits.
-- A month that the publisher shows as a dash or as zeros because it is still to come has no figure and the status `not_yet_published`. A month that was skipped is `missing`. Zero is a figure.
+- A month that the publisher shows as a dash or as zeros because it is still to come has no figure and the status `not_yet_published`. A month that was skipped is `missing`. When a later month gets a figure, the command sets the months before it that are still to come to `missing` by itself, so read their notes. Zero is a figure.
 - The terms of a source decide what may be loaded; see [data.md](data.md#sources-and-terms). A single company, terminal, state, licence or incident from a source with the policy `aggregates` never enters `data/`, not even in a note.
 - Shares and differences that can be worked out from other series are not stored.
 - The checks find the names of states, map records, blocks and licences in the names of series and in tables. They know a company only when the name ends in Ltd, Plc or Limited, or when a map record has it. Look for other companies yourself.

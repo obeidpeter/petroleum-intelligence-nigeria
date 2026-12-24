@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nuprc-gas-production-status",
   "description": "Gas that producers used in their own operations in the month and did not sell. NUPRC’s 2025 annual report lists it as fuel, gas lift and reinjection.",
-  "method": "NUPRC publishes a table for each year. The table gives one figure for field use and does not split it. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. The table gives one figure for field use and does not split it. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas-utilised",
   "display": {
     "unit": "Bscf/d",
@@ -21,7 +21,7 @@
     "order": 25,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
   "observations": [
     { "period": "2021-01", "value": 57491.3, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 60885.1, "status": "reported", "release": "nuprc-gas-2021" },
@@ -118,7 +118,7 @@
       "value": 59056.23,
       "status": "reported",
       "release": "nuprc-gas-2026-08",
-      "note": "51.0% more than in December 2025, which was the lowest month since January 2021. The table gives no reason."
+      "note": "51.0% more than in December 2025, which was the lowest month since January 2021, and the table does not say why."
     },
     { "period": "2026-02", "value": 59402.1, "status": "reported", "release": "nuprc-gas-2026-08" },
     {

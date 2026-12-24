@@ -1,6 +1,5 @@
 // The oil production tables of NUPRC, and the reconciled figures of its annual report.
 // docs/refresh/nuprc-oil.md says which files to load together.
-import { formatNumber } from '../../../src/shared/format.ts';
 import { daysInMonth, formatPeriod, formatPeriods, toPeriod } from '../../../src/shared/periods.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { readPdf } from '../../lib/pdf.ts';
@@ -116,7 +115,7 @@ function listObservations(
       return ['combined', 'crude'].map((series) => ({ series, period, value: null, status }));
     }
     const status = table.isProvisional ? 'provisional' : 'reported';
-    const reconciled = report?.months[index]?.daily;
+    const isReconciled = report?.months[index] !== undefined;
     const { crude, total } = month.daily;
     return [
       {
@@ -124,8 +123,8 @@ function listObservations(
         period,
         value: total,
         status,
-        ...(reconciled && {
-          note: `After reconciliation, NUPRC’s ${table.year} annual report gives ${formatNumber(reconciled.total)} kb/d for this month. It puts condensate at ${formatNumber(reconciled.condensate)} kb/d, against ${formatNumber(condensateOf(month.daily))} kb/d here.`,
+        ...(isReconciled && {
+          note: `NUPRC’s ${table.year} annual report gives reconciled figures for each month of ${table.year}, which differ from these. The table “Reconciled oil figures for ${table.year}” shows both.`,
         }),
       },
       { series: 'crude', period, value: crude, status },

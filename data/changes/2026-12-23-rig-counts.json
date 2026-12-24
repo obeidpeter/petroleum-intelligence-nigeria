@@ -3,6 +3,6 @@
   "date": "2026-12-23",
   "kind": "data",
   "title": "Monthly rig counts are new",
-  "text": "The site now shows how many rigs are active, on standby, stacked and on the move in Nigeria, for 25 months from January 2024 to March 2026. NUPRC has not published counts for November and December 2025.",
+  "text": "The number of rigs that are active, on standby, stacked and on the move in Nigeria is new, from January 2024 on. NUPRC’s file prints zeros for November and December 2025, so these two months have no count.",
   "links": ["explore/rigs-active", "explore/rigs-total", "guide/methods-rigs"]
 }

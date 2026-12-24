@@ -7,11 +7,11 @@
   "kind": "statistics",
   "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/NUPRC_2025_Annual_Report__PDF__7a90cf5925a08f35d4a1b930.pdf",
   "catalogue": "https://www.nuprc.gov.ng/reports/annual-financial-operational-performance-reports",
-  "published": "Catalogue date 14 November 2026",
+  "published": "14 November 2026 (date in the catalogue)",
   "publishedOn": "2026-11-14",
   "period": "January to December 2025",
   "geography": "Nigeria, national",
-  "units": "Barrels and MMSCF",
+  "units": "Barrels, and million standard cubic feet of gas (MMSCF)",
   "method": "Table 13 gives reconciled crude oil and condensate for each month of 2025, and Table 11 the totals for 2024 and 2025. The site shows them beside the monthly oil table. Other tables are used to check the monthly files and to write notes on differences.",
   "gaps": "Reconciled figures can differ from the monthly files, and the report does not explain the differences. Monthly gas tables give production and flaring only. Terminals are counted but not named.",
   "frequency": "Yearly",
@@ -23,5 +23,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "by-hand",
+    "checkedOn": "2026-12-23"
+  }
 }

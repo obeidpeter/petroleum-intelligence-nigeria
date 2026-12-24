@@ -4,7 +4,7 @@
   "shortName": "Commercial gas",
   "group": "Gas use",
   "aliases": ["gas to commercial"],
-  "unit": "billion cubic feet a day",
+  "unit": "Bscf/d",
   "quantity": "rate",
   "frequency": "monthly",
   "geography": "NG",
@@ -13,8 +13,8 @@
   "description": "Natural gas delivered to commercial users on an average day of the month. The fact sheets do not say which users this group covers.",
   "method": "Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
-  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 62 },
-  "cadence": { "lagDays": 15 },
+  "display": { "unit": "Bscf/d", "divisor": 1, "digits": 3, "order": 62 },
+  "cadence": { "lagDays": 24 },
   "observations": [
     {
       "period": "2025-11",

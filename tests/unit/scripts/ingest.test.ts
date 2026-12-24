@@ -244,6 +244,39 @@ test('a month that is still to come names no release, and gets its figure withou
   });
 });
 
+test('a month that was still to come was skipped once a later one has a figure', async (t) => {
+  const { run, data } = await setUp(t, (files) =>
+    change<Entity.Series>(files, 'series/gas.json', (series) => series.observations.splice(0)),
+  );
+  const zeros: Content = {
+    name: 'january.json',
+    covers: { from: '2025-01', to: '2025-01' },
+    observations: gas(['2025-01', 200], ['2025-02', null, 'not_yet_published']),
+  };
+  assert.deepEqual((await run([zeros])).problems, []);
+  assert.equal(rows(await data())[1]?.status, 'not_yet_published');
+
+  const later: Content = {
+    name: 'march.json',
+    covers: { from: '2025-03', to: '2025-03' },
+    observations: gas(['2025-03', 210]),
+  };
+  const { problems, changes, unchanged } = await run([later]);
+  assert.deepEqual([problems, unchanged], [[], 0]);
+  assert.deepEqual(
+    changes.map(({ period, after }) => [period, after.status]),
+    [
+      ['2025-03', 'reported'],
+      ['2025-02', 'missing'],
+    ],
+  );
+  assert.equal(rows(await data())[1]?.status, 'missing');
+
+  // The older file still has it as a month to come, which changes nothing.
+  const again = await run([zeros], { urls: [], retrieved: undefined });
+  assert.deepEqual([again.problems, again.changes, again.unchanged], [[], [], 2]);
+});
+
 test('an older file changes nothing that a newer one gave, whatever the reason', async (t) => {
   const { run, data } = await setUp(t);
   const older: Content = {

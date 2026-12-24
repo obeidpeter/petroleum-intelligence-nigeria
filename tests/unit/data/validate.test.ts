@@ -135,6 +135,13 @@ const withTable =
     files['releases/oil-2025.json'] ??= release;
     withRecord('tables', table)(edit)(files);
   };
+/** The table with one column of numbers, the last of them marked. */
+const withLastRow = (lastRow: NonNullable<Entity.Table['lastRow']>, counts: number[]) =>
+  withTable({
+    lastRow,
+    columns: [table.columns[0]!, { id: 'count', label: 'Number', type: 'number' }],
+    rows: counts.map((count, index) => [`Type ${index}`, count]),
+  });
 /** Makes a table by month, with the figures of a series, from two releases. */
 function byMonth(item: Entity.Table) {
   delete item.asOf;
@@ -409,6 +416,16 @@ const faults: Fault[] = [
     'one address under two ids',
     registry((source) => (source.url = 'https://www.publisher.example/oil/#page=2')),
     /sources\/registry\.json, url: is also the address of "oil"/,
+  ],
+  [
+    'a source with two dates',
+    registry((source) => (source.publishedOn = '2025-04-02')),
+    /sources\/registry\.json, published: starts with another day than publishedOn, 2 April 2025/,
+  ],
+  [
+    'a source with a day in words only',
+    registry((source) => (source.published = '2 April 2025')),
+    /sources\/registry\.json, published: is a day; add publishedOn/,
   ],
 
   // Terms
@@ -928,6 +945,17 @@ const faults: Fault[] = [
     withTable((item) => (item.columns[1]!.series = 'crude')),
     /columns\[1\]\.series: needs rows that are named by months/,
   ],
+  [
+    'a total that does not add up',
+    withLastRow('total', [10, 20, 31]),
+    /lastRow: the rows of "count" add up to 30, and the last one says 31/,
+  ],
+  [
+    'an average that is above every row',
+    withLastRow('average', [10, 20, 21]),
+    /lastRow: the average 21 of "count" is not between the rows above it/,
+  ],
+  ['a total of one row', withLastRow('total', [10, 10]), /lastRow: needs two rows above the total/],
 
   // Releases
   [
@@ -1195,7 +1223,7 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
   change<Entity.Site>(files, 'site.json', (site) => (site.checkedOn = '2026-04-02'));
   gas((series) =>
     series.observations.push(
-      { period: '2025-04', value: null, status: 'not_yet_published' },
+      { period: '2025-04', value: null, status: 'missing' },
       { period: '2025-05', value: 230, status: 'reported' },
     ),
   )(files);
@@ -1203,6 +1231,16 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
     'site.json, checkedOn: 2026-04-02 is in the future',
   ]);
   assert.deepEqual(problemsOf(files, '2026-04-02'), []);
+});
+
+test('a month before the newest figure was skipped and is not still to come', () => {
+  const files = makeFiles();
+  gas((series) => Object.assign(row(series, 1), { value: null, status: 'not_yet_published' }))(
+    files,
+  );
+  const problem =
+    'series/gas.json, 2025-02: is still to come, but 2025-03 has a figure; a month that was skipped is "missing"';
+  assert.ok(problemsOf(files).includes(problem), problemsOf(files).join('\n'));
 });
 
 test('dates that lie ahead are not limited', () => {

@@ -382,14 +382,15 @@ function tasksOf(
 }
 
 function describeLoading(file: DueFile, doc: Doc): string {
-  const { title, state, isLoaded, lookedOn, measures, file: source } = file;
+  const { title, state, hasNoDay, isLoaded, lookedOn, measures, file: source } = file;
   const wait = describeWait(file);
   if (isLoaded)
     return `**${plain(title)}, tables left behind:** ${wait}: ${plain(describeMeasures(file))}. There is nothing to download. Load the files of all years together: ${describeCommand(file, doc)}`;
   // A yearly report can have a successor under another record, and then this one waits in vain.
   const canEnd = measures.every(({ kind }) => kind === 'table');
+  const news = state === 'late' ? 'is late' : hasNoDay ? 'may be out' : 'is due';
   return [
-    `**${plain(title)} ${state === 'late' ? 'is late' : 'is due'}:** ${wait}; somebody last looked on ${formatDate(lookedOn)}.`,
+    `**${plain(title)} ${news}:** ${wait}; somebody last looked on ${formatDate(lookedOn)}.`,
     `Look on ${describePage(file, 'its page')}.`,
     `If it is there: ${describeCommand(file, doc)}`,
     `If not: set ${code('checkedOn')} in ${code(source)} to today${canEnd ? `, or ${code('"ended": true')} when no more will come` : ''}.`,

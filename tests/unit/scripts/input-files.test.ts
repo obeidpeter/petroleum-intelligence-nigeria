@@ -51,7 +51,9 @@ test('whole files of every kind are read, a saved web page too', async (t) => {
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     ],
     ['c.json', '[{ "month": "2026-01" }]', 'application/json'],
-    ['d.csv', 'month,value\n2026-01,5\n', 'text/plain'],
+    ['d.csv', 'month,value\n2026-01,5\n', 'text/csv'],
+    ['quoted.csv', 'name,value\n"Oil, crude",5\nGas,6', 'text/csv'],
+    ['d.txt', 'First, a sentence.\nThen one without.\n', 'text/plain'],
     ['e.html', page, 'text/html'],
   ];
   for (const [name, content, type] of files) {

@@ -262,7 +262,7 @@ async function readIssue(file: InputFile): Promise<Issue> {
         `${formatPeriod(month)}: the gas chart has the same supply as the highlights`,
         gas.flatMap(({ period, total }) => confirm('gas', period, total)),
         0,
-        { unit: 'billion cubic feet a day' },
+        { unit: 'Bscf/d' },
       ),
       // The highlights have a day of the month on average, and the chart has the whole month.
       compare(
@@ -281,7 +281,7 @@ async function readIssue(file: InputFile): Promise<Issue> {
             : [{ at: period, found: lower + upper, expected: total }],
         ),
         0.011,
-        { unit: 'billion cubic feet a day' },
+        { unit: 'Bscf/d' },
       ),
     ],
   };

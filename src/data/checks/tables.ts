@@ -78,6 +78,7 @@ export function checkTables({ tables, fees, releases, sources }: Parsed, report:
         if (problem) tell(`rows[${index}][${at}]`, problem);
       });
     });
+    for (const message of wrongLastRow(table)) tell('lastRow', message);
     checkUnique(
       table.rows.map(([name]) => name),
       (index, name) => {
@@ -98,4 +99,24 @@ function wrongCell(cell: NonNullable<Cell>, { id, type }: Column): string | unde
   if (type === 'year' && !(Number.isInteger(cell) && cell >= 1900 && cell <= 2100))
     return `${shown} is not a year, as "${id}" asks`;
   return undefined;
+}
+
+/** A total adds up in every column of numbers. An average lies between the smallest and the largest. */
+function wrongLastRow({ rows, columns, lastRow }: Table): string[] {
+  const above = rows.slice(0, -1);
+  if (lastRow === undefined) return [];
+  if (above.length < 2) return [`needs two rows above the ${lastRow}`];
+  return columns.flatMap(({ id, type }, at) => {
+    const last = rows.at(-1)?.[at];
+    const values = above.flatMap((row) => (typeof row[at] === 'number' ? [row[at]] : []));
+    if (type !== 'number' || typeof last !== 'number' || !values.length) return [];
+    const total = values.reduce((sum, value) => sum + value, 0);
+    if (lastRow === 'total')
+      return Math.abs(total - last) < 0.01 * values.length
+        ? []
+        : [`the rows of "${id}" add up to ${total}, and the last one says ${last}`];
+    return Math.min(...values) <= last && last <= Math.max(...values)
+      ? []
+      : [`the average ${last} of "${id}" is not between the rows above it`];
+  });
 }

@@ -3,23 +3,32 @@
 import { formatDate } from './format.ts';
 import { addMonths, daysInMonth, formatPeriod } from './periods.ts';
 
-/** A publisher that is this many days behind its usual delay is late. */
+/** A publisher that is this many days behind its usual delay is later than usual. */
 const patience = 14;
+
+/** How long after the end of a month its figure comes. */
+export type Cadence =
+  /** The figure usually appears within so many days. */
+  | { lagDays: number }
+  /** The publisher gives no fixed day. After so many days it is worth a look. */
+  | { lookAfterDays: number };
 
 export interface Expected {
   /** The first month without a figure, after the last one that has one. */
   period: string;
-  /** The day by which its figure usually appears. */
+  /** The day by which its figure usually appears. Without a fixed day, the day for a look. */
   on: string;
 }
 
 export interface Freshness {
   /**
-   * up-to-date: the next month is not expected yet. due: it can appear any day. late: it should
-   * have appeared.
+   * up-to-date: the next month is not expected yet. due: it can appear any day. late: it usually
+   * appears earlier, which nobody can say of a publisher without a fixed day.
    */
   state: 'up-to-date' | 'due' | 'late';
   next: Expected;
+  /** The publisher gives no fixed day, so no reader is told one. */
+  hasNoDay?: true;
 }
 
 /** The last month that has a figure. */
@@ -34,33 +43,50 @@ export function latestPeriod(
   return undefined;
 }
 
-/** The month after the latest one, and the day by which the publisher usually has it out. */
-export function nextExpected(latest: string, lagDays: number): Expected {
+export const hasFixedDay = (cadence: Cadence): cadence is { lagDays: number } =>
+  'lagDays' in cadence;
+
+/** The days until the usual day, or until the day for a look. */
+export const daysOf = (cadence: Cadence): number =>
+  hasFixedDay(cadence) ? cadence.lagDays : cadence.lookAfterDays;
+
+/** For a figure that needs all of these: the longest delay, and no fixed day if one has none. */
+export function slowest(cadences: readonly Cadence[]): Cadence {
+  const days = Math.max(...cadences.map(daysOf));
+  return cadences.every(hasFixedDay) ? { lagDays: days } : { lookAfterDays: days };
+}
+
+/** The month after the latest one, and the day so many days after its end. */
+export function nextExpected(latest: string, days: number): Expected {
   const period = addMonths(latest, 1);
-  return { period, on: addDays(`${period}-${daysInMonth(period)}`, lagDays) };
+  return { period, on: addDays(`${period}-${daysInMonth(period)}`, days) };
 }
 
 /** Today is a date (YYYY-MM-DD). */
-export function freshnessOf(latest: string, lagDays: number, today: string): Freshness {
-  const next = nextExpected(latest, lagDays);
-  if (today < next.on) return { state: 'up-to-date', next };
+export function freshnessOf(latest: string, cadence: Cadence, today: string): Freshness {
+  const next = nextExpected(latest, daysOf(cadence));
+  const isDue = today >= next.on;
+  if (!hasFixedDay(cadence)) return { state: isDue ? 'due' : 'up-to-date', next, hasNoDay: true };
+  if (!isDue) return { state: 'up-to-date', next };
   return { state: today <= addDays(next.on, patience) ? 'due' : 'late', next };
 }
 
 /**
  * When the next month comes: "September 2026 is expected by 14 October 2026", "September 2026 is
- * due: it usually appears by 14 October 2026" or "September 2026 is late: it was due by 14 October
- * 2026".
+ * expected any day: it usually appears by 14 October 2026", "September 2026 is later than usual: it
+ * was expected by 14 October 2026" or, without a fixed day, "September 2026 is not out yet, and the
+ * publisher gives no fixed day for it".
  */
-export function describeNext({ state, next }: Freshness): string {
+export function describeNext({ state, next, hasNoDay }: Freshness): string {
   const [month, day] = [formatPeriod(next.period), formatDate(next.on)];
+  if (hasNoDay) return `${month} is not out yet, and the publisher gives no fixed day for it`;
   switch (state) {
     case 'up-to-date':
       return `${month} is expected by ${day}`;
     case 'due':
-      return `${month} is due: it usually appears by ${day}`;
+      return `${month} is expected any day: it usually appears by ${day}`;
     case 'late':
-      return `${month} is late: it was due by ${day}`;
+      return `${month} is later than usual: it was expected by ${day}`;
   }
 }
 

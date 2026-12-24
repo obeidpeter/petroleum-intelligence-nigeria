@@ -6,10 +6,10 @@
   "publisherId": "wri",
   "kind": "geodata",
   "url": "https://datasets.wri.org/datasets/global-power-plant-database",
-  "published": "Version 1.3.0. The project page said in early 2022 that no updates were planned",
+  "published": "June 2021 (version 1.3.0)",
   "geography": "World",
   "method": "Used to compare the positions of power plants.",
-  "gaps": "No longer maintained. It lists only some of the gas power plants in Nigeria.",
+  "gaps": "No longer maintained: in early 2022 the project page said that no updates were planned. It lists only some of the gas power plants in Nigeria.",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "publish",

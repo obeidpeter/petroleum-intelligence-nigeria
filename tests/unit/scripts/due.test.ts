@@ -76,6 +76,28 @@ test('a month is due from the day it is expected, and late two weeks after it', 
   assert.equal(stateOn('2025-04-25'), 'late');
 });
 
+test('a publisher without a fixed day is never late, and is worth a look again and again', () => {
+  const files = makeFiles();
+  for (const id of ['combined', 'crude'])
+    change<Entity.Series>(files, `series/${id}.json`, (series) => {
+      series.cadence = { lookAfterDays: 10 };
+    });
+  assert.equal(
+    formatDue(find(files, '2025-04-05')),
+    'Nothing is due on 5 April 2025. Look for the next figures from 10 April 2025: March 2025, Oil report.',
+  );
+  const [file] = find(files, '2025-06-30').figures.filter(({ id }) => id === 'oil');
+  assert.deepEqual([file?.state, file?.hasNoDay], ['due', true]);
+  assert.match(
+    formatDue(find(files, '2025-06-30')),
+    /DUE {2}Oil report: March 2025, which has no fixed day; worth a look since 10 April 2025\n/,
+  );
+  // Somebody has looked, and two weeks later it is a task again.
+  change<Entity.Source>(files, 'sources/oil.json', (source) => (source.checkedOn = '2025-06-30'));
+  const waits = (today: string) => find(files, today).waiting.some(({ id }) => id === 'oil');
+  assert.deepEqual([waits('2025-07-13'), waits('2025-07-14')], [true, false]);
+});
+
 test('series are grouped by the file that brings them, with the page and the command', () => {
   const files = makeFiles();
   const [oil, ...others] = find(files, '2025-04-12').figures;
@@ -266,7 +288,7 @@ test('a table with a schedule is due like a series, and one without is worth a l
     });
   change<Entity.Source>(files, 'sources/registry.json', (source) => {
     source.frequency = 'Yearly';
-    source.publishedOn = '2025-03-01';
+    Object.assign(source, { published: '1 March 2025', publishedOn: '2025-03-01' });
   });
   change<Entity.Source>(files, 'sources/operator.json', (source) => {
     source.frequency = 'No schedule stated';

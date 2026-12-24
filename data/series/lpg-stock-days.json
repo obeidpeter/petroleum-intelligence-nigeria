@@ -14,7 +14,7 @@
   "method": "Months up to June 2026 are in whole days, because the early issues print no decimals. Each month has the figure of the newest fact sheet that prints it.",
   "smallChange": 5,
   "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 56 },
-  "cadence": { "lagDays": 15 },
+  "cadence": { "lagDays": 24 },
   "observations": [
     {
       "period": "2025-10",
@@ -39,7 +39,7 @@
       "value": 18,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-01",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason."
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why."
     },
     {
       "period": "2026-02",

@@ -54,7 +54,7 @@ export async function importObservations(folder: string, input: unknown): Promis
   if (update.checkedOn < site.checkedOn)
     report('checkedOn', `is before the last check on ${site.checkedOn}`);
 
-  const { changes, changed } = mergeObservations(allSeries, update.observations, report);
+  const { changes, unchanged, changed } = mergeObservations(allSeries, update.observations, report);
   if (problems.length) throw new DataError(problems);
 
   const nextSite = updateSite(site, update.checkedOn, changed);
@@ -68,7 +68,7 @@ export async function importObservations(folder: string, input: unknown): Promis
   return {
     checkedOn: { before: site.checkedOn, after: update.checkedOn },
     changes,
-    unchanged: update.observations.length - changes.length,
+    unchanged,
     written: [...texts.keys()],
   };
 }
@@ -111,25 +111,45 @@ export function readSeries(files: DataFiles, report: (problem: string) => void):
   });
 }
 
+/** The last month with a figure of each series, in data/ and among the new ones. */
+function newestFigures(
+  allSeries: readonly Entity.Series[],
+  observations: readonly (Entity.Observation & { series: string })[],
+): Map<string, string> {
+  const newest = new Map<string, string>();
+  const rows = allSeries.flatMap(({ id, observations: own }) =>
+    own.map((row) => ({ series: id, ...row })),
+  );
+  for (const { series, period, value } of [...rows, ...observations])
+    if (value !== null && period > (newest.get(series) ?? '')) newest.set(series, period);
+  return newest;
+}
+
 /**
  * Puts the figures into their series, in order of month. Gives the months that differ from before,
- * and the series they belong to by path.
+ * and the series they belong to by path. A month that was still to come when its file was made has
+ * been skipped once a later one has a figure.
  */
 export function mergeObservations(
   allSeries: readonly Entity.Series[],
   observations: readonly (Entity.Observation & { series: string })[],
   report: (field: string, message: string) => void,
-): { changes: Change[]; changed: Map<string, object> } {
+): { changes: Change[]; unchanged: number; changed: Map<string, object> } {
   const changes: Change[] = [];
+  let unchanged = 0;
   const seen = new Set<string>();
-  observations.forEach(({ series: seriesId, ...next }, index) => {
+  const newest = newestFigures(allSeries, observations);
+  const isSkipped = (id: string, { period, status }: Entity.Observation) =>
+    status === 'not_yet_published' && period < (newest.get(id) ?? '');
+  observations.forEach(({ series: seriesId, ...given }, index) => {
     const field = `observations[${index}]`;
     const series = allSeries.find((item) => item.id === seriesId);
     if (!series) return report(field, `unknown series "${seriesId}"`);
-    const key = `${seriesId} ${next.period}`;
+    const key = `${seriesId} ${given.period}`;
     if (seen.has(key)) return report(field, `${key} is listed twice`);
     seen.add(key);
 
+    const next = isSkipped(seriesId, given) ? { ...given, status: 'missing' as const } : given;
     const before = series.observations.find((row) => row.period === next.period);
     const revised = before !== undefined && before.value !== null && before.value !== next.value;
     if (revised && !next.revisionNote)
@@ -139,9 +159,17 @@ export function mergeObservations(
       );
     // Notes and the release stay with a figure that has not changed.
     const after = before?.value === next.value ? { ...before, ...next } : next;
-    if (!isDeepStrictEqual(before, after))
-      changes.push({ series: seriesId, period: next.period, before, after });
+    if (isDeepStrictEqual(before, after)) unchanged++;
+    else changes.push({ series: seriesId, period: next.period, before, after });
   });
+  // A month in data/ was still to come, and these figures go past it.
+  for (const { id, observations: rows } of allSeries)
+    for (const before of rows)
+      if (isSkipped(id, before) && !seen.has(`${id} ${before.period}`))
+        changes.push({
+          ...{ series: id, period: before.period, before },
+          after: { ...before, status: 'missing' },
+        });
 
   const changed = new Map<string, object>();
   for (const series of allSeries) {
@@ -154,7 +182,7 @@ export function mergeObservations(
         observations: [...rows.values()].sort((a, b) => comparePeriods(a.period, b.period)),
       });
   }
-  return { changes, changed };
+  return { changes, unchanged, changed };
 }
 
 /** Replaces or adds all the files or none. After a failure every file is as it was. */
