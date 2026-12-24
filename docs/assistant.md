@@ -205,42 +205,42 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 
 ### Helpers
 
-| Helper                                                                                   | What it is for                                                                                |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `spansOf()` in `taggers/span.ts`                                                         | The spans of one type                                                                         |
-| `hasWord()`, `tokensOf()`, `indexesOf()` in `taggers/span.ts`                            | Whether a word stands among tokens, the places of all spans, and the places of tokens         |
-| `byId()`, `unique()` in `src/shared/`                                                    | A record by its id, and a list without repeats                                                |
-| `namedRecords()` in `intents/named.ts`                                                   | The records that a question names, each with the kind that is meant                           |
-| `monthsAskedFor()`, `describeAbsence()` in `engine/`                                     | From a time to months, and why a month has no figure                                          |
-| `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts`            | A figure in another unit, or the reason why not                                               |
-| `inAskedUnit()`, `totalIn()` in `engine/`                                                | A measure, or its total, in the unit that a question asks for                                 |
-| `groupsBy()`, `groupOf()`, `overall()`, `overallFor()` in `engine/`                      | Quarters and years, and what several months of a measure come to when nobody says how         |
-| `settledView()`, `ruledOut()`, `areListed()` in `intents/claims.ts`                      | The one measure that is named, what "except June" leaves out, times that fit together         |
-| `unitWords()`, `monthWords()`, `countWords()` in `intents/claims.ts`                     | Words that say what a figure is anyway: "per day", "each month", "how many" rigs              |
-| `offeredFor()`, `askWhichOf()` in `intents/which.ts`                                     | The question back "Which figure do you mean?"                                                 |
-| `limitFor()` in `respond/limits.ts`                                                      | "Above 1.7 million barrels a day" in the unit of the figures, and how it was read             |
-| `inDisplayUnit()`, `dailyLine()` in `respond/blocks.ts`                                  | A result in the unit that is usual for it, for one month and for several                      |
-| `readAmount()`, `readUnitAt()`, `readPer()` in `taggers/units/read.ts`                   | "12.5 kg", "a 10 tonne plant", "$80 per barrel" at a token. No span has these                 |
-| `numberIn()`, `placeIn()` in `taggers/numbers.ts`                                        | 3 for "three", 2 for "second"                                                                 |
-| `sentencesOf()` in `taggers/sentence.ts`                                                 | Questions about the words around one: `isAboutFigures()`, `startsFigure()`, `isMonthSought()` |
-| `readLimit()` in `taggers/units/limit.ts`                                                | The figure and unit after "above", which `threshold` already holds                            |
-| `phraseList()` in `taggers/phrases.ts`                                                   | Finds phrases that are written as data: `'how\|what do\|does it cost'`                        |
-| `namesQuantity()`, `isActivity()`, `rootOf()` in `lexicon/roots.ts`                      | Whether a word says what is measured, and what "sold" and "sales" have in common              |
-| `isPartOfWhole()` in `taggers/requests.ts`                                               | Tells "a share of" from "please share"                                                        |
-| `askedIn()`, `takenAway()` in `intents/asked.ts`                                         | What the question names, what it rules out, and what it takes away: "gas that is not flared"  |
-| `phrasesIn()`, `linksBefore()`, `countsBefore()` in `intents/asked.ts`                   | The small words that an intent claims, such as "to" in "convert to litres"                    |
-| `inWantedUnit()` in `intents/wanted.ts`                                                  | A measure in the unit of the question, as a daily rate and as a volume, or the reason why not |
-| `partOf()`, `summaryOf()`, `alike()` in `intents/figures.ts`                             | A measure with its months, one figure for them, and several measures in one unit              |
-| `viewIn()` in `engine/`                                                                  | A measure in another unit. Every calculation then works in that unit                          |
-| `compositionsOf()`, `isPartOf()`, `wholeOf()` in `engine/`                               | What a measure is made up of, and whether several may be added up                             |
-| `context.lexicon.find()`, `.entries()`                                                   | Names of any kind in the question, and all names of a kind                                    |
-| `townsOf()` in `lexicon/towns.ts`                                                        | The towns of the records with their states                                                    |
-| `overall()`, `steps()` in `engine/`                                                      | Several months as one figure, and the change of every month on the one before it              |
-| `spanName()`, `wholeSpans()` in `src/shared/periods.ts`                                  | "H1 2026" for six months, and the whole quarters or years that months lie in                  |
-| `isYesNo()`, `unitAskedFor()`, `wordBefore()`, `directionMeant()` in `intents/claims.ts` | What a question says beside its figure: "did it", "in Bscf", "than in", "worse"               |
-| `allPhrases()` in `taggers/phrases.ts`                                                   | Every phrase of such a list in a question, with its place                                     |
-| `saidIn()`, `fitting()`, `firstUnderstood()` in `intents/subject-words.ts`               | For intents that know their subject by its words, see [Answers in words](#answers-in-words)   |
-| `quote()`, `answerFrom()` in `respond/quote.ts`                                          | The text of a record with its sources and its page, by an address                             |
+| Helper                                                                                     | What it is for                                                                                |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `spansOf()` in `taggers/span.ts`                                                           | The spans of one type                                                                         |
+| `hasWord()`, `tokensOf()`, `indexesOf()` in `taggers/span.ts`                              | Whether a word stands among tokens, the places of all spans, and the places of tokens         |
+| `byId()`, `unique()` in `src/shared/`                                                      | A record by its id, and a list without repeats                                                |
+| `namedRecords()` in `intents/named.ts`                                                     | The records that a question names, each with the kind that is meant                           |
+| `monthsAskedFor()`, `describeAbsence()` in `engine/`                                       | From a time to months, and why a month has no figure                                          |
+| `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts`              | A figure in another unit, or the reason why not                                               |
+| `inAskedUnit()`, `totalIn()` in `engine/`                                                  | A measure, or its total, in the unit that a question asks for                                 |
+| `groupsBy()`, `groupOf()`, `overall()`, `overallFor()` in `engine/`                        | Quarters and years, and what several months of a measure come to when nobody says how         |
+| `settledView()`, `ruledOut()`, `areListed()` in `intents/claims.ts`                        | The one measure that is named, what "except June" leaves out, times that fit together         |
+| `unitWords()`, `monthWords()`, `countWords()` in `intents/claims.ts`                       | Words that say what a figure is anyway: "per day", "each month", "how many" rigs              |
+| `offeredFor()`, `askWhichOf()` in `intents/which.ts`                                       | The question back "Which figure do you mean?"                                                 |
+| `limitFor()` in `respond/limits.ts`                                                        | "Above 1.7 million barrels a day" in the unit of the figures, and how it was read             |
+| `inDisplayUnit()`, `dailyLine()` in `respond/blocks.ts`                                    | A result in the unit that is usual for it, for one month and for several                      |
+| `readAmount()`, `readUnitAt()`, `readPer()` in `taggers/units/read.ts`                     | "12.5 kg", "a 10 tonne plant", "$80 per barrel" at a token. No span has these                 |
+| `numberIn()`, `placeIn()` in `taggers/numbers.ts`                                          | 3 for "three", 2 for "second"                                                                 |
+| `sentencesOf()` in `taggers/sentence.ts`                                                   | Questions about the words around one: `isAboutFigures()`, `startsFigure()`, `isMonthSought()` |
+| `readLimit()` in `taggers/units/limit.ts`                                                  | The figure and unit after "above", which `threshold` already holds                            |
+| `phraseList()` in `taggers/phrases.ts`                                                     | Finds phrases that are written as data: `'how\|what do\|does it cost'`                        |
+| `namesQuantity()`, `isActivity()`, `rootOf()` in `lexicon/roots.ts`                        | Whether a word says what is measured, and what "sold" and "sales" have in common              |
+| `isPartOfWhole()` in `taggers/requests.ts`                                                 | Tells "a share of" from "please share"                                                        |
+| `askedIn()`, `takenAway()` in `intents/asked.ts`                                           | What the question names, what it rules out, and what it takes away: "gas that is not flared"  |
+| `phrasesIn()`, `linksBefore()`, `countsBefore()` in `intents/asked.ts`                     | The small words that an intent claims, such as "to" in "convert to litres"                    |
+| `inWantedUnit()` in `intents/wanted.ts`                                                    | A measure in the unit of the question, as a daily rate and as a volume, or the reason why not |
+| `partOf()`, `summaryOf()`, `alike()` in `intents/figures.ts`                               | A measure with its months, one figure for them, and several measures in one unit              |
+| `viewIn()` in `engine/`                                                                    | A measure in another unit. Every calculation then works in that unit                          |
+| `compositionsOf()`, `isPartOf()`, `wholeOf()` in `engine/`                                 | What a measure is made up of, and whether several may be added up                             |
+| `context.lexicon.find()`, `.entries()`                                                     | Names of any kind in the question, and all names of a kind                                    |
+| `townsOf()` in `lexicon/towns.ts`                                                          | The towns of the records with their states                                                    |
+| `overall()`, `steps()` in `engine/`                                                        | Several months as one figure, and the change of every month on the one before it              |
+| `spanName()`, `wholeSpans()` in `src/shared/periods.ts`                                    | "H1 2026" for six months, and the whole quarters or years that months lie in                  |
+| `asksYesNo()`, `unitAskedFor()`, `wordBefore()`, `directionMeant()` in `intents/claims.ts` | What a question says beside its figure: "did it", "in Bscf", "than in", "worse"               |
+| `allPhrases()` in `taggers/phrases.ts`                                                     | Every phrase of such a list in a question, with its place                                     |
+| `saidIn()`, `fitting()`, `firstUnderstood()` in `intents/subject-words.ts`                 | For intents that know their subject by its words, see [Answers in words](#answers-in-words)   |
+| `quote()`, `answerFrom()` in `respond/quote.ts`                                            | The text of a record with its sources and its page, by an address                             |
 
 ## Names of things
 
@@ -351,7 +351,7 @@ Mark what you recognise and cannot use as well, as the periods tagger does with 
 
 1. Add `src/assistant/intents/<name>/index.ts` with a default export of the type `IntentModule`, and the priority from the table above.
 2. `score()` returns null when the question is not for this intent. Otherwise it returns a step from `confidence.ts` and, in `uses`, the spans that the reply takes into account. **`uses` is a promise.** Put words the intent understands without a tagger in `words`.
-3. `run()` returns a draft, or null when it cannot reply after all.
+3. `run()` returns a draft, or null when it cannot reply after all. An intent that has to search for long can give its score without the search, and put `uses` and `words` into the draft. `wording/` does, and runs only when no other intent has an answer.
 4. Turn a period into months with `monthsAskedFor()`, and calculate with `engine/`. Each calculation says which months it used, which are missing and how it was done. A month without a figure is no mistake: `value` is then null and `refusal` has the reason. `sayResult()` gives the words for either.
 5. Put every calculation behind the reply into `results`, also those without a value. Name all other sources in `cites`, in the form that records have: `{ source, locator }`.
 6. Write `reading` with the helpers below, as one sentence that says what the reply is about, with the months.

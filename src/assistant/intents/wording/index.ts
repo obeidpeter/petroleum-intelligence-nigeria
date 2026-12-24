@@ -2,7 +2,7 @@
 // station", "short measure". The intents about fees, permits and rules know what their words mean
 // and come first. This one knows only that a sentence has them.
 import { byId } from '../../../shared/by-id.ts';
-import type { Context, TaggedQuestion } from '../../contract.ts';
+import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { recordHeadline, capital } from '../../respond/words.ts';
 import { prose } from '../../respond/blocks.ts';
 import { hasWord, spansOf } from '../../taggers/span.ts';
@@ -11,7 +11,7 @@ import { weak } from '../confidence.ts';
 import { linesOf, sayFee } from '../fee-lines.ts';
 import { partsOf } from '../parts.ts';
 import { search, type Passage } from '../passages.ts';
-import { asksForFigure, contentQuery, replyingWith, stepFor, takenIn } from '../reply.ts';
+import { asksForFigure, contentQuery, stepFor, takenIn } from '../reply.ts';
 import { leansBack, libraryOf, partOfText, type Cite } from '../texts.ts';
 
 const risk = 'Reasons not to start';
@@ -50,7 +50,19 @@ const library = libraryOf(({ data }) =>
 export const wordedIn = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>
   search(q, ctx, () => true, library(ctx));
 
-export default replyingWith(25, (q, ctx) => {
+export default {
+  priority: 25,
+  // The search goes through every sentence, so it waits until no other intent has an answer.
+  score: () => ({
+    score: weak,
+    reason: 'a text of a route may have the words',
+    uses: [],
+    loose: true,
+  }),
+  run: replyTo,
+} satisfies IntentModule;
+
+function replyTo(q: TaggedQuestion, ctx: Context): Draft | null {
   if (
     asksForFigure(q) ||
     isAboutGoods(q) ||
@@ -60,16 +72,16 @@ export default replyingWith(25, (q, ctx) => {
     // Of two questions one alone may have an answer.
     partsOf(q).length > 1
   )
-    return undefined;
+    return null;
   const passages = wordedIn(q, ctx);
   const [best] = passages;
   const route = byId(ctx.data.routes, best?.record.id);
-  if (!best || !route || !stepFor(best, q)) return undefined;
+  if (!best || !route || !stepFor(best, q)) return null;
   const { near, said, titled, missing } = best;
   // Nothing here knows what a word means. So the sentence or its names have all of them, and it
   // has two of them together.
   const has = new Set([...said, ...titled]);
-  if (missing.length || has.size < 2 || !near.every((at) => has.has(at))) return undefined;
+  if (missing.length || has.size < 2 || !near.every((at) => has.has(at))) return null;
   const taken = takenIn(q, best, ctx);
   // "The licence to operate" is a fee for each size, and none of them is the answer.
   const alike = passages.filter(
@@ -77,7 +89,7 @@ export default replyingWith(25, (q, ctx) => {
   );
   // The first sentence of a reason not to start is a condition, and no fact.
   const isCondition = best.record.name === risk && best.part.sentences[0] === best.text;
-  if (!taken || isCondition || alike.length > 3) return undefined;
+  if (!taken || isCondition || alike.length > 3) return null;
   const heading = recordHeadline(
     route.name,
     'business route',
@@ -86,21 +98,16 @@ export default replyingWith(25, (q, ctx) => {
   const text = alike.map((it) => it.text).join(' ');
   const cites = alike.flatMap(({ part }) => part.cites);
   return {
-    score: weak,
-    reason: `a text of a route speaks of ${Math.round(best.score * 100)}% of the question`,
     ...taken,
-    loose: true,
-    draft: {
-      kind: 'answer',
-      title: (alike.length === 1 && titleFrom(sentencesIn(best.text).at(-1) ?? '')) || heading,
-      reading: `${heading}.`,
-      query: contentQuery([`route/${route.id}`]),
-      blocks: alike.map((it) => prose(capital(it.record.name), withLimits(it))),
-      cites: cites.length ? cites : textCites(route, text),
-      links: [{ label: `See the business route "${route.name}"`, to: `business/${route.id}` }],
-    },
+    kind: 'answer',
+    title: (alike.length === 1 && titleFrom(sentencesIn(best.text).at(-1) ?? '')) || heading,
+    reading: `${heading}.`,
+    query: contentQuery([`route/${route.id}`]),
+    blocks: alike.map((it) => prose(capital(it.record.name), withLimits(it))),
+    cites: cites.length ? cites : textCites(route, text),
+    links: [{ label: `See the business route "${route.name}"`, to: `business/${route.id}` }],
   };
-});
+}
 
 /** The text with the sentences after it that lean on it, so that no condition is lost. */
 function withLimits({ part: { sentences }, text }: Passage): string {

@@ -17,7 +17,7 @@ export function partsOf({ tokens }: Question): Token[][] {
   const parts: Token[][] = [];
   tokens.forEach((token, index) => {
     const isJoin = joins.test(token.text);
-    const next = tokens.slice(index).find(({ text }) => !joins.test(text));
+    const next = tokens.slice(index, index + 4).find(({ text }) => !joins.test(text));
     const isNew =
       /[;?!]/.test(token.gap) ||
       (token.gap.includes('.') && !fileEndings.test(token.text)) ||

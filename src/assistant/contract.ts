@@ -509,6 +509,9 @@ export interface Draft {
   links?: readonly { label: string; to: string }[];
   /** Only for "clarify": at least two complete questions. */
   options?: readonly Option[];
+  /** In the place of those in the score, for an intent that knows them only with the reply. */
+  uses?: readonly Span[];
+  words?: readonly number[];
 }
 
 /** Like Block, with links the way data/ writes them. respond/ checks and converts them. */

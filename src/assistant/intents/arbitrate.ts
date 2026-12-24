@@ -54,9 +54,10 @@ export function arbitrate(
 ): Verdict {
   let stopped: Verdict['stopped'];
   for (const candidate of candidates) {
-    const { intent, score } = candidate;
+    const { intent } = candidate;
     const draft = intent.run(q, ctx);
     if (!draft) continue;
+    const score = { ...candidate.score, ...draft };
     checkPromise(candidate.name, score, draft, q, ctx);
     const hasFigures = isAboutFigures(draft);
     const { uses, words = [] } = score;
