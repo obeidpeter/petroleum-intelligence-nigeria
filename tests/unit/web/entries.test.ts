@@ -6,7 +6,8 @@ import { siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import { linkAddress, pageNames } from '../../../src/shared/links.ts';
 import { entriesOf } from '../../../src/web/lib/entries.ts';
-import { everydayWords } from '../../../src/web/lib/everyday-words.ts';
+import { everydayMeanings, everydayWords } from '../../../src/web/lib/everyday-words.ts';
+import { simplify } from '../../../src/web/lib/words.ts';
 import { resultKinds } from '../../../src/web/lib/result-kinds.ts';
 import { makeSite } from '../../../src/web/lib/site.ts';
 
@@ -72,8 +73,15 @@ test('everyday words belong to records that exist', () => {
   for (const [to, words] of Object.entries(everydayWords)) {
     const entries = all.filter((entry) => entry.to === to);
     assert.ok(entries.length, `nothing leads to ${to}`);
-    for (const { aliases } of entries)
-      for (const word of words) assert.ok(aliases.includes(word), `${to}: ${word}`);
+    for (const { everyday } of entries) assert.equal(everyday?.words, words);
+  }
+});
+
+test('a word whose everyday meaning is explained leads to a record', () => {
+  const words = new Set(Object.values(everydayWords).flat().map(simplify));
+  for (const [word, meaning] of Object.entries(everydayMeanings)) {
+    assert.ok(words.has(word), word);
+    assert.match(meaning, /\.$/);
   }
 });
 

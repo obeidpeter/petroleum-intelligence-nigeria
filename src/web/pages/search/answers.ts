@@ -49,7 +49,8 @@ const answers: Record<Exclude<ResultKind, 'Not on this site'>, Answer> = {
   Term(site, entry) {
     const { definition, cites } = site.get('glossary', recordId(entry));
     return {
-      text: beginning(definition),
+      // Nearly every definition fits whole, and its last sentence can be the one that is wanted.
+      text: beginning(definition, 480),
       pages: [{ to: entry.to, label: 'Glossary' }],
       term: 'Definition',
       sources: cited(site, cites),

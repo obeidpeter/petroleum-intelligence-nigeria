@@ -17,8 +17,12 @@ import type { RecordOf, Site } from './site.ts';
 export const entriesOf = (site: Site, page: PageName): SearchEntry[] =>
   [pageEntry(site, page), ...records[page](site)].map((entry) => ({
     ...entry,
-    aliases: [...entry.aliases, ...(everydayWords[entry.to] ?? [])],
+    ...(everyday.has(entry.to) ? { everyday: everyday.get(entry.to) } : {}),
   }));
+
+const everyday: ReadonlyMap<string, SearchEntry['everyday']> = new Map(
+  Object.entries(everydayWords).map(([to, words], place) => [to, { words, place }]),
+);
 
 // ---------- Pages ----------
 

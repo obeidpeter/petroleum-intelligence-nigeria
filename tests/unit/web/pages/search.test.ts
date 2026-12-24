@@ -148,6 +148,27 @@ test('a place, a state, a business and a date come with their answer', async () 
   }
 });
 
+test('a word with an everyday meaning says so, and what else it can mean stands beside it', async () => {
+  const light = await search('Light');
+  assert.match(light.text('main'), /“light” is electricity/);
+  const [first, ...others] = titles(light);
+  assert.equal(first, find(data.layers, 'power').label);
+  assert.ok(others.includes(find(data.glossary, 'bonny-light').term));
+  assert.match((await search('NEPA')).text('main'), /old name for the electricity company/);
+  assert.doesNotMatch((await search('Bonny Light')).text('main'), /everyday speech/);
+});
+
+test('a permit is found by its short name, with its whole definition, its section and its fees', async () => {
+  const { definition } = find(data.glossary, 'service-permit');
+  for (const words of ['OGISP', 'MDOGISP']) {
+    const page = await search(words);
+    assert.ok(page.text(first(page)).includes(definition), words);
+    assert.ok(titles(page).includes(find(data.guide, 'pia-service-permits').title), words);
+    const [group] = page.all('#results h3');
+    assert.ok(group && page.text(group).startsWith('Fees'), words);
+  }
+});
+
 test('the examples on the page without words each name one thing', async () => {
   const page = await open('/search');
   const links = page.all('#examples .body a').map((link) => link.attribs['href']);
