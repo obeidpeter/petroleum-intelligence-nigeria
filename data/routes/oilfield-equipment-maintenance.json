@@ -3,7 +3,7 @@
   "name": "Oilfield equipment maintenance",
   "aliases": ["oilfield maintenance", "equipment maintenance", "oilfield services"],
   "tier": "Medium capital",
-  "promise": "Win a small subcontract for documented bench maintenance of isolated, non-safety-critical equipment.",
+  "promise": "Win a small subcontract first: repair equipment on a bench that is disconnected and that no safety system needs, and keep a record of every job.",
   "sector": "Upstream",
   "atlasTarget": "terminal",
   "startup": {
@@ -14,7 +14,7 @@
     "low": 3000000,
     "high": 9000000
   },
-  "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m per month for technicians, transport, consumables and receivables buffer. Assumes shared workshop, outsourced specialist tests and no offshore mobilisation or owned test plant.",
+  "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m a month for technicians, transport, small supplies and customers who pay late. Assumes a shared workshop, special tests done by others, no work offshore and no test plant of your own.",
   "choices": [
     {
       "id": "upstream-permit",
@@ -61,21 +61,21 @@
     },
     {
       "id": "workshop-access",
-      "label": "Shared workshop access, benches and power",
+      "label": "Use of a shared workshop, with benches and power",
       "basis": "assumption",
       "low": 900000,
       "high": 2500000
     },
     {
       "id": "training-and-compliance",
-      "label": "Training, insurance, mobilisation and compliance allowance",
+      "label": "Training, insurance, moving to the job, and permits",
       "basis": "assumption",
       "low": 1000000,
       "high": 3000000
     },
     {
       "id": "spares-and-contingency",
-      "label": "Initial spares, outsourced checks and contingency",
+      "label": "First spare parts, checks done by others, and a reserve",
       "basis": "assumption",
       "low": 1300000,
       "high": 4000000
@@ -263,47 +263,47 @@
       "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
-  "costNote": "The ranges are illustrative allowances. The CAC, NUPRC and NMDPRA fees on this page are part of the training and compliance allowance, not extra to it. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. Data protection registration, if you need it, is not in that allowance. The NMDPRA fees on this page are the ones in the 2024 Fees Regulations. The NUPRC fees are the portal amounts, and its 2023 guide prints lower ones, so confirm the invoice before paying. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
+  "costNote": "The ranges are rough allowances of this site, not quotes. The CAC, NUPRC and NMDPRA fees on this page are part of the allowance for training and permits, not extra to it. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. Data protection registration, if you need it, is not in that allowance. The NMDPRA fees on this page are the ones in the 2024 Fees Regulations. The NUPRC fees are the portal amounts, and its 2023 guide prints lower ones, so confirm the invoice before paying. Get quotes with a date for tools, the calibration of equipment, the use of a workshop, training and insurance.",
   "steps": [
     {
       "id": "customers",
       "title": "Customers and business model",
-      "text": "Established maintenance contractors, OEM-authorised service partners and workshops serving upstream operators, initially through a prime contractor."
+      "text": "Established maintenance contractors, service partners that a maker of equipment (OEM) has authorised, and workshops that serve companies producing oil and gas. Begin as a subcontractor of a prime contractor, the company that holds the main contract."
     },
     {
       "id": "validation",
       "title": "Validate demand",
-      "text": "Interview five maintenance supervisors or prime contractors. Ask which equipment regularly waits for repair, typical turnaround and the required vendor documents. Select one service the team can demonstrate competently."
+      "text": "Ask five maintenance supervisors or prime contractors which equipment often waits for repair, how long a repair takes, and which papers a supplier has to show. Then choose one service that your team can show it does well."
     },
     {
       "id": "launch",
       "title": "Prepare to launch",
-      "text": "Assemble a capability pack with technician CVs, qualification records, equipment and calibration register, job method summary, insurance and one sample inspection report."
+      "text": "Put together a capability pack, a folder that shows what you can do: the CVs of your technicians, proof of their qualifications, a list of your equipment with its calibration, a short description of how you do a job, your insurance and one sample inspection report."
     },
     {
       "id": "first-customer",
       "title": "Pursue a first paid engagement",
-      "text": "Ask a prime contractor for one approved low-risk work order for a clearly defined set of isolated assets. Agree inspection records, turnaround, price and payment milestones before taking the order. On upstream work the prime contractor deducts 1% of the subcontract value for the Nigerian Content Development Fund."
+      "text": "Ask a prime contractor for one approved, low-risk work order for a clearly defined set of equipment that is isolated, which means cut off from the plant. Before you take the order, agree on the inspection records, the time for the repair, the price, and what is paid when. On upstream work the prime contractor deducts 1% of the value of the subcontract for the Nigerian Content Development Fund."
     },
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "A competent technician, shared workshop, appropriate diagnostic tools, trained supervision, approved spares and a calibration or specialist-testing partner. The NCDMB equipment certificate counts only equipment that the company owns, so tools and benches in a shared workshop do not count."
+      "text": "You need a skilled technician, trained supervision, a shared workshop, the right diagnostic tools, approved spare parts, and a partner for calibration or special tests. The NCDMB equipment certificate counts only equipment that the company owns, so tools and benches in a shared workshop do not count."
     },
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "Upstream work needs a NUPRC Oil and Gas Industry Service Permit, and midstream or downstream work needs the NMDPRA permit, known as MDOGISP. Mechanical and electrical maintenance is in the Major category of both guides. Artisan work on minor items can fit General. Heavy equipment such as LP and HP pumps, compressors, turbines and valves of 12 inches and above is Specialised at NUPRC and in the NMDPRA Word edition. The NMDPRA PDF guide also puts equipment refurbishment in Specialised. Next, register on NOGIC JQS, and confirm the professional credentials and Nigerian content documents for each bid with the prime contractor and NCDMB."
+      "text": "Upstream work needs a NUPRC Oil and Gas Industry Service Permit, and midstream or downstream work needs the NMDPRA permit, known as MDOGISP. Mechanical and electrical maintenance is in the Major category of both guides. Artisan work on minor items can fit General. Heavy equipment such as LP and HP pumps, compressors, turbines and valves of 12 inches and above is Specialised at NUPRC and in the NMDPRA Word edition. The NMDPRA PDF guide also puts equipment refurbishment in Specialised. Next, register on NOGIC JQS. For each bid, ask the prime contractor and NCDMB which professional papers and Nigerian content documents it needs."
     },
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "Use a buyer-approved quality and HSE plan, competent staff and calibrated equipment. Agree job acceptance criteria, isolation and handover records. Refer pressure-boundary, hazardous-area and live-plant work to qualified providers. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
+      "text": "Work to a quality and safety plan that the buyer has approved, with skilled staff and calibrated equipment. Agree on when a job counts as accepted, and on the records of how equipment is isolated and handed over. Leave work on parts that hold pressure, in hazardous areas and on running plant to companies that are qualified for it. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
     },
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "Use the asset map to orient outreach, then check which contractors actually hold maintenance work and how vendor onboarding operates."
+      "text": "Use the map to choose where to look for customers. Then find out which contractors really have maintenance work, and how a new supplier gets onto their list."
     }
   ],
   "permits": [
@@ -546,7 +546,7 @@
   ],
   "reviewedOn": "2026-12-23",
   "stopIf": [
-    "The first jobs on offer involve live plant, pressure boundaries or hazardous areas.",
+    "The first jobs on offer are on running plant, on parts that hold pressure or in hazardous areas.",
     "No prime contractor will name a work order that a new workshop could take.",
     "Nobody on the team holds the COREN registration that the permit asks for.",
     "You cannot carry two months of costs while invoices are unpaid."
