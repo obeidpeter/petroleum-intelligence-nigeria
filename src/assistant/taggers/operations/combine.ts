@@ -180,10 +180,13 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       const place = isFree(start - 1) ? s.place(start - 1) : undefined;
       const countAt = [start - 1, end, month - 1].find((at) => isCount(at, extreme)) ?? -1;
       const count = s.number(countAt);
+      // "The top 3 highest months" says the same thing twice.
+      const twin = kind === 'max' ? 'top|best' : 'bottom|worst';
+      const isTwice = countAt < start && s.is(countAt - 1, twin);
       join(
         extreme,
         lists((list) => list.start === end || list.end === start),
-        [...words, place ? start - 1 : count && countAt],
+        [...words, place ? start - 1 : count && countAt, isTwice ? countAt - 1 : undefined],
         place || count || s.is(month, 'months')
           ? {
               kind: 'rank',

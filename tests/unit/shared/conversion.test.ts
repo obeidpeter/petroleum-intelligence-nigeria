@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { units } from '../../../src/data/checks/units.ts';
-import { convert, digitsFor, readUnit, whyNotConverted } from '../../../src/shared/conversion.ts';
+import {
+  convert,
+  digitsFor,
+  fullUnit,
+  perDay,
+  readableUnit,
+  readUnit,
+  unitInWords,
+  whyNotConverted,
+} from '../../../src/shared/conversion.ts';
 
 const close = (found: number | undefined, expected: number, text: string) =>
   assert.ok(
@@ -51,6 +60,38 @@ test('a scale alone keeps the unit of the figure', () => {
   close(convert(250_000, 'MMSCF', 'billion'), 250, 'billions');
 });
 
+test('a unit is written in full, and as a daily rate', () => {
+  const cases: [from: string, to: string, expected: string][] = [
+    ['kb/d', 'million', 'million barrels a day'],
+    ['m b/d', 'thousand', 'thousand barrels a day'],
+    ['MMSCF', 'billion', 'Bscf'],
+    ['billion cubic feet a day', 'million', 'MMSCF/d'],
+    ['million litres a day', 'billion', 'billion litres a day'],
+    ['US$/barrel', 'thousand', 'thousand US$/barrel'],
+    ['kb/d', 'litres a day', 'litres a day'],
+    ['kb/d', 'joules', 'joules'],
+  ];
+  for (const [from, to, expected] of cases) assert.equal(fullUnit(from, to), expected);
+  assert.equal(perDay('Bscf'), 'Bscf/d');
+  assert.equal(perDay('million barrels'), 'million barrels a day');
+});
+
+test('a long number gets a larger unit', () => {
+  const cases: [unit: string, largest: number, expected: string][] = [
+    ['barrels a day', 1_716_740, 'barrels a day'],
+    ['litres a day', 272_939_000, 'million litres a day'],
+    ['litres', 8.4e9, 'billion litres'],
+    ['cubic feet', 2.4e11, 'Bscf'],
+    ['cubic feet a day', 3e12, 'Tscf/d'],
+    // It has a scale that somebody asked for.
+    ['thousand barrels', 53_000_000, 'thousand barrels'],
+    ['joules', 5, 'joules'],
+    ['furlongs', 1e9, 'furlongs'],
+  ];
+  for (const [unit, largest, expected] of cases)
+    assert.equal(readableUnit(unit, largest), expected);
+});
+
 test('what cannot be converted has a reason', () => {
   const cases: [string, string, RegExp][] = [
     ['kb/d', 'tonnes a day', /density/],
@@ -89,5 +130,19 @@ test('a converted figure keeps about four digits', () => {
   assert.deepEqual(
     [1.71674, 0.0271, 55.38, 1_716_740, 254.76, 0].map(digitsFor),
     [3, 4, 2, 0, 1, 0],
+  );
+});
+
+test('a unit is written out for readers who do not know its abbreviation', () => {
+  assert.deepEqual(
+    ['m b/d', 'kb/d', 'Bscf/d', 'MMSCF', 'million litres a day', 'rigs'].map(unitInWords),
+    [
+      'million barrels a day',
+      'thousand barrels a day',
+      'billion cubic feet a day',
+      'million cubic feet',
+      'million litres a day',
+      'rigs',
+    ],
   );
 });

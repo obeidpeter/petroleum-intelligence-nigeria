@@ -9,7 +9,7 @@ import type {
   SeriesView,
   SpanType,
 } from '../../../src/assistant/contract.ts';
-import { point } from '../../../src/assistant/engine/index.ts';
+import { mean, point } from '../../../src/assistant/engine/index.ts';
 import { arbitrate, rankIntents } from '../../../src/assistant/intents/arbitrate.ts';
 import intents from '../../../src/assistant/intents/index.gen.ts';
 import { readAndTag } from '../../../src/assistant/pipeline.ts';
@@ -144,6 +144,18 @@ test('an intent keeps the promise of Score.uses', () => {
     }).winner,
     'a',
   );
+  // "Early 2026 without June" is not about June, and has to be about the other months.
+  const crude = largeContext.measures.get('crude') as SeriesView;
+  const without = (months: string[]) =>
+    decide('crude oil from May to July 2026 without June', {
+      a: {
+        score: 1,
+        types: ['measure', 'period', 'polarity'],
+        draft: { query: { ...query, periods: months }, results: [mean(crude, months)] },
+      },
+    }).winner;
+  assert.equal(without(['2026-05', '2026-07']), 'a');
+  assert.throws(() => without(['2026-05']), /leaves out 2026-07/);
 });
 
 test('a change needs the two ends of a time, and nothing else the months between', () => {

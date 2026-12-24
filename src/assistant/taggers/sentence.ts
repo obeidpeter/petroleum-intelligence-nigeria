@@ -25,7 +25,8 @@ const otherNouns =
   'returns|certificate|investment|investor|investors|tanker|tankers|truck|trucks|tank|tanks|' +
   'shop|software|contract|contracts|worker|workers|vendor|vendors';
 /** Words that may stand in the name of a figure and do not make one: "the daily volume of gas". */
-const between = 'the|our|nigeria|daily|monthly|average|total|combined|of|for|in|about|gross|net';
+const between =
+  'the|our|nigeria|active|daily|monthly|average|total|combined|of|for|in|about|gross|net';
 /** After one of these, or a preposition, the words before are complete: "the highest in 2026". */
 const goesOn =
   'and|or|but|than|this|so|when|while|because|please|versus|we|did|do|does|has|have|is|was|except|excluding|without';

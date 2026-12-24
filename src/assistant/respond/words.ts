@@ -2,8 +2,8 @@
 // uses these, so that all answers sound alike.
 import { formatNumber } from '../../shared/format.ts';
 import type { Measure } from '../../shared/measures.ts';
-import type { Calculation, OperationValue, PeriodValue, SeriesView } from '../contract.ts';
-import type { Change } from '../engine/index.ts';
+import type { Calculation, OperationValue, PeriodValue, Point, SeriesView } from '../contract.ts';
+import { monthsAskedFor, type Change, type Group } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
 
 /** "a", "a and b", "a, b and c". */
@@ -17,21 +17,53 @@ export function listOf(items: readonly string[], joint = 'and'): string {
  * for measures. The names of places, companies and terms keep their capital: "Bonga field".
  */
 export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
-  /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(shortName)
+  /^\p{Lu}(?=\p{Ll}*(?:[ -]\P{Lu}| ?$))/u.test(shortName)
     ? shortName[0]?.toLowerCase() + shortName.slice(1)
     : shortName;
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
-/** "1,687.71 kb/d", "38.2%", "17 rigs". */
-export const figure = (value: number, unit: string, digits: number): string =>
-  `${formatNumber(value, digits)}${unit === '%' ? '' : ' '}${unit}`;
+/** "1,687.71 kb/d", "38.2%", "17 rigs", "US$87.93 a barrel". */
+export function figure(value: number, unit: string, digits: number): string {
+  const [, per] = /^US\$(?:\/(.+))?$/.exec(unit) ?? [];
+  const number = formatNumber(Math.abs(value), digits);
+  const sign = value < 0 ? '-' : '';
+  if (unit.startsWith('US$')) return `${sign}US$${number}${per ? ` a ${per}` : ''}`;
+  return `${sign}${number}${unit === '%' ? '' : ' '}${unit}`;
+}
+
+/** A figure of the question, the way it was written: "1.75 million barrels a day", "40". */
+export const amountText = (value: number, unit = ''): string =>
+  figure(value, unit, Math.min(4, String(value).split('.')[1]?.length ?? 0)).trim();
+
+/** The figure of one month: "1,735.40 kb/d in June 2026". */
+export const monthText = (
+  { unit, digits }: Pick<Measure, 'unit' | 'digits'>,
+  { month, value }: Pick<Point, 'month' | 'value'>,
+): string => `${figure(value, unit, digits)} in ${formatPeriod(month)}`;
+
+const ordinals = 'second third fourth fifth sixth seventh eighth ninth tenth'.split(' ');
+
+/** "highest", "second highest", "12th lowest". */
+export function placeText(place: number, order: 'highest' | 'lowest'): string {
+  if (place === 1) return order;
+  const ending = place % 100 > 10 && place % 100 < 14 ? 0 : place % 10;
+  return `${ordinals[place - 2] ?? `${place}${['th', 'st', 'nd', 'rd'][ending] ?? 'th'}`} ${order}`;
+}
 
 /** The result of a calculation as text. Throws for one without a result, see sayResult(). */
 export function resultText({ value, unit, digits }: Calculation): string {
   if (value === null) throw new RangeError('This calculation has no result');
   return figure(value, unit, digits);
 }
+
+/** An average of monthly volumes says so, because it is no average of days. */
+export const averageText = (result: Calculation, { measure }: SeriesView): string =>
+  `${resultText(result)}${measure.quantity === 'volume' ? ' a month' : ''}`;
+
+/** "1,389.81 kb/d in September 2025". With several equal months, it names all of them. */
+export const placedText = ({ measure, points }: SeriesView, months: readonly string[]): string =>
+  `${monthText(measure, points.get(months[0] ?? '') as Point)}${months.length > 1 ? ` (also in ${listOf(months.slice(1).map((month) => formatPeriod(month)))})` : ''}`;
 
 /**
  * The words for a result, or the sentence that says why there is none. A month that is missing is
@@ -74,7 +106,45 @@ export function periodText(
     return `${names}, the month before the latest published one`;
   if (period?.form === 'span' && period.label) return `${period.label} (${names})`;
   const isAll = months[0] === view.first && months.at(-1) === view.latest;
-  return !period && isAll && months.length > 1 ? `${names}, every month on this site` : names;
+  const isOpen = !period || period.form === 'all';
+  return isOpen && isAll && months.length > 1 ? `${names}, every month on this site` : names;
+}
+
+/**
+ * The name of a quarter or a year when all or nothing of it is published, and otherwise the months
+ * that are: "2025", but "January to November 2026".
+ */
+export function groupText({ label, months, size }: Group, { points }: SeriesView): string {
+  const used = months.filter((month) => points.has(month));
+  const isWhole = months.length === size && (used.length === size || !used.length);
+  return label && isWhole ? label : formatPeriods(used.length ? used : months);
+}
+
+/** A period after the name of a measure: "in 2025", "since June 2026", "in the last 6 months". */
+export function whenText(period: PeriodValue): string {
+  if (period.form === 'month') return `in ${formatPeriod(period.month)}`;
+  if (period.form === 'last') return `in the last ${period.count} months`;
+  if (period.form !== 'span') return '';
+  const { from, to, label } = period;
+  if (label && /\d$/.test(label)) return `in ${label}`;
+  if (from === 'first') return `until ${formatPeriod(to)}`;
+  return to === 'latest'
+    ? `since ${formatPeriod(from)}`
+    : `from ${formatPeriod(from)} to ${formatPeriod(to)}`;
+}
+
+/** All times of a question, as they were read: "2025 (January to December 2025) without June 2025". */
+export function periodsText(
+  periods: readonly (PeriodValue | undefined)[],
+  without: readonly PeriodValue[],
+  view: SeriesView,
+): string {
+  const monthsOf = (values: typeof periods) =>
+    formatPeriods([...new Set(values.flatMap((value) => monthsAskedFor(value, view)))].sort());
+  const text = periods.every((period) => period?.form === 'month')
+    ? monthsOf(periods)
+    : listOf(periods.map((period) => periodText(period, monthsAskedFor(period, view), view)));
+  return `${text}${without.length ? ` without ${monthsOf(without)}` : ''}`;
 }
 
 /** "Oil and condensate, November 2026." The first line of almost every answer about figures. */

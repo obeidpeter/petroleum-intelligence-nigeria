@@ -46,6 +46,8 @@ export const freePhrases: readonly string[] = [
 
   // Every figure here is about the whole country.
   'nigeria|national|nationally|nationwide|countrywide|we',
+  // "Dem" is read as "them".
+  'they|them (done)',
   'nigerian (used)',
   'nigerian (figure)',
   'federal republic of nigeria',
@@ -85,6 +87,7 @@ export const openingPhrases: readonly string[] = [
   'tell|show me|us about?',
   'give|send me|us',
   'give|send the|a|an|any',
+  'give|send|provide (used)',
   'let me|us know|see',
   'let us look at',
   'can|could|would|will you please|kindly? tell|show|give|send|share|provide|confirm|check|state me|us? with|about?',

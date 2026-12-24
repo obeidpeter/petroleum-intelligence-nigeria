@@ -155,9 +155,11 @@ export const rules: readonly Rule[] = [
   read('(up )?(until|till)|up to(?! date)|through', () => 'until'),
   read('prior to', () => 'before'),
   read('(throughout|over|within|across)(?! N)', () => 'during'),
+  // "Oil apart from June" is not about the time from June on.
+  read('(apart|aside) from', () => 'without'),
   // "May" and "march" are months next to a date and after words like "in".
   read(
-    `(may|march)(?=_'?[YNO]?\\d|_${near}(in )?${date})|(?<=\\b(except|excluding|without|months? but) )(may|march)|(?<=\\b(in|for|of|since|until|by|from|during|before|after|last|this|next|early|late|versus|against|with|than) |${date}_${near}|(from|between|${date})_.* (to|until|and) )(may|march)(?!${isVerb})`,
+    `(may|march)(?=_'?[YNO]?\\d|_${near}(in )?(${date}|(may|march)_Y#))|(?<=\\b(except|excluding|without|months? but) )(may|march)|(?<=\\b(in|for|of|since|until|by|from|between|during|before|after|last|this|next|early|late|versus|against|with|than) |${date}_${near}|(from|between|${date})_.* (to|until|and) )(may|march)(?!${isVerb})`,
     monthNamed,
   ),
   // "Oil production in May" without "in": at an end, or right before what is measured.
@@ -325,7 +327,7 @@ export const rules: readonly Rule[] = [
   // ----- Two times, and one side of a time
 
   // "So far in 2025" says nothing, and "2025 to date" goes on in 2026.
-  read('F( (in|of|for))? W|W F', ([text], today, items) => {
+  read('F( (in|of|for))? W|((since|from) )?W F', ([text], today, items) => {
     const year = items.find((item) => item.text === 'W')?.first;
     if (year === yearIn('', today)) return soFar(today);
     return text[0] === 'F' ? lost : joined(undefined, items, true);

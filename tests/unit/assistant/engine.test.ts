@@ -134,6 +134,16 @@ test('the average of a daily rate is weighted by days, other averages are simple
   assert.equal(mean(oil, ['2025-03']).value, null);
 });
 
+test('an average has no more decimals than its size can carry', () => {
+  const digitsOf = (quantity: 'rate' | 'count', values: number[]) => {
+    const view = makeView(quantity, 'x', '2025-01', values);
+    return mean({ ...view, measure: { ...view.measure, digits: 0 } }, view.months).digits;
+  };
+  assert.equal(digitsOf('rate', [1500, 1600]), 2);
+  assert.equal(digitsOf('rate', [1_500_000, 1_600_001]), 0);
+  assert.equal(digitsOf('count', [40, 41]), 1);
+});
+
 test('a total is a volume, and refuses what cannot be added up', () => {
   const barrels = sumVolume(oil, ['2025-01', '2025-02']);
   assert.deepEqual([barrels.value, barrels.unit], [8.7, 'million barrels']);

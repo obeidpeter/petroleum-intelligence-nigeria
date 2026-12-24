@@ -47,10 +47,10 @@ const tests = {
   figure,
   change,
 
-  /** "The most oil", "produced most in June", but not "most of" and "most recent". */
+  /** "The most oil", "most rigs in 2025", "produced most in June", but not "most of" and "most recent". */
   most: (s, at, end) => {
     const isEnd = s.isClosed(end) && !s.is(end, 'of|recent|recently');
-    const isAsked = s.is(at - 1, 'the') || isActivity(s.word(at - 1));
+    const isAsked = at === s.start || s.is(at - 1, 'the') || isActivity(s.word(at - 1));
     return (
       (isAsked && (isEnd || (!s.is(end, 'of') && s.startsFigure(end)))) ||
       (isEnd && s.has(`change|changed|${rise}|${fall}`))

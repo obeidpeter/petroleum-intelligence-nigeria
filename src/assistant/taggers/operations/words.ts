@@ -82,7 +82,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
     'from? lowest|worst|smallest to highest|best|largest',
     'lowest|smallest|worst first',
   ],
-  'rank if rank': ['rank|ranked|ranking|sort|sorted|order|ordered'],
+  'rank if rank': ['rank|ranked|ranking|sort|sorted|order|ordered|arrange|arranged'],
 
   'difference up if change': [rise],
   'difference down if change': [fall],
@@ -186,6 +186,8 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
 
   // What the site does not offer. It is marked, so that no answer passes over it.
   unsupported: [
+    // A limit without a figure that can be read. These are not the three lowest: "at least 3 months"
+    'at least|most',
     // The average of a change, not of a figure
     `average monthly|annual|yearly|percentage? change|changes|${rise}|${fall}`,
     `average month|year on|over month|year change|${rise}|${fall}`,

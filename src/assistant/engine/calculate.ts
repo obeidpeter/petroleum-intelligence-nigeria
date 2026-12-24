@@ -35,9 +35,9 @@ export interface Placed extends Calculation {
 
 type Order = 'highest' | 'lowest';
 
-/** The figures from the highest or from the lowest. Equal ones stay in order of month. */
-const sorted = (points: readonly Point[], order: Order) =>
-  points.toSorted((a, b) => (order === 'highest' ? b.value - a.value : a.value - b.value));
+/** For sorting, from the highest or from the lowest. Equal ones stay in order of month. */
+export const bySize = (order: Order) => (a: { value: number }, b: { value: number }) =>
+  order === 'highest' ? b.value - a.value : a.value - b.value;
 
 export const max = (view: SeriesView, months: readonly string[]) => nth(view, months, 1, 'highest');
 export const min = (view: SeriesView, months: readonly string[]) => nth(view, months, 1, 'lowest');
@@ -50,7 +50,7 @@ export function nth(
   order: Order,
 ): Placed {
   const basis = collect(view, months);
-  const found = sorted(basis.points, order)[place - 1];
+  const found = basis.points.toSorted(bySize(order))[place - 1];
   if (!found)
     return {
       ...basis,
@@ -64,7 +64,7 @@ export function nth(
   return { ...basis, value: found.value, months: equal.map((item) => item.month) };
 }
 
-export interface Ranking extends Calculation {
+export interface Ranking extends Placed {
   /** The first few months in order of size. */
   ranked: readonly Point[];
 }
@@ -76,7 +76,7 @@ export function rank(
   count: number,
   order: Order,
 ): Ranking {
-  const ranked = sorted(collect(view, months).points, order).slice(0, count);
+  const ranked = collect(view, months).points.toSorted(bySize(order)).slice(0, count);
   return { ...nth(view, months, 1, order), ranked };
 }
 
@@ -92,10 +92,13 @@ export function mean(view: SeriesView, months: readonly string[]): Calculation {
   if (!points.length) return { ...basis, value: null, refusal: nothingPublished };
   const weigh = (month: string) => (view.measure.quantity === 'rate' ? daysInMonth(month) : 1);
   const total = sum(points.map(({ month, value }) => value * weigh(month)));
+  const value = withoutNoise(total / sum(points.map(({ month }) => weigh(month))));
+  // Decimals behind a long number would look more exact than the source is.
+  const decimals = value >= 100_000 ? 0 : view.measure.quantity === 'count' ? 1 : 2;
   return {
     ...basis,
-    value: withoutNoise(total / sum(points.map(({ month }) => weigh(month)))),
-    digits: Math.max(basis.digits, view.measure.quantity === 'count' ? 1 : 2),
+    value,
+    digits: Math.max(basis.digits, decimals),
     notes:
       points.length < 2
         ? []
@@ -135,13 +138,14 @@ export function sumVolume(view: SeriesView, months: readonly string[]): Calculat
       value: null,
       refusal: `Daily rates in ${unit} cannot be turned into a total.`,
     };
+  const value = withoutNoise(
+    sum(points.map(({ month, value }) => value * daysInMonth(month))) * total.factor,
+  );
   return {
     ...basis,
-    value: withoutNoise(
-      sum(points.map(({ month, value }) => value * daysInMonth(month))) * total.factor,
-    ),
+    value,
     unit: total.unit,
-    digits: 2,
+    digits: Math.abs(value) < 1e5 ? 2 : 0,
     notes: ['The daily rate of each month was multiplied by the number of days in it.'],
   };
 }
@@ -248,6 +252,21 @@ export function difference(first: Calculation, second: Calculation): Calculation
     value,
     ...(refusal ? { refusal } : {}),
   };
+}
+
+/**
+ * The figures of several measures together, for the same months. Only for measures that wholeOf()
+ * finds a whole for: petrol imports and diesel imports have no sum.
+ */
+export function add(results: readonly Calculation[]): Calculation {
+  const [first, ...others] = results;
+  if (!first) throw new RangeError('There is nothing to add up');
+  return others.reduce((sum, result): Calculation => {
+    const basis = join(sum, result);
+    const refusal = mismatch(sum, result);
+    if (refusal !== undefined) return { ...basis, value: null, refusal };
+    return { ...basis, value: withoutNoise((sum.value as number) + (result.value as number)) };
+  }, first);
 }
 
 /** The first divided by the second, or that in percent. */

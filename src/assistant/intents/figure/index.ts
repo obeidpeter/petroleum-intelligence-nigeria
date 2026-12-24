@@ -5,7 +5,6 @@ import type {
   Context,
   Draft,
   IntentModule,
-  Option,
   ParsedQuery,
   Score,
   SeriesView,
@@ -13,13 +12,15 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { latest, point, sumVolume } from '../../engine/index.ts';
-import { isActivity, namesQuantity } from '../../lexicon/roots.ts';
+import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
-import { calcOf, inDisplayUnit, statOf, workingOf } from '../../respond/blocks.ts';
-import { headline, listOf, nameInText, questionFor, resultText } from '../../respond/words.ts';
+import { calcOf, inDisplayUnit, latestMonth, statOf, workingOf } from '../../respond/blocks.ts';
+import { headline, nameInText, questionFor, resultText } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf } from '../../taggers/span.ts';
+import { countWords, ruledOut, settledView, unitWords } from '../claims.ts';
 import { confidence } from '../confidence.ts';
+import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 
 /** The parts of a question that this intent understands. */
 interface Request {
@@ -65,10 +66,7 @@ export default figureIntent;
 
 /** Undefined when the question needs more than one figure, or another intent. */
 function read(question: TaggedQuestion): Request | undefined {
-  const polarity = spansOf(question, 'polarity');
-  const excluded = new Set(polarity.flatMap((span) => span.value.negates));
-  const isAsked = (span: Span) => !span.tokens.some((token) => excluded.has(token));
-
+  const { isAsked, negating } = ruledOut(question);
   const periods = spansOf(question, 'period');
   const [period, ...morePeriods] = periods.filter(isAsked);
   const [measure, ...moreMeasures] = spansOf(question, 'measure');
@@ -82,9 +80,6 @@ function read(question: TaggedQuestion): Request | undefined {
   const asked = period?.value.form === 'month' && period.value.month;
   if (others.some(({ value }) => !asked || (value.form === 'month' && value.month === asked)))
     return undefined;
-  const negations = polarity.filter((span) =>
-    others.some((other) => other.tokens.some((token) => span.value.negates.includes(token))),
-  );
   const total =
     measure && asked
       ? spansOf(question, 'operation').find(
@@ -95,17 +90,8 @@ function read(question: TaggedQuestion): Request | undefined {
     ...(measure ? { measure } : {}),
     ...(period ? { period } : {}),
     ...(total ? { total } : {}),
-    uses: [measure ?? [], periods, negations, total ?? []].flat(),
+    uses: [measure ?? [], periods, negating(others), total ?? []].flat(),
   };
-}
-
-/** The measure, when the words name exactly one and it has figures. */
-function settledView(
-  span: Span<'measure'> | undefined,
-  { measures }: Context,
-): SeriesView | undefined {
-  const [id, ...others] = span?.value.ids ?? [];
-  return id && !others.length && !span?.value.partial ? measures.get(id) : undefined;
 }
 
 /**
@@ -119,43 +105,6 @@ const isDefinition = ({ tokens }: TaggedQuestion): boolean =>
   tokens.some(
     ({ index, text }) => text === 'what' && /^(is|are)$/.test(tokens[index + 1]?.text ?? ''),
   );
-
-/** "How many" right before something that is counted: "how many active rigs". */
-const countWords = (
-  question: TaggedQuestion,
-  uses: readonly Span[],
-  { measure }: SeriesView,
-): Span[] =>
-  ['count', 'days'].includes(measure.quantity)
-    ? spansOf(question, 'question').filter(
-        (span) =>
-          span.value.word === 'how-many' &&
-          uses.some((used) => used.type === 'measure' && used.start === span.end),
-      )
-    : [];
-
-/** Words that say what the figure is anyway: "per day" and "rate" for a daily rate. */
-function unitWords(
-  { tokens }: TaggedQuestion,
-  measure: Span<'measure'>,
-  { measure: { quantity } }: SeriesView,
-): number[] {
-  const word = (index: number) => tokens[index]?.text ?? '';
-  // "The crude oil rate" may be a price. "The rate of crude oil production" is not.
-  const isRate = measure.tokens.some((index) => isActivity(word(index)));
-  return tokens.flatMap(({ index, text }) => {
-    if (text === 'value') {
-      // "The value of gas exports" would be money. "What value" and "the latest value" are not.
-      const isAmount = quantity === 'rate' || quantity === 'volume';
-      const isFigure = /^(what|latest|exact)$/.test(word(index - 1)) && word(index + 1) !== 'of';
-      return !isAmount || isFigure ? [index] : [];
-    }
-    if (quantity !== 'rate') return [];
-    if (text === 'daily') return [index];
-    if (text === 'rate') return isRate || word(index - 1) === 'daily' ? [index] : [];
-    return text === 'day' && /^(per|a|each|every)$/.test(word(index - 1)) ? [index - 1, index] : [];
-  });
-}
 
 /**
  * Words about how final the figure is, where the reply answers to them. "Is the figure for June
@@ -244,60 +193,39 @@ function unpublished(
     title: `${measure.name}: no figure${month ? ` for ${formatPeriod(month)}` : ''}`,
     reading: `${headline(measure.name, month ? formatPeriod(month) : '')}.`,
     query,
-    blocks: [
-      view.latest
-        ? {
-            type: 'text',
-            label: 'Latest published month',
-            text: `${formatPeriod(view.latest)}: ${resultText(latest(view))}.`,
-          }
-        : { type: 'text', label: 'Why', text: 'No month of this measure is published yet.' },
-    ],
+    blocks: [latestMonth(view)],
     results: [result],
   };
 }
 
 /** "Production in November": oil or gas? */
 function askWhichMeasure({ measure, period }: Request, { measures }: Context): Draft {
-  const all = [...measures.values()].map((view) => view.measure);
-  const headlines = all.filter((item) => item.display?.kpi);
-  const offered = measure
-    ? measure.value.ids.flatMap((id) => measures.get(id)?.measure ?? [])
-    : headlines.length > 1
-      ? headlines
-      : all;
+  const offered = offeredFor(
+    measure,
+    [...measures.values()].map((view) => view.measure),
+  );
   const month = period?.value.form === 'month' ? period.value.month : undefined;
-  const options = offered
-    .slice(0, 5)
-    .map((item): Option => ({ label: item.name, question: questionFor(item, month) }));
-  const query: ParsedQuery = {
-    intent: 'series',
-    operation: 'none',
-    measures: [],
-    periods: [],
-    entities: [],
-  };
-  const names = listOf(offered.slice(0, 5).map(nameInText), 'or');
   // The words are part of one name only. That is a guess, and a question back needs a choice.
-  const [only, ...others] = options;
+  const [only, ...others] = offered;
   if (measure && only && !others.length)
     return {
       kind: 'not_covered',
       title: 'No figure with that name',
       reading: `"${measure.surface}" is not the name of a figure on this site.`,
-      query,
+      query: askQuery,
       blocks: [
-        { type: 'text', label: 'The closest figure', text: `${only.label}. Ask: ${only.question}` },
+        {
+          type: 'text',
+          label: 'The closest figure',
+          text: `${only.name}. Ask: ${questionFor(only, month)}`,
+        },
       ],
-      links: [{ label: `See ${names} by month`, to: `explore/${measure.value.ids[0]}` }],
+      links: [{ label: `See ${nameInText(only)} by month`, to: `explore/${only.id}` }],
     };
-  return {
-    kind: 'clarify',
-    title: 'Which figure do you mean?',
-    reading: measure
-      ? `"${measure.surface}" could be ${names}.`
-      : `A figure${month ? ` for ${formatPeriod(month)}` : ''}, but the question does not say of what.`,
-    query,
-    options,
-  };
+  return askWhichOf(
+    measure,
+    offered,
+    (item) => questionFor(item, month),
+    `A figure${month ? ` for ${formatPeriod(month)}` : ''}, but the question does not say of what.`,
+  );
 }
