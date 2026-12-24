@@ -24,7 +24,17 @@
   display: inline-block;
   padding-block: 4px;
 }
+.assets-more a {
+  padding-block: 4px;
+}
 @media (max-width: 44.999em), (pointer: coarse) {
+  /* On its line it stands below the link to the document, and above words. */
+  .assets-about a {
+    padding-block: 4px 22px;
+  }
+  .assets-alone a {
+    padding-block: 13px;
+  }
   .assets-all a,
   .assets-map-link a,
   .assets-side-more a {

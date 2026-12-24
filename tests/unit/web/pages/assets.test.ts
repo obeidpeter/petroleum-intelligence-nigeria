@@ -92,6 +92,16 @@ test('a position is no more exact than it is known', async () => {
   assert.deepEqual(placesOf(await openAsset(firstAsset(({ route }) => route))), []);
 });
 
+test('no other name differs from another one only in capitals and signs', async () => {
+  const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+  for (const asset of assets) {
+    const text = fact(await openAsset(asset), 'Also known as');
+    const shown = [asset.name, ...(text?.split(', ') ?? [])].map(plain);
+    assert.equal(new Set(shown).size, shown.length, asset.id);
+    for (const alias of asset.aliases) assert.ok(shown.includes(plain(alias)), alias);
+  }
+});
+
 test('the sector is explained where people use another word', async () => {
   const sector = async (fits: (asset: Entity.Asset) => boolean) =>
     fact(await openAsset(firstAsset(fits)), 'Sector') ?? '';

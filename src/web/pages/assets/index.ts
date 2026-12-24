@@ -47,7 +47,7 @@ function load({ site, params, today }: PageRequest): AssetProps | NotFound | Red
   return {
     id: asset.id,
     name: asset.name,
-    aliases: asset.aliases,
+    aliases: otherNames(asset),
     description: asset.description,
     what,
     more,
@@ -76,6 +76,13 @@ function load({ site, params, today }: PageRequest): AssetProps | NotFound | Red
     citation: `Petroleum Intelligence Nigeria, record of ${asset.name}, checked on ${formatDate(asset.lastVerified)} against ${sourcesInText(documents)}, opened on ${formatDate(today)}.`,
     steps: stepsFrom(site, asset),
   };
+}
+
+/** Without the names that differ only in capitals and signs. They are there for the search. */
+function otherNames({ name, aliases }: Asset): string[] {
+  const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
+  const known = new Set([plain(name)]);
+  return aliases.filter((alias) => !known.has(plain(alias)) && known.add(plain(alias)));
 }
 
 const toListed = (site: Site, asset: Asset): ListedRecord => ({

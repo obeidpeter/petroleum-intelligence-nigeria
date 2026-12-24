@@ -168,7 +168,9 @@ export const AssetPage = (props: AssetProps) => {
             <h3 class="assets-block">If you find a mistake</h3>
             <p>
               The document of the publisher is the official record. Where this page differs from it,
-              use the document. This site has no public contact address and cannot take reports.{' '}
+              use the document. This site has no public contact address and cannot take reports.
+            </p>
+            <p class="assets-all">
               <SiteLink to="guide/about-corrections">How mistakes are corrected</SiteLink>
             </p>
           </div>
@@ -211,8 +213,9 @@ function factsOf(props: AssetProps): Fact[] {
   ];
 }
 
-const More = ({ children }: { children: ComponentChildren }) => (
-  <small class="assets-more">{children}</small>
+/** Below a value. `isLink` is for a line with one link, which then is as high as a finger. */
+const More = ({ children, isLink }: { children: ComponentChildren; isLink?: boolean }) => (
+  <small class={isLink ? 'assets-more assets-alone' : 'assets-more'}>{children}</small>
 );
 
 const Operator = ({ operator }: Pick<AssetProps, 'operator'>) =>
@@ -220,7 +223,7 @@ const Operator = ({ operator }: Pick<AssetProps, 'operator'>) =>
     <>
       {operator.name}
       {operator.count > 1 && (
-        <More>
+        <More isLink>
           <SiteLink to="assets" query={{ q: operator.name }}>
             {operator.count === 2 ? 'Both' : `All ${operator.count}`} facilities under this name
           </SiteLink>
@@ -240,7 +243,7 @@ function Place({ geography, states, isOffshore }: AssetProps) {
   return (
     <>
       {geography}
-      <More>
+      <More isLink={states.length === 1}>
         {states.length > 1 ? (
           <>It lies in {joined(links)}, and counts in each of them.</>
         ) : states.length ? (
@@ -334,7 +337,10 @@ const Evidence = ({ documents }: Pick<AssetProps, 'documents'>) => (
           cell: ({ name, url, link }) => <SourceLink name={name} url={url} link={link} />,
           below: ({ id, publisher }) => (
             <>
-              {publisher}. <SiteLink to={`sources/${id}`}>About this source</SiteLink>
+              {publisher}.{' '}
+              <span class="assets-about">
+                <SiteLink to={`sources/${id}`}>About this source</SiteLink>
+              </span>
             </>
           ),
         },
