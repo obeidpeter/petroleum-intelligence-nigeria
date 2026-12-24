@@ -133,6 +133,11 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'business: biz, bizness, bussiness',
   'software: softwear',
 
+  'a month: in a month',
+  'go below: enter below',
+  'go under: enter under',
+  'share: slice',
+
   // "Pump" alone is also what a filling station has
   'we produce: we pump',
   'nigeria produce: nigeria pump',
@@ -255,6 +260,7 @@ export const wordFamilies: readonly string[] = [
 /** Phrases that mean "domestic" when a measure has that word in its name, and nothing otherwise. */
 export const domesticPhrases: readonly string[] = [
   'at home',
+  'to ourselves',
   'here at home',
   'inside nigeria',
   'within nigeria',

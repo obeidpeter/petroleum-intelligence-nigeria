@@ -148,7 +148,8 @@ function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
   if (
     asksStart ||
     (has(recentWords, oneOf('far')) &&
-      (hasData || /\b(when|updated?|far|stops?|ends?)\b/.test(text)) &&
+      // "How far, what is condensate" greets.
+      (hasData || /\b(when|updated?|far(?! w)|stops?|ends?)\b/.test(text)) &&
       // "The month that just ended" asks for its figure.
       // And "when will Nigeria stop flaring" is not about the file.
       !/\bended\b|\b(will|should|must|to) (\w+ ){0,3}(stop|end)\b/.test(text))

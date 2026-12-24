@@ -25,6 +25,8 @@ const determiner = /^(an?|the|this|that|my|your|his|her|their|our|some|any)$/;
 /** "Can you", "I have", "my boss wants". "Can we" and "we have" may be about the country. */
 const helping = /^(can|could|would|will|should|may|might|must|have|has|had|needs?|wants?|like)$/;
 const visitor = /^(i|you|he|she)$/;
+/** "I want to put" says what for, and "exports to" where to. */
+const willing = /^(want|wants|wanted|need|needs|like|have|has|had|going|trying|asked)$/;
 
 const isFree = (token: Token | undefined): boolean =>
   token !== undefined && classOf(token.text) === 'free';
@@ -45,7 +47,11 @@ function isHarmless({ tokens: own, obstacle }: LeftOver, { tokens }: TaggedQuest
       if (number !== undefined || candidates || corrected || possessive) return false;
       if (capitalised && areNames && !isStart) return false;
       const [last, next = ''] = [tokens[index - 1], tokens[index + 1]?.text];
-      if (linking.test(text)) return determiner.test(next);
+      if (linking.test(text))
+        return (
+          determiner.test(next) ||
+          (text === 'to' && isFree(tokens[index + 1]) && willing.test(last?.text ?? ''))
+        );
       if (helping.test(text))
         return visitor.test(next) || visitor.test(last?.text ?? '') || isFree(last);
       return small.test(text) || isFree(token);

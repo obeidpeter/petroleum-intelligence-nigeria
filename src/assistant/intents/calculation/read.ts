@@ -11,7 +11,7 @@ import type {
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
-import { spansOf, tokensOf, hasWord } from '../../taggers/span.ts';
+import { spansOf, tokensOf, hasWord, indexesOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import {
   areListed,
@@ -20,6 +20,7 @@ import {
   monthWords,
   refuted,
   settledView,
+  statusAsked,
   unitWords,
 } from '../claims.ts';
 
@@ -61,12 +62,17 @@ export interface Request {
   isDaily: boolean;
   /** "Was it above 1,500 every month?", "did it ever reach 2,000?", and "was it above 1,500?" */
   wants: 'every' | 'any' | 'either' | undefined;
+  /** "Are the figures for 2026 final?" */
+  status?: string;
   uses: Span[];
   words: number[];
 }
 
 const isPerDay = /(\/d| a day)$/;
 const offers = /^(max|min|rank|mean|sum|range|threshold)$/;
+/** "Did it ever go below 1.5 million?" One month is enough for a yes. */
+const happening =
+  /^(all|ever|once|any|hit|reach|reached|cross|crossed|pass|passed|touch|go|gone|went|get|got|fall|fallen|fell|drop|dropped|dip|dipped|sink|rise|rose|climb|climbed)$/;
 /** Words that ask for every month in order. "Which months were the highest" asks for a few. */
 const inOrder = /^(rank|sort|order|arrang|first$|from$)/;
 
@@ -275,6 +281,8 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       : [],
   );
   words.push(...monthWords(q, uses));
+  const status = tasks.length || by ? undefined : statusAsked(q);
+  if (status) words.push(...indexesOf(tokens.filter(({ text }) => text === status)));
   if (view && measure) words.push(...unitWords(q, measure, view));
 
   return {
@@ -293,11 +301,16 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     ...(month ? { focus: month } : {}),
     wants: !asksYesNo(q)
       ? undefined
-      : hasWord(tokens, /^(every|each|all|always|stay|stayed|remain|remained)$/)
+      : tokens.some(
+            ({ index, text }) =>
+              /^(every|each|all|always|stay|stayed|remain|remained)$/.test(text) &&
+              word(index - 1) !== 'at',
+          )
         ? 'every'
-        : hasWord(tokens, /^(ever|once|any|hit|reach|reached|cross|crossed|pass|passed|touch)$/)
+        : hasWord(tokens, happening)
           ? 'any'
           : 'either',
+    ...(status ? { status } : {}),
     isDaily: !!extreme && quantity === 'rate' && tokens.some(({ text }) => text === 'daily'),
     uses,
     words,
