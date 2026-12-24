@@ -2,6 +2,7 @@
 // route. business-plan.test.ts has the calculation behind them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { nextDates } from '../../../../src/shared/calendar.ts';
 import { startOptions, type Picked } from '../../../../src/shared/costs.ts';
 import { formatMoneyRange } from '../../../../src/shared/format.ts';
 import { linkAddress } from '../../../../src/shared/links.ts';
@@ -309,17 +310,45 @@ test('allowances of this site are never mixed with fees', async () => {
     assert.equal((await site.open(`/business/${id}`)).all('#allowances').length, 0);
 });
 
-test('the dates of a route stand in their order, each once', async () => {
-  for (const { id, dates = [] } of routes) {
-    const page = await site.open(`/business/${id}`);
-    const shown = page.all('#dates .dated-list > li').map(({ attribs }) => attribs['id']);
-    const renewals = shown.filter((other) => other?.startsWith('renew-'));
-    assert.deepEqual([...shown].sort(), [...dates, ...renewals].sort());
-    const fixed = calendar.filter((event) => dates.includes(event.id) && !event.date);
+test('the dates of what is picked stand in their order, each once', async () => {
+  const event = (id: string) => calendar.find((item) => item.id === id)!;
+  await onEveryPlan((page, { steps }, { dates = [] }, address) => {
+    const shown = page.all('#dates .dated-list > li').map(({ attribs }) => attribs['id'] ?? '');
+    const wanted = new Set([...steps.flatMap(({ permit }) => permit.dates ?? []), ...dates]);
+    assert.deepEqual([...shown].sort(), [...wanted].sort(), address);
+
+    // What runs out stands first, and the licence or permit of the business before all others.
+    const renewals = shown.filter((id) => event(id).task === 'renew');
+    assert.deepEqual(shown.slice(0, renewals.length), renewals, address);
+    const main = steps.find(({ permit }) => permit.main && permit.dates)?.permit.dates ?? [];
+    if (main.length) assert.ok(main.includes(shown[0] ?? ''), address);
+
     // One that only a rule sets has no place among the days.
-    const days = texts(page, '#dates .dated-list-away').length;
-    assert.ok(days >= shown.length - fixed.length - renewals.length);
-  }
+    const others = shown.slice(renewals.length).map((id) => nextDates(event(id), site.today, 1)[0]);
+    const days = others.map((next) => next?.date ?? '9');
+    assert.deepEqual(days, [...days].sort(), address);
+  });
+});
+
+test('a permit and a licence do not show each other’s dates', async () => {
+  const permit = 'nmdpra-service-permit-renewal';
+  const upstream = 'nuprc-service-permit-renewal';
+  const licence = 'nmdpra-licence-renewal';
+  const renewals = async (address: string) =>
+    (await site.open(address))
+      .all('#dates .dated-list > li')
+      .map(({ attribs }) => attribs['id'] ?? '')
+      .filter((id) => [permit, upstream, licence].includes(id));
+  for (const [address, ids] of [
+    ['/business/cng-refuelling?business=workshop', [permit]],
+    ['/business/cng-refuelling?business=retail-station', [licence]],
+    ['/business/cng-refuelling?business=workshop,mother-station', [licence, permit]],
+    ['/business/petroleum-haulage', [permit]],
+    ['/business/upstream-service-company', [upstream]],
+    ['/business/upstream-service-company?upstream-permit=none&downstream-permit=major', [permit]],
+    ['/business/filling-station', [licence]],
+  ] as const)
+    assert.deepEqual(await renewals(address), ids, address);
 });
 
 test('the licences at the top lead to their steps', async () => {

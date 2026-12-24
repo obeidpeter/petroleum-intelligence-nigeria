@@ -669,6 +669,7 @@
       "order": 2,
       "main": true,
       "validity": "Until 31 December of the year of issue, unless the licence says otherwise. Apply to renew at least 30 days before it ends.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://lssl.nmdpra.gov.ng/",
       "fees": [
         {
@@ -814,6 +815,7 @@
         }
       ],
       "validity": "A licence ends on 31 December of the year of issue, unless it says otherwise. A plant licence to operate is late if it is renewed after 31 March.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://lobp.nmdpra.gov.ng/",
       "fees": [
         {
@@ -910,7 +912,6 @@
     "The plan depends on blending or refilling containers without a licence, or on reselling base oil."
   ],
   "dates": [
-    "nmdpra-licence-renewal",
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",

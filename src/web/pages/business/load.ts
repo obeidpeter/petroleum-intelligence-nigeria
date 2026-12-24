@@ -118,7 +118,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
     stopIf: route.stopIf ?? [],
     advice: route.steps.filter((step) => !onPlaces(step)),
     documents: documentsOf(site, route),
-    dates: [...datesOf(site, route, today), ...renewalsOf(site, route)],
+    dates: datesOf(site, route, plan, today),
     today,
     terms: termsOn(site, `business/${route.id}`).map(({ id, term }) => ({
       to: `glossary/${id}`,
@@ -201,30 +201,32 @@ const feeTablesOf = (site: Site, lines: readonly Line[]) => {
   return site.fees.filter(({ id }) => ids.has(id)).map(({ id, title }) => ({ id, name: title }));
 };
 
-/** Each date once, on the next day that it comes round. One that only a rule sets stands last. */
-function datesOf(site: Site, { dates = [] }: Route, today: string) {
-  const items = dates.map((id) => {
+/**
+ * The dates of the business and of the permits that these picks need, each once. What runs out
+ * comes first, the main permits before the others: their day is the reader's own, so no other page
+ * can remind of it. The rest follows by the next day that it comes round, and what only a rule sets
+ * stands last.
+ */
+function datesOf(site: Site, { dates = [] }: Route, { steps }: Plan, today: string) {
+  const permits = steps.map(({ permit }) => permit);
+  const ids = [
+    ...permits.filter(({ main }) => main).flatMap((permit) => permit.dates ?? []),
+    ...permits.flatMap((permit) => permit.dates ?? []),
+    ...dates,
+  ];
+  const all = [...new Set(ids)].map((id) => {
     const event = site.get('calendar', id);
     const [next] = nextDates(event, today, 1);
-    return { day: next?.date ?? '9', item: datedItem(site, event, next, today) };
+    const renewal = event.task === 'renew';
+    return { renewal, day: next?.date ?? '9', item: datedItem(site, event, next, today) };
   });
-  return items.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).map(({ item }) => item);
+  return [
+    ...all.filter(({ renewal }) => renewal),
+    ...all
+      .filter(({ renewal }) => !renewal)
+      .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)),
+  ].map(({ item }) => item);
 }
-
-/**
- * A permit that ends a year after its issue has no day in the calendar, because each has its own.
- * What the permit itself says about that stands with the dates.
- */
-const renewalsOf = (site: Site, { permits }: Route): RouteProps['dates'] =>
-  permits
-    .filter(({ main, validity }) => main && validity?.includes('anniversary'))
-    .map(({ id, title, validity, cites }) => ({
-      id: `renew-${id}`,
-      when: 'Before the anniversary of its issue date',
-      title: `Renewal: ${title}`,
-      note: validity,
-      sources: cites.map((cite) => citedSource(site, cite)),
-    }));
 
 interface Places {
   /** What the map link leads to: "map/depot". */

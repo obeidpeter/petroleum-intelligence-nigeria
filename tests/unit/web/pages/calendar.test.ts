@@ -5,7 +5,7 @@ import test from 'node:test';
 import { calendarFiles, hasDate, nextDates } from '../../../../src/shared/calendar.ts';
 import { daysBetween, formatDate, formatFileSize } from '../../../../src/shared/format.ts';
 import type { SiteData } from '../../../../src/shared/types.ts';
-import { dateKinds } from '../../../../src/web/lib/labels.ts';
+import { dateKinds, renewal } from '../../../../src/web/lib/labels.ts';
 import { openSite, type Page } from '../site.ts';
 
 type Event = SiteData['calendar'][number];
@@ -82,7 +82,8 @@ test('an entry says whom it concerns, how the day is set, how sure it is, and it
   for (const event of events) {
     const item = entry(page, event.id);
     const words = page.text(item);
-    assert.ok(words.includes(dateKinds[event.kind].one), event.id);
+    const kind = event.task === 'renew' ? renewal : dateKinds[event.kind].one;
+    assert.ok(words.includes(kind), event.id);
     if (event.appliesTo) assert.ok(words.includes(`For: ${event.appliesTo}`), event.id);
     if (event.rule) assert.ok(words.includes(event.rule), event.id);
     if (hasDate(event))

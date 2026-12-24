@@ -262,6 +262,7 @@
       "order": 4,
       "main": true,
       "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://lpgretailer.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -372,7 +373,6 @@
     }
   ],
   "dates": [
-    "nmdpra-licence-renewal",
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",

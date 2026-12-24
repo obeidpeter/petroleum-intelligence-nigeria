@@ -150,6 +150,7 @@ export const RoutePage = (props: RouteProps) => (
       <FirstYear {...props} />
       {props.allowances && <Allowances {...props.allowances} costNote={props.costNote} />}
       <LaterYears {...props} />
+      {props.dates.length > 0 && <Dates {...props} />}
     </div>
     <Section id="stop" title="Reasons to stop or wait">
       <ul class="business-stops" role="list">
@@ -158,24 +159,6 @@ export const RoutePage = (props: RouteProps) => (
         ))}
       </ul>
     </Section>
-    {props.dates.length > 0 && (
-      <Section
-        id="dates"
-        title="Dates that apply"
-        intro={
-          props.choices.length
-            ? 'The next time that each one comes round, whichever choice you make above.'
-            : 'The next time that each one comes round.'
-        }
-        side={
-          <p class="business-alone">
-            <SiteLink to="calendar">All dates of the calendar</SiteLink>
-          </p>
-        }
-      >
-        <DatedList items={props.dates} today={props.today} />
-      </Section>
-    )}
     <Section
       id="advice"
       title="Plan and run the business"
@@ -218,6 +201,26 @@ export const RoutePage = (props: RouteProps) => (
       <NextSteps steps={nextSteps(props)} />
     </Section>
   </>
+);
+
+/** They follow what is picked, because a permit and a licence do not run out on the same day. */
+const Dates = ({ dates, choices, today }: RouteProps) => (
+  <Section
+    id="dates"
+    title="Dates that apply"
+    intro={
+      choices.length
+        ? 'What has to be renewed comes first, for what you picked above. Then the next time that each other date comes round.'
+        : 'What has to be renewed comes first. Then the next time that each other date comes round.'
+    }
+    side={
+      <p class="business-alone">
+        <SiteLink to="calendar">All dates of the calendar</SiteLink>
+      </p>
+    }
+  >
+    <DatedList items={dates} today={today} />
+  </Section>
 );
 
 const Paragraphs = ({ text }: { text: string }) => (
@@ -455,8 +458,8 @@ const jumps = (hasAllowances: boolean, hasDates: boolean): Jump[] => [
   ['first-year', 'First year'],
   ...(hasAllowances ? [['allowances', 'Our estimate'] satisfies Jump] : []),
   ['later-years', 'Every year after'],
-  ['stop', 'Reasons to stop'],
   ...(hasDates ? [['dates', 'Dates'] satisfies Jump] : []),
+  ['stop', 'Reasons to stop'],
   ['advice', 'Plan and run it'],
   ['places', 'Map'],
 ];

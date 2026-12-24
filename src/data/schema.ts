@@ -501,6 +501,8 @@ export const routeSchema = z.strictObject({
       /** It is asked for only in some cases. The title or the text says when. */
       optional: optional(z.literal(true)),
       validity: optional(text),
+      /** Events of the calendar that come with this permit, such as its renewal. */
+      dates: optional(z.array(id).min(1)),
       /** Where to apply. */
       apply: optional(url),
       fee: optional(feeRow),
@@ -513,7 +515,7 @@ export const routeSchema = z.strictObject({
   ),
   /** Plain reasons not to choose this route. */
   stopIf: optional(z.array(text).min(1)),
-  /** Events of the calendar that apply to whoever runs this business. */
+  /** Events of the calendar that apply to whoever runs this business, whatever is picked. */
   dates: optional(z.array(id).min(1)),
   sources: z.array(id).min(1),
   reviewedOn: date,
@@ -639,9 +641,10 @@ export const eventSchema = z
     round: optional(text),
     /**
      * What a company does on this date or by it. When several dates of a round have the same task,
-     * it begins on the first of them and ends on the last.
+     * it begins on the first of them and ends on the last. To renew has nothing to do with a round:
+     * a permit, a licence or a certificate runs out.
      */
-    task: optional(z.enum(['apply', 'bid'])),
+    task: optional(z.enum(['apply', 'bid', 'renew'])),
     certainty: z.enum(['confirmed', 'expected']),
     text,
     /** Rows of fee tables that the event speaks of. */
@@ -668,9 +671,9 @@ export const eventSchema = z
     path: ['endDate'],
     error: 'needs a date, and is not before it',
   })
-  .refine(({ task, round }) => task === undefined || round !== undefined, {
+  .refine(({ task, round }) => !task || (task === 'renew') === (round === undefined), {
     path: ['task'],
-    error: 'needs the round that it belongs to',
+    error: 'needs the round that it belongs to, and "renew" belongs to none',
   });
 
 export const blockSchema = z.strictObject({

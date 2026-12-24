@@ -713,6 +713,11 @@
         }
       ],
       "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires. A penalty applies to a CNG facility licence renewed after 31 March.",
+      "dates": [
+        "nmdpra-licence-renewal",
+        "nmdpra-remediation-fund-contribution",
+        "nmdpra-decommissioning-fund-contribution"
+      ],
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
         {
@@ -804,6 +809,7 @@
         }
       ],
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
+      "dates": ["nmdpra-service-permit-renewal"],
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-service-permits",
@@ -875,11 +881,8 @@
     "The nearest working station is too far for the vehicles you plan to convert."
   ],
   "dates": [
-    "nmdpra-licence-renewal",
-    "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",
-    "nmdpra-decommissioning-fund-contribution",
     "data-protection-audit-return"
   ],
   "sources": [

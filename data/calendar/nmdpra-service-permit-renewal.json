@@ -1,0 +1,23 @@
+{
+  "id": "nmdpra-service-permit-renewal",
+  "title": "NMDPRA service permit: apply for renewal",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "At least 30 days before the anniversary of its issue date",
+  "appliesTo": "Holders of a midstream and downstream service permit (MDOGISP)",
+  "guide": ["pia-service-permits"],
+  "task": "renew",
+  "certainty": "confirmed",
+  "text": "A service permit ends on the anniversary of the day it was issued, so every permit has a date of its own. The 2025 regulations ask for the application to renew at least 30 days before that, and NMDPRA may ask for it earlier. NMDPRA’s guide of 2023 opens renewals only four weeks before the end. No day meets both, so ask NMDPRA in good time when to apply.",
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 3(4), page B2112"
+    },
+    {
+      "source": "nmdpra-service",
+      "locator": "Sections 3.4 and 3.5, page 11"
+    }
+  ],
+  "reviewedOn": "2026-12-24"
+}

@@ -66,7 +66,7 @@ export function CalendarPage(props: CalendarProps) {
     <>
       <PageTop
         title="Calendar of dates"
-        lede="What has to be filed, paid or decided next in Nigerian oil and gas, how many days are left, and the rule behind each date."
+        lede="What has to be filed, renewed, paid or decided next in Nigerian oil and gas, how many days are left, and the rule behind each date."
         side={{
           label: 'About this calendar',
           content: (

@@ -298,6 +298,11 @@ const faults: Fault[] = [
   ],
   ['a date of a route', shop((r) => (r.dates = ['nope'])), /dates\[0\]: unknown event "nope"/],
   [
+    'a date of a permit',
+    shop((r) => (r.permits[0]!.dates = ['nope'])),
+    /permits\[0\]\.dates\[0\]: unknown event "nope"/,
+  ],
+  [
     'a fee table',
     shop((route) => (route.permits[0]!.fee = { table: 'nope', row: 'basic' })),
     /permits\[0\]\.fee\.table: unknown fee table/,
@@ -1040,6 +1045,19 @@ const faults: Fault[] = [
     'a task that belongs to no round',
     withEvent({ task: 'bid' }),
     /annual-return\.json, task: needs the round that it belongs to/,
+  ],
+  [
+    'a renewal in a round',
+    withEvent({ task: 'renew', round: '2031' }),
+    /annual-return\.json, task: .+"renew" belongs to none/,
+  ],
+  [
+    'a date of the business that comes with a permit',
+    (files) => {
+      withEvent({ task: 'renew' })(files);
+      shop((r) => (r.dates = r.permits[0]!.dates = ['annual-return']))(files);
+    },
+    /shop\.json, dates: "annual-return" comes with a permit already/,
   ],
   [
     'an event of every quarter and every year',

@@ -221,7 +221,7 @@ A permit names its fee in `fee`, or in `fees` when it has several or when the cl
 | `when`     | The options that the step belongs to, such as `[{ "choice": "later-steps", "option": "import" }]`     |
 | `optional` | `true` when it is asked for only in some cases. The title or the text says when                       |
 
-`dates` of a route holds the ids of the events that apply to whoever runs the business, whichever options are picked.
+`dates` of a permit holds the ids of the events that come with it, such as its renewal. The page shows them only when the step belongs to what is picked, so nobody who needs a permit sees the last day of a licence. `dates` of a route holds the events that apply to whoever runs the business, whichever options are picked. An event stands in one of the two places. The page lists what has to be renewed first, the main permits before the others, and then the rest by day.
 
 ## Events
 
@@ -240,7 +240,7 @@ Three more fields say what the date is about. The pages find it by them, never b
 
 - `guide` lists the sections of the guide that explain the rule, the closest one first. Leave it out when no section does.
 - `round` is the licensing round, as its blocks name it: `2026`. The page about the rounds shows every event of the newest one.
-- `task` says what a company does on this date or by it: `apply` or `bid`. When several dates of a round have the same task, it begins on the first and ends on the last.
+- `task` says what a company does on this date or by it: `apply` or `bid` in a round, or `renew` when a permit, a licence or a certificate runs out. When several dates of a round have the same task, it begins on the first and ends on the last. A permit that ends a year after its issue has no day here, because every holder has another one. Its event has only a `rule`.
 
 A title names what happens, not what has happened: "evaluation of applications", because the same title stands there before the date and after it. The part after ": " also stands alone on the page about the rounds.
 

@@ -44,6 +44,9 @@ export function checkRoutes({ routes, fees }: Parsed, report: Report) {
         if (!route.costs.some((cost) => cost.fee && sameFee(cost.fee, own)))
           tell(`permits[${index}]`, `no cost has the fee "${own.row}" of "${permit.id}"`);
     });
+    for (const id of route.dates ?? [])
+      if (route.permits.some(({ dates = [] }) => dates.includes(id)))
+        tell('dates', `"${id}" comes with a permit already; name it in one place`);
     if (route.permits.length && !route.permits.some(({ main }) => main))
       tell('permits', 'none is marked as "main", so the page cannot name the licence');
     checkUnique(

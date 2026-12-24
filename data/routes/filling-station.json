@@ -347,6 +347,7 @@
       "order": 4,
       "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Revalidation costs ₦25,000. Ask what applies if the licence ends before the building work starts.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://roms.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -378,6 +379,7 @@
       "order": 5,
       "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Ask what applies if the building work runs into a new year.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://roms.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -474,6 +476,7 @@
       "order": 9,
       "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date, and penalise renewal after 31 March.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://roms.nmdpra.gov.ng/",
       "fees": [
         {
@@ -566,7 +569,6 @@
     "You cannot pay for a second truckload before the first is sold and the money is in the bank."
   ],
   "dates": [
-    "nmdpra-licence-renewal",
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",

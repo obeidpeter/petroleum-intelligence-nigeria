@@ -381,6 +381,7 @@
         }
       ],
       "validity": "One year. The permit expires on the anniversary of its issue date.",
+      "dates": ["nuprc-service-permit-renewal"],
       "apply": "https://ogisp.nuprc.gov.ng/",
       "fees": [
         {
@@ -421,6 +422,7 @@
         }
       ],
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
+      "dates": ["nmdpra-service-permit-renewal"],
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
         {

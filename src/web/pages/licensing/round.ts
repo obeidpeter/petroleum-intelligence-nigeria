@@ -13,7 +13,7 @@ export interface RoundDate extends EventDate {
 }
 
 /** What bidders do in a round. */
-export type Task = NonNullable<Event['task']>;
+export type Task = Exclude<Event['task'], 'renew' | undefined>;
 
 export interface Round {
   /** "2026" */

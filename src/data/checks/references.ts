@@ -122,6 +122,7 @@ export function findReferences(data: Parsed): References {
       cite(permit, `permits[${index}].`);
       referToFee(permit.fee, `permits[${index}].fee`);
       permit.fees?.forEach((fee, at) => referToFee(fee, `permits[${index}].fees[${at}]`));
+      referToAll('calendar', permit.dates, `permits[${index}].dates`);
       if (permit.link) link(permit.link, `permits[${index}].link`);
     });
     route.unconfirmed?.forEach((payment, index) => {

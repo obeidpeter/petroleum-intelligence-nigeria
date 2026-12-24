@@ -751,6 +751,7 @@
       "order": 8,
       "main": true,
       "validity": "The fee schedule sets renewal every two years. The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires. Follow the date on the licence.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "fees": [
         {
@@ -854,7 +855,6 @@
     "You cannot pay for a trained manager, safety equipment and regular inspections."
   ],
   "dates": [
-    "nmdpra-licence-renewal",
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",

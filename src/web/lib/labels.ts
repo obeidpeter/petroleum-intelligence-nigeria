@@ -83,9 +83,12 @@ export const linkStates: Readonly<Record<Entity.Source['link']['status'], string
     'The publisher asks automated checks to stay out. Open the link to see whether it still works.',
 };
 
+/** What a date is called on which something runs out. It is one of the filings. */
+export const renewal = 'Renewal';
+
 /** The kinds of dates in the calendar, in the order of a filter. `one` stands beside one date. */
 export const dateKinds: Readonly<Record<Entity.Event['kind'], { all: string; one: string }>> = {
-  filing: { all: 'Reports and returns to file', one: 'Report or return' },
+  filing: { all: 'Reports, returns and renewals', one: 'Report or return' },
   levy: { all: 'Levies and funds to pay', one: 'Levy or fund' },
   licensing: { all: 'Licensing round', one: 'Licensing round' },
   publication: {

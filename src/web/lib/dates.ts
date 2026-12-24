@@ -5,7 +5,7 @@ import { formatDate } from '../../shared/format.ts';
 import { addMonths, periodRange } from '../../shared/periods.ts';
 import type { DatedItem } from '../components/dated-list/dated-list.tsx';
 import { citedSource } from './cites.ts';
-import { dateKinds } from './labels.ts';
+import { dateKinds, renewal } from './labels.ts';
 import type { RecordOf, Site } from './site.ts';
 
 type Event = RecordOf<'calendar'>;
@@ -20,7 +20,7 @@ export function datedItem(
   when: EventDate | undefined,
   today: string,
 ): DatedItem {
-  const { id, title, text, appliesTo, rule, kind, certainty, cites } = event;
+  const { id, title, text, appliesTo, rule, kind, task, certainty, cites } = event;
   const late = stillPossible(event, today);
   return {
     id,
@@ -30,7 +30,7 @@ export function datedItem(
     note: text,
     ...(late ? { late } : {}),
     ...(when && rule ? { rule } : {}),
-    kind: dateKinds[kind].one,
+    kind: task === 'renew' ? renewal : dateKinds[kind].one,
     // Without a day there is nothing to be sure of.
     ...(when ? { certainty } : {}),
     sources: cites.map((cite) => citedSource(site, cite)),
