@@ -12,8 +12,10 @@
   font-size: var(--t-note);
   color: var(--ink-2);
 }
+/* A block, because its disc then stands beside the first line and not beside the last. */
 .licensing-warnings a {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   padding-block: 4px;
 }
 .licensing-jumps {
