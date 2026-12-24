@@ -2,12 +2,12 @@
 // visitor: "at least 30 days before the licence ends", "by the 21st of the month after the sale".
 import { addDays, daysBetween, nextDates, type EventDate } from '../../shared/calendar.ts';
 import { formatDate } from '../../shared/format.ts';
-import { addMonths, daysInMonth } from '../../shared/periods.ts';
 import type { Entity } from '../../shared/types.ts';
 import { spansOf, wordsOf } from '../taggers/span.ts';
 import { smallWords } from '../lexicon/words.ts';
 import type { TaggedQuestion } from '../contract.ts';
-import { anyMonth, askedTime, type AskedTime } from './dates.ts';
+import { anyMonth, askedTime, type AskedTime, yearOfReturn } from './dates.ts';
+import { monthsAfter } from './own-days.ts';
 
 const numbers = ['one', 'two', 'three', 'four', 'five', 'six'];
 
@@ -28,8 +28,9 @@ export function whenText({ deadline }: Entity.Event, day: EventDate): string {
 const spokenOf: readonly (readonly [RegExp, readonly string[]])[] = [
   [/\b(levy|levies)\b/, ['levy-authority-fund', 'levy-gas-infrastructure-fund']],
   [/\bbulk sales?\b/, ['bulk-sale-report']],
+  [/\bspill (or release )?(contingency )?plans?\b/, ['spill-contingency-plan']],
   [
-    /\bbids?\b(?! round).*\b(close|due|deadline|in by)|\b(submit|send|deadline|due|last day) .*\bbids?\b(?! round)/,
+    /\bbids?\b(?! round).*\b(close|due|deadline|in by|(have|need) to be in|must be in|in$)|\b(submit|send|deadline|due|last day) .*\bbids?\b(?! round)/,
     ['licensing-round-2026-bid-submission'],
   ],
   [/\bregist\w+ .*\bround\b|\bround .*\bregist/, ['licensing-round-2026-registration-closes']],
@@ -41,6 +42,25 @@ const spokenOf: readonly (readonly [RegExp, readonly string[]])[] = [
     /\bround regulations\b.*\b(apply|force|valid|lapse|expire)\b/,
     ['licensing-round-regulations-lapse'],
   ],
+  [
+    /\bnmdpra (yearly|annual) report\b|\b(yearly|annual) report (to|for|of|at) (the )?nmdpra\b/,
+    ['nmdpra-annual-report'],
+  ],
+  [
+    /\bnuprc (yearly|annual) report\b|\b(yearly|annual) report (to|for|of|at) (the )?nuprc\b/,
+    ['nuprc-annual-report'],
+  ],
+  // The day of issue decides when a licence ends, and that of a new company when it files first.
+  [
+    new RegExp(
+      `^(?!.*\\b(lease|prospecting|exploration|mining|nuprc|driving|passport)\\b).*\\b(licen[cs]es?|permits?)\\b.*\\b(issued|granted|dated|obtained|received|renewed|got)\\b.*\\b(${anyMonth.toLowerCase()})\\b`,
+    ),
+    ['nmdpra-licence-renewal'],
+  ],
+  [
+    /\b(incorporated|formed|founded|established|set up|registered)\b.*\b(accounts|tax)\b/,
+    ['audited-accounts-tax-return'],
+  ],
   [/\bcontracts awarded\b/, ['nigerian-content-procurement-report']],
   [/\bcontracts planned\b/, ['nigerian-content-contract-list']],
   [
@@ -50,7 +70,7 @@ const spokenOf: readonly (readonly [RegExp, readonly string[]])[] = [
 ];
 /** A question for a day: how long until it, or whether another one is in time. */
 const asksDate =
-  /\b(when|deadline|due|last day|too late|late|in time|on time|still|by what date|how (long|many days|much time) .*(until|till|before|to|left)|days left)\b/;
+  /\b(when|deadline|due|last day|too late|late|in time|on time|still|by what date|when|last|over|(run|runs) out|ends?|expires?|how (long|many days|much time) .*(until|till|before|to|left)|days left)\b/;
 /** What it costs to be late. */
 export const asksPenalty = /\b(what (go )?happens?|penalt(y|ies)|fined?|sanctions?|punishment)\b/;
 export const saysPenalty = /\bcosts (a further|₦)|\bpenalt|\bfine\b/;
@@ -59,19 +79,30 @@ const asksIfInTime = /^(can|could|may|is it|am|if|do) /;
 const isOtherDay =
   /\b(introduced|created|began|started|start|announced|won|winners?|changed)\b|\bhow (much|many) (?!time|days)|\bwhen did\b/;
 
+/** "Annual royalty return for October production", with no other word: its day is what is missing. */
+const returnFor = new RegExp(
+  `^(the |my |our )?(\\w+ ){1,4}(returns?|reports?|levy|logs|statement) (for|of|on) (the )?(month of )?(${anyMonth.toLowerCase()})( 20\\d\\d)?( production| sales)?$`,
+);
+
+export const isReturnFor = (q: TaggedQuestion): boolean => returnFor.test(wordsOf(q));
+
 /** The events that a question for a day is about. */
 export function eventsSpokenOf(q: TaggedQuestion, now: string): readonly string[] {
   const words = wordsOf(q);
   const asked = askedTime(q, now);
   const isAsked =
-    asksDate.test(words) || asksPenalty.test(words) || (asked && asksIfInTime.test(words));
+    asksDate.test(words) ||
+    returnFor.test(words) ||
+    asksPenalty.test(words) ||
+    (asked && asksIfInTime.test(words));
   if (!isAsked || isOtherDay.test(words) || /\b20(?!26)\d\d (\w+ )?round\b/.test(words)) return [];
   const named = spansOf(q, 'entity').flatMap(({ value }) =>
     value.kind === 'event' ? value.ids : [],
   );
   const found = spokenOf.flatMap(([way, ids]) => (way.test(words) ? ids : []));
-  if (named.length && !named.some((id) => found.includes(id))) return asked ? named : [];
-  return found;
+  if (named.length && !named.some((id) => found.includes(id)))
+    return asked || yearOfReturn(words) ? named : [];
+  return found.length || !returnFor.test(words) ? found : named;
 }
 
 /** The words that say which event is meant, or what is done for it. */
@@ -81,12 +112,6 @@ export const saysEvent = (text: string): boolean =>
   ) ||
   smallWords.has(text) ||
   (text.length > 2 && spokenOf.some(([way]) => way.source.includes(text.slice(0, 5))));
-
-/** The same day so many months later, or the last one of a shorter month. */
-const monthsAfter = (date: string, count: number): string => {
-  const month = addMonths(date.slice(0, 7), count);
-  return `${month}-${String(Math.min(Number(date.slice(8)), daysInMonth(month))).padStart(2, '0')}`;
-};
 
 const opening = /\b(start(s|ed|ing)?|begins?|began|beginning)\b/;
 const closing =
@@ -106,7 +131,7 @@ export function ownDeadline(
   asked: AskedTime | undefined,
   now: string,
 ): { day?: string } | undefined {
-  const { rule = '', monthly } = event;
+  const { rule = '' } = event;
   // "Contracts awarded in the fourth quarter" are due in the first one.
   const quarter = /\b(first|second|third|fourth|q[1-4])\b( quarter)?/.exec(words)?.[1];
   if (quarter && /each quarter/.test(rule)) {
@@ -123,21 +148,6 @@ export function ownDeadline(
   const size = numbers.indexOf(count) + 1 || Number(count);
   const isSale = /\b(sold|sales?|sell)\b/.test(words);
   if (isSale && point === 'sale') return asked.isDay ? { day: addDays(asked.from, size) } : {};
-  const isMonthFor = new RegExp(
-    `\\b(for|of) (the )?(month of )?(${monthPattern})\\b|\\b(${monthPattern}) (20\\d\\d )?(sales?|production|royalt|returns?|lev|logs?)`,
-  ).test(words);
-  if (
-    monthly &&
-    (isMonthFor || isSale) &&
-    /following month|after the sale|end of each/.test(rule)
-  ) {
-    // "The levy for November sales" is about the last November, and not about the next one.
-    const month = asked.from.slice(0, 7);
-    const isGuess = !/\b20\d\d\b/.test(words) && month > now.slice(0, 7);
-    return {
-      day: `${addMonths(month, isGuess ? -11 : 1)}-${String(monthly.day).padStart(2, '0')}`,
-    };
-  }
   const isEnd = closing.test(words);
   if (!from || !(isEnd || opening.test(words))) return undefined;
   if (!size || !from.test(rule.replace(/a period/, 'our period'))) return {};
@@ -147,8 +157,6 @@ export function ownDeadline(
   const first = isEnd ? addDays(asked.to, 1) : asked.from;
   return { day: addDays(unit === 'month' ? monthsAfter(first, size) : addDays(first, size), -1) };
 }
-
-const monthPattern = anyMonth.toLowerCase();
 
 /** Whether a day is in time: "Can I send it on the 15th?" */
 export function sayIfInTime(event: Entity.Event, day: string): string | undefined {

@@ -57,14 +57,14 @@ function replyFrom(
 
 /** Beside the words of asking. "Production" alone is missing: the register does not have it. */
 const ofLicences =
-  /^(register|waters?|oil|gas|petroleum|licences?|leases?|titles?|held|hold|types?|terrains?|exist|existing|remain|remaining|left|with|contracts?|mining|prospecting|exploration|area|areas)$/;
+  /^(register|waters?|oil|gas|petroleum|licences?|leases?|titles?|held|hold|lie|lies|lying|located|situated|types?|terrains?|exist|existing|remain|remaining|left|with|contracts?|mining|prospecting|exploration|area|areas)$/;
 const contracts = [
   ['sole-risk', /\bsole risk\b/],
   ['joint-venture', /\b(joint ventures?|jvs?)\b/],
   ['production-sharing', /\b(production sharing|pscs?)\b/],
 ] as const;
 const ofExpiry =
-  /\b(have |has )?(no|without)( an?)? (expiry )?date|\bexpir\w+( date)?( in| by)?( the year)?( 20\d\d)?/;
+  /\b(have |has )?(no|without)( an?)? (expiry )?date|\b(expir\w+|(run|runs|running) out|laps(e|es|ed|ing)|come to an end)( date)?( in| by| during| within)?( the year)?( 20\d\d)?/;
 const columnFor: Partial<Record<string, readonly [column: string, words: string]>> = {
   Onshore: ['onshore', 'onshore'],
   'Shallow water': ['shelf', 'on the continental shelf, in shallow water'],

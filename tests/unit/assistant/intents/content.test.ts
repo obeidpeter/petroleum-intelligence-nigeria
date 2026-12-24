@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import calendar from '../../../../src/assistant/intents/calendar/index.ts';
 import content from '../../../../src/assistant/intents/content/index.ts';
 import { contextFor, trace } from '../../../../src/assistant/pipeline.ts';
 import { realContext, today } from '../../../fixtures/assistant.ts';
 
 const { data } = realContext;
 const ask = (question: string, day = today) =>
-  trace(question, day === today ? realContext : contextFor(data, day), { intents: { content } })
-    .response;
+  trace(question, day === today ? realContext : contextFor(data, day), {
+    intents: { calendar, content },
+  }).response;
 const firstOf = (question: string, day = today): string => {
   const [block] = ask(question, day).blocks;
   return block?.type === 'text' ? block.text : '';
@@ -83,13 +85,16 @@ test('"before a day" names the last safe day', () => {
     firstOf('Can I send my crude lifting schedule to NUPRC on the 15th?'),
     /^15 January 2027 is too late: it is due before 15 January 2027/,
   );
-  assert.match(firstOf('is 20 january too late for the 0.5% levy'), /^20 January 2027 is in time/);
+  assert.match(
+    firstOf('is 20 january too late for the 0.5% levy'),
+    /^No, not late\. 20 January 2027 is in time/,
+  );
 });
 
 test('a yearly day that has just passed is mentioned', () => {
   assert.match(
     firstOf('NMDPRA annual report deadline', '2026-04-10'),
-    /^This year’s day, 31 March 2026, has passed. The next one: due by 31 March 2027, in 355 days\./,
+    /^This year’s day has passed: it was due by 31 March 2026, 10 days ago\. The next one: due by 31 March 2027, in 355 days\./,
   );
 });
 

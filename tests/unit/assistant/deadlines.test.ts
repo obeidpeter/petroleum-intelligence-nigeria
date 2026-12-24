@@ -79,11 +79,15 @@ test('another day is in time or too late for the deadline that lies nearest', ()
 
 test('what is open, over or in force depends on the day of the question', () => {
   check([
-    ['Is registration for the round still open?', '2027-01-10', /^By 15 January 2027, in 5 days/],
+    [
+      'Is registration for the round still open?',
+      '2027-01-10',
+      /^Yes\. .* 15 January 2027, in 5 days/,
+    ],
     [
       'Is registration for the round still open?',
       '2027-01-16',
-      /15 January 2027\. That day has pas/,
+      /^No\. Registration closed on 15 January 2027/,
     ],
     ['Do the round regulations still apply?', '2027-11-30', /7 December 2027, in 7 days/],
     [

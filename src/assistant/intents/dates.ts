@@ -8,9 +8,16 @@ export interface AskedTime {
   to: string;
   /** Set for a single day. */
   isDay?: true;
+  /** The question names no year, so this is the next one of that name. */
+  isGuess?: true;
   /** The words that say it, by index. */
   words: number[];
 }
+
+/** "The return for 2026", "the 2026 annual return", which is sent in the year after it. */
+export const yearOfReturn = (words: string): string | undefined =>
+  /\b(?:for|of|on|about|covering) (?:the )?(?:year )?(20\d\d)\b/.exec(words)?.[1] ??
+  /\b(20\d\d) (?:annual|yearly)\b/.exec(words)?.[1];
 
 export const anyMonth = monthNames.join('|');
 export const dayInText = new RegExp(`\\b\\d{1,2} (${anyMonth})\\b`);
@@ -26,30 +33,43 @@ const wholeMonth = (month: string) => ({
   to: `${month}-${padded(daysInMonth(month))}`,
 });
 
-/** The day or the month that the question names, read as one that lies ahead. */
-export function askedTime({ tokens }: TaggedQuestion, now: string): AskedTime | undefined {
+/** Every day and month that the question names, read as one that lies ahead. */
+export function timesNamed({ tokens }: TaggedQuestion, now: string): AskedTime[] {
   const word = (index: number) => tokens[index]?.text ?? '';
-  for (const { index, text } of tokens) {
+  const used = new Set<number>();
+  return tokens.flatMap(({ index, text }): AskedTime[] => {
     const next = word(index + 1);
-    if (/^(this|next)$/.test(text) && next === 'month')
-      return {
-        ...wholeMonth(addMonths(now.slice(0, 7), text === 'next' ? 1 : 0)),
-        words: [index, index + 1],
-      };
+    if (/^(this|next|last)$/.test(text) && next === 'month')
+      return [
+        {
+          ...wholeMonth(addMonths(now.slice(0, 7), { this: 0, next: 1, last: -1 }[text] ?? 0)),
+          words: [index, index + 1],
+        },
+      ];
     const name = monthNames.findIndex((name) => name.toLowerCase() === text);
-    if (name >= 0) {
-      const year = [index + 1, index + 2].find((at) => /^20\d\d$/.test(word(at)));
-      const month =
-        year === undefined ? nextOf(name + 1, now) : `${word(year)}-${padded(name + 1)}`;
-      const day = [index - 1, index - 2, index + 1].find((at) => dayOf(word(at)) && at !== year);
-      const words = [index, year ?? [], day ?? []].flat();
-      if (day === undefined) return { ...wholeMonth(month), words };
-      const number = dayOf(word(day))!;
-      if (number > daysInMonth(month)) return undefined;
-      const date = `${month}-${padded(number)}`;
-      return { from: date, to: date, isDay: true, words };
-    }
-  }
+    if (name < 0) return [];
+    const year = [index + 1, index + 2].find((at) => /^20\d\d$/.test(word(at)));
+    const month = year === undefined ? nextOf(name + 1, now) : `${word(year)}-${padded(name + 1)}`;
+    const day = [index - 1, index - 2, index + 1].find(
+      (at) => dayOf(word(at)) && at !== year && !used.has(at),
+    );
+    const words = [index, year ?? [], day ?? []].flat();
+    const guess = year === undefined ? { isGuess: true as const } : {};
+    for (const at of words) used.add(at);
+    if (day === undefined) return [{ ...wholeMonth(month), ...guess, words }];
+    const number = dayOf(word(day))!;
+    const date = `${month}-${padded(number)}`;
+    return number > daysInMonth(month)
+      ? []
+      : [{ from: date, to: date, isDay: true, ...guess, words }];
+  });
+}
+
+/** The first day or month that the question names. */
+export function askedTime(q: TaggedQuestion, now: string): AskedTime | undefined {
+  const { tokens } = q;
+  const [first] = timesNamed(q, now);
+  if (first) return first;
   // "On the 15th": of this month, or of the next one when it is over.
   const day = tokens.find(({ text }) => /^\d{1,2}(st|nd|rd|th)$/.test(text) && dayOf(text));
   if (!day) return undefined;

@@ -346,7 +346,10 @@ export function search(
     );
   // What a block costs is the bonus, and not a report about it.
   const isBlock = demand === amounts && /\bblocks?\b/.test(spoken) && !/\bbid/.test(spoken);
-  const words = tokens.filter(isContent).map(({ index, text }) => {
+  const contents = tokens.filter(isContent);
+  // No question has so many words that say something. A row of signs has 400.
+  if (contents.length > 80) return [];
+  const words = contents.map(({ index, text }) => {
     let stem = stemOf(text);
     const isLicensed = isForAll && licensed.test(text);
     // "Sell my licence" is no sale of gas.

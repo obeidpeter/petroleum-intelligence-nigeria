@@ -2,6 +2,7 @@
 // both look in the same texts, and which of them answers is part of the result.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import calendar from '../../../../src/assistant/intents/calendar/index.ts';
 import content from '../../../../src/assistant/intents/content/index.ts';
 import glossary from '../../../../src/assistant/intents/glossary/index.ts';
 import { contextFor, trace } from '../../../../src/assistant/pipeline.ts';
@@ -12,7 +13,7 @@ import * as questions from '../../../fixtures/texts.ts';
 const { data } = realContext;
 const ask = (question: string, day = today): AskResponse =>
   trace(question, day === today ? realContext : contextFor(data, day), {
-    intents: { glossary, content },
+    intents: { calendar, glossary, content },
   }).response;
 
 /** What a visitor reads in a block, in small letters. */

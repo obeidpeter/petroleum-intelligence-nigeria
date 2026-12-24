@@ -16,10 +16,13 @@ type Timing = Pick<Entity.Event, 'date' | 'endDate' | 'yearly' | 'monthly' | 'de
 /** "Within 30 days of the end of each quarter", "30 days before the first day of each quarter". */
 const eachQuarter = /(\d+) days (of the end|before the first day) of each quarter/;
 
+/** "Within 90 days of the end of each calendar year": the day differs in a leap year. */
+const eachYear = /(\d+) days of the (?:end of each calendar|beginning of each) year/;
+
 /**
  * The next dates of an event, from a given day on. A date is left out once its last safe day has
- * passed. An event with a fixed date has one date at most. Of the events with only a rule, those with
- * a day in each quarter have dates.
+ * passed. An event with a fixed date has one date at most, unless its rule counts the days of every
+ * year. Of the events with only a rule, those with a day in each quarter have dates.
  */
 export function nextDates(event: Timing, from: string, count = 1): EventDate[] {
   const { date, endDate, yearly, monthly, deadline, rule = '' } = event;
@@ -30,6 +33,13 @@ export function nextDates(event: Timing, from: string, count = 1): EventDate[] {
   });
   const isAhead = ({ lastSafeDay }: EventDate) => lastSafeDay >= from;
 
+  const [, dayOfYear] = eachYear.exec(rule) ?? [];
+  if (dayOfYear)
+    return Array.from({ length: count + 1 }, (_, index) =>
+      toEventDate(addDays(`${Number(from.slice(0, 4)) + index}-01-01`, Number(dayOfYear) - 1)),
+    )
+      .filter(isAhead)
+      .slice(0, count);
   if (date) return [toEventDate(date, endDate)].filter(isAhead).slice(0, count);
   const [, days, side] = eachQuarter.exec(rule) ?? [];
   if (days)

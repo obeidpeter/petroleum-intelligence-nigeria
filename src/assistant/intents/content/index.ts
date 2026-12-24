@@ -1,24 +1,20 @@
-// The guides, the calendar, the blocks of the licensing round and the tables.
+// The guides, the blocks of the licensing round and the tables, and events by the words of their text.
 import type { TaggedQuestion } from '../../contract.ts';
-import { eventsSpokenOf } from '../deadlines.ts';
 import { passagesFor, type Passage } from '../passages.ts';
 import { isAboutGoods } from '../business.ts';
 import { possible } from '../confidence.ts';
 import { noQuery } from '../../respond/blocks.ts';
 import { lowerFirst } from '../../respond/words.ts';
 import { asksForFigure, isForOthers, replyingWith, wholeQuestion, type Reply } from '../reply.ts';
-import { agendaReply } from './agenda.ts';
 import { blocksReply } from './blocks.ts';
-import { eventReply } from './event.ts';
+import { eventReply } from '../calendar/event.ts';
 import { guideReply } from './guide.ts';
 import { tablesReply } from './tables.ts';
 
 export default replyingWith(35, (q, ctx) => {
-  const exact = blocksReply(q, ctx) ?? tablesReply(q, ctx) ?? agendaReply(q, ctx);
-  if (exact || isForOthers(q) || asksForFigure(q) || isAboutGoods(q)) return exact;
-  const spoken = eventsSpokenOf(q, ctx.now);
-  const about = spoken.length && eventReply(q, undefined, spoken, ctx);
-  if (about) return about;
+  const exact = blocksReply(q, ctx) ?? tablesReply(q, ctx);
+  if (exact || isForOthers(q)) return exact;
+  if (asksForFigure(q) || isAboutGoods(q)) return undefined;
   const passages = passagesFor(q, ctx);
   const [first] = passages;
   if (first?.isVague) return askWhichText(q, passages);

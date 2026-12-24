@@ -171,3 +171,8 @@ export function wordBefore(
     spans.some((span) => span.tokens.includes(index));
   return tokens.slice(0, start).findLast((token) => !isSmall(token))?.text ?? '';
 }
+
+/** The same, with "can I", "does it" and "do we need" in front. */
+export const isYesNo = (q: TaggedQuestion): boolean =>
+  asksYesNo(q) ||
+  /^(can|could|may|must|should|do|does|did|will|need)$/.test(q.tokens[0]?.text ?? '');
