@@ -7,6 +7,8 @@ import { expect, expectNoSidewaysScrolling, islandsAreReady, test } from './fixt
 const field = (page: Page) => page.locator('#question');
 const answers = (page: Page) => page.locator('main .answer');
 const titles = (page: Page) => page.locator('main .answer-title');
+/** The title with its status and its first text. It gets the focus. */
+const heads = (page: Page) => page.locator('main .answer [role="group"]');
 const status = (page: Page) => page.locator('main .sr[role="status"]');
 const kept = 'Your question is kept.';
 
@@ -36,14 +38,16 @@ test('an answer appears under its question, gets the focus, and the field is rea
   page,
 }) => {
   await openAsk(page);
-  const [example] = await page.locator('main button[name="q"]').all();
-  const question = (await example?.getAttribute('value')) ?? '';
+  const examples = await page.locator('main button[name="q"]').all();
+  const [question = '', another = ''] = await Promise.all(
+    examples.map(async (example) => (await example.getAttribute('value')) ?? ''),
+  );
   await ask(page, question);
   await expect(titles(page)).toHaveCount(1);
   await expect(answers(page).getByRole('heading', { level: 2 })).toHaveText(
     `Question: ${question}`,
   );
-  await expect(titles(page)).toBeFocused();
+  await expect(heads(page)).toBeFocused();
   await expect(titles(page)).toBeInViewport();
   // The focus reads the answer to a screen reader, so nothing says it a second time.
   await expect(status(page)).toHaveText('');
@@ -51,10 +55,12 @@ test('an answer appears under its question, gets the focus, and the field is rea
   await expect(field(page)).toBeInViewport();
   await expectNoSidewaysScrolling(page);
 
-  await ask(page, 'help');
+  // Both have fields, and each form has a name of its own.
+  await ask(page, another);
   await expect(titles(page)).toHaveCount(2);
-  await expect(titles(page).last()).toBeFocused();
+  await expect(heads(page).last()).toBeFocused();
   await expect(answers(page).last()).toBeInViewport();
+  await expect(answers(page).getByRole('form')).toHaveCount(2);
 
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map(({ id, nodes }) => [id, nodes.map(({ html }) => html)])).toEqual([]);
@@ -99,7 +105,7 @@ test('earlier answers are there after a link and Back, and at the same place', a
   await ask(page, 'What does “condensate” mean?');
   await expect(titles(page)).toHaveCount(2);
   const before = await titles(page).allTextContents();
-  const link = answers(page).last().locator('.answer-next a[href^="/"]').first();
+  const link = answers(page).last().locator('.answer-rows a[href^="/"]').first();
   // It is out of the way of the field, as before a press.
   await link.hover();
   const y = await page.evaluate(() => scrollY);
@@ -137,14 +143,14 @@ test('two questions sent quickly get their own answers, whichever comes first', 
   await expect(answers(page).first()).toContainText('Looking in the records');
   await ask(page, 'second');
   await expect(titles(page)).toHaveText(['About the second']);
-  await expect(titles(page).first()).toBeFocused();
+  await expect(heads(page).first()).toBeFocused();
   // Whoever is typing keeps the field, and hears that the other answer is there.
   await field(page).fill('thi');
   release();
   await expect(titles(page)).toHaveText(['About the first', 'About the second']);
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue('thi');
-  await expect(status(page)).toHaveText('Answer: About the first');
+  await expect(status(page)).toHaveText('Answer: About the first.');
 });
 
 test('a slow answer says so, and one that never comes gives the question back', async ({
@@ -154,8 +160,12 @@ test('a slow answer says so, and one that never comes gives the question back', 
   await openAsk(page);
   await page.clock.install();
   await ask(page, 'What is gas?');
+  await page.clock.runFor(1000);
+  await expect(answers(page)).toContainText('Looking in the records');
+  await expect(status(page)).toHaveText('Looking in the records');
   await page.clock.runFor(6000);
   await expect(answers(page)).toContainText('takes longer than usual');
+  await expect(status(page)).toContainText('takes longer than usual');
   await page.clock.runFor(20_000);
   await expect(answers(page).getByRole('alert')).toContainText('did not come in time');
   await expect(answers(page)).toContainText(kept);
@@ -176,7 +186,7 @@ test('without a connection the question is kept, and can be sent again', async (
   await answers(page).getByRole('button', { name: 'Try again' }).click();
   await expect(titles(page)).toHaveCount(1);
   await expect(answers(page)).toHaveCount(1);
-  await expect(titles(page)).toBeFocused();
+  await expect(heads(page)).toBeFocused();
   // Nothing went wrong but the connection.
   expect(pageErrors.splice(0).every((error) => /net::ERR_INTERNET/.test(error))).toBe(true);
 });
@@ -226,9 +236,14 @@ test('a question that is empty or too long stays in the field with the reason', 
   page,
 }) => {
   await openAsk(page);
-  await field(page).press('Enter');
-  await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
-  await expect(field(page)).toBeFocused();
+  // The focus does not move, so the reason is said aloud, and once more when it is still true.
+  for (const empty of ['', ' ', '\u200b']) {
+    await ask(page, empty);
+    await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
+    await expect(field(page)).toBeFocused();
+    await expect(status(page)).toHaveText('');
+    await expect(status(page)).toHaveText('Type a question first.');
+  }
   const long = 'why '.repeat(120);
   await ask(page, long);
   await expect(page.locator('.ask-composer')).toContainText('too long');
@@ -265,6 +280,28 @@ test('a question that has no fields can be changed in words', async ({ page }) =
   await expect(field(page)).toHaveValue('What does “barrel” mean?');
 });
 
+test('while another choice is on its way, words say so and the old answer stays', async ({
+  page,
+}) => {
+  await openAsk(page);
+  await page.locator('main button[name="q"]').first().click();
+  await expect(titles(page)).toHaveCount(1);
+  const before = (await titles(page).textContent()) ?? '';
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('/api/ask', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await answers(page).getByLabel('Compared with').selectOption('year');
+  await expect(answers(page).getByText('Looking in the records')).toBeVisible();
+  await expect(status(page)).toHaveText('Looking in the records');
+  await expect(titles(page)).toHaveText(before);
+  release();
+  await expect(titles(page)).not.toHaveText(before);
+  await expect(answers(page).getByText('Looking in the records')).toHaveCount(0);
+});
+
 test('a question back offers buttons that ask', async ({ page }) => {
   await page.route('/api/ask', (route) =>
     asked(route) === 'production'
@@ -280,18 +317,32 @@ test('a question back offers buttons that ask', async ({ page }) => {
   await ask(page, 'production');
   await answers(page).getByRole('button', { name: 'The barrel' }).click();
   await expect(titles(page)).toHaveCount(2);
-  await expect(titles(page).last()).toBeFocused();
+  await expect(heads(page).last()).toBeFocused();
 });
 
-test('the questions can be cleared, and nothing of them stays', async ({ page }) => {
+test('the questions can be cleared, and nothing of them stays', async ({ page, context }) => {
+  /** What every page of the site can read, also in another tab and after the browser was closed. */
+  const lasting = async () => {
+    const [stored, cookies] = await page.evaluate(() => [
+      JSON.stringify(localStorage),
+      document.cookie,
+    ]);
+    const other = await context.newPage();
+    await openAsk(other);
+    const turns = await answers(other).count();
+    await other.close();
+    return { turns, isKept: /unmistakable/.test(`${stored} ${cookies}`) };
+  };
   await openAsk(page);
-  await ask(page, 'help');
+  await ask(page, 'help unmistakable');
   await expect(titles(page)).toHaveCount(1);
-  await page.getByRole('button', { name: 'Clear them now' }).click();
+  expect(await lasting()).toEqual({ turns: 0, isKept: false });
+  await page.getByRole('button', { name: 'Clear them from this page' }).click();
   await expect(answers(page)).toHaveCount(0);
   await expect(field(page)).toBeFocused();
   await expect(page).toHaveURL('/ask');
   expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(await lasting()).toEqual({ turns: 0, isKept: false });
   await page.reload();
   await expect(answers(page)).toHaveCount(0);
 });
@@ -305,18 +356,220 @@ test('the answer is copied with its sources and an address that asks again', asy
   await page.locator('main button[name="q"]').first().click();
   await expect(titles(page)).toHaveCount(1);
   await answers(page).getByRole('button', { name: 'Copy with citation' }).click();
-  await expect(answers(page).locator('.answer-next [role="status"]')).toContainText('copied');
+  await expect(answers(page).locator('.answer-side [role="status"]')).toContainText('copied');
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain((await titles(page).textContent()) ?? 'none');
   expect(text).toMatch(/Sources?: /);
   expect(text).toMatch(/http:\/\/localhost:\d+\/ask#q=\S+$/);
 });
 
+// ---------- Questions from links ----------
+
+test('a link says that the question came with it, and signs that nobody sees are taken out', async ({
+  page,
+}) => {
+  await openAsk(page, `/ask#q=${encodeURIComponent('What is a barrel? \u202e')}`);
+  await expect(titles(page)).toHaveCount(1);
+  await expect(page.locator('.answer-question')).toHaveText('Question: What is a barrel?');
+  await expect(answers(page)).toContainText('This question came with the link you opened.');
+  await ask(page, 'help');
+  await expect(titles(page)).toHaveCount(2);
+  await expect(answers(page).last()).not.toContainText('came with the link');
+});
+
+test('a question from a link that is too long is not sent, not shown and not kept', async ({
+  page,
+}) => {
+  const sent: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/ask')) sent.push(request.url());
+  });
+  const long = `/ask#q=${'why%20'.repeat(500)}`;
+  await openAsk(page, long);
+  await expect(page.locator('.ask-composer')).toContainText('too long');
+  await expect(status(page)).toContainText('too long');
+  await field(page).fill('gas');
+  await page.evaluate((hash) => (location.hash = hash), long.replace('/ask', ''));
+  await expect(page.locator('.ask-composer')).toContainText('too long');
+  await expect(answers(page)).toHaveCount(0);
+  await expect(field(page)).toHaveValue('gas');
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(sent).toEqual([]);
+});
+
+// ---------- What is kept ----------
+
+test('a question that the site refused is not sent again on the next visit', async ({
+  page,
+  pageErrors,
+}) => {
+  let count = 0;
+  await page.route('/api/ask', (route) => {
+    count++;
+    return route.fulfill({ status: 400, json: { error: 'Not a question.' } });
+  });
+  await openAsk(page);
+  await ask(page, 'anything');
+  await expect(answers(page).getByRole('alert')).toContainText('Not a question.');
+  await page.reload();
+  await islandsAreReady(page);
+  await expect(answers(page)).toContainText('Not a question.');
+  await expect(answers(page)).not.toContainText('You left');
+  // It is no news.
+  await expect(answers(page).getByRole('alert')).toHaveCount(0);
+  expect(count).toBe(1);
+  pageErrors.splice(0);
+});
+
+test('a question whose answer the reader did not wait for is asked again on the way back', async ({
+  page,
+}) => {
+  let count = 0;
+  await page.route('/api/ask', async (route) => {
+    count++;
+    if (count > 1) await route.fulfill(reply('It came'));
+  });
+  await openAsk(page);
+  await ask(page, 'What is gas?');
+  await expect(answers(page)).toContainText('Looking in the records');
+  await page.goto('/glossary');
+  await openAsk(page);
+  await expect(titles(page)).toHaveText(['It came']);
+  await expect(answers(page)).toHaveCount(1);
+  expect(count).toBe(2);
+});
+
+test('a conversation of an earlier day, in an older form, is shown with its day', async ({
+  page,
+}) => {
+  await page.goto('/glossary');
+  await page.evaluate(() => {
+    const old = {
+      question: 'How much?',
+      day: '2020-02-03',
+      answer: {
+        kind: 'forecast',
+        title: 'An old answer',
+        blocks: [{ type: 'gauge', label: 'Old part', words: 'In an old form' }],
+      },
+    };
+    const turns = [old, { question: 7 }, 'nonsense', { question: 'And then?', day: 5 }];
+    sessionStorage.setItem('conversation', JSON.stringify({ turns, y: 0 }));
+  });
+  await page.route('/api/ask', (route) => route.fulfill(reply(`New: ${asked(route)}`)));
+  await openAsk(page);
+  await expect(answers(page)).toHaveCount(1);
+  await expect(titles(page).first()).toHaveText('An old answer');
+  await expect(answers(page).first()).toContainText('In an old form');
+  await expect(answers(page).first()).toContainText('This answer is from 3 February 2020.');
+  await answers(page).first().getByRole('button', { name: 'Ask again' }).click();
+  await expect(titles(page).first()).toHaveText('New: How much?');
+  await expect(answers(page).first()).not.toContainText('This answer is from');
+});
+
+// ---------- Keyboard, small screens and paper ----------
+
+test('one press leads from an answer to the field for the next question', async ({ page }) => {
+  await openAsk(page);
+  await ask(page, 'What does “barrel” mean?');
+  await expect(heads(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  const link = answers(page).getByRole('link', { name: 'To the field for the next question' });
+  await expect(link).toBeFocused();
+  expect((await link.boundingBox())?.height).toBeGreaterThan(20);
+  await page.keyboard.press('Enter');
+  await expect(field(page)).toBeFocused();
+  await expect(page).toHaveURL(/#q=What/);
+});
+
+test('when a question sent by a button fails, the focus goes to “Try again”', async ({
+  page,
+  pageErrors,
+}) => {
+  await openAsk(page);
+  await page.route('/api/ask', (route) => route.abort('internetdisconnected'));
+  await page.locator('main button[name="q"]').first().click();
+  const again = answers(page).getByRole('button', { name: 'Try again' });
+  await expect(again).toBeFocused();
+  await again.click();
+  await expect(again).toBeFocused();
+  pageErrors.splice(0);
+});
+
+test('the field stays where it is when the keyboard of a phone makes the window low', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 740 });
+  await openAsk(page);
+  await page.locator('main button[name="q"]').first().click();
+  await expect(titles(page)).toHaveCount(1);
+  await field(page).focus();
+  for (const height of [400, 340]) {
+    await page.setViewportSize({ width: 390, height });
+    await expect(field(page)).toBeInViewport({ ratio: 1 });
+    await expect(answers(page)).toBeInViewport();
+  }
+  // Without the focus it makes room on such a low screen.
+  await field(page).blur();
+  await expect(field(page)).not.toBeInViewport();
+});
+
+test('no word and no field is too wide for a small phone', async ({ page }) => {
+  await openAsk(page);
+  await page.locator('main button[name="q"]').first().click();
+  await expect(titles(page)).toHaveCount(1);
+  for (const [width, long] of [
+    [320, 40],
+    [390, 420],
+  ] as const) {
+    await page.setViewportSize({ width, height: 740 });
+    await ask(page, 'x'.repeat(long));
+    await expect(field(page)).toHaveValue('');
+    await expect(page.locator('main [aria-busy="true"], main .message-waiting')).toHaveCount(0);
+    await expectNoSidewaysScrolling(page);
+    // As wide as the longest month and the longest comparison.
+    const cut = await answers(page)
+      .first()
+      .locator('select:not([name="measure"])')
+      .evaluateAll(
+        (selects) =>
+          selects.filter((select) => {
+            const whole = select.cloneNode(true) as HTMLSelectElement;
+            whole.setAttribute('class', `${select.className} sr`);
+            select.after(whole);
+            whole.style.width = 'max-content';
+            const isCut = select.clientWidth < whole.scrollWidth;
+            whole.remove();
+            return isCut;
+          }).length,
+      );
+    expect(cut, `at ${width} px`).toBe(0);
+  }
+});
+
+test('paper shows what is folded on the screen', async ({ page }) => {
+  await openAsk(page);
+  await page.locator('main button[name="q"]').first().click();
+  await expect(titles(page)).toHaveCount(1);
+  const open = answers(page).locator('details[open]');
+  await expect(open).toHaveCount(0);
+  await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+  await expect(answers(page).locator('details:not([open])')).toHaveCount(0);
+  await page.emulateMedia({ media: 'print' });
+  await expect(answers(page).locator('.answer-citation')).toBeVisible();
+  for (const label of await answers(page).locator('summary').all())
+    await expect(label).toBeHidden();
+  await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+  await expect(open).toHaveCount(0);
+});
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
 
   test('the form gives the whole page, and Back leads to it again', async ({ page }) => {
-    await page.goto('/ask');
+    // Only a script can read the part of the address behind the "#".
+    await page.goto('/ask#q=gas');
+    await expect(page.getByText('A link that holds a question needs JavaScript.')).toBeVisible();
     await field(page).fill('What does “barrel” mean?');
     await page.locator('.ask-composer button').click();
     await expect(titles(page)).toHaveCount(1);
@@ -326,7 +579,7 @@ test.describe('without scripts', () => {
     await expect(page.getByRole('button', { name: 'Change the question' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Copy with citation' })).toBeHidden();
 
-    await answers(page).locator('.answer-next a[href^="/"]').first().click();
+    await answers(page).locator('.answer-rows a[href^="/"]').first().click();
     await expect(page).not.toHaveURL(/\/ask/);
     await page.goBack();
     await expect(titles(page)).toHaveText(title);
@@ -371,10 +624,16 @@ test('a question from another page becomes a conversation', async ({ page }) => 
 test('a question typed into the search is offered first among the suggestions', async ({
   page,
 }) => {
+  const looked: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/api/find')) looked.push(decodeURIComponent(request.url()));
+  });
   await page.goto('/search');
   await page.locator('#search-words').pressSequentially('what is a barrel');
   const options = page.getByRole('option');
   await expect(options.first()).toHaveText('Ask “what is a barrel”Question');
+  // A question stands in no address, so the words are not looked up.
+  expect(looked.filter((address) => address.includes('barrel'))).toEqual([]);
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/ask#q=what%20is%20a%20barrel');
