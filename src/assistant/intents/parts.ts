@@ -36,14 +36,17 @@ const surfaceIn = (question: Question, part: readonly Token[]): string =>
   surfaceOf(question, part.slice(part.findIndex(({ text }) => !joins.test(text))));
 
 /**
- * A message with several questions, as the first one and those after it. Undefined when something
- * after it is no question, because "Only crude oil." says more about the first.
+ * A message with several questions, as the first one and those after it. Undefined when a part is
+ * no question of its own: "in Rivers, what was" and "only crude oil" and "which company" say more
+ * about the other part, and it must not be answered without them.
  */
 export function firstOf(question: Question): { first: string; others: string[] } | undefined {
   const [first, ...others] = partsOf(question);
-  const isQuestion = (part: Token[]) =>
-    starts.test(part.find(({ text }) => !joins.test(text))?.text ?? '');
-  return first && others.length && others.every(isQuestion)
+  const isQuestion = (part: Token[]) => {
+    const [word, ...rest] = part.filter(({ text }) => !joins.test(text));
+    return starts.test(word?.text ?? '') && rest.length > 1;
+  };
+  return first && isQuestion(first) && others.length && others.every(isQuestion)
     ? { first: surfaceIn(question, first), others: others.map((part) => surfaceIn(question, part)) }
     : undefined;
 }

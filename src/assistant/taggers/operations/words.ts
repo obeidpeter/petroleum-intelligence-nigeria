@@ -62,7 +62,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'max if record': ['record'],
   'max if level': ['high'],
   min: [
-    'lowest|smallest|least|weakest|cheapest',
+    'lowest|smallest|fewest|least|weakest|cheapest',
     'least expensive|costly',
     'all time low|worst',
     'record low|lows',

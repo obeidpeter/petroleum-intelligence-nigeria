@@ -7,14 +7,16 @@
 //   3. where names overlap, the longest stays; equally long ones mean that the words are ambiguous
 //   4. words around a name that belong to it as well: "crude oil produced"
 //   5. "oil excluding condensate" is crude oil
-//   6. what is left of names, such as "production" alone, stands for every measure it could mean
-//   7. "share of gas sold locally" is the derived share, not its two parts
+//   6. words further away decide between two names: "from the Central Bank figures", see apart.ts
+//   7. what is left of names, such as "production" alone, stands for every measure it could mean
+//   8. "share of gas sold locally" is the derived share, not its two parts
 import type { Context, MeasureValue, Question, Span, Tagger, Token } from '../../contract.ts';
 import { namesQuantity, rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
 import { range, spanOf } from '../span.ts';
+import { decideApart } from './apart.ts';
 import { excludingWords, includingWords, measureNames, type MeasureNames } from './names.ts';
 import { addPartsOfNames } from './parts.ts';
 import { findShares, shareWords } from './shares.ts';
@@ -50,6 +52,7 @@ const measures: Tagger = {
       words,
     );
     readings = joinInAndExclusions(readings, words, context);
+    readings = decideApart(readings, words, names, question, context);
     readings = findShares(addPartsOfNames(readings, words, names), words, context);
     return readings.map((reading) => toSpan(question, reading));
   },
@@ -145,12 +148,14 @@ function looseNames(words: Words, names: MeasureNames): Reading[] {
   const readings: Reading[] = [];
   words.tokens.forEach((_, start) => {
     const root = words.roots[start] as string;
+    // "What share of gas production was associated gas" names the whole, and then the part.
+    const isShare = range(0, start).some((at) => shareWords.has(words.text(at)));
     for (const name of names.loose.get(root) ?? []) {
       const missing = new Set(name.roots);
       missing.delete(root);
       const tokens = [start];
       for (let at = start + 1; missing.size && at < words.tokens.length; at++) {
-        if (words.startsSentence(at)) break;
+        if (words.startsSentence(at) || (isShare && words.isVerb(at))) break;
         const phrase = phrases.get(at);
         if (phrase) {
           if (missing.delete('domestic')) tokens.push(...range(at, at + phrase));

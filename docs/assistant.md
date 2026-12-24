@@ -73,13 +73,13 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Comparison of months, change and trend                              | `intents/change/`                                             | 67       |
 | Several months of one measure: list, highest, ranks, average, total | `intents/calculation/`                                        | 65       |
 | One figure                                                          | `intents/figure/`                                             | 50       |
+| Regulators, agencies and companies                                  | `intents/regulators/`                                         | 48       |
 | The site itself, its data and its limits                            | `intents/site/`                                               | 46       |
 | Records on the map, and states                                      | `intents/places/`                                             | 45       |
 | Business routes: which to choose, a budget, two side by side        | `intents/choosing/`                                           | 44       |
 | Business routes: penalties, conditions, "can I"                     | `intents/rules/`                                              | 43       |
 | Business routes: how to start, permits, how long they last, steps   | `intents/routes/`                                             | 42       |
 | Business routes: official fees, cost to start, quotes               | `intents/fees/`                                               | 41       |
-| Regulators, agencies and companies                                  | `intents/regulators/`                                         | 40       |
 | Guide, calendar, blocks and tables                                  | `intents/content/`                                            | 35       |
 | Glossary                                                            | `intents/glossary/`                                           | 30       |
 | Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |

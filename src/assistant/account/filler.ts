@@ -129,6 +129,7 @@ function match({ elements, opens }: Phrase, start: number, given: Given): Found 
   const conditions: Record<string, (index: number) => boolean> = {
     used: isUsed,
     done: (index) => isUsed(index) && isActivity(tokens[index]?.text ?? ''),
+    quantity: (index) => isUsed(index) && namesQuantity(tokens[index]?.text ?? ''),
     figure: (index) => figureWords.has(tokens[index]?.text ?? ''),
     word: (index) => index < tokens.length && !/[.;?!]/.test(tokens[index]?.gap ?? ''),
     before: (index) => index >= 0 && !/[.;?!]/.test(tokens[index + 1]?.gap ?? ''),

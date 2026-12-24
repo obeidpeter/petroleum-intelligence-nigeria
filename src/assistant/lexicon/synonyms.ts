@@ -235,6 +235,7 @@ export const wordFamilies: readonly string[] = [
   'flared flare flares flaring',
   'consumption consume consumes consumed consuming',
   'supply supplies supplied supplying',
+  'received receive receives receiving receipt receipts',
   'delivered deliver delivers delivering delivery deliveries',
   'utilised utilise utilising utilisation',
   'use uses used using usage',

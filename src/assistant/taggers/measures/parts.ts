@@ -84,7 +84,10 @@ function shareProduct(
   const spent = new Set<Reading>();
   const result = readings.flatMap((reading): Reading[] => {
     const [at = 0] = reading.tokens;
-    if (reading.by !== 'part' || !reading.tokens.every(words.isQuantity)) return [reading];
+    // "Domestic refineries" has two words of the name, and the product may stand before it.
+    const isName = reading.tokens.length > 1 && !reading.tokens.some(words.isProduct);
+    if (reading.by !== 'part' || !(isName || reading.tokens.every(words.isQuantity)))
+      return [reading];
     const products = new Set(
       words.tokens
         .filter(({ index }) => words.isProduct(index) && words.sameSentence(index, at))

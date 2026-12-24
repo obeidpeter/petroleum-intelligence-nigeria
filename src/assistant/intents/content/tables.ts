@@ -58,7 +58,7 @@ function replyFrom(
 
 /** Beside the words of asking. "Production" alone is missing: the register does not have it. */
 const ofLicences =
-  /^(register|oil|gas|petroleum|licences?|leases?|titles?|held|hold|types?|terrains?|exist|existing|remain|remaining|left|with|contracts?|mining|prospecting|exploration|area|areas)$/;
+  /^(register|waters?|oil|gas|petroleum|licences?|leases?|titles?|held|hold|types?|terrains?|exist|existing|remain|remaining|left|with|contracts?|mining|prospecting|exploration|area|areas)$/;
 const contracts = [
   ['sole-risk', /\bsole risk\b/],
   ['joint-venture', /\b(joint ventures?|jvs?)\b/],
@@ -157,7 +157,7 @@ function licencesReply(question: TaggedQuestion, context: Context): Reply | unde
       ...(contract && table.method ? [textBlock('How they are counted', table.method)] : []),
     ],
     context,
-    asked.length ? { title: listOf(asked.map((row) => String(row[0]))) } : {},
+    { title: `${total()} ${what}${how}` },
   );
 }
 
@@ -199,6 +199,7 @@ function expiryReply(question: TaggedQuestion, asked: string, context: Context):
         : []),
     ],
     context,
+    { title: `${row[1]} licences and leases ${when}` },
   );
 }
 
@@ -209,7 +210,7 @@ const ofYears = [
     id: 'flaring-satellite',
     asks: /^(?=.*\b(satellite|space|world bank)\b)(?=.*\bflar)/,
     words:
-      /^(much|gas|satellite|space|world|bank|flares?|flared|flaring|estimates?|estimated|according|saw|seen|from|billion|cubic|metres|burnt|year)$/,
+      /^(much|gas|satellite|images?|pictures?|data|space|world|bank|flares?|flared|flaring|estimates?|estimated|according|saw|seen|from|billion|cubic|metres|burnt|year)$/,
   },
   {
     id: 'oil-terminal-concentration',
@@ -258,7 +259,7 @@ function yearReply(question: TaggedQuestion, context: Context): Reply | undefine
       textBlock('What it covers', table.description),
     ],
     context,
-    { title: `${table.shortTitle}, ${row[0]}` },
+    { title: `${table.shortTitle}, ${row[0]}: ${amount}` },
   );
 }
 

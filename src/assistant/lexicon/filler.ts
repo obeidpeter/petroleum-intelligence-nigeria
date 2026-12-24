@@ -13,6 +13,7 @@
 //                 and the reply mentions it
 //   (used)        a word that the answer uses must stand here. It is not part of the phrase itself
 //   (done)        the same, and it says what happens to a product: "produced"
+//   (quantity)    the same, and it says what is measured: "stock"
 //   (figure)      another name for a figure, such as "data", must stand here
 //   (word)        any word of the same sentence must stand here. It is looked at for itself
 //   (before)      any word of the same sentence must stand before the phrase
@@ -42,6 +43,11 @@ export const freePhrases: readonly string[] = [
   // "to" and "by" say more, so they are free only before the country.
   'of|for|in|on|at|about|and|or|but|so|then|also|as (word)',
   'as of|at (word)',
+  // "How much cooking gas came from domestic plants", "according to the Central Bank"
+  '(used) came|comes|come from (used)',
+  'according to the? (used)',
+  // "How many days of diesel do we have in stock"
+  '(used) do|does we|nigeria have in (quantity)',
   'between the|a|an? (used)',
 
   // Every figure here is about the whole country.

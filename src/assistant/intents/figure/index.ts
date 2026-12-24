@@ -1,6 +1,7 @@
 // One published figure: the latest, or that of one month. It is also the example for the other
 // intents; docs/assistant.md goes through it.
 import type {
+  Block,
   Calculation,
   Context,
   Draft,
@@ -14,7 +15,14 @@ import type {
 import { latest, point, sumVolume } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
-import { calcOf, inDisplayUnit, latestMonth, statOf, workingOf } from '../../respond/blocks.ts';
+import {
+  calcOf,
+  inDisplayUnit,
+  latestMonth,
+  statOf,
+  textBlock,
+  workingOf,
+} from '../../respond/blocks.ts';
 import { headline, nameInText, questionFor, resultText } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf } from '../../taggers/span.ts';
@@ -86,11 +94,16 @@ function read(question: TaggedQuestion): Request | undefined {
           (span) => span.value.name === 'sum' && span.end === measure.start,
         )
       : undefined;
+  // "How much is a barrel of oil" asks for the price, and the price is what is shown.
+  const priceAsked =
+    measure?.value.ids.join() === 'price-crude'
+      ? spansOf(question, 'question').filter(({ value }) => value.word === 'how-much-is')
+      : [];
   return {
     ...(measure ? { measure } : {}),
     ...(period ? { period } : {}),
     ...(total ? { total } : {}),
-    uses: [measure ?? [], periods, negating(others), total ?? []].flat(),
+    uses: [measure ?? [], periods, negating(others), total ?? [], priceAsked].flat(),
   };
 }
 
@@ -155,7 +168,7 @@ function answer(view: SeriesView, { period, total }: Request, context: Context):
   };
   const result = month ? point(view, month) : latest(view);
   const [found] = result.points;
-  if (!month || !found) return unpublished(view, month, query, result);
+  if (!month || !found) return unpublished(view, month, query, result, context);
 
   const subject = headline(measure.name, formatPeriod(month));
   const volume = total && measure.quantity === 'rate' ? sumVolume(view, [month]) : undefined;
@@ -186,6 +199,7 @@ function unpublished(
   month: string | undefined,
   query: ParsedQuery,
   result: Calculation,
+  context: Context,
 ): Draft {
   const { measure } = view;
   return {
@@ -193,10 +207,31 @@ function unpublished(
     title: `${measure.name}: no figure${month ? ` for ${formatPeriod(month)}` : ''}`,
     reading: `${headline(measure.name, month ? formatPeriod(month) : '')}.`,
     query,
-    blocks: [latestMonth(view)],
+    blocks: [latestMonth(view), ...alsoFrom(view, month, context)],
     results: [result],
   };
 }
+
+/**
+ * A series that starts later than that of another publisher. The other figure is not given, because
+ * it was not asked for, and the reply says how to ask.
+ */
+const alsoFrom = ({ measure }: SeriesView, month = '', { measures }: Context): Block[] =>
+  [...measures.values()]
+    .filter(
+      ({ points, measure: { id, group, quantity, secondary } }) =>
+        secondary &&
+        id !== measure.id &&
+        group === measure.group &&
+        quantity === measure.quantity &&
+        points.has(month),
+    )
+    .map((other) =>
+      textBlock(
+        'From another publisher',
+        `The site has a figure for this month under “${other.measure.name}”. Ask: ${questionFor(other.measure, month)}`,
+      ),
+    );
 
 /** "Production in November": oil or gas? */
 function askWhichMeasure({ measure, period }: Request, { measures }: Context): Draft {

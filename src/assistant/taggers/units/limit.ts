@@ -30,7 +30,7 @@ export function readLimit(s: Sentence, from: number): Limit | undefined {
   // "More than 40 active rigs": the rigs are what is counted.
   const isCount = s.is(end, 'rig|rigs') || (s.is(end, 'active') && s.is(end + 1, 'rig|rigs'));
   // "Above $80" is a price, which only a barrel has here.
-  const isPrice = /^US\$/.test(limit.unit ?? '') && s.has('price|prices|bonny|barrel');
+  const isPrice = /^US\$/.test(limit.unit ?? '') && s.has('price|prices|bonny|barrel|oil|crude');
   if (!isCount && !isPrice && !(isFigure(amount) && (limit.unit || s.isClosed(end))))
     return undefined;
   return { limit, tokens: range(at, end), end };

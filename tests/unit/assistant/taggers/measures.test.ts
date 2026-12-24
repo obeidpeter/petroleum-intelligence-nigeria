@@ -320,8 +320,40 @@ test('words that fit several measures are reported and not decided', () => {
     production: ['combined/crude/gas/condensate?'],
   });
   check({ 'domestic gas production': ['domestic/gas'] }, real);
-  // A figure for the same thing from another source is offered only when it is the only one.
-  assert.deepEqual(read('central bank crude figures'), ['crude-cbn?', 'crude']);
+});
+
+test('a word that stands apart decides which measure is meant', () => {
+  check(
+    {
+      // Who publishes it. With a second publisher, the two are set against each other.
+      'central bank crude figures': ['crude-cbn'],
+      'crude oil production in 2022 from the Central Bank figures': ['crude-cbn'],
+      'according to CBN, what was crude production in 2022': ['crude-cbn'],
+      'oil production in 2022 by the CBN': ['crude-cbn'],
+      'crude oil production in 2022 from the NUPRC figures': ['crude'],
+      'does crude oil production from the Central Bank match NUPRC': ['crude'],
+      // An amount of money.
+      'months with oil above $100': ['price-crude'],
+      'Bonny Light above $100': ['price-crude'],
+      'compare Bonny Light in June 2025 and June 2026': ['price-crude'],
+      'how much Bonny Light in June 2026': [],
+      'how much was Bonny Light last month': ['price-crude'],
+      'how much is a barrel of crude': ['price-crude'],
+      'how much is crude oil per barrel': ['price-crude'],
+      'price of a barrel of oil in June 2026': ['price-crude'],
+      'how many litres are in a barrel of oil': ['combined'],
+      'how many barrels of oil did we produce': ['combined'],
+      'gas above $5': ['gas'],
+      // "Fuel" is petrol, and "total fuel" is not.
+      'fuel imports in June 2026': ['petrol-imports'],
+      'total fuel imports in June 2026': ['petrol-imports/diesel-imports/lpg-imports?'],
+      // A verb between the parts of a name, or between the whole and a part of it.
+      'crude that refineries received': ['crude-to-refineries'],
+      'cooking gas that came from domestic plants': ['lpg-supply-domestic'],
+      'what share of gas production was associated gas': ['gas', 'gas-associated'],
+    },
+    real,
+  );
 });
 
 test('a bare product means its production', () => {
