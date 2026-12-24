@@ -155,7 +155,7 @@ test('the first of two questions is answered when the second one has no answer',
 
 test('a question about a cost and something else starts with the cost', () => {
   checkReplies(`
-    how much is the lubricant licence and how long is it valid => answer: Lubricants distribution | ~how long is it valid
+    how much is the lubricant licence and how long is it valid => answer: Lubricants distribution | ~Until 31 December of the year of issue
     how much does a filling station licence cost and who issues it => answer: filling station | ~Official fees of NMDPRA
   `);
 });

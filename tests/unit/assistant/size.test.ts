@@ -50,8 +50,8 @@ const budgets: Record<string, number> = {
   // 214 names, and the words that stand apart from them.
   'taggers/measures': 21_500,
   'intents/places': 21_500,
-  // The guides, the calendar, the licence blocks and the tables. Each has its own way to answer.
-  'intents/content': 24_500,
+  // A table of questions in everyday words. A new one takes about 300 bytes.
+  'intents/known': 24_500,
 };
 
 test('no module takes the space of another one', async () => {

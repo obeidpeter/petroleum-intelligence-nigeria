@@ -5,7 +5,7 @@ import { byId } from '../../../shared/by-id.ts';
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { recordHeadline, capital } from '../../respond/words.ts';
 import { prose } from '../../respond/blocks.ts';
-import { hasWord, spansOf } from '../../taggers/span.ts';
+import { hasWord, spansOf, wordsOf } from '../../taggers/span.ts';
 import { isAboutGoods, inText, textCites, titleFrom, sentencesIn } from '../business.ts';
 import { weak } from '../confidence.ts';
 import { linesOf, sayFee } from '../fee-lines.ts';
@@ -66,6 +66,8 @@ function replyTo(q: TaggedQuestion, ctx: Context): Draft | null {
   if (
     asksForFigure(q) ||
     isAboutGoods(q) ||
+    // The texts say what is due and allowed, and not what has happened.
+    /^when (was|were|did|has|have)\b/.test(wordsOf(q)) ||
     // What these words limit is no part of the sentence that is found.
     hasWord(q.tokens, /^(both|instead)$/) ||
     spansOf(q, 'measure').some(({ value }) => !value.partial) ||
