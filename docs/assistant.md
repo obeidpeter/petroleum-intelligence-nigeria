@@ -83,6 +83,33 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `intents/passages.ts`, `texts.ts`, `text-words.ts`     | The sentence of the glossary, the guides and the calendar that answers, see [Texts](#texts)          |
 | `intents/reply.ts`, `dates.ts`                         | What an answer from a text takes in of a question, and the day or month that a deadline is asked for |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
+| Part                                                   | Owns                                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------     |
+| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                         |
+| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                      |
+| `normalise/`                                           | From text to tokens, and back to the place in the text                                               |
+| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means     |
+| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure        |
+| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                               |
+| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name          |
+| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words      |
+| `lexicon/towns.ts`                                     | The towns that the records speak of                                                                  |
+| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                    |
+| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                                 |
+| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                                 |
+| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                     |
+| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                             |
+| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
+| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
+| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
+| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
+| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
+| `src/shared/asset-words.ts`                            | How the status and the capacity of a map record are written                                          |
+| `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
+| `account/`                                             | Which words stop a reply, and the refusal that names them                                            |
+| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
+| `intents/phrases.ts`                                   | Phrases that no tagger takes, such as "who runs" or "on land"                                        |
+| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
 
@@ -96,7 +123,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Comparison of months, change and trend                                        | `intents/change/`                                             | 67       |
 | Several months of one measure: list, highest, ranks, average, total. Finished | `intents/calculation/`                                        | 65       |
 | One figure. Finished                                                          | `intents/figure/`                                             | 50       |
-| Records on the map, and states                                                | `intents/places/`                                             | 45       |
+| Records on the map, and states. Finished                                      | `intents/places/`                                             | 45       |
 | Business routes                                                               | `intents/routes/`                                             | 42       |
 | Fees and permits                                                              | `intents/fees/`                                               | 41       |
 | Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
@@ -340,6 +367,37 @@ Mark what you recognise and cannot use as well, as the periods tagger does with 
 8. For a question back, give complete questions as options, for example from `questionFor()`, or from `questionAbout()` in `respond/questions.ts` for a calculation. `trace().dropped` lists those that the assistant does not understand itself, and a test asks for none in all golden questions.
 9. A refusal about a subject sets `query.topic`, or has a block that says why.
 
+### Read words that no tagger takes
+
+An intent about records has to read phrases such as "who runs", "on land" or "still under construction". `readerOf(question, { A: assets, P: places })` in `intents/phrases.ts` writes each name as one letter and looks for phrases in the rest: "does Chevron run Escravos terminal" becomes "does chevron run A". No word inside a name is then read for itself, and a phrase can say where the name has to be.
+
+| Part           | What it does                                                               |
+| -------------- | -------------------------------------------------------------------------- |
+| `take(phrase)` | Whether the phrase stands in the question. Its words count as understood   |
+| `has(phrase)`  | The same without that, for a phrase that only decides between two readings |
+| `add(tokens)`  | Words that count as understood for another reason                          |
+| `left()`       | What nobody has understood yet, by the rules of `account/`                 |
+| `understood()` | `uses` and `words` for the score                                           |
+
+In a phrase, `|` stands between two forms, `~` is any ending of a word, and brackets only group: `who|whom|(run|operat)~ by`.
+
+### Map records, lists and states
+
+`intents/places/` reads a question in one of two ways.
+
+- **With the name of a record**, `request.ts` finds what is asked: place, status, operator, capacity or a date. Any other word has to stand in the record itself, and the sentence of the record with most of these words goes into the title. A word that stands nowhere gives the refusal "the record does not say", with the word in it. Every reply has the whole description of the record and all its sources.
+- **Without one**, `selection.ts` makes conditions of the words: a kind of facility, places, a status, a company, land or sea, and words that stand in the records, such as "LPG" or "OML 67". A word that no record has gives no list at all. Neither does a "not" or "except" that belongs to anything but a place or a status, because the list would then show the opposite.
+
+These rules keep a reply from saying more than the sources:
+
+- A list says that the map is a selection. A list by status says for how many records no status is known.
+- Nobody gets coordinates as an answer, because no position on the map is surveyed.
+- A capacity has the source and the day in its note. The largest one is named only among facilities with the same unit, with their number, and capacities are never added up.
+- The record names who runs a facility. Who owns it is said only in the words of the record.
+- A facility at sea is in no state. It counts for the Niger Delta when its position says so.
+
+`tests/fixtures/places.ts` has 350 questions with the answers worked out by hand. Add a line before you change how a question is read.
+
 What `respond()` does, so that no intent has to:
 
 | From         | It adds                                                                                                                                                                           |
@@ -375,6 +433,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `lowerFirst('Mining leases (PML and OML)')`                                   | mining leases (PML and OML), and "LPG refilling plant" stays        |
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
 | `isOrAre('petrol imports')`                                                   | are                                                                 |
+| `lowerFirst('Oil or gas field')`                                              | oil or gas field. `LNG plant` keeps its capitals                    |
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
 | `averageText(mean(gas, months), gas)`                                         | 225,501.15 MMSCF a month                                            |
 | `monthText(crude.measure, june)`                                              | 1,555.22 kb/d in June 2026                                          |
@@ -387,7 +446,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `textBlock()` for a paragraph, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `textBlock()` for a paragraph, `sentencesBlock('What to know', isPlanned && 'It is planned.')` for the sentences that there are, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 A reply about more than one figure ends with `replyOf()` from `intents/figures.ts`. It writes the query from the figures and adds what a reader has to know before setting them against each other: one is a part of the other, or they have different publishers. These rules hold for all of them:
 

@@ -27,6 +27,7 @@ import {
   statOf,
   viewsTable,
   statsOf,
+  sentencesBlock,
   workingOf,
   workingsOf,
 } from '../../../src/assistant/respond/blocks.ts';
@@ -506,6 +507,21 @@ test('words for lists, figures and periods', () => {
     changeQuestionFor(crude.measure, '2026-06', 'year-before'),
     'What was the year-on-year change in crude oil only for June 2026?',
   );
+});
+
+test('a label inside a sentence starts small, unless it is an abbreviation', () => {
+  assert.equal(lowerFirst('Oil or gas field'), 'oil or gas field');
+  assert.equal(lowerFirst('LNG plant'), 'LNG plant');
+  assert.equal(lowerFirst(''), '');
+});
+
+test('a block has the sentences that there are, and none is no block', () => {
+  assert.deepEqual(sentencesBlock('Note', 'It is planned.', undefined, false, 'It is offshore.'), {
+    type: 'text',
+    label: 'Note',
+    text: 'It is planned. It is offshore.',
+  });
+  assert.ok(!sentencesBlock('Note', undefined, '', false));
 });
 
 test('a change names its direction and its size', () => {

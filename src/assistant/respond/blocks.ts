@@ -3,9 +3,27 @@ import { unitInWords } from '../../shared/conversion.ts';
 import { formatPeriod } from '../../shared/periods.ts';
 import { dailyAverage } from '../../shared/units.ts';
 import type { Measure } from '../../shared/measures.ts';
-import type { Block, Calculation, Cell, Column, Context, Point, SeriesView } from '../contract.ts';
+import type {
+  Block,
+  Calculation,
+  Cell,
+  Column,
+  Context,
+  DraftBlock,
+  Point,
+  SeriesView,
+} from '../contract.ts';
 import { latest, mean, viewIn } from '../engine/index.ts';
 import { figure, nameInText, resultText } from './words.ts';
+
+/** A sentence or block that may be left out: `isPlanned && 'It is planned.'`. */
+export type Maybe<Item> = Item | false | undefined | '';
+
+/** A block of the sentences that there are, or none. */
+export function sentencesBlock(label: string, ...sentences: Maybe<string>[]): Maybe<DraftBlock> {
+  const text = sentences.filter(Boolean).join(' ');
+  return text && { type: 'text', label, text };
+}
 
 /** The large figure of an answer: one published month. */
 export const statOf = (
