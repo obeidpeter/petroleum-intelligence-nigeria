@@ -102,7 +102,7 @@ export const siteTopics: readonly SiteTopic[] = [
     title:
       'The assistant is a program that looks up the records of this site. It does not search the web',
     from: 'about-purpose/2',
-    asks: ['internet web google chatgpt ai robot bot assistant human answers'],
+    asks: ['internet web google ai robot bot assistant human answers'],
     knows: 'search look up artificial intelligence person real use question find work online come',
   },
   {

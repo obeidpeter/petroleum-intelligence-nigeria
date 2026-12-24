@@ -117,7 +117,7 @@ const talk = phraseList<Talk>([
     { act: 'capabilities' },
   ],
   ['are|is you a? real human|person', { act: 'capabilities' }],
-  ['are|is you real|human|chatgpt|there', { act: 'capabilities' }],
+  ['are|is you real|human|there', { act: 'capabilities' }],
   ['who made|built|created|owns|runs you|this', { act: 'capabilities' }],
   ['who am i talking|chatting to|with', { act: 'capabilities' }],
   ['tell me about you|yourself', { act: 'capabilities' }],
