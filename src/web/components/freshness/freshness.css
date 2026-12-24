@@ -1,9 +1,18 @@
+/*
+ * Each cell has a line on its left and one above. Those of the first column and of the first row lie
+ * outside the strip, where they are cut off, so the lines are right in any number of columns.
+ */
 .freshness {
+  display: grid;
+  overflow: hidden;
   border-block: 1px solid var(--rule);
   font-size: var(--t-note);
 }
 .freshness > div {
-  padding-block: 9px;
+  margin: -1px 0 0 calc(-1px - var(--s4));
+  padding: 9px 0 9px var(--s4);
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
 }
 .freshness dt,
 .freshness-next {
@@ -14,33 +23,21 @@
 }
 @media (min-width: 45em) {
   .freshness {
-    display: grid;
     grid-auto-flow: column;
     grid-auto-columns: auto;
-  }
-  .freshness > div {
-    padding-right: var(--s4);
-  }
-  .freshness > div + div {
-    padding-left: var(--s4);
-    border-left: 1px solid var(--rule);
+    column-gap: calc(1px + 2 * var(--s4));
   }
 }
 @media (max-width: 44.999em) {
   .freshness {
-    display: grid;
     /* two in a row, or one when the text is larger than the room for two */
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8.5rem, 34%)), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 34%)), 1fr));
+    column-gap: calc(1px + var(--s4) + var(--s2));
   }
+  /* the line above reaches the one on the right */
   .freshness > div {
+    margin-right: calc(-1 * var(--s2));
     padding-right: var(--s2);
-  }
-  .freshness > div:nth-child(even) {
-    padding-left: var(--s4);
-    border-left: 1px solid var(--rule);
-  }
-  .freshness > div:nth-child(n + 3) {
-    border-top: 1px solid var(--rule);
   }
   .freshness > div:nth-child(odd):last-child {
     grid-column: 1 / -1;

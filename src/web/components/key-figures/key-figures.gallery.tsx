@@ -6,6 +6,7 @@ import {
   nuprcRigs,
   oil,
   petrolStock,
+  petrolSupply,
   rigs,
 } from '../../gallery/examples.ts';
 import { LineLegend } from '../line-key/line-key.tsx';
@@ -19,7 +20,7 @@ export default {
   wide: true,
   examples: [
     {
-      name: 'With a gap in a line, a short series and one without figures',
+      name: 'With a gap in a line, a short series, a long unit and one without figures',
       content: (
         <div class="flow">
           <KeyFigures
@@ -58,6 +59,17 @@ export default {
                 digits: 1,
                 line: 4,
                 months: petrolStock,
+                source: <SourceLink {...factsheet} />,
+              },
+              {
+                id: 'petrol-supply',
+                name: 'Petrol supply',
+                note: 'a unit that takes two lines',
+                link: { to: 'explore' },
+                unit: 'million litres a day',
+                digits: 1,
+                line: 1,
+                months: petrolSupply,
                 source: <SourceLink {...factsheet} />,
               },
               {

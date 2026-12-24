@@ -146,4 +146,11 @@ test('the short style and the span name months in the same way', () => {
   assert.equal(formatPeriodSpan('2024-01', '2026-11'), 'January 2024 to November 2026');
   assert.equal(formatPeriodSpan('2026-11', '2026-11'), 'November 2026');
   assert.throws(() => formatPeriodSpan('2026-11', '2026-10'), RangeError);
+  // It says the same as the list of all these months, for a long span too.
+  for (const to of ['2006-01', '2006-02', '2006-12', '2007-01', '2026-11'])
+    for (const style of ['long', 'short'] as const)
+      assert.equal(
+        formatPeriodSpan('2006-01', to, style),
+        formatPeriods(periodRange('2006-01', to), style),
+      );
 });

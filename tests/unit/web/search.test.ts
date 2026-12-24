@@ -138,6 +138,16 @@ test('names that look like the words are offered when nothing is found', () => {
   assert.deepEqual(search.similar('', 3), []);
 });
 
+test('a name is offered as its entry writes it, not in the plural of another entry', () => {
+  const share = entry('Condensate', ['condensate share'], 'A figure.', 'Figure');
+  const term = entry('Gas liquids', ['condensates'], 'A word.');
+  for (const entries of [
+    [share, term],
+    [term, share],
+  ])
+    assert.equal(makeSearch(entries).similar('condansayt', 3)[0], 'Condensate');
+});
+
 test('a whole question finds the entries that fit it', () => {
   assert.equal(names('what is condensate')[0], 'Condensate');
   assert.equal(names('where is the port harcourt refinery')[0], 'Port Harcourt refinery');

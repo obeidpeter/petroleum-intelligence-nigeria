@@ -1,0 +1,270 @@
+/* ---------- choosing ---------- */
+.explore-choose {
+  position: relative;
+  border-top: 1px solid var(--rule);
+}
+.explore-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: 4px;
+}
+.explore-last {
+  display: grid;
+  gap: 4px;
+}
+/* The button of a form without a script takes a line of its own. */
+.explore-send {
+  flex-basis: 100%;
+}
+.explore-picker-button {
+  list-style: none;
+  cursor: pointer;
+}
+.explore-picker-button::-webkit-details-marker {
+  display: none;
+}
+.explore-picker[open] > .explore-picker-button {
+  border-color: var(--ink);
+  background: var(--wash);
+}
+/* It lies over the figures, so that nothing beside the button moves. */
+.explore-panel {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  left: 0;
+  margin-top: var(--s2);
+  padding: var(--s4) var(--s4) 0;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.explore-groups {
+  columns: 3;
+  column-gap: var(--s5);
+}
+.explore-groups fieldset {
+  padding-bottom: var(--s4);
+}
+.explore-groups legend {
+  padding-bottom: 4px;
+  font-size: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+}
+.explore-groups .field-check {
+  align-items: start;
+  padding-block: 5px;
+  break-inside: avoid;
+}
+.explore-groups .field-check input {
+  /* The bar at the end of the panel must not lie over the box that has the focus. */
+  scroll-margin-block: 6rem;
+  margin-top: 0.15rem;
+}
+.explore-groups .field-check b {
+  font-weight: 400;
+}
+.explore-groups .field-check small {
+  display: block;
+  color: var(--ink-2);
+}
+.explore-panel-end {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--ink);
+  background: var(--paper);
+}
+
+/* ---------- how the figures are shown ---------- */
+.explore-ways-button {
+  display: none;
+}
+.explore .message-waiting + [role='alert'] {
+  margin-top: var(--s3);
+}
+.explore-chart {
+  margin-top: var(--s4);
+}
+.explore-newest {
+  margin-top: var(--s3);
+}
+.explore-notes {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+.explore-course {
+  display: grid;
+  gap: var(--s2);
+  max-width: var(--measure);
+  margin-top: var(--s4);
+}
+.explore-no-chart,
+.explore-table {
+  margin-top: var(--s4);
+}
+.explore-table {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+.explore-table > .chart-table {
+  width: 100%;
+  min-width: 0;
+}
+/* Here the table is what the reader came for, so a year stands there whole. */
+.explore-table > .chart-table > div {
+  max-height: 44rem;
+}
+@media print {
+  .explore-table > .chart-table > div {
+    max-height: none;
+  }
+}
+.explore-take {
+  margin-top: var(--s5);
+}
+.explore-take-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s3);
+}
+.explore-files-note {
+  max-width: var(--measure);
+  margin-bottom: var(--s3);
+}
+
+/* ---------- the margin ---------- */
+.explore-about > div {
+  display: grid;
+  gap: var(--s1);
+  padding-block: var(--s3);
+}
+.explore-about > div:first-child {
+  padding-top: 0;
+}
+.explore-about > div + div {
+  border-top: 1px solid var(--rule);
+}
+.explore-about > p {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+/* The next measure begins with a line of its own. */
+.explore-about .fold:not([open]) > .fold-summary {
+  border-bottom: 0;
+}
+.explore-about h3 {
+  font-size: var(--t-note);
+  font-weight: 600;
+}
+
+/* The months and what they are compared with are read in full. */
+@media (min-width: 45em) {
+  .explore .filter-bar-half {
+    flex-basis: auto;
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .explore-about h3 a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}
+
+@media (max-width: 62.499em) {
+  .explore-groups {
+    columns: 2;
+  }
+}
+@media (max-width: 44.999em) {
+  /* The line above the table says it already. */
+  html[data-script] .explore .comparison caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* A month stays on one line, also beside one measure with a long name. */
+  .explore-table thead th {
+    max-width: 12rem;
+  }
+  .explore-table tbody th {
+    max-width: none;
+    white-space: nowrap;
+  }
+  .explore-panel {
+    position: static;
+    padding: var(--s4) var(--s3) 0;
+  }
+  .explore-groups {
+    columns: auto;
+  }
+  .explore-groups .field-check {
+    padding-block: 10px;
+  }
+  .explore-picker[open] {
+    flex: 1 0 100%;
+  }
+  /* The options fold into one line that says what is chosen. Without a script they all stand there. */
+  .explore-ways-button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding-block: 6px;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+  }
+  .explore-ways-button::before {
+    content: '';
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 12px 0 2px;
+    border: solid var(--ink);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+  .explore-ways-open > .explore-ways-button::before {
+    transform: rotate(45deg);
+  }
+  html:not([data-script]) .explore-ways-button,
+  [data-failed] .explore-ways-button {
+    display: none;
+  }
+  html[data-script]
+    :not([data-failed])
+    > .explore
+    .explore-ways:not(.explore-ways-open)
+    > .explore-ways-fields {
+    display: none;
+  }
+}
+/* Four short options share a line where there is room for them. */
+@media (min-width: 22.5em) and (max-width: 44.999em) {
+  .explore-last .segmented-four {
+    grid-template-columns: 1.6fr repeat(3, 1fr);
+  }
+  .explore-last .segmented-four > * + * {
+    border-top: 0;
+    border-left: 1px solid var(--rule);
+  }
+}
+/* The title, the months and the table say on paper what was chosen. */
+@media print {
+  .explore-choose,
+  .explore-ways {
+    display: none;
+  }
+}

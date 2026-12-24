@@ -18,10 +18,17 @@ export const monthNames = [
 
 export const isPeriod = (text: string): boolean => /^20\d\d-(0[1-9]|1[0-2])$/.test(text);
 
+/** The months read so far. There are 1,200 at most, and one page asks for the same ones often. */
+const parsed = new Map<string, Readonly<{ year: number; month: number }>>();
+
 /** The month is 1 to 12. */
-export function parsePeriod(period: string): { year: number; month: number } {
+export function parsePeriod(period: string): Readonly<{ year: number; month: number }> {
+  const known = parsed.get(period);
+  if (known) return known;
   if (!isPeriod(period)) throw new RangeError(`"${period}" is not a month (YYYY-MM)`);
-  return { year: Number(period.slice(0, 4)), month: Number(period.slice(5)) };
+  const parts = { year: Number(period.slice(0, 4)), month: Number(period.slice(5)) };
+  parsed.set(period, parts);
+  return parts;
 }
 
 export function toPeriod(year: number, month: number): string {
@@ -46,12 +53,19 @@ export function formatPeriods(
   periods: readonly string[],
   style: 'long' | 'short' = 'long',
 ): string {
-  const runs: [first: string, last: string][] = [];
+  const runs: Run[] = [];
   for (const period of periods) {
     const run = runs.at(-1);
     if (run && monthsBetween(run[1], period) === 1) run[1] = period;
     else runs.push([period, period]);
   }
+  return writeRuns(runs, style);
+}
+
+/** Months without a gap between them. */
+type Run = [first: string, last: string];
+
+function writeRuns(runs: readonly Run[], style: 'long' | 'short'): string {
   // A year is written once, after the last month in it, and always at the end of a run that began
   // in another year.
   const parts = runs.flatMap(([first, last]) =>
@@ -79,11 +93,14 @@ export function formatPeriods(
 }
 
 /** Every month from the first to the last: "January 2024 to November 2026", or one month. */
-export const formatPeriodSpan = (
+export function formatPeriodSpan(
   from: string,
   to: string,
   style: 'long' | 'short' = 'long',
-): string => formatPeriods(periodRange(from, to), style);
+): string {
+  if (monthsBetween(from, to) < 0) throw new RangeError(`${from} is after ${to}`);
+  return writeRuns([[from, to]], style);
+}
 
 const monthNumber = (period: string) => {
   const { year, month } = parsePeriod(period);
@@ -97,10 +114,11 @@ export const monthsBetween = (from: string, to: string): number =>
 /** For sort(): earlier months first. */
 export const comparePeriods = (a: string, b: string): number => monthsBetween(b, a);
 
-export function addMonths(period: string, count: number): string {
-  const number = monthNumber(period) + count;
-  return toPeriod(Math.floor(number / 12), (((number % 12) + 12) % 12) + 1);
-}
+const numberedMonth = (number: number) =>
+  toPeriod(Math.floor(number / 12), (((number % 12) + 12) % 12) + 1);
+
+export const addMonths = (period: string, count: number): string =>
+  numberedMonth(monthNumber(period) + count);
 
 export function daysInMonth(period: string): number {
   const { year, month } = parsePeriod(period);
@@ -109,9 +127,10 @@ export function daysInMonth(period: string): number {
 
 /** Every month from the first to the last, both included. */
 export function periodRange(from: string, to: string): string[] {
-  const length = monthsBetween(from, to) + 1;
+  const first = monthNumber(from);
+  const length = monthNumber(to) - first + 1;
   if (length < 1) throw new RangeError(`${from} is after ${to}`);
-  return Array.from({ length }, (_, index) => addMonths(from, index));
+  return Array.from({ length }, (_, index) => numberedMonth(first + index));
 }
 
 /** "2026-Q3" for "2026-08". */

@@ -70,6 +70,16 @@ export const petrolStock = row(
   '2026-11',
 );
 
+/** Petrol received, in million litres a day. */
+export const petrolSupply = row(
+  '2024-08',
+  [
+    44.6, 54.2, 47.5, 56, 52.3, 43.7, 52.3, 51.6, 50.2, 57.1, 50.7, 52.6, 46.2, 39.7, 46, 71.5,
+    74.2, 64.9, 32.4, 40.1, 44.4, 47.4, 50.6, 45.5, 50.5, 38.7, 46.9, 53.4,
+  ],
+  '2026-11',
+);
+
 export const nuprcOil = {
   id: 'oil',
   name: 'NUPRC, national oil production',

@@ -4,6 +4,8 @@ import { siteData } from '../../../src/data/dataset.ts';
 import { creditFor, TermsError, type JsonFile } from '../../../src/data/publish/publication.ts';
 import { publishFiles } from '../../../src/data/publish/publish.ts';
 import { validate } from '../../../src/data/validate.ts';
+import { unpackMeasure, type PackedMeasure } from '../../../src/shared/packed.ts';
+import { shownMeasures } from '../../../src/shared/shown.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles } from '../../fixtures/data.ts';
 
@@ -109,6 +111,22 @@ test('each series and table has a JSON and a CSV file, and the index lists them'
       files: { json: '/data/v1/tables/gas-buyers.json', csv: '/data/v1/tables/gas-buyers.csv' },
     },
   ]);
+});
+
+test('each measure has a file as the pages show it, also one that the site works out', () => {
+  const data = makePublished();
+  const files = publishFiles(data);
+  const measures = [...shownMeasures(data).values()];
+  assert.deepEqual(
+    [...files.keys()].filter((path) => path.startsWith('/data/v1/shown/')).toSorted(),
+    measures.map(({ id }) => `/data/v1/shown/${id}.json`).toSorted(),
+  );
+  assert.ok(measures.some(({ formula }) => formula));
+  for (const measure of measures) {
+    const file = json(files, `shown/${measure.id}.json`);
+    assert.deepEqual([file['credit'], file['rule']], ['Test publisher', 'aggregates']);
+    assert.deepEqual(unpackMeasure(file['measure'] as PackedMeasure), measure);
+  }
 });
 
 test('a CSV file says where each figure is from', () => {

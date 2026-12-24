@@ -38,7 +38,8 @@ export function FileLink({
 }: LinkLook & { href: `/${string}`; download?: boolean }) {
   // "//other.example" is the address of another site.
   if (!/^\/[^/\\]/.test(href)) throw new RangeError(`${href} is not a file of this site`);
-  return <a {...look} href={href} download={download} />;
+  // Written as true, the browser would save the file under the name "true".
+  return <a {...look} href={href} {...(download ? { download: '' } : {})} />;
 }
 
 /** A link to a place on the same page, by the id of the element. */

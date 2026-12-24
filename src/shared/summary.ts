@@ -20,22 +20,29 @@ export interface Extreme {
   periods: string[];
 }
 
-export interface Summary {
+/** The part of a summary that describeCourse() needs. */
+export interface Course {
   measure: ShownMeasure;
-  /** The months that the summary is about, in order, also those without a figure. */
+  /** The months that it is about, in order, also those without a figure. */
   months: readonly ShownMonth[];
-  /** The newest month with a figure. This and the five below are absent when no month has one. */
+  /** The newest month with a figure. This and the two below are absent when no month has one. */
   newest?: FigureMonth;
+  lowest?: Extreme;
+  highest?: Extreme;
+}
+
+export interface Summary extends Course {
   /**
-   * The newest month against the one before it. This and the next one are also absent when the other
-   * month is before 2000, where the calendar of this site begins.
+   * The newest month against the one before it. This and the next one are absent when no month has a
+   * figure, or when the other month is before 2000, where the calendar of this site begins.
    */
   monthBefore?: Comparison;
   /** The newest month against the same month a year earlier. */
   yearBefore?: Comparison;
-  lowest?: Extreme;
-  highest?: Extreme;
-  /** When the next month is expected. It is about the newest month of all, whatever the range. */
+  /**
+   * When the next month is expected. It is about the newest month of all, whatever the range, and
+   * absent when no month in the range has a figure.
+   */
   freshness?: Freshness;
   /** The newest year first. */
   years: YearAverage[];
@@ -59,16 +66,21 @@ export interface MonthRange {
   to?: string;
 }
 
-/** Today is a date (YYYY-MM-DD). */
-export function summarise(
-  measure: ShownMeasure,
-  today: string,
-  { from = '', to = '9' }: MonthRange = {},
-): Summary {
-  const { months: all, lagDays } = measure;
-  const months = all.filter(({ period }) => period >= from && period <= to);
+/** The newest, the lowest and the highest figure. For a page that shows nothing else of a summary. */
+export function courseOf(measure: ShownMeasure, { from = '', to = '9' }: MonthRange = {}): Course {
+  const months = measure.months.filter(({ period }) => period >= from && period <= to);
   const figures = months.filter(hasFigure);
   const newest = figures.at(-1);
+  if (!newest) return { measure, months };
+  const [lowest, highest] = [extremeOf(figures, Math.min), extremeOf(figures, Math.max)];
+  return { measure, months, newest, lowest, highest };
+}
+
+/** Today is a date (YYYY-MM-DD). */
+export function summarise(measure: ShownMeasure, today: string, range?: MonthRange): Summary {
+  const { months: all, lagDays } = measure;
+  const course = courseOf(measure, range);
+  const { months, newest } = course;
   // A month that was left out has come out all the same, so the next one is expected.
   const latest = all.filter(({ status }) => status !== 'not_yet_published').at(-1);
   const compareWith = (monthsBefore: number) =>
@@ -77,15 +89,11 @@ export function summarise(
       : undefined;
   const [monthBefore, yearBefore] = [compareWith(1), compareWith(12)];
   return {
-    measure,
-    months,
+    ...course,
     ...(newest && latest
       ? {
-          newest,
           ...(monthBefore ? { monthBefore } : {}),
           ...(yearBefore ? { yearBefore } : {}),
-          lowest: extremeOf(figures, Math.min),
-          highest: extremeOf(figures, Math.max),
           freshness: freshnessOf(latest.period, lagDays, today),
         }
       : {}),
@@ -127,8 +135,8 @@ export const describeNote = ({ periods, text }: MonthNote): string =>
  * above the same month a year earlier. The lowest month was March 2024, with 1.44 million barrels a
  * day, and the highest was January 2025, with 1.74 million barrels a day."
  */
-export function describeCourse(summary: Summary): string {
-  const { measure, newest, lowest, highest } = summary;
+export function describeCourse(course: Course): string {
+  const { measure, newest, lowest, highest } = course;
   if (!newest || !lowest || !highest) return 'No month has a figure.';
   const [low = '', high = ''] = amountsInWords([lowest.value, highest.value], measure);
   if (lowest.value === highest.value)
@@ -136,7 +144,7 @@ export function describeCourse(summary: Summary): string {
       ? `Every month has the same figure, ${low}.`
       : `Only ${formatPeriod(newest.period)} has a figure, ${low}.`;
   return [
-    ...describeRun(summary, newest.period),
+    ...describeRun(course, newest.period),
     `The lowest ${placeOf(lowest, low, 'month')}, and the highest ${placeOf(highest, high)}.`,
   ].join(' ');
 }
@@ -156,7 +164,7 @@ function placeOf({ periods }: Extreme, amount: string, noun?: string): string {
 }
 
 /** The newest months that all lie on the same side of the same month a year earlier. */
-function describeRun({ measure, months }: Summary, newest: string): string[] {
+function describeRun({ measure, months }: Course, newest: string): string[] {
   const values = new Map(measure.months.map(({ period, value }) => [period, value]));
   const start = measure.months[0]?.period ?? newest;
   /** 1 for above, −1 for below, and 0 when both are equal or one of them has no figure. */
