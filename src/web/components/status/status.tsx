@@ -36,7 +36,7 @@ interface WordProps {
 export const StatusWord = ({ status, children }: WordProps) => (
   <span class="status">
     <StatusMark status={status} />
-    <span>{children ?? statusWords[status]}</span>
+    {children ?? statusWords[status]}
   </span>
 );
 

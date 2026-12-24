@@ -23,11 +23,11 @@
   .source-list a {
     padding-block: 13px;
   }
-  /* Not between other links, where a finger would hit the one in the next line. */
-  .source:only-child > a {
+  .source:not(.source-of-many) > a {
     padding-block: 14px;
   }
-  .source-of-many .source > a {
+  /* Between other links, a finger would hit the one in the next line. */
+  .source.source-of-many > a {
     padding-block: 4px;
   }
 }

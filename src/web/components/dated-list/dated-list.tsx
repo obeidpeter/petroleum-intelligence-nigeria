@@ -59,7 +59,7 @@ export const DatedList = ({ items, today }: Props) => (
             {time && <span class="dated-list-time">{time}</span>}
           </p>
           <div class="dated-list-entry">
-            <p class={note ? 'dated-list-title dated-list-name' : 'dated-list-title'}>{title}</p>
+            <p class={note ? 'dated-list-name' : 'dated-list-title'}>{title}</p>
             {today && typeof when !== 'string' && <DaysAway when={when} today={today} />}
             {who && <p class="dated-list-who">For: {who}</p>}
             {late && <p class="dated-list-late">{late}</p>}

@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { formatDate, formatLocator } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { ExternalLink } from '../link/external-link.tsx';
@@ -19,6 +19,11 @@ export interface CitedSource {
 
 type LinkStatus = Entity.Source['link']['status'];
 
+interface LinkProps extends CitedSource {
+  /** In one line with others, where a finger needs the room between the lines. */
+  isOneOfMany?: boolean;
+}
+
 const linkNotes: Record<LinkStatus, string> = {
   ok: '',
   dead: ' (this address no longer works)',
@@ -28,8 +33,8 @@ const linkNotes: Record<LinkStatus, string> = {
 };
 
 /** One source with its locator. */
-export const SourceLink = ({ name, url, locator, link = 'ok' }: CitedSource) => (
-  <span class="source">
+export const SourceLink = ({ name, url, locator, link = 'ok', isOneOfMany }: LinkProps) => (
+  <span class={isOneOfMany ? 'source source-of-many' : 'source'}>
     <ExternalLink href={url}>{name}</ExternalLink>
     {locator && `, ${formatLocator(locator)}`}
     {linkNotes[link]}
@@ -40,10 +45,10 @@ export const SourceLink = ({ name, url, locator, link = 'ok' }: CitedSource) => 
 export const Sources = ({ sources }: { sources: readonly CitedSource[] }) => (
   <>
     {sources.map((source, index) => (
-      <span class={sources.length > 1 ? 'source-of-many' : undefined} key={index}>
+      <Fragment key={index}>
         {index > 0 && '; '}
-        <SourceLink {...source} />
-      </span>
+        <SourceLink {...source} isOneOfMany={sources.length > 1} />
+      </Fragment>
     ))}
   </>
 );
