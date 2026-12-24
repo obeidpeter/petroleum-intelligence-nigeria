@@ -73,7 +73,8 @@
         "row": "fourth-4-5-downstream"
       },
       "optional": true,
-      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate."
+      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate.",
+      "step": "licence-to-construct"
     },
     {
       "id": "tank-calibration",

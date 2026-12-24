@@ -146,7 +146,8 @@
         "option": "retail-station"
       },
       "optional": true,
-      "note": "A station that refuels vehicles is a downstream facility, so this is the fee for its plan. The schedule charges it as required, so ask NMDPRA whether you need the plan."
+      "note": "A station that refuels vehicles is a downstream facility, so this is the fee for its plan. The schedule charges it as required, so ask NMDPRA whether you need the plan.",
+      "step": "station-licence-to-construct"
     },
     {
       "id": "mother-lte",
@@ -232,7 +233,8 @@
         "option": "mother-station"
       },
       "optional": true,
-      "note": "The fee is for a downstream facility. The Act and the fee schedule mostly point to downstream for a mother station. If NMDPRA counts yours as midstream, the fee is US$300 and you also set up a fund for this work. The schedule charges the fee as required, so ask NMDPRA in writing for the class and whether you need the plan."
+      "note": "The fee is for a downstream facility. The Act and the fee schedule mostly point to downstream for a mother station. If NMDPRA counts yours as midstream, the fee is US$300 and you also set up a fund for this work. The schedule charges the fee as required, so ask NMDPRA in writing for the class and whether you need the plan.",
+      "step": "station-licence-to-construct"
     },
     {
       "id": "workshop-permit",

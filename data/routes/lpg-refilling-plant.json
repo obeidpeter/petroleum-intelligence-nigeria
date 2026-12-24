@@ -363,7 +363,8 @@
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-16-7"
-      }
+      },
+      "step": "licence-to-operate"
     },
     {
       "id": "land",
