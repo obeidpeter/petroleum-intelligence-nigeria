@@ -39,7 +39,7 @@ test('only what was taken is understood', () => {
   assert.ok(reader.take('who|operat~'));
   assert.deepEqual(leftOf(reader), ['canteen']);
   assert.ok(!reader.take('kitchen'));
-  const canteen = reader.question.tokens.find(({ text }) => text === 'canteen');
+  const canteen = reader.q.tokens.find(({ text }) => text === 'canteen');
   reader.add([canteen?.index ?? -1]);
   assert.deepEqual(leftOf(reader), []);
 });

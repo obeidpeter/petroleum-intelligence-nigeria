@@ -89,7 +89,7 @@ const startWords = 'steps?|requirements?|involved|mean|road|one|two|guide|into|p
 type Option = Plan & { left: number };
 
 function routePlan(business: Business): Plan | undefined {
-  const { question, route, words, open, named, authorities } = business;
+  const { q, route, words, open, named, authorities } = business;
   // A penalty is told by rules/, and an amount by fees/, but for that of a renewal.
   if (has(open, 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sanctions?|number of'))
     return undefined;
@@ -133,17 +133,15 @@ function routePlan(business: Business): Plan | undefined {
     const isGiver =
       has(open, givers) && has(open, 'approves?|licen[cs]es?|permits?|approvals?|certificates?');
     // "Can I", "must a": a question about a rule.
-    const isRule = /^(can|must|may|is|are|do|does|should|will)$/.test(
-      question.tokens[0]?.text ?? '',
-    );
+    const isRule = /^(can|must|may|is|are|do|does|should|will)$/.test(q.tokens[0]?.text ?? '');
     const isStart = has(
-      question,
+      q,
       'start\\w*|open(ing)?|begin|business|own|go about|set ?up|setting up|launch|want|how (\\w+ ){1,3}(sell|supply|distribute)',
     );
     // The name alone. "Filling stations in Ikeja" asks for places, and "the distance between two
     // filling stations" for something else.
     // And "what does FRSC do for tankers" asks about the body.
-    const isRole = authorities.length > 0 && has(question, 'do|does|roles?|duty|duties');
+    const isRole = authorities.length > 0 && has(q, 'do|does|roles?|duty|duties');
     const isName = !isRule && !isRole && !business.place && named.some(({ weight }) => weight > 1);
     // "A workshop that converts cars" says again what the route is called.
     const name = conceptsIn([route.name, ...route.aliases].join(' '));
@@ -173,7 +171,7 @@ function routePlan(business: Business): Plan | undefined {
                 'the permits of a route',
                 `${permitWords}|${notNeeded}`,
                 () =>
-                  !isRule && has(question, notNeeded)
+                  !isRule && has(q, notNeeded)
                     ? conditionalPermits(route, permits, business)
                     : isGiver
                       ? giver(route, permits, business)
@@ -212,10 +210,10 @@ const siteWords = {
     '(?<!flow )(depots?|(filling |petrol |fuel )?stations?|refiner(y|ies)|gas plants?|terminals?|downstream|midstream)',
 };
 
-function sitesIn({ question }: Business, { permits }: Route) {
+function sitesIn({ q }: Business, { permits }: Route) {
   const sites = Object.entries(siteWords).map(([name, pattern]) => ({
     name,
-    tokens: wordsLike(question, pattern),
+    tokens: wordsLike(q, pattern),
     isOwn: permits.some(({ authority }) => authority.includes(name)),
   }));
   const asked = sites.filter(({ tokens }) => tokens.length);
@@ -224,7 +222,7 @@ function sitesIn({ question }: Business, { permits }: Route) {
         authorities: asked.map(({ name }) => name),
         tokens: [
           ...asked.flatMap(({ tokens }) => tokens),
-          ...wordsLike(question, 'and|both|one|two|same|separate|another|tanks?|work|also'),
+          ...wordsLike(q, 'and|both|one|two|same|separate|another|tanks?|work|also'),
         ],
       }
     : undefined;
@@ -232,12 +230,12 @@ function sitesIn({ question }: Business, { permits }: Route) {
 
 /** "How long does a licence to operate last": several businesses have one, each with its own rule. */
 function whichBusiness(business: Business, claimed: readonly number[]): Plan | undefined {
-  const { question, ctx } = business;
-  const name = permitName(question);
+  const { q, ctx } = business;
+  const name = permitName(q);
   const routes = ctx.data.routes.filter(({ permits }) =>
     permits.some(({ title, validity }) => name && validity && title.toLowerCase().includes(name)),
   );
-  const own = wordsLike(question, name ?? '');
+  const own = wordsLike(q, name ?? '');
   return routes.length > 1 && !business.rest([...claimed, ...own]).size
     ? askWhichBusiness(business, routes, [...claimed, ...own], 'How long it lasts')
     : undefined;
@@ -245,9 +243,9 @@ function whichBusiness(business: Business, claimed: readonly number[]): Plan | u
 
 /** "Do I need an environmental assessment", "how long does the SON registration last". */
 function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan | undefined {
-  const { question, ctx, route, words, authorities } = business;
+  const { q, ctx, route, words, authorities } = business;
   const claimed = wordsLike(
-    question,
+    q,
     `${asking}|${permitWords}|${isRenewal ? renewWords : 'only|without|sell|both|together'}`,
   );
   // "Certificate" and "registration" belong to the name of a permit as well.
@@ -260,7 +258,7 @@ function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan
   const isOwnBody = authorities.some((name) => !/^(NMDPRA|NUPRC)$/.test(name));
   const isAsked =
     (isOwnBody || concepts.length > 0) &&
-    (isRenewal || has(question, `${permitWords}|need|needed|required|both|why`));
+    (isRenewal || has(q, `${permitWords}|need|needed|required|both|why`));
   if (!isAsked) return undefined;
   for (const candidate of route ? [route] : ctx.data.routes) {
     const titled = permitsFrom(route ? own : candidate.permits, authorities)

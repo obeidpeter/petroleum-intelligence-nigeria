@@ -30,24 +30,18 @@ interface Tagged {
  * 7. A topic goes when the question rules it out, "sold locally, not exported", and when other
  *    figures have all its words: "petrol supply compared to imports" is not about who imports.
  */
-export function resolveOverlaps(
-  tagged: readonly Tagged[],
-  question: Question,
-  ctx: Context,
-): Span[] {
+export function resolveOverlaps(tagged: readonly Tagged[], q: Question, ctx: Context): Span[] {
   const ruledOut = new Set(
     tagged.flatMap(({ span }) => (span.type === 'polarity' ? span.value.negates : [])),
   );
   const all = tagged.filter(({ span }) =>
-    span.type === 'topic'
-      ? !span.tokens.some((at) => ruledOut.has(at))
-      : isPriced(span, question, ctx),
+    span.type === 'topic' ? !span.tokens.some((at) => ruledOut.has(at)) : isPriced(span, q, ctx),
   );
   const settled = new Map<Span, Set<Span>>();
   /** True when the first span is stronger by a decision of a tagger. */
   const beats = (a: Tagged, b: Tagged): boolean => {
-    const own = a.tagger.settle?.(a.span, b.span, question, ctx);
-    const other = b.tagger.settle?.(b.span, a.span, question, ctx);
+    const own = a.tagger.settle?.(a.span, b.span, q, ctx);
+    const other = b.tagger.settle?.(b.span, a.span, q, ctx);
     if (own === undefined) return other === 'rival';
     return own === 'own' && other !== 'own';
   };
@@ -87,9 +81,7 @@ export function resolveOverlaps(
     .filter(
       (span) =>
         span.type !== 'topic' ||
-        !span.tokens.every(
-          (at) => measured.has(at) || /^(and|or)$/.test(question.tokens[at]?.text ?? ''),
-        ),
+        !span.tokens.every((at) => measured.has(at) || /^(and|or)$/.test(q.tokens[at]?.text ?? '')),
     )
     .sort((a, b) => a.start - b.start || a.end - b.end || compareTypes(a.type, b.type));
 }
@@ -125,10 +117,8 @@ const isProperName = ({ type }: Span) => type === 'entity' || type === 'place';
 const compareTypes = (a: SpanType, b: SpanType) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Asks every tagger and settles the overlaps. */
-export function tag(question: Question, taggers: readonly Tagger[], ctx: Context): Span[] {
-  const all = taggers.flatMap((tagger) =>
-    tagger.tag(question, ctx).map((span) => ({ span, tagger })),
-  );
-  const spans = judged(resolveOverlaps(all, question, ctx), ctx);
-  return withNamedMonths(question, spans, ctx);
+export function tag(q: Question, taggers: readonly Tagger[], ctx: Context): Span[] {
+  const all = taggers.flatMap((tagger) => tagger.tag(q, ctx).map((span) => ({ span, tagger })));
+  const spans = judged(resolveOverlaps(all, q, ctx), ctx);
+  return withNamedMonths(q, spans, ctx);
 }

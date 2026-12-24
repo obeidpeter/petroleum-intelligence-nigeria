@@ -58,11 +58,11 @@ const offers = /^(max|min|rank|mean|sum|range|threshold)$/;
 /** Words that ask for every month in order. "Which months were the highest" asks for a few. */
 const inOrder = /^(rank|sort|order|arrang|first$|from$)/;
 
-export function read(question: TaggedQuestion, ctx: Context): Request | undefined {
-  const { tokens } = question;
+export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
+  const { tokens } = q;
   const word = (index: number) => tokens[index]?.text ?? '';
-  const { isAsked, negating } = refuted(question);
-  const allOf = <Type extends SpanType>(type: Type) => spansOf(question, type);
+  const { isAsked, negating } = refuted(q);
+  const allOf = <Type extends SpanType>(type: Type) => spansOf(q, type);
 
   const measures = allOf('measure');
   const [measure] = measures;
@@ -180,7 +180,7 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
         (summary?.value.name === 'sum' && summary.end === measure?.start))) ||
     // One month or none, and nothing to work out.
     (!isSpan && asked.length < 2 && !lists.length && !tasks.length) ||
-    (!month && !areListed(question, asked)) ||
+    (!month && !areListed(q, asked)) ||
     (left.length && !asked.length && !tasks.length)
   )
     return undefined;
@@ -235,7 +235,7 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
     ...negating(left),
     ...questions.filter(({ value }) => isClaimed[value.word]),
   ];
-  if (view) uses.push(...countWords(question, uses, view));
+  if (view) uses.push(...countWords(q, uses, view));
   const used = new Set(uses.flatMap((span) => span.tokens));
   const words = tokens.flatMap(({ index, text }) =>
     // "Rank the months by production", "months with more than 40 rigs".
@@ -244,8 +244,8 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
       ? [index]
       : [],
   );
-  words.push(...monthWords(question, uses));
-  if (view && measure) words.push(...unitWords(question, measure, view));
+  words.push(...monthWords(q, uses));
+  if (view && measure) words.push(...unitWords(q, measure, view));
 
   return {
     ...(measure ? { measure } : {}),

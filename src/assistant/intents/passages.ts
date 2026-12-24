@@ -201,25 +201,25 @@ const worth = {
 };
 
 /** "What does X mean", "explain X", "what counts as X": nothing but the meaning is asked for. */
-export const asksMeaning = (question: TaggedQuestion): boolean =>
-  spansOf(question, 'question').some(({ value }) => value.word === 'meaning') ||
+export const asksMeaning = (q: TaggedQuestion): boolean =>
+  spansOf(q, 'question').some(({ value }) => value.word === 'meaning') ||
   /\b(explain|explained|describe)\b|^(what|which)( \w+)? (counts?|falls?|belongs?|comes?) (as|under|in|to)\b/.test(
-    wordsOf(question),
+    wordsOf(q),
   );
 
 /** Who regulates a business, and what an institution does, is for the intent about institutions. */
-export function asksInstitution(question: TaggedQuestion, ctx: Context): boolean {
+export function asksInstitution(q: TaggedQuestion, ctx: Context): boolean {
   const isInstitution = (id: string) =>
     ctx.data.glossary.find((term) => term.id === id)?.category === 'institutions';
   return (
-    asksWho(question) ||
-    (asksDuties.test(wordsOf(question)) &&
-      namedRecords(question, ctx).some(({ value }) => termsOf(value, ctx).some(isInstitution)))
+    asksWho(q) ||
+    (asksDuties.test(wordsOf(q)) &&
+      namedRecords(q, ctx).some(({ value }) => termsOf(value, ctx).some(isInstitution)))
   );
 }
-export const asksWho = (question: Pick<TaggedQuestion, 'tokens'>): boolean =>
+export const asksWho = (q: Pick<TaggedQuestion, 'tokens'>): boolean =>
   /\bwho (dey |is |are )?(regulates?|regulating|controls?|oversees?|supervises?|licenses?|in charge)\b/.test(
-    wordsOf(question),
+    wordsOf(q),
   );
 const asksDuties =
   /\b(do|does what|work|job|role|purpose|functions?|duties)$|\b(role|job|work|functions?|duties) of\b/;
@@ -244,25 +244,25 @@ const termsOf = ({ kind, ids }: EntityValue, { lexicon }: Context): readonly str
 /** The guides about this site belong to the intent for questions about the site. */
 const isAboutSite = ({ guide }: TextRecord) => guide === 'about' || guide === 'methods';
 
-const passagesOf = oncePer((question: TaggedQuestion) =>
+const passagesOf = oncePer((q: TaggedQuestion) =>
   oncePer((ctx: Context) => {
-    const isForGuide = asksInstitution(question, ctx);
+    const isForGuide = asksInstitution(q, ctx);
     return search(
-      question,
+      q,
       ctx,
       (record) => !isAboutSite(record) && !(isForGuide && record.kind === 'term'),
     );
   }),
 );
 /** The best sentence of each record, the best record first. Two intents ask, so it is kept. */
-export const passagesFor = (question: TaggedQuestion, ctx: Context): readonly Passage[] =>
-  passagesOf(question)(ctx);
+export const passagesFor = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>
+  passagesOf(q)(ctx);
 
 /** A term that the question names in other words: "entering a tank" for "tank entry". */
-export function alsoNamed(question: TaggedQuestion, ctx: Context): string | undefined {
-  const inName = new Set(namedRecords(question, ctx).flatMap((span) => span.tokens));
+export function alsoNamed(q: TaggedQuestion, ctx: Context): string | undefined {
+  const inName = new Set(namedRecords(q, ctx).flatMap((span) => span.tokens));
   const stems = new Set(
-    question.tokens
+    q.tokens
       .filter((token) => !inName.has(token.index) && saysSomething(token))
       .map(({ text }) => stemOf(text))
       .flatMap((stem) => [stem, ...(otherStems.get(stem) ?? []).flatMap((way) => way)]),
@@ -274,13 +274,13 @@ export function alsoNamed(question: TaggedQuestion, ctx: Context): string | unde
 }
 
 function search(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   ctx: Context,
   among: (record: TextRecord) => boolean,
 ): Passage[] {
   const { texts, weight } = library(ctx);
-  const { tokens } = question;
-  const spoken = wordsOf(question);
+  const { tokens } = q;
+  const spoken = wordsOf(q);
   const wordsBefore = (index: number, count: number) =>
     tokens
       .slice(Math.max(0, index - count), index)
@@ -295,13 +295,13 @@ function search(
     /how much (is|are)$/.test(wordsBefore(index, 3)) ||
     // "Where do I complain", "how do I apply".
     /^(where|how) (do|can|must|should) (i|we|you)$/.test(wordsBefore(index, 3));
-  const named = namedRecords(question, ctx);
+  const named = namedRecords(q, ctx);
   const inName = new Set(named.flatMap((span) => span.tokens));
   const inBody = new Set(
     named.filter(({ value }) => value.kind === 'body').flatMap((span) => span.tokens),
   );
-  const inManner = mannerOf(question);
-  const asksForMeaning = asksMeaning(question);
+  const inManner = mannerOf(q);
+  const asksForMeaning = asksMeaning(q);
   const isContent = (token: Token) =>
     !inManner.has(token.index) &&
     !(tokens[token.index + 1]?.text === 'of' && token.text === 'share') &&
@@ -348,7 +348,7 @@ function search(
       return at < 0 ? 0 : at ? 0.9 : 1;
     });
   /** "On 22 January" is compared with the date of an event, which is not in its text. */
-  const dates = askedTime(question, ctx.now)?.words ?? [];
+  const dates = askedTime(q, ctx.now)?.words ?? [];
   const sumOf = (parts: readonly number[]) =>
     parts.reduce((sum, value, index) => sum + value * (words[index]?.weight ?? 0), 0) / total;
 
@@ -397,12 +397,12 @@ function search(
     }
   }
 
-  const demand = demandOf(question);
+  const demand = demandOf(q);
   /** An event has its date in a field and not in its text. */
   const isDated =
     demand === asksWhen || demand === asksHowLong || demand === dayInText || demand === isAhead;
   const names = new Set(
-    spansOf(question, 'entity').flatMap(({ value }) => [
+    spansOf(q, 'entity').flatMap(({ value }) => [
       ...value.ids.map((id) => `${value.kind}/${id}`),
       ...termsOf(value, ctx).map((id) => `term/${id}`),
     ]),
@@ -422,7 +422,7 @@ function search(
     (tokens[0]?.text === 'what' && !demand && !words.some(({ index }) => index < firstName));
   const asksIfAllowed = tokens.some(({ text }) => /^(can|may|must|allowed)$/.test(text));
   const isYesNo = /^(does|do|is|are|will|can)$/.test(tokens[0]?.text ?? '');
-  const mustMeet = isStrict(question);
+  const mustMeet = isStrict(q);
   const asked = new Set(tokens.map(({ text }) => stemOf(text)));
   /** "Does the tax apply to gas" is best answered by "it does not apply to natural gas". */
   const deniedBy = (text: string): number => {

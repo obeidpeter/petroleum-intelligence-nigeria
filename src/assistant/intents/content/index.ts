@@ -8,16 +8,15 @@ import { eventReply } from './event.ts';
 import { guideReply } from './guide.ts';
 import { tablesReply } from './tables.ts';
 
-export default replyingWith(35, (question, ctx) => {
-  const exact =
-    blocksReply(question, ctx) ?? tablesReply(question, ctx) ?? agendaReply(question, ctx);
-  if (exact || isForOthers(question) || asksForFigure(question)) return exact;
-  const spoken = eventsSpokenOf(question, ctx.now);
-  const about = spoken.length && eventReply(question, undefined, spoken, ctx);
+export default replyingWith(35, (q, ctx) => {
+  const exact = blocksReply(q, ctx) ?? tablesReply(q, ctx) ?? agendaReply(q, ctx);
+  if (exact || isForOthers(q) || asksForFigure(q)) return exact;
+  const spoken = eventsSpokenOf(q, ctx.now);
+  const about = spoken.length && eventReply(q, undefined, spoken, ctx);
   if (about) return about;
-  const passages = passagesFor(question, ctx);
+  const passages = passagesFor(q, ctx);
   const [best] = passages;
-  if (best?.record.kind === 'guide') return guideReply(question, best, ctx);
+  if (best?.record.kind === 'guide') return guideReply(q, best, ctx);
   if (best?.record.kind === 'event') {
     // "Royalty estimates" are due for 12 months and for five years. One alone would mislead.
     const alike = passages.filter(
@@ -27,7 +26,7 @@ export default replyingWith(35, (question, ctx) => {
         titled.join() === best.titled.join(),
     );
     const ids = alike.map(({ record }) => record.id);
-    return eventReply(question, best, ids, ctx);
+    return eventReply(q, best, ids, ctx);
   }
   return undefined;
 });

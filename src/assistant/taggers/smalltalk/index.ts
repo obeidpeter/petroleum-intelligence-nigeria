@@ -87,18 +87,18 @@ const opening = /^(what|which|when|where|why|who|show|tell|give|compare|list|i|w
 const smalltalk: Tagger = {
   words: talk.words.filter((word) => word.length > 4),
 
-  tag(question) {
-    const { tokens } = question;
+  tag(q) {
+    const { tokens } = q;
     const spans = [];
     const complete = new Map<number, boolean>();
     let isStart = true;
     for (let at = 0; at < tokens.length;) {
       isStart ||= breaks(tokens[at]?.gap ?? '');
-      const phrase = talk.find(question, at, ({ end, meaning: { act, isClear } }) => {
+      const phrase = talk.find(q, at, ({ end, meaning: { act, isClear } }) => {
         // "Thank you" may follow a question without a comma, and "good morning" may not.
         if (!isStart && !(isClear && act !== 'greeting')) return false;
-        if (act === 'capabilities') return isLast(question, end);
-        return isClear || isComplete(question, end, complete);
+        if (act === 'capabilities') return isLast(q, end);
+        return isClear || isComplete(q, end, complete);
       });
       if (!phrase) {
         const { text } = tokens[at] ?? { text: '' };
@@ -107,7 +107,7 @@ const smalltalk: Tagger = {
         continue;
       }
       const { act } = phrase.meaning;
-      spans.push(spanOf(question, 'smalltalk', range(at, phrase.end), { act }, { optional: true }));
+      spans.push(spanOf(q, 'smalltalk', range(at, phrase.end), { act }, { optional: true }));
       at = phrase.end;
     }
     return spans;
@@ -123,16 +123,15 @@ const smalltalk: Tagger = {
 export default smalltalk;
 
 /** The message or its part ends here, or goes on with "sir" or with the question itself. */
-function isComplete(question: Question, from: number, known: Map<number, boolean>): boolean {
-  const { tokens } = question;
+function isComplete(q: Question, from: number, known: Map<number, boolean>): boolean {
+  const { tokens } = q;
   let at = from;
   const isEnd = () => at >= tokens.length || breaks(tokens[at]?.gap ?? '');
   while (!isEnd() && address.test(tokens[at]?.text ?? '')) at++;
   if (isEnd() || opening.test(tokens[at]?.text ?? '')) return true;
   // "Ok no wahala", "how far how body".
   const next =
-    known.get(at) ??
-    talk.find(question, at, ({ end }) => isComplete(question, end, known)) !== undefined;
+    known.get(at) ?? talk.find(q, at, ({ end }) => isComplete(q, end, known)) !== undefined;
   known.set(at, next);
   return next;
 }

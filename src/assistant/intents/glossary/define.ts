@@ -10,8 +10,8 @@ import { answerFrom, entryOf, termOf } from './entry.ts';
 import type { Request } from './read.ts';
 
 export function defineReply(request: Request, ctx: Context): Reply | undefined {
-  const { question, terms, isExplicit, isWhatIs, phrase, tail, sector } = request;
-  const { tokens, spans } = question;
+  const { q, terms, isExplicit, isWhatIs, phrase, tail, sector } = request;
+  const { tokens, spans } = q;
   const entries = terms.flatMap(({ id }) => termOf(id, ctx) ?? []);
   const [term, ...others] = entries;
   if (!term || entries.length !== terms.length) return undefined;
@@ -22,7 +22,7 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
   if (others.length && !isListOf(request)) return undefined;
   /** "Condensate production" is the name of a figure, and its meaning is that of condensate. */
   const inFigure = new Set(
-    spansOf(question, 'measure')
+    spansOf(q, 'measure')
       .filter(({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)))
       .flatMap((span) => span.tokens),
   );
@@ -43,7 +43,7 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
     !more.length &&
     tokens.every((token) => inName.has(token.index) || isKind || !asksMore.test(token.text));
   if (!isExplicit && !(isWhatIs && !more.length) && !isBare) return undefined;
-  const asked = spansOf(question, 'question').filter(
+  const asked = spansOf(q, 'question').filter(
     ({ value }) => value.word !== 'meaning' && !(isExplicit && value.word === 'which'),
   );
   if (asked.some((span) => !span.optional)) return undefined;
@@ -81,7 +81,7 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
 }
 
 /** "Explain upstream, midstream and downstream": names with nothing but commas and "and" between. */
-function isListOf({ question: { tokens }, terms }: Request): boolean {
+function isListOf({ q: { tokens }, terms }: Request): boolean {
   const at = terms.flatMap((term) => term.tokens).sort((a, b) => a - b);
   const names = new Set(at);
   return tokens

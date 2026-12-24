@@ -44,17 +44,16 @@ export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business)
  * speaks of. That is no proof that there is none, so the reply says where to ask.
  */
 function unsaid(business: Business): Plan | undefined {
-  const { question, route, words } = business;
+  const { q, route, words } = business;
   const limits = 'restrict\\w*|allowed|permitted|banned|forbidden';
-  if (!route || !has(question, `needs?|needed|requires?d?|${limits}`)) return undefined;
-  const claimed = wordsLike(question, `${limits}|${asking}`);
+  if (!route || !has(q, `needs?|needed|requires?d?|${limits}`)) return undefined;
+  const claimed = wordsLike(q, `${limits}|${asking}`);
   const rest = [...business.rest(claimed).keys()];
   const [first = 0] = rest;
   // "What deposit does it need" names the thing. "I want to supply boots, what do I need" does not.
-  const isAsked =
-    has(question, limits) || /^(what|which|any|an?)$/.test(question.tokens[first - 1]?.text ?? '');
+  const isAsked = has(q, limits) || /^(what|which|any|an?)$/.test(q.tokens[first - 1]?.text ?? '');
   if (!rest.length || rest.length > 3 || !isAsked) return undefined;
-  const subject = rest.map((at) => question.tokens[at]?.surface).join(' ');
+  const subject = rest.map((at) => q.tokens[at]?.surface).join(' ');
   return {
     score: scoreFor(business, confidence.possible, 'a rule that no text of the route has', [
       ...words,
@@ -97,14 +96,14 @@ const vague = new Set(
  * penalties of the route are listed with their acts, and none stands in the title.
  */
 function penalties(business: Business): (Plan & { isExact: boolean }) | undefined {
-  const { question, ctx, named, route, words } = business;
+  const { q, ctx, named, route, words } = business;
   const claimed = wordsLike(
-    question,
+    q,
     `${penaltyWords}|(?:what )?(?:happens )?if|not|how much(?: is)?|pay|naira|amount|caught|${asking}`,
   );
   const rest = business.rest(claimed);
-  const acts = wordsLike(question, '(sell|build|operat|run|import)(e|n?ing)?').map((at) =>
-    conceptOf(question.tokens[at]?.text ?? ''),
+  const acts = wordsLike(q, '(sell|build|operat|run|import)(e|n?ing)?').map((at) =>
+    conceptOf(q.tokens[at]?.text ?? ''),
   );
   const asked = [...rest.values(), ...acts];
   const routes = route ? [route] : named.map((item) => item.route);
@@ -145,29 +144,27 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
 
 /** What the texts say about a rule. All of what was asked has to stand in the reply. */
 function rulePlan(business: Business): Plan | undefined {
-  const { question, open, ctx, named, route, words, isNamed, authorities } = business;
+  const { q, open, ctx, named, route, words, isNamed, authorities } = business;
   const isAmount = asksForAmount(business);
   // A word such as "cylinder" names a route when nothing else does, but the answer is about it.
   const isWeak = named.length > 0 && named.every(({ weight }) => weight < 2);
   // A count of something is a figure, and none of these texts has one.
   if (
-    ((!route || isWeak) && !has(question, matters)) ||
+    ((!route || isWeak) && !has(q, matters)) ||
     // How long a licence lasts depends on the business, and routes/ asks which.
-    (!route && has(question, 'valid') && has(question, 'licen[cs]e to')) ||
+    (!route && has(q, 'valid') && has(q, 'licen[cs]e to')) ||
     has(
-      question,
+      q,
       '(first|next) steps?|number of|how many(?! (times|years|days|hours|months|litres|tonnes|kilograms))',
     )
   )
     return undefined;
   const claimed = wordsLike(
-    question,
+    q,
     `how (?:much|long|soon|often)(?: is)?|how(?= (?:far|near|close))|how many (?=times|years|days|hours)|why|when|still|counts?|know|enough|more than|less than|above|over|below|another|between|minimum|(?:new |another )owner|${asking}`,
   );
   const rest = business.rest(claimed);
-  const quantity = quantitiesIn(question).find(({ unit }) =>
-    /^(tonnes|kilograms|litres)$/.test(unit),
-  );
+  const quantity = quantitiesIn(q).find(({ unit }) => /^(tonnes|kilograms|litres)$/.test(unit));
   quantity?.tokens.forEach((at, index) =>
     index ? rest.delete(at) : rest.set(at, quantityOf(quantity.unit)),
   );
@@ -175,10 +172,10 @@ function rulePlan(business: Business): Plan | undefined {
   const isVague = (concept: string) =>
     vague.has(concept) || (authorities.length > 0 && concept === conceptOf('register'));
   if (!rest.size || (!named.length && [...rest.values()].every(isVague))) return undefined;
-  const conceptAt = (at: number) => conceptOf(question.tokens[at]?.text ?? '');
+  const conceptAt = (at: number) => conceptOf(q.tokens[at]?.text ?? '');
   const names = named.flatMap(({ tokens }) => tokens.map(conceptAt));
   // "Small", "shop": free words, but of two texts that fit alike the one that has them is meant.
-  const others = question.tokens.flatMap(({ index, text }) =>
+  const others = q.tokens.flatMap(({ index, text }) =>
     rest.has(index) || smallWords.has(text) ? [] : conceptAt(index),
   );
   const all = search(
@@ -191,7 +188,7 @@ function rulePlan(business: Business): Plan | undefined {
     ({ text, isCondition, passage: { authority } }) =>
       // "The fire service will not accept the site" is a reason not to start, and no fact that
       // "will the fire service accept my site" asks for.
-      (!isCondition || !has(question, asksForFact)) &&
+      (!isCondition || !has(q, asksForFact)) &&
       (!isAmount || /[₦%]|US\$|refund|Central Bank/i.test(text)) &&
       // A permit of another regulator than the one in the question.
       (!authority || !authorities.length || authorities.some((name) => authority.includes(name))),
@@ -218,10 +215,7 @@ function rulePlan(business: Business): Plan | undefined {
   if (left > 3 || (left && (!isNamed || has(open, 'how (many|much|far|often|long|soon)|why'))))
     return undefined;
   // A quantity that the text says nothing about would be lost without a word.
-  if (
-    left &&
-    [...rest].some(([at]) => question.tokens[at]?.number !== undefined && !covered.includes(at))
-  )
+  if (left && [...rest].some(([at]) => q.tokens[at]?.number !== undefined && !covered.includes(at)))
     return undefined;
   const told = shown.map(({ text }) => text).join(' ');
   const compared = quantity && limitIn(quantity, told);

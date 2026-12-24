@@ -17,12 +17,12 @@ export function settledView(
 }
 
 /** Which spans of a question are ruled out: June in "2025 except June". */
-export function refuted(question: TaggedQuestion): {
+export function refuted(q: TaggedQuestion): {
   isAsked: (span: Span) => boolean;
   /** The words that rule out one of these spans. An intent has to use them. */
   negating: (spans: readonly Span[]) => Span[];
 } {
-  const polarity = spansOf(question, 'polarity');
+  const polarity = spansOf(q, 'polarity');
   const excluded = new Set(polarity.flatMap(({ value }) => value.negates));
   return {
     isAsked: ({ tokens }) => !tokens.some((token) => excluded.has(token)),
@@ -53,18 +53,18 @@ export const areListed = (
 
 /** "How many" right before something that is counted: "how many active rigs". */
 export const countWords = (
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   uses: readonly Span[],
   { measure }: SeriesView,
 ): Span[] =>
   ['count', 'days'].includes(measure.quantity)
-    ? spansOf(question, 'question').filter(
+    ? spansOf(q, 'question').filter(
         (span) =>
           span.value.word === 'how-many' &&
           uses.some(
             (used) =>
               used.type === 'measure' &&
-              (used.start === span.end || question.tokens[span.end]?.text === 'drilling'),
+              (used.start === span.end || q.tokens[span.end]?.text === 'drilling'),
           ),
       )
     : [];

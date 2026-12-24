@@ -16,10 +16,10 @@ const entityKinds: readonly EntityKind[] = [
 ];
 
 const entities: Tagger = {
-  tag(question, ctx) {
-    const isName = checkerFor(question, ctx);
-    const families = familiesIn(question, ctx).filter(({ tokens }) => isName(rangeOf(tokens)));
-    const matches = ctx.lexicon.find(question, entityKinds).flatMap((match): Match[] => {
+  tag(q, ctx) {
+    const isName = checkerFor(q, ctx);
+    const families = familiesIn(q, ctx).filter(({ tokens }) => isName(rangeOf(tokens)));
+    const matches = ctx.lexicon.find(q, entityKinds).flatMap((match): Match[] => {
       if (!isName(match)) return [];
       // "Afam power station" is a short name of one record, and fits another one as well.
       const isShared = families.some(({ tokens }) =>
@@ -29,7 +29,7 @@ const entities: Tagger = {
       return [{ ...match, entries }];
     });
     const names = longestNames(matches, entityKinds).map(({ kind, ids, start, end, options }) =>
-      spanOf(question, 'entity', range(start, end), { kind, ids }, options),
+      spanOf(q, 'entity', range(start, end), { kind, ids }, options),
     );
     const assets = names.filter(({ value }) => value.kind === 'asset');
     return [
@@ -38,7 +38,7 @@ const entities: Tagger = {
         .filter(({ tokens }) =>
           assets.every((span) => !tokens.every((index) => span.tokens.includes(index))),
         )
-        .map(({ ids, tokens }) => spanOf(question, 'entity', tokens, { kind: 'asset', ids })),
+        .map(({ ids, tokens }) => spanOf(q, 'entity', tokens, { kind: 'asset', ids })),
     ];
   },
   // "Soku" is a town too, and a gas plant is what the site has there.
@@ -65,10 +65,10 @@ const papers =
 const verbs = /^(am|was|want|need|have|had|do|will|would|can|could|should|live|work|own|run|plan)$/;
 
 /** Tells whether words that are a name elsewhere are a name in this question. */
-function checkerFor(question: Question, { lexicon }: Context) {
-  const { tokens } = question;
-  const isName = nameChecker(question);
-  const states = lexicon.find(question, ['state']);
+function checkerFor(q: Question, { lexicon }: Context) {
+  const { tokens } = q;
+  const isName = nameChecker(q);
+  const states = lexicon.find(q, ['state']);
   const capitalsMatter = hasOrdinaryCapitals(tokens);
   return ({ start, end }: { start: number; end: number }): boolean => {
     const [last, next] = [tokens[end - 1], tokens[end]];

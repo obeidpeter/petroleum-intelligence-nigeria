@@ -9,7 +9,7 @@ import { namedRecords } from '../named.ts';
 import { asksMeaning, mannerOf } from '../passages.ts';
 
 export interface Request {
-  question: TaggedQuestion;
+  q: TaggedQuestion;
   /** The glossary terms that it names, each once, in order. */
   terms: readonly Term[];
   /** "What does X mean", "define X": nothing but the meaning is asked for. */
@@ -53,10 +53,10 @@ const termsByName = oncePer(
     ),
 );
 
-export function read(question: TaggedQuestion, ctx: Context): Request {
-  const { tokens } = question;
+export function read(q: TaggedQuestion, ctx: Context): Request {
+  const { tokens } = q;
   const text = (index: number) => tokens[index]?.text ?? '';
-  const sector = new Set([...sectorIn(tokens), ...mannerOf(question)]);
+  const sector = new Set([...sectorIn(tokens), ...mannerOf(q)]);
   const terms = new Map<string, Term>();
   const add = (id: string, surface: string, at: readonly number[]) => {
     const known = terms.get(id);
@@ -98,8 +98,8 @@ export function read(question: TaggedQuestion, ctx: Context): Request {
       add(two.id, written(after), after);
     }
   // A depot is a layer of the map and a word of the glossary.
-  const inGlossary = namesOfKind(question, 'term');
-  for (const named of namedRecords(question, ctx)) {
+  const inGlossary = namesOfKind(q, 'term');
+  for (const named of namedRecords(q, ctx)) {
     const span = inGlossary.find(({ tokens: at }) => at.join() === named.tokens.join()) ?? named;
     if (span.tokens.every((index) => sector.has(index))) continue;
     // An institution has a term too: "what is NUPRC" and "the work of NUPRC".
@@ -120,9 +120,9 @@ export function read(question: TaggedQuestion, ctx: Context): Request {
   )
     end++;
   return {
-    question,
+    q,
     terms: [...terms.values()],
-    isExplicit: asksMeaning(question),
+    isExplicit: asksMeaning(q),
     isWhatIs: tokens.some(
       ({ index, text: word }) =>
         index < start && word === 'what' && /^(is|are)$/.test(text(index + 1)),

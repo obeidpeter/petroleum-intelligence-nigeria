@@ -58,10 +58,10 @@ const mayOwn: readonly SpanType[] = ['period', 'place', 'entity', 'measure', 'to
 
 /** Works out what a question would lose if the intent with this score answered it. */
 export function account(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   { uses, words = [], loose }: Pick<Score, 'uses' | 'words' | 'loose'>,
 ): Account {
-  const { tokens, spans } = question;
+  const { tokens, spans } = q;
   const spansAt = byToken(spans);
   const usesAt = byToken(uses);
   const used = new Set([...uses.flatMap((span) => span.tokens), ...words]);
@@ -134,14 +134,14 @@ export function account(
       const span = own.flatMap(({ index }) => spansAt(index)).find((item) => !item.optional);
       return {
         tokens: own,
-        surface: surfaceOf(question, own),
+        surface: surfaceOf(q, own),
         obstacle: items[0]?.verdict as Obstacle,
         ...(span ? { span } : {}),
       };
     }),
     notUsed: inGroups(judged.filter((item) => item.verdict === null)).map((items) =>
       surfaceOf(
-        question,
+        q,
         items.map((item) => item.token),
       ),
     ),

@@ -69,25 +69,25 @@ const eventNotes = (event: Entity.Event): string[] => [
 
 /** Every event with the name that the question uses, the next one first. */
 export function eventReply(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   /** Undefined when the question speaks of the events in words of its own. */
   passage: Passage | undefined,
   spokenIds: readonly string[],
   ctx: Context,
 ): Reply | undefined {
   const { data, now } = ctx;
-  const score = passage ? stepFor(passage, question) : confidence.certain;
-  const isNamed = !passage || !!sharedNames(question, passage);
-  const ids = (passage && sharedNames(question, passage)) ?? spokenIds;
+  const score = passage ? stepFor(passage, q) : confidence.certain;
+  const isNamed = !passage || !!sharedNames(q, passage);
+  const ids = (passage && sharedNames(q, passage)) ?? spokenIds;
   const named = data.calendar.filter(({ id }) => ids.includes(id));
   const events = named
     .map((event) => ({ event, day: nextDates(event, now)[0]?.lastSafeDay ?? '9999' }))
     .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
     .map(({ event }) => event);
   const [first] = events;
-  const asked = askedTime(question, now);
-  const taken = score && (passage ? takenIn(question, passage, ctx, asked?.words) : { words: [] });
-  const { tokens } = question;
+  const asked = askedTime(q, now);
+  const taken = score && (passage ? takenIn(q, passage, ctx, asked?.words) : { words: [] });
+  const { tokens } = q;
   // "The 2027 licensing round" is not the round of 2026.
   const year = /^20\d\d/.exec(first?.title ?? '')?.[0];
   const isOtherYear = tokens.some(
@@ -95,12 +95,12 @@ export function eventReply(
       /^20\d\d$/.test(text) && text !== year && passage?.titled.includes(index + 1),
   );
   // What lies behind is not in the calendar.
-  const isPast = !!passage && /^when (was|were|did)\b/.test(wordsOf(question));
+  const isPast = !!passage && /^when (was|were|did)\b/.test(wordsOf(q));
   /** "How do I change the name on my licence" asks for no date, so words in common are chance. */
   const isAboutTime = tokens.some(({ text }) => timing.test(text));
   if (!first || !taken || isPast || (year && isOtherYear)) return undefined;
   /** "How long does a licence last": a date that has the word "licence" in it is no length. */
-  const isLength = /\bhow long .*\b(lasts?|valid)\b/.test(wordsOf(question));
+  const isLength = /\bhow long .*\b(lasts?|valid)\b/.test(wordsOf(q));
   if ((!isAboutTime || isLength) && !isNamed) return undefined;
   const wantsNext = tokens.some(({ text }) => text === 'next');
   const wantsEnd = tokens.some(({ text }) =>
@@ -117,7 +117,7 @@ export function eventReply(
       ? /\b[ap]\.m\./.test(text)
       : verb && dayInText.test(text) && text.includes(verb.text.replace(/s$/, '')),
   );
-  const isPenalty = asksPenalty.test(wordsOf(question));
+  const isPenalty = asksPenalty.test(wordsOf(q));
   const penaltyIn = ({ text }: Entity.Event) =>
     sentencesOf(text).find((sentence) => saysPenalty.test(sentence));
   if (isPenalty && !events.every(penaltyIn)) return undefined;
@@ -125,7 +125,7 @@ export function eventReply(
     tokens[0]?.text === 'who' || tokens.some(({ text }) => /^(who|whom)$/.test(text));
 
   const blocksFor = (event: Entity.Event): DraftBlock[] => {
-    const own = ownDeadline(event, wordsOf(question), asked, now);
+    const own = ownDeadline(event, wordsOf(q), asked, now);
     const isOpen = own && !own.day && /accounting|licence|sale/.test(event.rule ?? '');
     const main = own?.day
       ? `Due by ${formatDate(own.day)}${own.day < now ? '. That day has passed' : `, ${inDays(daysBetween(now, own.day))}`}.`
@@ -157,7 +157,7 @@ export function eventReply(
     score,
     reason: `${events.length} of the calendar`,
     // A month that the reply passes over is left out of the answer, and stops it.
-    uses: question.spans.filter(
+    uses: q.spans.filter(
       ({ type, optional, tokens: own }) =>
         !optional && (type !== 'period' || !passage || own.some((at) => asked?.words.includes(at))),
     ),
@@ -188,8 +188,8 @@ const timing =
   /^(when|deadline|deadlines|due|date|day|days|next|last|latest|still|open|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
 
 /** "Royalty return" is monthly and yearly. Both are shown, unless a word of the question decides. */
-function sharedNames(question: TaggedQuestion, { record }: Passage): readonly string[] | undefined {
-  for (const span of question.spans)
+function sharedNames(q: TaggedQuestion, { record }: Passage): readonly string[] | undefined {
+  for (const span of q.spans)
     if (span.type === 'entity' && span.value.kind === 'event' && span.value.ids.includes(record.id))
       return span.value.ids;
   return undefined;

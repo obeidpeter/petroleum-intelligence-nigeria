@@ -21,10 +21,10 @@ const kindsAsked: readonly (readonly [RegExp, readonly Entity.Event['kind'][]])[
   [/^(reports?|returns?|filings?|file|submit|send)$/, ['filing', 'publication']],
 ];
 
-export function agendaReply(question: TaggedQuestion, ctx: Context): Reply | undefined {
+export function agendaReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
   const { data, now } = ctx;
-  const { tokens } = question;
-  const asked = askedTime(question, now);
+  const { tokens } = q;
+  const asked = askedTime(q, now);
   const isPlain = tokens.every(
     ({ index, text }) => isAsking(text) || listWords.test(text) || asked?.words.includes(index),
   );
@@ -55,7 +55,7 @@ export function agendaReply(question: TaggedQuestion, ctx: Context): Reply | und
   return {
     score: confidence.certain,
     reason: 'the question asks for the dates of the calendar in a time',
-    uses: question.spans.filter((span) => !span.optional),
+    uses: q.spans.filter((span) => !span.optional),
     words: tokens.map(({ index }) => index),
     draft: {
       kind: 'answer',

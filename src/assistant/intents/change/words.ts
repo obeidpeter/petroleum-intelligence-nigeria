@@ -16,16 +16,16 @@ export interface Time extends Group {
   opening: string;
 }
 
-export function timeOf(question: TaggedQuestion, span: Span<'period'>, view: SeriesView): Time {
+export function timeOf(q: TaggedQuestion, span: Span<'period'>, view: SeriesView): Time {
   const { value, start } = span;
   const months = monthsAskedFor(value, view);
-  const own = question.tokens[start]?.text ?? '';
+  const own = q.tokens[start]?.text ?? '';
   return {
     span,
     months,
     isMonth: /^(month|latest|before-latest)$/.test(value.form),
     name: value.form === 'span' && value.label ? value.label : formatPeriods(months),
-    opening: /^(from|since|over|after)$/.test(own) ? own : wordBefore(question, start),
+    opening: /^(from|since|over|after)$/.test(own) ? own : wordBefore(q, start),
   };
 }
 

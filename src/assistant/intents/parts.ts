@@ -32,41 +32,41 @@ export function partsOf({ tokens }: Question): Token[][] {
 }
 
 /** The words of a part as they were written, without the word that joins it to the one before. */
-const surfaceIn = (question: Question, part: readonly Token[]): string =>
-  surfaceOf(question, part.slice(part.findIndex(({ text }) => !joins.test(text))));
+const surfaceIn = (q: Question, part: readonly Token[]): string =>
+  surfaceOf(q, part.slice(part.findIndex(({ text }) => !joins.test(text))));
 
 /**
  * A message with several questions, as the first one and those after it. Undefined when a part is
  * no question of its own: "in Rivers, what was" and "only crude oil" and "which company" say more
  * about the other part, and it must not be answered without them.
  */
-export function firstOf(question: Question): { first: string; others: string[] } | undefined {
-  const [first, ...others] = partsOf(question);
+export function firstOf(q: Question): { first: string; others: string[] } | undefined {
+  const [first, ...others] = partsOf(q);
   const isQuestion = (part: Token[]) => {
     const [word, ...rest] = part.filter(({ text }) => !joins.test(text));
     return partStart.test(word?.text ?? '') && rest.length > 1;
   };
   return first && isQuestion(first) && others.length && others.every(isQuestion)
-    ? { first: surfaceIn(question, first), others: others.map((part) => surfaceIn(question, part)) }
+    ? { first: surfaceIn(q, first), others: others.map((part) => surfaceIn(q, part)) }
     : undefined;
 }
 
 /** Says which questions of a message a reply leaves out. `answered` has the words it is about. */
 export function notAnswered(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   answered: ReadonlySet<number>,
 ): NonNullable<Draft['blocks']> {
-  const others = partsOf(question)
+  const others = partsOf(q)
     .filter((part) => !part.some(({ index }) => answered.has(index)))
     // "How come?" and "I need it for school" are no questions of their own.
     .filter((part) =>
-      question.spans.some(
+      q.spans.some(
         ({ type, tokens }) =>
           ['measure', 'entity', 'topic'].includes(type) &&
           part.some(({ index }) => tokens.includes(index)),
       ),
     )
-    .map((part) => surfaceIn(question, part));
+    .map((part) => surfaceIn(q, part));
   return others.length ? [leftOut(others)] : [];
 }
 

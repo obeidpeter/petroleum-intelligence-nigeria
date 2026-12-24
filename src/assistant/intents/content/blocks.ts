@@ -25,13 +25,13 @@ const superlative = /^(most|fewest|least)$/;
 const sizeWords =
   /^(big|bigger|biggest|large|larger|largest|size|sizes|small|smaller|smallest|acreage|hectares|km|square|kilomet(er|re)s|km2|sq)$/;
 
-export function blocksReply(question: TaggedQuestion, ctx: Context): Reply | undefined {
-  const { tokens } = question;
+export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
+  const { tokens } = q;
   const { blocks, guide } = ctx.data;
   const [example] = blocks;
   if (!example) return undefined;
   const word = (index: number) => tokens[index]?.text ?? '';
-  const named = namesOfKind(question, 'block');
+  const named = namesOfKind(q, 'block');
   const inName = new Set(named.flatMap((span) => span.tokens));
   const speaksOfBlocks = tokens.some(({ text }) => /^blocks?$/.test(text));
   /** "PPL 261", which is no block of the round. */
@@ -43,7 +43,7 @@ export function blocksReply(question: TaggedQuestion, ctx: Context): Reply | und
   );
   if (!speaksOfBlocks && !named.length && !other) return undefined;
 
-  const asked = terrainsIn(question);
+  const asked = terrainsIn(q);
   const isSize = tokens.some(({ text }) => sizeWords.test(text));
   const understood = tokens.filter(
     ({ index, text }) =>
@@ -68,7 +68,7 @@ export function blocksReply(question: TaggedQuestion, ctx: Context): Reply | und
   ): Reply => ({
     score: confidence.certain,
     reason: `the question is about the blocks of the ${round} licensing round`,
-    ...wholeQuestion(question),
+    ...wholeQuestion(q),
     draft: {
       kind: 'answer',
       ...draft,

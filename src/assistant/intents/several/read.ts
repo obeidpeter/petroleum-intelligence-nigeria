@@ -64,8 +64,8 @@ const sidePhrases = [
 ];
 const addingPhrases = ['plus', 'together', 'altogether', 'put together', 'added to', 'combined'];
 
-export function read(question: TaggedQuestion, ctx: Context): Request | undefined {
-  const asked = askedIn(question);
+export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
+  const asked = askedIn(q);
   if (!asked) return undefined;
   const { measures, periods, operations, units, negations, ruledOut } = asked;
   if (operations.some(({ value }) => notHere.has(value.name))) return undefined;
@@ -75,8 +75,8 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
   const isAboutWords =
     !periods.length &&
     !units.length &&
-    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(wordsOf(question)) &&
-    !question.tokens.some(({ text }) => namesQuantity(text));
+    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(wordsOf(q)) &&
+    !q.tokens.some(({ text }) => namesQuantity(text));
   if (isAboutWords) return undefined;
 
   const minus = takenAway(asked, ctx);
@@ -88,22 +88,22 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
   const times = pairUp(named, periods);
   const parts = times && partsOf(named, times, ctx);
   if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
-  const wanted = inUnits(parts, named, units, countsBefore(question, units).length > 0);
+  const wanted = inUnits(parts, named, units, countsBefore(q, units).length > 0);
   if (!wanted) return undefined;
 
-  const beside = phrasesIn(question, sidePhrases);
+  const beside = phrasesIn(q, sidePhrases);
   // The "combined" of "combined oil" is a part of the name.
-  const adding = phrasesIn(question, addingPhrases).filter(
+  const adding = phrasesIn(q, addingPhrases).filter(
     (at) => !named.some((span) => span.tokens.includes(at)),
   );
   // "Did petrol imports exceed domestic petrol?" and "petrol imports against diesel imports"
-  const above = linksBefore(question, named, ['exceed', 'exceeds', 'exceeded']);
-  const facing = linksBefore(question, named, ['against']);
+  const above = linksBefore(q, named, ['exceed', 'exceeds', 'exceeded']);
+  const facing = linksBefore(q, named, ['against']);
   const task = minus.length
     ? 'minus'
     : above.length || (facing.length && !operations.length)
       ? 'against'
-      : taskOf(question, wanted, operations, adding, ctx);
+      : taskOf(q, wanted, operations, adding, ctx);
   if (!task) return undefined;
   if (task === 'each') divide(wanted, named, operations);
   // "Gas against domestic sales, plus domestic sales as a share of gas": the reply to the first two
@@ -117,14 +117,14 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
   );
   return {
     task,
-    limited: task === 'side' ? limitedIn(question, wanted, named, ctx) : undefined,
+    limited: task === 'side' ? limitedIn(q, wanted, named, ctx) : undefined,
     parts: wanted.filter(({ id }) => !shares.includes(id)),
     shares,
     operations: [
       ...operations.map((span) => span.value),
       ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
     ],
-    isYesNo: isYesNo(question),
+    isYesNo: isYesNo(q),
     uses: [
       ...named,
       ...periods,
@@ -132,9 +132,9 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
       ...units,
       ...negations,
       ...ruledOut,
-      ...countsBefore(question, [...named, ...units]),
+      ...countsBefore(q, [...named, ...units]),
       // "Which month is each for"
-      ...spansOf(question, 'question').filter(
+      ...spansOf(q, 'question').filter(
         ({ start, value }) =>
           beside.includes(start) || (value.word === 'when' && extremesOnly(operations)),
       ),
@@ -144,14 +144,14 @@ export function read(question: TaggedQuestion, ctx: Context): Request | undefine
       ...(task === 'sum' ? adding : []),
       ...(task === 'against'
         ? [
-            ...phrasesIn(question, ['which one']),
+            ...phrasesIn(q, ['which one']),
             ...above,
             ...facing,
-            ...linksBefore(question, named, ['to']),
+            ...linksBefore(q, named, ['to']),
             ...(shares.length ? adding : []),
           ]
         : []),
-      ...linksBefore(question, units, ['to', 'into', 'as']),
+      ...linksBefore(q, units, ['to', 'into', 'as']),
     ],
   };
 }
@@ -234,12 +234,12 @@ const extremesOnly = (operations: readonly Span<'operation'>[]) =>
 
 /** Two names for one figure: "domestic gas flared", "how much of the associated gas was exported". */
 function limitedIn(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   parts: readonly Part[],
   [first, second = first, ...others]: readonly Span<'measure'>[],
   ctx: Context,
 ): string | undefined {
-  const { tokens, original } = question;
+  const { tokens, original } = q;
   const [{ id: a } = { id: '' }, { id: b } = { id: '' }] = parts;
   const between = tokens.slice(first?.end, second?.start).map(({ text }) => text);
   const isOne =
@@ -251,7 +251,7 @@ function limitedIn(
     !others.length &&
     !isPartOf(a, b, ctx) &&
     !isPartOf(b, a, ctx)
-    ? surfaceOf(question, tokens.slice(first?.start, second?.end))
+    ? surfaceOf(q, tokens.slice(first?.start, second?.end))
     : undefined;
 }
 

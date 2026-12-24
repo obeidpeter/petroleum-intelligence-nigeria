@@ -11,7 +11,7 @@ interface Options {
 
 /** Makes a span from the tokens with these indexes. */
 export function spanOf<Type extends SpanType>(
-  question: Question,
+  q: Question,
   type: Type,
   tokens: readonly number[],
   value: SpanValues[Type],
@@ -19,14 +19,9 @@ export function spanOf<Type extends SpanType>(
 ): Span<Type> {
   const indexes = [...new Set(tokens)].sort((a, b) => a - b);
   const [first, last] = [indexes[0], indexes.at(-1)];
-  if (
-    first === undefined ||
-    last === undefined ||
-    !question.tokens[first] ||
-    !question.tokens[last]
-  )
+  if (first === undefined || last === undefined || !q.tokens[first] || !q.tokens[last])
     throw new RangeError(`A ${type} span needs tokens of the question`);
-  const words = indexes.map((index) => question.tokens[index] as Token);
+  const words = indexes.map((index) => q.tokens[index] as Token);
   const resolvedFrom = words.flatMap((word) => word.corrected ?? []);
   return {
     type,
@@ -34,7 +29,7 @@ export function spanOf<Type extends SpanType>(
     start: first,
     end: last + 1,
     tokens: indexes,
-    surface: surfaceOf(question, words),
+    surface: surfaceOf(q, words),
     confidence,
     ...(resolvedFrom.length ? { resolvedFrom } : {}),
     ...(optional ? { optional } : {}),
@@ -47,7 +42,7 @@ export const range = (start: number, end: number): number[] =>
   Array.from({ length: Math.max(0, end - start) }, (_, index) => start + index);
 
 /** The words as the visitor wrote them. Words that stood side by side keep the signs between. */
-export function surfaceOf(question: Question, tokens: readonly Token[]): string {
+export function surfaceOf(q: Question, tokens: readonly Token[]): string {
   let text = '';
   let end: number | undefined;
   let previous: Token | undefined;
@@ -57,9 +52,9 @@ export function surfaceOf(question: Question, tokens: readonly Token[]): string 
     const adjacent = previous !== undefined && token.index === previous.index + 1;
     text +=
       end === undefined
-        ? question.original.slice(token.start, token.end)
-        : (adjacent ? question.original.slice(end, token.start) : ' ') +
-          question.original.slice(token.start, token.end);
+        ? q.original.slice(token.start, token.end)
+        : (adjacent ? q.original.slice(end, token.start) : ' ') +
+          q.original.slice(token.start, token.end);
     end = token.end;
     previous = token;
   }
@@ -78,6 +73,6 @@ export const wordsOf = ({ tokens }: Pick<Question, 'tokens'>): string =>
 
 /** The names of records of one kind. */
 export const namesOfKind = (
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   kind: SpanValues['entity']['kind'],
-): Span<'entity'>[] => spansOf(question, 'entity').filter(({ value }) => value.kind === kind);
+): Span<'entity'>[] => spansOf(q, 'entity').filter(({ value }) => value.kind === kind);

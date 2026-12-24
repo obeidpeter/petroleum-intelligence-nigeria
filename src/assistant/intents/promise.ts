@@ -22,7 +22,7 @@ export function checkPromise(
   name: string,
   { uses, words = [] }: Score,
   draft: Draft,
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   { measures }: Context,
 ): void {
   const { query, results = [], blocks = [] } = draft;
@@ -32,7 +32,7 @@ export function checkPromise(
   if (!isAboutMeasures(draft)) return;
 
   const claimed = new Set([...uses.flatMap((span) => span.tokens), ...words]);
-  for (const span of spansOf(question, 'period'))
+  for (const span of spansOf(q, 'period'))
     demand(
       span.value.form !== 'unread' || !span.tokens.some((token) => claimed.has(token)),
       `it claims "${span.surface}", a time that was not read`,

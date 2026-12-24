@@ -19,14 +19,14 @@ export interface Asked {
  * that is only a part of one, two names that run into each other, a time that cannot be read, a
  * calculation by quarter, or a negation of something else.
  */
-export function askedIn(question: TaggedQuestion): Asked | undefined {
-  const negations = spansOf(question, 'polarity').filter((span) => span.value.negates.length);
+export function askedIn(q: TaggedQuestion): Asked | undefined {
+  const negations = spansOf(q, 'polarity').filter((span) => span.value.negates.length);
   const excluded = new Set(negations.flatMap((span) => span.value.negates));
   const isOut = (span: Pick<Span, 'tokens'>) => span.tokens.some((token) => excluded.has(token));
   const kept = <Type extends SpanType>(type: Type) =>
-    spansOf(question, type).filter((span) => !isOut(span));
+    spansOf(q, type).filter((span) => !isOut(span));
   const ruledOut = (['measure', 'period', 'unit'] as const).flatMap((type): Span[] =>
-    spansOf(question, type).filter(isOut),
+    spansOf(q, type).filter(isOut),
   );
   const isAboutThem = negations.every(({ value: { negates } }) =>
     ruledOut.some((span) => span.tokens.some((token) => negates.includes(token))),
@@ -34,7 +34,7 @@ export function askedIn(question: TaggedQuestion): Asked | undefined {
   const [measures, periods, operations] = [kept('measure'), kept('period'), kept('operation')];
   return isAboutThem &&
     !measures.some(({ value }) => value.partial) &&
-    !runTogether(question, measures, periods) &&
+    !runTogether(q, measures, periods) &&
     !periods.some(({ value }) => value.form === 'unread') &&
     operations.every(({ value }) => (value.by ?? 'month') === 'month')
     ? { measures, periods, operations, units: kept('unit'), ruledOut, negations }
@@ -88,11 +88,8 @@ const runTogether = (
   });
 
 /** "How many" right before one of these: "how many rigs", "how many barrels". */
-export const countsBefore = (
-  question: TaggedQuestion,
-  spans: readonly Span[],
-): Span<'question'>[] =>
-  spansOf(question, 'question').filter(
+export const countsBefore = (q: TaggedQuestion, spans: readonly Span[]): Span<'question'>[] =>
+  spansOf(q, 'question').filter(
     ({ value, end }) => value.word === 'how-many' && spans.some((span) => span.start === end),
   );
 

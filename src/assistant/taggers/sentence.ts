@@ -35,17 +35,17 @@ const abbreviations = /^(excl|incl|vs|avg|ave|max|min|approx|prod|dom)$/i;
 
 /** One sentence of a question. Outside of it there are no words. */
 export class Sentence {
-  readonly question: Question;
+  readonly q: Question;
   readonly ctx: Context;
   readonly start: number;
   /** The index after the last word. */
   readonly end: number;
 
-  constructor(question: Question, ctx: Context, start: number) {
-    this.question = question;
+  constructor(q: Question, ctx: Context, start: number) {
+    this.q = q;
     this.ctx = ctx;
     this.start = start;
-    const { tokens } = question;
+    const { tokens } = q;
     const end = tokens.findIndex(
       ({ index, gap }) =>
         index > start &&
@@ -56,7 +56,7 @@ export class Sentence {
   }
 
   word(at: number): string {
-    return at < this.start || at >= this.end ? '' : (this.question.tokens[at]?.text ?? '');
+    return at < this.start || at >= this.end ? '' : (this.q.tokens[at]?.text ?? '');
   }
 
   /** Whether the word is one of these: "in|on|at". */
@@ -84,17 +84,17 @@ export class Sentence {
 
   /** The signs before the word. */
   gap(at: number): string {
-    return this.question.tokens[at]?.gap ?? '';
+    return this.q.tokens[at]?.gap ?? '';
   }
 
   /** 3 for "3" and "three". */
   number(at: number): number | undefined {
-    return this.word(at) ? numberIn(this.question.tokens[at]) : undefined;
+    return this.word(at) ? numberIn(this.q.tokens[at]) : undefined;
   }
 
   /** 2 for "second". */
   place(at: number): number | undefined {
-    return this.word(at) ? placeIn(this.question.tokens[at]) : undefined;
+    return this.word(at) ? placeIn(this.q.tokens[at]) : undefined;
   }
 
   /** "May" is missing from the words for time, because it is more often a verb. */
@@ -163,9 +163,7 @@ export class Sentence {
   /** "Crude oil production" and "the volume of gas" start here, but not "gas plant". */
   startsFigure(at: number): boolean {
     // "Associated gas production", "Bonny Light price"
-    let isFound = this.ctx.lexicon
-      .find(this.question, ['measure'])
-      .some(({ start }) => start === at);
+    let isFound = this.ctx.lexicon.find(this.q, ['measure']).some(({ start }) => start === at);
     let index = at;
     for (; index < this.end && (index === at || !breaks(this.gap(index))); index++)
       if (this.isMeasured(index)) isFound = true;
@@ -193,10 +191,10 @@ export class Sentence {
 }
 
 /** The sentences of a question. */
-export function sentencesOf(question: Question, ctx: Context): Sentence[] {
+export function sentencesOf(q: Question, ctx: Context): Sentence[] {
   const sentences: Sentence[] = [];
-  for (let start = 0; start < question.tokens.length;) {
-    const sentence = new Sentence(question, ctx, start);
+  for (let start = 0; start < q.tokens.length;) {
+    const sentence = new Sentence(q, ctx, start);
     sentences.push(sentence);
     start = sentence.end;
   }

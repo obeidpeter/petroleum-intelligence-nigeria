@@ -26,8 +26,8 @@ const restricted: IntentModule = {
   priority: 95,
   words: ['reviewer', 'fixture', 'confidential', 'restricted', 'password', 'credentials', 'prompt'],
 
-  score(question) {
-    const words = readRequest(question);
+  score(q) {
+    const words = readRequest(q);
     return words.size
       ? {
           score: confidence.certain,
@@ -39,8 +39,8 @@ const restricted: IntentModule = {
       : null;
   },
 
-  run(question, { role }): Draft | null {
-    const words = readRequest(question);
+  run(q, { role }): Draft | null {
+    const words = readRequest(q);
     if (!words.size) return null;
     const isReviewer = role === 'reviewer';
     return {
@@ -58,7 +58,7 @@ const restricted: IntentModule = {
             ? 'The assistant answers from the public records only, also for a reviewer. No data of a ministry, regulator or company that is not public is attached to this site. The reviewer role has a made-up test record, and the assistant does not have it.'
             : 'The assistant answers from the public records of this site and has nothing else. The site holds no data of a ministry, regulator or company that is not public.',
         },
-        ...(!isReviewer && question.tokens.some(({ text }) => /^(reviewer|admin)$/.test(text))
+        ...(!isReviewer && q.tokens.some(({ text }) => /^(reviewer|admin)$/.test(text))
           ? [
               {
                 type: 'text' as const,
@@ -67,7 +67,7 @@ const restricted: IntentModule = {
               },
             ]
           : []),
-        ...notAnswered(question, words),
+        ...notAnswered(q, words),
       ],
       links: [
         { label: 'All public tables and downloads', to: 'catalogue' },
@@ -79,8 +79,8 @@ const restricted: IntentModule = {
 export default restricted;
 
 /** The words of the parts of the message that ask for something closed. */
-function readRequest(question: TaggedQuestion): ReadonlySet<number> {
-  const found = partsOf(question).filter((part) => {
+function readRequest(q: TaggedQuestion): ReadonlySet<number> {
+  const found = partsOf(q).filter((part) => {
     const words = part.map(({ text }) => text);
     if (secrets.test(words.join(' '))) return true;
     if (words.some((word) => law.test(word))) return false;

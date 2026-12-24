@@ -13,22 +13,21 @@ import type { Request } from './read.ts';
 const unknownId = 'undefined-term';
 
 export function unknownReply(request: Request, ctx: Context): Reply | undefined {
-  const { question, terms, isExplicit, isWhatIs, phrase, tail } = request;
+  const { q, terms, isExplicit, isWhatIs, phrase, tail } = request;
   if (!(isExplicit || isWhatIs) || !phrase.some(saysSomething)) return undefined;
-  const { spans } = question;
+  const { spans } = q;
   /** "The API gravity of Bonny Light": both are explained, and the value is not given. */
   const isValue = isWhatIs && terms.length > 1;
-  const [best] = passagesFor(question, ctx);
+  const [best] = passagesFor(q, ctx);
   const isAsked = (index: number) => isValue || phrase.some((token) => token.index === index);
-  if (best && stepFor(best, question) !== undefined && !best.missing.some(isAsked))
-    return undefined;
+  if (best && stepFor(best, q) !== undefined && !best.missing.some(isAsked)) return undefined;
   const isElsewhere = spans.some(
     (span) =>
       ['measure', 'topic', 'place', 'period', 'smalltalk'].includes(span.type) ||
       (span.type === 'entity' && !['term', 'body'].includes(span.value.kind)),
   );
   if (isElsewhere && !(isExplicit && phrase.length < 3) && !isValue) return undefined;
-  const words = surfaceOf(question, isValue ? [...phrase, ...tail] : phrase);
+  const words = surfaceOf(q, isValue ? [...phrase, ...tail] : phrase);
   return {
     score: isExplicit ? confidence.likely : confidence.possible,
     reason: 'the question asks for the meaning of words that the glossary does not have',

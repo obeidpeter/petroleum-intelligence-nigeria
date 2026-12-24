@@ -31,10 +31,10 @@ interface Marked {
  * The question in sentences. A comma does not end one: "production fell in October, how come?" In
  * "the price of petrol, and what was oil production in June?" the second question starts at "and".
  */
-export function readSentences(question: Question, ctx: Context): Sentence[] {
-  const names = findNames(question, ctx);
+export function readSentences(q: Question, ctx: Context): Sentence[] {
+  const names = findNames(q, ctx);
   const sentences: { text: string; tokens: (readonly number[])[] }[] = [];
-  const { tokens } = question;
+  const { tokens } = q;
   const ends = (at: number) =>
     !tokens[at] ||
     endsSentence(tokens[at]) ||
@@ -76,11 +76,11 @@ export function formless(word: string): string {
 /** Whether a sentence ends before this word. */
 const endsSentence = (token: Token | undefined) => /[.;?!]/.test(token?.gap ?? '');
 
-function findNames(question: Question, ctx: Context): Marked[] {
-  const { tokens } = question;
+function findNames(q: Question, ctx: Context): Marked[] {
+  const { tokens } = q;
   const { layers, companies, mapped } = knownNames(ctx.data);
   const { bodies } = ctx.lexicon;
-  const assets = ctx.lexicon.find(question, ['asset']).map(({ start, end, entries }) => ({
+  const assets = ctx.lexicon.find(q, ['asset']).map(({ start, end, entries }) => ({
     start,
     end,
     marks: [...new Set(entries.map(({ id }) => layers.get(id) ?? ''))],
@@ -89,10 +89,10 @@ function findNames(question: Question, ctx: Context): Marked[] {
   const found: Marked[] = assets.filter(
     (asset) => !assets.some((other) => other !== asset && contains(other, asset)),
   );
-  for (const { start, end, value } of placeTag.tag(question, ctx) as Span<'place'>[])
+  for (const { start, end, value } of placeTag.tag(q, ctx) as Span<'place'>[])
     if (!found.some((asset) => contains(asset, { start, end })))
       found.push({ start, end, marks: [value.kind === 'country' ? 'country' : 'area'] });
-  for (const { start, end, entries } of ctx.lexicon.find(question, ['body']))
+  for (const { start, end, entries } of ctx.lexicon.find(q, ['body']))
     if (entries.some(({ id, by }) => by !== 'id' && bodies.get(id)?.term && id !== 'nnpc'))
       found.push({ start, end, marks: ['regulator'] });
 

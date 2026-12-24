@@ -84,32 +84,31 @@ export const asksForCause = ({ spans, tokens }: TaggedQuestion): boolean =>
   spans.some(isChange);
 
 /** Undefined when a part of the question was not understood, such as the name of a company. */
-export function readChange(question: TaggedQuestion, ctx: Context): ChangeAsked | undefined {
+export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undefined {
   const isAsked =
-    question.spans.some((span) => span.type === 'topic' && span.value.ids[0] === 'causes') ||
-    asksForCause(question);
-  const measures = spansOf(question, 'measure');
+    q.spans.some((span) => span.type === 'topic' && span.value.ids[0] === 'causes') ||
+    asksForCause(q);
+  const measures = spansOf(q, 'measure');
   const ids = new Set(measures.flatMap(({ value }) => value.ids));
   const [id = ''] = ids;
   const view = ctx.measures.get(id);
-  if (!isAsked || ids.size !== 1 || !view?.latest || spansOf(question, 'polarity').length)
+  if (!isAsked || ids.size !== 1 || !view?.latest || spansOf(q, 'polarity').length)
     return undefined;
 
-  const operations = spansOf(question, 'operation').filter(
+  const operations = spansOf(q, 'operation').filter(
     (span) =>
-      isChange(span) ||
-      span.tokens.every((index) => levels.has(question.tokens[index]?.text ?? '')),
+      isChange(span) || span.tokens.every((index) => levels.has(q.tokens[index]?.text ?? '')),
   );
-  const periods = spansOf(question, 'period');
+  const periods = spansOf(q, 'period');
   if (periods.length > 2 || periods.some(({ value }) => value.form === 'unread')) return undefined;
-  const topics = spansOf(question, 'topic').filter(({ value }) => value.ids[0] === 'causes');
-  const uses = [...measures, ...operations, ...periods, ...topics, ...question.spans.filter(isWhy)];
-  const words = question.tokens
+  const topics = spansOf(q, 'topic').filter(({ value }) => value.ids[0] === 'causes');
+  const uses = [...measures, ...operations, ...periods, ...topics, ...q.spans.filter(isWhy)];
+  const words = q.tokens
     .filter(({ text: word }) => causeWords.test(word) || levels.has(word))
     .map(({ index }) => index);
-  if (account(question, { uses, words }).blocking.length) return undefined;
+  if (account(q, { uses, words }).blocking.length) return undefined;
 
-  const years = yearsOf(periods, question);
+  const years = yearsOf(periods, q);
   const ends = monthsOf(periods, operations, view);
   if (!ends) return undefined;
   const claim = operations.flatMap(({ value }) => value.direction ?? [])[0];
@@ -123,7 +122,7 @@ export function readChange(question: TaggedQuestion, ctx: Context): ChangeAsked 
     first?.form === 'month' &&
     second?.form === 'month' &&
     first.month < second.month;
-  const level = question.tokens.flatMap(({ text: word }) => levels.get(word) ?? [])[0];
+  const level = q.tokens.flatMap(({ text: word }) => levels.get(word) ?? [])[0];
   const [only] = periods;
   const year = yearIn(only?.value);
   return {

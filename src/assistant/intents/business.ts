@@ -61,22 +61,22 @@ export interface Quantity {
 }
 
 /** The numbers of a question with their units: "800 kg", "5 million naira", "10". */
-export const quantitiesIn = (question: TaggedQuestion): Quantity[] =>
-  question.tokens.flatMap(({ index }) => {
-    const amount = readAmount(question, index);
+export const quantitiesIn = (q: TaggedQuestion): Quantity[] =>
+  q.tokens.flatMap(({ index }) => {
+    const amount = readAmount(q, index);
     if (!amount) return [];
     const [word = '', ...others] = (amount.unit ?? '').split(' ');
     const scale = { thousand: 1e3, million: 1e6, billion: 1e9 }[word];
     return {
       value: amount.value * (scale ?? 1),
       unit: scale ? others.join(' ') : (amount.unit ?? ''),
-      tokens: question.tokens.slice(index, amount.end).map((token) => token.index),
-      isMore: /than|above|over/.test(question.tokens[index - 1]?.text ?? ''),
+      tokens: q.tokens.slice(index, amount.end).map((token) => token.index),
+      isMore: /than|above|over/.test(q.tokens[index - 1]?.text ?? ''),
     };
   });
 
-export const has = (question: Pick<TaggedQuestion, 'tokens'>, pattern: string): boolean =>
-  wordsLike(question, pattern).length > 0;
+export const has = (q: Pick<TaggedQuestion, 'tokens'>, pattern: string): boolean =>
+  wordsLike(q, pattern).length > 0;
 
 // ---------- Words with the same meaning ----------
 
@@ -254,15 +254,14 @@ export interface NamedRoute {
 }
 
 /** The routes that a question names, in its order. */
-function routesIn(question: TaggedQuestion, { data }: Context): NamedRoute[] {
-  const named: { id: string; weight: number; tokens: number[] }[] = namesOfKind(
-    question,
-    'route',
-  ).flatMap(({ value, tokens }) => value.ids.map((id) => ({ id, weight: 3, tokens: [...tokens] })));
+function routesIn(q: TaggedQuestion, { data }: Context): NamedRoute[] {
+  const named: { id: string; weight: number; tokens: number[] }[] = namesOfKind(q, 'route').flatMap(
+    ({ value, tokens }) => value.ids.map((id) => ({ id, weight: 3, tokens: [...tokens] })),
+  );
   // A company in the question is what a supplier is recognised by.
-  const companies = new Set(namesOfKind(question, 'body').flatMap(({ tokens }) => tokens));
+  const companies = new Set(namesOfKind(q, 'body').flatMap(({ tokens }) => tokens));
   const marked = {
-    tokens: question.tokens.map((token) =>
+    tokens: q.tokens.map((token) =>
       companies.has(token.index) && !regulators.test(token.text)
         ? { ...token, text: '<company>' }
         : token,
@@ -317,15 +316,15 @@ export const yearly = 'every year|yearly|annual(ly)?|each year|comes? back';
 /** "How much gas does a plant sell" asks for a quantity, and not for money. */
 const quantityAsked =
   'how much (cooking )?(gas|lpg|cng|petrol|diesel|fuel|oil|land|storage) (does|do|did|can|could|will|may|should|must)';
-export const asksForAmount = ({ question }: Business): boolean =>
-  (spansOf(question, 'question').some(({ value }) => /^how-much/.test(value.word)) &&
-    !has(question, quantityAsked)) ||
-  has(question, moneyWords);
+export const asksForAmount = ({ q }: Business): boolean =>
+  (spansOf(q, 'question').some(({ value }) => /^how-much/.test(value.word)) &&
+    !has(q, quantityAsked)) ||
+  has(q, moneyWords);
 
 // ---------- One question, read ----------
 
 export interface Business {
-  question: TaggedQuestion;
+  q: TaggedQuestion;
   ctx: Context;
   /**
    * The question without the names of routes and of what somebody supplies, so that "equipment" in
@@ -370,15 +369,15 @@ export function intentFrom(
   words: readonly string[],
   plan: (business: Business) => Plan | undefined,
 ): IntentModule {
-  const plans = oncePer((question: TaggedQuestion) => ({
+  const plans = oncePer((q: TaggedQuestion) => ({
     byContext: new WeakMap<Context, { plan: Plan | undefined }>(),
-    question,
+    q,
   }));
-  const planFor = (question: TaggedQuestion, ctx: Context) => {
-    const { byContext } = plans(question);
+  const planFor = (q: TaggedQuestion, ctx: Context) => {
+    const { byContext } = plans(q);
     let known = byContext.get(ctx);
     if (!known) {
-      const business = read(question, ctx);
+      const business = read(q, ctx);
       byContext.set(ctx, (known = { plan: business && plan(business) }));
     }
     return known.plan;
@@ -386,73 +385,71 @@ export function intentFrom(
   return {
     priority,
     words,
-    score: (question, ctx) => planFor(question, ctx)?.score ?? null,
-    run: (question, ctx) => planFor(question, ctx)?.draft() ?? null,
+    score: (q, ctx) => planFor(q, ctx)?.score ?? null,
+    run: (q, ctx) => planFor(q, ctx)?.draft() ?? null,
   };
 }
 
 /** Undefined for a subject that the site does not cover, another country, or a figure by month. */
-function read(question: TaggedQuestion, ctx: Context): Business | undefined {
+function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   // "Can I sell my LPG licence": the Act has one rule for a transfer.
   if (
     has(
-      question,
+      q,
       '(sell|give|share|lend|refuse|revoke|cancel) (my|our|the|a|his|her) (\\w+ ){0,3}licen[cs]e|licen[cs]e (\\w+ ){0,3}(shared|sold|given|refused|revoked|cancelled)',
     ) &&
-    !has(question, 'refund\\w*|fees?|costs?')
+    !has(q, 'refund\\w*|fees?|costs?')
   )
     return undefined;
-  const topics = spansOf(question, 'topic').flatMap(({ value }) => value.ids);
-  const isValidity = has(question, 'finish|expires?|lasts?|valid|ends?|renew\\w*');
+  const topics = spansOf(q, 'topic').flatMap(({ value }) => value.ids);
+  const isValidity = has(q, 'finish|expires?|lasts?|valid|ends?|renew\\w*');
   if (topics.some((id) => otherTopics.test(id) && !(isValidity && id === 'permit-timelines')))
     return undefined;
   // A figure for a month is never about a route.
-  if (spansOf(question, 'period').some(({ value }) => value.form !== 'latest' && !isLoose(value)))
+  if (spansOf(q, 'period').some(({ value }) => value.form !== 'latest' && !isLoose(value)))
     return undefined;
-  const places = spansOf(question, 'place');
+  const places = spansOf(q, 'place');
   if (places.some(({ value }) => value.kind === 'country' && value.id !== 'nigeria'))
     return undefined;
-  const named = routesIn(question, ctx);
+  const named = routesIn(q, ctx);
   // Who regulates something, and what became of the DPR, are questions about the bodies.
-  if (has(question, `regulat(?:e[sd]?|ing|ors?)${named.length ? '' : '|dpr'}`)) return undefined;
+  if (has(q, `regulat(?:e[sd]?|ing|ors?)${named.length ? '' : '|dpr'}`)) return undefined;
   // "Permit to work" and "petroleum mining lease" are terms of their own, and no permits of a route.
   if (
     !named.length &&
-    (has(question, '(an?|the|between) (oil )?leases?') ||
-      spansOf(question, 'entity').some(({ value }) =>
-        value.ids.some((id) => otherLicences.test(id)),
-      ))
+    (has(q, '(an?|the|between) (oil )?leases?') ||
+      spansOf(q, 'entity').some(({ value }) => value.ids.some((id) => otherLicences.test(id))))
   )
     return undefined;
   // "The LPG price per kg" names a route only by its product. A fee per kilogram is no answer.
   const isProduct = named.every(({ tokens }) =>
-    products.test(tokens.map((at) => question.tokens[at]?.text).join(' ')),
+    products.test(tokens.map((at) => q.tokens[at]?.text).join(' ')),
   );
   if (isProduct && topics.includes('fuel-prices')) return undefined;
   // "The difference between LPG and CNG" is about the products, unless a business is spoken of.
   if (
     isProduct &&
-    has(question, 'differences? between') &&
-    !has(question, `${moneyWords}|start|open|business(?:es)?|routes?|shops?|permits?|licen[cs]es?`)
+    has(q, 'differences? between') &&
+    !has(q, `${moneyWords}|start|open|business(?:es)?|routes?|shops?|permits?|licen[cs]es?`)
   )
     return undefined;
   // What a motorist pays is a price, and no cost of a workshop.
   if (
-    has(question, 'convert(ing)? (my |our |a |the |one )?(cars?|vehicles?|bus|buses|taxi|keke)') &&
-    has(question, `how much|${moneyWords}`)
+    has(q, 'convert(ing)? (my |our |a |the |one )?(cars?|vehicles?|bus|buses|taxi|keke)') &&
+    has(q, `how much|${moneyWords}`)
   )
     return undefined;
   const best = Math.max(0, ...named.map(({ weight }) => weight));
   const leading = named.filter(({ weight }) => weight === best);
-  const isService = wordsLike(question, servicePermit);
+  const isService = wordsLike(q, servicePermit);
   const service = ctx.data.routes.find(({ id }) => id === 'upstream-service-company');
-  const bodies = namesOfKind(question, 'body');
+  const bodies = namesOfKind(q, 'body');
   const namesOf = (isName: (item: NamedRoute) => boolean = () => true) =>
     named.filter(isName).flatMap(({ tokens }) => tokens);
   const isSupplier = named.some(({ route }) => route === service);
   const plain = [
-    ...wordsLike(question, plainWords),
-    ...question.tokens.flatMap(({ text, index }) =>
+    ...wordsLike(q, plainWords),
+    ...q.tokens.flatMap(({ text, index }) =>
       smallWords.has(text) && !loaded.test(text) ? [index] : [],
     ),
     ...places.flatMap(({ tokens }) => tokens),
@@ -463,18 +460,13 @@ function read(question: TaggedQuestion, ctx: Context): Business | undefined {
   ];
   const taken = new Set([
     ...namesOf(({ weight }) => weight > 1),
-    ...wordsLike(
-      question,
-      '(?<=suppl(y|ying) )(?!to |for )\\w+( (?!to |for )\\w+){0,5}(?= (to|for) )',
-    ),
+    ...wordsLike(q, '(?<=suppl(y|ying) )(?!to |for )\\w+( (?!to |for )\\w+){0,5}(?= (to|for) )'),
   ]);
   return {
-    question,
+    q,
     ctx,
     open: {
-      tokens: question.tokens.map((token) =>
-        taken.has(token.index) ? { ...token, text: '·' } : token,
-      ),
+      tokens: q.tokens.map((token) => (taken.has(token.index) ? { ...token, text: '·' } : token)),
     },
     isNamed: taken.size > 0,
     named,
@@ -487,13 +479,13 @@ function read(question: TaggedQuestion, ctx: Context): Business | undefined {
     place: places.find(({ value }) => value.kind !== 'country')?.surface,
     rest: (claimed = [], isName) => {
       const words = [...namesOf(isName), ...plain, ...claimed];
-      const { blocking } = account(question, { uses: [], words });
+      const { blocking } = account(q, { uses: [], words });
       const known = new Set([
         ...words,
         ...blocking.flatMap((item) => item.tokens.map(({ index }) => index)),
       ]);
       // "Report" can be a word of politeness, but not next to a fire.
-      const left = question.tokens.filter(
+      const left = q.tokens.filter(
         ({ index, text }) =>
           !words.includes(index) && (known.has(index) || byStem.has(stemIn(text))),
       );
@@ -516,7 +508,7 @@ const isLoose = (value: Span<'period'>['value']) => value.form === 'unread' || v
  * accounting knows that the reply takes it into account.
  */
 export function scoreFor(
-  { question }: Business,
+  { q }: Business,
   score: number,
   reason: string,
   words: Iterable<number>,
@@ -526,7 +518,7 @@ export function scoreFor(
   return {
     score,
     reason,
-    uses: question.spans.filter(
+    uses: q.spans.filter(
       ({ type, tokens }) => type !== 'measure' && tokens.every((token) => claimed.has(token)),
     ),
     words: [...claimed],
@@ -766,7 +758,7 @@ export const askWhichBusiness = (
     query: { intent: 'route', operation: 'none', measures: [], periods: [], entities: [] },
     options: routes.map(({ name, aliases }) => ({
       label: name,
-      question: `${business.question.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,
+      question: `${business.q.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,
     })),
   }),
 });

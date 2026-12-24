@@ -136,7 +136,7 @@ export function buildLexicon(
   return {
     bodies,
     entries: (kind) => entries.get(kind) ?? [],
-    find: (question, kinds) => find(question, new Set(kinds)),
+    find: (q, kinds) => find(q, new Set(kinds)),
     isKnown(word) {
       if (word.length < 4 || !/^\p{L}+$/u.test(word)) return true;
       const bases = basesOf(word);

@@ -27,20 +27,19 @@ const helpFor: readonly (readonly [act: Act, title: string, reading: string])[] 
   ['courtesy', 'Ask me about petroleum in Nigeria when you are ready', 'No question yet.'],
 ];
 
-const actsIn = (question: TaggedQuestion) =>
-  spansOf(question, 'smalltalk').map((span) => span.value.act);
+const actsIn = (q: TaggedQuestion) => spansOf(q, 'smalltalk').map((span) => span.value.act);
 
 const help: IntentModule = {
   priority: 15,
 
-  score(question) {
-    const uses = spansOf(question, 'smalltalk');
-    if (!uses.length || !isUnderstood(question, { uses })) return null;
+  score(q) {
+    const uses = spansOf(q, 'smalltalk');
+    if (!uses.length || !isUnderstood(q, { uses })) return null;
     return { score: confidence.possible, reason: 'nothing but small talk', uses };
   },
 
-  run(question, ctx): Draft | null {
-    const acts = actsIn(question);
+  run(q, ctx): Draft | null {
+    const acts = actsIn(q);
     const [, title, reading] = helpFor.find(([act]) => acts.includes(act)) ?? [];
     if (!title || !reading) return null;
     return {

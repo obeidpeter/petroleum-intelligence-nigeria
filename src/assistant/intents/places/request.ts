@@ -51,7 +51,7 @@ const common =
   /^(gas|oil|crude|fuel|plants?|power|fields?|petroleum|energy|states?|nigeria|niger)$/;
 
 export function readRequest(reader: Reader, assets: readonly Asset[], isPair: boolean) {
-  const { has, take, question } = reader;
+  const { has, take, q } = reader;
   const { size, stores, daily, amounts, status } = requests;
   const facets = new Set<Facet>();
 
@@ -75,7 +75,7 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
   const asked: string[] = [];
   if (take(requests.when)) {
     facets.add('dates');
-    asked.push(...question.tokens.flatMap(({ text }) => (isEvent.test(text) ? text : [])));
+    asked.push(...q.tokens.flatMap(({ text }) => (isEvent.test(text) ? text : [])));
     take(`${status}|${happens}|planned|expected|will`);
   } else if (!facets.has('capacity') && take(`${status}|${changes}`)) facets.add('status');
 
@@ -97,7 +97,7 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
   const isLoose = told.length > 0;
   for (const { type, tokens, surface } of reader.understood().uses) {
     if (type !== 'place') continue;
-    const known = tokens.map((token) => question.tokens[token]?.text ?? '').filter(isKnown);
+    const known = tokens.map((token) => q.tokens[token]?.text ?? '').filter(isKnown);
     told.push(...known.filter((word) => !common.test(word)));
     // "Bigger than Port Harcourt" is about another place than the record.
     if (!known[0] && !facets.has('location')) missing.push(surface);
@@ -112,10 +112,10 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
       facets.add('details');
     // "Where does it get its gas from" is not answered by the word "gas" alone.
     if (!missing[0] && has('which|what|where') && told.every((word) => common.test(word)))
-      missing.push(question.original);
+      missing.push(q.original);
   } else if (isWho && !facets.size) facets.add('operator');
   // "All refineries but Dangote" is about the others.
-  if (has('but A')) missing.push(question.original);
+  if (has('but A')) missing.push(q.original);
 
   return {
     has,

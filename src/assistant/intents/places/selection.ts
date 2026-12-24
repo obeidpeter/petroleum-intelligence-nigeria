@@ -38,7 +38,7 @@ const forList =
 export type Selection = NonNullable<ReturnType<typeof readSelection>>;
 
 export function readSelection(reader: Reader, names: Names, ctx: Context) {
-  const { has, take, text, question } = reader;
+  const { has, take, text, q } = reader;
   const { assets, layers } = ctx.data;
   // "What is a refinery" asks for a meaning, "who owns NNPC" is not about the map, and "does your
   // map show every depot" is about this site.
@@ -90,9 +90,9 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
   // A record names the company that runs it first. Its first word is what people call it.
   const company =
     (names.B[0]
-      ? question.tokens[names.B[0].start]
+      ? q.tokens[names.B[0].start]
       : isWho &&
-        question.tokens.find(
+        q.tokens.find(
           ({ text: word }) =>
             !/^(all|first|green|general|star|west|universal|nigerian?|african|oriental)$/.test(
               word,
@@ -106,7 +106,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
   const byState = !places[0] && has('(which|what|by|per|each) states?');
   const [, meant = ''] = statuses.find(([words]) => take(words)) ?? [];
   // "The largest" and "refineries by capacity". Without a state, most is said of a size.
-  const extreme = spansOf(question, 'operation').find(({ value }) => /^m(ax|in)$/.test(value.name));
+  const extreme = spansOf(q, 'operation').find(({ value }) => /^m(ax|in)$/.test(value.name));
   const isSize = take('(installed )?(capacit~|sizes?)');
   if (extreme) reader.add(extreme.tokens);
   const size = extreme?.value.name;
@@ -134,7 +134,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
   // And "what does NNPC do" does not ask what NNPC runs.
   const isFacility = kinds.size || isAnyKind || has('o[mp]l \\d+');
   // "How much gas do power plants get" asks for an amount, and not for the plants.
-  if (loose[0] && spansOf(question, 'question').some(({ value }) => value.word === 'how-much'))
+  if (loose[0] && spansOf(q, 'question').some(({ value }) => value.word === 'how-much'))
     return undefined;
   if (!isFacility && (loose[0] || (company && !isWho && !isMap))) return undefined;
   // Words that no record has were not understood.
@@ -175,10 +175,10 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
 }
 
 /** Takes the words that say what happened, and gives what to look for in a record. */
-function dated({ question, take }: Reader): RegExp[] {
+function dated({ q, take }: Reader): RegExp[] {
   const isEvent = new RegExp(`^(${matters.join('|')})`);
   take(`(${matters.join('|')})~|each`);
-  return question.tokens.flatMap(({ text }) => (isEvent.test(text) ? patternOf(text) : []));
+  return q.tokens.flatMap(({ text }) => (isEvent.test(text) ? patternOf(text) : []));
 }
 
 const callOf = ({ operator = '' }: Asset) => operator.toLowerCase().split(/[ ,]/)[0];

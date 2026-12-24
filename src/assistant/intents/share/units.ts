@@ -51,8 +51,8 @@ export interface UnitRequest {
 
 const offeredHere: readonly OperationValue['name'][] = ['mean', 'sum', 'max', 'min', 'list'];
 
-export function readUnits(question: TaggedQuestion, ctx: Context): UnitRequest | undefined {
-  const asked = askedIn(question);
+export function readUnits(q: TaggedQuestion, ctx: Context): UnitRequest | undefined {
+  const asked = askedIn(q);
   if (!asked) return undefined;
   const { measures, periods, operations, units, ruledOut, negations } = asked;
   const [measure, ...others] = measures;
@@ -70,7 +70,7 @@ export function readUnits(question: TaggedQuestion, ctx: Context): UnitRequest |
   const wanted = inWantedUnit(view, unit.value, part.months);
   if (!wanted) return undefined;
 
-  const counting = countsBefore(question, units);
+  const counting = countsBefore(q, units);
   const [operation] = names as Name[];
   return {
     part,
@@ -82,8 +82,8 @@ export function readUnits(question: TaggedQuestion, ctx: Context): UnitRequest |
     isLatest: periods.every(({ value }) => value.form === 'latest'),
     uses: [measure, ...periods, ...operations, ...units, ...ruledOut, ...negations, ...counting],
     words: [
-      ...phrasesIn(question, ['convert', 'converted', 'expressed', 'full number']),
-      ...linksBefore(question, units, ['to', 'into', 'as']),
+      ...phrasesIn(q, ['convert', 'converted', 'expressed', 'full number']),
+      ...linksBefore(q, units, ['to', 'into', 'as']),
     ],
   };
 }

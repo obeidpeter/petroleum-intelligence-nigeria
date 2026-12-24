@@ -60,13 +60,13 @@ const isOtherDay =
   /\b(introduced|created|began|started|start|announced|won|winners?|changed)\b|\bhow (much|many) (?!time|days)|\bwhen did\b/;
 
 /** The events that a question for a day is about. */
-export function eventsSpokenOf(question: TaggedQuestion, now: string): readonly string[] {
-  const words = wordsOf(question);
-  const asked = askedTime(question, now);
+export function eventsSpokenOf(q: TaggedQuestion, now: string): readonly string[] {
+  const words = wordsOf(q);
+  const asked = askedTime(q, now);
   const isAsked =
     asksDate.test(words) || asksPenalty.test(words) || (asked && asksIfInTime.test(words));
   if (!isAsked || isOtherDay.test(words) || /\b20(?!26)\d\d (\w+ )?round\b/.test(words)) return [];
-  const named = spansOf(question, 'entity').flatMap(({ value }) =>
+  const named = spansOf(q, 'entity').flatMap(({ value }) =>
     value.kind === 'event' ? value.ids : [],
   );
   const found = spokenOf.flatMap(([way, ids]) => (way.test(words) ? ids : []));

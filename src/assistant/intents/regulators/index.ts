@@ -10,25 +10,23 @@ import { activities } from './duties.ts';
 import { draftOf, repliesTo, type Asked } from './frames.ts';
 import { roles } from './roles.ts';
 
-function lookUpIn(question: TaggedQuestion, ctx: Context) {
-  const named = spansOf(question, 'entity').flatMap(({ value: { kind, ids }, tokens }) => {
+function lookUpIn(q: TaggedQuestion, ctx: Context) {
+  const named = spansOf(q, 'entity').flatMap(({ value: { kind, ids }, tokens }) => {
     const body = kind === 'body' ? ctx.lexicon.bodies.get(ids[0] ?? '') : undefined;
     return body && roles[body.id] ? [{ body, tokens }] : [];
   });
   const names = new Map(
     named.flatMap(({ body, tokens }) =>
       // The old name of a body that has a new one.
-      tokens.map(
-        (token) => [token, question.tokens[token]?.text === 'firs' ? 'firs' : body.id] as const,
-      ),
+      tokens.map((token) => [token, q.tokens[token]?.text === 'firs' ? 'firs' : body.id] as const),
     ),
   );
-  const found = allPhrases(activities, question).filter(
+  const found = allPhrases(activities, q).filter(
     ({ start, end }) => !range(start, end).some((at) => names.has(at)),
   );
-  const homes = spansOf(question, 'place').filter(({ value }) => value.kind !== 'country');
-  const denials = spansOf(question, 'polarity');
-  const said = saidIn(question, names);
+  const homes = spansOf(q, 'place').filter(({ value }) => value.kind !== 'country');
+  const denials = spansOf(q, 'polarity');
+  const said = saidIn(q, names);
   const asked: Asked = {
     ctx,
     said,
@@ -44,7 +42,7 @@ function lookUpIn(question: TaggedQuestion, ctx: Context) {
   ];
   // "Who handles the tax on petrol" is not two questions.
   if (asked.duties.length > 1 && !/\b(and|or)\b/.test(said.text)) return undefined;
-  return firstUnderstood(question, repliesTo(asked), ({ score = confidence.certain, knows }) => ({
+  return firstUnderstood(q, repliesTo(asked), ({ score = confidence.certain, knows }) => ({
     score,
     reason: 'which body does what',
     uses: [],
@@ -56,9 +54,9 @@ const regulators: IntentModule = {
   priority: 48,
   words: activities.words.filter((word) => word.length > 4),
 
-  score: (question, ctx) => lookUpIn(question, ctx)?.score ?? null,
-  run(question, ctx): Draft | null {
-    const { candidate } = lookUpIn(question, ctx) ?? {};
+  score: (q, ctx) => lookUpIn(q, ctx)?.score ?? null,
+  run(q, ctx): Draft | null {
+    const { candidate } = lookUpIn(q, ctx) ?? {};
     return candidate ? draftOf(candidate, ctx) : null;
   },
 };

@@ -37,9 +37,9 @@ const emptyQuery = (measures: string[] = []): ParsedQuery => ({
 });
 
 /** The measures that the question names without doubt. */
-const measuresIn = (question: TaggedQuestion): string[] =>
+const measuresIn = (q: TaggedQuestion): string[] =>
   unique(
-    spansOf(question, 'measure').flatMap(({ value }) =>
+    spansOf(q, 'measure').flatMap(({ value }) =>
       value.ids.length === 1 && !value.partial ? value.ids : [],
     ),
   );
@@ -56,12 +56,12 @@ const isRead = ({ span }: LeftOver): boolean =>
  * the site does not have: "diesel exports".
  */
 export function refuse(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   all: readonly LeftOver[],
   ctx: Context,
   lacking?: readonly Token[],
 ): Draft {
-  const measures = measuresIn(question);
+  const measures = measuresIn(q);
   const isLacking = lacking !== undefined && !measures.length;
   const strange = all.filter((item) => !isRead(item));
   const blocking = strange.length ? strange : all;
@@ -86,7 +86,7 @@ export function refuse(
   return {
     kind: 'not_covered',
     title: isLacking
-      ? noFigureFor(surfaceOf(question, lacking))
+      ? noFigureFor(surfaceOf(q, lacking))
       : isOnlyDays
         ? 'The figures are for whole months'
         : strange.length
@@ -129,21 +129,21 @@ export function refuse(
                   ...(isAboutPrice ? [priceOrStock] : []),
                 ].join(' '),
               },
-              ...understood(question, blocking),
+              ...understood(q, blocking),
             ]),
       ...whatToAsk(
-        isLacking ? closestTo(question) : measures,
+        isLacking ? closestTo(q) : measures,
         ctx,
         day && !another ? dayIn(day)?.month : undefined,
       ),
     ],
-    links: linksToNamed(question, ctx),
+    links: linksToNamed(q, ctx),
   };
 }
 
 /** What the site has about the same product or the same activity. */
-const closestTo = (question: TaggedQuestion): string[] =>
-  unique(spansOf(question, 'measure').flatMap(({ value }) => value.ids)).slice(0, 5);
+const closestTo = (q: TaggedQuestion): string[] =>
+  unique(spansOf(q, 'measure').flatMap(({ value }) => value.ids)).slice(0, 5);
 
 /** What a day, a week or a part of a month says, when that is what stood in the way. */
 const dayIn = ({ span }: LeftOver) =>
@@ -188,10 +188,10 @@ function whatToAsk(
 }
 
 /** For a word that is misspelt and could be several others: the question again with each of them. */
-export function askWhichWord(question: TaggedQuestion): Draft | undefined {
-  const token = question.tokens.find((item) => item.candidates);
+export function askWhichWord(q: TaggedQuestion): Draft | undefined {
+  const token = q.tokens.find((item) => item.candidates);
   if (!token?.candidates) return undefined;
-  const { original } = question;
+  const { original } = q;
   const options = token.candidates.slice(0, 4).map((word): Option => ({
     label: word,
     question: original.slice(0, token.start) + word + original.slice(token.end),
@@ -206,8 +206,8 @@ export function askWhichWord(question: TaggedQuestion): Draft | undefined {
 }
 
 /** For a question that no intent wanted, although nothing in it was left out. */
-export function notUnderstood(question: TaggedQuestion, ctx: Context): Draft {
-  const { blocking } = account(question, { uses: [] });
+export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
+  const { blocking } = account(q, { uses: [] });
   if (!blocking.length)
     return {
       kind: 'help',
@@ -216,14 +216,14 @@ export function notUnderstood(question: TaggedQuestion, ctx: Context): Draft {
       query: emptyQuery(),
     };
   const words = blocking.flatMap(({ tokens }) => tokens);
-  const measures = measuresIn(question);
-  const known = question.spans.filter(
+  const measures = measuresIn(q);
+  const known = q.spans.filter(
     ({ type }: Span) => !['question', 'operation', 'polarity'].includes(type),
   );
   return {
     kind: 'not_covered',
     title: 'No answer was found',
-    reading: `This site has no answer that fits ${quote(surfaceOf(question, words))}.`,
+    reading: `This site has no answer that fits ${quote(surfaceOf(q, words))}.`,
     query: emptyQuery(measures),
     blocks: [
       {
@@ -235,6 +235,6 @@ export function notUnderstood(question: TaggedQuestion, ctx: Context): Draft {
       },
       ...whatToAsk(measures, ctx),
     ],
-    links: linksToNamed(question, ctx),
+    links: linksToNamed(q, ctx),
   };
 }

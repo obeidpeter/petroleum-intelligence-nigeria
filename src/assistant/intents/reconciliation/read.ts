@@ -45,11 +45,11 @@ const around =
 
 /** Undefined when the question is not about the figures themselves, or was not understood. */
 export function readRequest(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   ctx: Context,
 ): (Score & { run: Answer }) | undefined {
-  const { spans, tokens } = question;
-  const periods = spansOf(question, 'period');
+  const { spans, tokens } = q;
+  const periods = spansOf(q, 'period');
   const period = periods[0]?.value;
   const month = period?.form === 'month' ? period.month : undefined;
   const year = period?.form === 'span' ? /^20\d\d$/.exec(period.label ?? '')?.[0] : undefined;
@@ -72,13 +72,13 @@ export function readRequest(
   const has = (words: string) => says(text, words);
   const isYesNo = /^(is|are|was|were|do|does|did|has|have) /.test(text);
   const allows = (names: string) =>
-    spansOf(question, 'operation').every(({ value }) => says(names, value.name));
+    spansOf(q, 'operation').every(({ value }) => says(names, value.name));
   const amounts = amountsIn(
-    question,
+    q,
     periods.flatMap((span) => span.tokens),
   );
   const [amount, another, ...more] = amounts;
-  const measures = spansOf(question, 'measure');
+  const measures = spansOf(q, 'measure');
   const ids = [...new Set(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)))];
   // "Did Nigeria produce 1.7 million barrels a day" is about oil and condensate.
   const isBarrels = readUnit(amount?.unit ?? '')?.substance === 'liquid';
@@ -119,14 +119,14 @@ export function readRequest(
   // "What is reconciliation?" next to the question is for the glossary, which explains both.
   if (has('what (is|are|does|do) (an? |the )?(reconcil\\w+|provisional|revised)'))
     score = confidence.possible;
-  return account(question, { uses, words }).blocking.length
+  return account(q, { uses, words }).blocking.length
     ? undefined
     : { run, uses, words, score, reason: 'figures themselves' };
 
   function find(): Answer | undefined {
     if (amount?.unit && another?.unit && !more.length && !ids.length && !period)
       return has('same|equals?|equivalent')
-        ? () => equal(amount, another, linksToNamed(question, ctx), ctx)
+        ? () => equal(amount, another, linksToNamed(q, ctx), ctx)
         : undefined;
 
     const sum = ctx.data.balances.find(

@@ -21,8 +21,8 @@ const several: IntentModule = {
   priority: 75,
   words: ['both', 'each', 'together', 'altogether', 'plus'],
 
-  score(question: TaggedQuestion, ctx): Score | null {
-    const request = read(question, ctx);
+  score(q: TaggedQuestion, ctx): Score | null {
+    const request = read(q, ctx);
     if (!request) return null;
     const { uses, words, parts, task } = request;
     return {
@@ -33,8 +33,8 @@ const several: IntentModule = {
     };
   },
 
-  run(question, ctx): Draft | null {
-    const request = read(question, ctx);
+  run(q, ctx): Draft | null {
+    const request = read(q, ctx);
     const draft = request && byTask[request.task](request, ctx);
     if (!draft) return null;
     const { query } = draft;

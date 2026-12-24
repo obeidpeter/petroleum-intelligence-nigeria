@@ -39,10 +39,10 @@ const confidence = { name: 1, loose: 0.9, id: 0.4, part: 0.4 };
 const measureTagger: Tagger = {
   words: ['separately', 'respectively', 'individually', 'share', 'proportion', 'percentage'],
 
-  tag(question, ctx) {
+  tag(q, ctx) {
     const names = measureNames(ctx);
-    const words = new Words(question);
-    const found = [...fullNames(question, ctx, names), ...looseNames(words, names)].filter(
+    const words = new Words(q);
+    const found = [...fullNames(q, ctx, names), ...looseNames(words, names)].filter(
       // findShares() knows whether the words after "share of" are the part or the whole.
       ({ tokens: [at = 0] }) => !shareWords.has(words.text(at)) || words.text(at + 1) !== 'of',
     );
@@ -52,16 +52,16 @@ const measureTagger: Tagger = {
       words,
     );
     readings = joinInAndExclusions(readings, words, ctx);
-    readings = decideApart(readings, words, names, question, ctx);
+    readings = decideApart(readings, words, names, q, ctx);
     readings = findShares(addPartsOfNames(readings, words, names), words, ctx);
-    return readings.map((reading) => toSpan(question, reading));
+    return readings.map((reading) => toSpan(q, reading));
   },
 };
 export default measureTagger;
 
-function toSpan(question: Question, { ids, tokens, by }: Reading): Span<'measure'> {
+function toSpan(q: Question, { ids, tokens, by }: Reading): Span<'measure'> {
   const value: MeasureValue = { ids, ...(by === 'part' ? { partial: true } : {}) };
-  return spanOf(question, 'measure', tokens, value, { confidence: confidence[by] });
+  return spanOf(q, 'measure', tokens, value, { confidence: confidence[by] });
 }
 
 /** The words of a question by what they are to a measure. */
@@ -114,12 +114,12 @@ const comparingWords = new Set(['most', 'least', 'more', 'less', 'highest', 'low
 
 // ---------- Names ----------
 
-function fullNames(question: Question, { lexicon }: Context, names: MeasureNames): Reading[] {
+function fullNames(q: Question, { lexicon }: Context, names: MeasureNames): Reading[] {
   const matches = lexicon
-    .find(question, ['measure'])
+    .find(q, ['measure'])
     .filter(({ start, end }) =>
       range(start, end).every(
-        (at) => question.tokens[at]?.text !== 'share' || isPartOfWhole(question.tokens, at),
+        (at) => q.tokens[at]?.text !== 'share' || isPartOfWhole(q.tokens, at),
       ),
     );
   const readings = matches.map(({ start, end, entries }): Reading => {
@@ -132,7 +132,7 @@ function fullNames(question: Question, { lexicon }: Context, names: MeasureNames
       by: byId ? 'id' : 'name',
     };
   });
-  question.tokens.forEach(({ text }, index) => {
+  q.tokens.forEach(({ text }, index) => {
     const ids = names.bare.get(text);
     const known = readings.find(({ tokens }) => tokens.length === 1 && tokens[0] === index);
     if (!ids || known?.by === 'name') return;

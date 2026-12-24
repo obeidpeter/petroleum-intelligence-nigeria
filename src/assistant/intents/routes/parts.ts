@@ -26,8 +26,8 @@ import {
 import { linesOf, sayFee } from '../fee-lines.ts';
 
 /** The permits of the business in the question: a CNG workshop and a station have their own. */
-export function permitsOf({ permits }: Route, { question }: Business): Permits {
-  const words = wordsOf(question);
+export function permitsOf({ permits }: Route, { q }: Business): Permits {
+  const words = wordsOf(q);
   const other = /workshop|conver[ts]/.test(words)
     ? 'Station: '
     : /station|refuel/.test(words)
@@ -187,7 +187,7 @@ export function giver(route: Route, permits: Permits, business: Business): Draft
   const main = permits.filter(isMain);
   const bodies = bodiesOf(main);
   // "Who approves truck calibration" is about the permit whose title says so.
-  const words = business.question.tokens.map(({ text }) => conceptOf(text));
+  const words = business.q.tokens.map(({ text }) => conceptOf(text));
   const fit = ({ title }: Permit) => {
     const own = conceptsIn(title);
     return words.filter((word) => own.has(word)).length;

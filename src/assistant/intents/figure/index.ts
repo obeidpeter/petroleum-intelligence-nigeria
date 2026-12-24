@@ -44,33 +44,33 @@ const figureIntent: IntentModule = {
   priority: 50,
   words: [...statusWords],
 
-  score(question, ctx): Score | null {
-    const request = read(question);
+  score(q, ctx): Score | null {
+    const request = read(q);
     if (!request) return null;
     const { measure, period, uses } = request;
     const view = settledView(measure, ctx);
-    if (view && !period && isDefinition(question)) return null;
+    if (view && !period && isDefinition(q)) return null;
     return {
       score: !view ? confidence.weak : period ? confidence.certain : confidence.likely,
       reason: view
         ? `one measure and ${period ? 'one month' : 'no period, so the latest month'}`
         : 'a month or an unclear measure, so it can only ask back',
-      uses: [...uses, ...(view ? countWords(question, uses, view) : [])],
+      uses: [...uses, ...(view ? countWords(q, uses, view) : [])],
       words: [
-        ...statusWordsIn(question, request, view),
-        ...(view && measure ? unitWords(question, measure, view) : []),
+        ...statusWordsIn(q, request, view),
+        ...(view && measure ? unitWords(q, measure, view) : []),
       ],
     };
   },
 
-  run(question, ctx): Draft | null {
-    const request = read(question);
+  run(q, ctx): Draft | null {
+    const request = read(q);
     if (!request) return null;
     const view = settledView(request.measure, ctx);
     if (!view) return askWhichMeasure(request, ctx);
     const draft = answer(view, request, ctx);
     // "The volume of petrol in stock"
-    const isVolume = question.tokens.some(({ text }) => /^volumes?$/.test(text));
+    const isVolume = q.tokens.some(({ text }) => /^volumes?$/.test(text));
     return isVolume && view.measure.unit === 'days'
       ? { ...draft, title: `No volume is published. ${draft.title}` }
       : draft;
@@ -79,11 +79,11 @@ const figureIntent: IntentModule = {
 export default figureIntent;
 
 /** Undefined when the question needs more than one figure, or another intent. */
-function read(question: TaggedQuestion): Request | undefined {
-  const { isAsked, negating } = refuted(question);
-  const periods = spansOf(question, 'period');
+function read(q: TaggedQuestion): Request | undefined {
+  const { isAsked, negating } = refuted(q);
+  const periods = spansOf(q, 'period');
   const [period, ...morePeriods] = periods.filter(isAsked);
-  const [measure, ...moreMeasures] = spansOf(question, 'measure');
+  const [measure, ...moreMeasures] = spansOf(q, 'measure');
   if (moreMeasures.length || morePeriods.length || (!measure && !period)) return undefined;
   // "Everything but gas" asks for the others.
   if (measure && !isAsked(measure)) return undefined;
@@ -96,14 +96,14 @@ function read(question: TaggedQuestion): Request | undefined {
     return undefined;
   const total =
     measure && asked
-      ? spansOf(question, 'operation').find(
+      ? spansOf(q, 'operation').find(
           (span) => span.value.name === 'sum' && span.end === measure.start,
         )
       : undefined;
   // "How much is a barrel of oil" asks for the price, and the price is what is shown.
   const priceAsked =
     measure?.value.ids.join() === 'price-crude'
-      ? spansOf(question, 'question').filter(({ value }) => value.word === 'how-much-is')
+      ? spansOf(q, 'question').filter(({ value }) => value.word === 'how-much-is')
       : [];
   return {
     ...(measure ? { measure } : {}),

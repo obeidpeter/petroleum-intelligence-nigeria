@@ -35,18 +35,12 @@ const denialWords = phraseList<Kind>([
 
 const polarity: Tagger = {
   words: denialWords.words.filter((word) => word.length > 3),
-  tag: (question, ctx) =>
-    sentencesOf(question, ctx).flatMap((sentence) =>
+  tag: (q, ctx) =>
+    sentencesOf(q, ctx).flatMap((sentence) =>
       sentence.indexes().flatMap((at) => {
-        const found = read(question, sentence, at);
+        const found = read(q, sentence, at);
         return found
-          ? spanOf(
-              question,
-              'polarity',
-              found.own,
-              found.value,
-              found.isEmpty ? { optional: true } : {},
-            )
+          ? spanOf(q, 'polarity', found.own, found.value, found.isEmpty ? { optional: true } : {})
           : [];
       }),
     ),
@@ -60,7 +54,7 @@ interface Negation {
   isEmpty?: true;
 }
 
-function read(question: Question, sentence: Sentence, at: number): Negation | undefined {
+function read(q: Question, sentence: Sentence, at: number): Negation | undefined {
   const { start } = sentence;
   const word = (index: number) => sentence.word(index);
   if (word(at) === 'not') {
@@ -97,7 +91,7 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
     return { own: [at], value: { negates: [at + 1] } };
   // In "everything but gas" the phrase begins before the word that leaves something out.
   const phrase = denialWords.find(
-    question,
+    q,
     at,
     ({ end, meaning }) =>
       end <= sentence.end &&
@@ -134,7 +128,7 @@ function isItem(sentence: Sentence, at: number, from: number): boolean {
 }
 
 const kindOf = (sentence: Sentence, at: number): 'time' | 'figure' | 'other' => {
-  const number = sentence.question.tokens[at]?.number;
+  const number = sentence.q.tokens[at]?.number;
   if (sentence.isTime(at) || (number !== undefined && number >= 1900)) return 'time';
   return sentence.isMeasured(at) ? 'figure' : 'other';
 };

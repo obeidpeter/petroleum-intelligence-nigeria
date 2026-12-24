@@ -42,8 +42,8 @@ export interface PartsRequest {
   uses: Span[];
 }
 
-export function readParts(question: TaggedQuestion, ctx: Context): PartsRequest | undefined {
-  const asked = askedIn(question);
+export function readParts(q: TaggedQuestion, ctx: Context): PartsRequest | undefined {
+  const asked = askedIn(q);
   if (!asked || asked.ruledOut.length || asked.units.length) return undefined;
   const { measures, periods, operations } = asked;
   const views = measures.flatMap(({ value: { ids } }) =>

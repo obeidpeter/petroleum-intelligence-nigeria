@@ -19,7 +19,7 @@ export function scan(s: Sentence): Item[] {
   const items: Item[] = [];
   for (let at = s.start; at < s.end;) {
     const phrase = cores.find(
-      s.question,
+      s.q,
       at,
       ({ end, meaning: { kind, when } }) =>
         end <= s.end &&

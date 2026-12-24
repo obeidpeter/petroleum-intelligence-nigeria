@@ -117,10 +117,10 @@ interface Run {
   told: readonly number[];
 }
 
-export function familiesIn(question: Question, ctx: Context): Family[] {
-  const { tokens } = question;
+export function familiesIn(q: Question, ctx: Context): Family[] {
+  const { tokens } = q;
   const { lexicon } = ctx;
-  const types = typesIn(question, ctx);
+  const types = typesIn(q, ctx);
   if (!types.length) return [];
   const { records, isTelling, isState } = prepare(ctx);
   const words = tokens.map((token) => comparable(token.text));
@@ -244,12 +244,12 @@ interface Type {
 }
 
 /** The words that say what kind of thing is meant: "power station", "depots", "plant". */
-function typesIn(question: Question, { lexicon }: Context): Type[] {
+function typesIn(q: Question, { lexicon }: Context): Type[] {
   const types: Type[] = [];
-  for (const { start, end, entries } of lexicon.find(question, ['layer']))
+  for (const { start, end, entries } of lexicon.find(q, ['layer']))
     if (!types.some((type) => type.start < end && start < type.end))
       types.push({ start, end, layers: entries.map(({ id }) => id) });
-  question.tokens.forEach(({ text }, at) => {
+  q.tokens.forEach(({ text }, at) => {
     if (typeWords.has(rootOf(text)) && !types.some(({ start, end }) => start <= at && at < end))
       types.push({ start: at, end: at + 1, layers: [] });
   });

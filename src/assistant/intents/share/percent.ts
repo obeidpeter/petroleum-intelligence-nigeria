@@ -53,8 +53,8 @@ export interface ShareRequest {
 
 const workedBy = ['max', 'min', 'difference', 'list', 'share', 'mean'] as const;
 
-export function readShare(question: TaggedQuestion, ctx: Context): ShareRequest | undefined {
-  const asked = askedIn(question);
+export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undefined {
+  const asked = askedIn(q);
   if (!asked || asked.negations.length || asked.units.length) return undefined;
   const { measures, periods, operations } = asked;
   if (!operations.every(({ value }) => workedBy.some((name) => name === value.name)))
@@ -72,7 +72,7 @@ export function readShare(question: TaggedQuestion, ctx: Context): ShareRequest 
   const cue = operations.find(({ value }) => value.name === 'share');
   let pair: [part: SeriesView | undefined, whole: SeriesView | undefined];
   let own: SeriesView | undefined;
-  const words = phrasesIn(question, ['came from', 'come from', 'comes from']);
+  const words = phrasesIn(q, ['came from', 'come from', 'comes from']);
   if (formula?.kind === 'share') {
     // One month of a share is a figure like any other, and its highest month too.
     if (second || (wanted && !/share|list|mean/.test(wanted))) return undefined;
@@ -82,11 +82,11 @@ export function readShare(question: TaggedQuestion, ctx: Context): ShareRequest 
   else if (!second) {
     // "Crude oil production as a percentage" does not say of what.
     const [span] = measures as [Span<'measure'>];
-    if (question.tokens[cue.end]?.text !== 'of') return undefined;
+    if (q.tokens[cue.end]?.text !== 'of') return undefined;
     // "What share of gas supply goes to power plants" says the rest of the name of the part. "What
     // percentage of rigs were active" names only the part, and the whole is all that it is a part
     // of: gas, and not the gas that is utilised.
-    const named = restOfName(question, first, span, ctx);
+    const named = restOfName(q, first, span, ctx);
     let whole = find(partOf);
     while (whole && find(whole.measure.partOf)) whole = find(whole.measure.partOf);
     pair = named ? [named.part, first] : [first, whole];

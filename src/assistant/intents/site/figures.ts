@@ -84,9 +84,9 @@ const aFile = (what: string) => ({
   links: [{ label: 'Open the data catalogue', to: 'catalogue' }],
 });
 
-export function aboutFigures(question: TaggedQuestion, ctx: Context): SiteReply[] {
-  const measured = spansOf(question, 'measure');
-  if (!measured.length) return aboutSite(saidIn(question), ctx);
+export function aboutFigures(q: TaggedQuestion, ctx: Context): SiteReply[] {
+  const measured = spansOf(q, 'measure');
+  if (!measured.length) return aboutSite(saidIn(q), ctx);
   const views = [
     ...new Set(
       measured.map(({ value: { ids } }) =>
@@ -102,10 +102,10 @@ export function aboutFigures(question: TaggedQuestion, ctx: Context): SiteReply[
   if (!view || more.length || (views.length === 2 && !other)) return [];
   // The words of the name are not looked at: "gas exports" does not ask for a file.
   const tokens = measured.flatMap((span) => span.tokens);
-  const said = saidIn(question, new Map(tokens.map((token) => [token, '#'])));
+  const said = saidIn(q, new Map(tokens.map((token) => [token, '#'])));
   const replies = other ? twoFigures(said, view, other, ctx) : oneFigure(said, view, ctx);
   // "In the last five years or so": no reply with a figure passes over a time that was not read.
-  const isUnread = spansOf(question, 'period').some(({ value }) => value.form === 'unread');
+  const isUnread = spansOf(q, 'period').some(({ value }) => value.form === 'unread');
   return replies.flatMap((reply) => (reply.results && isUnread ? [] : { ...reply, tokens }));
 }
 

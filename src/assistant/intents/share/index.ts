@@ -14,8 +14,8 @@ interface Reading {
   reply(): Draft | null;
 }
 
-function read(question: TaggedQuestion, ctx: Context): Reading | undefined {
-  const units = readUnits(question, ctx);
+function read(q: TaggedQuestion, ctx: Context): Reading | undefined {
+  const units = readUnits(q, ctx);
   if (units)
     return {
       ...units,
@@ -23,7 +23,7 @@ function read(question: TaggedQuestion, ctx: Context): Reading | undefined {
       hasTime: units.part.periods.length > 0,
       reply: () => answerUnits(units),
     };
-  const parts = readParts(question, ctx);
+  const parts = readParts(q, ctx);
   if (parts)
     return {
       ...parts,
@@ -31,7 +31,7 @@ function read(question: TaggedQuestion, ctx: Context): Reading | undefined {
       hasTime: parts.periods.length > 0,
       reply: () => answerParts(parts, ctx),
     };
-  const share = readShare(question, ctx);
+  const share = readShare(q, ctx);
   if (share)
     return {
       ...share,
@@ -46,13 +46,13 @@ const shareIntent: IntentModule = {
   priority: 70,
   words: ['convert', 'converted'],
 
-  score(question, ctx): Score | null {
-    const found = read(question, ctx);
+  score(q, ctx): Score | null {
+    const found = read(q, ctx);
     if (!found) return null;
     const { reason, uses, words = [], hasTime } = found;
     return { score: hasTime ? confidence.certain : confidence.likely, reason, uses, words };
   },
 
-  run: (question, ctx) => read(question, ctx)?.reply() ?? null,
+  run: (q, ctx) => read(q, ctx)?.reply() ?? null,
 };
 export default shareIntent;

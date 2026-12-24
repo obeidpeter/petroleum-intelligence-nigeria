@@ -20,10 +20,10 @@ const absent = /^(no|not|without|missing|blank|empty|absent|zero|unpublished)$/;
 const around = /^(count|value|table|published|yet|still|source|show|shows|give|gives)$/;
 
 /** Undefined when the month has a figure, or when a part of the question was not understood. */
-export function readMissing(question: TaggedQuestion, ctx: Context): MissingAsked | undefined {
-  const { spans, tokens } = question;
-  const [period, ...periods] = spansOf(question, 'period');
-  const measures = spansOf(question, 'measure');
+export function readMissing(q: TaggedQuestion, ctx: Context): MissingAsked | undefined {
+  const { spans, tokens } = q;
+  const [period, ...periods] = spansOf(q, 'period');
+  const measures = spansOf(q, 'measure');
   const [id = '', ...others] = new Set(measures.flatMap(({ value }) => value.ids));
   const view = ctx.measures.get(id);
   const isAsked =
@@ -45,9 +45,7 @@ export function readMissing(question: TaggedQuestion, ctx: Context): MissingAske
       span.type === 'period' ||
       span.tokens.every((index) => words.includes(index)),
   );
-  return account(question, { uses, words }).blocking.length
-    ? undefined
-    : { view, month, uses, words };
+  return account(q, { uses, words }).blocking.length ? undefined : { view, month, uses, words };
 }
 
 /** Also for other questions about a month that has no figure, such as whether it was revised. */

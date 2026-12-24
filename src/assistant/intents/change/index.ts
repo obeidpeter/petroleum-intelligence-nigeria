@@ -33,8 +33,8 @@ const changeIntent: IntentModule = {
   priority: 67,
   words: ownWords,
 
-  score(question, ctx) {
-    const request = read(question, ctx);
+  score(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { plan, remark, uses, words } = request;
     const { weak, likely, certain } = confidence;
@@ -46,8 +46,8 @@ const changeIntent: IntentModule = {
     };
   },
 
-  run(question, ctx) {
-    const request = read(question, ctx);
+  run(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { plan, view, unit = '', chart, total } = request;
     if (!view) return plan.shape === 'ask' ? askWhat(plan, request, ctx) : null;

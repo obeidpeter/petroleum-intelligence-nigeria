@@ -10,11 +10,11 @@ import { range, spanOf, spansOf, wordsOf } from './span.ts';
 /** Where "in the month with the highest" or "when it peaked" begins. */
 const opening = /^(.* )?(?=(in|during|for|of) ((the|same) )*month )|^.+ (?=when )/;
 
-export function withNamedMonths(question: Question, spans: Span[], ctx: Context): Span[] {
+export function withNamedMonths(q: Question, spans: Span[], ctx: Context): Span[] {
   const all = { spans };
   const operations = spansOf(all, 'operation').filter(({ value }) => value.name !== 'list');
   const [extreme, ...others] = operations;
-  const [found] = opening.exec(wordsOf(question)) ?? [];
+  const [found] = opening.exec(wordsOf(q)) ?? [];
   const isOne = extreme && /^m(ax|in)$/.test(extreme.value.name) && !others.length;
   const measures = spansOf(all, 'measure');
   if (!isOne || found === undefined || measures.length < 2) return spans;
@@ -38,7 +38,7 @@ export function withNamedMonths(question: Question, spans: Span[], ctx: Context)
     ...rest,
     ...(months.length ? months : [undefined]).map((month) =>
       spanOf(
-        question,
+        q,
         'period',
         tokens,
         view && placed && month

@@ -98,20 +98,18 @@ export const fitsTo = <Entry extends Cue>(
  * intent that understands them all.
  */
 export function firstUnderstood<Candidate>(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   candidates: readonly Candidate[],
   scoreOf: (candidate: Candidate) => Score,
 ): { candidate: Candidate; score: Score } | undefined {
   const all = candidates.map((candidate) => ({ candidate, score: scoreOf(candidate) }));
   const [first] = all;
   return (
-    all.find(({ score }) => isUnderstood(question, score)) ??
+    all.find(({ score }) => isUnderstood(q, score)) ??
     (first && { ...first, score: { ...first.score, score: confidence.weak } })
   );
 }
 
 /** Whether a reply that claims these words would leave nothing out. */
-export const isUnderstood = (
-  question: TaggedQuestion,
-  claim: Pick<Score, 'uses' | 'words'>,
-): boolean => account(question, claim).blocking.length === 0;
+export const isUnderstood = (q: TaggedQuestion, claim: Pick<Score, 'uses' | 'words'>): boolean =>
+  account(q, claim).blocking.length === 0;

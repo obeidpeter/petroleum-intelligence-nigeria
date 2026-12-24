@@ -106,7 +106,7 @@ const tests = {
 
   /** A sum, and not the company or the whole that a share is of: "a share of total liquids". */
   total: (s, at, end) => {
-    const token = s.question.tokens[at];
+    const token = s.q.tokens[at];
     const isName = token?.capitalised && s.is(at - 1, 'did|does|by|from|with|at|to|has');
     const isWhole =
       s.is(at - 1, 'of') && s.is(at - 2, 'share|percentage|percent|proportion|fraction');
@@ -115,7 +115,7 @@ const tests = {
 
   /** A part of a whole, and not a request or a stock: "how much is one share". */
   share: (s, at, end) =>
-    isPartOfWhole(s.question.tokens, at) &&
+    isPartOfWhole(s.q.tokens, at) &&
     !s.is(end, 'in|price|capital|holder|holders|certificate') &&
     (s.is(end, 'of') || !s.is(at - 1, 'one|per|a|each|buy|sell|own')),
 

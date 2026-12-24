@@ -39,8 +39,8 @@ import { read, type Request } from './read.ts';
 const calculation: IntentModule = {
   priority: 65,
 
-  score(question, ctx) {
-    const request = read(question, ctx);
+  score(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { view, uses, words } = request;
     return {
@@ -51,8 +51,8 @@ const calculation: IntentModule = {
     };
   },
 
-  run(question, ctx) {
-    const request = read(question, ctx);
+  run(q, ctx) {
+    const request = read(q, ctx);
     if (!request) return null;
     const { view, times, isSum, by, focus, months } = request;
     if (!view) return askWhichMeasure(request, ctx);

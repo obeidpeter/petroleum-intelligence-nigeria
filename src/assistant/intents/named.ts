@@ -41,10 +41,10 @@ function isDefinition({ tokens }: TaggedQuestion, { start, end }: Span): boolean
 }
 
 /** The kinds in the order in which they fit a name in this question. */
-function orderOfKinds(question: TaggedQuestion, name: Span<'entity'>): EntityKind[] {
-  const asked = isDefinition(question, name)
+function orderOfKinds(q: TaggedQuestion, name: Span<'entity'>): EntityKind[] {
+  const asked = isDefinition(q, name)
     ? ['meaning' as const]
-    : spansOf(question, 'question').map((span) => span.value.word);
+    : spansOf(q, 'question').map((span) => span.value.word);
   return [...new Set([...asked.flatMap((word) => preferred[word] ?? []), ...usual])];
 }
 
@@ -53,9 +53,9 @@ function orderOfKinds(question: TaggedQuestion, name: Span<'entity'>): EntityKin
  * a name only when its own kind is the one given here. The other spans over the same words need no
  * mention: accounting looks at words, and one used span is enough for a word.
  */
-export function namedRecords(question: TaggedQuestion, { lexicon }: Context): Span<'entity'>[] {
+export function namedRecords(q: TaggedQuestion, { lexicon }: Context): Span<'entity'>[] {
   const names = new Map<string, Span<'entity'>[]>();
-  for (const span of spansOf(question, 'entity')) {
+  for (const span of spansOf(q, 'entity')) {
     const words = span.tokens.join();
     names.set(words, [...(names.get(words) ?? []), span]);
   }
@@ -65,7 +65,7 @@ export function namedRecords(question: TaggedQuestion, { lexicon }: Context): Sp
   return [...names.values()].flatMap((spans) => {
     const [first] = spans;
     if (!first) return [];
-    const order = orderOfKinds(question, first);
+    const order = orderOfKinds(q, first);
     const placeOf = ({ value }: Span<'entity'>) => {
       const place = order.indexOf(value.kind);
       return place < 0 || isOnlyTerm(value) ? order.length : place;

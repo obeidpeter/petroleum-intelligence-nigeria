@@ -12,20 +12,18 @@ import { elsewhere, subjects } from './subjects.ts';
 const topicTag: Tagger = {
   words: ['expensive', 'thieves', 'congested', 'congestion'],
 
-  tag(question, ctx) {
-    const names = namesFor(question, ctx, 'topic');
-    const terms = namesFor(question, ctx, 'term');
-    return readSentences(question, ctx).flatMap((sentence) =>
+  tag(q, ctx) {
+    const names = namesFor(q, ctx, 'topic');
+    const terms = namesFor(q, ctx, 'term');
+    return readSentences(q, ctx).flatMap((sentence) =>
       findIn(sentence, names, ctx)
-        .filter(({ tokens }) => !asksForMeaning(sentence, subjectOf(question, tokens), terms))
-        .map(({ id, tokens }) =>
-          spanOf(question, 'topic', tokens, { ids: [id] }, { transparent: true }),
-        ),
+        .filter(({ tokens }) => !asksForMeaning(sentence, subjectOf(q, tokens), terms))
+        .map(({ id, tokens }) => spanOf(q, 'topic', tokens, { ids: [id] }, { transparent: true })),
     );
   },
 
-  settle(own, { type, value, tokens }, question) {
-    const isSame = subjectOf(question, own.tokens).every((token) => tokens.includes(token));
+  settle(own, { type, value, tokens }, q) {
+    const isSame = subjectOf(q, own.tokens).every((token) => tokens.includes(token));
     const kind = type === 'entity' && value.kind;
     if (kind === 'table' || (type === 'measure' && value.ids.length === 1 && !value.partial))
       return isSame ? 'rival' : undefined;
@@ -37,19 +35,19 @@ export default topicTag;
 
 /** Words that ask about a subject without saying more about it. "How much is" asks for a price. */
 const forTopic = /^(how|much|many|do|does|did|the|a|an|of|nigerian?|explain)$/;
-const subjectOf = (question: Question, tokens: readonly number[]) =>
-  tokens.filter((token) => !forTopic.test(question.tokens[token]?.text ?? ''));
+const subjectOf = (q: Question, tokens: readonly number[]) =>
+  tokens.filter((token) => !forTopic.test(q.tokens[token]?.text ?? ''));
 
 interface Named {
   id: string;
   tokens: readonly number[];
 }
 
-const namesFor = (question: Question, { lexicon }: Context, kind: 'topic' | 'term'): Named[] =>
-  lexicon.find(question, [kind]).flatMap(({ start, end, entries }) =>
+const namesFor = (q: Question, { lexicon }: Context, kind: 'topic' | 'term'): Named[] =>
+  lexicon.find(q, [kind]).flatMap(({ start, end, entries }) =>
     entries.map(({ id }) => ({
       id,
-      tokens: question.tokens.slice(start, end).map(({ index }) => index),
+      tokens: q.tokens.slice(start, end).map(({ index }) => index),
     })),
   );
 

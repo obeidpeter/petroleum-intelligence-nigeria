@@ -62,7 +62,7 @@ const stages: readonly (readonly [words: string, label: RegExp])[] = [
 ];
 
 function feePlan(business: Business): Plan | undefined {
-  const { question, named } = business;
+  const { q, named } = business;
   // The place where the work is done decides the fee: "calibrate a filling station tank".
   const testing = 'inspection-and-calibration';
   const [place, another] = named.filter(({ route: { id } }) => id !== testing);
@@ -70,38 +70,34 @@ function feePlan(business: Business): Plan | undefined {
   const route = (isWork && place?.route) || business.route;
   const asks =
     asksForAmount(business) ||
-    has(question, 'free') ||
+    has(q, 'free') ||
     // "20 tonne LPG plant licence to establish".
-    (stages.some(([words]) => has(question, words)) &&
+    (stages.some(([words]) => has(q, words)) &&
       sizeIn(business) !== undefined &&
-      !has(question, 'do|does|can|must|is|when|who|where|how')) ||
+      !has(q, 'do|does|can|must|is|when|who|where|how')) ||
     // Classes are told apart by their fees alone.
-    (route?.id === 'lubricants-distribution' && has(question, 'difference|compare|between|versus'));
+    (route?.id === 'lubricants-distribution' && has(q, 'difference|compare|between|versus'));
   // "Does NMDPRA set the price" asks who decides it.
-  const isDecision = has(question, '(sets?|fix(es)?|controls?|decides?) (\\w+ ){0,3}prices?');
+  const isDecision = has(q, '(sets?|fix(es)?|controls?|decides?) (\\w+ ){0,3}prices?');
   if (!asks || isDecision || (named.length > 1 && !route)) return undefined;
   return officialFees({ ...business, route }) ?? (route && wholeOrPart(business, route));
 }
 
 function officialFees(business: Business): Plan | undefined {
-  const { question, route, ctx, authorities } = business;
+  const { q, route, ctx, authorities } = business;
   // "The cost to establish a station" is that of the whole business.
-  const isLicence = has(
-    question,
-    `${licenceWords}|lte|ltc|lto|fees?|charges?|e [dr] ?\\d|${yearly}`,
-  );
-  const stage = isLicence ? stages.filter(([words]) => has(question, words)) : [];
+  const isLicence = has(q, `${licenceWords}|lte|ltc|lto|fees?|charges?|e [dr] ?\\d|${yearly}`);
+  const stage = isLicence ? stages.filter(([words]) => has(q, words)) : [];
   const size = sizeIn(business);
   const claimed = [
-    ...wordsLike(question, [amountWords, ...stage.map(([words]) => words)].join('|')),
+    ...wordsLike(q, [amountWords, ...stage.map(([words]) => words)].join('|')),
     ...(size?.tokens ?? []),
   ];
   const rest = business.rest(claimed, (item) => item.route === route);
   const wanted = [...rest.values()];
   const isShare = size?.unit === 'share capital';
   // These ask for what a route needs to start, and not for a fee.
-  if (has(question, '(?<!share )capital|estimates?|budget|startup|breakdown|quotes?'))
-    return undefined;
+  if (has(q, '(?<!share )capital|estimates?|budget|startup|breakdown|quotes?')) return undefined;
   if (!wanted.length && !isShare && (route ? !isLicence && !authorities.length : !stage.length))
     return undefined;
 
@@ -129,19 +125,19 @@ function officialFees(business: Business): Plan | undefined {
     return wanted.every((concept) => own.has(concept));
   });
   // The fee of a new outlet is not that of a renewal, which only the text of the route has.
-  if (has(question, 'renew\\w*') && lines.some(({ label }) => /\bnew outlet\b/.test(label)))
+  if (has(q, 'renew\\w*') && lines.some(({ label }) => /\bnew outlet\b/.test(label)))
     return undefined;
   // What comes back every year is not what is paid once before building.
-  if (has(question, `${yearly}|renew\\w*`))
+  if (has(q, `${yearly}|renew\\w*`))
     narrow(
       ({ label, permit, fee }) =>
         !/licence to (establish|construct)/i.test(label) &&
         (/^(annum|year)$/.test(fee.row.per ?? '') || /year|December/.test(permit?.validity ?? '')),
     );
   for (const name of ['certificate', 'category d'])
-    if (has(question, name)) narrow(({ label }) => label.toLowerCase().includes(name));
+    if (has(q, name)) narrow(({ label }) => label.toLowerCase().includes(name));
   if (route) lines = feesFor(lines, business, size);
-  if (!wanted.length && !stage.length && has(question, licenceWords))
+  if (!wanted.length && !stage.length && has(q, licenceWords))
     lines = lines.filter(
       ({ label, authority }) =>
         /licen[cs]e|permit|certificate of|class/i.test(label) && /(NMDPRA|NUPRC)/.test(authority),
@@ -167,9 +163,9 @@ function officialFees(business: Business): Plan | undefined {
 // ---------- What the fee depends on ----------
 
 /** "10 tonnes", "60,000 litres", "two trucks", "5 million share capital". */
-function sizeIn({ question }: Business): Quantity | undefined {
-  const isShare = has(question, 'share capital');
-  const quantities = quantitiesIn(question);
+function sizeIn({ q }: Business): Quantity | undefined {
+  const isShare = has(q, 'share capital');
+  const quantities = quantitiesIn(q);
   for (const [at, one] of quantities.entries()) {
     const next = Math.max(...one.tokens) + 1;
     // "Three 33,000 litre tanks" hold 99,000 litres.
@@ -177,13 +173,13 @@ function sizeIn({ question }: Business): Quantity | undefined {
     const isEach =
       count?.unit === '' &&
       count.tokens.at(-1) === one.tokens[0]! - 1 &&
-      /^tanks$/.test(question.tokens[next]?.text ?? '');
+      /^tanks$/.test(q.tokens[next]?.text ?? '');
     const quantity = isEach
       ? { ...one, value: one.value * count.value, tokens: [...count.tokens, ...one.tokens] }
       : one;
     const unit = isShare
       ? 'share capital'
-      : quantity.unit.split(' ').at(-1) || conceptOf(question.tokens[next]?.text ?? '');
+      : quantity.unit.split(' ').at(-1) || conceptOf(q.tokens[next]?.text ?? '');
     if (/^(tonnes|kilograms|litres|share capital|tank|tanker|mmscf\S*)$/i.test(unit))
       return {
         ...quantity,
@@ -191,7 +187,7 @@ function sizeIn({ question }: Business): Quantity | undefined {
         tokens: [
           ...quantity.tokens,
           ...(quantity.unit || isShare ? [] : [next]),
-          ...wordsLike(question, 'share capital|storage|capacity|tanks?|carry'),
+          ...wordsLike(q, 'share capital|storage|capacity|tanks?|carry'),
         ],
       };
   }
@@ -213,10 +209,10 @@ const telling =
 /** Leaves the lines of the option that the question names, or all of them when it names none. */
 function feesFor<L extends Line>(
   lines: readonly L[],
-  { question, route }: Business,
+  { q, route }: Business,
   size?: Quantity,
 ): L[] {
-  const words = conceptsIn(wordsOf(question));
+  const words = conceptsIn(wordsOf(q));
   let left = [...lines];
   /** The choices that the question decides. */
   const named = new Set<string>();
@@ -228,11 +224,10 @@ function feesFor<L extends Line>(
       return {
         id: option.id,
         fit:
-          (size && isInBand(size, option.label)) ||
-          (code && has(question, `(?:class )?(?:e )?${code}`))
+          (size && isInBand(size, option.label)) || (code && has(q, `(?:class )?(?:e )?${code}`))
             ? 9
             : telling.filter((word) => own.has(word) && words.has(word)).length +
-              (seller && has(question, `${seller.toLowerCase()}s?`) ? 1 : 0),
+              (seller && has(q, `${seller.toLowerCase()}s?`) ? 1 : 0),
       };
     });
     const best = Math.max(...fits.map(({ fit }) => fit));
@@ -254,7 +249,7 @@ function feesFor<L extends Line>(
 // ---------- Fees ----------
 
 function feesReply(all: readonly Charged[], business: Business, size?: Quantity): Draft {
-  const { question, route } = business;
+  const { q, route } = business;
   let lines = all;
   // Only fees of one kind can be compared: the same table, currency and unit.
   const kinds = new Set(
@@ -262,7 +257,7 @@ function feesReply(all: readonly Charged[], business: Business, size?: Quantity)
       [table.id, row.currency, row.per, /licence to (\w+)|class/i.exec(row.item)?.[1]].join(),
     ),
   );
-  if (has(question, 'cheapest|lowest') && kinds.size === 1) {
+  if (has(q, 'cheapest|lowest') && kinds.size === 1) {
     const total = ({ fee }: Charged) => sumOf(fee) ?? fee.row.amount ?? 0;
     lines = lines.toSorted((a, b) => total(a) - total(b)).slice(0, 1);
   }
@@ -508,21 +503,21 @@ function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
 // ---------- The cost of a route, or of one part of it ----------
 
 function wholeOrPart(business: Business, route: Route): Plan | undefined {
-  const { question, ctx, named } = business;
+  const { q, ctx, named } = business;
   const text = (tokens: readonly { text: string }[]) => tokens.map((item) => item.text).join(' ');
   // A thing to buy that also names the route: "how much is a tanker", "a master meter".
   const [, thing] =
     /(?: buy| is| are| be| price of| cost of) (?:(?:one|a|an|the|new|used|petrol|fuel|diesel|cng) )*(tanker|truck|master meter|conversion kit)s? /.exec(
-      ` ${text(question.tokens)} `,
+      ` ${text(q.tokens)} `,
     ) ?? [];
-  const claimed = wordsLike(question, capitalWords);
+  const claimed = wordsLike(q, capitalWords);
   const rest = business.rest(claimed);
   const wanted = [...rest.values(), ...conceptsIn(thing ?? '')];
   const isProduct = named.every(({ tokens }) =>
-    products.test(text(question.tokens.filter(({ index }) => tokens.includes(index)))),
+    products.test(text(q.tokens.filter(({ index }) => tokens.includes(index)))),
   );
   const isStart = has(
-    question,
+    q,
     'start(ing|up)?|open(ing)?|(build|construct)(ing)?|set ?up|setting up|launch|own|begin|capital|business|company|shop|route|estimates?',
   );
   if (isProduct && !isStart) return undefined;
@@ -590,11 +585,10 @@ const costCites = (route: Route) =>
 
 function capital(route: Route, business: Business): Draft {
   const { name, startup, workingCapital, costs, workingCapitalBasis } = route;
-  const { question } = business;
+  const { q } = business;
   if (!startup || !workingCapital) return withoutTotal(route, business);
-  const onlyWorking =
-    has(question, 'working capital') && !has(question, 'start|startup|total|include');
-  const wantsParts = has(question, 'breakdown|break down|included?|includes|made up|covers?');
+  const onlyWorking = has(q, 'working capital') && !has(q, 'start|startup|total|include');
+  const wantsParts = has(q, 'breakdown|break down|included?|includes|made up|covers?');
   const both = { low: startup.low + workingCapital.low, high: startup.high + workingCapital.high };
   const { low, high } = onlyWorking ? workingCapital : startup;
   return replyAbout(

@@ -11,10 +11,10 @@ export function decideApart(
   readings: readonly Reading[],
   words: Words,
   names: MeasureNames,
-  question: Question,
+  q: Question,
   ctx: Context,
 ): Reading[] {
-  const published = fromPublisher(readings, words, names, question, ctx);
+  const published = fromPublisher(readings, words, names, q, ctx);
   return allFuels(inMoney(published, words, names, ctx), words, names, ctx);
 }
 
@@ -30,10 +30,10 @@ function fromPublisher(
   readings: readonly Reading[],
   words: Words,
   names: MeasureNames,
-  question: Question,
+  q: Question,
   { lexicon, measures, data }: Context,
 ): readonly Reading[] {
-  const [publisher, ...others] = lexicon.find(question, ['body']);
+  const [publisher, ...others] = lexicon.find(q, ['body']);
   if (!publisher || others.length) return readings;
   const { start, end } = publisher;
   let first = start - Number(words.text(start - 1) === 'the') - 1;

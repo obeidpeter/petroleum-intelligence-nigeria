@@ -21,8 +21,8 @@ export default {
   // Those that no other list has.
   words: [...monthNames, 'onwards', 'between', 'preceding', 'corresponding'],
 
-  tag(question, ctx) {
-    const [items, today] = readLine(question, ctx);
+  tag(q, ctx) {
+    const [items, today] = readLine(q, ctx);
     const line = rules.reduce<readonly Item[]>((left, rule) => rewrite(left, rule, today), items);
     const between: Between = (start, end = Infinity) =>
       line
@@ -34,7 +34,7 @@ export default {
       .filter(({ text }) => /^[A-DF-Z]$/.test(text))
       .map((item): Time => ({ ...item, of: item.of ?? [item] }));
     return readingsOf(times, between, today).map(({ tokens, value }) =>
-      spanOf(question, 'period', tokens, value),
+      spanOf(q, 'period', tokens, value),
     );
   },
 } satisfies Tagger;

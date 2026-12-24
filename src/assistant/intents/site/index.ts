@@ -14,20 +14,20 @@ const siteWords = oneOf(
   'statistic record value series them they any some',
 );
 
-function repliesTo(question: TaggedQuestion, ctx: Context) {
+function repliesTo(q: TaggedQuestion, ctx: Context) {
   // A body has one name here, however it is written.
-  const names = spansOf(question, 'entity').flatMap(({ value: { kind, ids }, tokens }) =>
+  const names = spansOf(q, 'entity').flatMap(({ value: { kind, ids }, tokens }) =>
     kind === 'body' ? tokens.map((token) => [token, ids[0] ?? ''] as const) : [],
   );
-  const said = saidIn(question, new Map(names));
+  const said = saidIn(q, new Map(names));
   // "The oil figure for June is wrong". Which one it is does not matter to a topic that knows "#".
-  const about = question.spans.filter(({ type }) => /measure|period|entity/.test(type));
+  const about = q.spans.filter(({ type }) => /measure|period|entity/.test(type));
   const named = /\b(data|figures?|numbers?)\b/.test(said.text)
     ? about.flatMap((span) => span.tokens)
     : [];
   return firstUnderstood(
-    question,
-    [...fromTopics(said, ctx), ...aboutFigures(question, ctx)],
+    q,
+    [...fromTopics(said, ctx), ...aboutFigures(q, ctx)],
     ({ knows, tokens = [] }) => ({
       score: confidence.certain,
       reason: 'a question about the site',
@@ -45,9 +45,9 @@ const site: IntentModule = {
   priority: 46,
   words: ['excel', 'download', 'dataset', 'reliable', 'accurate', 'website', 'provisional'],
 
-  score: (question, ctx) => repliesTo(question, ctx)?.score ?? null,
-  run(question, ctx): Draft | null {
-    const { candidate } = repliesTo(question, ctx) ?? {};
+  score: (q, ctx) => repliesTo(q, ctx)?.score ?? null,
+  run(q, ctx): Draft | null {
+    const { candidate } = repliesTo(q, ctx) ?? {};
     return candidate ? draftOf(candidate, ctx) : null;
   },
 };

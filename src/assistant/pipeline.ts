@@ -77,8 +77,8 @@ export interface TraceOptions {
 const figureSpans: ReadonlySet<SpanType> = new Set(['measure', 'period', 'operation', 'unit']);
 
 export function readAndTag(text: string, ctx: Context): TaggedQuestion {
-  const question = readQuestion(text, ctx.lexicon);
-  return { ...question, spans: tag(question, taggers, ctx) };
+  const q = readQuestion(text, ctx.lexicon);
+  return { ...q, spans: tag(q, taggers, ctx) };
 }
 
 export function trace(
@@ -87,9 +87,9 @@ export function trace(
   { intents = allIntents }: TraceOptions = {},
 ): Trace {
   const read = (own: string) => {
-    const question = readAndTag(own, ctx);
-    const candidates = rankIntents(intents, question, ctx);
-    return { question, candidates, verdict: arbitrate(candidates, question, ctx) };
+    const q = readAndTag(own, ctx);
+    const candidates = rankIntents(intents, q, ctx);
+    return { q, candidates, verdict: arbitrate(candidates, q, ctx) };
   };
   /** Whether a question leads to a reply that takes every word of it into account. */
   const works = (option: Option) => {
@@ -98,11 +98,11 @@ export function trace(
   };
 
   /** "What was oil production in March, and can I export it?" The rest is named as not answered. */
-  const firstAlone = (question: TaggedQuestion): Draft | undefined => {
-    const { first, others = [] } = firstOf(question) ?? {};
+  const firstAlone = (q: TaggedQuestion): Draft | undefined => {
+    const { first, others = [] } = firstOf(q) ?? {};
     // "How much was crude, and how much was condensate by Shell": the last words may be about both.
     const mayBeAboutBoth = (other: string) => {
-      const { question: tagged, verdict: own } = read(other);
+      const { q: tagged, verdict: own } = read(other);
       const isAboutFigures =
         tagged.spans.some(({ type }) => figureSpans.has(type)) ||
         tagged.tokens.some(({ text }) => /^(each|those|these|them)$/.test(text));
@@ -115,20 +115,20 @@ export function trace(
       : undefined;
   };
 
-  const { question, candidates, verdict } = read(text);
-  const reasons = spansOf(question, 'period').flatMap(({ value }) =>
+  const { q, candidates, verdict } = read(text);
+  const reasons = spansOf(q, 'period').flatMap(({ value }) =>
     value.form === 'month' ? (value.because ?? []) : [],
   );
-  const tried = verdict.draft ?? askWhichWord(question);
+  const tried = verdict.draft ?? askWhichWord(q);
   const options = tried?.options?.filter(works) ?? [];
   const isOpen = tried?.kind === 'clarify' && options.length < 2;
   const draft =
     tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : (firstAlone(question) ?? withoutAnswer(question, verdict, ctx));
-  const corrections = question.tokens.flatMap((token) => token.corrected ?? []);
+      : (firstAlone(q) ?? withoutAnswer(q, verdict, ctx));
+  const corrections = q.tokens.flatMap((token) => token.corrected ?? []);
   return {
-    question,
+    question: q,
     candidates,
     verdict,
     response: respond(
@@ -144,14 +144,14 @@ export function trace(
  * A question that names a measure or a time asks for a figure. The refusal then says what stood in
  * the way, even when no intent wanted the question.
  */
-function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, ctx: Context): Draft {
-  const lacking = figureNamed(question);
-  if (stopped) return refuse(question, stopped.account.blocking, ctx, lacking);
+function withoutAnswer(q: TaggedQuestion, { stopped }: Verdict, ctx: Context): Draft {
+  const lacking = figureNamed(q);
+  if (stopped) return refuse(q, stopped.account.blocking, ctx, lacking);
   const isRead = (span: Span) =>
     span.type === 'measure' || (span.type === 'period' && span.value.form !== 'unread');
-  const asksForFigure = spansOf(question, 'period').length > 0 || question.spans.some(isRead);
-  const { blocking } = account(question, { uses: question.spans.filter(isRead) });
+  const asksForFigure = spansOf(q, 'period').length > 0 || q.spans.some(isRead);
+  const { blocking } = account(q, { uses: q.spans.filter(isRead) });
   return asksForFigure && blocking.length
-    ? refuse(question, blocking, ctx, lacking)
-    : notUnderstood(question, ctx);
+    ? refuse(q, blocking, ctx, lacking)
+    : notUnderstood(q, ctx);
 }

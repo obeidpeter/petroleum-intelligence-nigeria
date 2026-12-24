@@ -7,13 +7,13 @@ import { detailReply } from './detail.ts';
 import { unknownReply } from './unknown.ts';
 import { read } from './read.ts';
 
-export default replyingWith(30, (question, ctx) => {
-  const request = read(question, ctx);
-  if (asksInstitution(question, ctx) || asksForFigure(question)) return undefined;
+export default replyingWith(30, (q, ctx) => {
+  const request = read(q, ctx);
+  if (asksInstitution(q, ctx) || asksForFigure(q)) return undefined;
   return (
     compareReply(request, ctx) ??
     defineReply(request, ctx) ??
     unknownReply(request, ctx) ??
-    (isForOthers(question) ? undefined : detailReply(question, ctx))
+    (isForOthers(q) ? undefined : detailReply(q, ctx))
   );
 });

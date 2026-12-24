@@ -18,15 +18,15 @@ interface Named {
 }
 
 const placeTag: Tagger = {
-  tag(question, ctx) {
-    const isName = nameChecker(question);
-    const found = [...namedStates(question, ctx), ...otherPlaces(question, ctx)]
+  tag(q, ctx) {
+    const isName = nameChecker(q);
+    const found = [...namedStates(q, ctx), ...otherPlaces(q, ctx)]
       .filter(isName)
       .sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
     const spans: Span[] = [];
-    for (const { start, end, value } of abroad(question, found))
+    for (const { start, end, value } of abroad(q, found))
       if (!spans.some((span) => span.start < end && start < span.end))
-        spans.push(spanOf(question, 'place', range(start, end), value));
+        spans.push(spanOf(q, 'place', range(start, end), value));
     return spans;
   },
 };
@@ -35,30 +35,29 @@ export default placeTag;
 const inPlace = /^(in|for|from|of|near|at|to|across|around|on|within|inside|outside)$/;
 const quantifiers = /^(a|an|the|which|what|many|other|these|those|do|does|all|some)$/;
 
-function namedStates(question: Question, { lexicon }: Context): Named[] {
-  const states = longestNames(lexicon.find(question, ['state']), ['state']);
-  const kinds = lexicon.find(question, ['layer', 'route']);
+function namedStates(q: Question, { lexicon }: Context): Named[] {
+  const states = longestNames(lexicon.find(q, ['state']), ['state']);
+  const kinds = lexicon.find(q, ['layer', 'route']);
   /** "Delta and Bayelsa": one state beside another. */
   const isBesideState = (start: number, end: number) =>
     states.some(
       (other) =>
-        (other.start === end + 1 && /^(and|or|versus)$/.test(question.tokens[end]?.text ?? '')) ||
-        (other.end === start - 1 &&
-          /^(and|or|versus)$/.test(question.tokens[start - 1]?.text ?? '')),
+        (other.start === end + 1 && /^(and|or|versus)$/.test(q.tokens[end]?.text ?? '')) ||
+        (other.end === start - 1 && /^(and|or|versus)$/.test(q.tokens[start - 1]?.text ?? '')),
     );
   return states.flatMap(({ ids, start, end }): Named[] => {
     const [id] = ids;
-    const isNamed = /^states?$/.test(question.tokens[end]?.text ?? '');
-    const word = end - start === 1 ? question.tokens[start]?.text : undefined;
+    const isNamed = /^states?$/.test(q.tokens[end]?.text ?? '');
+    const word = end - start === 1 ? q.tokens[start]?.text : undefined;
     const isPlace =
       isNamed ||
       word === undefined ||
-      !isDoubtful(question, start) ||
-      hasSign(question, start) ||
+      !isDoubtful(q, start) ||
+      hasSign(q, start) ||
       (word !== 'imo' &&
         (isBesideState(start, end) ||
           // "Delta refineries", but not "which rivers do pipelines cross".
-          (!follows(question, start, quantifiers) && kinds.some((kind) => kind.start === end))));
+          (!follows(q, start, quantifiers) && kinds.some((kind) => kind.start === end))));
     if (id === undefined || !isPlace) return [];
     return [{ start, end: isNamed ? end + 1 : end, value: { kind: 'state', id, states: [id] } }];
   });
@@ -71,17 +70,17 @@ function isDoubtful({ tokens }: Question, at: number): boolean {
 }
 
 /** "In delta" and "oil in Delta" are the state. "The delta between June and July" is not. */
-function hasSign(question: Question, at: number): boolean {
-  const { tokens } = question;
+function hasSign(q: Question, at: number): boolean {
+  const { tokens } = q;
   const token = tokens[at];
   if (!token) return false;
-  if (tokens.length === 1 || follows(question, at, inPlace)) return true;
+  if (tokens.length === 1 || follows(q, at, inPlace)) return true;
   const startsSentence = at === 0 || /[.;?!]/.test(token.gap);
   return (
     token.surface !== 'IMO' &&
     token.capitalised &&
     !startsSentence &&
-    !follows(question, at, /^(a|the)$/) &&
+    !follows(q, at, /^(a|the)$/) &&
     hasOrdinaryCapitals(tokens)
   );
 }
@@ -126,21 +125,19 @@ const otherNames = oncePer(({ data }: Context) => {
 const statesIn = ({ states }: Context['data'], zone: string) =>
   states.filter((state) => state.zone.startsWith(zone)).map(({ id }) => id);
 
-function otherPlaces(question: Question, ctx: Context): Named[] {
-  const { tokens } = question;
+function otherPlaces(q: Question, ctx: Context): Named[] {
+  const { tokens } = q;
   const names = otherNames(ctx);
   /** Some words are a place only with a sign that they are one. */
   const isPlace = (word: string, start: number) =>
-    word === 'delta'
-      ? isNigerDelta(question, start)
-      : !ambiguousTowns.has(word) || hasSign(question, start);
+    word === 'delta' ? isNigerDelta(q, start) : !ambiguousTowns.has(word) || hasSign(q, start);
   return tokens.flatMap(({ text }, start): Named[] => {
-    if (text === 'us') return isAmerica(question, start) ? [unitedStates(start)] : [];
+    if (text === 'us') return isAmerica(q, start) ? [unitedStates(start)] : [];
     return (names.get(text) ?? [])
       .filter(
         ({ words, needsThe }) =>
           words.every((word, index) => tokens[start + index]?.text === word) &&
-          (!needsThe || follows(question, start, /^the$/)) &&
+          (!needsThe || follows(q, start, /^the$/)) &&
           (words.length > 1 || isPlace(text, start)),
       )
       .map(({ words, value }) => ({ start, end: start + words.length, value }));
@@ -148,9 +145,9 @@ function otherPlaces(question: Question, ctx: Context): Named[] {
 }
 
 /** "Spills in the delta", but not "the delta in output" or "in the delta between June and July". */
-const isNigerDelta = (question: Question, at: number): boolean =>
-  inPlace.test(question.tokens[at - 2]?.text ?? '') &&
-  !/^(between|for|in|of|from|on)$/.test(question.tokens[at + 1]?.text ?? '');
+const isNigerDelta = (q: Question, at: number): boolean =>
+  inPlace.test(q.tokens[at - 2]?.text ?? '') &&
+  !/^(between|for|in|of|from|on)$/.test(q.tokens[at + 1]?.text ?? '');
 
 const unitedStates = (start: number): Named => ({
   start,
@@ -159,9 +156,9 @@ const unitedStates = (start: number): Named => ({
 });
 
 /** "US" among words in small letters, "the us" and "in us". Any other "us" is the pronoun. */
-const isAmerica = (question: Question, at: number): boolean =>
-  follows(question, at, /^(the|in)$/) ||
-  (/^U\.?S\.?$/.test(question.tokens[at]?.surface ?? '') && hasOrdinaryCapitals(question.tokens));
+const isAmerica = (q: Question, at: number): boolean =>
+  follows(q, at, /^(the|in)$/) ||
+  (/^U\.?S\.?$/.test(q.tokens[at]?.surface ?? '') && hasOrdinaryCapitals(q.tokens));
 
 const trade =
   /^(export|import)(s|ed|ing)?$|^(smuggl(e|es|ed|ing)|borders?|neighbou?r(s|ing)?|abroad)$/;

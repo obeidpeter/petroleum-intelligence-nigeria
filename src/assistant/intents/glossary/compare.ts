@@ -13,8 +13,8 @@ import { twoTerms, type Request } from './read.ts';
 const sectors = /^(upstream|midstream|downstream)$/;
 
 export function compareReply(request: Request, ctx: Context): Reply | undefined {
-  const { question, terms } = request;
-  const { tokens, spans } = question;
+  const { q, terms } = request;
+  const { tokens, spans } = q;
   const entries = terms.flatMap(({ id }) => termOf(id, ctx) ?? []);
   const [first, ...others] = entries;
   if (!first || entries.length !== terms.length) return undefined;
@@ -23,7 +23,7 @@ export function compareReply(request: Request, ctx: Context): Reply | undefined 
   const isBetween = (index: number) => inName.has(index - 1) || inName.has(index + 1);
   const isCompared =
     tokens.some(({ text, index }) => twoTerms.test(text) && (text !== 'or' || isBetween(index))) ||
-    spansOf(question, 'operation').some(({ value }) => /^(compare|difference)$/.test(value.name));
+    spansOf(q, 'operation').some(({ value }) => /^(compare|difference)$/.test(value.name));
   // "LPG and LNG" are explained in one entry.
   const surfaces = terms.flatMap((term) => term.surfaces);
   if (!isCompared || (surfaces.length < 2 && !/ and /.test(first.term))) return undefined;
