@@ -286,6 +286,23 @@ export const known: readonly Known[] = [
     title: 'The application has to include the plan, and NMDPRA may leave some licence holders out',
   },
   {
+    at: 'term/subsidy',
+    says: ['its removal was announced on'],
+    ask: [
+      '(fuel |petrol |pms )?subsid(y|ies|i[sz]ed)',
+      '^(is|na|has|have|do|does|did|are|was|dem)|still|again|remov(ed?|al|ing)|end(ed)?|stop(ped)?|scrap(ped)?|cancel(l?ed)?|gone|back|when|any|left|exists?|now|bring',
+    ],
+    not: `how (much|many)|costs?|amount|spen(d|t|ding)|who|why|mean(s|ing)?|gas subsidy|electricity|kerosene|diesel|between`,
+    title: 'Petrol subsidy: the World Bank reports that …',
+  },
+  {
+    at: 'term/royalty',
+    says: ['Royalty is a payment to the Government on the petroleum a company produces'],
+    ask: ['who|compan(y|ies)|producers?', 'pay(s|ing)?|paid|owes?', 'royalt(y|ies)'],
+    not: `to$|rates?|percent|how|when|late|deadline|due|gas|nnpc|receiv\\w*|collect\\w*|gets?|to who(m)?|bid\\w*|taxe?s?`,
+    title: 'The company that produces the petroleum pays the royalty to the Government',
+  },
+  {
     at: 'term/decommissioning-fund',
     says: [
       'Downstream facilities pay into a fund only if',
@@ -392,10 +409,10 @@ export const known: readonly Known[] = [
       'They can be about prices',
     ],
     ask: [
-      'complain(s|t|ts|ing)?',
-      `${station}|fuel|petrol|diesel|gas|cylinders?|prices?|supplier|sellers?|who|body|where|how|agency`,
+      'complain(s|t|ts|ing)?|(money|cash|change) back|refund(ed|s)?|cheat(ed|ing|s)?|scam(med)?|(bad|dirty|fake|adulterated|watery) (fuel|petrol|diesel|gas|kerosene)|water (in|inside) (the |my )?(fuel|petrol|diesel)|refused to (give|sell|refund)|(sold|gave) (me|us) (less|bad|short|half|fake|dirty|water\\w*)|short(ed|changed)? (me|us)',
+      `${station}|fuel|petrol|diesel|gas|cylinders?|prices?|supplier|sellers?|who|body|where|how|agency|depot|marketer|attendant`,
     ],
-    not: 'community|spill|oil company|deadline',
+    not: 'community|spill|oil company|deadline|bid|round|application|permits?|licen[cs]e|(nmdpra|nuprc|official) fees?|penalt\\w+|fined?',
     title: 'Complain to the supplier first, and then to NMDPRA',
   },
 

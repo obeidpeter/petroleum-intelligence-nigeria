@@ -41,6 +41,8 @@ function lookUpIn(q: TaggedQuestion, ctx: Context) {
     ...found.flatMap(({ start, end }) => range(start, end)),
     ...tokensOf([...homes, ...denials]),
   ];
+  // "How do I apply for a job in the Commission" is no question about its duties.
+  if (spansOf(q, 'topic').some(({ value }) => value.ids.includes('jobs'))) return undefined;
   // "Who handles the tax on petrol" is not two questions.
   if (asked.duties.length > 1 && !/\b(and|or)\b/.test(said.text)) return undefined;
   return firstUnderstood(q, repliesTo(asked), ({ score = certain, knows }) => ({

@@ -79,7 +79,7 @@ const askedParts: readonly (readonly [asked: string, words: string, step: string
 ];
 
 const permitWords =
-  'how many(?= (licen[cs]es|permits|approvals))|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers|documents?|register(ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(ly)?|law|gives?|issues?|(in )?order|follow|(comes? )?(first|after|next)|covers?|steps|before|list|main';
+  'how many(?= (licen[cs]es|permits|approvals))|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers?|documents?|owners?|register(ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(ly)?|law|gives?|issues?|(in )?order|follow|(comes? )?(first|after|next)|covers?|steps|before|list|main';
 const renewal = `how (?:long|often)|valid|validity|expire[sd]?|expiry|renew(?:al|ed|ing)?|lasts?|runs? out|finish(?:es)?|${yearly}`;
 const renewWords = `${renewal}|\\w+(?= years?)|ends?|paid|pay|when|again|years?|take|before|late|early|soon|how much|costs?|fees?|price|charges?|amount|official`;
 /** "Who gives the licence" is a question about the body. */

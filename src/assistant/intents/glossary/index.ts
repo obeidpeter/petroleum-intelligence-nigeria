@@ -5,9 +5,12 @@ import { compareReply } from './compare.ts';
 import { defineReply } from './define.ts';
 import { detailReply } from './detail.ts';
 import { unknownReply } from './unknown.ts';
+import { quotaReply } from './quota.ts';
 import { read } from './read.ts';
 
 export default replyingWith(30, (q, ctx) => {
+  const quota = quotaReply(q, ctx);
+  if (quota) return quota;
   const request = read(q, ctx);
   if (asksInstitution(q, ctx) || asksForFigure(q)) return undefined;
   return (
