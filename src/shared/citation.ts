@@ -14,6 +14,10 @@ export interface CitedDocument {
 
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 
+/** True for "Rainoil: Contact" and for "Wikidata", which begin with the name of the publisher. */
+const namesPublisher = (title: string, publisher: string) =>
+  title === publisher || [':', ','].some((sign) => title.startsWith(publisher + sign));
+
 export const formatCitation = ({
   publisher,
   title,
@@ -22,7 +26,7 @@ export const formatCitation = ({
   readOn,
 }: CitedDocument): string =>
   [
-    sentence(`${publisher}, ${title}`),
+    sentence(namesPublisher(title, publisher) ? title : `${publisher}, ${title}`),
     ...(statement ? [sentence(statement)] : []),
     // Without a full stop after the address, which some programs would take for a part of it.
     `${url} (read on ${formatDate(readOn)}).`,

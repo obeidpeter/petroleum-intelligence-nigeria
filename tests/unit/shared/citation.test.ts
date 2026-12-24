@@ -28,3 +28,16 @@ test('a citation of a whole document has no statement and never two full stops',
       'No. 6 of 2021. https://example.org/oil-production-report (read on 23 December 2026).',
   );
 });
+
+test('a title that begins with the publisher names it once', () => {
+  const page = { ...report, publisher: 'Example Depots' };
+  for (const [title, start] of [
+    ['Example Depots: contact', 'Example Depots: contact. '],
+    ['Example Depots', 'Example Depots. '],
+    ['Example Depots opens a terminal', 'Example Depots, Example Depots opens a terminal. '],
+  ] as const)
+    assert.equal(
+      formatCitation({ ...page, title }),
+      `${start}https://example.org/oil-production-report (read on 23 December 2026).`,
+    );
+});

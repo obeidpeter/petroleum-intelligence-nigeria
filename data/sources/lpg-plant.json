@@ -6,8 +6,8 @@
   "publisherId": "nmdpra",
   "kind": "guidance",
   "url": "https://ags.nmdpra.gov.ng/Home/",
-  "published": "Live portal checked 23 Dec 2026",
-  "gaps": "Confirm the correct regulator process before applying.",
+  "published": "Web page as of 23 December 2026",
+  "gaps": "The portal has a separate path for each kind of application. Ask NMDPRA which one applies before you start.",
   "coverage": "Separate LPG plant, retail and other gas application pathways",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

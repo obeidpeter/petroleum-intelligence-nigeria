@@ -1,7 +1,7 @@
 {
   "id": "lpg-supply",
   "name": "Cooking gas supply",
-  "shortName": "LPG supply",
+  "shortName": "Cooking gas supply",
   "group": "Fuel supply",
   "aliases": ["LPG supply", "LPG receipts", "cooking gas receipts"],
   "unit": "thousand tonnes a day",

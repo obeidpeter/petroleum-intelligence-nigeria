@@ -1,9 +1,14 @@
 {
   "id": "lpg-supply-domestic",
   "name": "Cooking gas from domestic plants",
-  "shortName": "Domestic LPG",
+  "shortName": "Domestic cooking gas",
   "group": "Fuel supply",
-  "aliases": ["domestic LPG supply", "domestic cooking gas", "locally produced LPG"],
+  "aliases": [
+    "domestic LPG",
+    "domestic LPG supply",
+    "domestic cooking gas",
+    "locally produced LPG"
+  ],
   "unit": "thousand tonnes a day",
   "quantity": "rate",
   "frequency": "monthly",

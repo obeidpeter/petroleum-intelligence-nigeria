@@ -1,18 +1,18 @@
 {
   "id": "nbs",
-  "title": "NBS · Liquefied Petroleum Gas Price Watch",
+  "title": "NBS Liquefied Petroleum Gas Price Watch",
   "shortLabel": "NBS LPG Price Watch",
   "publisher": "National Bureau of Statistics",
   "publisherId": "nbs",
   "kind": "statistics",
   "url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160",
-  "published": "Live catalogue, checked 23 December 2026",
+  "published": "A list of issues, checked on 23 December 2026",
   "period": "Monthly releases",
   "geography": "Nigeria, state and national aggregates where published",
   "units": "Naira per standard retail refill",
-  "method": "Retail price survey benchmark for household LPG.",
-  "gaps": "Retail benchmark. Founder wholesale input prices require supplier quotes.",
-  "frequency": "Monthly statistical series",
+  "method": "A survey of retail prices of cooking gas for households.",
+  "gaps": "These are retail prices. What a business pays its supplier is another price.",
+  "frequency": "Monthly",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
@@ -22,5 +22,8 @@
     "attribution": "National Bureau of Statistics",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

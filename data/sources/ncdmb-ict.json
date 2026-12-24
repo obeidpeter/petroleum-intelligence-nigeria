@@ -6,8 +6,8 @@
   "publisherId": "ncdmb",
   "kind": "guidance",
   "url": "https://ncdmb.gov.ng/images/GUIDELINES/OilnGasIndICTGuidelines.pdf",
-  "published": "Guidelines checked 23 Dec 2026",
-  "gaps": "Confirm requirements and evidence for the specific procurement.",
+  "published": "Web page as of 23 December 2026",
+  "gaps": "It does not say what each purchase asks for. Check the requirements and the evidence for the one you bid for.",
   "coverage": "Local content in industry ICT including software",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Content Development and Monitoring Board",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "by-hand",
+    "checkedOn": "2026-12-23"
+  }
 }

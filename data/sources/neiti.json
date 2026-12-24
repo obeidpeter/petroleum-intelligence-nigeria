@@ -1,6 +1,6 @@
 {
   "id": "neiti",
-  "title": "NEITI · 2024 oil and gas industry audit",
+  "title": "NEITI oil and gas industry audit, 2024",
   "shortLabel": "NEITI 2024 oil and gas audit",
   "publisher": "Nigeria Extractive Industries Transparency Initiative",
   "publisherId": "neiti",
@@ -9,10 +9,9 @@
   "published": "Publication date not known; the website could not be read on 23 December 2026",
   "period": "2024",
   "geography": "Nigeria",
-  "units": "Audit and reconciliation reference",
-  "method": "Extractive sector transparency, reconciliation and audit context. Keep audit vintages separate from monthly regulatory releases.",
-  "gaps": "Different reporting period and audit coverage.",
-  "frequency": "Audit release cycle",
+  "method": "An audit of the oil and gas industry in one year, with a reconciliation of its figures.",
+  "gaps": "The audit covers another period than the monthly figures of the regulators and counts other things, so the two should not be mixed.",
+  "frequency": "One report for each year audited",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",

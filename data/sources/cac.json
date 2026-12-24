@@ -6,8 +6,8 @@
   "publisherId": "cac",
   "kind": "guidance",
   "url": "https://cac.gov.ng/services/company-registration",
-  "published": "Live guidance checked 23 Dec 2026",
-  "gaps": "Check current filing and stamp duty charges.",
+  "published": "Web page as of 23 December 2026",
+  "gaps": "Filing charges and stamp duty can change. Check them with CAC before you pay.",
   "coverage": "Registration process in Nigeria",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -17,5 +17,8 @@
     "attribution": "Corporate Affairs Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

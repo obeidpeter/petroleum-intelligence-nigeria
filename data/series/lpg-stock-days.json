@@ -1,7 +1,7 @@
 {
   "id": "lpg-stock-days",
   "name": "Days of cooking gas stock",
-  "shortName": "LPG stock",
+  "shortName": "Cooking gas stock",
   "group": "Fuel supply",
   "aliases": ["LPG stock", "cooking gas stock", "LPG stock days", "LPG sufficiency"],
   "unit": "days",
@@ -39,7 +39,7 @@
       "value": 18,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-01",
-      "note": "The fact sheet gives no reason."
+      "note": "The figure is far from that of the month before. The fact sheet gives no reason."
     },
     {
       "period": "2026-02",

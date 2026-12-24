@@ -1,7 +1,7 @@
 [
   {
     "id": "field",
-    "label": "Oil & gas fields",
+    "label": "Oil and gas fields",
     "singular": "Oil or gas field",
     "group": "production",
     "colour": "#257358",

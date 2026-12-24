@@ -6,7 +6,7 @@
   "publisherId": "nmdpra",
   "kind": "guidance",
   "url": "https://mdogisp.nmdpra.gov.ng/Content/Guidelines-for-Midstream-and-Downstream-Oil-and-Gas-Industry-Service-Permit.pdf",
-  "published": "15 Jun 2023",
+  "published": "15 June 2023",
   "gaps": "Obtain regulator confirmation on exact scope and current fees.",
   "coverage": "Licensing and categories for midstream and downstream petroleum services in Nigeria",
   "checkedOn": "2026-12-23",
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

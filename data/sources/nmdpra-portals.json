@@ -6,7 +6,7 @@
   "publisherId": "nmdpra",
   "kind": "guidance",
   "url": "https://www.nmdpra.gov.ng/allportals",
-  "published": "Live page with no date",
+  "published": "Web page with no date",
   "geography": "Nigeria",
   "gaps": "The portals need an account, so their contents were not checked.",
   "checkedOn": "2026-12-23",
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

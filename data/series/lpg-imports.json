@@ -1,7 +1,7 @@
 {
   "id": "lpg-imports",
   "name": "Cooking gas imports",
-  "shortName": "LPG imports",
+  "shortName": "Cooking gas imports",
   "group": "Fuel supply",
   "aliases": ["LPG imports", "imported LPG", "imported cooking gas"],
   "unit": "thousand tonnes a day",

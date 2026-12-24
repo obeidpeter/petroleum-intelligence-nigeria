@@ -16,11 +16,14 @@
   "terms": {
     "policy": "publish",
     "status": "stated",
-    "statement": "\"All versions of Natural Earth raster + vector map data found on this website are in the public domain. You may use the maps in any manner, including modifying the content and design, electronic dissemination, and offset printing.\"",
+    "statement": "All versions of Natural Earth raster + vector map data found on this website are in the public domain. You may use the maps in any manner, including modifying the content and design, electronic dissemination, and offset printing.",
     "termsUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
     "licence": "Public domain",
     "attribution": "Made with Natural Earth.",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

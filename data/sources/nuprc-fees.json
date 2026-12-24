@@ -6,7 +6,7 @@
   "publisherId": "nuprc",
   "kind": "fees",
   "url": "https://ogisp.nuprc.gov.ng/Home/FeeSchedule",
-  "published": "Live schedule checked 23 Dec 2026",
+  "published": "Web page as of 23 December 2026",
   "gaps": "The portal schedule differs from amounts in parts of the 2023 guideline. Confirm the current invoice with NUPRC.",
   "coverage": "General, major and specialised upstream service permit categories",
   "checkedOn": "2026-12-23",
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

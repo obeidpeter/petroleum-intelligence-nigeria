@@ -8,7 +8,7 @@
   "url": "https://news.cac.gov.ng/wp-content/uploads/2025/06/New-Schedule-of-Fees-29th-May-2025.pdf#page=3",
   "published": "29 May 2025",
   "publishedOn": "2025-05-29",
-  "gaps": "Confirm current charges, stamp duty and any professional costs separately.",
+  "gaps": "Stamp duty and professional costs come on top. Charges can change, so check them with CAC before you pay.",
   "coverage": "Official statutory company filing fees by service and entity class",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -18,5 +18,8 @@
     "attribution": "Corporate Affairs Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

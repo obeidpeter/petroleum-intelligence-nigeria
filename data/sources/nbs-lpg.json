@@ -1,13 +1,13 @@
 {
   "id": "nbs-lpg",
-  "title": "NBS Liquefied Petroleum Gas Price Watch",
+  "title": "NBS Liquefied Petroleum Gas Price Watch: the reports",
   "shortLabel": "NBS LPG Price Watch reports",
   "publisher": "National Bureau of Statistics",
   "publisherId": "nbs",
   "kind": "statistics",
   "url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160/related-materials",
-  "published": "April 2026 report published 26 May 2026, catalogue checked 23 Dec 2026",
-  "gaps": "Retail price context only. Obtain delivered supplier quotes to calculate a margin.",
+  "published": "April 2026 report published 26 May 2026, catalogue checked on 23 December 2026",
+  "gaps": "These are retail prices. A margin needs the price that a supplier quotes, with delivery.",
   "coverage": "State and national survey of household retail LPG prices",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -18,5 +18,8 @@
     "attribution": "National Bureau of Statistics",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }
