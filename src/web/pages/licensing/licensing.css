@@ -58,6 +58,10 @@
   padding-left: 1.2em;
   list-style: disc;
 }
+/* The disc stands beside the first line of a link that needs two. Of an inline block it is the last. */
+.licensing-warnings a {
+  display: inline-grid;
+}
 
 .licensing-names {
   display: grid;
