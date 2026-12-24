@@ -138,7 +138,7 @@ test('a refusal says that the figures are monthly when a day was asked for', () 
   // What else was not understood is still named.
   const both = ask('crude oil production by Shell yesterday');
   assert.match(both.interpretation, /did not understand "by Shell" and "yesterday"/);
-  assert.match(text(both), /The figures are monthly.* does not know what .*by Shell/);
+  assert.match(text(both), /The figures are monthly, so there is none for \\"yesterday/);
   // Without a measure there are no figures to speak of.
   assert.doesNotMatch(text(ask('Who visited Abadara field yesterday?')), /monthly/);
 });

@@ -314,7 +314,7 @@ export function alike<Own extends Part>(parts: readonly Own[]): Own[] {
 /** Units that a reader may not know, in words. */
 const plainUnits: Readonly<Record<string, string>> = {
   'kb/d': 'thousand barrels a day (kb/d)',
-  'mb/d': 'million barrels a day (mb/d)',
+  'mb/d': 'million barrels a day',
   MMSCF: 'million cubic feet a month (MMSCF)',
   'Bscf/d': 'billion cubic feet a day (Bscf/d)',
   'US$/barrel': 'US dollars a barrel',

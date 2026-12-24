@@ -58,14 +58,21 @@ export const lowerFirst = (text: string): string =>
 /** "Is" or "are" after the name of a measure: "petrol imports are", "gas is". */
 export const isOrAre = (name: string): string => (/(port|rig|sale)s$/.test(name) ? 'are' : 'is');
 
+/** One way to write each unit, whatever a source or a question calls it. */
+const spelling: Readonly<Record<string, string>> = {
+  'thousand barrels a day': 'kb/d',
+  'mb/d': 'million barrels a day',
+};
+
 /** "1,687.71 kb/d", "38.2%", "17 rigs", "1 rig", "US$87.93 a barrel". */
 export function figure(value: number, unit: string, digits: number): string {
   const [, per] = /^US\$(?:\/(.+))?$/.exec(unit) ?? [];
   const number = formatNumber(Math.abs(value), digits);
   const sign = value < 0 ? '-' : '';
   if (unit.startsWith('US$')) return `${sign}US$${number}${per ? ` a ${per}` : ''}`;
+  const own = spelling[unit] ?? unit;
   const name =
-    number === '1' && /^(rigs|days|barrels|litres|tonnes)$/.test(unit) ? unit.slice(0, -1) : unit;
+    number === '1' && /^(rigs|days|barrels|litres|tonnes)$/.test(own) ? own.slice(0, -1) : own;
   return `${sign}${number}${unit === '%' ? '' : ' '}${name}`;
 }
 
