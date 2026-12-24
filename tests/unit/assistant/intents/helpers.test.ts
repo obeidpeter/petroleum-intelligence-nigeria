@@ -48,6 +48,7 @@ test('a question that does not say which figure is meant asks for nothing', () =
   for (const question of [
     // Two names that run into each other are neither a list nor one figure.
     'crude oil production price in June 2026',
+    'condensate share of crude oil in June 2026',
     'gas exports by quarter in 2026',
     'gas exports without Rivers State in June 2026',
   ])

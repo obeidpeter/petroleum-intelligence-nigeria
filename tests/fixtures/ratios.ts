@@ -195,6 +195,7 @@ oil production as a percentage of gas production in August 2026 => refuse; combi
 What percentage of cooking gas supply was imported in November 2026? => share; lpg-imports, lpg-supply; 2026-11; *lpg-imports@2026-11 / lpg-supply@2026-11 * 100
 What share of gas was flared in October 2026? => refuse; gas-flared-share; 2026-10 | not published yet
 What share of gas production was flared between 2021 and 2025? => share; gas-flared-share; 2021-01..2025-12; *sum(gas-flared@2021-01..2025-12) / sum(gas@2021-01..2025-12) * 100
+condensate share of crude oil in June 2026 => no
 Wetin be the percentage of gas wey dem burn for August => point; gas-flared-share; 2026-08; *gas-flared@2026-08 / gas@2026-08 * 100
 share of domestic gas sales and gas exports in gas utilised, August 2026 => share; domestic, gas-exports, gas-utilised; 2026-08; domestic@2026-08 / gas-utilised@2026-08 * 100, gas-exports@2026-08 / gas-utilised@2026-08 * 100
 What is NNPC's share of oil production in June? => no

@@ -61,7 +61,10 @@ export function takenAway(
   return out.every(({ surface }) => /ed$/i.test(surface)) ? out : undefined;
 }
 
-/** "Crude oil production price" is no list of two figures. A word or a comma stands between those. */
+/**
+ * "Crude oil production price" is no list of two figures, and "condensate share of crude oil" is
+ * none either. Another word or a comma stands between those.
+ */
 const runTogether = (
   { tokens }: TaggedQuestion,
   measures: readonly Span<'measure'>[],
@@ -75,6 +78,7 @@ const runTogether = (
       ({ index, gap, text }) =>
         !/[,;:.?!]/.test(gap) &&
         (index === next ||
+          text === 'of' ||
           periods.some(
             (period) =>
               period.tokens.includes(index) ||
