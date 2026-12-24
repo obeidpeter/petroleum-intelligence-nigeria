@@ -90,6 +90,11 @@ export class Talk {
     this.#show([...this.turns, turn]);
   }
 
+  /** The newest turn with this question, wherever it stands in the conversation. */
+  latest(question: string): Turn | undefined {
+    return this.turns.filter((turn) => turn.question === question).at(-1);
+  }
+
   /** Asks a question below the others. Pressing twice asks once. */
   ask(question: string, more: Pick<Turn, 'cameWithLink'> = {}): Turn | undefined {
     const last = this.turns.at(-1);

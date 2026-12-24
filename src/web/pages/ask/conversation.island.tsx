@@ -117,17 +117,20 @@ export default function Conversation({ today, examples, choices, asked }: Conver
       const last = own.turns.at(-1);
       if (last && before.length) after.current = () => goTo(last);
     } else {
-      const last = own.turns.at(-1);
-      if (question && question !== last?.question) {
+      // After a change in an earlier answer, the address names that question and not the last one.
+      const named = question ? own.latest(question) : undefined;
+      if (question && !named) {
         if (isRefused(question)) return;
         // The search box at the top of a page leads here with words that the reader has typed.
         const cameWithLink = !document.referrer.startsWith(`${location.origin}/`);
         const turn = own.ask(question, { cameWithLink });
         if (turn && before.length) after.current = () => scrollToTurn(turn);
       } else {
-        // The reader left while the last answer was on its way, or comes back with a connection.
-        if (last && !last.answer && !isRefusal(last.failure)) own.retry(last.id);
+        // The reader left while an answer was on its way, or comes back with a connection.
+        for (const turn of new Set([named, own.turns.at(-1)]))
+          if (turn && !turn.answer && !isRefusal(turn.failure)) own.retry(turn.id);
         if (isReturn()) after.current = () => scrollTo(0, y);
+        else if (named && before.length > 1) after.current = () => scrollToTurn(named);
       }
     }
   }, []);
@@ -135,10 +138,13 @@ export default function Conversation({ today, examples, choices, asked }: Conver
   useLayoutEffect(() => {
     const own = talk.current;
     if (!own) return;
+    // The search box at the top of this page leads here as well, and so do Back and Forward.
     const follow = () => {
       const next = questionIn(location.hash);
-      if (!next || next === own.turns.at(-1)?.question || isRefused(next)) return;
-      begin(next, { cameWithLink: true });
+      if (!next) return;
+      const named = own.latest(next);
+      if (named?.answer || named?.isWaiting) return goTo(named);
+      if (!isRefused(next)) begin(next);
     };
     const leave = () => keep(own.kept(), scrollY);
     addEventListener('hashchange', follow);
@@ -166,8 +172,8 @@ export default function Conversation({ today, examples, choices, asked }: Conver
   }
 
   /** Asks a question that the reader has chosen or typed. */
-  function begin(question: string, more?: Pick<Turn, 'cameWithLink'>) {
-    const turn = talk.current?.ask(question, more);
+  function begin(question: string) {
+    const turn = talk.current?.ask(question);
     if (!turn) return;
     setProblem(undefined);
     say(waiting);

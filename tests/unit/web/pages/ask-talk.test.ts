@@ -69,6 +69,21 @@ test('each answer stands under its own question, also when the second comes firs
   assert.ok(talk.turns.every((turn) => !turn.isWaiting && turn.day === today));
 });
 
+test('a question is found where it was answered last, also after a later one', async () => {
+  const { talk, request } = start();
+  const ids = ['one', 'two', 'one'].map((question) => talk.ask(question)?.id);
+  await request(1).end({ answer: answer('Two') });
+  assert.equal(talk.latest('one')?.id, ids[2]);
+  assert.equal(talk.latest('two')?.answer?.title, 'Two');
+  assert.equal(talk.latest('three'), undefined);
+  // Another choice in an answer gives it another question.
+  talk.change(ids[1] ?? -1, { question: 'two in May' });
+  assert.equal(talk.latest('two in May'), undefined);
+  await request(3).end({ answer: answer('May') });
+  assert.equal(talk.latest('two in May')?.id, ids[1]);
+  assert.equal(talk.latest('two'), undefined);
+});
+
 test('a question that is sent twice while it waits is asked once', async () => {
   const { talk, request, requests, titles } = start();
   const first = talk.ask('one');

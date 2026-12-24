@@ -93,6 +93,32 @@ test('an address with a question asks it, and a new one behind the "#" as well',
   await expect(page.locator('.answer-question').last()).toHaveText('Question: help');
 });
 
+test('an address that names an earlier question leads to its answer', async ({ page }) => {
+  await openAsk(page);
+  await page.locator('main button[name="q"]').first().click();
+  await expect(titles(page)).toHaveCount(1);
+  await ask(page, 'What does “barrel” mean?');
+  await expect(titles(page)).toHaveCount(2);
+  // Another choice in the first answer puts its question into the address.
+  await answers(page).first().getByLabel('Compared with').selectOption('year');
+  await expect(answers(page).first().getByLabel('Compared with')).toHaveValue('year');
+  await expect(page).toHaveURL(/#q=How/);
+  await page.reload();
+  await islandsAreReady(page);
+  await expect(titles(page)).toHaveCount(2);
+
+  // The search at the top of the page asks here, and Back leads to the answer before.
+  await page.evaluate(() => (location.hash = '#q=help'));
+  await expect(titles(page)).toHaveCount(3);
+  await expect(answers(page).last()).not.toContainText('came with the link');
+  await page.goBack();
+  await expect(heads(page).first()).toBeFocused();
+  await expect(heads(page).first()).toBeInViewport();
+  await page.goForward();
+  await expect(heads(page).last()).toBeFocused();
+  await expect(titles(page)).toHaveCount(3);
+});
+
 test('earlier answers are there after a link and Back, and at the same place', async ({
   browser,
 }) => {
