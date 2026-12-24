@@ -288,7 +288,7 @@ test('a table with a schedule is due like a series, and one without is worth a l
     });
   change<Entity.Source>(files, 'sources/registry.json', (source) => {
     source.frequency = 'Yearly';
-    source.publishedOn = '2025-03-01';
+    Object.assign(source, { published: '1 March 2025', publishedOn: '2025-03-01' });
   });
   change<Entity.Source>(files, 'sources/operator.json', (source) => {
     source.frequency = 'No schedule stated';
