@@ -38,6 +38,8 @@ export const cacheControl = {
   never: 'no-store',
   /** Pages. A browser may keep a copy but asks before each use, because a page names today. */
   page: 'no-cache',
+  /** The page with an answer to a form, for one reader. Back shows it again without sending twice. */
+  sent: 'private, no-cache',
   /** Data and other files. The same, and not for caches that several people share. */
   revalidate: 'private, max-age=0, must-revalidate',
   /** Files that the build named after their content. They hold code and styles, never data. */

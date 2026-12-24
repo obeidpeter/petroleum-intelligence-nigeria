@@ -121,7 +121,7 @@ export function renderPage(
   url: URL,
   data: SiteData,
   now: Date,
-  { files, form, sizeOf }: PageOptions,
+  { files, form, sizeOf, ask }: PageOptions,
 ): PageResult {
   const visit = { url, data, now, files };
   const place = findPlace(url.pathname);
@@ -140,6 +140,10 @@ export function renderPage(
       const size = sizeOf?.(file);
       if (size === undefined) throw new RangeError(`This site has no file ${file}`);
       return size;
+    },
+    ask(question) {
+      if (!ask) throw new RangeError('Nobody answers questions here');
+      return ask(question);
     },
   });
   if (props instanceof NotFound) return { kind: 'not-found' };

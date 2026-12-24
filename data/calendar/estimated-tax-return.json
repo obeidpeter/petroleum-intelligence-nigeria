@@ -1,6 +1,7 @@
 {
   "id": "estimated-tax-return",
   "title": "Estimated tax return for petroleum operations",
+  "aliases": ["estimated tax return"],
   "kind": "filing",
   "yearly": "02-29",
   "deadline": "by",

@@ -1,6 +1,7 @@
 {
   "id": "monthly-flare-logs",
   "title": "Monthly flare and vent logs to NUPRC",
+  "aliases": ["flare logs", "monthly flare logs"],
   "kind": "filing",
   "monthly": {
     "day": 21

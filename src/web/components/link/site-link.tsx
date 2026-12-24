@@ -30,17 +30,19 @@ interface SiteLinkProps extends LinkLook {
  */
 export function SiteLink({ to, query, place, onFollow, ...look }: SiteLinkProps) {
   if (to.startsWith('https:')) throw new RangeError(`${to} is another site. Use ExternalLink.`);
-  const press =
-    onFollow &&
-    ((event: MouseEvent) => {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      onFollow();
-    });
-  return (
-    <a {...look} href={linkAddress(to, query, place)} {...(press ? { onClick: press } : {})} />
-  );
+  return <a {...look} href={linkAddress(to, query, place)} {...followedBy(onFollow)} />;
 }
+
+const followedBy = (onFollow: SiteLinkProps['onFollow']) =>
+  onFollow
+    ? {
+        onClick(event: MouseEvent) {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          onFollow();
+        },
+      }
+    : {};
 
 /**
  * A link to a file of this site, such as /data/v1/series/gas.csv. With `download` the browser saves
@@ -57,7 +59,11 @@ export function FileLink({
   return <a {...look} href={href} {...(download ? { download: '' } : {})} />;
 }
 
-/** A link to a place on the same page, by the id of the element. */
-export function JumpLink({ to, ...look }: LinkLook & { to: string }) {
-  return <a {...look} href={`#${to}`} />;
+/** A link to a place on the same page, by the id of the element. `onFollow` keeps the address. */
+export function JumpLink({
+  to,
+  onFollow,
+  ...look
+}: LinkLook & Pick<SiteLinkProps, 'onFollow'> & { to: string }) {
+  return <a {...look} href={`#${to}`} {...followedBy(onFollow)} />;
 }

@@ -118,7 +118,8 @@ test('pages for tests join a build only when it asks for them', async () => {
     );
   const far = page.slice(page.indexOf('id="far"'));
   assert.doesNotMatch(far, /modulepreload/);
-  assert.match(page, /<link rel="modulepreload" href="\/assets\/counter\.island-/);
+  // They wait for the styles.
+  assert.match(page, /<link rel="modulepreload" href="\/assets\/counter\.island-[^"]+" media="not/);
   // The generated files in src/ know nothing of the pages for tests.
   const list = await readFile(join(root, 'src/web/islands.gen.ts'), 'utf8');
   assert.doesNotMatch(list, /workshop/);

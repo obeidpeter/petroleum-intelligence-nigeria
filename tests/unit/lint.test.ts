@@ -113,7 +113,7 @@ test('a folder imports only what the architecture allows', async () => {
   const refused: [file: string, from: string][] = [
     [page, '../../../worker/reviewer-fixture.ts'],
     [page, '../../../data/schema.ts'],
-    [page, '../../../assistant/legacy/index.ts'],
+    [page, '../../../assistant/index.ts'],
     [page, '../overview/exports.ts'],
     [page, '../../pages/overview/exports.ts'],
     ['src/web/pages/sources/parts/a.tsx', '../../overview/exports.ts'],
@@ -164,7 +164,7 @@ test('a folder imports only what the architecture allows', async () => {
     ['src/web/client/parts/a.ts', '../../../shared/links.ts'],
     ['src/web/client/parts/a.ts', '../islands.ts'],
     ['src/web/client/islands.ts', './islands.gen.ts'],
-    ['src/worker/handlers/a.ts', '../../assistant/legacy/index.ts'],
+    ['src/worker/handlers/a.ts', '../../assistant/index.ts'],
     ['src/worker/index.ts', 'virtual:version'],
     ['src/worker/index.ts', '../web/render.tsx'],
     ['src/assistant/intents/a/index.ts', '../../contract.ts'],

@@ -1,5 +1,6 @@
 // <button data-copy="#citation"> copies the text of an element, <button data-copy="address"> the
-// address of the page. With data-with-address the text ends with the address, as a citation should.
+// address of the page. With data-with-address the text ends with the address, as a citation should,
+// or with the address that the attribute names.
 // The result is written into the element with role="status" beside the button, or into a new one.
 // data-say replaces the word "Copied.". When a browser does not let a page copy, a field with the
 // same text appears there, already selected.
@@ -14,11 +15,12 @@ export default function startCopyButtons(): void {
 const clearing = new WeakMap<Element, number>();
 
 async function copy(button: HTMLElement) {
-  const { copy: from = '', say = 'Copied.' } = button.dataset;
+  const { copy: from = '', say = 'Copied.', withAddress } = button.dataset;
   const text =
     from === 'address' ? location.href : document.querySelector(from)?.textContent?.trim();
   if (!text) throw new RangeError(`Nothing to copy at ${from}`);
-  const wanted = 'withAddress' in button.dataset ? `${text} ${location.href}` : text;
+  const { href } = withAddress ? new URL(withAddress, location.href) : location;
+  const wanted = withAddress === undefined ? text : `${text} ${href}`;
   const status = statusOf(button);
   clearTimeout(clearing.get(status));
   try {

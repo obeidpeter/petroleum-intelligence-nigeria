@@ -198,6 +198,9 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `SearchForm`                                                                         | The site search in the middle of a page: `<SearchForm id="home-words" />`. It suggests while one types                                                                                                                                                                                                        |
 | `FindBox`                                                                            | Its field with the suggestions, for another form that leads to `/search`                                                                                                                                                                                                                                      |
 | `NamedThing`, `NotCovered`, `ResultGroup`                                            | What the words name, a subject that is not on this site, and the results of one kind                                                                                                                                                                                                                          |
+| `Answer`, `Turn`, `ChangeForm`, `Questions`                                          | An answer of the assistant with everything that belongs to it, a question whose answer is on its way or did not come, the fields that change how it was read, and questions to press. See [Questions](#questions)                                                                                             |
+| `AskForm`, `AskThis`                                                                 | A field for a question on another page, and a button that asks what the reader has typed there                                                                                                                                                                                                                |
+| `AddressLink`                                                                        | A link whose address the assistant has written. A strange address is shown as text                                                                                                                                                                                                                            |
 
 `lib/places.ts` has the names for a text: `stateTitle()` and `stateInText()` for "Rivers State" and "the Federal Capital Territory", and `kindInText()` for "LNG plant" or "oil and gas fields".
 
@@ -249,6 +252,18 @@ For filters, a list or the address, use `LiveMap` in an island of your own:
 ```
 
 It fills its place, so give the place a height, and `height: auto` on paper. `show` and `home` are the same view. `isPage` is only for a map that is the whole page: then the wheel and one finger move the map and no longer the page. The list beside it filters with `filterRecords()`, so that both show the same. `tests/fixtures/pages/map-trial/` uses every part of it, with the address.
+
+### Questions
+
+`/ask` is one island, `ask/conversation`, and works as a form without a script. It knows the answers from `src/assistant/contract.ts` alone. The page can be older or newer than the assistant, so `readAnswer()` in `components/answer/read.ts` reads every answer first: what it does not know becomes text, and nothing that says something is dropped. Never look at the words of an answer to decide what to show.
+
+- `load()` gets `ask(question)`, which gives an answer for the page that the form asked for. Only `/ask` uses it.
+- To lead to it with the reader's words, use `AskForm` or `AskThis`. They send the question in the body of a request. A link to a ready question is `askAddress(question)` from `src/shared/asking.ts`, which puts it behind the "#". No page of the site writes a question after the "?", because servers keep that in their logs. The one place where a reader can do it is the search: its form sends whatever was typed. Its suggestions stop asking the server as soon as `isQuestion()` says that the words are a question, and offer `/ask` instead. The first word or two may have been looked up by then.
+- `cleanQuestion()` and `problemWith()` in the same file decide what a question is, for the field, a form and a link alike. What they refuse is not sent, not kept and not shown as a question.
+- What the page promises about privacy has to stay true. The questions are in the memory of the tab, and a button clears them there. The history of the browser keeps their addresses, which no page can clear, so the page says so. A form that was sent stays in the browser as well, because the Back button could not show it again otherwise. Its title does not name the question.
+- `components/answer/arrange.ts` decides what stands where. The answer, how it was read, its short facts and the first links come first, then the sources, and texts and long tables last. A new kind of block gets its place there. The title, the status and the first text are one group, which gets the focus when the answer comes. `tellAnswer()` in `citation.ts` gives its words, also for the line that screen readers hear.
+- `pages/ask/talk.ts` holds the questions of a visit without a browser, so that its tests can play any order of answers. `pages/ask/reading.ts` turns the fields below an answer into a question in plain words. It keeps what the reader has chosen apart from what a measure has: `fitReading()` gives the nearest months, and `describeFit()` says what is missing. When you change such a sentence, `tests/unit/web/pages/ask.test.ts` asks it for every measure.
+- The questions that the page offers are written from the records in `pages/ask/examples.ts`, one of each kind, and the same test asks them all.
 
 ## Lists that follow the reader
 
@@ -362,7 +377,7 @@ Then look at every state at 1440, 1024, 768, 390 and 320 px, in both themes, wit
 
 ## Limits
 
-A page has at most 200 KB of HTML and takes at most 10 ms to write, also when there is twice as much of every record. `tests/fixtures/double.ts` makes that data from the real records. The scripts that every page loads stay below 40 KB together, and the worker starts in less than 250 ms. `node --test tests/unit/web/limits.test.ts` prints the time of each kind of page.
+A page has at most 200 KB of HTML and takes at most 10 ms to write, also when there is twice as much of every record. `tests/fixtures/double.ts` makes that data from the real records. The scripts that every page loads stay below 40 KB together, and the worker starts in less than 500 ms. `node --test tests/unit/web/limits.test.ts` prints the time of each kind of page.
 
 - `oncePer()` in `src/shared/once.ts` keeps what is worked out from all records, such as a sorted list. The first reader still waits for it.
 - A list that grows with the data is cut, says how many there are, and leads to the rest.

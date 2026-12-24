@@ -3,6 +3,7 @@
   "guide": "about",
   "order": 2,
   "title": "What the site covers and what it does not",
+  "aliases": ["what this site covers", "what the site covers"],
   "summary": "National figures, selected facilities and business rules. No figures by state or company, no pump prices and no forecasts.",
   "paragraphs": [
     {

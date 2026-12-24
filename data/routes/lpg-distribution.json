@@ -9,7 +9,13 @@
     "cooking gas shop",
     "cooking gas retailer",
     "Category D outlet",
-    "micro distribution centre"
+    "micro distribution centre",
+    "sell cooking gas",
+    "sell gas for cooking",
+    "gas shop",
+    "LPG shop",
+    "gas cylinder shop",
+    "LPG retail"
   ],
   "tier": "Higher capital",
   "promise": "Find a small group of repeat buyers for cooking gas (LPG) first, and only then put money into a licensed shop.",

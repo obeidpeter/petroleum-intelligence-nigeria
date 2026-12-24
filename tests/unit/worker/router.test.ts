@@ -53,11 +53,12 @@ const sentForm = (body: string, type = 'application/x-www-form-urlencoded'): Req
   body,
 });
 
-test('a page that accepts a form reads it from the body and is never kept', async () => {
+test('a page that accepts a form reads it from the body and is kept for its reader only', async () => {
   const response = await send('/form', sentForm('q=Bonny+%26+Forcados'));
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Bonny & Forcados/);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
+  // With "no-store" the Back button shows an error of the browser in place of the answer.
+  assert.equal(response.headers.get('cache-control'), 'private, no-cache');
   assert.equal(response.headers.get('etag'), null);
 });
 
@@ -259,22 +260,16 @@ const failing = (error: unknown, changes: Partial<typeof pages> = {}) =>
 test('a failure gives an id to the visitor and one log line without the question', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
   const secret = 'secret oil production';
-  const broken = makeWorker({
-    dataset: new Proxy(makeDataset(), {
-      get() {
-        throw new TypeError(`Cannot read ${secret}\n    at ${secret} (secret:1:1)`);
-      },
-    }),
-  });
+  const broken = failing(new TypeError(`Cannot read ${secret}\n    at ${secret} (secret:1:1)`));
   const response = await broken.fetch(
-    new Request('https://site.example/api/ask?address=secret', {
+    new Request('https://site.example/form?address=secret', {
       method: 'POST',
       headers: {
-        'content-type': 'application/json',
+        'content-type': 'application/x-www-form-urlencoded',
         'oai-authenticated-user-id': 'ada',
         'cf-connecting-ip': '192.0.2.7',
       },
-      body: JSON.stringify({ question: secret }),
+      body: new URLSearchParams({ question: secret }),
     }),
   );
   assert.equal(response.status, 500);
@@ -295,7 +290,7 @@ test('a failure gives an id to the visitor and one log line without the question
     event: 'request-failed',
     requestId: body.requestId,
     method: 'POST',
-    route: '/api/ask',
+    route: '/form',
     error: 'TypeError',
   });
   assert.match(places.join(), /^\S.* \d+:\d+/);

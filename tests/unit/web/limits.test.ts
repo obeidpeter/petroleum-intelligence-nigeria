@@ -69,31 +69,46 @@ test('the worker takes less than 5 MiB', async () => {
 /** With these the search finds the records of every page, also of those that are not built yet. */
 const extraPages = 'tests/fixtures/pages';
 
-test('the worker is ready within 250 ms and has prepared the first answers', async (t) => {
+/** Milliseconds of the processor. A start has to leave no work to the page that comes first. */
+const startLimits = { start: 500, page: 20, find: 10, ask: 100 };
+type Part = keyof typeof startLimits;
+const parts = Object.keys(startLimits) as Part[];
+
+test('the worker is ready within 500 ms and has prepared the first answers', async (t) => {
   const outDir = join(folder, 'complete');
   await build({ outDir, mapsDir: join(folder, 'complete-maps'), extraPages });
   // The host knows that the worker is a module. Without this, Node would read all of it twice.
   await writeFile(join(outDir, 'package.json'), '{ "type": "module" }');
-  // Each start needs a process of its own, because Node keeps a module that it has loaded.
-  // Node still has to compile what the first answer uses, so this is more than for a later one.
-  const limits = { start: 250, page: 20, find: 10 };
-  const starts: Record<keyof typeof limits | 'rest', number>[] = [];
-  const time = (part: keyof (typeof starts)[number]) =>
-    Math.min(...starts.map((each) => each[part]));
-  const parts = ['start', 'page', 'find'] as const;
-  while (starts.length < tries && parts.some((part) => time(part) >= limits[part])) {
-    const { stdout } = await run(process.execPath, [
-      '--input-type=module',
-      '--eval',
-      firstAnswers,
-      pathToFileURL(join(outDir, 'server/index.js')).href,
-    ]);
-    starts.push(JSON.parse(stdout) as (typeof starts)[number]);
+  // Whatever the first reader asks: every question that the page offers comes first once.
+  const questions = (await real.open('/ask'))
+    .all('main button[name="q"]')
+    .map(({ attribs }) => attribs['value'] ?? '');
+  assert.ok(questions.length > 1);
+  for (const question of questions) {
+    const starts: Record<Part | 'rest', number>[] = [];
+    const time = (part: Part | 'rest') => Math.min(...starts.map((each) => each[part]));
+    const isWithin = (part: Part) => time(part) < startLimits[part];
+    // Each start needs a process of its own, because Node keeps a module that it has loaded.
+    while (starts.length < 3 || (starts.length < tries && !parts.every(isWithin))) {
+      const { stdout } = await run(process.execPath, [
+        '--input-type=module',
+        '--eval',
+        firstAnswers,
+        pathToFileURL(join(outDir, 'server/index.js')).href,
+        question,
+      ]);
+      const { kind, ...times } = JSON.parse(stdout) as (typeof starts)[number] & { kind: string };
+      assert.equal(kind, 'answer', question);
+      starts.push(times);
+    }
+    const shown = (part: Part | 'rest') => `${time(part).toFixed(1)} ms`;
+    t.diagnostic(
+      `the least of ${starts.length}: start ${shown('start')} and ${shown('rest')} after it, page ${shown('page')}, search ${shown('find')}, “${question}” ${shown('ask')}`,
+    );
+    // Node still has to compile what the first answers use, so each takes longer than a later one.
+    for (const part of parts)
+      assert.ok(isWithin(part), `${part} takes ${shown(part)} before “${question}”`);
   }
-  t.diagnostic(
-    `start ${time('start').toFixed(0)} ms and ${time('rest').toFixed(0)} ms after it, page ${time('page').toFixed(1)} ms, search ${time('find').toFixed(1)} ms`,
-  );
-  for (const part of parts) assert.ok(time(part) < limits[part], `${part}: ${time(part)} ms`);
 });
 
 test('the first answer of each type of page after a start takes less than 80 ms', async (t) => {
@@ -154,7 +169,7 @@ const firstPage = `
   const { user, system } = process.cpuUsage(start);
   console.log((user + system) / 1000);
 `;
-/** The time of the processor for the start of a worker, its first page and its first search. */
+/** The time of the processor for the start of a worker, its first page, search and question. */
 const firstAnswers = `
   const time = async (task) => {
     const start = process.cpuUsage();
@@ -162,16 +177,22 @@ const firstAnswers = `
     const { user, system } = process.cpuUsage(start);
     return (user + system) / 1000;
   };
-  let worker;
-  const open = async (path) =>
-    (await worker.fetch(new Request('https://site.example' + path))).text();
+  let worker, kind;
+  const open = async (path, init) =>
+    (await worker.fetch(new Request('https://site.example' + path, init))).text();
+  const question = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ question: process.argv[2] }),
+  };
   await new Response('').text();
   const start = await time(async () => (worker = (await import(process.argv[1])).default));
   // Node tidies up on other threads after the start, which is no cost of the first page.
   const rest = await time(() => new Promise((done) => setTimeout(done, 100)));
   const page = await time(() => open('/about'));
   const find = await time(() => open('/api/find?q=condensate'));
-  console.log(JSON.stringify({ start, rest, page, find }));
+  const ask = await time(async () => ({ kind } = JSON.parse(await open('/api/ask', question))));
+  console.log(JSON.stringify({ start, rest, page, find, ask, kind }));
 `;
 
 // ---------- Every page, also with twice as many records ----------

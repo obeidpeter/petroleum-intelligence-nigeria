@@ -1,7 +1,7 @@
 {
   "id": "qua-iboe-terminal",
   "name": "Qua Iboe Terminal",
-  "aliases": ["QIT", "Qua Iboe oil terminal", "Qua Iboe"],
+  "aliases": ["QIT", "Qua Iboe oil terminal", "Qua Iboe", "Qua Ibo terminal"],
   "layer": "terminal",
   "sector": "Midstream",
   "geography": "Ibeno, Akwa Ibom State",

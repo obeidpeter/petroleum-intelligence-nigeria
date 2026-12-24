@@ -1,6 +1,7 @@
 {
   "id": "wholesale-levy-report",
   "title": "Wholesale sales report to NMDPRA",
+  "aliases": ["wholesale sales report"],
   "kind": "filing",
   "monthly": {
     "day": 30

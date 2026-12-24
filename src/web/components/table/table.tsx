@@ -21,7 +21,7 @@ export interface Column<Row> {
   /** In a "brief" table on a phone: shows the head before a value that does not say what it is. */
   named?: boolean;
   /** What stands in a cell without a value. "Not stated" when left out. */
-  absent?: string;
+  absent?: ComponentChildren;
 }
 
 /** Rows that belong together, such as the facilities of one kind. */

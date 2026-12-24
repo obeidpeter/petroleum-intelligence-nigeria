@@ -147,7 +147,7 @@
       "intent": "glossary",
       "operation": "define",
       "entities": ["barrels-a-day"],
-      "mentions": ["thousand barrels per day"]
+      "mentions": ["thousand barrels a day"]
     },
     "note": "The unit is an alias of the entry for barrels a day. A production figure is wrong here."
   },

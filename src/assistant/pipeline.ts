@@ -11,12 +11,15 @@ import type {
   Option,
   Role,
   Span,
+  SpanType,
   Tagger,
   TaggedQuestion,
 } from './contract.ts';
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import intentFolders from './intents/index.gen.ts';
+import { firstOf, leftOut } from './intents/parts.ts';
+import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
@@ -70,6 +73,9 @@ export interface TraceOptions {
   intents?: Readonly<Record<string, IntentModule>>;
 }
 
+/** What a question about figures is made of. */
+const figureSpans: ReadonlySet<SpanType> = new Set(['measure', 'period', 'operation', 'unit']);
+
 export function readAndTag(text: string, context: Context): TaggedQuestion {
   const question = readQuestion(text, context.lexicon);
   return { ...question, spans: tag(question, taggers, context) };
@@ -91,20 +97,45 @@ export function trace(
     return kind === 'answer' || kind === 'not_covered';
   };
 
+  /** "What was oil production in March, and can I export it?" The rest is named as not answered. */
+  const firstAlone = (question: TaggedQuestion): Draft | undefined => {
+    const { first, others = [] } = firstOf(question) ?? {};
+    // "How much was crude, and how much was condensate by Shell": the last words may be about both.
+    const mayBeAboutBoth = (other: string) => {
+      const { question: tagged, verdict: own } = read(other);
+      const isAboutFigures =
+        tagged.spans.some(({ type }) => figureSpans.has(type)) ||
+        tagged.tokens.some(({ text }) => /^(each|those|these|them)$/.test(text));
+      const isAnswered = own.draft?.kind === 'answer' && own.draft.query.measures.length > 0;
+      return isAboutFigures && !isAnswered;
+    };
+    const draft = first && !others.some(mayBeAboutBoth) && read(first).verdict.draft;
+    return draft && draft.kind === 'answer'
+      ? { ...draft, blocks: [leftOut(others), ...(draft.blocks ?? [])] }
+      : undefined;
+  };
+
   const { question, candidates, verdict } = read(text);
+  const reasons = spansOf(question, 'period').flatMap(({ value }) =>
+    value.form === 'month' ? (value.because ?? []) : [],
+  );
   const tried = verdict.draft ?? askWhichWord(question);
   const options = tried?.options?.filter(works) ?? [];
   const isOpen = tried?.kind === 'clarify' && options.length < 2;
   const draft =
     tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : withoutAnswer(question, verdict, context);
+      : (firstAlone(question) ?? withoutAnswer(question, verdict, context));
   const corrections = question.tokens.flatMap((token) => token.corrected ?? []);
   return {
     question,
     candidates,
     verdict,
-    response: respond(draft, { corrections, notUsed: verdict.notUsed }, context),
+    response: respond(
+      { ...draft, reading: [draft.reading, ...reasons].join(' ') },
+      { corrections, notUsed: verdict.notUsed },
+      context,
+    ),
     dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
   };
 }
@@ -114,12 +145,13 @@ export function trace(
  * the way, even when no intent wanted the question.
  */
 function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, context: Context): Draft {
-  if (stopped) return refuse(question, stopped.account.blocking, context);
+  const lacking = figureNamed(question);
+  if (stopped) return refuse(question, stopped.account.blocking, context, lacking);
   const isRead = (span: Span) =>
     span.type === 'measure' || (span.type === 'period' && span.value.form !== 'unread');
   const asksForFigure = spansOf(question, 'period').length > 0 || question.spans.some(isRead);
   const { blocking } = account(question, { uses: question.spans.filter(isRead) });
   return asksForFigure && blocking.length
-    ? refuse(question, blocking, context)
+    ? refuse(question, blocking, context, lacking)
     : notUnderstood(question, context);
 }

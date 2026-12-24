@@ -13,9 +13,11 @@
 //                 and the reply mentions it
 //   (used)        a word that the answer uses must stand here. It is not part of the phrase itself
 //   (done)        the same, and it says what happens to a product: "produced"
+//   (quantity)    the same, and it says what is measured: "stock"
 //   (figure)      another name for a figure, such as "data", must stand here
 //   (word)        any word of the same sentence must stand here. It is looked at for itself
 //   (before)      any word of the same sentence must stand before the phrase
+//   (way)         no exports "to" the country, and no imports "from" it
 //   (end)         the sentence, or the part of it up to a comma, ends here
 
 /** These may stand anywhere. */
@@ -42,24 +44,38 @@ export const freePhrases: readonly string[] = [
   // "to" and "by" say more, so they are free only before the country.
   'of|for|in|on|at|about|and|or|but|so|then|also|as (word)',
   'as of|at (word)',
-  'between (used)',
+  // "How much cooking gas came from domestic plants", "according to the Central Bank"
+  '(used) came|comes|come from (used)',
+  '(used) deliver|delivered|provide|provided',
+  // "Percentage points"
+  '(used) points',
+  '(used) in|on the|our record|records',
+  'according to the? (used)',
+  // "How many days of diesel do we have in stock"
+  '(used) do|does we|nigeria have in (quantity)',
+  'between the|a|an? (used)',
 
   // Every figure here is about the whole country.
   'nigeria|national|nationally|nationwide|countrywide|we',
+  // "Dem" is read as "them".
+  'they|them (done)',
   'nigerian (used)',
   'nigerian (figure)',
   'federal republic of nigeria',
   'the|this|our whole|entire? country|nation',
   'nigeria|country as a whole',
   'all|whole over|of nigeria',
-  'from|to|by|across|within|inside nigeria',
-  'from|to|by|across|within|inside the|this|our whole|entire? country',
+  '(way) from|to|into|by|across|within|inside nigeria',
+  '(way) from|to|into|by|across|within|inside the|this|our whole|entire? country',
   'here in nigeria',
 
   // Other words for "the figure", and where it stands
   'figure|figures|number|numbers|data|datum|level|levels|amount|amounts|volume|volumes',
   'statistic|statistics|stat|stats|reading|readings|records|result|results|information|info',
   'details|report|reports',
+  'full number|figure',
+  // "A share of total liquids". Elsewhere, "total" is a calculation that the intent has to use.
+  '(used) total (used)',
   '(figure) that|which? you hold|have|show|publish|keep',
   '(figure) that|which? the|this site has|holds|shows|publishes',
   'on|from|in this|your|the site|website|page|database|dataset|data|records',
@@ -82,10 +98,12 @@ export const openingPhrases: readonly string[] = [
   'tell|show me|us about?',
   'give|send me|us',
   'give|send the|a|an|any',
+  'give|send|provide (used)',
   'let me|us know|see',
   'let us look at',
   'can|could|would|will you please|kindly? tell|show|give|send|share|provide|confirm|check|state me|us? with|about?',
   'can|could|would|will you please|kindly? help me|us? see|understand|know',
+  'can|could|would|will you please|kindly? (used)',
   'would you mind telling|showing|giving|sharing me|us?',
   'can|could|may|might i|we please|kindly? see|know|ask|check about|for?',
   'do you know|publish|show',
@@ -146,7 +164,7 @@ export const figurePhrases: readonly string[] = [
   'do? you have|hold|got',
   'is|are|was|were there',
   'is|are|was|were',
-  'has|had (used)',
+  'may? have? has|have|had the|a|an? (used)',
 ];
 
 /** Every word in the phrases, so that none of them is taken for a misspelt name. */

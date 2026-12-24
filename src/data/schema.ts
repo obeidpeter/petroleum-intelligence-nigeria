@@ -124,6 +124,8 @@ export const layerSchema = z.strictObject({
   id,
   label: text,
   singular: text,
+  /** Other names that people use for this kind of thing. The assistant knows them. */
+  aliases: optional(z.array(text).min(1)),
   /** The layers of a group share a colour. Each layer has its own shape. */
   group: z.enum(['production', 'gas', 'pipelines', 'fuels', 'power']),
   colour: z.string().regex(/^#[0-9a-f]{6}$/, 'is not a colour such as #257358'),
@@ -591,6 +593,8 @@ export const guideSchema = z.strictObject({
   guide: z.enum(['petroleum-industry-act', 'licensing-round', 'about', 'methods']),
   order: count,
   title: text,
+  /** What people call its subject. The assistant finds the section by it. */
+  aliases: optional(z.array(text).min(1)),
   summary: text,
   paragraphs: z.array(z.strictObject({ text, cites: z.array(cite) })).min(1),
   /** Rows of fee tables that the section speaks of. */
@@ -603,6 +607,8 @@ export const eventSchema = z
   .strictObject({
     id,
     title: text,
+    /** What people call it. Two events may share a name, such as a yearly and a monthly return. */
+    aliases: optional(z.array(text).min(1)),
     kind: z.enum(['publication', 'licensing', 'filing', 'levy']),
     date: optional(date),
     /** The last day of an event that takes several. */

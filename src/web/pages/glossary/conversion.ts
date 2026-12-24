@@ -1,62 +1,33 @@
-// Converts amounts of oil and gas. Every factor stands in the table of conversion factors of the
-// U.S. Geological Survey, pages CF-4 and CF-5. It gives three digits, so a result has three as well.
-// A conversion without such a factor is not offered.
-
-/** What a unit measures. An amount of a liquid never turns into an amount of gas. */
-export type Kind = 'liquid' | 'gas';
-
-/** Units of one family are multiples of each other, so nothing is rounded between them. */
-type Family = 'barrel' | 'metric' | 'foot' | 'crude weight' | 'energy';
+// The units that the converter of the glossary offers, how they are called, and which results it
+// reads out. The factors and the calculation are in src/shared/conversion.ts.
+import { convertRounded, type Rounded, type Substance } from '../../../shared/conversion.ts';
 
 interface Unit {
-  kind: Kind;
-  family: Family;
-  /** The number of cubic metres in one of it. */
-  size: number;
+  /** What it measures. A unit is only converted into others of its kind. */
+  kind: Substance;
+  /** The name that src/shared/conversion.ts reads. */
+  name: string;
   many: string;
   one: string;
 }
 
-const barrel = 0.159;
-const cubicFoot = 1 / 35.3;
-/** For crude oil of average density. */
-export const barrelsInTonne = 7.33;
-/** By energy. The survey chose this factor for its assessment of the world. */
-export const cubicFeetInBarrel = 6000;
-
 const unit =
-  (kind: Kind) =>
-  (family: Family, size: number, many: string, one = many): Unit => ({
-    kind,
-    family,
-    size,
-    many,
-    one,
-  });
+  (kind: Substance) =>
+  (name: string, many = name, one = many): Unit => ({ kind, name, many, one });
 const [liquid, gas] = [unit('liquid'), unit('gas')];
 
 const table = {
-  barrels: liquid('barrel', barrel, 'barrels', 'barrel'),
-  'thousand-barrels': liquid('barrel', 1e3 * barrel, 'thousand barrels (kb)'),
-  litres: liquid('metric', 1e-3, 'litres', 'litre'),
-  'cubic-metres': liquid('metric', 1, 'cubic metres', 'cubic metre'),
-  'cubic-feet': liquid('foot', cubicFoot, 'cubic feet', 'cubic foot'),
-  tonnes: liquid(
-    'crude weight',
-    barrelsInTonne * barrel,
-    'tonnes of crude oil',
-    'tonne of crude oil',
-  ),
-  scf: gas('foot', cubicFoot, 'standard cubic feet (scf)', 'standard cubic foot (scf)'),
-  mmscf: gas('foot', 1e6 * cubicFoot, 'million scf (MMSCF)'),
-  bscf: gas('foot', 1e9 * cubicFoot, 'billion scf (Bscf)'),
-  'gas-cubic-metres': gas('metric', 1, 'cubic metres of gas', 'cubic metre of gas'),
-  boe: gas(
-    'energy',
-    cubicFeetInBarrel * cubicFoot,
-    'barrels of oil equivalent',
-    'barrel of oil equivalent',
-  ),
+  barrels: liquid('barrels', 'barrels', 'barrel'),
+  'thousand-barrels': liquid('thousand barrels', 'thousand barrels (kb)'),
+  litres: liquid('litres', 'litres', 'litre'),
+  'cubic-metres': liquid('cubic metres', 'cubic metres', 'cubic metre'),
+  'cubic-feet': liquid('cubic feet', 'cubic feet', 'cubic foot'),
+  tonnes: liquid('tonnes', 'tonnes of crude oil', 'tonne of crude oil'),
+  scf: gas('cubic feet', 'standard cubic feet (scf)', 'standard cubic foot (scf)'),
+  mmscf: gas('MMSCF', 'million scf (MMSCF)'),
+  bscf: gas('Bscf', 'billion scf (Bscf)'),
+  'gas-cubic-metres': gas('cubic metres', 'cubic metres of gas', 'cubic metre of gas'),
+  boe: gas('barrels of oil equivalent', 'barrels of oil equivalent', 'barrel of oil equivalent'),
 };
 
 export type UnitId = keyof typeof table;
@@ -64,10 +35,10 @@ export const units: Readonly<Record<UnitId, Unit>> = table;
 const ids = Object.keys(table) as UnitId[];
 
 /** The units of a kind, in the order in which they are shown. */
-export const unitsFor = (kind: Kind): UnitId[] => ids.filter((id) => units[id].kind === kind);
+export const unitsFor = (kind: Substance): UnitId[] => ids.filter((id) => units[id].kind === kind);
 
 /** The units that most readers know, in the order in which they are read out. */
-const known: Record<Kind, readonly UnitId[]> = {
+const known: Record<Substance, readonly UnitId[]> = {
   liquid: ['barrels', 'litres', 'cubic-metres'],
   gas: ['gas-cubic-metres', 'scf', 'mmscf'],
 };
@@ -85,24 +56,17 @@ export function unitNamed(words: string): UnitId | undefined {
   );
 }
 
-export interface Converted {
+export interface Converted extends Rounded {
   unit: UnitId;
-  value: number;
-  /** False when the value is rounded to three digits. */
-  exact: boolean;
 }
 
 /** The same amount in every other unit of its kind. */
 export function convert(amount: number, from: UnitId): Converted[] {
-  const { kind, family, size } = units[from];
-  return unitsFor(kind)
-    .filter((id) => id !== from)
-    .map((id) => {
-      const exact = units[id].family === family;
-      // Twelve digits leave out the noise of a calculation with binary fractions.
-      const value = Number(((amount * size) / units[id].size).toPrecision(12));
-      return { unit: id, value: exact ? value : Number(value.toPrecision(3)), exact };
-    });
+  const { kind, name } = units[from];
+  return unitsFor(kind).flatMap((id) => {
+    const result = id === from ? undefined : convertRounded(amount, kind, name, units[id].name);
+    return result ? [{ unit: id, ...result }] : [];
+  });
 }
 
 /** The two results that say most about an amount. */

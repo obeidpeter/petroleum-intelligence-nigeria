@@ -6,13 +6,13 @@ Expected figures are rules, such as "the highest month of crude oil in 2026". Th
 
 ## Ask some of them
 
-A module of the new assistant is finished on its own branch, so it is measured by the questions that are its own:
+A module of the assistant is finished on its own branch, so it is measured by the questions that are its own:
 
 ```
-GOLDEN_INTENT=glossary npm run test:golden:new                  # the questions that belong to an intent
-GOLDEN_ONLY=points,derived npm run test:golden:new              # those in some files
-GOLDEN_INTENT=series GOLDEN_ONLY=trends npm run test:golden:new # both have to fit
-GOLDEN_INTENT=route GOLDEN_SHOW=all npm run test:golden:new     # with every wrong answer
+GOLDEN_INTENT=glossary npm run test:golden                  # the questions that belong to an intent
+GOLDEN_ONLY=points,derived npm run test:golden              # those in some files
+GOLDEN_INTENT=series GOLDEN_ONLY=trends npm run test:golden # both have to fit
+GOLDEN_INTENT=route GOLDEN_SHOW=all npm run test:golden     # with every wrong answer
 ```
 
 A question belongs to the first intent it lists in `expect.intent`, or to `none` when it lists none, as the questions about subjects that the site does not cover do. So each question has one owner. A selection has to be 95% right without a silent wrong answer (`one-file` in `thresholds.json`).
@@ -21,7 +21,7 @@ A question belongs to the first intent it lists in `expect.intent`, or to `none`
 
 ## Thresholds
 
-`thresholds.json` is one file for all modules. Only the person who merges a branch changes it: a branch leaves the numbers as they are, and the merge sets them to the new result. The exception is `legacy`. The first assistant gets most new questions wrong, so a branch that adds some may have to loosen its numbers to pass.
+`thresholds.json` is one file for all modules. Only the person who merges a branch changes it: a branch leaves the numbers as they are, and the merge sets them to the new result.
 
 ## Status of a case
 
@@ -31,7 +31,7 @@ A question belongs to the first intent it lists in `expect.intent`, or to `none`
 
 ## After a data refresh
 
-The first assistant is asked about fixed months only, which `isAsked()` in `subject.ts` lists, so a new month does not move its score. A case that needs other months or series is left out, and the report says how many there are. The score can still move when a figure of those months is revised, when a source changes, or when an assistant is asked about every month. Run `npm run test:golden` with `GOLDEN_SHOW=all` before and after the refresh, and compare the lists.
+The score can move when a month arrives, when a figure is revised or when a source changes. Run `npm run test:golden` with `GOLDEN_SHOW=all` before and after the refresh, and compare the lists.
 
 - A case marked `flips` may expect the old state, for example that a month is not published. Correct what it expects.
 - Many cases name the source of a series in `cites`. Update the existing source file where you can, as the main README describes. After a change of id, correct `cites`.

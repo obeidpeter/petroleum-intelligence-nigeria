@@ -1,0 +1,21 @@
+.ask-form {
+  display: flex;
+  gap: var(--s2);
+  max-width: 40rem;
+}
+.ask-form > .field {
+  flex: 1;
+}
+.ask-form-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+@media print {
+  .ask-form,
+  .ask-form-offer,
+  .ask-form-line {
+    display: none;
+  }
+}

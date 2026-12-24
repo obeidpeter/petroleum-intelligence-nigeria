@@ -20,7 +20,7 @@ const inOrder = (series: readonly Series[]) =>
   series.toSorted((a, b) => a.display.order - b.display.order);
 const earliest = (dates: string[], otherwise: string) => dates.toSorted()[0] ?? otherwise;
 
-/** Every record with its own type, in the order to show it. This is for the new assistant. */
+/** Every record with its own type, in the order to show it. The pages and the assistant read it. */
 export function siteData(data: Data): SiteData {
   return {
     ...without(data, 'boundaries'),
@@ -51,11 +51,11 @@ const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>
   });
 
 // ---------- /data/public.json ----------
-// The shape that the first assistant reads. It goes with that assistant.
+// The shape of the records in the first version of this site, for programs that read it.
 
 /**
- * The records and the first month that /data/public.json holds, whatever else data/ has. The first
- * assistant answers with the first match it finds, so the order counts as well.
+ * The records and the first month that /data/public.json holds, whatever else data/ has. The ids
+ * stand in the order that the file has always had.
  */
 const firstRecords = {
   month: '2026-01',

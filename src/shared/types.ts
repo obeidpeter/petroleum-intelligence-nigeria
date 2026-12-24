@@ -5,7 +5,7 @@ import type { Data, Source as SourceRecord } from '../data/schema.ts';
 
 /**
  * Everything in data/ except the shapes of the states and the notes of whoever checks the terms of
- * a source. The pages and the new assistant read it.
+ * a source. The pages and the assistant read it.
  */
 export type SiteData = Omit<Data, 'boundaries' | 'sources'> & { sources: SiteSource[] };
 
@@ -188,28 +188,4 @@ export interface Boundaries {
       | { type: 'Polygon'; coordinates: Position[][] }
       | { type: 'MultiPolygon'; coordinates: Position[][][] };
   }[];
-}
-
-/** What the assistant returns, as the worker serves it at /api/ask. */
-export interface Answer {
-  title: string;
-  lines: AnswerLine[];
-  sources: AnswerSource[];
-  /** The series the answer is about. */
-  metric?: string;
-  periods?: string[];
-  chart?: boolean;
-  /** The atlas view to offer: a layer id or "all". */
-  atlas?: string;
-}
-
-export interface AnswerLine {
-  type: string;
-  text: string;
-}
-
-export interface AnswerSource {
-  title: string;
-  url: string;
-  period: string;
 }

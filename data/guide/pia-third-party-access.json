@@ -3,6 +3,13 @@
   "guide": "petroleum-industry-act",
   "order": 27,
   "title": "Using someone else’s pipeline, depot or terminal",
+  "aliases": [
+    "third party access",
+    "someone else's pipeline",
+    "someone else's depot",
+    "another company's pipeline",
+    "another company's depot"
+  ],
   "summary": "The Act lets others use spare capacity in some pipelines, terminals and other facilities that they do not own. The NMDPRA can mediate when the two sides disagree.",
   "paragraphs": [
     {

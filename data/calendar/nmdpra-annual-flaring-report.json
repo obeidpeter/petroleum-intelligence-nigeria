@@ -1,6 +1,7 @@
 {
   "id": "nmdpra-annual-flaring-report",
   "title": "Annual gas flaring report to NMDPRA",
+  "aliases": ["annual flaring report", "yearly flaring report", "gas flaring report"],
   "kind": "filing",
   "yearly": "03-31",
   "deadline": "by",

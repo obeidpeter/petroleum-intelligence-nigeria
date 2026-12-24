@@ -60,6 +60,12 @@ export interface PageRequest {
   today: string;
   /** The site search, for the page with its results. */
   find: Search;
+  /**
+   * Answers a question about the records, for the page /ask. The answer is an AskResponse of
+   * src/assistant/contract.ts. It is typed as anything at all, because the page reads it like
+   * something that came from elsewhere: components/answer/read.ts does that.
+   */
+  ask: (question: string) => unknown;
   /** The size in bytes of a file that this site serves, such as "/data/v1/series/gas.csv". */
   fileSize: (path: string) => number;
 }

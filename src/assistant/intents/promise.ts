@@ -44,7 +44,15 @@ export function checkPromise(
     uses.flatMap((span) => (span.type === 'polarity' ? span.value.negates : [])),
   );
   const asked = new Set(results.flatMap((result) => result.asked));
-  for (const span of uses.filter((item) => !item.tokens.some((token) => excluded.has(token)))) {
+  const kept = uses.filter((item) => !item.tokens.some((token) => excluded.has(token)));
+  const left = spansOf({ spans: uses }, 'period').filter((span) => !kept.includes(span));
+  // A change from June to September is worked out from these two, see `ends` in contract.ts. Two
+  // times, such as two quarters, and two measures are compared in every month.
+  const isChange =
+    (query.operation === 'difference' || query.operation === 'compare') &&
+    query.measures.length === 1 &&
+    kept.filter(({ type }) => type === 'period').length === 1;
+  for (const span of kept) {
     if (span.type === 'measure')
       demand(
         span.value.ids.some((id) => query.measures.includes(id)),
@@ -74,8 +82,21 @@ export function checkPromise(
     }
     for (const id of query.measures) {
       const view = measures.get(id);
-      const months = view ? monthsAskedFor(value, view).filter((it) => view.points.has(it)) : [];
-      const lost = months.filter((month) => !asked.has(month));
+      if (!view) continue;
+      // "2026 without June" is not about June.
+      const without = new Set(
+        left.flatMap((span) =>
+          span.value.form === 'unread' ? [] : monthsAskedFor(span.value, view),
+        ),
+      );
+      const all = monthsAskedFor(value, view).filter((month) => !without.has(month));
+      const ends =
+        value.form === 'span' && value.ends
+          ? value.ends.flatMap((end) => monthsAskedFor(end, view))
+          : [all[0], all.at(-1)];
+      const lost = (isChange && value.form === 'span' ? ends : all).filter(
+        (month) => month && view.points.has(month) && !asked.has(month),
+      );
       demand(!lost.length, `it uses "${surface}" and leaves out ${lost.join(', ')} of ${id}`);
     }
   }

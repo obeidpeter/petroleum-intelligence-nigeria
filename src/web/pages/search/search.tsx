@@ -1,4 +1,6 @@
+import { isQuestion } from '../../../shared/asking.ts';
 import { formatNumber } from '../../../shared/format.ts';
+import { AskThis } from '../../components/ask-form/ask-form.tsx';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
 import { AddressNotice } from '../../components/notice/notice.tsx';
@@ -49,6 +51,11 @@ export const SearchPage = ({ q, notices, found }: SearchProps) => (
     <PageTop title="Search">
       <SearchForm id="search-words" value={q} />
       <AddressNotice notices={notices} />
+      {isQuestion(q) && (
+        <AskThis question={q} label="Ask it">
+          This reads like a question. You can ask it instead, and get one answer with its source.
+        </AskThis>
+      )}
       {found?.readAs && (
         <p>
           Nothing here is spelt “{q}”. These are the results for <b>“{found.readAs}”</b>.
@@ -102,7 +109,14 @@ function Results({ q, ...found }: { q: string } & Found) {
           )}
         </>
       }
-      side={<AskInstead q={q} />}
+      side={
+        // The offer above the results is enough for a question.
+        !isQuestion(q) && (
+          <AskThis question={q} label="Ask it as a question" inText>
+            Not what you meant?
+          </AskThis>
+        )
+      }
       sideLabel="Another way to find it"
     >
       {groups.map((group) => (
@@ -119,17 +133,6 @@ function describeCount(total: number, q: string, isFirst: boolean): string {
     ? 'Names work best: a place, a company, a permit or a figure, in one or two words.'
     : `No other page has “${q}”.`;
 }
-
-/** The question travels behind the "#", which the browser keeps to itself. */
-const AskInstead = ({ q }: { q: string }) => (
-  <p>
-    Not what you meant?{' '}
-    <SiteLink to="ask" place={`q=${encodeURIComponent(q)}`}>
-      Ask it as a question
-    </SiteLink>
-    .
-  </p>
-);
 
 /** For a reader who found nothing. */
 const Suggestions = ({ similar }: Pick<Found, 'similar'>) => (

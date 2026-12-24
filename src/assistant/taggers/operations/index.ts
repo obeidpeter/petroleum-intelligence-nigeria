@@ -1,44 +1,36 @@
-// A small first version: it knows the single words that ask for a calculation, and marks the rest
-// as unsupported. The full version replaces this file and keeps OperationValue in contract.ts.
-import type { OperationValue, Question, Tagger, Token } from '../../contract.ts';
+// What is to be worked out: "highest", "by how much", "how many months above 1.7 million barrels".
+// First the words are found (words.ts, senses.ts). Then those that make one calculation are put
+// together (combine.ts), with the words that say how it is asked for: "which month", "in percent".
+// Every word that the reading depends on is part of the span, and an answer has to use the span.
+import type { Tagger } from '../../contract.ts';
 import { operationWords } from '../../lexicon/words.ts';
-import { asksToShare } from '../requests.ts';
+import { sentencesOf } from '../sentence.ts';
 import { spanOf } from '../span.ts';
+import { combine } from './combine.ts';
+import { scan } from './scan.ts';
+import { cores } from './words.ts';
 
-const meanings: Record<string, OperationValue> = {
-  average: { name: 'mean' },
-  mean: { name: 'mean' },
-  total: { name: 'sum' },
-  sum: { name: 'sum' },
-  highest: { name: 'max' },
-  maximum: { name: 'max' },
-  peak: { name: 'max' },
-  // The record production is the highest one. The periods tagger takes "on record".
-  record: { name: 'max' },
-  lowest: { name: 'min' },
-  minimum: { name: 'min' },
-  compare: { name: 'compare' },
-  versus: { name: 'compare' },
-  difference: { name: 'difference' },
-  change: { name: 'difference' },
-  trend: { name: 'trend' },
-  share: { name: 'share' },
-};
+const operationTagger: Tagger = {
+  // "Highst" is "highest", and not "highs".
+  words: [
+    ...operationWords,
+    ...cores.words.filter((word) => word.length > 3 && !/^(highs|lows)$/.test(word)),
+  ],
 
-const operations: Tagger = {
-  words: [...operationWords],
-  tag: (question) =>
-    question.tokens
-      .filter((token) => operationWords.has(token.text) && asksToCalculate(question, token))
-      .map(({ index, text }) =>
-        spanOf(question, 'operation', [index], meanings[text] ?? { name: 'unsupported' }),
+  tag: (question, context) =>
+    sentencesOf(question, context).flatMap((sentence) =>
+      combine(sentence, scan(sentence)).map(({ tokens, value }) =>
+        spanOf(question, 'operation', tokens, value),
       ),
-};
-export default operations;
+    ),
 
-/** False for a word with another sense: "please share", "did Nigeria record", "Total's output". */
-function asksToCalculate({ tokens }: Question, { index, text, possessive }: Token): boolean {
-  if (possessive || asksToShare(tokens, index)) return false;
-  const before = tokens.slice(Math.max(0, index - 3), index).map((token) => token.text);
-  return !(text === 'record' && before.some((word) => /^(do|does|did|to)$/.test(word)));
-}
+  // "Which month was the highest" and "by quarter" are no time that was left unread. "Forecast" is
+  // both.
+  settle: (own, rival) =>
+    rival.type === 'period' &&
+    rival.value.form === 'unread' &&
+    !(own.type === 'operation' && own.value.name === 'unsupported')
+      ? 'own'
+      : undefined,
+};
+export default operationTagger;

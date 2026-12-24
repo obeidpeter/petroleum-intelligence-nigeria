@@ -7,9 +7,10 @@
     "prediction",
     "projection",
     "outlook",
-    "next month",
-    "next year",
-    "what will production be"
+    "what will production be",
+    "future production",
+    "production next year",
+    "projections"
   ],
   "reason": "The site holds published figures for past months only. It makes no forecast.",
   "nearest": [

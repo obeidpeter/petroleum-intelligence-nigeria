@@ -18,11 +18,10 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `src/shared/`                   | Types, measures, months, units, number formats, CSV and ids. No page, no Node   | types from `src/data/schema.ts`   |
 | `src/data/`                     | Describes, reads and checks `data/`. Runs at build time only, never in a bundle | `shared`                          |
 | `src/data/publish/<name>/`      | Makes files that the site serves under `/data/v1/`                              | `data`, `shared`                  |
-| `src/assistant/`                | The new assistant, see [assistant.md](assistant.md)                             | `shared`                          |
+| `src/assistant/`                | The assistant, see [assistant.md](assistant.md)                                 | `shared`                          |
 | `src/assistant/contract.ts`     | The response and the types its parts hand to each other. Types only             | types from `shared`               |
 | `src/assistant/taggers/<name>/` | Recognises one kind of thing in a question, such as months                      | `assistant`, `shared`             |
-| `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
-| `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
+| `src/assistant/intents/<name>/` | One kind of question each                                                       | `assistant`, `shared`             |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
 | `src/web/`                      | The pages. See below                                                            | `shared`, `assistant/contract.ts` |
 | `scripts/`                      | Build, dev server and the commands that load figures                            | all of `src/` except `src/web/`   |
@@ -55,7 +54,7 @@ A page is a folder with an `index.ts`, whose default export has the type `PageMo
 4. `addresses()` lists every address, and `examples()` some with a query. The tests open all of them, so a new page is tested without a line in a test.
 5. With `nav` the page appears in the header, or `within` names the page there that it belongs to. With `search()` its records are in the site search.
 
-All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, because a start may take longer than an answer. A page module can have a `prepare()` too, for what its first answer would wait for, such as the two maps of the start page.
+All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, and `prepare()` in `src/worker/assistant.ts` the names that the assistant knows, because a start may take longer than an answer. A page module can have a `prepare()` too, for what its first answer would wait for, such as the two maps of the start page.
 
 Rules:
 
@@ -74,7 +73,7 @@ A part that needs a script is an island: a file `<part>.island.tsx` with a compo
 <Island of="explore/explorer" when="visible" props={{ series: ['crude'] }} />
 ```
 
-The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, at once with `when="now"` or when the reader comes near with `when="visible"`. Until the first scroll only what is on the screen counts as near, because many readers never go further. A part that keeps what the reader has typed in the address names the beginning of that in `reads`, such as `reads="#quotes="`. It starts at once when the address has it, so a print has the amounts as well.
+The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, with `when="now"` as soon as the styles are there, or when the reader comes near with `when="visible"`. Until the first scroll only what is on the screen counts as near, because many readers never go further. A part that keeps what the reader has typed in the address names the beginning of that in `reads`, such as `reads="#quotes="`. It starts at once when the address has it, so a print has the amounts as well.
 
 - **The first drawing must equal the worker's HTML.** Preact does not repair an attribute that differs. Read the clock, the window or the stored settings in an effect. Lint refuses the usual causes, and a browser test compares both drawings.
 - **Props are plain JSON and small.** They are part of the page. Fetch what grows with the data from `/data/v1/`, with `fetchJson()` from `lib/fetch-json.ts`.
@@ -99,7 +98,7 @@ A list with filters is a form that asks for the same page with other values afte
 
 ### What runs on every page
 
-Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text. Where a browser refuses, a field with the same text appears, already selected. `client/parts/find-box.ts` adds suggestions to the search in the header, which without it is a form that leads to the search page.
+Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text, or the address that is its value. Where a browser refuses, a field with the same text appears, already selected. `client/parts/find-box.ts` adds suggestions to the search in the header, which without it is a form that leads to the search page.
 
 `client/first-paint.ts` is a small file of its own that sets the theme before anything is drawn and says that scripts run. When the main script does not arrive, it takes that back, and the page is the one for readers without JavaScript.
 
@@ -116,9 +115,10 @@ Each file in `src/web/client/parts/` has a function as its default export, which
 | The worker                                                          | 5 MiB               |
 | Writing a page, the middle of several tries                         | 10 ms               |
 | The first page that a worker writes after its start                 | 80 ms               |
-| The start of the worker, with the search prepared                   | 250 ms              |
+| The first question after a start                                    | 100 ms              |
+| The start of the worker, with the search and the assistant prepared | 500 ms              |
 
-The host does not say how long a request or a start may take, so the last three are budgets and not its rules. They are times of the processor in Node. Other programs on the same machine make them longer and never shorter, so a test that finds a time above its limit measures again and takes the least. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
+The host does not say how long a request or a start may take, so the last four are budgets and not its rules. They are times of the processor in Node. Other programs on the same machine make them longer and never shorter, so a test that finds a time above its limit measures again and takes the least. The start prepares the search, some maps and the assistant, and it answers one question that nobody sees, because it can take its time and a request can not. Each question that the page `/ask` offers is measured as the first one after a start. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
 ### Browsers
 
@@ -141,7 +141,7 @@ Pages, assistant taggers and intents, published files, and data extractors are f
 2. Give it an `index.ts` or `index.tsx` whose default export describes the feature.
 3. Import the list from `index.gen.ts` in the parent folder. It maps each folder name to that default export, in alphabetical order. A feature that needs another order or a priority says so in its description.
 
-`scripts/generate.ts` writes the `index.gen.ts` files, and packs the assistant's list of ordinary words into `common-words.gen.ts`. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
+`scripts/generate.ts` writes the `index.gen.ts` files, and packs the assistant's list of ordinary words into `common-words.gen.ts`. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
 `npm run ingest` uses the list of `scripts/ingest/`.
 
@@ -161,10 +161,11 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 `src/worker/headers.ts` has the headers and the reasons for them. The router adds the security headers to every response.
 
 - **Security policy.** Scripts and styles come from this site only and nothing may be inline. The JSON beside an island is data, which the policy does not block. Framing is not restricted yet; `headers.ts` says why and when to change that.
-- **Caching.** Scripts and styles, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Data and other files have an ETag, and the browser asks before it uses its copy. The tag of a page is made of the version, today's date in Lagos and the address, so an unchanged page is not even written again.
+- **Caching.** Scripts and styles, which the build names after their content, are kept for a year. A file from `public/` never is, whatever its name. Data and other files have an ETag, and the browser asks before it uses its copy. The tag of a page is made of the version, today's date in Lagos and the address, so an unchanged page is not even written again. The answer to a form may stay in the browser of the reader, where the Back button needs it, and nowhere else.
 - **One spelling.** Capitals, a slash at the end and `/index.html` lead to the one address of a page, always on the same host.
 - **Errors on a page.** People get a page with the id from the log, and programs get JSON.
 - **The site search.** `src/web/lib/search.ts` ranks what `lib/entries.ts` lists: names first, then everyday words, then texts, and a word that is not there is read as the nearest one. The worker prepares this when it starts and not with the first search. `/search?q=` shows all results by kind, with the answer first when the words name one thing. `/api/find?q=` gives the first eight as JSON for the suggestions below the field. Without them the form still leads to the page.
+- **The assistant.** `POST /api/ask` takes `{ "question": "…" }` and gives the `AskResponse` of `src/assistant/contract.ts`. A question may have 420 characters. A longer one is refused and never cut, and so is a list of questions. `src/worker/assistant.ts` is the only file that calls the assistant. `prepare()` asks it one question when the worker starts, so that the first reader does not wait. It passes on the records, the day in Lagos and whether the visitor is a reviewer; nothing else in a request counts. When the assistant fails, the visitor gets an answer that says so, and the log one line without the question. The page `/ask` calls the same function for a form, and `src/web/pages/ask/` sends the other questions to this address.
 - **The feed.** `/feed.xml` has the records in `data/changes/` as Atom.
 - **Long addresses.** More than 4,000 characters get HTTP 414. A search field takes far fewer.
 - **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data` or `/.well-known` get JSON, and so do file names under `/assets`, where the pages of the facilities are as well. Elsewhere it is the same for file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
@@ -175,8 +176,8 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 `src/data/dataset.ts` assembles the records in two ways:
 
-- `publicDataset()` gives `/data/public.json`, which the first assistant reads. Its shape is older than the files in `data/` and stays the same until nothing reads it. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
-- `siteData()` gives every record in full, in the order to show it. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
+- `publicDataset()` gives `/data/public.json`, for programs that read the first version of this site. No page and no part of the assistant reads it, and `npm run smoke` compares its figures with `data/`. Its shape is older than the files in `data/` and stays the same. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
+- `siteData()` gives every record in full, in the order to show it, for the pages and the assistant. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
 
 From `siteData()`, the publications in `src/data/publish/` make the files under `/data/v1/`:
 
@@ -204,12 +205,11 @@ Whether a series is up to date depends on today's date. A page works it out with
 
 `npm run test:golden` asks the assistant every question in `tests/golden/<category>.json`, prints how many answers are correct in each category, and lists the silent wrong answers. Those are answers that show a figure for another measure, month or operation than the one asked.
 
-- `npm run test:golden:new` asks the new assistant instead of the one on the site. `npm test` runs both.
 - `GOLDEN_ONLY=points,derived` asks only the questions in these files, and `GOLDEN_INTENT=glossary` only those that belong to an intent. [tests/golden/README.md](../tests/golden/README.md) says which belong to which.
 - `GOLDEN_SHOW=all npm run test:golden` also lists every other wrong answer. A category name shows that category only.
 - `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`. `tests/golden/README.md` says what to look at after a data refresh.
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
-- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for each assistant, and for a run of the new one that is limited to some questions.
+- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for all questions, and for a run that is limited to some of them.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.
-- `tests/golden/options.test.ts` asks everything that the new assistant offers to ask instead.
-- `tests/golden/subject.ts` loads the assistant to ask. `legacy.ts` translates the answers of the first one until that is replaced, and asks it about fixed months, so that new figures do not move its score.
+- `tests/golden/options.test.ts` asks everything that the assistant offers to ask instead.
+- `tests/golden/subject.ts` loads the assistant with all of `data/`, as the worker does.

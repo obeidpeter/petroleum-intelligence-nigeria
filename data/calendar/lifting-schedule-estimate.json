@@ -1,6 +1,7 @@
 {
   "id": "lifting-schedule-estimate",
   "title": "Estimated lifting schedule for the next 12 months",
+  "aliases": ["lifting schedule", "crude lifting schedule"],
   "kind": "filing",
   "monthly": {
     "day": 15

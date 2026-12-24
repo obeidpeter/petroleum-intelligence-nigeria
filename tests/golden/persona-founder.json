@@ -381,7 +381,7 @@
       "intent": "route",
       "operation": ["describe", "list"],
       "entities": ["lpg-distribution"],
-      "mentions": ["written"]
+      "mentions": ["in writing"]
     },
     "note": "Written guidance on site use and the licence route should come before the lease."
   },

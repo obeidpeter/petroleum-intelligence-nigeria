@@ -1,7 +1,13 @@
 {
   "id": "oilfield-equipment-maintenance",
   "name": "Oilfield equipment maintenance",
-  "aliases": ["oilfield maintenance", "equipment maintenance", "oilfield services"],
+  "aliases": [
+    "oilfield maintenance",
+    "equipment maintenance",
+    "oilfield services",
+    "pump repair",
+    "oilfield equipment repair"
+  ],
   "tier": "Medium capital",
   "promise": "Win a small subcontract first: take equipment that is disconnected and whose failure would endanger nobody, repair it on a bench, and keep a record of every job.",
   "sector": "Upstream",

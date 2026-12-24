@@ -1,31 +1,51 @@
-import { formatPeriod, formatPeriods, periodRange } from '../../shared/periods.ts';
+import {
+  addMonths,
+  formatPeriod,
+  formatPeriods,
+  monthsBetween,
+  periodRange,
+} from '../../shared/periods.ts';
 import type { PeriodValue, SeriesView } from '../contract.ts';
 
 /**
  * The months that a period means for a measure, in order. They need not be published: "2026" is
- * twelve months, whatever has a figure. Without a period, it is every month the measure covers.
- * Empty when the measure has no figures, or none so late.
+ * twelve months, whatever has a figure, and "the last twelve months" of a measure with ten are the
+ * ten and the two before them. So the coverage of a result says what is missing. Without a period,
+ * it is every month the measure covers. Empty only when the measure has no figures.
+ *
+ * A span that is open at one end stops at the first or the latest published month. When all of it
+ * lies outside of them, as in "since January 2027", it is the one month that the question names, so
+ * that a reply can say why there is no figure.
  */
 export function monthsAskedFor(period: PeriodValue | undefined, view: SeriesView): string[] {
   const { first, latest } = view;
+  if (period?.form === 'unread')
+    throw new Error('A period that was not read has no months. An intent must not use it');
+  if (period?.form === 'month') return [period.month];
+  if (!first || !latest) return [];
   switch (period?.form) {
-    case 'month':
-      return [period.month];
     case 'latest':
-      return latest ? [latest] : [];
+      return [latest];
+    case 'before-latest':
+      return [monthBefore(latest, period.months)];
     case 'last':
-      return view.months.slice(-period.count);
+      return view.months.length >= period.count
+        ? view.months.slice(-period.count)
+        : periodRange(monthBefore(latest, period.count - 1), latest);
     case 'span': {
+      const from = period.from === 'first' ? first : period.from;
       const to = period.to === 'latest' ? latest : period.to;
-      return to && period.from <= to ? periodRange(period.from, to) : [];
+      if (from <= to) return periodRange(from, to);
+      return [period.from === 'first' ? to : from];
     }
-    case 'unread':
-      throw new Error('A period that was not read has no months. An intent must not use it');
-    case 'all':
-    case undefined:
-      return first && latest ? periodRange(first, latest) : [];
+    default:
+      return periodRange(first, latest);
   }
 }
+
+/** There are no months before 2000. */
+const monthBefore = (month: string, count: number) =>
+  addMonths(month, -Math.min(count, monthsBetween('2000-01', month)));
 
 /** Why a month has no figure. The data may call all of these "missing". */
 export type Absence =
@@ -38,7 +58,13 @@ export type Absence =
   /** Between published months: the source has no figure. */
   | 'gap';
 
-export function whyAbsent(month: string, { first, latest }: SeriesView, now: string): Absence {
+export function whyAbsent(
+  month: string,
+  { first, latest, measure }: SeriesView,
+  now: string,
+): Absence {
+  if (measure.months.some(({ period, status }) => period === month && status === 'missing'))
+    return 'gap';
   if (!latest || month > latest) return month < now.slice(0, 7) ? 'not-yet' : 'future';
   return first && month < first ? 'before' : 'gap';
 }
@@ -66,7 +92,7 @@ export function describeAbsence(
       case 'before':
         return `The figures on this site start in ${formatPeriod(view.first as string)}, so there are none for ${names}.`;
       default:
-        return `The source has no figure for ${names}.`;
+        return `The source has no usable figure for ${names}.`;
     }
   });
 }

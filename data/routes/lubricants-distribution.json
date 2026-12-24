@@ -11,7 +11,9 @@
     "engine oil shop",
     "lubricant distributor",
     "lube oil blending",
-    "lubricant blending plant"
+    "lubricant blending plant",
+    "sell engine oil",
+    "sell lubricants"
   ],
   "tier": "Cost depends on stock and storage",
   "promise": "Distribute engine oils and other lubricants from an established supplier to repeat buyers in one area, and treat blending as a separate later decision.",

@@ -3,6 +3,7 @@
   "guide": "licensing-round",
   "order": 5,
   "title": "Fees and bonuses",
+  "aliases": ["bid fee", "licensing round fees", "bid round fees"],
   "summary": "The guidelines set US$10,000 for registration, US$25,000 for each bid, and a signature bonus of US$3 million to US$7 million for each block.",
   "paragraphs": [
     {

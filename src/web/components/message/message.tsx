@@ -23,12 +23,14 @@ interface WaitingProps {
   children: ComponentChildren;
   /** How high the finished part will be, so that nothing moves when it arrives. */
   height?: 'line' | 'block' | 'panel' | 'chart' | 'map';
+  /** False when another element with role="status" says it. */
+  live?: boolean;
 }
 
-export const Waiting = ({ children, height = 'block' }: WaitingProps) => (
+export const Waiting = ({ children, height = 'block', live = true }: WaitingProps) => (
   <div
     class={height === 'block' ? 'message-waiting' : `message-waiting message-waiting-${height}`}
-    role="status"
+    role={live ? 'status' : undefined}
   >
     <p>{children}</p>
   </div>

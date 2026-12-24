@@ -23,6 +23,8 @@ export interface PageOptions {
   sizeOf?: ((path: string) => number | undefined) | undefined;
   /** The fields that were sent with POST. Only for a page that accepts a form. */
   form?: URLSearchParams | undefined;
+  /** Answers a question, for the page where readers ask. */
+  ask?: ((question: string) => unknown) | undefined;
 }
 
 export type PageResult =
@@ -39,6 +41,8 @@ export interface Problem {
   message: string;
   /** Names the line in the log that belongs to an error. */
   requestId?: string | undefined;
+  /** The path of the page whose form was sent, such as "/ask". */
+  form?: string | undefined;
 }
 
 export interface PageAddress {

@@ -148,9 +148,20 @@ The first sentence of a record that is shut says since when, if a source does.
 
 `changes/<date>-<a few words>.json` has the same `id`, the `date`, a `kind` (`data` for new figures, `correction`, `content` or `site`), a `title`, a `text` and `links` to pages of the site. Add one for each load of figures and each correction that a reader would care about.
 
+## Other names
+
+The assistant finds a record by its names and `aliases`. An alias is what people call the record in a question: "KRPC" for the Kaduna refinery, "sell cooking gas" for a business route. Layers, guide sections and events need `aliases` only when people use other words than the title, so the field may be left out there. No page shows those.
+
+- Write an alias as it stands in a question, with the small words inside it: "transfer of a lease". Every word is compared.
+- Do not list what the assistant works out itself: "block 2A139", "Seplat Energy" without "Plc", "II" for "2", or a map record named by its town and kind. [assistant.md](assistant.md#names-in-the-words-of-a-visitor) has these forms.
+- A figure gets no alias that is another of its names with "total" before it. The assistant reads "total" as a sum, and such an alias would hide it: "total gas production in 2026" is the gas of the whole year.
+- Two events may share an alias, such as the monthly and the yearly "royalty return". For all other kinds that is a problem.
+
 ## Links between pages
 
 A record links to a page of this site as `page` or `page/id`: `home`, `explore/<series>`, `map/<asset or layer>`, `states/<state>`, `assets/<asset>`, `business/<route>`, `fees/<table>`, `guide/<section>`, `licensing/<block>`, `calendar/<event>`, `glossary/<term>`, `catalogue/<series or table>`, `sources/<source>`, `changes`, `about` or `ask`. `src/shared/links.ts` turns a link into an address, so a page can move without a change to the data. The nearest pages of a topic may also be `https:` addresses.
+
+The `aliases` of a topic are the words that people use for the subject. The assistant takes a question with one of them for a question about the topic, so an alias must not fit a question that the site can answer: "pump price" is one, and "price" is not.
 
 ## Costs and fees
 
@@ -242,7 +253,7 @@ An event of the calendar has at most one of these:
 | `quarterly` | A day that comes round every quarter: `{ "day": 30 }` is its 30th day, and `{ "day": -30 }` is 30 days before the next quarter begins                                                                                                                     |
 | `monthly`   | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day                                                                                                                                                            |
 
-An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day.
+An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day, and `daysBetween()` how many days are left.
 
 Three more fields say what the date is about. The pages find it by them, never by its id.
 
