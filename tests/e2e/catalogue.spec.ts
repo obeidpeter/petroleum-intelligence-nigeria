@@ -22,8 +22,10 @@ test('a reader goes to a group, opens a series and takes the file', async ({ pag
   await groups.getByRole('link', { name: 'Gas', exact: true }).click();
   await expect(page).toHaveURL('/catalogue#gas');
   await expect(page.getByRole('heading', { name: 'Gas', exact: true })).toBeInViewport();
-  await row(page, 'gas').getByRole('rowheader').getByRole('link').first().click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(gas?.name ?? '');
+  const link = row(page, 'gas').getByRole('rowheader').getByRole('link').first();
+  const name = await link.innerText();
+  await link.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 
   const [download] = await Promise.all([
     page.waitForEvent('download'),

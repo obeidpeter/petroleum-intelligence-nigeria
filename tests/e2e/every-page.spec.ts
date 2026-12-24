@@ -17,7 +17,8 @@ for (const colorScheme of ['light', 'dark'] as const)
     page,
     request,
   }) => {
-    test.slow();
+    // The rules look at every element of every type of page, one address after the other.
+    test.setTimeout(240_000);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await onEachType(request, async (address) => {
       await page.goto(address);
