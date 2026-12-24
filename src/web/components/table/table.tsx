@@ -96,7 +96,12 @@ export function Table<Row>({
     const content = isAbsent ? <NotStated>{absent}</NotStated> : value;
     const second = below?.(row);
     return isName ? (
-      <th scope="row" role={role('rowheader')} class={join(look)} key={head}>
+      <th
+        scope="row"
+        role={role('rowheader')}
+        class={join([...look, Boolean(second) && 'table-over'])}
+        key={head}
+      >
         {content}
         {second && <small class="table-below">{second}</small>}
       </th>

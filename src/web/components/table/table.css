@@ -136,6 +136,13 @@
     padding-block: 11px;
     margin-block: -11px;
   }
+  /* As high for a finger, and clear of the line below the name. */
+  .table-stack .table-over > a,
+  .table-stack .table-over > .source > a {
+    display: inline-block;
+    padding-block: 18px 4px;
+    margin-block: -18px -4px;
+  }
   .table-stack td > span > a {
     display: inline-block;
     padding-block: 12px;
