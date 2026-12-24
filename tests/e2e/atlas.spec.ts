@@ -155,6 +155,18 @@ test('zooming to a facility leads the keyboard to the map', async ({ page }) => 
   await expect(page.getByRole('application')).toBeFocused();
 });
 
+test('with large text the list ends above what follows the map', async ({ page }) => {
+  await page.goto('/map');
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  const bottomOf = async (selector: string) => {
+    const box = await page.locator(selector).boundingBox();
+    return box ? box.y + box.height : NaN;
+  };
+  const list = await bottomOf('.map-side');
+  const next = await page.getByRole('heading', { name: 'How to read the map' }).boundingBox();
+  expect(list).toBeLessThanOrEqual(next?.y ?? 0);
+});
+
 test('the list is skipped with one key', async ({ page }) => {
   await openAtlas(page);
   await page.getByRole('link', { name: 'Skip the list' }).focus();

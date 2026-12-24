@@ -377,7 +377,7 @@
   /* With scripts the page is as high as the screen, and the bar chooses what stands below the map. */
   html[data-script] [data-island]:not([data-failed]) > .map {
     display: grid;
-    grid-template-rows: minmax(18rem, 1fr) auto auto 42vh;
+    grid-template-rows: minmax(18rem, 1fr) auto auto max(15rem, 42vh);
     grid-template-columns: minmax(0, 1fr);
     min-height: max(38rem, calc(100vh - 5.5rem - 1px));
   }
@@ -401,7 +401,6 @@
   html[data-script] [data-island]:not([data-failed]) > .map > .map-record {
     grid-row: 4;
     grid-column: 1;
-    min-height: 15rem;
     overflow: auto;
   }
   html[data-script] [data-island]:not([data-failed]) > .map .map-back {
@@ -482,7 +481,7 @@
   }
   @media screen and (max-width: 62.499em) {
     html[data-script] [data-island]:not([data-failed]) > .map {
-      grid-template-rows: minmax(18rem, 1fr) auto auto 42svh;
+      grid-template-rows: minmax(18rem, 1fr) auto auto max(15rem, 42svh);
       min-height: max(38rem, calc(100svh - 5.5rem - 1px));
     }
   }
