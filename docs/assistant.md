@@ -46,7 +46,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
 | `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
 | `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
-| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
+| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot. Also the glossary's rounded factors |
 | `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                            |

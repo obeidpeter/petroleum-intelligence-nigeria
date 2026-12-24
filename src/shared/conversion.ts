@@ -1,8 +1,16 @@
-// Turns a figure from one unit into another, where that is exact. The factors are definitions: a
-// barrel is 42 US gallons of 231 cubic inches, and a foot is 0.3048 metres. Nothing here estimates.
-// Barrels become tonnes only with the density of the crude, and gas becomes energy only with its
-// heating value, so those are refused, with the reason.
+// Turns a figure from one unit into another.
+//
+// convert() is for the figures of this site and never estimates. Its factors are definitions: a
+// barrel is 42 US gallons of 231 cubic inches, and a foot is 0.3048 metres. Barrels become tonnes
+// only with the density of the crude, and gas becomes energy only with its heating value, so those
+// are refused, with the reason.
+//
+// convertRounded() is for the amount that a reader types into a converter. It takes the factors of a
+// published table, which also has averages for those two, and says when a result is rounded.
 import { withoutNoise } from './measures.ts';
+
+/** An amount of a liquid never turns into an amount of gas. */
+export type Substance = 'liquid' | 'gas';
 
 /** What a unit measures. Only two units that measure the same can be converted. */
 type Dimension = 'volume' | 'mass' | 'energy' | 'equivalent' | 'power' | 'money' | 'count';
@@ -12,7 +20,7 @@ export interface UnitMeaning {
   /** How many of the smallest unit of the dimension it is. */
   size: number;
   /** Oil is not counted in cubic feet here, nor gas in barrels. A cubic metre fits both. */
-  substance?: 'liquid' | 'gas';
+  substance?: Substance;
   /** Which money, or what is counted. Two of them never convert. */
   name?: string;
   /** "day" for a daily rate, "barrel" for a price per barrel. */
@@ -241,4 +249,61 @@ export function whyNotConverted(from: string, to: string, days?: number): string
 export function digitsFor(value: number): number {
   const size = Math.abs(value);
   return size === 0 ? 0 : Math.min(4, Math.max(0, 3 - Math.floor(Math.log10(size))));
+}
+
+// ---------- With the factors of a published table ----------
+// They stand in the table of conversion factors of the U.S. Geological Survey, pages CF-4 and CF-5.
+// It gives three digits, so a result has three as well.
+
+const barrel = 0.159;
+const foot = 1 / 35.3;
+/** For crude oil of average density. */
+export const barrelsInTonne = 7.33;
+/** By energy. The survey chose this factor for its assessment of the world. */
+export const cubicFeetInBarrel = 6000;
+
+/** The cubic metres in one of each unit. What is not here has no factor in the table. */
+const cubicMetres: Record<Substance, Record<string, number>> = {
+  liquid: {
+    barrels: barrel,
+    litres: 1e-3,
+    'cubic metres': 1,
+    'cubic feet': foot,
+    tonnes: barrelsInTonne * barrel,
+  },
+  gas: {
+    'cubic feet': foot,
+    'cubic metres': 1,
+    'barrels of oil equivalent': cubicFeetInBarrel * foot,
+  },
+};
+
+export interface Rounded {
+  value: number;
+  /** False when the value is rounded to three digits. */
+  exact: boolean;
+}
+
+/**
+ * Converts an amount of a liquid or of gas, or returns undefined when the table has no factor for
+ * it. Tonnes are tonnes of crude oil.
+ */
+export function convertRounded(
+  value: number,
+  substance: Substance,
+  from: string,
+  to: string,
+): Rounded | undefined {
+  const [a, b] = [from, to].map((unit) => {
+    const meaning = readUnit(unit);
+    const name = (meaning && !meaning.per && baseOf(meaning)) || '';
+    const [size, one] = [cubicMetres[substance][name], bases[name]?.size];
+    // How many it is of the unit in the table: 1000 for "thousand barrels".
+    return meaning && size && one ? size * Math.round(meaning.size / one) : undefined;
+  });
+  if (!a || !b) return undefined;
+  const result = withoutNoise((value * a) / b);
+  // Units that differ by tens only are multiples of each other, so nothing is rounded.
+  const exact = isPowerOfTen(a / b) || isPowerOfTen(b / a);
+  return { value: exact ? result : Number(result.toPrecision(3)), exact };
 }

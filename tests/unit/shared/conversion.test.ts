@@ -3,6 +3,7 @@ import test from 'node:test';
 import { units } from '../../../src/data/checks/units.ts';
 import {
   convert,
+  convertRounded,
   digitsFor,
   factorText,
   fullUnit,
@@ -159,4 +160,53 @@ test('a unit is written out for readers who do not know its abbreviation', () =>
       'rigs',
     ],
   );
+});
+
+test('the factors of the published table agree with the exact ones in their three digits', () => {
+  for (const [substance, from, to] of [
+    ['liquid', 'barrels', 'litres'],
+    ['liquid', 'thousand barrels', 'cubic metres'],
+    ['gas', 'MMSCF', 'cubic metres'],
+    ['gas', 'million cubic metres', 'Bscf'],
+  ] as const)
+    for (const [a, b] of [
+      [from, to],
+      [to, from],
+    ] as const)
+      for (const value of [1, 7, 42, 1716.74]) {
+        const [found, exact] = [convertRounded(value, substance, a, b), convert(value, a, b) ?? 0];
+        const text = `${value} ${a} to ${b}`;
+        assert.equal(found?.exact, false, text);
+        // Half of the third digit for the result, and as little again for the factor.
+        assert.ok(Math.abs((found?.value ?? 0) / exact - 1) < 0.006, `${text}: ${found?.value}`);
+      }
+});
+
+test('the published table converts what a definition cannot, and says that it is rounded', () => {
+  assert.equal(convert(1, 'tonnes', 'barrels'), undefined);
+  assert.deepEqual(convertRounded(1, 'liquid', 'tonnes', 'barrels'), { value: 7.33, exact: false });
+  assert.equal(convert(1, 'barrels of oil equivalent', 'cubic feet'), undefined);
+  assert.deepEqual(convertRounded(1, 'gas', 'barrels of oil equivalent', 'cubic feet'), {
+    value: 6000,
+    exact: false,
+  });
+  // Multiples of one unit have no factor that could be rounded.
+  assert.deepEqual(convertRounded(1716.74, 'liquid', 'thousand barrels', 'barrels'), {
+    value: 1_716_740,
+    exact: true,
+  });
+});
+
+test('the published table converts no liquid into gas, no rate and no other unit', () => {
+  for (const [substance, from, to] of [
+    ['liquid', 'barrels', 'barrels of oil equivalent'],
+    ['gas', 'barrels of oil equivalent', 'barrels'],
+    ['gas', 'cubic feet', 'tonnes'],
+    ['liquid', 'kb/d', 'barrels'],
+    ['liquid', 'barrels', 'gallons'],
+    ['liquid', 'barrels', 'US$'],
+    ['liquid', 'barrels', 'nothing'],
+    ['liquid', '', 'barrels'],
+  ] as const)
+    assert.equal(convertRounded(1, substance, from, to), undefined, `${from} to ${to}`);
 });

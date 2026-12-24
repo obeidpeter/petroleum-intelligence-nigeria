@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { barrelsInTonne, cubicFeetInBarrel, type Substance } from '../../../shared/conversion.ts';
 import { formatAnySize } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { Button } from '../../components/button/button.tsx';
@@ -9,14 +10,11 @@ import { useAddress } from '../../lib/address.ts';
 import { readAmount } from '../../lib/amounts.ts';
 import { pause, useAnnouncement } from '../../lib/announcement.ts';
 import {
-  barrelsInTonne,
   convert,
-  cubicFeetInBarrel,
   mainResults,
   units,
   unitsFor,
   type Converted,
-  type Kind,
   type UnitId,
 } from './conversion.ts';
 import { amountRule, conversion } from './parameters.ts';
@@ -31,7 +29,7 @@ export interface ConverterProps {
   sources: { factors: CitedSource; standardFoot: CitedSource; densities: CitedSource };
 }
 
-const toOptions = (kind: Kind) =>
+const toOptions = (kind: Substance) =>
   unitsFor(kind).map((id) => ({ value: id, label: units[id].many }));
 const options = [
   { group: 'Oil and other liquids', options: toOptions('liquid') },
