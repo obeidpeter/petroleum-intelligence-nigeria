@@ -16,16 +16,10 @@ const layers: { id: string; count: number; name: string; shape: Shape; group: La
   },
   { id: 'processing', count: 18, name: 'Gas processing plants', shape: 'square', group: 'gas' },
   { id: 'lng', count: 6, name: 'LNG plants', shape: 'pentagon', group: 'gas' },
-  { id: 'cng', count: 3, name: 'CNG and small LNG', shape: 'cross', group: 'gas' },
+  { id: 'cng', count: 3, name: 'CNG facilities', shape: 'cross', group: 'gas' },
   { id: 'pipeline', count: 9, name: 'Pipelines', shape: 'diamond', group: 'pipelines' },
   { id: 'refinery', count: 12, name: 'Refineries', shape: 'hexagon', group: 'fuels' },
-  {
-    id: 'depot',
-    count: 19,
-    name: 'Depots and LPG terminals',
-    shape: 'triangle-down',
-    group: 'fuels',
-  },
+  { id: 'depot', count: 19, name: 'Fuel and LPG depots', shape: 'triangle-down', group: 'fuels' },
   { id: 'power', count: 28, name: 'Gas power stations', shape: 'star', group: 'power' },
 ];
 
@@ -111,7 +105,11 @@ export default {
             <RecordEntry
               name="Bonny Oil Terminal"
               to="map/bonny-oil-terminal"
-              layer={{ shape: 'triangle', group: 'production', singular: 'Terminal' }}
+              layer={{
+                shape: 'triangle',
+                group: 'production',
+                singular: 'Terminal or floating unit',
+              }}
               status="operating"
               detail="Rivers"
             />
@@ -126,7 +124,7 @@ export default {
             <RecordEntry
               name="Butane Energy LPG plant, Katsina"
               to="map/butane-energy-lpg-plant-katsina"
-              layer={{ shape: 'triangle-down', group: 'fuels', singular: 'Fuel depot' }}
+              layer={{ shape: 'triangle-down', group: 'fuels', singular: 'Fuel or LPG depot' }}
               status="not-stated"
               approximate
             />

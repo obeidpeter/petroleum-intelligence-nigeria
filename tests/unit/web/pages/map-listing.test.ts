@@ -88,8 +88,12 @@ test('the filters are said in words, in the count and in the title', () => {
     'LNG plants in Rivers',
   );
   assert.equal(
-    describeSubject({ layers: ['Refineries', 'fuel depots'], state: 'Delta', q: 'gas' }),
-    'Refineries and fuel depots with “gas” in Delta',
+    describeSubject({ layers: ['Refineries', 'Pipelines'], state: 'Delta', q: 'gas' }),
+    'Refineries and pipelines with “gas” in Delta',
+  );
+  assert.equal(
+    describeSubject({ layers: ['Refineries', 'Fuel and LPG depots'], q: '' }),
+    'Refineries, and fuel and LPG depots',
   );
   // More than two would not fit into a title.
   assert.equal(describeSubject({ layers: ['A', 'B', 'C'], q: '' }), 'Facilities');

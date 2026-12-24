@@ -10,8 +10,8 @@
   },
   {
     "id": "terminal",
-    "label": "Terminals",
-    "singular": "Terminal",
+    "label": "Terminals and floating units",
+    "singular": "Terminal or floating unit",
     "group": "production",
     "colour": "#257358",
     "shape": "triangle",
@@ -37,8 +37,8 @@
   },
   {
     "id": "cng",
-    "label": "CNG stations",
-    "singular": "CNG station",
+    "label": "CNG facilities",
+    "singular": "CNG facility",
     "group": "gas",
     "colour": "#137f99",
     "shape": "cross",
@@ -64,8 +64,8 @@
   },
   {
     "id": "depot",
-    "label": "Fuel depots",
-    "singular": "Fuel depot",
+    "label": "Fuel and LPG depots",
+    "singular": "Fuel or LPG depot",
     "group": "fuels",
     "colour": "#b24f4d",
     "shape": "triangle-down",
@@ -73,8 +73,8 @@
   },
   {
     "id": "power",
-    "label": "Gas power plants",
-    "singular": "Gas power plant",
+    "label": "Gas power stations",
+    "singular": "Gas power station",
     "group": "power",
     "colour": "#7a5c00",
     "shape": "star",

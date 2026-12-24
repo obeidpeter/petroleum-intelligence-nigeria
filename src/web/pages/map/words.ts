@@ -1,6 +1,6 @@
 // What the page says about the filters: its title, its count, and what is chosen in words.
 import { formatList } from '../../../shared/format.ts';
-import { upperFirst } from '../../../shared/words.ts';
+import { labelInText, upperFirst } from '../../../shared/words.ts';
 import { quote } from '../../lib/query.ts';
 import { toTitle } from '../../lib/text.ts';
 
@@ -16,10 +16,18 @@ export interface Subject {
   q: string;
 }
 
+/** "Refineries and pipelines". A comma parts two labels when one has its own "and". */
+function joinLabels(labels: readonly string[]): string {
+  const inText = labels.map(labelInText);
+  return upperFirst(
+    inText.some((label) => label.includes(' and ')) ? inText.join(', and ') : formatList(inText),
+  );
+}
+
 /** "Refineries in Rivers", "Facilities with “gas” in Delta": what the filters ask for. */
 export const describeSubject = ({ layers, state, q }: Subject): string =>
   [
-    layers.length && layers.length < 3 ? upperFirst(formatList(layers)) : 'Facilities',
+    layers.length && layers.length < 3 ? joinLabels(layers) : 'Facilities',
     q && `with ${quote(q)}`,
     state && `in ${state}`,
   ]
