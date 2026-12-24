@@ -22,3 +22,47 @@ test('a fee that grows with the size is worked out for the size in the question'
     licence to establish a 45 tonne lpg plant => answer: plant of 10.1 to 60 tonnes
   `);
 });
+
+test('a reason not to start is never told as a fact', () => {
+  checkReplies(`
+    Will the supplier show me the SON certificates? => answer|not_covered: !cannot show
+    Has NMDPRA confirmed the fees for my CNG station? => answer|not_covered: !has not confirmed in writing which
+    Who will name me as a lubricant distributor? => answer|not_covered: !will name you in writing
+    How far is the next CNG station? => answer|not_covered: !too far
+    Can I store 700 kg of gas in my shop? => answer: 700 kilograms is
+  `);
+});
+
+test('a permit is not said to be unnecessary', () => {
+  checkReplies(`
+    Which permits does a lubricant distributor not need? => answer: names no permit that is not needed | ~only if you import
+    What licences are not required for a CNG station? => answer: names no permit that is not needed | ~only if you do so
+  `);
+});
+
+test('a period in a question is held against the one in the text', () => {
+  checkReplies(`
+    Is the lubricant licence valid for three years? => answer: 31 December
+    Is the OGISP valid for four years? => answer: one year
+    Is a MISTDO certificate valid for ten years? => answer: generally two years
+  `);
+});
+
+test('the days that a regulator has are those of the right regulator', () => {
+  checkReplies(`
+    How long does the Commission have to decide on a development plan? => answer: ~180 days to decide
+    How long does the regulator take to approve a field development plan? => answer: ~180 days to decide
+    How long can the Minister take to decide on a mining lease? => answer: ~The Minister has 90 days
+    NUPRC has not replied to my application for 90 days, is it granted? => answer: ~counts as approved | !The Minister has
+  `);
+});
+
+test('one rule of the Act holds for every licence of NMDPRA', () => {
+  checkReplies(`
+    Can I transfer my LPG plant licence to my sister? => answer: granted, refused, transferred | ~written consent | !prospecting
+    May I sell my CNG station licence to another company? => answer: granted, refused, transferred | ~written consent
+    Can NMDPRA cancel my depot licence? => answer: granted, refused, transferred | ~revoked on grounds such as
+    Can they refuse my filling station licence? => answer: granted, refused, transferred | ~A refusal comes with reasons
+    Can a mining lease be transferred to another company? => answer: Selling or transferring | ~mining lease
+  `);
+});

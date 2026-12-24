@@ -81,6 +81,7 @@ function unsaid(business: Business): Plan | undefined {
 
 const penaltyWords = 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sanctions?';
 /** Rules with an amount that no fee table has. */
+const asksForFact = 'will|which|where|who|when|what time|how (far|near|close|long)|has|have';
 const amountMatters = 'refund\\w*|percent|deduct\\w*|dollars? (fees? )?in naira|fund|transfer\\w*';
 /** What a rule of a business route is about. Without a route, one of these has to be asked for. */
 const matters = `${amountMatters}|(?:un)?licen[cs]\\w*|permits?|mistdo|train\\w*|calibrat\\w*|certificates?|accredited|convert\\w*|cylinders?|regist\\w*|nogic|jqs|ncec|m?d?ogisp|lease[ds]?|dispens\\w+|stor(?:e|age|ing)|(?:re)?fill\\w*|major|speciali[sz]ed|shareholding|foreign\\w*|service company|compliance officer`;
@@ -96,7 +97,7 @@ const vague = new Set(
  * penalties of the route are listed with their acts, and none stands in the title.
  */
 function penalties(business: Business): (Plan & { isExact: boolean }) | undefined {
-  const { question, context, named, route, words } = business;
+  const { question, ctx, named, route, words } = business;
   const claimed = wordsLike(
     question,
     `${penaltyWords}|(?:what )?(?:happens )?if|not|how much(?: is)?|pay|naira|amount|caught|${asking}`,
@@ -107,9 +108,7 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
   );
   const asked = [...rest.values(), ...acts];
   const routes = route ? [route] : named.map((item) => item.route);
-  const all = penaltiesIn(context.data).filter(
-    (item) => !routes.length || routes.includes(item.route),
-  );
+  const all = penaltiesIn(ctx.data).filter((item) => !routes.length || routes.includes(item.route));
   const fitting = all.filter(({ concepts }) => asked.every((concept) => concepts.has(concept)));
   const isExact = asked.length > 0 && fitting.length > 0;
   const shown = isExact ? fitting : all;
@@ -146,13 +145,15 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
 
 /** What the texts say about a rule. All of what was asked has to stand in the reply. */
 function rulePlan(business: Business): Plan | undefined {
-  const { question, open, context, named, route, words, isNamed, authorities } = business;
+  const { question, open, ctx, named, route, words, isNamed, authorities } = business;
   const isAmount = asksForAmount(business);
   // A word such as "cylinder" names a route when nothing else does, but the answer is about it.
   const isWeak = named.length > 0 && named.every(({ weight }) => weight < 2);
   // A count of something is a figure, and none of these texts has one.
   if (
     ((!route || isWeak) && !has(question, matters)) ||
+    // How long a licence lasts depends on the business, and routes/ asks which.
+    (!route && has(question, 'valid') && has(question, 'licen[cs]e to')) ||
     has(
       question,
       '(first|next) steps?|number of|how many(?! (times|years|days|hours|months|litres|tonnes|kilograms))',
@@ -181,13 +182,16 @@ function rulePlan(business: Business): Plan | undefined {
     rest.has(index) || smallWords.has(text) ? [] : conceptAt(index),
   );
   const all = search(
-    context.data,
+    ctx.data,
     [...rest.values()],
     route ? [route] : named.map((item) => item.route),
     names,
     others,
   ).filter(
-    ({ text, passage: { authority } }) =>
+    ({ text, isCondition, passage: { authority } }) =>
+      // "The fire service will not accept the site" is a reason not to start, and no fact that
+      // "will the fire service accept my site" asks for.
+      (!isCondition || !has(question, asksForFact)) &&
       (!isAmount || /[₦%]|US\$|refund|Central Bank/i.test(text)) &&
       // A permit of another regulator than the one in the question.
       (!authority || !authorities.length || authorities.some((name) => authority.includes(name))),
@@ -241,7 +245,7 @@ function rulePlan(business: Business): Plan | undefined {
       const cites = shown.flatMap(({ passage }) => passage.cites);
       const title = compared?.limit
         ? `${compared.text.replace(/\.$/, '')} (${part})`
-        : left
+        : left || best.isCondition
           ? undefined
           : best.sentences.flatMap((item) => titleFrom(item) ?? [])[0];
       return replyAbout(
@@ -250,7 +254,9 @@ function rulePlan(business: Business): Plan | undefined {
           ...(title ? { title } : {}),
           part: inText(part),
           blocks: [
-            ...shown.flatMap(({ passage, text }) => textOn(passage.part, text)),
+            ...shown.flatMap(({ passage: { part: name }, isCondition, text }) =>
+              isCondition ? textOn('Do not start if this is true', text) : textOn(name, text),
+            ),
             ...textOn('The amount in your question', compared?.limit ? undefined : compared?.text),
             ...(cites.length ? [] : ownAdvice(about, told)),
           ],

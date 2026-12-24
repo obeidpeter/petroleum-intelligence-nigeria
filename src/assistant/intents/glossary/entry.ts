@@ -15,7 +15,7 @@ export const entryOf = ({ term, definition, example }: Entity.Term, label = term
 export const answerFrom = (
   terms: readonly Entity.Term[],
   operation: 'define' | 'compare',
-  context: Context,
+  ctx: Context,
   { title, reading, blocks }: Pick<Draft, 'title' | 'reading' | 'blocks'>,
 ): Draft => ({
   kind: 'answer',
@@ -30,5 +30,5 @@ export const answerFrom = (
   },
   blocks: blocks ?? [],
   cites: terms.flatMap(({ cites }) => cites),
-  links: terms.flatMap(({ id }) => linkToRecord('term', id, context) ?? []),
+  links: terms.flatMap(({ id }) => linkToRecord('term', id, ctx) ?? []),
 });

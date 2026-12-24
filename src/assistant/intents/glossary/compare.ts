@@ -12,10 +12,10 @@ import { twoTerms, type Request } from './read.ts';
 /** The parts of the industry, which a visitor asks to choose between. */
 const sectors = /^(upstream|midstream|downstream)$/;
 
-export function compareReply(request: Request, context: Context): Reply | undefined {
+export function compareReply(request: Request, ctx: Context): Reply | undefined {
   const { question, terms } = request;
   const { tokens, spans } = question;
-  const entries = terms.flatMap(({ id }) => termOf(id, context) ?? []);
+  const entries = terms.flatMap(({ id }) => termOf(id, ctx) ?? []);
   const [first, ...others] = entries;
   if (!first || entries.length !== terms.length) return undefined;
   const inName = new Set(terms.flatMap((term) => term.tokens));
@@ -43,7 +43,7 @@ export function compareReply(request: Request, context: Context): Reply | undefi
     ),
   );
   const sector = sectorOf(first, others);
-  const shown = sector ? [first, ...entriesOf(sector, context)] : entries;
+  const shown = sector ? [first, ...entriesOf(sector, ctx)] : entries;
   return {
     score: confidence.certain,
     reason: 'the question compares words that the glossary has',
@@ -58,7 +58,7 @@ export function compareReply(request: Request, context: Context): Reply | undefi
         (token) => inName.has(token.index) || !saysSomething(token) || twoTerms.test(token.text),
       )
       .map(({ index }) => index),
-    draft: answerFrom(shown, others.length ? 'compare' : 'define', context, {
+    draft: answerFrom(shown, others.length ? 'compare' : 'define', ctx, {
       title: sector ? first.term : title,
       reading: sector
         ? `Which part of the industry ${lowerFirst(first.term)} belongs to, from the glossary.`
@@ -84,7 +84,7 @@ const sectorOf = ({ id, definition }: Entity.Term, others: readonly Entity.Term[
     ? definition.split(/(?<=\.) (?=[A-Z])/).find((text) => /\b(up|mid|down)stream\b/.test(text))
     : undefined;
 
-const entriesOf = (sentence: string, context: Context): Entity.Term[] => {
+const entriesOf = (sentence: string, ctx: Context): Entity.Term[] => {
   const [name = ''] = /\b(up|mid|down)stream\b/.exec(sentence) ?? [];
-  return [termOf(name, context) ?? []].flat();
+  return [termOf(name, ctx) ?? []].flat();
 };

@@ -10,6 +10,7 @@ import {
   helpOf,
   listOn,
   inText,
+  leans,
   ownAdvice,
   permitsFrom,
   replyAbout,
@@ -22,7 +23,7 @@ import {
   type Permits,
   type Route,
 } from '../business.ts';
-import { linesOf, sayFee } from '../fees/lines.ts';
+import { linesOf, sayFee } from '../fee-lines.ts';
 
 /** The permits of the business in the question: a CNG workshop and a station have their own. */
 export function permitsOf({ permits }: Route, { question }: Business): Permits {
@@ -119,7 +120,7 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
   const cites = citesOf(permits);
   if (only && !another) {
     const { title, authority, text, validity } = only;
-    const fees = linesOf(business.context.data).flatMap(({ fee, permit, label, route: { id } }) =>
+    const fees = linesOf(business.ctx.data).flatMap(({ fee, permit, label, route: { id } }) =>
       fee && id === route.id && permit === only ? [`${upperFirst(label)}: ${sayFee(fee)}.`] : [],
     );
     return replyAbout(
@@ -154,6 +155,28 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
         ...(isPart || !overview ? [] : textOn(overview.title, overview.text)),
       ],
       cites,
+    },
+    business,
+  );
+}
+
+/** "Which permits do I not need": the texts say what is needed, and what only on a condition. */
+export function conditionalPermits(route: Route, permits: Permits, business: Business): Draft {
+  const only = permits.filter(isConditional);
+  return replyAbout(
+    route,
+    {
+      operation: 'list',
+      title: `${route.name}: this site names no permit that is not needed`,
+      part: 'permits that depend on the work',
+      blocks: [
+        ...listOn(
+          'Only on a condition',
+          only.map((permit) => `${permit.title}. ${shortOf(permit)}`),
+        ),
+        ...inOrder(permits, true),
+      ],
+      cites: citesOf(permits),
     },
     business,
   );
@@ -232,6 +255,7 @@ export function categories(route: Route, business: Business): Draft | null {
 const renewalSentences = (text: string): string[] =>
   sentencesIn(text).flatMap((item, at, all) => {
     const before = all[at - 1] ?? '';
+    if (leans.test(item) && /year/.test(item)) return `${before} ${item}`;
     if (/^On renewal/.test(item)) return `${before} ${item}`;
     const [size] = /^an outlet with [\d,]+ litres/i.exec(before) ?? [];
     return /\brenew(al|ed)\b|(each|every) year|yearly/i.test(item)

@@ -14,8 +14,8 @@ interface Reading {
   reply(): Draft | null;
 }
 
-function read(question: TaggedQuestion, context: Context): Reading | undefined {
-  const units = readUnits(question, context);
+function read(question: TaggedQuestion, ctx: Context): Reading | undefined {
+  const units = readUnits(question, ctx);
   if (units)
     return {
       ...units,
@@ -23,21 +23,21 @@ function read(question: TaggedQuestion, context: Context): Reading | undefined {
       hasTime: units.part.periods.length > 0,
       reply: () => answerUnits(units),
     };
-  const parts = readParts(question, context);
+  const parts = readParts(question, ctx);
   if (parts)
     return {
       ...parts,
       reason: `the parts of ${parts.whole.measure.id}`,
       hasTime: parts.periods.length > 0,
-      reply: () => answerParts(parts, context),
+      reply: () => answerParts(parts, ctx),
     };
-  const share = readShare(question, context);
+  const share = readShare(question, ctx);
   if (share)
     return {
       ...share,
       reason: `${share.part.id} in percent of ${share.whole.id}`,
       hasTime: share.part.periods.length > 0,
-      reply: () => answerShare(share, context),
+      reply: () => answerShare(share, ctx),
     };
   return undefined;
 }
@@ -46,13 +46,13 @@ const shareIntent: IntentModule = {
   priority: 70,
   words: ['convert', 'converted'],
 
-  score(question, context): Score | null {
-    const found = read(question, context);
+  score(question, ctx): Score | null {
+    const found = read(question, ctx);
     if (!found) return null;
     const { reason, uses, words = [], hasTime } = found;
     return { score: hasTime ? confidence.certain : confidence.likely, reason, uses, words };
   },
 
-  run: (question, context) => read(question, context)?.reply() ?? null,
+  run: (question, ctx) => read(question, ctx)?.reply() ?? null,
 };
 export default shareIntent;

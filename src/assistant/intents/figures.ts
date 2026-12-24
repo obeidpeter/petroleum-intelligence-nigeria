@@ -101,7 +101,7 @@ export const queryOf = (
 /** A reply about these figures. It ends with what a reader has to know about them. */
 export function replyOf(
   parts: readonly Part[],
-  context: Context,
+  ctx: Context,
   {
     kind = 'answer',
     title,
@@ -126,7 +126,7 @@ export function replyOf(
     query: queryOf(operation, parts, results),
     blocks: [
       ...blocks,
-      ...cautionBlocks(parts, context),
+      ...cautionBlocks(parts, ctx),
       ...(kind === 'answer' ? meaningBlocks(parts) : []),
     ],
     results,
@@ -147,7 +147,7 @@ export interface Summary {
  */
 export function summaryOf(
   part: Part,
-  context: Context,
+  ctx: Context,
   among?: readonly string[],
   wanted?: 'mean' | 'sum',
 ): Summary {
@@ -156,7 +156,7 @@ export function summaryOf(
   if (only !== undefined && !others.length) return { part, by: 'month', result: point(view, only) };
   const { quantity, formula } = view.measure;
   const own = quantity === 'volume' ? 'sum' : formula?.kind === 'share' ? 'share' : 'mean';
-  const result = overall(view, among ?? months, context, wanted);
+  const result = overall(view, among ?? months, ctx, wanted);
   const missing = months.filter((month) => !result.used.includes(month));
   return { part, by: wanted ?? own, result: { ...result, asked: months, missing } };
 }
@@ -210,13 +210,13 @@ export const byMonth = (parts: readonly Part[], months: readonly string[]): Bloc
   );
 
 /** What a reader has to know before setting the figures against each other. */
-export function cautions(parts: readonly Part[], context: Context): string[] {
+export function cautions(parts: readonly Part[], ctx: Context): string[] {
   const nested = parts.flatMap((part) =>
-    parts.filter((other) => isPartOf(part.id, other.id, context)).map((other) => ({ part, other })),
+    parts.filter((other) => isPartOf(part.id, other.id, ctx)).map((other) => ({ part, other })),
   );
   const publishers = new Map<string, Part[]>();
   for (const part of parts) {
-    const name = publisherOf(part.view, context);
+    const name = publisherOf(part.view, ctx);
     publishers.set(name, [...(publishers.get(name) ?? []), part]);
   }
   return [
@@ -245,8 +245,8 @@ export function publisherOf({ measure }: SeriesView, { data, lexicon }: Context)
   return body?.aliases.find((alias) => /^\p{Lu}{2,}$/u.test(alias)) ?? publisher;
 }
 
-export const cautionBlocks = (parts: readonly Part[], context: Context): Block[] => {
-  const lines = cautions(parts, context);
+export const cautionBlocks = (parts: readonly Part[], ctx: Context): Block[] => {
+  const lines = cautions(parts, ctx);
   const kept = parts.flatMap((part) =>
     part.refusal
       ? [`${upperFirst(nameOf(part))} is given in ${part.view.measure.unit}. ${part.refusal}`]

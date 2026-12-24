@@ -21,7 +21,7 @@ const stemmed = new Map([
 export function stemOf(word: string): string {
   let stem =
     stemmed.get(word) ??
-    /^(appl|suppl)[iy]|^(pa)(?:y|id)(?:s|ing|ment|ments|able)?$/.exec(word)?.slice(1).join('');
+    /^(appl|suppl|repl)[iy]|^(pa)(?:y|id)(?:s|ing|ment|ments|able)?$/.exec(word)?.slice(1).join('');
   if (stem === undefined) {
     const short = word.length > 4 ? word.replace(ending, '') : word.replace(/s$/, '');
     const root = short.replace(/(?<=...)e$/, '').replace(/(?<=..)([^aeiou])\1$/, '$1');
@@ -75,6 +75,7 @@ const otherWords = [
   'get grant award',
   'cancel revoke withdraw cancelling',
   'taken revoke',
+  'revoke withdraw',
   'lose revoke lost',
   'approval consent approve permission',
   'permission consent approval',
@@ -133,11 +134,14 @@ const otherWords = [
   'cost fee bonus price',
   'stock reserve demand',
   'no not',
+  'not no refuse',
   'without no not',
   'seismic survey',
   'told notify named',
   'government minister',
   'office authority commission regulator',
+  'regulator commission authority',
+  'grant approve',
   'control regulate regulated market',
   'work functions duties regulates',
   'duty functions',
@@ -165,8 +169,8 @@ export const otherStems = new Map(
 /** Words that only carry a question. They are neither looked for nor missed. */
 const chatter = new Set(
   (
-    'who whom whose why when where how long soon often many much suppose supposed like likes want wants ' +
-    'need needs know tell explain describe say says said people person someone somebody anybody anyone ' +
+    'who whom whose brother sister friend wife husband son ask asks asked asking why when where how long soon often many much suppose supposed like likes want wants ' +
+    'need needs know tell explain describe say says said else people person someone somebody anybody anyone ' +
     'thing things way really still go goes going gone get gets got make makes made take takes use used ' +
     'happen happens mean means meaning definition define called call kind type sort part please abeg ' +
     'under per if yes now today currently current must every each different difference percentage ' +
@@ -188,7 +192,7 @@ export const isAsking = (text: string): boolean =>
     text,
   );
 
-const denying = new Set(['no', 'not', 'without', 'never']);
+export const denying = new Set(['no', 'not', 'without', 'never']);
 
 /** Whether a word says what the question is about, and not only how it is put. */
 export const saysSomething = ({ text }: Pick<Token, 'text'>): boolean =>

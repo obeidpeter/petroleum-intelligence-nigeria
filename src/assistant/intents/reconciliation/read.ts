@@ -46,7 +46,7 @@ const around =
 /** Undefined when the question is not about the figures themselves, or was not understood. */
 export function readRequest(
   question: TaggedQuestion,
-  context: Context,
+  ctx: Context,
 ): (Score & { run: Answer }) | undefined {
   const { spans, tokens } = question;
   const periods = spansOf(question, 'period');
@@ -83,7 +83,7 @@ export function readRequest(
   // "Did Nigeria produce 1.7 million barrels a day" is about oil and condensate.
   const isBarrels = readUnit(amount?.unit ?? '')?.substance === 'liquid';
   const [id, ...others] = ids.length || !isBarrels ? ids : ['combined'];
-  const view = others.length ? undefined : context.measures.get(id ?? '');
+  const view = others.length ? undefined : ctx.measures.get(id ?? '');
   const from =
     has('jodi') && has('cbn|central bank')
       ? 'banks'
@@ -126,10 +126,10 @@ export function readRequest(
   function find(): Answer | undefined {
     if (amount?.unit && another?.unit && !more.length && !ids.length && !period)
       return has('same|equals?|equivalent')
-        ? () => equal(amount, another, linksToNamed(question, context), context)
+        ? () => equal(amount, another, linksToNamed(question, ctx), ctx)
         : undefined;
 
-    const sum = context.data.balances.find(
+    const sum = ctx.data.balances.find(
       ({ total, parts }) =>
         ids.length > 2 &&
         ids.every((it) => it === total || parts.includes(it)) &&
@@ -137,13 +137,13 @@ export function readRequest(
     );
     if (sum)
       return isOurs && !year && has('add(s|ed)? up|equals?|sum|match') && allows('sum compare')
-        ? () => balance(sum, month, context)
+        ? () => balance(sum, month, ctx)
         : undefined;
 
     const { gasSupply } = also;
     if (ids.length === 2 && ids.every((it) => gasSupply.measures.includes(it)))
       return isOurs && !period && allows('compare difference')
-        ? () => bothIn(gasSupply, context)
+        ? () => bothIn(gasSupply, ctx)
         : undefined;
 
     // The guide has some of the news items, with the figure that they gave.
@@ -156,7 +156,7 @@ export function readRequest(
       // "Is it provisional?" is for the reply with the figure, which says so.
       if (isRevised || has(provisional))
         return isOurs && allows('list difference') && (isRevised || has('why|which|list'))
-          ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, context)
+          ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, ctx)
           : undefined;
 
       const isClaim = isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really');
@@ -168,12 +168,12 @@ export function readRequest(
         const written = formatNumber(amount.value, amount.decimals);
         // "Were 42 rigs active in August 2025?" One file has 41, and another one has 42.
         if (isNews || says(note, written))
-          return () => differ({ view, time: about, from, isChoice: false }, context);
+          return () => differ({ view, time: about, from, isChoice: false }, ctx);
         // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
         if (!isOurs) return undefined;
         return says(revisionNote, written)
-          ? () => statusOf(view, 'revised', about, context)
-          : () => claimIn(view, about, amount, context);
+          ? () => statusOf(view, 'revised', about, ctx)
+          : () => claimIn(view, about, amount, ctx);
       }
     }
 
@@ -199,14 +199,14 @@ export function readRequest(
     if (!isPlain && !(from && (id !== 'crude-cbn' || has('nuprc')))) return undefined;
     // The banks are compared for crude oil.
     if (isBanks && id && !/^(combined|crude(-cbn)?)$/.test(id)) return undefined;
-    const about = view ?? (isBanks || isNews ? context.measures.get('combined') : undefined);
-    if (about) return () => differ({ view: about, time, from, isChoice }, context);
+    const about = view ?? (isBanks || isNews ? ctx.measures.get('combined') : undefined);
+    if (about) return () => differ({ view: about, time, from, isChoice }, ctx);
     return !id &&
       !period &&
       !from &&
       has(differing) &&
       has('figures|numbers|data|sources|reports|files')
-      ? () => overview(context)
+      ? () => overview(ctx)
       : undefined;
   }
 }

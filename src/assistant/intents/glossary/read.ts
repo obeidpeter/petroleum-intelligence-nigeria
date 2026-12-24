@@ -53,7 +53,7 @@ const termsByName = oncePer(
     ),
 );
 
-export function read(question: TaggedQuestion, context: Context): Request {
+export function read(question: TaggedQuestion, ctx: Context): Request {
   const { tokens } = question;
   const text = (index: number) => tokens[index]?.text ?? '';
   const sector = new Set([...sectorIn(tokens), ...mannerOf(question)]);
@@ -68,7 +68,7 @@ export function read(question: TaggedQuestion, context: Context): Request {
   };
   const written = (at: readonly number[]) => at.map((index) => tokens[index]?.surface).join(' ');
   // "Proven vs probable reserves": the last word belongs to both names.
-  const termAt = (words: readonly string[]) => termsByName(context.lexicon).get(words.join(' '));
+  const termAt = (words: readonly string[]) => termsByName(ctx.lexicon).get(words.join(' '));
   for (const { index } of tokens.filter((token) => joints.test(token.text)))
     for (const last of [index + 2, index + 3]) {
       const second = tokens.slice(index + 1, last + 1);
@@ -99,13 +99,13 @@ export function read(question: TaggedQuestion, context: Context): Request {
     }
   // A depot is a layer of the map and a word of the glossary.
   const inGlossary = namesOfKind(question, 'term');
-  for (const named of namedRecords(question, context)) {
+  for (const named of namedRecords(question, ctx)) {
     const span = inGlossary.find(({ tokens: at }) => at.join() === named.tokens.join()) ?? named;
     if (span.tokens.every((index) => sector.has(index))) continue;
     // An institution has a term too: "what is NUPRC" and "the work of NUPRC".
     const { kind, ids } = span.value;
     const [id, ...others] =
-      kind === 'body' ? ids.flatMap((it) => context.lexicon.bodies.get(it)?.term ?? []) : ids;
+      kind === 'body' ? ids.flatMap((it) => ctx.lexicon.bodies.get(it)?.term ?? []) : ids;
     if ((kind !== 'term' && kind !== 'body') || id === undefined || others.length) continue;
     add(id, span.surface, span.tokens);
   }

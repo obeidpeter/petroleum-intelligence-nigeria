@@ -30,21 +30,21 @@ export interface Quote {
  * Undefined when there is no such text, because made-up data has other records. A test of the
  * intent has to make sure that the data of the site has them all.
  */
-export function quote(address: string, context: Context): Quote | undefined {
+export function quote(address: string, ctx: Context): Quote | undefined {
   if (address.startsWith('+')) {
-    const own = quote(address.slice(1), context);
+    const own = quote(address.slice(1), ctx);
     return own && { ...own, text: '', cites: [] };
   }
   const parts = address.split('/');
   if (!Object.hasOwn(readers, parts[0] ?? '')) parts.unshift('guide');
   const [kind, id = '', part] = parts;
-  const found = readers[kind as keyof typeof readers](id, part, context);
+  const found = readers[kind as keyof typeof readers](id, part, ctx);
   if (!found) return undefined;
   const { apply, ...rest } = found;
   if (kind === 'sources')
     return { ...rest, links: [{ label: `About: ${rest.text}`, to: address }], entities: [] };
   if (kind === 'fees') return { ...rest, links: [], entities: [] };
-  const link = linkToRecord(kind as NamedKindId, id, context);
+  const link = linkToRecord(kind as NamedKindId, id, ctx);
   return (
     link && {
       ...rest,
@@ -58,14 +58,14 @@ export function quote(address: string, context: Context): Quote | undefined {
  * Those that exist, in order. The addresses have a space between them. Several paragraphs of a
  * section, or lines of a table, are "pia-authority/0-2".
  */
-export const quotes = (addresses: string, context: Context): Quote[] =>
+export const quotes = (addresses: string, ctx: Context): Quote[] =>
   addresses.split(' ').flatMap((address) => {
     const [, path = address, first, last] = /^(.*\/)(\d+)-(\d+)$/.exec(address) ?? [];
     return last === undefined
-      ? (quote(address, context) ?? [])
+      ? (quote(address, ctx) ?? [])
       : Array.from(
           { length: Number(last) - Number(first) + 1 },
-          (_, at) => quote(`${path}${Number(first) + at}`, context) ?? [],
+          (_, at) => quote(`${path}${Number(first) + at}`, ctx) ?? [],
         ).flat();
   });
 
@@ -106,9 +106,9 @@ export interface Frame extends Pick<Draft, 'title' | 'reading'> {
 }
 
 /** An answer in the words of the records. Null when made-up data has none of the texts. */
-export function answerFrom(from: string, frame: Frame, context: Context): Draft | null {
+export function answerFrom(from: string, frame: Frame, ctx: Context): Draft | null {
   const { title, reading, query, before = [], after = [], cites = [], links = [], results } = frame;
-  const said = fromQuotes(quotes(from, context));
+  const said = fromQuotes(quotes(from, ctx));
   if (from && !said.blocks.length) return null;
   // The definition of a body starts with the sentence that is the title.
   const start = `${title.replace(/^(?:Yes|No|In part)\. /, '')}. `;

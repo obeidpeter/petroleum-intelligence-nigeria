@@ -17,8 +17,8 @@ const operationTagger: Tagger = {
     ...cores.words.filter((word) => word.length > 3 && !/^(highs|lows)$/.test(word)),
   ],
 
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) =>
+  tag: (question, ctx) =>
+    sentencesOf(question, ctx).flatMap((sentence) =>
       combine(sentence, scan(sentence)).map(({ tokens, value }) =>
         spanOf(question, 'operation', tokens, value),
       ),

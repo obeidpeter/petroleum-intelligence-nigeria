@@ -37,8 +37,8 @@ const extremes = {
 };
 
 function choosing(business: Business): Plan | undefined {
-  const { question, context, named, words } = business;
-  const all = context.data.routes;
+  const { question, ctx, named, words } = business;
+  const all = ctx.data.routes;
   const budget = /share capital/.test(question.original)
     ? undefined
     : quantitiesIn(question).find(({ value, unit }) => /^(naira)?$/.test(unit) && value >= 50_000);
@@ -90,13 +90,13 @@ function choosing(business: Business): Plan | undefined {
 
 /** "Which upstream routes are there", "which routes need an NCDMB certificate". */
 function listed(business: Business): Plan {
-  const { question, context, authorities, words } = business;
+  const { question, ctx, authorities, words } = business;
   const sector = /\b(up|down)stream\b/i.exec(question.original)?.[0].toLowerCase();
   const isGas = !sector && has(question, 'gas') && !has(question, 'oil');
   const without = '(no|without)( a)? total( costs?)?';
   const isWithout = has(question, without);
   const own = ({ permits }: Route) => (authorities.length ? permitsFrom(permits, authorities) : []);
-  const routes = context.data.routes.filter((route) =>
+  const routes = ctx.data.routes.filter((route) =>
     isWithout
       ? !route.startup
       : authorities.length
@@ -137,10 +137,10 @@ function listed(business: Business): Plan {
 
 /** "Are these costs official?" */
 function costBasis(business: Business): Plan | undefined {
-  const { question, context, words, named } = business;
+  const { question, ctx, words, named } = business;
   const about = '(business |start ?up )?(costs?|figures|prices|amounts|estimates?|numbers)|put';
   const asks = '(real )?quotes?|official|estimates?|guess\\w*|accurate|real|come from';
-  const guide = context.data.guide.find(({ id }) => id === 'methods-business-routes');
+  const guide = ctx.data.guide.find(({ id }) => id === 'methods-business-routes');
   if (named.length || !guide || !has(question, 'costs?|estimates?|amounts') || !has(question, asks))
     return undefined;
   const claimed = `${about}|${asks}|just|allowances?|where|based on|exact|calculated|get`;

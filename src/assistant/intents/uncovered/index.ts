@@ -18,8 +18,8 @@ import { readMissing, withoutFigure } from './missing.ts';
 const uncovered: IntentModule = {
   priority: 20,
 
-  score(question, context) {
-    const change = readChange(question, context);
+  score(question, ctx) {
+    const change = readChange(question, ctx);
     if (change)
       return {
         score: confidence.certain,
@@ -27,7 +27,7 @@ const uncovered: IntentModule = {
         uses: change.uses,
         words: change.words,
       };
-    const missing = readMissing(question, context);
+    const missing = readMissing(question, ctx);
     if (missing)
       return {
         score: confidence.certain,
@@ -35,7 +35,7 @@ const uncovered: IntentModule = {
         uses: missing.uses,
         words: missing.words,
       };
-    const topics = topicsIn(question, context);
+    const topics = topicsIn(question, ctx);
     if (!topics.length) return null;
     const words = wordsAbout(question);
     return {
@@ -47,23 +47,23 @@ const uncovered: IntentModule = {
     };
   },
 
-  run(question, context) {
-    const change = readChange(question, context);
-    if (change) return explainChange(change, context);
-    const missing = readMissing(question, context);
+  run(question, ctx) {
+    const change = readChange(question, ctx);
+    if (change) return explainChange(change, ctx);
+    const missing = readMissing(question, ctx);
     if (missing) return withoutFigure(missing.view, missing.month);
-    const topics = topicsIn(question, context);
-    return topics.length ? refuse(topics, question, context) : null;
+    const topics = topicsIn(question, ctx);
+    return topics.length ? refuse(topics, question, ctx) : null;
   },
 };
 export default uncovered;
 
 /** The subjects of the question, in its order. */
-function topicsIn(question: TaggedQuestion, context: Context): Entity.Topic[] {
+function topicsIn(question: TaggedQuestion, ctx: Context): Entity.Topic[] {
   const found = spansOf(question, 'topic').flatMap(({ value }) => value.ids);
   const ids = found.length || !asksForCause(question) ? found : ['causes'];
-  const all = ids.includes('causes') ? [...ids, ...narrowed(question, context)] : ids;
-  return [...new Set(all)].flatMap((id) => context.data.topics.find((it) => it.id === id) ?? []);
+  const all = ids.includes('causes') ? [...ids, ...narrowed(question, ctx)] : ids;
+  return [...new Set(all)].flatMap((id) => ctx.data.topics.find((it) => it.id === id) ?? []);
 }
 
 /** "Why did Shell's production fall?" has two reasons not to be answered. */
@@ -106,11 +106,7 @@ function firstLine(topic: Entity.Topic, words: string): string {
   return isAnswer ? first : `${labelOf(topic)}: not on this site`;
 }
 
-function refuse(
-  topics: readonly Entity.Topic[],
-  question: TaggedQuestion,
-  context: Context,
-): Draft {
+function refuse(topics: readonly Entity.Topic[], question: TaggedQuestion, ctx: Context): Draft {
   // "Why did Shell's production fall?" is answered first by what is missing altogether.
   const [first, ...others] = topics as [Entity.Topic, ...Entity.Topic[]];
   const ordered = first.id === 'causes' ? [...others, first] : topics;
@@ -118,8 +114,8 @@ function refuse(
     const span = spansOf(question, 'topic').find(({ value }) => value.ids.includes(topic.id));
     return firstLine(topic, span?.surface ?? '');
   });
-  const details = detailsOf(question, context);
-  const assets = assetsIn(question, context);
+  const details = detailsOf(question, ctx);
+  const assets = assetsIn(question, ctx);
   return {
     kind: 'not_covered',
     title: lines.join('. '),
@@ -139,7 +135,7 @@ function refuse(
       ...assets.map((asset) => textBlock(asset.name, factsOf(asset))),
       ...notAnswered(question, wordsAbout(question)),
     ],
-    links: [...topics.flatMap(({ nearest }) => nearest), ...linksToNamed(question, context)],
+    links: [...topics.flatMap(({ nearest }) => nearest), ...linksToNamed(question, ctx)],
   };
 }
 
@@ -171,8 +167,8 @@ function factsOf({ description, status, statusAsOf }: Entity.Asset): string {
 }
 
 /** "Rivers State, June 2026": the names and the time in the question, as they were read. */
-function detailsOf(question: TaggedQuestion, context: Context): string {
-  const names = question.spans.flatMap((span) => nameIn(span, context) ?? []);
+function detailsOf(question: TaggedQuestion, ctx: Context): string {
+  const names = question.spans.flatMap((span) => nameIn(span, ctx) ?? []);
   const companies = spansOf(question, 'topic')
     .flatMap(({ tokens }) => tokens.flatMap((index) => question.tokens[index] ?? []))
     .filter(({ text }) => otherNames.includes(text))
@@ -186,10 +182,10 @@ function detailsOf(question: TaggedQuestion, context: Context): string {
   return [...new Set([...known, ...months])].join(', ');
 }
 
-function nameIn(span: Span, context: Context): string | undefined {
+function nameIn(span: Span, ctx: Context): string | undefined {
   if (span.type === 'place') {
     const { kind, id } = span.value;
-    const state = kind === 'state' ? nameFor(`state/${id}`, context) : undefined;
+    const state = kind === 'state' ? nameFor(`state/${id}`, ctx) : undefined;
     return state === undefined ? upperFirst(span.surface) : stateText(state);
   }
   if (span.type !== 'entity' || span.confidence < 0.5) return undefined;
@@ -197,7 +193,7 @@ function nameIn(span: Span, context: Context): string | undefined {
   const [id, ...others] = ids;
   if (!/^(asset|body|block|route)$/.test(kind) || id === undefined || others.length)
     return undefined;
-  const name = nameFor(`${kind}/${id}`, context);
+  const name = nameFor(`${kind}/${id}`, ctx);
   const [word = ''] = span.surface.toLowerCase().split(' ');
   // "Obiafu–Obrikom–Oben pipeline (OB3)", so that people find the name that they wrote.
   return name && !name.toLowerCase().includes(word) ? `${name} (${span.surface})` : name;

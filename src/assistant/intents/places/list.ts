@@ -18,9 +18,9 @@ import {
 import { bestOf } from './record.ts';
 import { readSelection, type Names } from './selection.ts';
 
-export function aboutLists(reader: Reader, names: Names, context: Context): Plan | null {
-  const { data } = context;
-  const selection = readSelection(reader, names, context);
+export function aboutLists(reader: Reader, names: Names, ctx: Context): Plan | null {
+  const { data } = ctx;
+  const selection = readSelection(reader, names, ctx);
   if (!selection) return null;
   const { layers, on, scope, found, status, states, isAtSea, isWho, isLoose } = selection;
   const { byState, isMost, order, events } = selection;
@@ -49,7 +49,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
   const dated = shown.filter(dateOf).length;
   let notes: Maybe<string>[] = [
     count === 1 && first?.description,
-    states[2] && `States: ${placesOf(states, context)}.`,
+    states[2] && `States: ${placesOf(states, ctx)}.`,
     states[0] &&
       isAtSea &&
       'Offshore facilities are listed under no state, but many under the Niger Delta.',
@@ -123,7 +123,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
       : [];
   });
 
-  return planOf(reader, context, {
+  return planOf(reader, ctx, {
     kind: (!first || (events[0] && !dated)) && 'not_covered',
     sure: isLoose ? 'likely' : 'certain',
     operation: order ? 'rank' : 'list',

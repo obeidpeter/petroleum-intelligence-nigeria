@@ -14,7 +14,7 @@ const siteWords = oneOf(
   'statistic record value series them they any some',
 );
 
-function repliesTo(question: TaggedQuestion, context: Context) {
+function repliesTo(question: TaggedQuestion, ctx: Context) {
   // A body has one name here, however it is written.
   const names = spansOf(question, 'entity').flatMap(({ value: { kind, ids }, tokens }) =>
     kind === 'body' ? tokens.map((token) => [token, ids[0] ?? ''] as const) : [],
@@ -27,7 +27,7 @@ function repliesTo(question: TaggedQuestion, context: Context) {
     : [];
   return firstUnderstood(
     question,
-    [...fromTopics(said, context), ...aboutFigures(question, context)],
+    [...fromTopics(said, ctx), ...aboutFigures(question, ctx)],
     ({ knows, tokens = [] }) => ({
       score: confidence.certain,
       reason: 'a question about the site',
@@ -45,10 +45,10 @@ const site: IntentModule = {
   priority: 46,
   words: ['excel', 'download', 'dataset', 'reliable', 'accurate', 'website', 'provisional'],
 
-  score: (question, context) => repliesTo(question, context)?.score ?? null,
-  run(question, context): Draft | null {
-    const { candidate } = repliesTo(question, context) ?? {};
-    return candidate ? draftOf(candidate, context) : null;
+  score: (question, ctx) => repliesTo(question, ctx)?.score ?? null,
+  run(question, ctx): Draft | null {
+    const { candidate } = repliesTo(question, ctx) ?? {};
+    return candidate ? draftOf(candidate, ctx) : null;
   },
 };
 export default site;

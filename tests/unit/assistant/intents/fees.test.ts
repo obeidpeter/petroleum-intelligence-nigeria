@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { distinct, linesOf, perText } from '../../../../src/assistant/intents/fees/lines.ts';
+import { distinct, linesOf, perText } from '../../../../src/assistant/intents/fee-lines.ts';
 import { realContext } from '../../../fixtures/assistant.ts';
 import {
   amountOf,

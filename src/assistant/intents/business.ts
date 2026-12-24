@@ -326,7 +326,7 @@ export const asksForAmount = ({ question }: Business): boolean =>
 
 export interface Business {
   question: TaggedQuestion;
-  context: Context;
+  ctx: Context;
   /**
    * The question without the names of routes and of what somebody supplies, so that "equipment" in
    * a name is no question about tools. `isNamed` says whether anything was taken out.
@@ -374,25 +374,34 @@ export function intentFrom(
     byContext: new WeakMap<Context, { plan: Plan | undefined }>(),
     question,
   }));
-  const planFor = (question: TaggedQuestion, context: Context) => {
+  const planFor = (question: TaggedQuestion, ctx: Context) => {
     const { byContext } = plans(question);
-    let known = byContext.get(context);
+    let known = byContext.get(ctx);
     if (!known) {
-      const business = read(question, context);
-      byContext.set(context, (known = { plan: business && plan(business) }));
+      const business = read(question, ctx);
+      byContext.set(ctx, (known = { plan: business && plan(business) }));
     }
     return known.plan;
   };
   return {
     priority,
     words,
-    score: (question, context) => planFor(question, context)?.score ?? null,
-    run: (question, context) => planFor(question, context)?.draft() ?? null,
+    score: (question, ctx) => planFor(question, ctx)?.score ?? null,
+    run: (question, ctx) => planFor(question, ctx)?.draft() ?? null,
   };
 }
 
 /** Undefined for a subject that the site does not cover, another country, or a figure by month. */
-function read(question: TaggedQuestion, context: Context): Business | undefined {
+function read(question: TaggedQuestion, ctx: Context): Business | undefined {
+  // "Can I sell my LPG licence": the Act has one rule for a transfer.
+  if (
+    has(
+      question,
+      '(sell|give|share|lend|refuse|revoke|cancel) (my|our|the|a|his|her) (\\w+ ){0,3}licen[cs]e|licen[cs]e (\\w+ ){0,3}(shared|sold|given|refused|revoked|cancelled)',
+    ) &&
+    !has(question, 'refund\\w*|fees?|costs?')
+  )
+    return undefined;
   const topics = spansOf(question, 'topic').flatMap(({ value }) => value.ids);
   const isValidity = has(question, 'finish|expires?|lasts?|valid|ends?|renew\\w*');
   if (topics.some((id) => otherTopics.test(id) && !(isValidity && id === 'permit-timelines')))
@@ -403,7 +412,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
   const places = spansOf(question, 'place');
   if (places.some(({ value }) => value.kind === 'country' && value.id !== 'nigeria'))
     return undefined;
-  const named = routesIn(question, context);
+  const named = routesIn(question, ctx);
   // Who regulates something, and what became of the DPR, are questions about the bodies.
   if (has(question, `regulat(?:e[sd]?|ing|ors?)${named.length ? '' : '|dpr'}`)) return undefined;
   // "Permit to work" and "petroleum mining lease" are terms of their own, and no permits of a route.
@@ -436,7 +445,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
   const best = Math.max(0, ...named.map(({ weight }) => weight));
   const leading = named.filter(({ weight }) => weight === best);
   const isService = wordsLike(question, servicePermit);
-  const service = context.data.routes.find(({ id }) => id === 'upstream-service-company');
+  const service = ctx.data.routes.find(({ id }) => id === 'upstream-service-company');
   const bodies = namesOfKind(question, 'body');
   const namesOf = (isName: (item: NamedRoute) => boolean = () => true) =>
     named.filter(isName).flatMap(({ tokens }) => tokens);
@@ -461,7 +470,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
   ]);
   return {
     question,
-    context,
+    ctx,
     open: {
       tokens: question.tokens.map((token) =>
         taken.has(token.index) ? { ...token, text: '·' } : token,
@@ -659,6 +668,19 @@ export const inText = (title: string): string =>
   /.[ -]\p{Lu}\p{Ll}/u.test(title) ? title : lowerFirst(title);
 
 export const sentencesIn = (text: string): string[] => text.split(/(?<=[.?!]”?) (?=[\p{Lu}₦“])/u);
+
+/** A sentence that says nothing for certain without the one before it. */
+export const leans =
+  /^(It|They|These|Those|He|This|The two higher levels|The 2023 regulations set it)\b/;
+
+/** The sentences that fit, each after those that it leans on. */
+export const sentencesWith = (text: string, fits: (sentence: string) => boolean): string[] => {
+  const all = sentencesIn(text);
+  const isKept = all.map(fits);
+  for (let at = all.length - 1; at > 0; at--)
+    if (isKept[at] && leans.test(all[at] ?? '')) isKept[at - 1] = true;
+  return all.filter((_, at) => isKept[at]);
+};
 
 /** What a choice depends on. The sentences about the form on the page are left out. */
 export const helpOf = ({ help = '' }: NonNullable<Route['choices']>[number]): string[] =>

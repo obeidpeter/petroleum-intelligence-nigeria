@@ -1,7 +1,7 @@
 // What a question about the calendar asks for: a day, a month, or whatever comes next.
 import type { TaggedQuestion } from '../contract.ts';
 import { addDays } from '../../shared/calendar.ts';
-import { addMonths, daysInMonth } from '../../shared/periods.ts';
+import { addMonths, daysInMonth, monthNames } from '../../shared/periods.ts';
 
 export interface AskedTime {
   from: string;
@@ -12,10 +12,8 @@ export interface AskedTime {
   words: number[];
 }
 
-const monthNames =
-  'january february march april may june july august september october november december'.split(
-    ' ',
-  );
+export const anyMonth = monthNames.join('|');
+export const dayInText = new RegExp(`\\b\\d{1,2} (${anyMonth})\\b`);
 const padded = (number: number) => String(number).padStart(2, '0');
 
 /** A deadline lies ahead, so "31 March" is the next one and not the last one. */
@@ -38,7 +36,7 @@ export function askedTime({ tokens }: TaggedQuestion, now: string): AskedTime | 
         ...wholeMonth(addMonths(now.slice(0, 7), text === 'next' ? 1 : 0)),
         words: [index, index + 1],
       };
-    const name = monthNames.indexOf(text);
+    const name = monthNames.findIndex((name) => name.toLowerCase() === text);
     if (name >= 0) {
       const year = [index + 1, index + 2].find((at) => /^20\d\d$/.test(word(at)));
       const month =

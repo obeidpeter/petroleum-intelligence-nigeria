@@ -84,14 +84,14 @@ export const asksForCause = ({ spans, tokens }: TaggedQuestion): boolean =>
   spans.some(isChange);
 
 /** Undefined when a part of the question was not understood, such as the name of a company. */
-export function readChange(question: TaggedQuestion, context: Context): ChangeAsked | undefined {
+export function readChange(question: TaggedQuestion, ctx: Context): ChangeAsked | undefined {
   const isAsked =
     question.spans.some((span) => span.type === 'topic' && span.value.ids[0] === 'causes') ||
     asksForCause(question);
   const measures = spansOf(question, 'measure');
   const ids = new Set(measures.flatMap(({ value }) => value.ids));
   const [id = ''] = ids;
-  const view = context.measures.get(id);
+  const view = ctx.measures.get(id);
   if (!isAsked || ids.size !== 1 || !view?.latest || spansOf(question, 'polarity').length)
     return undefined;
 
@@ -193,12 +193,12 @@ const denials = {
   down: { change: 'did not fall', comparison: 'was not lower' },
 };
 
-export function explainChange(asked: ChangeAsked, context: Context): Draft {
-  if (asked.years) return explainYears(asked, asked.years, context);
+export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
+  if (asked.years) return explainYears(asked, asked.years, ctx);
   const { view, from, to, claimed, level, isComparison, isOpen } = asked;
   const { measure } = view;
   const change = compare(point(view, from), point(view, to));
-  const topic = context.data.topics.find(({ id }) => id === 'causes');
+  const topic = ctx.data.topics.find(({ id }) => id === 'causes');
   const query: ParsedQuery = {
     intent: 'none',
     operation: 'difference',
@@ -266,17 +266,13 @@ export function explainChange(asked: ChangeAsked, context: Context): Draft {
 }
 
 /** Why the average of a year differs from that of another. */
-function explainYears(
-  asked: ChangeAsked,
-  years: readonly [string, string],
-  context: Context,
-): Draft {
+function explainYears(asked: ChangeAsked, years: readonly [string, string], ctx: Context): Draft {
   const { view, claimed } = asked;
   const name = measureInText(view.measure);
   const months = years.map((year) => periodRange(`${year}-01`, `${year}-12`));
   const [earlier, later] = months.map((own) => mean(view, own)) as [Calculation, Calculation];
   const change = compare(earlier, later);
-  const topic = context.data.topics.find(({ id }) => id === 'causes');
+  const topic = ctx.data.topics.find(({ id }) => id === 'causes');
   const { direction } = change;
   const isWrong = claimed !== undefined && direction !== undefined && claimed !== direction;
   const time = `from ${years.join(' to ')}`;

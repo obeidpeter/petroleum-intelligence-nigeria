@@ -39,10 +39,10 @@ const confidence = { name: 1, loose: 0.9, id: 0.4, part: 0.4 };
 const measureTagger: Tagger = {
   words: ['separately', 'respectively', 'individually', 'share', 'proportion', 'percentage'],
 
-  tag(question, context) {
-    const names = measureNames(context);
+  tag(question, ctx) {
+    const names = measureNames(ctx);
     const words = new Words(question);
-    const found = [...fullNames(question, context, names), ...looseNames(words, names)].filter(
+    const found = [...fullNames(question, ctx, names), ...looseNames(words, names)].filter(
       // findShares() knows whether the words after "share of" are the part or the whole.
       ({ tokens: [at = 0] }) => !shareWords.has(words.text(at)) || words.text(at + 1) !== 'of',
     );
@@ -51,9 +51,9 @@ const measureTagger: Tagger = {
       readings.map((reading) => extend(reading, readings, words, names)),
       words,
     );
-    readings = joinInAndExclusions(readings, words, context);
-    readings = decideApart(readings, words, names, question, context);
-    readings = findShares(addPartsOfNames(readings, words, names), words, context);
+    readings = joinInAndExclusions(readings, words, ctx);
+    readings = decideApart(readings, words, names, question, ctx);
+    readings = findShares(addPartsOfNames(readings, words, names), words, ctx);
     return readings.map((reading) => toSpan(question, reading));
   },
 };

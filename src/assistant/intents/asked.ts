@@ -48,14 +48,14 @@ export function askedIn(question: TaggedQuestion): Asked | undefined {
  */
 export function takenAway(
   { measures, ruledOut, negations }: Asked,
-  context: Context,
+  ctx: Context,
 ): Span<'measure'>[] | undefined {
   const out = ruledOut.filter((span) => span.type === 'measure');
   if (out.length < ruledOut.length) return undefined;
   if (negations.some(({ surface }) => /^(minus|without|excluding|less)\b/i.test(surface)))
     return out;
   const isInside = out.some(({ value: { ids } }) =>
-    measures.some((span) => isPartOf(ids[0] ?? '', span.value.ids[0] ?? '', context)),
+    measures.some((span) => isPartOf(ids[0] ?? '', span.value.ids[0] ?? '', ctx)),
   );
   if (!isInside) return [];
   return out.every(({ surface }) => /ed$/i.test(surface)) ? out : undefined;

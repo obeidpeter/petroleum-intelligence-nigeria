@@ -47,7 +47,7 @@ const calendar = (months: readonly string[]) => months.map((month) => month.slic
  * The figure of each group. A year that is not over is set against the same months of the other
  * year. A volume of equally many months is added up, and everything else is averaged.
  */
-function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, context: Context) {
+function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, ctx: Context) {
   const { total, average, isCompared } = request;
   const all = groups.map(({ months }) => collect(view, months).used);
   const isPair = groups.length === 2;
@@ -63,7 +63,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
       : groups.some(({ months }, index) => months.length === used[index]?.length));
   const how = isTotal ? 'sum' : average || quantity === 'volume' ? 'mean' : undefined;
   const figureFor = (months: readonly string[]) =>
-    months.length === 1 ? point(view, months[0] as string) : overall(view, months, context, how);
+    months.length === 1 ? point(view, months[0] as string) : overall(view, months, ctx, how);
   const sides = groups.map((group, index): Side => {
     const own = used[index] ?? [];
     // Without any figure, the result says so for the months asked for.
@@ -108,9 +108,9 @@ export function twoTimes(
   view: SeriesView,
   { groups, subject, isAverage }: PlanOf<'two'>,
   request: Request,
-  context: Context,
+  ctx: Context,
 ): Draft {
-  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, context);
+  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, ctx);
   if (refused) return refused;
   const { which, isCompared, total } = request;
   const percent = request.percent || request.isRate;
@@ -161,7 +161,7 @@ export function twoTimes(
       ...(areMonths
         ? sides.flatMap(({ used }) => (total ? totalBlock(view, used) : []))
         : [overTime(view, periods)]),
-      ...workingsOf(view, areMonths ? periods : [], context),
+      ...workingsOf(view, areMonths ? periods : [], ctx),
     ],
     results: [change, ...reply.results],
   });
@@ -172,9 +172,9 @@ export function many(
   view: SeriesView,
   { groups }: PlanOf<'many'>,
   request: Request,
-  context: Context,
+  ctx: Context,
 ): Draft {
-  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, context);
+  const { sides, areMonths, kind, when, reply, refused } = sidesOf(view, groups, request, ctx);
   if (refused) return refused;
   // The total of a year that is not over is smaller for that reason alone.
   const isFull = (side: Side) => kind !== 'total' || !isPart(side);

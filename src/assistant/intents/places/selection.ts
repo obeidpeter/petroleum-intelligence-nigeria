@@ -37,9 +37,9 @@ const forList =
 
 export type Selection = NonNullable<ReturnType<typeof readSelection>>;
 
-export function readSelection(reader: Reader, names: Names, context: Context) {
+export function readSelection(reader: Reader, names: Names, ctx: Context) {
   const { has, take, text, question } = reader;
-  const { assets, layers } = context.data;
+  const { assets, layers } = ctx.data;
   // "What is a refinery" asks for a meaning, "who owns NNPC" is not about the map, and "does your
   // map show every depot" is about this site.
   if (
@@ -69,12 +69,10 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
       asset.states.some((id) => states.includes(id)) ||
       (areas.some(({ id }) => id === 'niger-delta') && asset.geography.includes('Niger Delta'));
     tests.push((asset) => isIn(asset) !== isOutside);
-    const own = areas.map(
-      ({ id, kind }) => (kind === 'state' ? '' : 'the ') + placesOf([id], context),
-    );
+    const own = areas.map(({ id, kind }) => (kind === 'state' ? '' : 'the ') + placesOf([id], ctx));
     said.push(`${isOutside ? 'outside' : 'in'} ${listOf(own, 'or')}`);
   }
-  const towns = places.filter(isTown).map(({ id }) => placesOf([id], context));
+  const towns = places.filter(isTown).map(({ id }) => placesOf([id], ctx));
   if (towns[0])
     tests.push(({ name, aliases, geography }) =>
       towns.some((town) => speaksOf([name, ...aliases, geography].join(' '), town)),

@@ -58,7 +58,7 @@ const offers = /^(max|min|rank|mean|sum|range|threshold)$/;
 /** Words that ask for every month in order. "Which months were the highest" asks for a few. */
 const inOrder = /^(rank|sort|order|arrang|first$|from$)/;
 
-export function read(question: TaggedQuestion, context: Context): Request | undefined {
+export function read(question: TaggedQuestion, ctx: Context): Request | undefined {
   const { tokens } = question;
   const word = (index: number) => tokens[index]?.text ?? '';
   const { isAsked, negating } = refuted(question);
@@ -134,7 +134,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   // ---------- For which figures
 
   const isSpan = asked.some(({ value }) => !/^(month|latest|before-latest)$/.test(value.form));
-  const own = settledView(measure, context);
+  const own = settledView(measure, ctx);
   const { quantity = '' } = own?.measure ?? {};
   const isAmount = /^(rate|volume)$/.test(quantity);
   // "How much oil in 2025" asks for the volume, and "how much a day" does not.

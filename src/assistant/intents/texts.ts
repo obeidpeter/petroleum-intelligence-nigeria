@@ -121,12 +121,12 @@ const guideName = (
     : (guide?.replaceAll('-', ' ') ?? '');
 
 /** Every text with its words, and how much each word counts. Made for the first question of a day. */
-export const library = oncePer((context: Context) => {
+export const library = oncePer((ctx: Context) => {
   const found = new Map<string, number>();
   let count = 0;
-  const texts = textsOf(context).map(({ aliases, parts, ...record }): Indexed => {
+  const texts = textsOf(ctx).map(({ aliases, parts, ...record }): Indexed => {
     const title = splitWords([record.name, ...aliases].join(' ; ')).map(stemOf);
-    const scope = stemsOf(guideName(record, context));
+    const scope = stemsOf(guideName(record, ctx));
     const names = union([new Set(title), scope]);
     const indexed = parts.map((item) => {
       const words = item.sentences.map(stemsOf);

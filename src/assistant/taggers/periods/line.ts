@@ -12,6 +12,7 @@ import { monthNames } from '../../../shared/periods.ts';
 import type { Context, PeriodValue, Question, Token } from '../../contract.ts';
 import { measureWords } from '../../lexicon/names.ts';
 import { attachedUnits } from '../../lexicon/synonyms.ts';
+import { numberIn, placeIn } from '../numbers.ts';
 import { figureWords } from '../../lexicon/words.ts';
 import { countOf, type Months } from './months.ts';
 
@@ -119,8 +120,6 @@ function monthOf(word: string): string | undefined {
   );
   return index < 0 ? undefined : partOf(1, index + 1);
 }
-const numerals = 'one two three four five six seven eight nine ten eleven twelve'.split(' ');
-const ordinals = 'first second third fourth'.split(' ');
 
 /** A number before one of these is an amount: "2000 barrels" is no year, "June 5 rigs" no day. */
 const isUnit = (word = '') =>
@@ -147,9 +146,9 @@ function textOf(tokens: readonly Token[], at: number): string {
   }
   if (/^\d\d$/.test(text) && sign.endsWith("'")) return `Y20${text}`;
   const isCount = /^\d{1,3}$/.test(text) && !isUnit(after);
-  const count = isCount ? Number(text) : numerals.indexOf(text) + 1;
+  const count = isCount ? Number(text) : numberIn({ text });
   if (count) return `N${count}`;
-  const place = ordinals.indexOf(text) + 1 || /^(\d\d?)(st|nd|rd|th)$/.exec(text)?.[1];
+  const place = placeIn({ text });
   if (place) return `O${place}`;
 
   // Written as one word: "nov26", "q2", "2q26", "2026h1", "fy2025".

@@ -8,19 +8,19 @@ import { listOf, upperFirst } from './words.ts';
  * How many of the figures asked for are published, which ones are not and why, and how final they
  * are. Worked out for each measure, because one can have a month that another does not have yet.
  */
-export function coverageOf(results: readonly Calculation[], context: Context): Coverage {
+export function coverageOf(results: readonly Calculation[], ctx: Context): Coverage {
   const asked = new Map<string, Set<string>>();
   for (const result of results)
     for (const id of result.measures)
       asked.set(id, new Set([...(asked.get(id) ?? []), ...result.asked]));
   const all = [...asked].flatMap(([id, months]) => {
-    const view = context.measures.get(id);
+    const view = ctx.measures.get(id);
     return view ? [{ view, asked: [...months].sort() }] : [];
   });
 
   const names = new Map<string, string[]>();
   for (const { view, asked: months } of all) {
-    const text = describe(view, months, all.length > 1, context);
+    const text = describe(view, months, all.length > 1, ctx);
     names.set(text, [...(names.get(text) ?? []), view.measure.name]);
   }
   const missing = all.flatMap(({ view, asked: months }) =>
@@ -42,12 +42,12 @@ function describe(
   view: SeriesView,
   asked: readonly string[],
   isOneOfSeveral: boolean,
-  context: Context,
+  ctx: Context,
 ): string {
   const missing = asked.filter((month) => !view.points.has(month));
   return [
     usedOf(asked.length - missing.length, asked),
-    ...reasons(view, missing, context),
+    ...reasons(view, missing, ctx),
     ...finality(view, asked, isOneOfSeveral),
   ]
     .filter(Boolean)

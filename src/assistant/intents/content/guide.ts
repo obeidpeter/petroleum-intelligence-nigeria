@@ -12,12 +12,12 @@ import { blocksOf, contentQuery, stepFor, takenIn, type Reply } from '../reply.t
 export function guideReply(
   question: TaggedQuestion,
   passage: Passage,
-  context: Context,
+  ctx: Context,
 ): Reply | undefined {
   const { record, part } = passage;
   const score = stepFor(passage, question);
-  const taken = score && takenIn(question, passage, context);
-  const link = linkToRecord('guide', record.id, context);
+  const taken = score && takenIn(question, passage, ctx);
+  const link = linkToRecord('guide', record.id, ctx);
   if (!taken || !link) return undefined;
   const behind = part.role === 'summary' ? paragraphBehind(passage) : undefined;
   // "Do I need a licence": a list of cases says less than the summary of the section.
@@ -25,10 +25,10 @@ export function guideReply(
   const wantsYes = /^(do|does|is|are|must|should|can|may)$/.test(question.tokens[0]?.text ?? '');
   const draft = blocksOf(passage, 'Answer', behind ? 'In short' : 'More from this paragraph');
   // The guide was written before the days that it names.
-  const passed = context.data.calendar.flatMap(({ kind, date = '', endDate = date }) =>
+  const passed = ctx.data.calendar.flatMap(({ kind, date = '', endDate = date }) =>
     kind === 'licensing' &&
     date &&
-    endDate < context.now &&
+    endDate < ctx.now &&
     JSON.stringify(draft).includes(formatDate(endDate))
       ? formatDate(endDate)
       : [],
@@ -41,7 +41,7 @@ export function guideReply(
     draft: {
       kind: 'answer',
       title: record.name,
-      reading: `${recordHeadline(record.name, `a section of the guide to the ${guideName(record, context)}`)}.`,
+      reading: `${recordHeadline(record.name, `a section of the guide to the ${guideName(record, ctx)}`)}.`,
       query: contentQuery([`guide/${record.id}`]),
       blocks: [
         ...draft,
@@ -49,7 +49,7 @@ export function guideReply(
           ? [
               textBlock(
                 'What has passed',
-                `Today is ${formatDate(context.now)}, so ${listOf(passed)} ${passed.length > 1 ? 'have' : 'has'} passed.`,
+                `Today is ${formatDate(ctx.now)}, so ${listOf(passed)} ${passed.length > 1 ? 'have' : 'has'} passed.`,
               ),
             ]
           : []),

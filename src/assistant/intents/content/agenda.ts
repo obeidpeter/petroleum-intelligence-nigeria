@@ -21,8 +21,8 @@ const kindsAsked: readonly (readonly [RegExp, readonly Entity.Event['kind'][]])[
   [/^(reports?|returns?|filings?|file|submit|send)$/, ['filing', 'publication']],
 ];
 
-export function agendaReply(question: TaggedQuestion, context: Context): Reply | undefined {
-  const { data, now } = context;
+export function agendaReply(question: TaggedQuestion, ctx: Context): Reply | undefined {
+  const { data, now } = ctx;
   const { tokens } = question;
   const asked = askedTime(question, now);
   const isPlain = tokens.every(
@@ -71,7 +71,7 @@ export function agendaReply(question: TaggedQuestion, context: Context): Reply |
           label: title,
           items: found.map(({ event, day, date, endDate }) => ({
             text: `${formatDate(day)}: ${event.title}${remarkOn(event, day, date, endDate)}`,
-            to: linkToRecord('event', event.id, context)?.to,
+            to: linkToRecord('event', event.id, ctx)?.to,
           })),
         },
         textBlock(

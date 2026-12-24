@@ -36,7 +36,7 @@ export function claimIn(
   view: SeriesView,
   month: string,
   amount: WrittenAmount,
-  context: Context,
+  ctx: Context,
 ): Draft | null {
   const { measure } = view;
   const own = view.points.get(month);
@@ -72,7 +72,7 @@ export function claimIn(
       ],
       passages: verdict === 'No' ? passagesOn(measure.id, 'news', month) : [],
     },
-    context,
+    ctx,
   );
 }
 
@@ -81,11 +81,11 @@ export function equal(
   first: WrittenAmount,
   second: WrittenAmount,
   links: Draft['links'],
-  context: Context,
+  ctx: Context,
 ): Draft | null {
   const [from = '', to = ''] = [first.unit, second.unit];
   const value = convert(first.value, from, to);
-  const terms = context.data.glossary.filter(({ id }) =>
+  const terms = ctx.data.glossary.filter(({ id }) =>
     links?.some(({ to: page }) => page === `glossary/${id}`),
   );
   if (value === undefined || !terms.length) return null;
@@ -101,7 +101,7 @@ export function equal(
       cites: terms.flatMap(({ cites }) => cites.slice(0, 2)),
       links,
     },
-    context,
+    ctx,
   );
 }
 
@@ -110,7 +110,7 @@ export function statusOf(
   view: SeriesView,
   wanted: 'revised' | 'provisional',
   time: string,
-  context: Context,
+  ctx: Context,
 ): Draft | null {
   const { points } = view;
   const isMonth = time.length > 4;
@@ -134,10 +134,10 @@ export function statusOf(
       // The answer is about all of the year that was asked for.
       months: time ? monthsOf(time) : months,
       // Of a hundred months without a mark, the newest are enough.
-      blocks: [monthsTable('The months', isSo ? results : results.slice(-3), context)],
+      blocks: [monthsTable('The months', isSo ? results : results.slice(-3), ctx)],
       passages: isSo && !isRevised ? [also.provisional] : [],
     },
-    context,
+    ctx,
   );
 }
 
@@ -145,9 +145,9 @@ export function statusOf(
 export function balance(
   { total, parts, tolerance, exceptions }: Entity.Balance,
   asked: string | undefined,
-  context: Context,
+  ctx: Context,
 ): Draft | null {
-  const views = [total, ...parts].flatMap((id) => context.measures.get(id) ?? []);
+  const views = [total, ...parts].flatMap((id) => ctx.measures.get(id) ?? []);
   const [whole, ...others] = views;
   const month =
     asked ?? whole?.months.findLast((own) => views.every(({ points }) => points.has(own)));
@@ -171,9 +171,9 @@ export function balance(
           'The sum',
           `The parts come to ${resultText(sum)}, and the source gives ${resultText(given)} for ${subjectOf(whole)}.${isEqual ? '' : ` ${note} The publisher does not explain it. This site shows each figure as printed.`}`,
         ),
-        monthsTable('The figures', [sum, given], context),
+        monthsTable('The figures', [sum, given], ctx),
       ],
     },
-    context,
+    ctx,
   );
 }

@@ -19,7 +19,7 @@ type Reply<Own extends Shape> = (
   view: SeriesView,
   plan: PlanOf<Own>,
   request: Request,
-  context: Context,
+  ctx: Context,
 ) => Draft;
 const changeWays: { [Own in Shape]: Reply<Own> } = {
   two: twoTimes,
@@ -33,8 +33,8 @@ const changeIntent: IntentModule = {
   priority: 67,
   words: ownWords,
 
-  score(question, context) {
-    const request = read(question, context);
+  score(question, ctx) {
+    const request = read(question, ctx);
     if (!request) return null;
     const { plan, remark, uses, words } = request;
     const { weak, likely, certain } = confidence;
@@ -46,15 +46,15 @@ const changeIntent: IntentModule = {
     };
   },
 
-  run(question, context) {
-    const request = read(question, context);
+  run(question, ctx) {
+    const request = read(question, ctx);
     if (!request) return null;
     const { plan, view, unit = '', chart, total } = request;
-    if (!view) return plan.shape === 'ask' ? askWhat(plan, request, context) : null;
+    if (!view) return plan.shape === 'ask' ? askWhat(plan, request, ctx) : null;
     if (plan.shape === 'ask') return askWhen(view, plan.months[0]);
     const { measure } = view;
     const shown = unit ? viewIn(view, unit) : view;
-    const draft = (changeWays[plan.shape] as Reply<Shape>)(shown ?? view, plan, request, context);
+    const draft = (changeWays[plan.shape] as Reply<Shape>)(shown ?? view, plan, request, ctx);
     if (!shown)
       return instead(
         draft,

@@ -447,17 +447,12 @@ export interface Tagger {
    * shown: "June", "highest".
    */
   words?: readonly string[];
-  tag(question: Question, context: Context): Span[];
+  tag(question: Question, ctx: Context): Span[];
   /**
    * Decides between one of this tagger's spans and a span of another tagger over the same words.
    * Without a decision the span with more words stays, and both stay when they are equally long.
    */
-  settle?(
-    own: Span,
-    rival: Span,
-    question: Question,
-    context: Context,
-  ): 'own' | 'rival' | undefined;
+  settle?(own: Span, rival: Span, question: Question, ctx: Context): 'own' | 'rival' | undefined;
 }
 
 export interface Score {
@@ -489,9 +484,9 @@ export interface IntentModule {
   /** Like Tagger.words. */
   words?: readonly string[];
   /** Null when the question is not for this intent. */
-  score(question: TaggedQuestion, context: Context): Score | null;
+  score(question: TaggedQuestion, ctx: Context): Score | null;
   /** Null when it cannot reply after all. Then the next intent is asked. */
-  run(question: TaggedQuestion, context: Context): Draft | null;
+  run(question: TaggedQuestion, ctx: Context): Draft | null;
 }
 
 /** What an intent hands to respond/, which checks it and makes the response. */

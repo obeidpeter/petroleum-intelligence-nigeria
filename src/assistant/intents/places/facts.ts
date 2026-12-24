@@ -84,17 +84,15 @@ export const speaksOf = (text: string, name: string): boolean =>
   ` ${splitName(text).join(' ')} `.includes(` ${splitName(name).join(' ')} `);
 
 /** The names of places in a list. The id of one that is no state is its name in words. */
-export const placesOf = (ids: readonly string[], context: Context): string =>
-  listOf(
-    ids.map((id) => nameFor(`state/${id}`, context) ?? id.split('-').map(upperFirst).join(' ')),
-  );
+export const placesOf = (ids: readonly string[], ctx: Context): string =>
+  listOf(ids.map((id) => nameFor(`state/${id}`, ctx) ?? id.split('-').map(upperFirst).join(' ')));
 
 export const idsOf = (assets: readonly Asset[]): string[] => assets.map(({ id }) => `asset/${id}`);
 
 /** A plan without the parts that are the same in every reply about the map. */
 export const planOf = (
   reader: Reader,
-  context: Context,
+  ctx: Context,
   {
     blocks,
     operation = 'describe',
@@ -129,7 +127,7 @@ export const planOf = (
     links: [
       ...pages.flatMap((name) => {
         const [of, id = ''] = name.split('/');
-        return linkToRecord(of as 'asset' | 'layer' | 'state', id, context) ?? [];
+        return linkToRecord(of as 'asset' | 'layer' | 'state', id, ctx) ?? [];
       }),
       { label: 'Open the map', to: 'map' },
     ],

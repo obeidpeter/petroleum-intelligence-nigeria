@@ -22,15 +22,15 @@ const isPrice = (id: string, { measures }: Context) =>
   measures.get(id)?.measure.quantity === 'price';
 
 /** False for a figure that is no price, in a question about what is cheap. */
-export const isPriced = (span: Span, { tokens }: Question, context: Context): boolean =>
-  idsOf(span).every((id) => isPrice(id, context)) || !tokens.some(({ text }) => costing.test(text));
+export const isPriced = (span: Span, { tokens }: Question, ctx: Context): boolean =>
+  idsOf(span).every((id) => isPrice(id, ctx)) || !tokens.some(({ text }) => costing.test(text));
 
 /** The spans, with the calculations as they are meant for the figures in the question. */
-export function judged(spans: readonly Span[], context: Context): Span[] {
+export function judged(spans: readonly Span[], ctx: Context): Span[] {
   const ids = spans.flatMap(idsOf);
   const all = (fits: (id: string) => boolean) => ids.length > 0 && ids.every(fits);
   const isWorse = all((id) => id.startsWith('gas-flared'));
-  const isUnclear = all((id) => isPrice(id, context));
+  const isUnclear = all((id) => isPrice(id, ctx));
   const meant = ({ name, order, direction, ...rest }: OperationValue): OperationValue => ({
     ...rest,
     name: isWorse ? flip(name) : name,

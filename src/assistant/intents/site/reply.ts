@@ -13,10 +13,10 @@ export interface SiteReply extends Omit<Frame, 'query'> {
   query?: Partial<ParsedQuery>;
 }
 
-export function draftOf(reply: SiteReply, context: Context): Draft | null {
+export function draftOf(reply: SiteReply, ctx: Context): Draft | null {
   const { from = '', title, reading, query, before, after, cites, links, results } = reply;
   const frame = { title, reading, before, after, cites, links, results };
-  return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, context);
+  return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, ctx);
 }
 
 export const siteBlock = (label: string, text: string): DraftBlock => ({
@@ -29,14 +29,14 @@ export const sourceOf = (id: string, { data }: Context) =>
   data.sources.find((source) => source.id === id);
 
 /** "NUPRC", or the full name of a publisher that is not known by its letters. */
-export function publisherOf(id: string, context: Context): string {
-  const { publisher = id, publisherId = '' } = sourceOf(id, context) ?? {};
+export function publisherOf(id: string, ctx: Context): string {
+  const { publisher = id, publisherId = '' } = sourceOf(id, ctx) ?? {};
   return /^(nuprc|nmdpra|cbn|nbs)$/.test(publisherId) ? publisherId.toUpperCase() : publisher;
 }
 
 /** Each publisher once. */
-export const publishersOf = (ids: readonly string[], context: Context): string[] => [
-  ...new Set(ids.map((id) => publisherOf(id, context))),
+export const publishersOf = (ids: readonly string[], ctx: Context): string[] => [
+  ...new Set(ids.map((id) => publisherOf(id, ctx))),
 ];
 
 export const citing = (ids: readonly string[]) => ids.map((source) => ({ source }));
@@ -66,6 +66,4 @@ export const sourceIn = ({ measure, points, latest }: View): string =>
   points.get(latest)?.sources[0] ?? measure.sources[0] ?? '';
 
 /** The documents behind the main figures. */
-export const mainSources = (context: Context): string[] => [
-  ...new Set(mainViews(context).map(sourceIn)),
-];
+export const mainSources = (ctx: Context): string[] => [...new Set(mainViews(ctx).map(sourceIn))];

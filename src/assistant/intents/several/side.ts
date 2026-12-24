@@ -26,7 +26,7 @@ const inWords = { month: '', mean: ' on average', sum: ' in total', share: '' };
 
 export function sideBySide(
   { parts, operations }: Pick<Request, 'parts' | 'operations'>,
-  context: Context,
+  ctx: Context,
   /** Why the figures are not set against each other, when that was asked for. */
   why?: string,
 ): Draft {
@@ -47,7 +47,7 @@ export function sideBySide(
       ? headline(names, time)
       : parts.map((part) => `${nameOf(part)}, ${timeOf(part)}`).join('; ');
   if (!found.length)
-    return replyOf(parts, context, {
+    return replyOf(parts, ctx, {
       kind: 'not_covered',
       title: `No figures for ${time ?? 'these months'}: ${names}`,
       reading,
@@ -56,7 +56,7 @@ export function sideBySide(
       results,
     });
 
-  const figures = found.map((part) => summaryOf(part, context));
+  const figures = found.map((part) => summaryOf(part, ctx));
   const lacking = parts.filter((part) => !has(part));
   // "By month" is answered by the table.
   const isShort =
@@ -67,7 +67,7 @@ export function sideBySide(
     part,
     text: `${resultText(result)}${inWords[by]}`,
   }));
-  return replyOf(parts, context, {
+  return replyOf(parts, ctx, {
     title: isShort
       ? `${titleOf(shown)}${lacking.length ? `; no figure for ${namesOf(lacking, 'or')}` : ''}`
       : headline(names, titleTime(parts) ?? formatPeriods(results.flatMap(({ used }) => used))),

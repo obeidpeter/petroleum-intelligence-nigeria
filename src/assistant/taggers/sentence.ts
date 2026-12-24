@@ -36,14 +36,14 @@ const abbreviations = /^(excl|incl|vs|avg|ave|max|min|approx|prod|dom)$/i;
 /** One sentence of a question. Outside of it there are no words. */
 export class Sentence {
   readonly question: Question;
-  readonly context: Context;
+  readonly ctx: Context;
   readonly start: number;
   /** The index after the last word. */
   readonly end: number;
 
-  constructor(question: Question, context: Context, start: number) {
+  constructor(question: Question, ctx: Context, start: number) {
     this.question = question;
-    this.context = context;
+    this.ctx = ctx;
     this.start = start;
     const { tokens } = question;
     const end = tokens.findIndex(
@@ -133,7 +133,7 @@ export class Sentence {
     const word = this.word(at);
     if (!word || figureWords.has(word) || this.isOther(at)) return false;
     return (
-      measureWords(this.context.lexicon).has(word) ||
+      measureWords(this.ctx.lexicon).has(word) ||
       namesQuantity(word) ||
       Object.hasOwn(bareProducts, word)
     );
@@ -142,7 +142,7 @@ export class Sentence {
   /** The "to" in "gas to power" and "crude to refineries": part of the name of a figure. */
   isInName(at: number): boolean {
     const words = ` ${this.word(at)} ${this.word(at + 1)} `;
-    return [...this.context.measures.values()].some(({ measure }) =>
+    return [...this.ctx.measures.values()].some(({ measure }) =>
       `${measure.shortName.toLowerCase()} `.includes(words),
     );
   }
@@ -163,7 +163,7 @@ export class Sentence {
   /** "Crude oil production" and "the volume of gas" start here, but not "gas plant". */
   startsFigure(at: number): boolean {
     // "Associated gas production", "Bonny Light price"
-    let isFound = this.context.lexicon
+    let isFound = this.ctx.lexicon
       .find(this.question, ['measure'])
       .some(({ start }) => start === at);
     let index = at;
@@ -193,10 +193,10 @@ export class Sentence {
 }
 
 /** The sentences of a question. */
-export function sentencesOf(question: Question, context: Context): Sentence[] {
+export function sentencesOf(question: Question, ctx: Context): Sentence[] {
   const sentences: Sentence[] = [];
   for (let start = 0; start < question.tokens.length;) {
-    const sentence = new Sentence(question, context, start);
+    const sentence = new Sentence(question, ctx, start);
     sentences.push(sentence);
     start = sentence.end;
   }

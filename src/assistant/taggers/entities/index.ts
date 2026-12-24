@@ -16,10 +16,10 @@ const entityKinds: readonly EntityKind[] = [
 ];
 
 const entities: Tagger = {
-  tag(question, context) {
-    const isName = checkerFor(question, context);
-    const families = familiesIn(question, context).filter(({ tokens }) => isName(rangeOf(tokens)));
-    const matches = context.lexicon.find(question, entityKinds).flatMap((match): Match[] => {
+  tag(question, ctx) {
+    const isName = checkerFor(question, ctx);
+    const families = familiesIn(question, ctx).filter(({ tokens }) => isName(rangeOf(tokens)));
+    const matches = ctx.lexicon.find(question, entityKinds).flatMap((match): Match[] => {
       if (!isName(match)) return [];
       // "Afam power station" is a short name of one record, and fits another one as well.
       const isShared = families.some(({ tokens }) =>

@@ -14,7 +14,7 @@ const comparative =
   /(?<!\bg[eo]ts? )\b(than|above|below|higher|lower|more|less|fewer|better|worse|bigger|smaller|greater)\b/i;
 
 /** Undefined when the question is for another intent. */
-export function read(question: TaggedQuestion, context: Context): Request | undefined {
+export function read(question: TaggedQuestion, ctx: Context): Request | undefined {
   const operations = spansOf(question, 'operation');
   const find = (name: OperationValue['name']) =>
     operations.find(({ value }) => value.name === name);
@@ -38,11 +38,11 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   )
     return undefined;
 
-  const view = isClear ? context.measures.get(ids[0] as string) : undefined;
+  const view = isClear ? ctx.measures.get(ids[0] as string) : undefined;
   const units = spansOf(question, 'unit');
   const unit = view && unitAskedFor(view, units, Boolean(find('sum')));
   // Without a clear figure, "latest" is that of the first one. The question back has its own months.
-  const base = view ?? [...context.measures.values()][0];
+  const base = view ?? [...ctx.measures.values()][0];
   if (unit === null || !base?.latest) return undefined;
   const { latest } = base;
   const all = monthsAskedFor(undefined, base);

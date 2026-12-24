@@ -19,8 +19,8 @@ type Row = Table['rows'][number];
 const tableOf = (id: string | undefined, { data }: Context) =>
   data.tables.find((table) => table.id === id);
 
-export const tablesReply = (question: TaggedQuestion, context: Context): Reply | undefined =>
-  licencesReply(question, context) ?? yearReply(question, context) ?? wholeTable(question, context);
+export const tablesReply = (question: TaggedQuestion, ctx: Context): Reply | undefined =>
+  licencesReply(question, ctx) ?? yearReply(question, ctx) ?? wholeTable(question, ctx);
 
 const cellOf = ({ columns }: Table, row: Row, column: string) =>
   row[columns.findIndex(({ id }) => id === column)];
@@ -30,7 +30,7 @@ function replyFrom(
   question: TaggedQuestion,
   table: Table,
   blocks: DraftBlock[],
-  context: Context,
+  ctx: Context,
   {
     kind = 'answer',
     title = table.title,
@@ -50,7 +50,7 @@ function replyFrom(
         ...(table.notes.length ? [textBlock('Notes', table.notes.join(' '))] : []),
       ],
       cites: [{ source: table.source }],
-      links: [linkToRecord('table', table.id, context) ?? []].flat(),
+      links: [linkToRecord('table', table.id, ctx) ?? []].flat(),
     },
   };
 }
@@ -95,10 +95,10 @@ function typesIn(question: TaggedQuestion, { data }: Context) {
   return { letters, at };
 }
 
-function licencesReply(question: TaggedQuestion, context: Context): Reply | undefined {
+function licencesReply(question: TaggedQuestion, ctx: Context): Reply | undefined {
   const words = wordsOf(question);
   if (!/\b(how many|number of|count of|total)\b/.test(words)) return undefined;
-  const { letters, at } = typesIn(question, context);
+  const { letters, at } = typesIn(question, ctx);
   const contract = contracts.find(([, name]) => name.test(words));
   const expiry = ofExpiry.exec(words)?.[0];
   if (!letters.size && !contract && !/\b(licences?|leases?|titles?)\b/.test(words))
@@ -119,9 +119,9 @@ function licencesReply(question: TaggedQuestion, context: Context): Reply | unde
   // No table has two of these at once.
   if ([expiry && (letters.size || 1), contract && 1, columns.length].filter(Boolean).length > 1)
     return undefined;
-  if (expiry) return letters.size ? undefined : expiryReply(question, expiry, context);
+  if (expiry) return letters.size ? undefined : expiryReply(question, expiry, ctx);
 
-  const table = tableOf(contract ? 'licences-by-contract' : 'licence-counts', context);
+  const table = tableOf(contract ? 'licences-by-contract' : 'licence-counts', ctx);
   const all = table?.rows.at(-1);
   if (!table || !all || columns.includes(undefined)) return undefined;
   const asked = table.rows.filter((row) => lettersIn(row).some((name) => letters.has(name)));
@@ -157,15 +157,15 @@ function licencesReply(question: TaggedQuestion, context: Context): Reply | unde
         : []),
       ...(contract && table.method ? [textBlock('How they are counted', table.method)] : []),
     ],
-    context,
+    ctx,
     { title: `${total()} ${what}${how}` },
   );
 }
 
 const register = ({ asOf }: Table) => `NUPRC’s register${asOf ? ` of ${formatDate(asOf)}` : ''}`;
 
-function expiryReply(question: TaggedQuestion, asked: string, context: Context): Reply | undefined {
-  const table = tableOf('licences-by-expiry', context);
+function expiryReply(question: TaggedQuestion, asked: string, ctx: Context): Reply | undefined {
+  const table = tableOf('licences-by-expiry', ctx);
   const year = Number(/20\d\d/.exec(asked)?.[0]);
   const row = table?.rows.find(([name]) => {
     const label = String(name);
@@ -199,7 +199,7 @@ function expiryReply(question: TaggedQuestion, asked: string, context: Context):
           ]
         : []),
     ],
-    context,
+    ctx,
     { title: `${row[1]} licences and leases ${when}` },
   );
 }
@@ -221,10 +221,10 @@ const ofYears = [
   },
 ];
 
-function yearReply(question: TaggedQuestion, context: Context): Reply | undefined {
+function yearReply(question: TaggedQuestion, ctx: Context): Reply | undefined {
   const words = wordsOf(question);
   const kind = ofYears.find(({ asks }) => asks.test(words));
-  const table = tableOf(kind?.id, context);
+  const table = tableOf(kind?.id, ctx);
   const others = words.split(' ').filter((word) => !isAsking(word) && !kind?.words.test(word));
   const [year] = others;
   if (!table || others.length > 1 || (year && !/^(19|20)\d\d$/.test(year))) return undefined;
@@ -239,7 +239,7 @@ function yearReply(question: TaggedQuestion, context: Context): Reply | undefine
           `The table has ${listOf(table.rows.map(([it]) => String(it)))}, and no figure for ${year}.`,
         ),
       ],
-      context,
+      ctx,
       { kind: 'not_covered', title: `${table.shortTitle}: nothing for ${year}` },
     );
   const column =
@@ -259,7 +259,7 @@ function yearReply(question: TaggedQuestion, context: Context): Reply | undefine
       textBlock('Answer', `${label}, ${months ? `${String(months)} ` : ''}${row[0]}: ${amount}.`),
       textBlock('What it covers', table.description),
     ],
-    context,
+    ctx,
     { title: `${table.shortTitle}, ${row[0]}: ${amount}` },
   );
 }
@@ -267,12 +267,12 @@ function yearReply(question: TaggedQuestion, context: Context): Reply | undefine
 // ---------- A table as a whole ----------
 
 /** "Licences by contract type": the name of a table and nothing else. */
-function wholeTable(question: TaggedQuestion, context: Context): Reply | undefined {
+function wholeTable(question: TaggedQuestion, ctx: Context): Reply | undefined {
   const [named, ...others] = spansOf(question, 'entity').filter(
     ({ value }) => value.kind === 'table',
   );
   const [id, ...more] = named?.value.ids ?? [];
-  const table = tableOf(id, context);
+  const table = tableOf(id, ctx);
   if (!named || !table || others.length || more.length) return undefined;
   // How two sources of one figure differ is for the intent about reconciliation.
   if (/^(crude-sources-compared|oil-2025-reconciled)$/.test(table.id)) return undefined;
@@ -301,6 +301,6 @@ function wholeTable(question: TaggedQuestion, context: Context): Reply | undefin
       },
       textBlock('What it shows', table.description),
     ],
-    context,
+    ctx,
   );
 }

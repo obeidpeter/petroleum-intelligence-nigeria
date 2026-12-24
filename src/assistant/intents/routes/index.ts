@@ -22,6 +22,7 @@ import {
 import { confidence } from '../confidence.ts';
 import {
   categories,
+  conditionalPermits,
   describe,
   giver,
   permitsOf,
@@ -80,9 +81,10 @@ const askedParts: readonly (readonly [asked: string, words: string, step: string
 const permitWords =
   'how many(?= (licen[cs]es|permits|approvals))|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers|documents?|register(ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(ly)?|law|gives?|issues?|(in )?order|follow|(comes? )?(first|after|next)|covers?|steps|before|list|main';
 const renewal = `how (?:long|often)|valid|validity|expire[sd]?|expiry|renew(?:al|ed|ing)?|lasts?|runs? out|finish(?:es)?|${yearly}`;
-const renewWords = `${renewal}|ends?|paid|pay|when|again|years?|take|before|late|early|soon|how much|costs?|fees?|price|charges?|amount|official`;
+const renewWords = `${renewal}|\\w+(?= years?)|ends?|paid|pay|when|again|years?|take|before|late|early|soon|how much|costs?|fees?|price|charges?|amount|official`;
 /** "Who gives the licence" is a question about the body. */
 const givers = 'who (is |will |go |to )?(gives?|issues?|grants?|approves?|signs?)';
+const notNeeded = '(not|without) (need|have)(ed|ing)?|not (required|necessary)|unnecessary';
 const startWords = 'steps?|requirements?|involved|mean|road|one|two|guide|into|process|procedure';
 type Option = Plan & { left: number };
 
@@ -169,9 +171,13 @@ function routePlan(business: Business): Plan | undefined {
           ? [
               option(
                 'the permits of a route',
-                permitWords,
+                `${permitWords}|${notNeeded}`,
                 () =>
-                  isGiver ? giver(route, permits, business) : permitsReply(route, own, business),
+                  !isRule && has(question, notNeeded)
+                    ? conditionalPermits(route, permits, business)
+                    : isGiver
+                      ? giver(route, permits, business)
+                      : permitsReply(route, own, business),
                 sites?.tokens,
               ),
             ]
@@ -226,9 +232,9 @@ function sitesIn({ question }: Business, { permits }: Route) {
 
 /** "How long does a licence to operate last": several businesses have one, each with its own rule. */
 function whichBusiness(business: Business, claimed: readonly number[]): Plan | undefined {
-  const { question, context } = business;
+  const { question, ctx } = business;
   const name = permitName(question);
-  const routes = context.data.routes.filter(({ permits }) =>
+  const routes = ctx.data.routes.filter(({ permits }) =>
     permits.some(({ title, validity }) => name && validity && title.toLowerCase().includes(name)),
   );
   const own = wordsLike(question, name ?? '');
@@ -239,7 +245,7 @@ function whichBusiness(business: Business, claimed: readonly number[]): Plan | u
 
 /** "Do I need an environmental assessment", "how long does the SON registration last". */
 function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan | undefined {
-  const { question, context, route, words, authorities } = business;
+  const { question, ctx, route, words, authorities } = business;
   const claimed = wordsLike(
     question,
     `${asking}|${permitWords}|${isRenewal ? renewWords : 'only|without|sell|both|together'}`,
@@ -256,7 +262,7 @@ function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan
     (isOwnBody || concepts.length > 0) &&
     (isRenewal || has(question, `${permitWords}|need|needed|required|both|why`));
   if (!isAsked) return undefined;
-  for (const candidate of route ? [route] : context.data.routes) {
+  for (const candidate of route ? [route] : ctx.data.routes) {
     const titled = permitsFrom(route ? own : candidate.permits, authorities)
       .filter(({ validity }) => !isRenewal || validity)
       // "Safe-to-Load check at the depot" is no licence for a depot.

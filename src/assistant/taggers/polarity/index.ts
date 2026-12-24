@@ -35,8 +35,8 @@ const denialWords = phraseList<Kind>([
 
 const polarity: Tagger = {
   words: denialWords.words.filter((word) => word.length > 3),
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) =>
+  tag: (question, ctx) =>
+    sentencesOf(question, ctx).flatMap((sentence) =>
       sentence.indexes().flatMap((at) => {
         const found = read(question, sentence, at);
         return found

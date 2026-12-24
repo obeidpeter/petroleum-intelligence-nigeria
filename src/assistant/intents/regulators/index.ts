@@ -10,9 +10,9 @@ import { activities } from './duties.ts';
 import { draftOf, repliesTo, type Asked } from './frames.ts';
 import { roles } from './roles.ts';
 
-function lookUpIn(question: TaggedQuestion, context: Context) {
+function lookUpIn(question: TaggedQuestion, ctx: Context) {
   const named = spansOf(question, 'entity').flatMap(({ value: { kind, ids }, tokens }) => {
-    const body = kind === 'body' ? context.lexicon.bodies.get(ids[0] ?? '') : undefined;
+    const body = kind === 'body' ? ctx.lexicon.bodies.get(ids[0] ?? '') : undefined;
     return body && roles[body.id] ? [{ body, tokens }] : [];
   });
   const names = new Map(
@@ -30,7 +30,7 @@ function lookUpIn(question: TaggedQuestion, context: Context) {
   const denials = spansOf(question, 'polarity');
   const said = saidIn(question, names);
   const asked: Asked = {
-    context,
+    ctx,
     said,
     bodies: [...new Set(named.map(({ body }) => body))],
     duties: [...new Set(found.map(({ meaning }) => meaning))],
@@ -56,10 +56,10 @@ const regulators: IntentModule = {
   priority: 48,
   words: activities.words.filter((word) => word.length > 4),
 
-  score: (question, context) => lookUpIn(question, context)?.score ?? null,
-  run(question, context): Draft | null {
-    const { candidate } = lookUpIn(question, context) ?? {};
-    return candidate ? draftOf(candidate, context) : null;
+  score: (question, ctx) => lookUpIn(question, ctx)?.score ?? null,
+  run(question, ctx): Draft | null {
+    const { candidate } = lookUpIn(question, ctx) ?? {};
+    return candidate ? draftOf(candidate, ctx) : null;
   },
 };
 export default regulators;

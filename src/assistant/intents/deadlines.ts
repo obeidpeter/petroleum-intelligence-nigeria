@@ -7,7 +7,7 @@ import type { Entity } from '../../shared/types.ts';
 import { spansOf, wordsOf } from '../taggers/span.ts';
 import { smallWords } from '../lexicon/words.ts';
 import type { TaggedQuestion } from '../contract.ts';
-import { askedTime, type AskedTime } from './dates.ts';
+import { anyMonth, askedTime, type AskedTime } from './dates.ts';
 
 const numbers = ['one', 'two', 'three', 'four', 'five', 'six'];
 
@@ -148,8 +148,7 @@ export function ownDeadline(
   return { day: addDays(unit === 'month' ? monthsAfter(first, size) : addDays(first, size), -1) };
 }
 
-const monthPattern =
-  'january|february|march|april|may|june|july|august|september|october|november|december';
+const monthPattern = anyMonth.toLowerCase();
 
 /** Whether a day is in time: "Can I send it on the 15th?" */
 export function sayIfInTime(event: Entity.Event, day: string): string | undefined {

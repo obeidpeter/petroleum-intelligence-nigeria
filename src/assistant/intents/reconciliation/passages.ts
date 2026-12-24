@@ -127,8 +127,8 @@ export const paragraphOf = ({ section, has }: Explained, { data }: Context) =>
   data.guide.find(({ id }) => id === section)?.paragraphs.find(({ text }) => text.includes(has));
 
 /** The sentence of the paragraph that says how the figures differ, without its full stop. */
-export const saidIn = (item: Explained, context: Context): string =>
-  sentencesOf(paragraphOf(item, context)?.text ?? '')
+export const saidIn = (item: Explained, ctx: Context): string =>
+  sentencesOf(paragraphOf(item, ctx)?.text ?? '')
     .find((sentence) => sentence.startsWith(item.says ?? ''))
     ?.replace(/\.$/, '') ?? '';
 

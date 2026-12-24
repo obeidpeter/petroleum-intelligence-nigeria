@@ -58,7 +58,7 @@ const isRead = ({ span }: LeftOver): boolean =>
 export function refuse(
   question: TaggedQuestion,
   all: readonly LeftOver[],
-  context: Context,
+  ctx: Context,
   lacking?: readonly Token[],
 ): Draft {
   const measures = measuresIn(question);
@@ -133,11 +133,11 @@ export function refuse(
             ]),
       ...whatToAsk(
         isLacking ? closestTo(question) : measures,
-        context,
+        ctx,
         day && !another ? dayIn(day)?.month : undefined,
       ),
     ],
-    links: linksToNamed(question, context),
+    links: linksToNamed(question, ctx),
   };
 }
 
@@ -206,7 +206,7 @@ export function askWhichWord(question: TaggedQuestion): Draft | undefined {
 }
 
 /** For a question that no intent wanted, although nothing in it was left out. */
-export function notUnderstood(question: TaggedQuestion, context: Context): Draft {
+export function notUnderstood(question: TaggedQuestion, ctx: Context): Draft {
   const { blocking } = account(question, { uses: [] });
   if (!blocking.length)
     return {
@@ -233,8 +233,8 @@ export function notUnderstood(question: TaggedQuestion, context: Context): Draft
           ? `The assistant knows ${listOf(unique(known.map(({ surface }) => quote(surface))))}, but has no single answer for the question.`
           : 'The assistant knows none of the words that say what the question is about.',
       },
-      ...whatToAsk(measures, context),
+      ...whatToAsk(measures, ctx),
     ],
-    links: linksToNamed(question, context),
+    links: linksToNamed(question, ctx),
   };
 }

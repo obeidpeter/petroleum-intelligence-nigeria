@@ -34,7 +34,7 @@ interface Reply {
 export function aboutRecords(
   reader: Reader,
   named: readonly (readonly Asset[])[],
-  context: Context,
+  ctx: Context,
 ): Plan {
   const all = [...new Set(named.flat())];
   const request = readRequest(reader, all, named.length > 1);
@@ -46,11 +46,11 @@ export function aboutRecords(
   const names = listOf(assets.map(({ name }) => name));
   const replies = assets.map((asset) => ({
     asset,
-    own: facets.map((facet) => sayings[facet](asset, request, context)),
+    own: facets.map((facet) => sayings[facet](asset, request, ctx)),
   }));
   const isAlone = assets.length === 1;
   const isMissing = missing[0];
-  return planOf(reader, context, {
+  return planOf(reader, ctx, {
     kind:
       (isMissing || replies.every(({ own }) => own[0] && own.every(({ isDenied }) => isDenied))) &&
       'not_covered',
@@ -108,8 +108,8 @@ export function bestOf(asset: Asset, patterns: readonly RegExp[], needed = /./) 
   return best;
 }
 
-const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) => Reply> = {
-  location(asset, { has, facets }, context) {
+const sayings: Record<Facet, (asset: Asset, request: Request, ctx: Context) => Reply> = {
+  location(asset, { has, facets }, ctx) {
     const { geography, states, offshore, precisionNote } = asset;
     const isExact = has(requests.exact);
     const isDenied = isExact && !facets[1];
@@ -117,7 +117,7 @@ const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) 
       says: isDenied
         ? 'no surveyed position'
         : has(requests.states) && states[1]
-          ? placesOf(states, context)
+          ? placesOf(states, ctx)
           : (has(requests.shore) && !/shore/i.test(geography)
               ? `${offshore ? 'off' : 'on'}shore, `
               : '') + geography,

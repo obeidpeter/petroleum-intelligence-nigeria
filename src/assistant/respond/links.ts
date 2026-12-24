@@ -27,24 +27,24 @@ const recordNames = oncePer(({ data, lexicon }: Context) => {
 });
 
 /** The name of a record, or undefined when there is none: nameOf('asset/bonga', context). */
-export const nameFor = (entity: string, context: Context): string | undefined =>
-  recordNames(context).get(entity);
+export const nameFor = (entity: string, ctx: Context): string | undefined =>
+  recordNames(ctx).get(entity);
 
 /** The link to a record with its label: `See the glossary term "Royalty"`. None without a page. */
 export function linkToRecord(
   kind: Entry['kind'],
   id: string,
-  context: Context,
+  ctx: Context,
 ): { label: string; to: string } | undefined {
   if (kind === 'body') {
-    const { term } = context.lexicon.bodies.get(id) ?? {};
-    return term === undefined ? undefined : linkToRecord('term', term, context);
+    const { term } = ctx.lexicon.bodies.get(id) ?? {};
+    return term === undefined ? undefined : linkToRecord('term', term, ctx);
   }
   if (kind === 'measure') {
-    const measure = context.measures.get(id)?.measure;
+    const measure = ctx.measures.get(id)?.measure;
     return measure && { label: `See ${nameInText(measure)} by month`, to: `explore/${id}` };
   }
-  const [name, to] = [nameFor(`${kind}/${id}`, context), linkTo(kind, id)];
+  const [name, to] = [nameFor(`${kind}/${id}`, ctx), linkTo(kind, id)];
   return name === undefined || to === undefined
     ? undefined
     : { label: `See the ${namedKinds[kind].noun} "${name}"`, to };
@@ -53,7 +53,7 @@ export function linkToRecord(
 /** Links to the records that a question names, at most four. Measures get theirs in respond(). */
 export function linksToNamed(
   { spans }: TaggedQuestion,
-  context: Context,
+  ctx: Context,
 ): { label: string; to: string }[] {
   const links = spans.flatMap((span) => {
     if (span.confidence < 0.5) return [];
@@ -64,7 +64,7 @@ export function linksToNamed(
           ? ['state', [span.value.id]]
           : [undefined, []];
     const [id, ...others] = ids;
-    return (kind && id !== undefined && !others.length && linkToRecord(kind, id, context)) || [];
+    return (kind && id !== undefined && !others.length && linkToRecord(kind, id, ctx)) || [];
   });
   return [...new Map(links.map((link) => [link.to, link])).values()].slice(0, 4);
 }

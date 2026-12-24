@@ -25,11 +25,11 @@ export interface Verdict {
 export function rankIntents(
   intents: Readonly<Record<string, IntentModule>>,
   question: TaggedQuestion,
-  context: Context,
+  ctx: Context,
 ): Candidate[] {
   return Object.entries(intents)
     .flatMap(([name, intent]): Candidate[] => {
-      const score = intent.score(question, context);
+      const score = intent.score(question, ctx);
       if (score && !(score.score >= 0 && score.score <= 1))
         throw new RangeError(`The intent "${name}": a score of ${score.score} is not from 0 to 1`);
       return score && score.score >= floor ? [{ name, intent, score }] : [];
@@ -50,14 +50,14 @@ export function rankIntents(
 export function arbitrate(
   candidates: readonly Candidate[],
   question: TaggedQuestion,
-  context: Context,
+  ctx: Context,
 ): Verdict {
   let stopped: Verdict['stopped'];
   for (const candidate of candidates) {
     const { intent, score } = candidate;
-    const draft = intent.run(question, context);
+    const draft = intent.run(question, ctx);
     if (!draft) continue;
-    checkPromise(candidate.name, score, draft, question, context);
+    checkPromise(candidate.name, score, draft, question, ctx);
     const hasFigures = isAboutFigures(draft);
     const { uses, words = [] } = score;
     const isLoose = score.loose && !hasFigures && !stopped;

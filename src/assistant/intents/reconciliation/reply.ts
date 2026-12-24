@@ -35,14 +35,14 @@ interface Parts {
 }
 
 /** respond() adds the notes on the months, what is published, the method and the sources. */
-export function replyTo(parts: Parts, context: Context): Draft {
+export function replyTo(parts: Parts, ctx: Context): Draft {
   const { title, reading, operation = 'describe', views = [], months = [] } = parts;
   const { passages = [], blocks = [], cites = [], links = [] } = parts;
   const results =
     parts.results ?? views.flatMap((view) => months.map((month) => point(view, month)));
-  const { data } = context;
+  const { data } = ctx;
   const sections = data.guide.filter(({ id }) => passages.some(({ section }) => section === id));
-  const paragraphs = passages.flatMap((item) => paragraphOf(item, context) ?? []);
+  const paragraphs = passages.flatMap((item) => paragraphOf(item, ctx) ?? []);
   const tables = data.tables.filter(({ id }) => id === parts.table);
   const isEmpty = views.length > 0 && results.every(({ value }) => value === null);
   return {

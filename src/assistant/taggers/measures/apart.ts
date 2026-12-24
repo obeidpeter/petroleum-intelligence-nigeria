@@ -12,10 +12,10 @@ export function decideApart(
   words: Words,
   names: MeasureNames,
   question: Question,
-  context: Context,
+  ctx: Context,
 ): Reading[] {
-  const published = fromPublisher(readings, words, names, question, context);
-  return allFuels(inMoney(published, words, names, context), words, names, context);
+  const published = fromPublisher(readings, words, names, question, ctx);
+  return allFuels(inMoney(published, words, names, ctx), words, names, ctx);
 }
 
 const rootsOf = (tokens: readonly number[], words: Words) =>

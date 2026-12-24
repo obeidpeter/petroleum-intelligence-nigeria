@@ -28,15 +28,15 @@ export interface Reply extends Score {
 /** An intent that works out its reply once, and takes both its score and its draft from it. */
 export function replyingWith(
   priority: number,
-  find: (question: TaggedQuestion, context: Context) => Reply | undefined,
+  find: (question: TaggedQuestion, ctx: Context) => Reply | undefined,
 ): IntentModule {
   const replyTo = oncePer((question: TaggedQuestion) =>
-    oncePer((context: Context) => find(question, context)),
+    oncePer((ctx: Context) => find(question, ctx)),
   );
   return {
     priority,
-    score: (question, context) => replyTo(question)(context) ?? null,
-    run: (question, context) => replyTo(question)(context)?.draft ?? null,
+    score: (question, ctx) => replyTo(question)(ctx) ?? null,
+    run: (question, ctx) => replyTo(question)(ctx)?.draft ?? null,
   };
 }
 

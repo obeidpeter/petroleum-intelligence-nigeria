@@ -84,14 +84,14 @@ const aFile = (what: string) => ({
   links: [{ label: 'Open the data catalogue', to: 'catalogue' }],
 });
 
-export function aboutFigures(question: TaggedQuestion, context: Context): SiteReply[] {
+export function aboutFigures(question: TaggedQuestion, ctx: Context): SiteReply[] {
   const measured = spansOf(question, 'measure');
-  if (!measured.length) return aboutSite(saidIn(question), context);
+  if (!measured.length) return aboutSite(saidIn(question), ctx);
   const views = [
     ...new Set(
       measured.map(({ value: { ids } }) =>
         asView(
-          context.measures.get(
+          ctx.measures.get(
             ids.includes('combined') ? 'combined' : ids.length === 1 ? (ids[0] ?? '') : '',
           ),
         ),
@@ -103,32 +103,32 @@ export function aboutFigures(question: TaggedQuestion, context: Context): SiteRe
   // The words of the name are not looked at: "gas exports" does not ask for a file.
   const tokens = measured.flatMap((span) => span.tokens);
   const said = saidIn(question, new Map(tokens.map((token) => [token, '#'])));
-  const replies = other ? twoFigures(said, view, other, context) : oneFigure(said, view, context);
+  const replies = other ? twoFigures(said, view, other, ctx) : oneFigure(said, view, ctx);
   // "In the last five years or so": no reply with a figure passes over a time that was not read.
   const isUnread = spansOf(question, 'period').some(({ value }) => value.form === 'unread');
   return replies.flatMap((reply) => (reply.results && isUnread ? [] : { ...reply, tokens }));
 }
 
-const releases = (id: string, context: Context): DraftBlock[] => {
-  const { shortLabel, published, frequency } = sourceOf(id, context) ?? {};
+const releases = (id: string, ctx: Context): DraftBlock[] => {
+  const { shortLabel, published, frequency } = sourceOf(id, ctx) ?? {};
   const facts = [published, frequency].flatMap((text) => text?.replace(/\.?$/, '.') ?? []);
   return shortLabel ? [siteBlock(shortLabel, facts.join(' '))] : [];
 };
 
-function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply[] {
+function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
   const { measure } = view;
   const id = sourceIn(view);
-  const source = sourceOf(id, context);
+  const source = sourceOf(id, ctx);
   if (!source) return [];
   const { frequency, shortLabel, gaps, units, method } = source;
-  const publisher = publisherOf(id, context);
+  const publisher = publisherOf(id, ctx);
   const name = nameInText(measure);
   const figures = `The figures for ${name}`;
   const [from, to] = [formatPeriod(view.first), formatPeriod(view.latest)];
   const shared = {
     cites: citing([id]),
     links: [
-      linkToRecord('measure', measure.id, context) ?? [],
+      linkToRecord('measure', measure.id, ctx) ?? [],
       { label: `About this source: ${shortLabel}`, to: `sources/${id}` },
     ].flat(),
   };
@@ -143,7 +143,7 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
       knows: [oftenWords, releaseWords],
       title: `${/\b(when|next)\b/.test(text) ? 'No date is given for the next figures. ' : ''}${shortLabel}: ${first.slice(0, 1).toLowerCase()}${first.slice(1)}`,
       reading: `How often figures for ${name} are published.`,
-      after: releases(id, context),
+      after: releases(id, ctx),
     });
   }
   if (
@@ -163,10 +163,7 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
         measures: [measure.id],
         periods: asksStart ? [view.first, view.latest] : [view.latest],
       },
-      after: [
-        ...releases(id, context),
-        siteBlock('The next month', 'This site gives no date for it.'),
-      ],
+      after: [...releases(id, ctx), siteBlock('The next month', 'This site gives no date for it.')],
       results: [...(asksStart ? [point(view, view.first)] : []), latest(view)],
     });
   if (has(trustWords)) {
@@ -208,7 +205,7 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
 }
 
 /** "Why does the gas data stop earlier than the oil data?" */
-function twoFigures({ has }: Said, one: View, other: View, context: Context): SiteReply[] {
+function twoFigures({ has }: Said, one: View, other: View, ctx: Context): SiteReply[] {
   const [early, late] = one.latest < other.latest ? [one, other] : [other, one];
   const later = oneOf('behind earlier later old older newer stop');
   if (!has(later) || early.latest === late.latest) return [];
@@ -218,20 +215,18 @@ function twoFigures({ has }: Said, one: View, other: View, context: Context): Si
       knows: [later, recentWords, oneOf('new than pass more less late run not far as')],
       title: `${upperFirst(spokenName(early))} stops at ${formatPeriod(early.latest)} and ${spokenName(late)} at ${formatPeriod(late.latest)}, because their files come out at different times`,
       reading: `The latest month of ${nameInText(early.measure)} and of ${nameInText(late.measure)}.`,
-      after: ids.flatMap((id) => releases(id, context)),
-      links: [early, late].flatMap(
-        ({ measure }) => linkToRecord('measure', measure.id, context) ?? [],
-      ),
+      after: ids.flatMap((id) => releases(id, ctx)),
+      links: [early, late].flatMap(({ measure }) => linkToRecord('measure', measure.id, ctx) ?? []),
       cites: citing(ids),
     },
   ];
 }
 
-function aboutSite({ text, has }: Said, context: Context): SiteReply[] {
-  const { data } = context;
+function aboutSite({ text, has }: Said, ctx: Context): SiteReply[] {
+  const { data } = ctx;
   const checked = formatDate(data.site.checkedOn);
-  const main = mainViews(context);
-  const ids = mainSources(context);
+  const main = mainViews(ctx);
+  const ids = mainSources(ctx);
   const cites = citing(ids);
   const links = [{ label: 'See all changes', to: 'changes' }];
   const replies: SiteReply[] = [];
@@ -265,12 +260,12 @@ function aboutSite({ text, has }: Said, context: Context): SiteReply[] {
       knows: [oftenWords, releaseWords],
       title: `This site gives no timetable for its updates. The last check was on ${checked}`,
       reading: 'How often this site is updated.',
-      after: ids.flatMap((id) => releases(id, context)),
+      after: ids.flatMap((id) => releases(id, ctx)),
       links,
       cites,
     });
   if (has(recentWords)) {
-    const known = Object.keys(spoken).flatMap((id) => asView(context.measures.get(id)) ?? []);
+    const known = Object.keys(spoken).flatMap((id) => asView(ctx.measures.get(id)) ?? []);
     const lead = (known.length > 1 ? known : main).slice(0, 2);
     const runs = lead.map(
       (view, at) => `${spokenName(view)}${at ? '' : ' runs'} to ${formatPeriod(view.latest)}`,
@@ -303,10 +298,10 @@ function aboutSite({ text, has }: Said, context: Context): SiteReply[] {
     replies.push({ ...aFile('Each series and each table is in a CSV file'), cites });
   if (origin.test(text) && !/\bget this\b/.test(text) && has(oneOf('source'), dataWords)) {
     const all = [...new Set(data.series.map(({ source }) => source))];
-    const prices = quote('about-reuse/3', context);
+    const prices = quote('about-reuse/3', ctx);
     replies.push({
       knows: [originWords],
-      title: `The monthly figures come from ${listOf(publishersOf(all, context))}`,
+      title: `The monthly figures come from ${listOf(publishersOf(all, ctx))}`,
       reading: 'The sources of this site.',
       query: { operation: 'list' },
       after: [
@@ -314,7 +309,7 @@ function aboutSite({ text, has }: Said, context: Context): SiteReply[] {
           type: 'list',
           label: 'Main sources',
           items: all.map((id) => ({
-            text: `${publisherOf(id, context)}: ${sourceOf(id, context)?.title}`,
+            text: `${publisherOf(id, ctx)}: ${sourceOf(id, ctx)?.title}`,
             to: `sources/${id}`,
           })),
         },

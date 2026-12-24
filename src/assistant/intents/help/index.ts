@@ -39,7 +39,7 @@ const help: IntentModule = {
     return { score: confidence.possible, reason: 'nothing but small talk', uses };
   },
 
-  run(question, context): Draft | null {
+  run(question, ctx): Draft | null {
     const acts = actsIn(question);
     const [, title, reading] = helpFor.find(([act]) => acts.includes(act)) ?? [];
     if (!title || !reading) return null;
@@ -54,7 +54,7 @@ const help: IntentModule = {
           label: 'What this assistant knows',
           text: 'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
         },
-        { type: 'list', label: 'Questions you can ask', items: examples(context) },
+        { type: 'list', label: 'Questions you can ask', items: examples(ctx) },
       ],
       links: [{ label: 'What this site covers', to: 'about' }],
     };

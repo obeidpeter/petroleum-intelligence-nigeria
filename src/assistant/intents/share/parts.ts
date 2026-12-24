@@ -42,12 +42,12 @@ export interface PartsRequest {
   uses: Span[];
 }
 
-export function readParts(question: TaggedQuestion, context: Context): PartsRequest | undefined {
+export function readParts(question: TaggedQuestion, ctx: Context): PartsRequest | undefined {
   const asked = askedIn(question);
   if (!asked || asked.ruledOut.length || asked.units.length) return undefined;
   const { measures, periods, operations } = asked;
   const views = measures.flatMap(({ value: { ids } }) =>
-    ids.length === 1 ? (context.measures.get(ids[0] as string) ?? []) : [],
+    ids.length === 1 ? (ctx.measures.get(ids[0] as string) ?? []) : [],
   );
   const [first, ...others] = views;
   if (!first || views.length < measures.length) return undefined;
@@ -58,7 +58,7 @@ export function readParts(question: TaggedQuestion, context: Context): PartsRequ
   // "The share of domestic gas sales and gas exports in gas utilised"
   if (isAll('share') && others.length > 1) {
     const whole = views.find(({ measure: { id } }) =>
-      views.every(({ measure }) => measure.id === id || isPartOf(measure.id, id, context)),
+      views.every(({ measure }) => measure.id === id || isPartOf(measure.id, id, ctx)),
     );
     const parts = views.flatMap((view) => (view === whole ? [] : view.measure.id));
     return whole && { whole, ways: [{ whole: '', parts, exceptions: [] }], periods, uses };
@@ -67,35 +67,35 @@ export function readParts(question: TaggedQuestion, context: Context): PartsRequ
   if (!isAll('parts')) return undefined;
   // "Break down the rigs" is about all of them, and not only the active ones.
   const { partOf: larger, quantity } = first.measure;
-  const total = quantity === 'count' ? context.measures.get(larger ?? '') : undefined;
+  const total = quantity === 'count' ? ctx.measures.get(larger ?? '') : undefined;
   const whole = total ?? first;
-  const all = waysOf(whole, context);
+  const all = waysOf(whole, ctx);
   const ways = all.filter(({ parts }) => others.every((view) => parts.includes(view.measure.id)));
   return ways.length || !others.length ? { whole, ways, periods, uses } : undefined;
 }
 
-function waysOf({ measure: { id } }: SeriesView, context: Context): Way[] {
-  const ways = compositionsOf(id, context);
-  const parts = [...context.measures.values()].flatMap(({ measure }) =>
+function waysOf({ measure: { id } }: SeriesView, ctx: Context): Way[] {
+  const ways = compositionsOf(id, ctx);
+  const parts = [...ctx.measures.values()].flatMap(({ measure }) =>
     measure.partOf === id ? [measure.id] : [],
   );
   return ways.length || !parts.length ? ways : [{ whole: id, parts, exceptions: [], isOpen: true }];
 }
 
-export function answerParts({ whole, ways, periods }: PartsRequest, context: Context): Draft {
+export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context): Draft {
   const { measure } = whole;
-  const viewOf = (id: string) => context.measures.get(id) as SeriesView;
+  const viewOf = (id: string) => ctx.measures.get(id) as SeriesView;
   const ids = [...new Set(ways.flatMap(({ parts }) => parts))];
   // Without a time, it is the latest month in which every part has a figure.
   const complete = periods.length ? undefined : latestOfAll([whole, ...ids.map(viewOf)]);
   const { months } = complete ? { months: [complete] } : partOf(whole, periods);
   const partFor = (view: SeriesView): Part => ({ id: view.measure.id, view, periods, months });
   const own = partFor(whole);
-  const total = summaryOf(own, context);
+  const total = summaryOf(own, ctx);
   const name = nameInText(measure);
   const time = timeOf(own);
   const reply = (draft: Omit<Parameters<typeof replyOf>[2], 'reading' | 'operation'>): Draft => ({
-    ...replyOf([own], context, {
+    ...replyOf([own], ctx, {
       ...draft,
       reading: `${headline(`Parts of ${name}`, time)}${complete && ids.length ? ', the latest month in which all of them have a figure' : ''}`,
       operation: 'share',
@@ -117,7 +117,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, context: Con
 
   const rows = new Map(
     ids.map((id) => {
-      const { result } = summaryOf(partFor(viewOf(id)), context);
+      const { result } = summaryOf(partFor(viewOf(id)), ctx);
       return [id, { id, result, percent: share(viewOf(id), whole, months) }] as const;
     }),
   );

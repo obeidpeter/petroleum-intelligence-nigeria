@@ -9,8 +9,8 @@ import { read, type Request, type Task } from './read.ts';
 import { sideBySide } from './side.ts';
 import { together } from './sum.ts';
 
-const byTask: Record<Task, (request: Request, context: Context) => Draft | null> = {
-  side: (request, context) => sideBySide(request, context),
+const byTask: Record<Task, (request: Request, ctx: Context) => Draft | null> = {
+  side: (request, ctx) => sideBySide(request, ctx),
   against: versus,
   minus: versus,
   each: forEach,
@@ -21,8 +21,8 @@ const several: IntentModule = {
   priority: 75,
   words: ['both', 'each', 'together', 'altogether', 'plus'],
 
-  score(question: TaggedQuestion, context): Score | null {
-    const request = read(question, context);
+  score(question: TaggedQuestion, ctx): Score | null {
+    const request = read(question, ctx);
     if (!request) return null;
     const { uses, words, parts, task } = request;
     return {
@@ -33,9 +33,9 @@ const several: IntentModule = {
     };
   },
 
-  run(question, context): Draft | null {
-    const request = read(question, context);
-    const draft = request && byTask[request.task](request, context);
+  run(question, ctx): Draft | null {
+    const request = read(question, ctx);
+    const draft = request && byTask[request.task](request, ctx);
     if (!draft) return null;
     const { query } = draft;
     const { limited, shares } = request;

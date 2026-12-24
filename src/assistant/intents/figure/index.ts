@@ -44,11 +44,11 @@ const figureIntent: IntentModule = {
   priority: 50,
   words: [...statusWords],
 
-  score(question, context): Score | null {
+  score(question, ctx): Score | null {
     const request = read(question);
     if (!request) return null;
     const { measure, period, uses } = request;
-    const view = settledView(measure, context);
+    const view = settledView(measure, ctx);
     if (view && !period && isDefinition(question)) return null;
     return {
       score: !view ? confidence.weak : period ? confidence.certain : confidence.likely,
@@ -63,12 +63,12 @@ const figureIntent: IntentModule = {
     };
   },
 
-  run(question, context): Draft | null {
+  run(question, ctx): Draft | null {
     const request = read(question);
     if (!request) return null;
-    const view = settledView(request.measure, context);
-    if (!view) return askWhichMeasure(request, context);
-    const draft = answer(view, request, context);
+    const view = settledView(request.measure, ctx);
+    if (!view) return askWhichMeasure(request, ctx);
+    const draft = answer(view, request, ctx);
     // "The volume of petrol in stock"
     const isVolume = question.tokens.some(({ text }) => /^volumes?$/.test(text));
     return isVolume && view.measure.unit === 'days'
@@ -161,7 +161,7 @@ function statusWordsIn(
   return [...found];
 }
 
-function answer(view: SeriesView, { period, total }: Request, context: Context): Draft {
+function answer(view: SeriesView, { period, total }: Request, ctx: Context): Draft {
   const { measure } = view;
   const asked = period?.value.form === 'month' ? period.value.month : undefined;
   const month = asked ?? view.latest;
@@ -174,7 +174,7 @@ function answer(view: SeriesView, { period, total }: Request, context: Context):
   };
   const result = month ? point(view, month) : latest(view);
   const [found] = result.points;
-  if (!month || !found) return unpublished(view, month, query, result, context);
+  if (!month || !found) return unpublished(view, month, query, result, ctx);
 
   const subject = headline(measure.name, formatPeriod(month));
   const volume = total && measure.quantity === 'rate' ? sumVolume(view, [month]) : undefined;
@@ -189,7 +189,7 @@ function answer(view: SeriesView, { period, total }: Request, context: Context):
       ...(volume
         ? [calcOf('In the whole month', `Over the month this is ${resultText(volume)}.`, volume)]
         : []),
-      ...workingOf(measure, month, context),
+      ...workingOf(measure, month, ctx),
       { type: 'text', label: 'What it covers', text: measure.description },
     ],
     results: [result, ...(volume ? [volume] : [])],
@@ -205,7 +205,7 @@ function unpublished(
   month: string | undefined,
   query: ParsedQuery,
   result: Calculation,
-  context: Context,
+  ctx: Context,
 ): Draft {
   const { measure } = view;
   return {
@@ -213,7 +213,7 @@ function unpublished(
     title: `${measure.name}: no figure${month ? ` for ${formatPeriod(month)}` : ''}`,
     reading: `${headline(measure.name, month ? formatPeriod(month) : '')}.`,
     query,
-    blocks: [latestMonth(view), ...alsoFrom(view, month, context)],
+    blocks: [latestMonth(view), ...alsoFrom(view, month, ctx)],
     results: [result],
   };
 }

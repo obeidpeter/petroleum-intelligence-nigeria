@@ -35,11 +35,7 @@ export const groupsOf = ({
   by ? groupsBy(by, months) : times.map((time) => groupOf(time.value, time.months));
 
 /** Undefined for a calculation that is not offered for quarters and years. */
-export function groupedPart(
-  request: Request,
-  view: SeriesView,
-  context: Context,
-): Part | undefined {
+export function groupedPart(request: Request, view: SeriesView, ctx: Context): Part | undefined {
   const { by, tasks, months, totalIn, isAcross } = request;
   const how = tasks.find(({ name }) => /^(mean|sum)$/.test(name))?.name as
     'mean' | 'sum' | undefined;
@@ -54,7 +50,7 @@ export function groupedPart(
   if (isMonths ? how || pick.name === 'rank' : pick && groups.filter(isKnown).length < 2)
     return undefined;
 
-  const figureOf = overallFor(view, months, context, how, totalIn);
+  const figureOf = overallFor(view, months, ctx, how, totalIn);
   const isSum = how === 'sum' || (!how && view.measure.quantity === 'volume');
   const kind = isSum ? 'total' : 'average';
   const all = groups.filter(isKnown).map((group) => {
@@ -73,7 +69,7 @@ export function groupedPart(
     const whole = groups.filter(
       ({ months: own, size }) => own.filter((it) => view.points.has(it)).length === size,
     );
-    const sum = overallFor(view, months, context, 'sum', totalIn)(whole.flatMap((it) => it.months));
+    const sum = overallFor(view, months, ctx, 'sum', totalIn)(whole.flatMap((it) => it.months));
     if (sum.value === null) return undefined;
     const result = { ...sum, value: sum.value / whole.length };
     const text = `${resultText(result)} a ${by}`;

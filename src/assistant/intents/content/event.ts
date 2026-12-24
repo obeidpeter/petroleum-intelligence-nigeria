@@ -10,7 +10,7 @@ import { confidence } from '../confidence.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 import { type Passage } from '../passages.ts';
-import { askedTime } from '../dates.ts';
+import { askedTime, dayInText } from '../dates.ts';
 import {
   asksPenalty,
   dayText,
@@ -73,9 +73,9 @@ export function eventReply(
   /** Undefined when the question speaks of the events in words of its own. */
   passage: Passage | undefined,
   spokenIds: readonly string[],
-  context: Context,
+  ctx: Context,
 ): Reply | undefined {
-  const { data, now } = context;
+  const { data, now } = ctx;
   const score = passage ? stepFor(passage, question) : confidence.certain;
   const isNamed = !passage || !!sharedNames(question, passage);
   const ids = (passage && sharedNames(question, passage)) ?? spokenIds;
@@ -86,8 +86,7 @@ export function eventReply(
     .map(({ event }) => event);
   const [first] = events;
   const asked = askedTime(question, now);
-  const taken =
-    score && (passage ? takenIn(question, passage, context, asked?.words) : { words: [] });
+  const taken = score && (passage ? takenIn(question, passage, ctx, asked?.words) : { words: [] });
   const { tokens } = question;
   // "The 2027 licensing round" is not the round of 2026.
   const year = /^20\d\d/.exec(first?.title ?? '')?.[0];
@@ -177,13 +176,10 @@ export function eventReply(
       query: contentQuery(events.map(({ id }) => `event/${id}`)),
       blocks: events.flatMap(blocksFor),
       cites: events.flatMap(({ cites }) => cites),
-      links: events.flatMap(({ id }) => linkToRecord('event', id, context) ?? []).slice(0, 1),
+      links: events.flatMap(({ id }) => linkToRecord('event', id, ctx) ?? []).slice(0, 1),
     },
   };
 }
-
-const dayInText =
-  /\b\d{1,2} (January|February|March|April|May|June|July|August|September|October|November|December)\b/;
 
 const isWhat = (token?: Token) => /^(what|which)$/.test(token?.text ?? '');
 

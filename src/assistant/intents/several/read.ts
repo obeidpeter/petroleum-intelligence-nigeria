@@ -64,7 +64,7 @@ const sidePhrases = [
 ];
 const addingPhrases = ['plus', 'together', 'altogether', 'put together', 'added to', 'combined'];
 
-export function read(question: TaggedQuestion, context: Context): Request | undefined {
+export function read(question: TaggedQuestion, ctx: Context): Request | undefined {
   const asked = askedIn(question);
   if (!asked) return undefined;
   const { measures, periods, operations, units, negations, ruledOut } = asked;
@@ -79,14 +79,14 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     !question.tokens.some(({ text }) => namesQuantity(text));
   if (isAboutWords) return undefined;
 
-  const minus = takenAway(asked, context);
+  const minus = takenAway(asked, ctx);
   const isUnclear = minus?.some(({ value }) => value.ids.length > 1);
   if (!minus || isUnclear || minus.length > 1 || (minus.length && measures.length !== 1))
     return undefined;
 
   const named = [...measures, ...minus].sort((a, b) => a.start - b.start);
   const times = pairUp(named, periods);
-  const parts = times && partsOf(named, times, context);
+  const parts = times && partsOf(named, times, ctx);
   if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
   const wanted = inUnits(parts, named, units, countsBefore(question, units).length > 0);
   if (!wanted) return undefined;
@@ -103,7 +103,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     ? 'minus'
     : above.length || (facing.length && !operations.length)
       ? 'against'
-      : taskOf(question, wanted, operations, adding, context);
+      : taskOf(question, wanted, operations, adding, ctx);
   if (!task) return undefined;
   if (task === 'each') divide(wanted, named, operations);
   // "Gas against domestic sales, plus domestic sales as a share of gas": the reply to the first two
@@ -117,7 +117,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   );
   return {
     task,
-    limited: task === 'side' ? limitedIn(question, wanted, named, context) : undefined,
+    limited: task === 'side' ? limitedIn(question, wanted, named, ctx) : undefined,
     parts: wanted.filter(({ id }) => !shares.includes(id)),
     shares,
     operations: [
@@ -237,7 +237,7 @@ function limitedIn(
   question: TaggedQuestion,
   parts: readonly Part[],
   [first, second = first, ...others]: readonly Span<'measure'>[],
-  context: Context,
+  ctx: Context,
 ): string | undefined {
   const { tokens, original } = question;
   const [{ id: a } = { id: '' }, { id: b } = { id: '' }] = parts;
@@ -249,8 +249,8 @@ function limitedIn(
   return isOne &&
     parts.length === 2 &&
     !others.length &&
-    !isPartOf(a, b, context) &&
-    !isPartOf(b, a, context)
+    !isPartOf(a, b, ctx) &&
+    !isPartOf(b, a, ctx)
     ? surfaceOf(question, tokens.slice(first?.start, second?.end))
     : undefined;
 }
@@ -266,7 +266,7 @@ function taskOf(
   parts: readonly Part[],
   operations: readonly Span<'operation'>[],
   adding: readonly number[],
-  context: Context,
+  ctx: Context,
 ): Task | undefined {
   const names = operations.map((span) => span.value.name).filter((name) => name !== 'list');
   const has = (...wanted: typeof names) => wanted.some((name) => names.includes(name));
@@ -277,7 +277,7 @@ function taskOf(
   if (sums.length === 1 && names.length === 1) {
     // "Total petrol imports and domestic petrol" is a total of both, if there is one.
     const isOneMonth = parts.every((part) => part.months.length === 1);
-    return wholeOf(ids, context) || (isOneMonth && isAlike(parts)) ? 'sum' : 'each';
+    return wholeOf(ids, ctx) || (isOneMonth && isAlike(parts)) ? 'sum' : 'each';
   }
   const isAcross =
     operations.every((span) => !/month/i.test(span.surface)) &&

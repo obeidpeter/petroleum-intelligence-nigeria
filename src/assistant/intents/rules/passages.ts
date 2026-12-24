@@ -31,7 +31,9 @@ interface Library {
 
 const library = oncePer((data: SiteData): Library => {
   const passages = data.routes.flatMap((route): Passage[] => {
-    const read = (text: string) => conceptsIn(text, !/lubricant/.test(route.id));
+    const read = (text: string) =>
+      // "Custody transfer equipment" transfers no licence.
+      conceptsIn(text.replaceAll('custody transfer', 'custody'), !/lubricant/.test(route.id));
     const make = (
       kind: Passage['kind'],
       part: string,
@@ -84,6 +86,8 @@ export interface Found {
   /** The sentence that fits best, and the others of the text after it. */
   best: string;
   sentences: readonly string[];
+  /** "Do not start if": the condition itself, and not a fact that follows it. */
+  isCondition: boolean;
   /** For the order, and to see whether a second passage fits as well. */
   rank: number;
   /** That one, and those next to it that belong to it, in their order. */
@@ -96,7 +100,7 @@ export interface Found {
 
 /** A sentence that needs the one before it, or limits it. */
 const goesOn =
-  /^(It|They|This|That|These|Its|He|But|However|Ask|Only|A business name|A general|Under the Act|In the|Neither|The (penalty|later|two higher|lowest|other|fee|guide|page|employer|NUPRC guide|PDF guide|Word edition))\b/;
+  /^(It|They|This|That|These|Its|He|But|However|Ask|Only|The 2023 regulations set it|A business name|A general|Under the Act|In the|Neither|The (penalty|later|two higher|lowest|other|fee|guide|page|employer|NUPRC guide|PDF guide|Word edition))\b/;
 
 /**
  * The passages that have the concepts, the best first. `routes` limits the search, and between two
@@ -136,6 +140,7 @@ export function search(
           .filter(({ size }) => size >= top * 0.75)
           .sort((a, b) => b.size - a.size)
           .map(({ text }) => text),
+        isCondition: passage.kind === 'risk' && at === 0,
         text: around(passage, sizes, at, wanted),
         covered: new Set(every.filter((concept) => passage.concepts.has(concept))),
         share,

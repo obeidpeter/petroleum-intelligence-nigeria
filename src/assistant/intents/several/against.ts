@@ -27,15 +27,15 @@ import {
 import type { Request } from './read.ts';
 import { sideBySide } from './side.ts';
 
-export function versus(request: Request, context: Context): Draft {
+export function versus(request: Request, ctx: Context): Draft {
   const { operations, isYesNo, task } = request;
   const asks = (...names: string[]) => operations.some(({ name }) => names.includes(name));
   const isMinus = task === 'minus';
   // Crude oil is counted without condensate, so there is nothing to take away.
   const [one, two] = request.parts;
-  if (isMinus && one && two && wholeOf([one.id, two.id], context)) {
-    const summary = summaryOf(one, context);
-    return replyOf([one], context, {
+  if (isMinus && one && two && wholeOf([one.id, two.id], ctx)) {
+    const summary = summaryOf(one, ctx);
+    return replyOf([one], ctx, {
       kind: 'not_covered',
       title: `Nothing to take away: the figure for ${nameOf(one)} has no ${nameOf(two)} in it`,
       reading: headline(namesOf([one, two], 'minus'), timeOf(one)),
@@ -55,7 +55,7 @@ export function versus(request: Request, context: Context): Draft {
   if (!isAlike(parts)) {
     // Oil and gas have no common unit. A comparison shows both, and a difference does not exist.
     const why = `${unitsOf(parts)}, so one cannot be subtracted from the other or called higher.`;
-    const draft = sideBySide(request, context, why);
+    const draft = sideBySide(request, ctx, why);
     // "Compare oil and gas" is answered by both figures. "Is oil higher than gas?" is not.
     return draft.kind !== 'answer' || (asks('compare') && !direction)
       ? draft
@@ -68,7 +68,7 @@ export function versus(request: Request, context: Context): Draft {
 
   const summaries = summariesOf(
     parts,
-    context,
+    ctx,
     asks('mean') ? 'mean' : asks('sum') ? 'sum' : undefined,
   );
   const results = summaries.map(({ result }) => result);
@@ -76,7 +76,7 @@ export function versus(request: Request, context: Context): Draft {
   const operation = isDifference ? 'difference' : 'compare';
   const lacking = summaries.filter(({ result }) => result.value === null);
   if (lacking.length)
-    return replyOf(parts, context, {
+    return replyOf(parts, ctx, {
       kind: 'not_covered',
       title: headline(
         `No figure for ${namesOf(
@@ -106,7 +106,7 @@ export function versus(request: Request, context: Context): Draft {
   if (rest.length || asks('rank')) {
     const say = ({ part, result }: Summary) => `${nameOf(part)} ${resultText(result)}`;
     const when = titleTime(parts) ?? formatPeriods(results.flatMap(({ used }) => used));
-    return replyOf(parts, context, {
+    return replyOf(parts, ctx, {
       title: asks('rank')
         ? `${when}, from the ${isLowest ? 'lowest' : 'highest'}: ${listOf(inOrder.map(say))}`
         : `${isLowest ? 'Lowest' : 'Highest'} of ${inOrder.length}, ${when}: ${say(inOrder[0] as Summary)}`,
@@ -132,7 +132,7 @@ export function versus(request: Request, context: Context): Draft {
   const when = titleTime(parts) ?? '';
   const subject = headline(`${summaryWord[first.by]} ${a}`.trim(), when || timeOf(first.part));
   const other = time ? '' : `, ${timeOf(second.part)}`;
-  return replyOf(parts, context, {
+  return replyOf(parts, ctx, {
     title: isRatio
       ? `${subject}: ${resultText(times)} ${b}${other}`
       : isMinus
@@ -158,7 +158,7 @@ export function versus(request: Request, context: Context): Draft {
             ),
           ]
         : []),
-      ...shareOfWhole(first, second, context),
+      ...shareOfWhole(first, second, ctx),
       // Figures that were put into another unit to compare them, as the source has them.
       ...parts.flatMap(({ view, months }, at) =>
         months.length === 1
@@ -175,12 +175,12 @@ export function versus(request: Request, context: Context): Draft {
 }
 
 /** "Crude oil is 90.24% of oil and condensate." */
-function shareOfWhole(first: Summary, second: Summary, context: Context): Block[] {
-  const [part, whole] = isPartOf(first.part.id, second.part.id, context)
+function shareOfWhole(first: Summary, second: Summary, ctx: Context): Block[] {
+  const [part, whole] = isPartOf(first.part.id, second.part.id, ctx)
     ? [first, second]
     : [second, first];
   const share = ratio(part.result, whole.result, { percent: true });
-  if (share.value === null || !isPartOf(part.part.id, whole.part.id, context)) return [];
+  if (share.value === null || !isPartOf(part.part.id, whole.part.id, ctx)) return [];
   const name = nameOf(part.part);
   const text = `${upperFirst(name)} ${isOrAre(name)} ${resultText(share)} of ${nameOf(whole.part)}.`;
   return [calcOf('As a share', text, share)];
@@ -194,12 +194,12 @@ export function inCommon(parts: readonly Part[]): Part[] {
 }
 
 /** One figure for each, over the months that all of them have when they are asked for together. */
-function summariesOf(parts: readonly Part[], context: Context, wanted?: 'mean' | 'sum'): Summary[] {
+function summariesOf(parts: readonly Part[], ctx: Context, wanted?: 'mean' | 'sum'): Summary[] {
   const isShared = commonTime(parts) !== undefined;
   const months = parts[0]?.months.filter((month) =>
     parts.every(({ view }) => view.points.has(month)),
   );
-  return parts.map((part) => summaryOf(part, context, isShared ? months : undefined, wanted));
+  return parts.map((part) => summaryOf(part, ctx, isShared ? months : undefined, wanted));
 }
 
 /** "Total gas exports against total domestic gas, 2025". */

@@ -231,23 +231,23 @@ function figureOf(id: string | undefined, { measures }: Context): Partial<SiteRe
   };
 }
 
-export const fromTopics = (said: Said, context: Context): SiteReply[] =>
+export const fromTopics = (said: Said, ctx: Context): SiteReply[] =>
   fitsTo(siteTopics, said).map(({ entry, knows }) => {
     const { title, from, no, cites, note, about } = entry;
-    const named = [...fromQuotes(quotes(from, context)).cites, ...citing(cites?.split(' ') ?? [])];
-    const documents = named.length ? [] : mainSources(context);
+    const named = [...fromQuotes(quotes(from, ctx)).cites, ...citing(cites?.split(' ') ?? [])];
+    const documents = named.length ? [] : mainSources(ctx);
     return {
       knows: [knows],
       from,
       title: no?.test(said.text) ? `No. ${title}` : title,
       reading: 'A question about this site.',
-      ...figureOf(about, context),
-      before: note ? [siteBlock('In short', context.data.site.notes[note])] : [],
+      ...figureOf(about, ctx),
+      before: note ? [siteBlock('In short', ctx.data.site.notes[note])] : [],
       after: documents.length
         ? [
             siteBlock(
               'Official documents',
-              `The main figures here come from ${listOf(publishersOf(documents, context))}. The sources listed with this answer are their files.`,
+              `The main figures here come from ${listOf(publishersOf(documents, ctx))}. The sources listed with this answer are their files.`,
             ),
           ]
         : [],

@@ -21,6 +21,7 @@ import {
   replyAbout,
   scoreFor,
   sentencesIn,
+  sentencesWith,
   textCites,
   textOn,
   wordsLike,
@@ -46,7 +47,7 @@ import {
   type Charged,
   type Fee,
   type Line,
-} from './lines.ts';
+} from '../fee-lines.ts';
 
 export default intentFrom(41, ['incorporation', 'capital', 'startup', 'quote'], feePlan);
 
@@ -83,7 +84,7 @@ function feePlan(business: Business): Plan | undefined {
 }
 
 function officialFees(business: Business): Plan | undefined {
-  const { question, route, context, authorities } = business;
+  const { question, route, ctx, authorities } = business;
   // "The cost to establish a station" is that of the whole business.
   const isLicence = has(
     question,
@@ -108,7 +109,7 @@ function officialFees(business: Business): Plan | undefined {
   const isOther = (concept: string, line: Line) =>
     /ogisp$/.test(concept) &&
     wanted.some((item) => item !== concept && /ogisp$/.test(item) && line.concepts.has(item));
-  let lines = linesOf(context.data).filter(
+  let lines = linesOf(ctx.data).filter(
     (line): line is Charged =>
       line.fee !== undefined &&
       (!route || line.route === route) &&
@@ -481,7 +482,8 @@ function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
   const notes = [
     ...(isFew ? lines.flatMap(({ cost, fee }) => [cost?.note, fee.row.note]) : []),
     ...permits.flatMap(({ text }) =>
-      sentencesIn(text).filter(
+      sentencesWith(
+        text,
         (item) => /₦|US\$|\bfees?\b|invoice|refund|charged/i.test(item) && !/penalt/i.test(item),
       ),
     ),
@@ -506,7 +508,7 @@ function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
 // ---------- The cost of a route, or of one part of it ----------
 
 function wholeOrPart(business: Business, route: Route): Plan | undefined {
-  const { question, context, named } = business;
+  const { question, ctx, named } = business;
   const text = (tokens: readonly { text: string }[]) => tokens.map((item) => item.text).join(' ');
   // A thing to buy that also names the route: "how much is a tanker", "a master meter".
   const [, thing] =
@@ -533,7 +535,7 @@ function wholeOrPart(business: Business, route: Route): Plan | undefined {
     draft,
   });
   if (!wanted.length) return planFor('what a route costs', () => capital(route, business));
-  const parts = linesOf(context.data).filter(
+  const parts = linesOf(ctx.data).filter(
     (line) =>
       line.route === route && !line.fee && wanted.every((concept) => line.concepts.has(concept)),
   );
@@ -620,7 +622,7 @@ function capital(route: Route, business: Business): Draft {
 /** Fees that are known, the costs that need a quote, and why there is no total. */
 function withoutTotal(route: Route, business: Business): Draft {
   const shown = feesFor(
-    linesOf(business.context.data).filter((line) => line.route === route),
+    linesOf(business.ctx.data).filter((line) => line.route === route),
     business,
   );
   const charged = distinct(

@@ -51,7 +51,7 @@ export interface UnitRequest {
 
 const offeredHere: readonly OperationValue['name'][] = ['mean', 'sum', 'max', 'min', 'list'];
 
-export function readUnits(question: TaggedQuestion, context: Context): UnitRequest | undefined {
+export function readUnits(question: TaggedQuestion, ctx: Context): UnitRequest | undefined {
   const asked = askedIn(question);
   if (!asked) return undefined;
   const { measures, periods, operations, units, ruledOut, negations } = asked;
@@ -64,7 +64,7 @@ export function readUnits(question: TaggedQuestion, context: Context): UnitReque
   const names = operations.flatMap(({ value }) => (value.name === 'list' ? [] : value.name));
   if (names.length > 1) return undefined;
   const [id, ...more] = measure.value.ids;
-  const view = context.measures.get(id ?? '');
+  const view = ctx.measures.get(id ?? '');
   if (!view || more.length) return undefined;
   const part = partOf(view, periods);
   const wanted = inWantedUnit(view, unit.value, part.months);

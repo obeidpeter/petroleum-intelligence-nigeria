@@ -39,8 +39,8 @@ import { read, type Request } from './read.ts';
 const calculation: IntentModule = {
   priority: 65,
 
-  score(question, context) {
-    const request = read(question, context);
+  score(question, ctx) {
+    const request = read(question, ctx);
     if (!request) return null;
     const { view, uses, words } = request;
     return {
@@ -51,39 +51,39 @@ const calculation: IntentModule = {
     };
   },
 
-  run(question, context) {
-    const request = read(question, context);
+  run(question, ctx) {
+    const request = read(question, ctx);
     if (!request) return null;
     const { view, times, isSum, by, focus, months } = request;
-    if (!view) return askWhichMeasure(request, context);
+    if (!view) return askWhichMeasure(request, ctx);
     if (isSum && !by && !times.some(({ value }) => value)) return askWhen(request, view);
     const sought = focus ? [focus] : months;
     if (!sought.some((month) => view.points.has(month))) return nothingFor(request, view, sought);
-    const parts = partsFor(request, view, context);
+    const parts = partsFor(request, view, ctx);
     return parts ? draftOf(parts, request, view) : null;
   },
 };
 export default calculation;
 
-function partsFor(request: Request, view: SeriesView, context: Context): Part[] | undefined {
+function partsFor(request: Request, view: SeriesView, ctx: Context): Part[] | undefined {
   const { tasks, times, by, months, isJoint, focus, totalIn } = request;
   if (focus) return [placeOf(focus, request, view)];
   const isPicked = tasks.some(({ name }) => !/^(mean|sum)$/.test(name));
   const hasSpans = times.length > 1 && times.some(({ value }) => value?.form !== 'month');
   if (by || (hasSpans && (!isPicked || isJoint))) {
-    const part = groupedPart(request, view, context);
+    const part = groupedPart(request, view, ctx);
     return part && [part];
   }
-  if (!tasks.length) return [allOf(request, view, context)];
+  if (!tasks.length) return [allOf(request, view, ctx)];
   const parts = tasks
     // "The highest average month" is the highest month, because the figures are averages already.
     .filter(({ name }) => !isJoint || name !== 'mean')
-    .map((task) => partFor(task, view, months, context, totalIn));
+    .map((task) => partFor(task, view, months, ctx, totalIn));
   return parts.every((part) => !!part) ? parts : undefined;
 }
 
 /** The months as they are, with what they come to. */
-function allOf(request: Request, view: SeriesView, context: Context): Part {
+function allOf(request: Request, view: SeriesView, ctx: Context): Part {
   const { times, months, isMonthly } = request;
   const { measure } = view;
   const isShare = measure.quantity === 'share';
@@ -91,7 +91,7 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
   const isTotal = measure.quantity === 'volume' && !isMonthly;
   const base = isTotal
     ? totalPart(view, months)
-    : average(view, months, isShare ? overall(view, months, context) : undefined);
+    : average(view, months, isShare ? overall(view, months, ctx) : undefined);
   const { points } = collect(view, months);
   const isLong = points.length > longestTable;
   const isDated = points.length === 1 || (times.length < 5 && isList(request));
@@ -114,7 +114,7 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
                   lowest: lowest[0],
                   last: points.at(-1)?.month,
                 }),
-                ...(groupedPart({ ...request, by: 'year' }, view, context)?.blocks ?? []),
+                ...(groupedPart({ ...request, by: 'year' }, view, ctx)?.blocks ?? []),
                 textBlock('Every month', 'Ask for one year to see its months.'),
               ]
             : [

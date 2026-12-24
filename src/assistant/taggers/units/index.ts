@@ -24,8 +24,8 @@ const unitTagger: Tagger = {
     'naira dollar dollars thousands millions billions joules megawatt megawatts hour hours'
   ).split(' '),
 
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) => {
+  tag: (question, ctx) =>
+    sentencesOf(question, ctx).flatMap((sentence) => {
       const found: Found[] = [];
       for (let at = sentence.start; at < sentence.end;) {
         const { end, item } = read(question, at);
@@ -40,7 +40,7 @@ const unitTagger: Tagger = {
           spanOf(question, 'unit', tokens, {
             ...(unit ? { unit } : {}),
             ...(per ? { per } : {}),
-            ...(unit && !isReachable(unit, context) ? { unsupported: true } : {}),
+            ...(unit && !isReachable(unit, ctx) ? { unsupported: true } : {}),
           }),
         );
     }),
@@ -100,11 +100,11 @@ function joinDays(found: readonly Found[]): Found[] {
 /** Whether any figure of the site can be shown in a unit, for every unit that was asked for. */
 const reachable = oncePer((): Map<string, boolean> => new Map());
 
-function isReachable(unit: string, context: Context): boolean {
-  const known = reachable(context);
+function isReachable(unit: string, ctx: Context): boolean {
+  const known = reachable(ctx);
   let found = known.get(unit);
   if (found === undefined) {
-    const own = new Set([...context.measures.values()].map(({ measure }) => measure.unit));
+    const own = new Set([...ctx.measures.values()].map(({ measure }) => measure.unit));
     found = [...own].some((from) => convert(1, from, unit, 30) !== undefined);
     known.set(unit, found);
   }

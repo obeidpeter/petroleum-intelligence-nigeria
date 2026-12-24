@@ -117,12 +117,12 @@ interface Run {
   told: readonly number[];
 }
 
-export function familiesIn(question: Question, context: Context): Family[] {
+export function familiesIn(question: Question, ctx: Context): Family[] {
   const { tokens } = question;
-  const { lexicon } = context;
-  const types = typesIn(question, context);
+  const { lexicon } = ctx;
+  const types = typesIn(question, ctx);
   if (!types.length) return [];
-  const { records, isTelling, isState } = prepare(context);
+  const { records, isTelling, isState } = prepare(ctx);
   const words = tokens.map((token) => comparable(token.text));
   const isApart = (index: number) => /[,.;:?!]/.test(tokens[index]?.gap ?? '');
 

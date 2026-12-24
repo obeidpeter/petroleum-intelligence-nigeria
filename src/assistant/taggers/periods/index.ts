@@ -21,8 +21,8 @@ export default {
   // Those that no other list has.
   words: [...monthNames, 'onwards', 'between', 'preceding', 'corresponding'],
 
-  tag(question, context) {
-    const [items, today] = readLine(question, context);
+  tag(question, ctx) {
+    const [items, today] = readLine(question, ctx);
     const line = rules.reduce<readonly Item[]>((left, rule) => rewrite(left, rule, today), items);
     const between: Between = (start, end = Infinity) =>
       line

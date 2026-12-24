@@ -21,7 +21,7 @@ import {
 import { inCommon } from './against.ts';
 import type { Request } from './read.ts';
 
-export function together(request: Request, context: Context): Draft {
+export function together(request: Request, ctx: Context): Draft {
   const parts = inCommon(request.parts);
   const months = parts[0]?.months ?? [];
   const time = commonTime(parts);
@@ -30,10 +30,10 @@ export function together(request: Request, context: Context): Draft {
       ? undefined
       : wholeOf(
           parts.map((part) => part.id),
-          context,
+          ctx,
         );
   const both = months.filter((month) => parts.every(({ view }) => view.points.has(month)));
-  const summaries = parts.map((part) => summaryOf(part, context, whole ? both : undefined, 'sum'));
+  const summaries = parts.map((part) => summaryOf(part, ctx, whole ? both : undefined, 'sum'));
   const results = summaries.map(({ result }) => result);
   const names = namesOf(parts);
   const lacking = summaries.filter(({ result }) => !result.used.length);
@@ -47,25 +47,25 @@ export function together(request: Request, context: Context): Draft {
   const figures = figureBlocks(summaries);
   const sum = whole && isAlike(parts) ? add(results) : undefined;
   if (!whole || !sum || sum.value === null)
-    return replyOf(parts, context, {
+    return replyOf(parts, ctx, {
       ...reply,
       kind: 'not_covered',
       title: headline(`${whole ? 'No complete total' : 'No total'} for ${names}`, time ?? ''),
       blocks: [
-        ...(whole && lacking.length ? [] : [textBlock('Why', whyNoSum(parts, context))]),
+        ...(whole && lacking.length ? [] : [textBlock('Why', whyNoSum(parts, ctx))]),
         ...figures,
       ],
       results,
     });
 
-  const total = context.measures.get(whole.whole);
+  const total = ctx.measures.get(whole.whole);
   const published = total && both.length === 1 ? point(total, both[0] as string) : undefined;
   const isPublished = whole.isComplete && published?.value != null;
   const wholeName = total ? nameOf({ view: total }) : '';
   const notes = whole.exceptions
     .filter(({ period }) => both.includes(period))
     .map(({ note }) => ` ${note}`);
-  return replyOf(parts, context, {
+  return replyOf(parts, ctx, {
     ...reply,
     title: `${headline(`${names} together`, titleTime(parts) ?? '')}: ${resultText(sum)}`,
     blocks: [
@@ -88,13 +88,13 @@ export function together(request: Request, context: Context): Draft {
 
 const saySum = ({ part, result }: Summary) => `${nameOf(part)} (${resultText(result)})`;
 
-function whyNoSum(parts: readonly Part[], context: Context): string {
+function whyNoSum(parts: readonly Part[], ctx: Context): string {
   if (!isAlike(parts)) return `${unitsOf(parts)}. Figures in different units cannot be added up.`;
   if (commonTime(parts) === undefined)
     return 'The figures are for different months, so they are not added up.';
   for (const part of parts)
     for (const other of parts)
-      if (isPartOf(part.id, other.id, context))
+      if (isPartOf(part.id, other.id, ctx))
         return `${upperFirst(nameOf(other))} already includes ${nameOf(part)}, so a sum would count it twice.`;
   if (/price|share|days/.test(parts[0]?.view.measure.quantity ?? ''))
     return 'Prices, percentages and days of stock have no sum.';

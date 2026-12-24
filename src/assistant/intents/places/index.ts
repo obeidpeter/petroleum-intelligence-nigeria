@@ -11,17 +11,17 @@ import { aboutRecords } from './record.ts';
 
 const placesIntent: IntentModule = {
   priority: 45,
-  score: (question, context) => planFor(question, context)?.score ?? null,
-  run: (question, context) => planFor(question, context)?.draft ?? null,
+  score: (question, ctx) => planFor(question, ctx)?.score ?? null,
+  run: (question, ctx) => planFor(question, ctx)?.draft ?? null,
 };
 export default placesIntent;
 
 /** score() and run() need the same work. */
 const plans = oncePer<TaggedQuestion, { plan?: Plan | null }>(() => ({}));
-const planFor = (question: TaggedQuestion, context: Context): Plan | null =>
-  (plans(question).plan ??= makePlan(question, context));
+const planFor = (question: TaggedQuestion, ctx: Context): Plan | null =>
+  (plans(question).plan ??= makePlan(question, ctx));
 
-function makePlan(question: TaggedQuestion, context: Context): Plan | null {
+function makePlan(question: TaggedQuestion, ctx: Context): Plan | null {
   const asked = spansOf(question, 'question')
     .map(({ value }) => value.word)
     .join();
@@ -30,7 +30,7 @@ function makePlan(question: TaggedQuestion, context: Context): Plan | null {
   const ofKind = (kind: string) =>
     spansOf(question, 'entity').filter(({ value }) => value.kind === kind);
   // "Who runs Egbin" is about the plant, and Egbin is a company as well.
-  const best = namedRecords(question, context);
+  const best = namedRecords(question, ctx);
   const A = ofKind('asset').filter(({ start }) =>
     best.some((it) => it.start === start && /asset|body/.test(it.value.kind)),
   );
@@ -60,11 +60,9 @@ function makePlan(question: TaggedQuestion, context: Context): Plan | null {
     question.tokens.some(({ text }) => /^(operat|own|run|manag|by$)/.test(text));
   if (A.length && !isCompany) {
     const reader = readerOf(question, { A, P, B });
-    const named = A.map(({ value }) =>
-      context.data.assets.filter(({ id }) => value.ids.includes(id)),
-    );
-    const partners = partnersOf(reader, named.flat(), context);
-    return aboutRecords(reader, partners.length ? [partners] : named, context);
+    const named = A.map(({ value }) => ctx.data.assets.filter(({ id }) => value.ids.includes(id)));
+    const partners = partnersOf(reader, named.flat(), ctx);
+    return aboutRecords(reader, partners.length ? [partners] : named, ctx);
   }
   // "Is NNPC a company" asks what it is, and not for the places that it runs.
   if (
@@ -73,7 +71,7 @@ function makePlan(question: TaggedQuestion, context: Context): Plan | null {
   )
     return null;
   const names = { L, P, B: [...B, ...A] };
-  return aboutLists(readerOf(question, names), names, context);
+  return aboutLists(readerOf(question, names), names, ctx);
 }
 
 /** "Which FPSO is at the Bonga field" asks about the vessel and not about the field. */

@@ -33,10 +33,10 @@ const compared = 'crude-sources-compared';
 
 export const isBank = (from: Publication | undefined): boolean => /banks|cbn|jodi/.test(from ?? '');
 
-export function differ(asked: Differing, context: Context): Draft {
+export function differ(asked: Differing, ctx: Context): Draft {
   const { view, time, from } = asked;
   const { measure } = view;
-  if (isBank(from)) return withBanks(asked, context);
+  if (isBank(from)) return withBanks(asked, ctx);
   const isMonth = time.length > 4;
   const found = view.points.get(time);
   if (isMonth && !found) return withoutFigure(view, time);
@@ -49,7 +49,7 @@ export function differ(asked: Differing, context: Context): Draft {
   const reports = isSatellite ? undefined : reportsOn(view, time);
   const seen =
     isSatellite && first
-      ? rowsOf(flares, context).find(({ year }) => String(year) === time)?.total
+      ? rowsOf(flares, ctx).find(({ year }) => String(year) === time)?.total
       : undefined;
   const isDoubtful = note.startsWith('Doubtful');
   const isKnown =
@@ -57,7 +57,7 @@ export function differ(asked: Differing, context: Context): Draft {
   // Without the monthly figure, which would look like the one that was asked for.
   const isRefused = !isKnown && (isSatellite || (from === 'report' && time !== ''));
   // Crude oil has other publishers for most months.
-  if (isMonth && !isKnown && !isRefused && measure.id === 'crude') return withBanks(asked, context);
+  if (isMonth && !isKnown && !isRefused && measure.id === 'crude') return withBanks(asked, ctx);
 
   const subject = subjectOf(view, time);
   const months = monthsOf(time);
@@ -67,7 +67,7 @@ export function differ(asked: Differing, context: Context): Draft {
     : time
       ? (isVolume ? sumVolume : mean)(view, months)
       : latest(view);
-  const [own, other] = pairOf(view, time, context);
+  const [own, other] = pairOf(view, time, ctx);
   const both = [own, other].map((value) => figure(value ?? 0, measure.unit, 2));
   const share = own && other ? (own / other - 1) * 100 : undefined;
   const title = isRefused
@@ -83,7 +83,7 @@ export function differ(asked: Differing, context: Context): Draft {
               ? `Two official figures for ${subject}: ${both[0]} in the monthly table and ${both[1]} in the annual report, after reconciliation`
               : `The monthly figures for ${subject} are ${figure(Math.abs(share), '%', 1)} ${share < 0 ? 'lower' : 'higher'} than the annual report: ${both.join(' against ')}`
             : first?.name && (!time || first.name.includes(time.slice(0, 4)))
-              ? `${first.name}: ${saidIn(first, context)}`
+              ? `${first.name}: ${saidIn(first, ctx)}`
               : isKnown
                 ? (reports?.replace(/\.$/, '') ?? `Official figures for ${subject} differ`)
                 : `No second official figure is recorded for ${subject}`;
@@ -119,33 +119,33 @@ export function differ(asked: Differing, context: Context): Draft {
       passages,
       table: isSatellite ? flares : share === undefined ? undefined : reconciled,
     },
-    context,
+    ctx,
   );
 }
 
 /** The figure of the monthly table and the one of the annual report, for a month or a year. */
-function pairOf({ measure: { id } }: SeriesView, time: string, context: Context): number[] {
+function pairOf({ measure: { id } }: SeriesView, time: string, ctx: Context): number[] {
   const [year = '', month] = time.split('-');
   const label = `${month ? monthNames[Number(month) - 1] : 'Year'} ${year}`;
-  const row = rowsOf(reconciled, context).find((own) => own.month === label) ?? {};
+  const row = rowsOf(reconciled, ctx).find((own) => own.month === label) ?? {};
   return ['monthly', 'reconciled'].flatMap(
     (it) => Number(row[`${id === 'combined' ? 'total' : id}-${it}`]) || [],
   );
 }
 
 /** NUPRC beside the Central Bank and JODI, which publish crude oil for the same months. */
-function withBanks({ time, from, isChoice }: Differing, context: Context): Draft {
+function withBanks({ time, from, isChoice }: Differing, ctx: Context): Draft {
   const views = (from === 'jodi' ? ['crude'] : ['crude', 'crude-cbn']).flatMap(
-    (id) => context.measures.get(id) ?? [],
+    (id) => ctx.measures.get(id) ?? [],
   );
-  const rows = rowsOf(compared, context).filter(({ month }) => String(month).startsWith(time));
+  const rows = rowsOf(compared, ctx).filter(({ month }) => String(month).startsWith(time));
   const banks = from === 'cbn' || from === 'jodi' ? [from] : ['cbn', 'jodi'];
   const passages = explained.filter((item) => banks.includes(item.from ?? ''));
   const gap = Number(rows[0]?.['jodi-difference']);
   const said = passages.map((item) =>
     item.from === 'jodi' && time.length > 4
       ? `JODI is ${figure(Math.abs(gap), 'kb/d', 2)} ${gap < 0 ? 'below' : 'above'} NUPRC for crude oil${inTime(time)}`
-      : saidIn(item, context),
+      : saidIn(item, ctx),
   );
   // Without a time, the title speaks of every month and the table has the newest one.
   const months = time ? monthsOf(time) : [String(rows.at(-1)?.month)];
@@ -163,7 +163,7 @@ function withBanks({ time, from, isChoice }: Differing, context: Context): Draft
             monthsTable(
               'Figures on this site',
               views.flatMap((view) => months.map((month) => point(view, month))),
-              context,
+              ctx,
             ),
             textBlock(
               'Which figure this site uses',
@@ -174,13 +174,13 @@ function withBanks({ time, from, isChoice }: Differing, context: Context): Draft
       passages: [...passages, also.agreement],
       table: compared,
     },
-    context,
+    ctx,
   );
 }
 
 /** "Why is gas supply higher than domestic gas sales?" */
-export function bothIn(item: Explained, context: Context): Draft | null {
-  const views = item.measures.flatMap((id) => context.measures.get(id) ?? []);
+export function bothIn(item: Explained, ctx: Context): Draft | null {
+  const views = item.measures.flatMap((id) => ctx.measures.get(id) ?? []);
   const month = views[0]?.months.findLast((own) => views.every(({ points }) => points.has(own)));
   if (!month) return null;
   const names = listOf(views.map((view) => subjectOf(view)));
@@ -191,19 +191,17 @@ export function bothIn(item: Explained, context: Context): Draft | null {
       reading: `Why ${names} differ.`,
       views,
       months: [month],
-      blocks: [
-        monthsTable('The latest month that both have, in different units', results, context),
-      ],
+      blocks: [monthsTable('The latest month that both have, in different units', results, ctx)],
       passages: [item],
     },
-    context,
+    ctx,
   );
 }
 
 /** "Do official figures ever disagree?" */
-export function overview(context: Context): Draft {
-  const items = explained.filter((item) => item.name && saidIn(item, context));
-  const gas = context.measures.get('gas');
+export function overview(ctx: Context): Draft {
+  const items = explained.filter((item) => item.name && saidIn(item, ctx));
+  const gas = ctx.measures.get('gas');
   const reports = gas && reportsOn(gas, '');
   const draft = replyTo(
     {
@@ -211,10 +209,10 @@ export function overview(context: Context): Draft {
       reading: 'Whether official figures disagree.',
       passages: items,
     },
-    context,
+    ctx,
   );
   const list = [
-    ...items.map((item) => ({ text: `${item.name}: ${saidIn(item, context)}.` })),
+    ...items.map((item) => ({ text: `${item.name}: ${saidIn(item, ctx)}.` })),
     ...(reports ? [{ text: `${upperFirst(subjectOf(gas))}: ${reports}` }] : []),
   ];
   return { ...draft, blocks: [{ type: 'list', label: 'Differences', items: list }] };

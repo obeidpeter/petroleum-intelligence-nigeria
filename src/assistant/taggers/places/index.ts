@@ -18,9 +18,9 @@ interface Named {
 }
 
 const placeTag: Tagger = {
-  tag(question, context) {
+  tag(question, ctx) {
     const isName = nameChecker(question);
-    const found = [...namedStates(question, context), ...otherPlaces(question, context)]
+    const found = [...namedStates(question, ctx), ...otherPlaces(question, ctx)]
       .filter(isName)
       .sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
     const spans: Span[] = [];
@@ -126,9 +126,9 @@ const otherNames = oncePer(({ data }: Context) => {
 const statesIn = ({ states }: Context['data'], zone: string) =>
   states.filter((state) => state.zone.startsWith(zone)).map(({ id }) => id);
 
-function otherPlaces(question: Question, context: Context): Named[] {
+function otherPlaces(question: Question, ctx: Context): Named[] {
   const { tokens } = question;
-  const names = otherNames(context);
+  const names = otherNames(ctx);
   /** Some words are a place only with a sign that they are one. */
   const isPlace = (word: string, start: number) =>
     word === 'delta'

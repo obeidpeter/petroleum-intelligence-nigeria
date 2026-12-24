@@ -770,7 +770,6 @@ export const leftToTheCount = `
   crude oil production late last night
   crude oil production in 1998
   crude oil production in the 1990s
-  crude oil production in the eighth month of 2026
   crude oil production on the fifth of June
   crude oil production following June
   crude oil production 7 June

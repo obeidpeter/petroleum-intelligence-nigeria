@@ -62,11 +62,11 @@ interface Finding {
 /** More months than this are a page of their own, which the reply links. */
 const inTable = 24;
 
-export function forEach({ parts, operations }: Request, context: Context): Draft | null {
+export function forEach({ parts, operations }: Request, ctx: Context): Draft | null {
   // Asked for one of them, a percentage is what the other is compared by.
   const percentFirst = operations.some(({ percent }) => percent);
   const findings = parts.flatMap((part) =>
-    part.operations.flatMap((operation) => work(part, operation, context, percentFirst) ?? []),
+    part.operations.flatMap((operation) => work(part, operation, ctx, percentFirst) ?? []),
   );
   if (!findings.length) return null;
   const results = findings.flatMap((finding) => finding.results);
@@ -94,7 +94,7 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
       times.length ? `${isChange ? 'from' : 'in'} ${own}` : '',
     ),
   );
-  return replyOf(parts, context, {
+  return replyOf(parts, ctx, {
     kind: shown.length ? 'answer' : 'not_covered',
     title: shown.length
       ? upperFirst([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
@@ -117,7 +117,7 @@ const together = (...words: string[]) => words.filter(Boolean).join(' ');
 function work(
   part: Part,
   operation: OperationValue,
-  context: Context,
+  ctx: Context,
   percentFirst: boolean,
 ): Finding | undefined {
   const { view, months } = part;
@@ -150,7 +150,7 @@ function work(
     };
   }
   if (name === 'mean' || name === 'sum') {
-    const summary = summaryOf(part, context, undefined, name);
+    const summary = summaryOf(part, ctx, undefined, name);
     const { result, by } = summary;
     return {
       ...own,
@@ -161,7 +161,7 @@ function work(
     };
   }
   return /^(trend|compare|difference)$/.test(name)
-    ? movement(part, operation, context, percentFirst)
+    ? movement(part, operation, ctx, percentFirst)
     : undefined;
 }
 
@@ -169,11 +169,11 @@ function work(
 function movement(
   part: Part,
   { name, against }: OperationValue,
-  context: Context,
+  ctx: Context,
   percentFirst: boolean,
 ): Finding {
   const { view, months } = part;
-  const [from, to] = endsOf(part, against, context, name === 'difference');
+  const [from, to] = endsOf(part, against, ctx, name === 'difference');
   const change = compare(from, to);
   const [a, b] = [from, to].map(({ asked }) => spanName(asked));
   const text = change.value === null ? '' : changeText(change, { percentFirst });
@@ -205,11 +205,11 @@ function movement(
 function endsOf(
   part: Part,
   against: OperationValue['against'],
-  context: Context,
+  ctx: Context,
   isGrowth: boolean,
 ): [Calculation, Calculation] {
   const { view, periods, months } = part;
-  const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }, context).result;
+  const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }, ctx).result;
   const [only, ...others] = periods;
   if (only?.value.form === 'span' && only.value.ends && !others.length) {
     const [first, last] = only.value.ends.map((end) => monthsAskedFor(end, view));

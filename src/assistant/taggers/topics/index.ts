@@ -12,11 +12,11 @@ import { elsewhere, subjects } from './subjects.ts';
 const topicTag: Tagger = {
   words: ['expensive', 'thieves', 'congested', 'congestion'],
 
-  tag(question, context) {
-    const names = namesFor(question, context, 'topic');
-    const terms = namesFor(question, context, 'term');
-    return readSentences(question, context).flatMap((sentence) =>
-      findIn(sentence, names, context)
+  tag(question, ctx) {
+    const names = namesFor(question, ctx, 'topic');
+    const terms = namesFor(question, ctx, 'term');
+    return readSentences(question, ctx).flatMap((sentence) =>
+      findIn(sentence, names, ctx)
         .filter(({ tokens }) => !asksForMeaning(sentence, subjectOf(question, tokens), terms))
         .map(({ id, tokens }) =>
           spanOf(question, 'topic', tokens, { ids: [id] }, { transparent: true }),

@@ -33,7 +33,7 @@ interface Tagged {
 export function resolveOverlaps(
   tagged: readonly Tagged[],
   question: Question,
-  context: Context,
+  ctx: Context,
 ): Span[] {
   const ruledOut = new Set(
     tagged.flatMap(({ span }) => (span.type === 'polarity' ? span.value.negates : [])),
@@ -41,13 +41,13 @@ export function resolveOverlaps(
   const all = tagged.filter(({ span }) =>
     span.type === 'topic'
       ? !span.tokens.some((at) => ruledOut.has(at))
-      : isPriced(span, question, context),
+      : isPriced(span, question, ctx),
   );
   const settled = new Map<Span, Set<Span>>();
   /** True when the first span is stronger by a decision of a tagger. */
   const beats = (a: Tagged, b: Tagged): boolean => {
-    const own = a.tagger.settle?.(a.span, b.span, question, context);
-    const other = b.tagger.settle?.(b.span, a.span, question, context);
+    const own = a.tagger.settle?.(a.span, b.span, question, ctx);
+    const other = b.tagger.settle?.(b.span, a.span, question, ctx);
     if (own === undefined) return other === 'rival';
     return own === 'own' && other !== 'own';
   };
@@ -125,10 +125,10 @@ const isProperName = ({ type }: Span) => type === 'entity' || type === 'place';
 const compareTypes = (a: SpanType, b: SpanType) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** Asks every tagger and settles the overlaps. */
-export function tag(question: Question, taggers: readonly Tagger[], context: Context): Span[] {
+export function tag(question: Question, taggers: readonly Tagger[], ctx: Context): Span[] {
   const all = taggers.flatMap((tagger) =>
-    tagger.tag(question, context).map((span) => ({ span, tagger })),
+    tagger.tag(question, ctx).map((span) => ({ span, tagger })),
   );
-  const spans = judged(resolveOverlaps(all, question, context), context);
-  return withNamedMonths(question, spans, context);
+  const spans = judged(resolveOverlaps(all, question, ctx), ctx);
+  return withNamedMonths(question, spans, ctx);
 }

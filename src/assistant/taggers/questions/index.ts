@@ -39,8 +39,8 @@ const questionWords = phraseList<Word>([
 const questions: Tagger = {
   words: ['define', 'definition', 'meaning', 'caused', 'reason'],
 
-  tag: (question, context) =>
-    sentencesOf(question, context).flatMap((sentence) => {
+  tag: (question, ctx) =>
+    sentencesOf(question, ctx).flatMap((sentence) => {
       const spans: Span[] = [];
       for (let at = sentence.start; at < sentence.end;) {
         const found =

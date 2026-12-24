@@ -9,10 +9,10 @@ import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
 import type { Request } from './read.ts';
 
-export function defineReply(request: Request, context: Context): Reply | undefined {
+export function defineReply(request: Request, ctx: Context): Reply | undefined {
   const { question, terms, isExplicit, isWhatIs, phrase, tail, sector } = request;
   const { tokens, spans } = question;
-  const entries = terms.flatMap(({ id }) => termOf(id, context) ?? []);
+  const entries = terms.flatMap(({ id }) => termOf(id, ctx) ?? []);
   const [term, ...others] = entries;
   if (!term || entries.length !== terms.length) return undefined;
   const inName = new Set(terms.flatMap((it) => it.tokens));
@@ -70,7 +70,7 @@ export function defineReply(request: Request, context: Context): Reply | undefin
     ),
     words: tokens.filter((token) => !says(token) || !isOther(token)).map(({ index }) => index),
     loose: true,
-    draft: answerFrom(entries, 'define', context, {
+    draft: answerFrom(entries, 'define', ctx, {
       title,
       reading: `${recordHeadline(title, others.length ? 'glossary terms' : 'glossary term')}.`,
       blocks: others.length

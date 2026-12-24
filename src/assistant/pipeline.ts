@@ -45,14 +45,14 @@ const prepare = oncePer((data: SiteData) => {
 export function contextFor(data: SiteData, now: string, role: Role = 'public'): Context {
   const { lexicon, measures, contexts } = prepare(data);
   const key = `${now} ${role}`;
-  let context = contexts.get(key);
-  if (!context) {
+  let ctx = contexts.get(key);
+  if (!ctx) {
     // Yesterday's is of no use any more.
     if (contexts.size > 3) contexts.clear();
-    context = { data, now, role, lexicon, measures };
-    contexts.set(key, context);
+    ctx = { data, now, role, lexicon, measures };
+    contexts.set(key, ctx);
   }
-  return context;
+  return ctx;
 }
 
 /** Everything the assistant thought on the way to an answer, for tests and for debugging. */
@@ -76,20 +76,20 @@ export interface TraceOptions {
 /** What a question about figures is made of. */
 const figureSpans: ReadonlySet<SpanType> = new Set(['measure', 'period', 'operation', 'unit']);
 
-export function readAndTag(text: string, context: Context): TaggedQuestion {
-  const question = readQuestion(text, context.lexicon);
-  return { ...question, spans: tag(question, taggers, context) };
+export function readAndTag(text: string, ctx: Context): TaggedQuestion {
+  const question = readQuestion(text, ctx.lexicon);
+  return { ...question, spans: tag(question, taggers, ctx) };
 }
 
 export function trace(
   text: string,
-  context: Context,
+  ctx: Context,
   { intents = allIntents }: TraceOptions = {},
 ): Trace {
   const read = (own: string) => {
-    const question = readAndTag(own, context);
-    const candidates = rankIntents(intents, question, context);
-    return { question, candidates, verdict: arbitrate(candidates, question, context) };
+    const question = readAndTag(own, ctx);
+    const candidates = rankIntents(intents, question, ctx);
+    return { question, candidates, verdict: arbitrate(candidates, question, ctx) };
   };
   /** Whether a question leads to a reply that takes every word of it into account. */
   const works = (option: Option) => {
@@ -125,7 +125,7 @@ export function trace(
   const draft =
     tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : (firstAlone(question) ?? withoutAnswer(question, verdict, context));
+      : (firstAlone(question) ?? withoutAnswer(question, verdict, ctx));
   const corrections = question.tokens.flatMap((token) => token.corrected ?? []);
   return {
     question,
@@ -134,7 +134,7 @@ export function trace(
     response: respond(
       { ...draft, reading: [draft.reading, ...reasons].join(' ') },
       { corrections, notUsed: verdict.notUsed },
-      context,
+      ctx,
     ),
     dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
   };
@@ -144,14 +144,14 @@ export function trace(
  * A question that names a measure or a time asks for a figure. The refusal then says what stood in
  * the way, even when no intent wanted the question.
  */
-function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, context: Context): Draft {
+function withoutAnswer(question: TaggedQuestion, { stopped }: Verdict, ctx: Context): Draft {
   const lacking = figureNamed(question);
-  if (stopped) return refuse(question, stopped.account.blocking, context, lacking);
+  if (stopped) return refuse(question, stopped.account.blocking, ctx, lacking);
   const isRead = (span: Span) =>
     span.type === 'measure' || (span.type === 'period' && span.value.form !== 'unread');
   const asksForFigure = spansOf(question, 'period').length > 0 || question.spans.some(isRead);
   const { blocking } = account(question, { uses: question.spans.filter(isRead) });
   return asksForFigure && blocking.length
-    ? refuse(question, blocking, context, lacking)
-    : notUnderstood(question, context);
+    ? refuse(question, blocking, ctx, lacking)
+    : notUnderstood(question, ctx);
 }

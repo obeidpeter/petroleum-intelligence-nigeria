@@ -25,9 +25,9 @@ const superlative = /^(most|fewest|least)$/;
 const sizeWords =
   /^(big|bigger|biggest|large|larger|largest|size|sizes|small|smaller|smallest|acreage|hectares|km|square|kilomet(er|re)s|km2|sq)$/;
 
-export function blocksReply(question: TaggedQuestion, context: Context): Reply | undefined {
+export function blocksReply(question: TaggedQuestion, ctx: Context): Reply | undefined {
   const { tokens } = question;
-  const { blocks, guide } = context.data;
+  const { blocks, guide } = ctx.data;
   const [example] = blocks;
   if (!example) return undefined;
   const word = (index: number) => tokens[index]?.text ?? '';
@@ -78,7 +78,7 @@ export function blocksReply(question: TaggedQuestion, context: Context): Reply |
         ...named
           .flatMap(({ value }) => value.ids)
           .slice(0, 1)
-          .flatMap((id) => linkToRecord('block', id, context) ?? []),
+          .flatMap((id) => linkToRecord('block', id, ctx) ?? []),
         { label: `See the blocks of the ${round} licensing round`, to: 'licensing' },
       ],
     },

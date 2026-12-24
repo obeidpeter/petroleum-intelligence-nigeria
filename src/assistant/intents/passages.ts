@@ -5,10 +5,10 @@
 import { oncePer } from '../../shared/once.ts';
 import type { Context, EntityValue, TaggedQuestion, Token } from '../contract.ts';
 import { spansOf, wordsOf } from '../taggers/span.ts';
-import { askedTime } from './dates.ts';
+import { anyMonth, askedTime, dayInText } from './dates.ts';
 import { namedRecords } from './named.ts';
 import { library, union, type Indexed, type Part, type TextRecord } from './texts.ts';
-import { otherStems, saysSomething, splitWords, stemOf, stemsOf } from './text-words.ts';
+import { denying, otherStems, saysSomething, splitWords, stemOf, stemsOf } from './text-words.ts';
 
 export interface Passage {
   record: TextRecord;
@@ -40,15 +40,13 @@ export interface Passage {
 
 // ---------- Search ----------
 
-const monthNames =
-  'January|February|March|April|May|June|July|August|September|October|November|December';
 const small = 'one|two|three|four|five|six|seven|eight|nine|ten|twelve';
 /** What an answer has to have in it, by the words of the question. The first line that fits counts. */
 const asksHowLong = new RegExp(
   `\\b(\\d+|${small}|once|every)( [a-z]+)? (hour|day|week|month|year|quarter)s?\\b`,
 );
 const asksWhen = new RegExp(
-  `\\b\\d{1,2} (${monthNames})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
+  `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
 );
 const allows =
   /\b(may|can|cannot|must|only|(do|does|is|are) not|need|right|offence|grounds|qualif(y|ies)|at most|no more than)\b/;
@@ -56,18 +54,28 @@ const allows =
 const rules = /\b(may|can|cannot|must|only|allowed|let|right|offence)\b/;
 /** Only a date of the calendar lies ahead for sure, and no text does. */
 const isAhead = /(?!)/;
-const isDay = new RegExp(`\\b\\d{1,2} (${monthNames})\\b`);
 const inPercent = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;
 const isSize = /\d (square|metres|kilomet|days)|\bmetres\b/;
 const somebody =
   /\b(minister|president|commission|authority|government|nuprc|nmdpra|ncdmb|nnpc|incorporated|compan(y|ies)|communit(y|ies)|holders?|trustees|council|board|settlor|operators?|suppliers|sellers|marketers|federation account)\b/i;
+/** "How long does NUPRC have to decide": the days that the law gives a regulator. */
+const daysToDecide = /\b(has|within|had) \d+ (working )?days\b/;
 const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
+  [
+    /\bhow long (do|does|can|will|has|have) (nuprc|nmdpra|ncdmb|(the |a )?(\w+ )?(commission|authority|minister|regulator)) (have|take|got|get)\b/,
+    daysToDecide,
+  ],
+  // "They did not answer in 90 days, is it approved": what their silence means.
+  [
+    /\b(not|no|without( an?)?|never) (answer|repl|respon|decision)|\bsilen(t|ce)\b/,
+    /\bcounts? as\b|\bsilence\b/,
+  ],
   [/\bdays (left|until|till|to|before|remaining)\b/, isAhead],
   [
     /\bhow (long|soon|often|early|late)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
     asksHowLong,
   ],
-  [/\b(what|which|closing|opening|due|last) dates?\b/, isDay],
+  [/\b(what|which|closing|opening|due|last) dates?\b/, dayInText],
   [
     /^(\w+ )?when\b|\bwhen (is|are|do|does|did|will|was|were|must|can|should|to)\b|\bdeadlines?\b|\bdue\b|\b(what|which) (date|day|time)\b/,
     asksWhen,
@@ -135,6 +143,21 @@ const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
     wordsOf({ tokens }),
   );
 
+/** What NMDPRA licenses, in one word. */
+const licensed =
+  /^(depots?|stations?|filling|petrol|fuel|lpg|cng|gas|plant|shop|lubricants?|tankers?|nmdpra)$/;
+
+/** Who has to act: the days of the Minister are not those of the Commission. */
+const actors = {
+  Commission: /\b(nuprc|commission)\b/,
+  Authority: /\b(nmdpra|authority)\b/,
+  Minister: /\bminister\b/,
+};
+const actorIn = (text: string) =>
+  /\bThe (Commission|Authority|Minister)(?= (then |also )?(has|must|can|may|decides|gives|publishes|approves|sets)\b)/.exec(
+    text,
+  )?.[1] as keyof typeof actors | undefined;
+
 /** How much a word counts that is not in the sentence, but near it. */
 const nearby = { before: 0.95, names: 0.85, part: 0.7, record: 0.55 };
 /** A record that speaks of less than this much of the question is not looked at. */
@@ -148,6 +171,9 @@ const lead = 0.25;
 /** What a sentence gains or loses by that. */
 const worth = {
   demand: 0.15,
+  /** The same for the days of a regulator, which every other sentence about it lacks. */
+  days: 0.35,
+  actor: 0.1,
   honest: 0.08,
   allowed: 0.05,
   subject: 0.12,
@@ -182,15 +208,13 @@ export const asksMeaning = (question: TaggedQuestion): boolean =>
   );
 
 /** Who regulates a business, and what an institution does, is for the intent about institutions. */
-export function asksInstitution(question: TaggedQuestion, context: Context): boolean {
+export function asksInstitution(question: TaggedQuestion, ctx: Context): boolean {
   const isInstitution = (id: string) =>
-    context.data.glossary.find((term) => term.id === id)?.category === 'institutions';
+    ctx.data.glossary.find((term) => term.id === id)?.category === 'institutions';
   return (
     asksWho(question) ||
     (asksDuties.test(wordsOf(question)) &&
-      namedRecords(question, context).some(({ value }) =>
-        termsOf(value, context).some(isInstitution),
-      ))
+      namedRecords(question, ctx).some(({ value }) => termsOf(value, ctx).some(isInstitution)))
   );
 }
 export const asksWho = (question: Pick<TaggedQuestion, 'tokens'>): boolean =>
@@ -221,29 +245,29 @@ const termsOf = ({ kind, ids }: EntityValue, { lexicon }: Context): readonly str
 const isAboutSite = ({ guide }: TextRecord) => guide === 'about' || guide === 'methods';
 
 const passagesOf = oncePer((question: TaggedQuestion) =>
-  oncePer((context: Context) => {
-    const isForGuide = asksInstitution(question, context);
+  oncePer((ctx: Context) => {
+    const isForGuide = asksInstitution(question, ctx);
     return search(
       question,
-      context,
+      ctx,
       (record) => !isAboutSite(record) && !(isForGuide && record.kind === 'term'),
     );
   }),
 );
 /** The best sentence of each record, the best record first. Two intents ask, so it is kept. */
-export const passagesFor = (question: TaggedQuestion, context: Context): readonly Passage[] =>
-  passagesOf(question)(context);
+export const passagesFor = (question: TaggedQuestion, ctx: Context): readonly Passage[] =>
+  passagesOf(question)(ctx);
 
 /** A term that the question names in other words: "entering a tank" for "tank entry". */
-export function alsoNamed(question: TaggedQuestion, context: Context): string | undefined {
-  const inName = new Set(namedRecords(question, context).flatMap((span) => span.tokens));
+export function alsoNamed(question: TaggedQuestion, ctx: Context): string | undefined {
+  const inName = new Set(namedRecords(question, ctx).flatMap((span) => span.tokens));
   const stems = new Set(
     question.tokens
       .filter((token) => !inName.has(token.index) && saysSomething(token))
       .map(({ text }) => stemOf(text))
       .flatMap((stem) => [stem, ...(otherStems.get(stem) ?? []).flatMap((way) => way)]),
   );
-  return library(context).texts.find(
+  return library(ctx).texts.find(
     ({ kind, others }) =>
       kind === 'term' && others.some((name) => name.every((stem) => stems.has(stem))),
   )?.id;
@@ -251,11 +275,12 @@ export function alsoNamed(question: TaggedQuestion, context: Context): string | 
 
 function search(
   question: TaggedQuestion,
-  context: Context,
+  ctx: Context,
   among: (record: TextRecord) => boolean,
 ): Passage[] {
-  const { texts, weight } = library(context);
+  const { texts, weight } = library(ctx);
   const { tokens } = question;
+  const spoken = wordsOf(question);
   const wordsBefore = (index: number, count: number) =>
     tokens
       .slice(Math.max(0, index - count), index)
@@ -270,7 +295,7 @@ function search(
     /how much (is|are)$/.test(wordsBefore(index, 3)) ||
     // "Where do I complain", "how do I apply".
     /^(where|how) (do|can|must|should) (i|we|you)$/.test(wordsBefore(index, 3));
-  const named = namedRecords(question, context);
+  const named = namedRecords(question, ctx);
   const inName = new Set(named.flatMap((span) => span.tokens));
   const inBody = new Set(
     named.filter(({ value }) => value.kind === 'body').flatMap((span) => span.tokens),
@@ -287,20 +312,35 @@ function search(
   const nameBehind = (index: number) =>
     named
       .filter((span) => span.tokens.includes(index))
-      .flatMap(({ value }) => termsOf(value, context))
+      .flatMap(({ value }) => termsOf(value, ctx))
       .map((id) => [...stemsOf(texts.find((it) => it.kind === 'term' && it.id === id)?.name ?? '')])
       .filter((stems) => stems.length);
+  // "Can I transfer my depot licence": the Act has one rule for all that the Authority licenses.
+  const isForAll =
+    /\blicen[cs]e/.test(spoken) &&
+    /\b(transfer|revoke|cancel|refuse|((sell|give|share|lend) (\w+ ){1,4}licen[cs]e))/.test(spoken);
   const words = tokens.filter(isContent).map(({ index, text }) => {
-    const stem = stemOf(text);
+    let stem = stemOf(text);
+    const isLicensed = isForAll && licensed.test(text);
+    // "Sell my licence" is no sale of gas.
+    if (isForAll && /^(sell|give|share|lend)$/.test(text)) stem = 'transf';
+    const isSubject =
+      isAskedFor(index) || (isForAll && /^(transf|revok|cancel|refus|withdr)/.test(stem));
     return {
       index,
-      isSubject: isAskedFor(index),
-      weight: weight(stem) * (isAskedFor(index) ? 2 : 1),
-      ways: [[stem], ...(otherStems.get(stem) ?? []), ...nameBehind(index)],
+      isSubject,
+      weight: isLicensed ? 1 : weight(stem) * (isSubject ? 2 : 1),
+      ways: [
+        [stem],
+        ...(otherStems.get(stem) ?? []),
+        ...nameBehind(index),
+        ...(isLicensed ? [[stemOf('authority')]] : []),
+      ],
     };
   });
   const total = words.reduce((sum, word) => sum + word.weight, 0);
-  if (!total) return [];
+  // "Not what I asked" names no subject.
+  if (!total || words.every(({ index }) => denying.has(tokens[index]!.text))) return [];
   /** For each word how well a set of words has it. */
   const values = (stems: ReadonlySet<string>) =>
     words.map(({ ways }) => {
@@ -308,7 +348,7 @@ function search(
       return at < 0 ? 0 : at ? 0.9 : 1;
     });
   /** "On 22 January" is compared with the date of an event, which is not in its text. */
-  const dates = askedTime(question, context.now)?.words ?? [];
+  const dates = askedTime(question, ctx.now)?.words ?? [];
   const sumOf = (parts: readonly number[]) =>
     parts.reduce((sum, value, index) => sum + value * (words[index]?.weight ?? 0), 0) / total;
 
@@ -326,7 +366,13 @@ function search(
   const found: { record: Indexed; item: Indexed['parts'][number]; at: number; score: number }[] =
     [];
   for (const record of texts) {
-    if (!among(record)) continue;
+    // A section whose title speaks of leases is about the upstream.
+    const isUpstream = record.names.has(stemOf('lease'));
+    if (
+      !among(record) ||
+      (isForAll && isUpstream && tokens.some(({ text }) => licensed.test(text)))
+    )
+      continue;
     const anywhere = values(record.all);
     if (sumOf(anywhere) < least) continue;
     const inTitle = values(record.names);
@@ -354,11 +400,11 @@ function search(
   const demand = demandOf(question);
   /** An event has its date in a field and not in its text. */
   const isDated =
-    demand === asksWhen || demand === asksHowLong || demand === isDay || demand === isAhead;
+    demand === asksWhen || demand === asksHowLong || demand === dayInText || demand === isAhead;
   const names = new Set(
     spansOf(question, 'entity').flatMap(({ value }) => [
       ...value.ids.map((id) => `${value.kind}/${id}`),
-      ...termsOf(value, context).map((id) => `term/${id}`),
+      ...termsOf(value, ctx).map((id) => `term/${id}`),
     ]),
   );
   const isPast = /\bwhen (did|was|were)\b/.test(wordsOf({ tokens }));
@@ -382,6 +428,14 @@ function search(
   const deniedBy = (text: string): number => {
     const verb = /\b(?:not|cannot|no)\b ?([a-z]*)/.exec(text)?.[1];
     return verb === undefined ? 0 : asked.has(stemOf(verb)) ? 5 : 1;
+  };
+  const isOther = (text: string) => {
+    const actor = actorIn(text);
+    return (
+      actor !== undefined &&
+      !actors[actor].test(spoken) &&
+      Object.values(actors).some((name) => name.test(spoken))
+    );
   };
   const heaviest = words.reduce(
     (most, word, index) => (word.weight > (words[most]?.weight ?? 0) ? index : most),
@@ -432,10 +486,17 @@ function search(
     );
     const final =
       score -
-      (isMet ? 0 : isShare ? worth.demand / 2 : worth.demand) +
+      (isMet
+        ? 0
+        : isShare
+          ? worth.demand / 2
+          : demand === daysToDecide
+            ? worth.days
+            : worth.demand) -
+      (isOther(text) ? worth.actor : 0) +
       (demand === inPercent ? worth.rates * (text.match(/\d%/g)?.length ?? 0) : 0) +
       (demand && isAdmitted ? worth.honest : 0) -
-      (from < at ? worth.leaning : 0) -
+      (from < at ? (demand === daysToDecide ? 2 : 1) * worth.leaning : 0) -
       (isOver.test(item.sentences[at + 1] ?? '') ? worth.over : 0) -
       (pairs.length ? (worth.phrase * apart.length) / pairs.length : 0) +
       (isNamed(record)
@@ -478,7 +539,10 @@ function search(
             // "When is the NNPC result due": a name alone says nothing about the date.
             words.every(({ index }) => inBody.has(index)) ||
             (missing.length > 0 && !(record.kind === 'event' && inTitle.some(Boolean))))),
-      isClear: words.some((word, index) => inTitle[index] && word.weight >= telling),
+      isClear:
+        // Nothing but the days of a regulator is the answer to how long it has.
+        (demand === daysToDecide && isMet && !missing.length) ||
+        words.some((word, index) => inTitle[index] && word.weight >= telling),
     });
   }
   /** The paragraph that says most of what the question and a sentence of the summary say. */

@@ -226,14 +226,10 @@ export function workingOf(
 }
 
 /** The same for several months, where the view shows the measure in its own unit. */
-export const workingsOf = (
-  view: SeriesView,
-  months: readonly string[],
-  context: Context,
-): Block[] =>
-  context.measures.get(view.measure.id) === view
+export const workingsOf = (view: SeriesView, months: readonly string[], ctx: Context): Block[] =>
+  ctx.measures.get(view.measure.id) === view
     ? months.flatMap((month) =>
-        workingOf(view.measure, month, context).map((block) => ({
+        workingOf(view.measure, month, ctx).map((block) => ({
           ...block,
           label: `How ${formatPeriod(month)} is worked out`,
         })),

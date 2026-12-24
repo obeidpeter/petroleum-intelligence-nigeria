@@ -59,13 +59,13 @@ export function overall(
 export function overallFor(
   view: SeriesView,
   months: readonly string[],
-  context: Pick<Context, 'measures'>,
+  ctx: Pick<Context, 'measures'>,
   how?: 'mean' | 'sum',
   asked?: string,
 ): (part: readonly string[]) => Calculation {
   const unit = asked && totalIn(sumVolume(view, months), asked).unit;
   return (part) => {
-    const result = overall(view, part, context, how);
+    const result = overall(view, part, ctx, how);
     return unit ? totalIn(result, unit) : result;
   };
 }

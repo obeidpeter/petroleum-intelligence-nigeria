@@ -12,13 +12,13 @@ import type { Request } from './read.ts';
 /** The subject behind such a refusal. The reply gives its own reason, so it works without it. */
 const unknownId = 'undefined-term';
 
-export function unknownReply(request: Request, context: Context): Reply | undefined {
+export function unknownReply(request: Request, ctx: Context): Reply | undefined {
   const { question, terms, isExplicit, isWhatIs, phrase, tail } = request;
   if (!(isExplicit || isWhatIs) || !phrase.some(saysSomething)) return undefined;
   const { spans } = question;
   /** "The API gravity of Bonny Light": both are explained, and the value is not given. */
   const isValue = isWhatIs && terms.length > 1;
-  const [best] = passagesFor(question, context);
+  const [best] = passagesFor(question, ctx);
   const isAsked = (index: number) => isValue || phrase.some((token) => token.index === index);
   if (best && stepFor(best, question) !== undefined && !best.missing.some(isAsked))
     return undefined;
@@ -43,7 +43,7 @@ export function unknownReply(request: Request, context: Context): Reply | undefi
         measures: [],
         periods: [],
         entities: [],
-        ...(context.data.topics.some(({ id }) => id === unknownId) ? { topic: unknownId } : {}),
+        ...(ctx.data.topics.some(({ id }) => id === unknownId) ? { topic: unknownId } : {}),
       },
       blocks: [
         {
@@ -55,7 +55,7 @@ export function unknownReply(request: Request, context: Context): Reply | undefi
         },
       ],
       links: [
-        ...terms.flatMap(({ id }) => linkToRecord('term', id, context) ?? []),
+        ...terms.flatMap(({ id }) => linkToRecord('term', id, ctx) ?? []),
         { label: 'See the glossary', to: 'glossary' },
       ],
     },
