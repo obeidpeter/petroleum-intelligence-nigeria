@@ -321,7 +321,7 @@
       "id": "lpg-filling-plant",
       "title": "LPG filling plant approval, only if you fill cylinders",
       "authority": "NMDPRA",
-      "text": "A plant that fills cylinders needs approvals of its own: a licence to establish, a licence to construct and a licence to operate.",
+      "text": "A plant that fills cylinders needs separate approvals: a licence to establish, a licence to construct and a licence to operate.",
       "order": 6,
       "optional": true,
       "apply": "https://ags.nmdpra.gov.ng/Home/",

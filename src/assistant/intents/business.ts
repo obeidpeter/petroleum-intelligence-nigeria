@@ -142,6 +142,7 @@ const meanings = [
   'refill fill',
   'report notify',
   'separate same different',
+  'version prototype',
 ].map((line) => line.split(' ').map(stemOf));
 const byStem = new Map(meanings.flatMap((stems) => stems.map((stem) => [stem, stems[0] ?? stem])));
 

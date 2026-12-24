@@ -10,6 +10,7 @@ import { textBlock } from '../../respond/blocks.ts';
 import { linksToNamed, nameOf } from '../../respond/links.ts';
 import { sentencesOf, stateText, upperFirst } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
+import { examplesFor } from '../../taggers/topics/index.ts';
 import { confidence } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
 import { asksForCause, explainChange, readChange } from './causes.ts';
@@ -120,6 +121,7 @@ function refusal(
   });
   const details = detailsOf(question, context);
   const assets = assetsIn(question, context);
+  const examples = ordered.flatMap((topic) => examplesFor(topic, context.data));
   return {
     kind: 'not_covered',
     title: lines.join('. '),
@@ -136,9 +138,11 @@ function refusal(
       ...ordered.map((topic) =>
         textBlock(topics.length > 1 ? labelOf(topic) : 'Why', topic.reason),
       ),
+      ...examples.map(({ example = '' }) => textBlock('What the site has', example)),
       ...assets.map((asset) => textBlock(asset.name, factsOf(asset))),
       ...notAnswered(question, wordsAbout(question)),
     ],
+    cites: examples.flatMap(({ cites }) => cites),
     links: [...topics.flatMap(({ nearest }) => nearest), ...linksToNamed(question, context)],
   };
 }

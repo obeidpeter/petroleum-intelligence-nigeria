@@ -83,7 +83,10 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
     /[₦%]|US\$|\bprison\b/,
   ],
   [/\bmean(s|ing)?\b|\bstands? for\b/, /\b(means?|is (a|an|the)|short for|called)\b/],
-  [/\bwhat\b.*\b(need|require|requirements?)\b/, /\b(must|needs?|includes?|requires?|at least)\b/],
+  [
+    /\b(what|which)\b.*\b(need|require|requirements?)\b/,
+    /\b(must|needs?|includes?|requires?|at least)\b/,
+  ],
   [/^must\b|\bhave to\b/, /\b(must|requires?|required)\b/],
   [/\bwho (can|may)\b/, /\b(qualif(y|ies)|compan(y|ies)|applicants?|holders?|anyone)\b/i],
   [/^(can|may|could)\b/, allows],
@@ -98,8 +101,11 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
     /\b(\d+|NNPC|Limited|largest) (\w+ )?(companies|company|operators|sellers|suppliers)\b|\bLimited\b/,
   ],
 ];
-const asksNow = /\b(now|currently|today|still)\b/;
-const tellsNow = /\b(now|since|from [\w ]*20\d\d|no longer|not yet)\b/i;
+const asksNow = /\b(now|current(ly)?|today|still|(latest|newest)(?! (date|day|i|we|you)\b))\b/;
+const tellsNow = new RegExp(
+  `\\b(now|since|from [\\w ]*20\\d\\d|for (${monthNames}) 20\\d\\d|no longer|not yet)\\b`,
+  'i',
+);
 /** "This guide does not give a rate" answers a question about the rate better than another figure. */
 const isHonest = (sentence: string) =>
   /\b(this (site|guide)|it|they|guidelines|documents) (do(es)? not (give|state|show|repeat)|shows? no|gives? no|ha(s|ve) no)\b/i.test(

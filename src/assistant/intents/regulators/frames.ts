@@ -179,7 +179,10 @@ const describe: Reader = ({
           'stands for',
           termOf(body) || own,
         ]
-      : [(isRegulator ? verdict : '') + sentenceAbout(body, context), isRegulator ? 'is' : 'does'];
+      : [
+          (isRegulator ? verdict : '') + sentenceAbout(body, context, text),
+          isRegulator ? 'is' : 'does',
+        ];
   return {
     // What a name means is a matter for the glossary, and the guide has more on the Minister.
     score:

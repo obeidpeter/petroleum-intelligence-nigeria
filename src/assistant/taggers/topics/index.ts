@@ -99,8 +99,10 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
     if (hasNames) tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
     // A pattern costs most when it runs for the first time, so this one waits until it is needed.
     if (!tokens || (not && sentence.text.search(not) >= 0)) continue;
-    if (!(exceptMonths && hasMonth(exampleOf(topic, data), sentence.text)))
-      found.push({ id, tokens });
+    const isExample = examplesFor(topic, data).some(({ example = '' }) =>
+      hasMonth(example, sentence.text),
+    );
+    if (!(exceptMonths && isExample)) found.push({ id, tokens });
   }
   // A subject without an entry in subjects.ts has only its names.
   for (const name of named)
@@ -108,12 +110,11 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
   return found;
 }
 
-/** The examples in the glossary that a subject leads to, with the one month that the site covers. */
-const exampleOf = ({ nearest }: Entity.Topic, { glossary }: SiteData): string =>
-  glossary
-    .filter(({ id }) => nearest.some(({ to }) => to === `glossary/${id}`))
-    .map(({ example }) => example)
-    .join(' ');
+/** The terms that a subject leads to, whose example has the one month that the site covers. */
+export const examplesFor = ({ nearest }: Entity.Topic, { glossary }: SiteData): Entity.Term[] =>
+  glossary.filter(
+    ({ id, example }) => example && nearest.some(({ to }) => to === `glossary/${id}`),
+  );
 
 /** Whether an example is about the month that the text asks about, "November 2026". */
 const hasMonth = (example: string, text: string) =>

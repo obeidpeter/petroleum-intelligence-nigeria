@@ -1,6 +1,7 @@
 // What the records say about single figures: whether an amount is right, whether a figure was
 // revised, and whether the parts of a total add up to it.
 import { convert, digitsFor } from '../../../shared/conversion.ts';
+import { formatNumber } from '../../../shared/format.ts';
 import type { Measure } from '../../../shared/measures.ts';
 import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import { isWithin } from '../../../shared/tolerance.ts';
@@ -10,6 +11,7 @@ import { add, point, viewIn } from '../../engine/index.ts';
 import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
 import { figure, listOf, resultText, upperFirst } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
+import { differ, pairOf } from './differ.ts';
 import { also, passagesOn } from './passages.ts';
 import { monthsOf, replyTo, subjectOf } from './reply.ts';
 import { withoutFigure } from '../uncovered/missing.ts';
@@ -24,11 +26,16 @@ function unitMeant({ value, unit }: WrittenAmount, { unit: own, quantity }: Meas
   return own.startsWith(`${unit}/`) || convert(1, daily, own) === 1 ? own : daily;
 }
 
-/** People round to what they can remember, but nobody calls 1.72 million "2 million". */
-function verdictOn({ value, decimals }: WrittenAmount, right: number): string {
+/**
+ * People round to what they can remember, but nobody calls 1.72 million "2 million". A figure is
+ * rounded as the site prints it, with `digits`: toFixed() makes 1,697.04 of 1,697.045.
+ */
+function verdictOn({ value, decimals }: WrittenAmount, right: number, digits = 9): string {
   const share = Math.abs(value / right - 1);
   if (share < 1e-6) return 'Yes';
-  return share < 0.04 && Number(right.toFixed(decimals)) === value ? 'Yes, rounded' : 'No';
+  const isRounded = formatNumber(right, decimals) === formatNumber(value, decimals);
+  if (share >= 0.04 || !isRounded) return 'No';
+  return decimals < digits ? 'Yes, rounded' : 'Yes';
 }
 
 /** "Did Nigeria produce 1.8 million barrels a day in June?" */
@@ -46,7 +53,11 @@ export function claim(
   const value = asked?.points.get(month)?.value;
   if (!asked || value === undefined) return null;
 
-  const verdict = verdictOn(amount, value);
+  const verdict = verdictOn(amount, value, asked.measure.digits);
+  // The amount can be the reconciled figure, which the annual report has.
+  const [, other = 0] = pairOf(view, month, context);
+  if (verdict === 'No' && verdictOn(amount, convert(other, measure.unit, unit) ?? 0) !== 'No')
+    return differ({ view, time: month, isChoice: false }, context);
   const said = figure(amount.value, unit, amount.decimals);
   const published = resultText(point(view, month));
   const answer = resultText(point(asked, month));

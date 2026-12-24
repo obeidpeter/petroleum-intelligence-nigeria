@@ -9,7 +9,7 @@ import { linksToNamed } from '../../respond/links.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { confidence } from '../confidence.ts';
-import { differ, isBank, overview, pair } from './differ.ts';
+import { differ, isBank, overview, pair, pairOf } from './differ.ts';
 import { balance, claim, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
 
@@ -167,7 +167,9 @@ export function readRequest(
         const { note = '', revisionNote = '' } = view.points.get(about) ?? {};
         const written = formatNumber(amount.value, amount.decimals);
         // "Were 42 rigs active in August 2025?" One file has 41, and another one has 42.
-        if (isNews || says(note, written))
+        // The title of that reply has the figures of both publications next to each other.
+        const isPair = from === 'report' && pairOf(view, about, context).length === 2;
+        if (isNews || isPair || says(note, written))
           return () => differ({ view, time: about, from, isChoice: false }, context);
         // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
         if (!isOurs) return undefined;

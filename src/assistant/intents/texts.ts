@@ -55,6 +55,13 @@ function leansBack(sentence: string): boolean {
   return before !== undefined && !hasOwnName.test(before);
 }
 
+/**
+ * "NUPRC's documents do not agree on ..." says how sure a fact is and not what it is about. A
+ * question about the documents of an applicant would find each of these sentences.
+ */
+const wordsOfSentence = (sentence: string): ReadonlySet<string> =>
+  stemsOf(sentence.replace(/^\w+’s documents (?:also )?(?:do not agree|differ)\b/, ''));
+
 const partOfText = (text: string, cites: readonly Cite[]): Part => ({
   sentences: splitSentences(text),
   cites,
@@ -129,7 +136,7 @@ export const library = oncePer((context: Context) => {
     const scope = stemsOf(guideName(record, context));
     const names = union([new Set(title), scope]);
     const indexed = parts.map((item) => {
-      const words = item.sentences.map(stemsOf);
+      const words = item.sentences.map(wordsOfSentence);
       const starts: number[] = [];
       item.sentences.forEach((sentence, at) =>
         starts.push(at && leansBack(sentence) ? (starts[at - 1] ?? 0) : at),

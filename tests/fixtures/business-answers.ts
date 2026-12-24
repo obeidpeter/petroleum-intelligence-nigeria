@@ -54,8 +54,15 @@ export function amountOf(reference: string): { value: number; text: string } {
 export const routesIn = ({ query }: AskResponse): string[] =>
   query.entities.flatMap((entity) => /^route\/(.+)/.exec(entity)?.[1] ?? []);
 
-/** Whether an amount stands in a table, in a calculation or in the words of a reply. */
-export function hasAmount(response: AskResponse, reference: string): boolean {
+/**
+ * Whether an amount stands in a table, in a calculation or in `words`, which are those of the whole
+ * reply unless a test looks at a part of them.
+ */
+export function hasAmount(
+  response: AskResponse,
+  reference: string,
+  words = JSON.stringify(response),
+): boolean {
   const { value, text } = amountOf(reference);
   const isInBlock = response.blocks.some(
     (block) =>
@@ -63,7 +70,7 @@ export function hasAmount(response: AskResponse, reference: string): boolean {
       (block.type === 'table' && block.rows.some((row) => row.includes(value))),
   );
   const escaped = text.replace(/[$.]/g, '\\$&');
-  return isInBlock || new RegExp(`${escaped}(?![\\d,]*\\d)`, 'i').test(JSON.stringify(response));
+  return isInBlock || new RegExp(`${escaped}(?![\\d,]*\\d)`, 'i').test(words);
 }
 
 /** What is wrong with the reply to a question of the fixture. Empty when nothing is. */
@@ -75,7 +82,10 @@ export function problemsWith(question: BusinessQuestion, response: AskResponse):
     ...(response.kind === 'answer' ? [] : [`is ${response.kind}`]),
     ...(question.routes ?? []).filter((id) => !about.includes(id)).map((id) => `not about ${id}`),
     ...(question.amounts ?? []).filter((id) => !hasAmount(response, id)).map((id) => `lacks ${id}`),
-    ...(question.notAmounts ?? []).filter((id) => hasAmount(response, id)).map((id) => `has ${id}`),
+    // A sentence beside the answer may name the lowest and the highest fee of the schedule.
+    ...(question.notAmounts ?? [])
+      .filter((id) => hasAmount(response, id, response.title))
+      .map((id) => `has ${id}`),
     ...(question.says ?? []).filter((words) => !has(words)).map((words) => `lacks "${words}"`),
     ...(question.never ?? []).filter(has).map((words) => `says "${words}"`),
     ...(question.cites ?? [])

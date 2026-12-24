@@ -92,7 +92,7 @@ const otherWords = [
   'community host',
   'vandalise vandalism sabotage damage',
   'destroy damage vandalism',
-  'money fund contribution',
+  'money fund contribution account',
   'pay tax charge',
   'currency dollars naira',
   'bonus offer',

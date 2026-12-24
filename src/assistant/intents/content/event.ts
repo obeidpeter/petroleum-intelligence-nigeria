@@ -74,6 +74,22 @@ const eventNotes = (event: Entity.Event): string[] => [
     : []),
 ];
 
+/**
+ * A task of a licensing round has a day on which it opens and a day on which it closes. "When does
+ * registration open?" asks for the first one, and "is registration still open?" for the last one.
+ */
+function stepAskedFor(event: Entity.Event, question: TaggedQuestion, { data }: Context) {
+  const { round, task } = event;
+  const text = wordsOf(question);
+  const wantsFirst = /^when\b.*\b(opens?|starts?|begins?)\b/.test(text);
+  const wantsLast = /\b(still|closed|over)\b|\bopen$/.test(text);
+  if (!round || !task || !(wantsFirst || wantsLast)) return event;
+  const steps = data.calendar
+    .filter((it) => it.round === round && it.task === task)
+    .sort((a, b) => ((a.date ?? '') < (b.date ?? '') ? -1 : 1));
+  return steps.at(wantsFirst ? 0 : -1) ?? event;
+}
+
 /** Every event with the name that the question uses, the next one first. */
 export function eventReply(
   question: TaggedQuestion,
@@ -84,7 +100,8 @@ export function eventReply(
   const { data, now } = context;
   const score = stepFor(passage, question);
   const ids = sharedNames(question, passage) ?? alike.map(({ record }) => record.id);
-  const named = data.calendar.filter(({ id }) => ids.includes(id));
+  const found = data.calendar.filter(({ id }) => ids.includes(id));
+  const named = [...new Set(found.map((event) => stepAskedFor(event, question, context)))];
   const events = named
     .map((event) => ({ event, day: nextDates(event, now)[0]?.lastSafeDay ?? '9999' }))
     .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
@@ -174,7 +191,7 @@ const textsOf = ({ record }: Passage) => record.parts[0]?.sentences ?? [];
 
 /** Words that ask about a date. */
 const timing =
-  /^(when|deadline|deadlines|due|date|day|days|next|last|latest|still|open|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
+  /^(when|deadline|deadlines|due|date|day|days|next|last|latest|still|open|closed|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
 
 /** "Royalty return" is monthly and yearly. Both are shown, unless a word of the question decides. */
 function sharedNames(question: TaggedQuestion, { record }: Passage): readonly string[] | undefined {

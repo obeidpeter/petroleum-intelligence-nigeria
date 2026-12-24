@@ -72,7 +72,8 @@ export const linesOf = oncePer((data: SiteData): readonly Line[] =>
           [
             label,
             cost?.basis === 'quote' ? cost.id.replaceAll('-', ' ') : '',
-            fee?.row.item,
+            // "Per litre or barrel equivalent" is how it is counted, and no fee for a barrel.
+            fee?.row.item.replace(/, per .*/, ''),
             fee && subjects[fee.table.id],
             permit && feesOf(permit).length < 5 ? permit.title : '',
             cost?.basis === 'quote' ? cost.note : '',

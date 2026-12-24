@@ -103,10 +103,17 @@ export const bodiesIn = (sentence: string): string[] => [
   ),
 ];
 
-/** What a body is and does, in one sentence: from the glossary, or from the table above. */
-export function sentenceAbout({ id, name, term }: Body, { data }: Context): string {
+/**
+ * What a body is and does, in one sentence: from the glossary, or from the table above. "What does
+ * FRSC do for tankers?" also gets the sentence of the glossary that names them.
+ */
+export function sentenceAbout({ id, name, term }: Body, { data }: Context, asked = ''): string {
   const definition = data.glossary.find((item) => item.id === term)?.definition;
-  return (
-    definition?.split(/\.(?: |$)/)[0] ?? `The ${name} (${id.toUpperCase()}) ${roles[id]?.does}`
+  const own = `The ${name} (${id.toUpperCase()}) ${roles[id]?.does}`;
+  const [first = own, ...others] = definition?.split(/\.(?: |$)/) ?? [];
+  const words = (/\bfor (.+)/.exec(asked)?.[1]?.match(/\w{5,}/g) ?? []).filter(
+    (word) => !first.includes(word),
   );
+  const more = others.find((sentence) => words.some((word) => sentence.includes(word)));
+  return more ? `${first}. ${more}` : first;
 }

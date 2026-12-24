@@ -252,11 +252,11 @@ export function explainChange(asked: ChangeAsked, context: Context): Draft {
     ...refused,
     title: isWrong
       ? isComparison
-        ? `${upperFirst(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}. It ${verbs[direction]}`
-        : `${upperFirst(name)} ${denial} ${place}. It ${verbs[direction]}`
+        ? `${upperFirst(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}, but ${verbs[direction]}`
+        : `${upperFirst(name)} ${denial} ${place}, but ${verbs[direction]}`
       : level && level !== direction
         ? `This site has no reason for the level of ${name} in ${formatPeriod(to)}`
-        : `${said}. ${note && /gives no reason/.test(note) ? 'The source gives no reason' : 'This site has no reason for it'}`,
+        : `${said}. ${note && /gives no reason|does not say why/.test(note) ? 'The source gives no reason' : 'This site has no reason for it'}`,
     query: { ...query, ...(topic ? { topic: topic.id } : {}) },
     blocks: [...happened, ...(topic ? [textBlock('Why', reasonFor(topic.reason, asked))] : [])],
     links: (topic?.nearest ?? []).filter(
@@ -289,7 +289,7 @@ function explainYears(
     title: !direction
       ? `No average of ${name} for ${earlier.value === null ? years[0] : years[1]}`
       : isWrong
-        ? `The average of ${name} ${denials[claimed].change} ${time}. It ${verbs[direction]}`
+        ? `The average of ${name} ${denials[claimed].change} ${time}, but ${verbs[direction]}`
         : `The average of ${name} ${verbs[direction]} ${time}. This site has no reason for it`,
     reading: `Why the average of ${name} changed ${time}.`,
     query: {

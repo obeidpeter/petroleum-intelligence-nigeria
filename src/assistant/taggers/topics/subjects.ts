@@ -58,7 +58,8 @@ const facts =
 
 /** The special subject comes before the general one, which cannot use the same words again. */
 export const subjects: readonly Subject[] = [
-  { id: 'off-topic', ways: [], always: true },
+  // The old names of the electricity company. The site search finds the gas-fired plants with them.
+  { id: 'off-topic', ways: ['nepa|phcn'], always: true },
   // Nothing but a price is cheap, whatever else is said about the product.
   {
     id: 'fuel-prices',
@@ -244,7 +245,8 @@ export const subjects: readonly Subject[] = [
   {
     id: 'opec-quota',
     ways: ['(opec )?quota & <month>|<year>|year|month|time|met|meet|comply|exceed'],
-    not: 'who|set|include',
+    // The example of the glossary is for the latest month.
+    not: 'who|set|include|what _2 current _1 quota|what _3 quota _2 now',
     exceptMonths: true,
   },
   {

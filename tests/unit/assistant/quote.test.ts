@@ -67,8 +67,10 @@ test('a permit does not speak of fees shown next to it', () => {
 test('a document says what it covers when it is about certain years', () => {
   const dated = known(sources.find(({ period }) => /^\d{4}$/.test(period ?? '')));
   assert.match(read(`sources/${dated.id}`).text, new RegExp(`It covers ${dated.period}\\.$`));
-  const page = known(sources.find(({ period }) => period && !/\d/.test(period)));
-  assert.equal(read(`sources/${page.id}`).text, `${page.title}.`);
+  const months = known(sources.find(({ period }) => /^\w+ \d{4} to \w+ \d{4}$/.test(period ?? '')));
+  assert.ok(read(`sources/${months.id}`).text.endsWith(` It covers ${months.period}.`));
+  const round = known(sources.find(({ period }) => period === '2026 licensing round'));
+  assert.equal(read(`sources/${round.id}`).text, `${round.title}.`);
 });
 
 test('a line of a table of fees has its amount and its place', () => {

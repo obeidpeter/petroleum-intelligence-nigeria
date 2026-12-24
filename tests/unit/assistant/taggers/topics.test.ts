@@ -131,9 +131,9 @@ test('a word that the question before needs belongs to it', () => {
 });
 
 test('the quota of a month that the site has is no topic', () => {
-  const reason = data.topics.find(({ id }) => id === 'opec-quota')?.reason ?? '';
-  const [, month, year] = /([A-Z][a-z]+) (20\d\d)/.exec(reason) ?? [];
-  assert.ok(month && year, 'the reason names a month');
+  const example = data.glossary.find(({ id }) => id === 'opec-quota')?.example ?? '';
+  const [, month, year] = /([A-Z][a-z]+) (20\d\d)/.exec(example) ?? [];
+  assert.ok(month && year, 'the example of the glossary names a month');
   assert.deepEqual(topicsOf(`What was the OPEC quota in ${month} ${year}?`), []);
   assert.deepEqual(topicsOf(`What was the OPEC quota in ${month} ${Number(year) - 1}?`), [
     'opec-quota',

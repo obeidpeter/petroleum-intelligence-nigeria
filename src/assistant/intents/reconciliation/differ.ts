@@ -124,7 +124,7 @@ export function differ(asked: Differing, context: Context): Draft {
 }
 
 /** The figure of the monthly table and the one of the annual report, for a month or a year. */
-function pairOf({ measure: { id } }: SeriesView, time: string, context: Context): number[] {
+export function pairOf({ measure: { id } }: SeriesView, time: string, context: Context): number[] {
   const [year = '', month] = time.split('-');
   const label = `${month ? monthNames[Number(month) - 1] : 'Year'} ${year}`;
   const row = rowsOf(reconciled, context).find((own) => own.month === label) ?? {};
