@@ -1130,7 +1130,7 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
   change<Entity.Site>(files, 'site.json', (site) => (site.checkedOn = '2026-04-02'));
   gas((series) =>
     series.observations.push(
-      { period: '2025-04', value: null, status: 'not_yet_published' },
+      { period: '2025-04', value: null, status: 'missing' },
       { period: '2025-05', value: 230, status: 'reported' },
     ),
   )(files);
@@ -1138,6 +1138,16 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
     'site.json, checkedOn: 2026-04-02 is in the future',
   ]);
   assert.deepEqual(problemsOf(files, '2026-04-02'), []);
+});
+
+test('a month before the newest figure was skipped and is not still to come', () => {
+  const files = makeFiles();
+  gas((series) => Object.assign(row(series, 1), { value: null, status: 'not_yet_published' }))(
+    files,
+  );
+  const problem =
+    'series/gas.json, 2025-02: is still to come, but 2025-03 has a figure; a month that was skipped is "missing"';
+  assert.ok(problemsOf(files).includes(problem), problemsOf(files).join('\n'));
 });
 
 test('dates that lie ahead are not limited', () => {

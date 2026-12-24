@@ -14,7 +14,7 @@
       ]
     },
     {
-      "text": "November and December 2025 are printed as zero, and the sheets for those months are empty. The site shows them as not yet published, not as zero rigs.",
+      "text": "November and December 2025 are printed as zero, and the sheets for those months are empty. The site shows them as months without a usable figure, not as zero rigs.",
       "cites": [
         {
           "source": "nuprc-rig-disposition"

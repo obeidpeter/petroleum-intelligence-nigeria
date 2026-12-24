@@ -54,14 +54,14 @@
     {
       "period": "2025-11",
       "value": null,
-      "status": "not_yet_published",
-      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+      "status": "missing",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count."
     },
     {
       "period": "2025-12",
       "value": null,
-      "status": "not_yet_published",
-      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+      "status": "missing",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count."
     },
     { "period": "2026-01", "value": 40, "status": "reported", "release": "nuprc-rigs-2026-03" },
     {

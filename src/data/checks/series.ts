@@ -1,3 +1,4 @@
+import { latestPeriod } from '../../shared/freshness.ts';
 import { periodRange } from '../../shared/periods.ts';
 import type { Series } from '../schema.ts';
 import { checkUnique, fileOf, type Ids, type Parsed, type Report } from './shared.ts';
@@ -36,12 +37,13 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     const file = fileOf('series', series);
     const figures = series.observations.filter((row) => row.value !== null);
     const usesReleases = figures.some((row) => row.release !== undefined);
+    const newest = latestPeriod(series.observations) ?? '';
     if (figures.length && !usesReleases && site && !site.awaitingRelease?.includes(series.id))
       report(file, 'observations', 'the figures name no release; load them from their file');
     const seen = new Set<string>();
     let previous = '';
     let published: number | undefined;
-    for (const { period, value, note, release: id } of series.observations) {
+    for (const { period, value, status, note, release: id } of series.observations) {
       if (seen.has(period)) report(file, period, 'the month appears twice');
       else if (period < previous) report(file, period, 'the months are not in order');
       else if (previous)
@@ -49,6 +51,12 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
           report(file, absent, 'the month is not listed; add it with the value null');
       seen.add(period);
       previous = period;
+      if (status === 'not_yet_published' && period < newest)
+        report(
+          file,
+          period,
+          `is still to come, but ${newest} has a figure; a month that was skipped is "missing"`,
+        );
       if (value === null) continue;
 
       if (site && period > site.checkedOn.slice(0, 7))
