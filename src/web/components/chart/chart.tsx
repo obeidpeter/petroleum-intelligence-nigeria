@@ -255,7 +255,7 @@ function Readout({ figures: { periods, measures }, index, width }: ReadoutProps)
         )}
       </p>
       {measures.map((measure) => {
-        const { id, name, line, noLine, months } = measure;
+        const { id, shortName, line, noLine, months } = measure;
         const month = months[index];
         return (
           <p key={id}>
@@ -270,7 +270,7 @@ function Readout({ figures: { periods, measures }, index, width }: ReadoutProps)
             )}
             <span>
               {!noLine && <LineKey line={line} />}
-              {name}
+              {shortName}
             </span>
           </p>
         );

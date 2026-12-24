@@ -11,7 +11,7 @@ interface Month {
   status: string;
 }
 interface Series {
-  name: string;
+  shortName: string;
   observations: Month[];
 }
 
@@ -186,7 +186,6 @@ test('the picture follows the width of the page, and the size of its text stays'
 }) => {
   test.skip(isPhone(page), 'The width of a phone does not change');
   const { picture } = await openChart(page);
-  const { name } = crude;
   for (const width of [1300, 800, 500, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await expect
@@ -204,7 +203,7 @@ test('the picture follows the width of the page, and the size of its text stays'
     ).toBe('12px');
   }
   // On a narrow screen the readout says which line is which.
-  await expect(page.locator('#lines .chart-readout')).toContainText(name);
+  await expect(page.locator('#lines .chart-readout')).toContainText(crude.shortName);
 });
 
 test('the file has every month with its exact figure and status', async ({ page }) => {
