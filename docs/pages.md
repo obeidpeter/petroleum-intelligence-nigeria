@@ -373,7 +373,7 @@ npm run check
 
 `typecheck` and `lint` also write the lists of pages, so run one of them after you add a folder. `E2E_PORT=4300` sets the port of the browser tests, for when several people test on one machine.
 
-Then look at every state at 1440, 1024, 768, 390 and 320 px, in both themes, without JavaScript, with text at 200% and on paper.
+Then look at every state at 1440, 1024, 768, 390 and 320 px, in both themes, without JavaScript, with text at 200% and on paper. The site uses the font of the reader's system, so also look with a wide one: DejaVu Sans, which the checks on GitHub use, takes about a seventh more room than Arial.
 
 ## Limits
 

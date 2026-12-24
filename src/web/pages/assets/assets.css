@@ -25,7 +25,7 @@
 }
 @media (max-width: 44.999em), (pointer: coarse) {
   .assets-alone a {
-    padding-block: 13px;
+    padding-block: 14px;
   }
   .assets-all a,
   .assets-side-more a {

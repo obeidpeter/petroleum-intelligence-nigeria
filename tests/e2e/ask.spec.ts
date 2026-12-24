@@ -262,13 +262,23 @@ test('a question that is empty or too long stays in the field with the reason', 
   page,
 }) => {
   await openAsk(page);
+  const reason = 'Type a question first.';
+  // The line is empty for a moment only, so the page itself notes what it said.
+  const said = await status(page).evaluateHandle((line) => {
+    const texts = [line.textContent];
+    new MutationObserver(() => {
+      if (line.textContent !== texts[texts.length - 1]) texts.push(line.textContent);
+    }).observe(line, { childList: true, characterData: true, subtree: true });
+    return texts;
+  });
   // The focus does not move, so the reason is said aloud, and once more when it is still true.
+  const texts: string[] = [];
   for (const empty of ['', ' ', '\u200b']) {
     await ask(page, empty);
     await expect(field(page)).toHaveAttribute('aria-invalid', 'true');
     await expect(field(page)).toBeFocused();
-    await expect(status(page)).toHaveText('');
-    await expect(status(page)).toHaveText('Type a question first.');
+    texts.push('', reason);
+    await expect.poll(() => said.jsonValue()).toEqual(texts);
   }
   const long = 'why '.repeat(120);
   await ask(page, long);

@@ -4,9 +4,9 @@
   border-bottom: 1px solid var(--rule);
   background: var(--paper);
 }
+/* the search gives way first, so that the pages stay in one row with a wide font */
 .header-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: center;
   column-gap: var(--s5);
   min-height: 3.5rem;
@@ -32,6 +32,9 @@
 }
 
 /* it wraps when the reader has made the text larger */
+.header-nav {
+  flex: 1 1 auto;
+}
 .header-nav ul {
   display: flex;
   flex-wrap: wrap;
@@ -56,11 +59,14 @@
 
 .header-tools {
   display: flex;
+  /* so much that not even a fraction of a pixel is taken from the pages */
+  flex: 0 1000000 auto;
   align-items: center;
   gap: var(--s2);
 }
 .header-find {
-  width: 14rem;
+  flex: 0 1 14rem;
+  min-width: 8rem;
 }
 .header-find-link {
   display: none;
@@ -139,9 +145,6 @@
 }
 
 @media (min-width: 90em) {
-  .header-row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
   .header-menu {
     display: none;
   }
@@ -157,13 +160,14 @@
     column-gap: var(--s4);
   }
   .header-find {
-    width: 12.75rem;
+    flex-basis: 12.75rem;
   }
 }
 
 /* two rows: name and Find, then the pages and Menu */
 @media (max-width: 62.499em) {
   .header-row {
+    display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 0;
   }

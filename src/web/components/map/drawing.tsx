@@ -88,10 +88,12 @@ export function Drawing(props: Props) {
     if (shape) return viewOf(boxOfState(shape));
     return viewOf(props.onPhone && matchMedia(phoneScreen).matches ? props.onPhone : home);
   };
+  const isUsual = useRef(false);
   const { now, drawn, glide, jump, stay } = useMovingView({
     size,
     zoom,
     start: () => readPlace(props.place ?? '') ?? usualView(),
+    usual: () => (isUsual.current ? usualView() : undefined),
     paint(view, base, isMoving) {
       const [x, y] = toScreen(view, size, [0, 0]);
       land.current?.setAttribute(
@@ -326,6 +328,10 @@ export function Drawing(props: Props) {
     if (!isFirst.current && (shape || !chosen))
       jump(shape ? viewOf(boxOfState(shape)) : viewOf(home));
   }, [state]);
+  // Not for a new size: that has another usual view, and this says whether the last one was shown.
+  useLayoutEffect(() => {
+    isUsual.current = isSame(drawn, usualView());
+  }, [drawn, chosen, state]);
   // The page keeps the place in the address, together with what is chosen.
   useEffect(() => {
     if (!isFirst.current) props.onMove?.(isSame(drawn, usualView()) ? '' : writePlace(drawn));

@@ -263,6 +263,27 @@ test('a press on the land of a state shows that state alone', async ({ page }) =
   expect(labels.reduce((sum, label) => sum + countIn(label), 0)).toBe(inState.length);
 });
 
+test('a map that changes its size still shows the whole state, and the address says no more', async ({
+  page,
+}) => {
+  const { id } = states.find((state) => state.id === 'borno') as (typeof states)[number];
+  await openMap(page);
+  await activate(page.getByRole('button', { name: 'Whole country', exact: true }));
+  await atRest(page);
+  await press(page, (await readView(page)).toScreen([12.3, 11.2]));
+  await expect(page).toHaveURL(`/map-trial?state=${id}`);
+  const before = await readView(page);
+  // A phone that is turned, or words below the map that take another line.
+  const { width, height } = page.viewportSize() ?? { width: 0, height: 0 };
+  await page.setViewportSize({ width: Math.round(width * (isPhone() ? 0.8 : 0.5)), height });
+  await expect.poll(async () => (await readView(page)).scale).toBeLessThan(before.scale);
+  await atRest(page);
+  await expect(page).toHaveURL(`/map-trial?state=${id}`);
+  await page.setViewportSize({ width, height });
+  await expect.poll(async () => (await readView(page)).scale).toBeCloseTo(before.scale, 1);
+  await expect(page).toHaveURL(`/map-trial?state=${id}`);
+});
+
 test('the address keeps the place, the scale and what is chosen', async ({ page }) => {
   await openMap(page);
   const { middle } = await readView(page);

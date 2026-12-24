@@ -169,6 +169,13 @@
     --s7: 48px;
   }
 }
+/* a phone with text of twice the size: a long word such as "November" still fits into a line */
+@media (max-width: 14em) {
+  :root {
+    --t-h1: 1.3125rem;
+    --t-lead: 1.375rem;
+  }
+}
 
 /* paper: always the light set, in points a printer can hold */
 @media print {

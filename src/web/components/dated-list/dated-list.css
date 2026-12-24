@@ -14,6 +14,10 @@
 .dated-list-when {
   font-variant-numeric: tabular-nums;
 }
+/* a narrow column breaks the line between two dates, and inside one only when it has no room */
+.dated-list-date {
+  display: inline-block;
+}
 .dated-list-time {
   display: block;
 }

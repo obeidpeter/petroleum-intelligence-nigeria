@@ -55,7 +55,7 @@ export const DatedList = ({ items, today }: Props) => (
       return (
         <li id={id} class={important ? 'dated-list-important' : undefined} key={id}>
           <p class="dated-list-when">
-            {describeWhen(when)}
+            <When when={when} />
             {time && <span class="dated-list-time">{time}</span>}
           </p>
           <div class="dated-list-entry">
@@ -112,13 +112,15 @@ const Links = ({ title, links = [], file }: DatedItem) =>
 
 const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text);
 
-function describeWhen(when: DatedItem['when']): string {
-  if (typeof when === 'string') return isDate(when) ? formatDate(when) : when;
-  // A narrow column breaks the line between the two dates, and not inside one.
-  return formatDateRange(when.date, when.endDate)
-    .split(' to ')
-    .map((date) => date.replaceAll(' ', '\u00a0'))
-    .join(' to ');
+function When({ when }: Pick<DatedItem, 'when'>) {
+  if (typeof when === 'string') return <>{isDate(when) ? formatDate(when) : when}</>;
+  const [first, last] = formatDateRange(when.date, when.endDate).split(' to ');
+  if (!last) return <>{first}</>;
+  return (
+    <>
+      <span class="dated-list-date">{first}</span> to <span class="dated-list-date">{last}</span>
+    </>
+  );
 }
 
 /** "in 23 days". A rule that says "before" has its last day earlier, and that is the day to know. */

@@ -29,11 +29,13 @@ interface Options {
   zoom: number;
   /** The view for a size, until the reader has moved the map. */
   start: () => View;
+  /** The usual view for a new size, when the last one showed the usual view for its own. */
+  usual: () => View | undefined;
   /** Puts what is drawn where it belongs now. It changes attributes and nothing else. */
   paint: (now: View, drawn: View, isMoving: boolean) => void;
 }
 
-export function useMovingView({ size, zoom, start, paint }: Options): MovingView {
+export function useMovingView({ size, zoom, start, usual, paint }: Options): MovingView {
   const latest = useRef({ size, paint });
   latest.current = { size, paint };
   const state = useRef<Moving | undefined>(undefined);
@@ -60,13 +62,15 @@ export function useMovingView({ size, zoom, start, paint }: Options): MovingView
     else paintNow();
   };
 
-  // A new size keeps the place in the middle, or shows the start again when nobody has moved it.
+  // A new size keeps the place in the middle, or shows the same part of the country again when that
+  // is all the map has shown.
   const { width, height } = size;
   const isFirst = useRef(true);
   useLayoutEffect(() => {
     if (!isFirst.current) {
       const scale = (own.now.scale * zoom) / own.zoom;
-      own.now = clamp(own.isMoved ? { ...own.now, scale } : start(), size);
+      const kept = (!own.isGliding && usual()) || { ...own.now, scale };
+      own.now = clamp(own.isMoved ? kept : start(), size);
       stop();
     }
     own.zoom = zoom;

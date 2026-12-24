@@ -28,7 +28,14 @@ export function Picker({ choices, chosen, onChange, onDone }: Props) {
   const [words, setWords] = useState('');
   const [explains, setExplains] = useState(false);
   useEffect(() => setIsLive(true), []);
-  useLayoutEffect(() => keepAbove(bar.current), [chosen]);
+  // The chip of a new measure may come after the measure itself, and it can move the list as well.
+  const last = useRef('');
+  useLayoutEffect(() => {
+    if (!root.current?.open) return;
+    const next = `${chosen.join()} ${root.current.offsetTop}`;
+    if (next !== last.current) keepAbove(bar.current);
+    last.current = next;
+  });
   const close = () => {
     if (root.current) root.current.open = false;
   };
