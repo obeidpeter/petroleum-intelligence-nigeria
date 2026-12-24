@@ -168,11 +168,12 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `CitedText`                                                                          | Paragraphs of a guide, each with its sources beside it                                                                                                                                      |
 | `Citation`, `CopyButton`                                                             | A citation to copy. A copy button with a text of another element                                                                                                                            |
 | `Downloads`                                                                          | Files of `/data/v1/`, with their sizes from `fileSize()`                                                                                                                                    |
+| `CostTable`                                                                          | Costs in groups that are never mixed, each with a sum that says what it leaves out                                                                                                          |
 | `Amount`, `AmountTotal`, `Steps`                                                     | Money, a sum that says what it leaves out, the steps of a business route                                                                                                                    |
 | `DatedList`                                                                          | Dates with what happens and the source, from `datedItems()` in `lib/dates.ts`                                                                                                               |
 | `LayerShape`, `LayerMark`, `LayerCounts`, `ShapeLegend`, `RecordEntry`, `RecordList` | Kinds of facilities, and a facility in a list                                                                                                                                               |
-| `LiveForm`, `FilterItem`                                                             | The filters of a list. `FilterBar` for fields in an island                                                                                                                                  |
-| `TextField`, `SelectField`, `CheckBox`, `CheckBoxes`                                 | Fields with a label. `number` for amounts, `problem` for what is wrong with the value                                                                                                       |
+| `LiveForm`, `FilterItem`                                                             | The filters of a list, or with `purpose="choices"` what a page is worked out for. `FilterBar` for fields in an island                                                                       |
+| `TextField`, `SelectField`, `CheckBox`, `CheckBoxes`                                 | Fields with a label. `number` for amounts, `hint` for what it is about, `problem` for what is wrong with it                                                                                 |
 | `Segmented`, `SegmentedLinks`                                                        | Two to four options of one thing, in an island or as links                                                                                                                                  |
 | `Chips`                                                                              | What is chosen, each with a way to take it out                                                                                                                                              |
 | `Button`, `LinkButton`, `TextButton`, `ButtonRow`                                    | An action, a link that looks like one, a small one in a text. One `main` button in a view at most                                                                                           |
@@ -238,6 +239,8 @@ It fills its place, so give the place a height, and `height: auto` on paper. `sh
 
 Only the list, the count and the notices are put in place. What else depends on a filter, such as a sentence above the list, goes into the element with the results.
 
+With `purpose="choices"` the same form changes a whole page, as on the page of a business: its texts, steps and sums stand in the element with the results. A group of boxes that begins with one ticked needs `otherwise={{ name, value }}` in `CheckBoxes`, which is sent when none is ticked. What an island keeps behind the "#" of the address stays there after a change.
+
 ## Islands
 
 Write one only for what a form or a link cannot do: a chart to point at, a map, a calculator. `glossary/converter.island.tsx` shows the usual shape, and the page places it by its folder and its name: `<Island of="glossary/converter" when="visible" props={…} />`.
@@ -278,6 +281,7 @@ export default (({ sources }) => ({
 - `citedSource(site, cite)` and `listedSource(site, cite)` in `lib/cites.ts` turn the `cites` of a record into what the components show. They also say when a link is dead, and a list leads to the page about each source.
 - `datedItem()` and `datedItems()` in `lib/dates.ts` turn events of the calendar into the entries of a `DatedList`, with the days on which an event comes round. The id of an event is on its first entry.
 - **What a page says about a measure** comes from `src/shared/`. `shownMeasures(site)` gives every measure as pages show it, with gas as a daily average, and `summarise(measure, today)` works out the rest: the newest figure, its changes, the lowest and highest month, the average of each year, the months without a figure and the notes. `words.ts`, `summary.ts`, `coverage.ts` and `freshness.ts` write it in words, and `breakDown()` in `parts.ts` splits a total. A missing month is never zero.
+- `authorityOf(site, name)` in `lib/authorities.ts` gives an authority its full name and the term that explains it. `termsOn(site, page)` in `lib/uses.ts` gives the terms that a page uses, and `addUp()` in `src/shared/costs.ts` adds amounts, with one sum for each currency.
 - Numbers, dates and money are written with `src/shared/format.ts` and `periods.ts`, never with `toFixed()` or `Intl`.
 - `today` comes from the request. Never ask the clock.
 - What the terms of a source do not allow is not in the data. Do not add it to a text.
@@ -302,7 +306,7 @@ return {
 - Plain English, short sentences, sentence case. No dashes between clauses, no exclamation marks, no praise.
 - The title of a page states the finding or names the thing. A label says what the reader gets, not how the page works.
 - Say what is not known and why: "Not stated" when no source gives it, "not published yet" when it will come. `describeMissing()` in `src/shared/words.ts` has a sentence for each reason.
-- Texts of the records are shown as they are. To shorten one, use `firstSentence()` or `shorten()` from `lib/text.ts`.
+- Texts of the records are shown as they are. To shorten one, use `firstSentence()` or `shorten()` from `lib/text.ts`. `paragraphsOf()` parts a long one.
 - The site is no official publication, and no page may sound like one.
 - Titles have at most 65 characters and descriptions 20 to 160. Both are different on every address. `toTitle()` and `toDescription()` cut what is too long.
 

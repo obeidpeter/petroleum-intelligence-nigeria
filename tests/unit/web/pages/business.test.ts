@@ -1,0 +1,293 @@
+// The pages about businesses as the worker writes them, for every way to answer the choices of every
+// route. business-plan.test.ts has the calculation behind them.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { startOptions, type Picked } from '../../../../src/shared/costs.ts';
+import { formatMoneyRange } from '../../../../src/shared/format.ts';
+import { planOf, type Plan, type Route } from '../../../../src/web/pages/business/plan.ts';
+import { tasksOf } from '../../../../src/web/pages/business/tasks.ts';
+import { openSite, type Element, type Page } from '../site.ts';
+import { everyPick } from './picks.ts';
+
+const site = await openSite();
+const { routes, fees, calendar } = site.data;
+
+/** Text without spaces: the page parts long texts of a record into paragraphs. */
+const letters = (text: string) => text.replace(/\s+/g, '');
+
+/** What a reader sees without opening anything. Only the longer lists of terms may be closed. */
+function visibleText(page: Page, selector = 'main'): string {
+  assert.equal(page.all('main details:not(#terms details)').length, 0);
+  return letters(page.text(selector));
+}
+
+// ---------- All businesses ----------
+
+test('the table has every business with its licences, who grants them and a reason to stop', async () => {
+  const page = await site.open('/business');
+  assert.equal(page.all('#all tbody tr').length, routes.length);
+  for (const { id, name, permits, stopIf = [] } of routes) {
+    const row = page.one(`#all tr:has(th a[href="/business/${id}"])`);
+    assert.equal(page.text(page.one('th', row)), name);
+    const main = permits.filter((permit) => permit.main);
+    assert.deepEqual(
+      page.all('li', row).map((item) => page.text(item)),
+      main.map(({ title }) => title),
+    );
+    for (const { authority } of main) assert.ok(page.text(row).includes(authority));
+    assert.ok(stopIf[0] && page.text(row).includes(stopIf[0]), `${id} has no reason to stop`);
+  }
+});
+
+test('every business answers a wish of the reader, and every wish leads to its page', async () => {
+  const page = await site.open('/business');
+  const links = page.all('#tasks .link-list a').map(({ attribs }) => attribs['href'] ?? '');
+  for (const { id } of routes)
+    assert.ok(
+      links.some((link) => link.split('?')[0] === `/business/${id}`),
+      `nothing leads to ${id}`,
+    );
+  for (const link of links)
+    assert.deepEqual((await site.open(link)).all('[data-notices] > *'), [], link);
+});
+
+test('a business that nobody has given a wish still gets a link', async () => {
+  const [first] = routes;
+  assert.ok(first);
+  const groups = tasksOf({
+    ...site.data,
+    routes: [{ ...first, id: 'new-business', name: 'A new business' }],
+    find: () => undefined,
+  } as unknown as Parameters<typeof tasksOf>[0]);
+  assert.deepEqual(
+    groups.flatMap(({ tasks }) => tasks),
+    [{ label: 'A new business', route: 'new-business' }],
+  );
+});
+
+// ---------- One business ----------
+
+const addressOf = ({ id, choices = [] }: Route, picked: Picked) => {
+  const query = choices.map((choice) => `${choice.id}=${picked[choice.id]?.join(',') || 'none'}`);
+  return `/business/${id}${query.length ? `?${query.join('&')}` : ''}`;
+};
+
+/** Opens the page of every route for every way to answer its choices. */
+async function onEveryPlan(
+  check: (page: Page, plan: Plan, route: Route, address: string, picked: Picked) => void,
+) {
+  for (const route of routes)
+    for (const picked of everyPick(route)) {
+      const address = addressOf(route, picked);
+      check(await site.open(address), planOf(route, fees, picked), route, address, picked);
+    }
+}
+
+const texts = (page: Page, selector: string, within?: Element) =>
+  page.all(selector, within).map((element) => page.text(element));
+
+test('the steps, the sums and the texts follow every choice together', async () => {
+  await onEveryPlan((page, plan, _, address) => {
+    assert.deepEqual(
+      texts(page, '.steps h3'),
+      plan.steps.map(({ permit }) => permit.title),
+      address,
+    );
+    for (const { permit, lines } of plan.steps) {
+      const step = page.one(`.steps > [id="${permit.id}"]`);
+      assert.ok(letters(page.text(step)).includes(letters(permit.text)), permit.id);
+      if (permit.validity) assert.ok(page.text(step).includes(permit.validity), permit.id);
+      const amounts = texts(page, '.steps-fee .amount', step);
+      assert.equal(amounts.length, Math.max(1, lines.length), `${address} ${permit.id}`);
+      lines.forEach(({ amount }, index) => {
+        if (amount) assert.equal(amounts[index], formatMoneyRange(amount));
+      });
+      if (!lines.length) assert.deepEqual(amounts, ['No fee found']);
+    }
+
+    const [law] = page.all('#first-year .cost-table');
+    assert.ok(law);
+    const rows = page.all('tr:has(> td)', law);
+    const totals = plan.lawTotals.map(formatMoneyRange);
+    const lines = [...plan.law, undefined, ...plan.optional];
+    assert.equal(rows.length, lines.length, address);
+    rows.forEach((row, index) => {
+      const line = lines[index];
+      const amount = page.text(page.one('td.num', row));
+      if (!line) {
+        assert.deepEqual(amount, totals.join('and '), address);
+        return;
+      }
+      assert.equal(page.text(page.one('.cost-table-label', row)), line.label, address);
+      if (line.note) assert.ok(page.text(row).includes(line.note), `${address} ${line.id}`);
+      assert.ok(amount.startsWith(line.amount ? formatMoneyRange(line.amount) : 'It depends'));
+    });
+
+    const sentence = page.text('.business-answer .lede');
+    for (const total of totals) assert.ok(sentence.includes(total), address);
+    assert.deepEqual(texts(page, '.business-total'), totals, address);
+    // What a screen reader hears after a choice.
+    for (const count of texts(page, '.live-form [role="status"]'))
+      for (const total of totals) assert.ok(count.includes(total), address);
+  });
+});
+
+test('the sum always says what is missing from it', async () => {
+  await onEveryPlan((page, { main, quotes, optional, estimates }, _, address) => {
+    if (!main.length) return;
+    const sentence = page.text('.business-answer .lede');
+    assert.match(sentence, /That is not the full cost: /, address);
+    assert.equal(/quoted/.test(sentence), quotes.length > 0, address);
+    assert.equal(/only in some cases/.test(sentence), optional.length > 0, address);
+    assert.equal(/equipment, premises and staff/.test(sentence), estimates.length > 0, address);
+    const [sum] = page.all('#first-year .cost-table-sum');
+    assert.match(page.text(sum!), /Without /);
+  });
+});
+
+test('every cost to be quoted has a field, says whom to ask, and is missing from the total', async () => {
+  await onEveryPlan((page, { quotes }, _, address) => {
+    const fields = page.all('[data-island="business/quotes"] input');
+    assert.deepEqual(
+      fields.map(({ attribs }) => attribs['name']),
+      quotes.map(({ id }) => id),
+      address,
+    );
+    if (!quotes.length) return;
+    const table = page.one('[data-island="business/quotes"] table');
+    quotes.forEach(({ label, note }) => {
+      const [row] = page
+        .all('tbody tr', table)
+        .filter((item) => texts(page, '.cost-table-label', item)[0] === label);
+      assert.ok(row && note && page.text(row).includes(note), `${address} ${label}`);
+      // Without a script there is nothing to type into.
+      assert.equal(texts(page, '[data-without-script]', row)[0], 'To be quoted');
+    });
+    assert.match(
+      page.text(table),
+      new RegExp(
+        `Not a full cost: ${quotes.length} of ${quotes.length} quotes? (is|are) missing\\.`,
+      ),
+    );
+  });
+});
+
+test('of every fee the page says whether it comes back every year', async () => {
+  await onEveryPlan((page, { later }, _, address) => {
+    const shown = visibleText(page, '#later-years');
+    for (const { label } of [...later.yearly, ...later.otherFee, ...later.optional, ...later.open])
+      assert.ok(shown.includes(letters(label)), `${address} ${label}`);
+    const asks = page.all('#later-years .business-open li').length;
+    assert.equal(asks, later.open.length, address);
+    if (asks) assert.match(shown, /Askwhetherthesecomebackeveryyear/);
+    const [sum] = page.all('#later-years .cost-table-sum');
+    assert.equal(sum !== undefined, later.yearly.length > 0, address);
+    if (sum)
+      assert.equal(
+        page.text(page.one('td.num', sum)),
+        later.totals.map(formatMoneyRange).join('and '),
+      );
+  });
+});
+
+test('what is open and what to ask never stands behind a click', async () => {
+  await onEveryPlan((page, { steps, law, optional, quotes }, route, address) => {
+    const shown = visibleText(page);
+    for (const text of [
+      route.costNote,
+      ...(route.stopIf ?? []),
+      ...route.steps.map((step) => step.text),
+      ...(route.choices ?? []).flatMap(({ help }) => help ?? []),
+      ...steps.map(({ permit }) => permit.text),
+      ...[...law, ...optional, ...quotes].flatMap(({ note }) => note ?? []),
+    ])
+      assert.ok(shown.includes(letters(text)), `${address}: ${text}`);
+  });
+});
+
+test('the controls show what the page is for', async () => {
+  await onEveryPlan((page, _, { choices = [] }, address, picked) => {
+    for (const { id } of choices) {
+      const set = page
+        .all(`.live-form [name="${id}"][checked], .live-form [name="${id}"] option[selected]`)
+        .map(({ attribs }) => attribs['value']);
+      assert.deepEqual(set, picked[id], address);
+    }
+    assert.deepEqual(page.all('[data-notices] > *'), [], address);
+  });
+});
+
+test('a form that sends every field leads to the same page', async () => {
+  for (const { id, choices = [] } of routes)
+    for (const choice of choices.filter(({ pick, start }) => pick === 'any' && start.length)) {
+      const base = `/business/${id}?${choice.id}=none`;
+      const nothing = await site.open(base);
+      assert.equal(nothing.all(`.live-form [name="${choice.id}"][checked]`).length, 0);
+      // Without a script, the hidden field is sent beside the boxes that are ticked.
+      const both = await site.open(`${base}&${choice.id}=${choice.options[0]?.id}`);
+      assert.equal(both.all(`.live-form [name="${choice.id}"][checked]`).length, 1);
+      assert.deepEqual(both.all('[data-notices] > *'), []);
+    }
+});
+
+test('an answer that a route does not have is named, and the page shows the start', async () => {
+  for (const route of routes)
+    for (const choice of route.choices ?? []) {
+      const page = await site.open(`/business/${route.id}?${choice.id}=nonsense`);
+      assert.match(page.text(`[data-notice-about="${choice.id}"]`), /“nonsense”/);
+      const { steps } = planOf(route, fees, startOptions(route));
+      assert.equal(page.all('.steps > li').length, steps.length);
+    }
+});
+
+test('allowances of this site are never mixed with fees', async () => {
+  const older = routes.filter(({ startup }) => startup);
+  assert.ok(older.length);
+  for (const route of older) {
+    const page = await site.open(`/business/${route.id}`);
+    const { estimates } = planOf(route, fees);
+    const section = page.one('#allowances');
+    assert.match(page.text(section), /No law sets these\./);
+    for (const { label, amount } of estimates) {
+      assert.ok(page.text(section).includes(label) && amount);
+      assert.ok(!page.text('#first-year table').includes(label));
+    }
+    const sum = page.text(page.one('.cost-table-sum td.num', section));
+    assert.equal(sum, formatMoneyRange({ currency: 'NGN', ...route.startup! }));
+  }
+  for (const { id } of routes.filter(({ startup }) => !startup))
+    assert.equal((await site.open(`/business/${id}`)).all('#allowances').length, 0);
+});
+
+test('the dates of a route stand in their order, each once', async () => {
+  for (const { id, dates = [] } of routes) {
+    const page = await site.open(`/business/${id}`);
+    const shown = page.all('#dates .dated-list > li').map(({ attribs }) => attribs['id']);
+    assert.deepEqual([...shown].sort(), [...dates].sort());
+    const fixed = calendar.filter((event) => dates.includes(event.id) && !event.date);
+    // One that only a rule sets has no place among the days.
+    const days = texts(page, '#dates .dated-list-away').length;
+    assert.ok(days >= shown.length - fixed.length);
+  }
+});
+
+test('the licences at the top lead to their steps', async () => {
+  await onEveryPlan((page, { main }, _, address) => {
+    const links = page.all('.business-facts li a').map(({ attribs }) => attribs['href']);
+    assert.deepEqual(
+      links,
+      main.map(({ id }) => `#${id}`),
+      address,
+    );
+  });
+});
+
+test('the page says at its top that it is no advice, who decides and when it was reviewed', async () => {
+  for (const { id, permits } of routes) {
+    const page = await site.open(`/business/${id}`);
+    const about = page.text('.top .side');
+    assert.match(about, /General information, not legal advice\. .+ which licence fits a plan\./);
+    assert.match(about, /Last reviewed \d/);
+    assert.ok(permits.some(({ main, authority }) => main && about.includes(authority)));
+  }
+});

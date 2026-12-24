@@ -1,0 +1,139 @@
+.business-about > * + * {
+  margin-top: var(--s2);
+}
+.business-group-note {
+  margin-bottom: var(--s2);
+  font-size: var(--t-note);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* the choices at the top: side by side where two have room */
+.business-choice {
+  flex: 1 1 18rem;
+  align-self: start;
+  max-width: var(--measure);
+}
+
+/* the answer in short: a sentence, then three facts */
+.business-answer {
+  padding-bottom: var(--s4);
+}
+.business-answer .lede {
+  max-width: var(--measure);
+  margin-bottom: var(--s4);
+}
+.business-facts {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+.business-fact {
+  margin-bottom: 2px;
+  color: var(--ink-2);
+}
+.business-facts li,
+.business-facts p + p:not(.business-total) {
+  padding-block: 2px;
+}
+.business-facts li a,
+.business-facts b {
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+.business-total {
+  font-size: var(--t-figure);
+  line-height: 1.3;
+}
+.business-full-name {
+  display: block;
+}
+
+/* the parts of the page, in one or two lines */
+.business-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  padding-top: var(--s3);
+  font-size: var(--t-note);
+}
+.business-jumps a {
+  padding-block: 4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .business-jumps a {
+    padding-block: 11px;
+  }
+}
+@media print {
+  .business-jumps {
+    display: none;
+  }
+}
+
+.business-documents li + li {
+  margin-top: var(--s1);
+}
+.business-unplaced {
+  margin-top: var(--s4);
+}
+.business-unplaced li,
+.business-open li {
+  padding-block: 3px;
+}
+.business-unplaced li .amount,
+.business-open li .amount {
+  font-weight: 600;
+}
+.business-quotes {
+  margin-top: var(--s5);
+}
+.business-open {
+  margin-top: var(--s5);
+}
+.business-open > * + *,
+.business-map-text > * + * {
+  margin-top: var(--s2);
+}
+.business-map-text {
+  margin-bottom: var(--s4);
+}
+.business-map-link {
+  margin-top: var(--s2);
+}
+
+/* a dash as heavy as the rule of a section: these lines are read before the money is spent */
+.business-stops {
+  max-width: var(--measure);
+}
+.business-stops li {
+  position: relative;
+  padding: 10px 0 10px 22px;
+  border-bottom: 1px solid var(--rule);
+}
+.business-stops li::before {
+  position: absolute;
+  top: 1.3em;
+  left: 0;
+  width: 11px;
+  border-top: 3px solid var(--ink);
+  content: '';
+}
+
+.business-advice > div {
+  max-width: var(--measure);
+  break-inside: avoid;
+}
+.business-advice > * + * {
+  margin-top: var(--s5);
+}
+.business-advice p {
+  margin-top: var(--s1);
+}
+@media (min-width: 62.5em) {
+  .business-advice {
+    columns: 2;
+    column-gap: var(--s6);
+  }
+}

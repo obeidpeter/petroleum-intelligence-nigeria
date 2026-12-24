@@ -1,0 +1,764 @@
+import type { Amount as Money, NairaRange } from '../../../shared/costs.ts';
+import { formatCount, formatDate, formatList, formatMoneyRange } from '../../../shared/format.ts';
+import { linkAddress } from '../../../shared/links.ts';
+import { upperFirst } from '../../../shared/words.ts';
+import { Amount } from '../../components/amount/amount.tsx';
+import { LinkButton } from '../../components/button/button.tsx';
+import { CostTable, type CostRow } from '../../components/cost-table/cost-table.tsx';
+import { DatedList, type DatedItem } from '../../components/dated-list/dated-list.tsx';
+import { Facts } from '../../components/facts/facts.tsx';
+import { CheckBox, CheckBoxes, SelectField } from '../../components/field/field.tsx';
+import { Fold } from '../../components/fold/fold.tsx';
+import { Island } from '../../components/island/island.tsx';
+import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
+import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
+import { LiveForm } from '../../components/live-form/live-form.tsx';
+import { MapStill } from '../../components/map/map.tsx';
+import type { Still } from '../../components/map/still.ts';
+import { AddressNotice } from '../../components/notice/notice.tsx';
+import { PageTop } from '../../components/page-top/page-top.tsx';
+import { Section } from '../../components/section/section.tsx';
+import { Segmented } from '../../components/segmented/segmented.tsx';
+import { SourceLink, type CitedSource } from '../../components/source/source.tsx';
+import { Steps, type StepFee } from '../../components/steps/steps.tsx';
+import type { Authority } from '../../lib/authorities.ts';
+import type { QueryNotice } from '../../lib/query.ts';
+import { paragraphsOf } from '../../lib/text.ts';
+import { AuthorityName } from './authority.tsx';
+import { none, type Choice } from './parameters.ts';
+import type { Line, Permit, Plan, Route } from './plan.ts';
+
+/** A cost as the tables show it. */
+export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount' | 'per'> {
+  /** The row of a fee table. */
+  fee?: { to: string; name: string; locator: string };
+  /** Who published the price. */
+  price?: CitedSource;
+  /** The step whose text says what it is for, when the route itself does not list the cost. */
+  step?: { to: string; number: number };
+}
+
+interface StepProps {
+  permit: Permit;
+  /** With the full name where the page first has it. */
+  authority: string;
+  lines: Plan['steps'][number]['lines'];
+  sources: CitedSource[];
+}
+
+interface LinkTo {
+  to: string;
+  label: string;
+}
+
+export interface RouteProps {
+  id: string;
+  name: string;
+  promise: string;
+  reviewedOn: string;
+  choices: readonly Choice[];
+  picked: Readonly<Record<string, readonly string[]>>;
+  /** What is picked, in words: "Storage of the plant: 5.1 to 10 tonnes". */
+  answers: readonly string[];
+  /** True when the picks are the ones that the page begins with. */
+  isStart: boolean;
+  notices: readonly QueryNotice[];
+  licences: { id: string; title: string; optional: boolean }[];
+  authorities: Authority[];
+  totals: readonly Money[];
+  steps: StepProps[];
+  unplaced: Plan['unplaced'];
+  feeTables: { id: string; name: string }[];
+  law: CostLine[];
+  optional: CostLine[];
+  quotes: { id: string; label: string; note?: string }[];
+  later: {
+    yearly: CostLine[];
+    totals: readonly Money[];
+    optional: CostLine[];
+    otherFee: CostLine[];
+    open: CostLine[];
+  };
+  validity: { id: string; title: string; validity: string }[];
+  /** What this site estimates itself. It is never mixed with fees. */
+  allowances:
+    | {
+        lines: CostLine[];
+        startup: NairaRange | undefined;
+        workingCapital: NairaRange | undefined;
+        workingCapitalBasis: string | undefined;
+      }
+    | undefined;
+  costNote: string;
+  stopIf: readonly string[];
+  advice: Route['steps'];
+  /** What the route rests on beside the documents of its steps and fees. */
+  documents: CitedSource[];
+  dates: DatedItem[];
+  today: string;
+  terms: LinkTo[];
+  map: {
+    to: string;
+    marked: (LinkTo & { count?: number })[];
+    still: Still;
+    text: string | undefined;
+  };
+  guides: LinkTo[];
+}
+
+export const RoutePage = (props: RouteProps) => (
+  <>
+    <PageTop
+      place={{ above: [{ to: 'business' }], here: props.name }}
+      title={props.name}
+      side={{
+        label: 'About this page',
+        content: (
+          <div class="business-about">
+            <p>
+              General information, not legal advice.{' '}
+              {formatList(props.authorities.map(({ name }) => name)) || 'The regulator'}{' '}
+              {props.authorities.length > 1 ? 'decide' : 'decides'} which licence fits a plan.{' '}
+              <SiteLink to="guide/about-no-advice">What that means</SiteLink>
+            </p>
+            <p>Last reviewed {formatDate(props.reviewedOn)}.</p>
+          </div>
+        ),
+      }}
+    >
+      <p class="prose">{props.promise}</p>
+      {props.choices.length > 0 && <Choices {...props} />}
+      <AddressNotice notices={props.notices} />
+    </PageTop>
+    {/* Everything that a choice changes. src/web/client/parts/live-forms.ts puts it in place. */}
+    <div id="plan">
+      <Answer {...props} />
+      <StepsSection {...props} />
+      <FirstYear {...props} />
+      {props.allowances && <Allowances {...props.allowances} />}
+      <LaterYears {...props} />
+    </div>
+    <Section id="stop" title="Reasons to stop or wait">
+      <ul class="business-stops" role="list">
+        {props.stopIf.map((reason) => (
+          <li key={reason}>{reason}</li>
+        ))}
+      </ul>
+    </Section>
+    {props.dates.length > 0 && (
+      <Section
+        id="dates"
+        title="Dates that apply"
+        intro={
+          props.choices.length
+            ? 'The next time that each one comes round, whichever choice you make above.'
+            : 'The next time that each one comes round.'
+        }
+        side={
+          <p>
+            <SiteLink to="calendar">All dates of the calendar</SiteLink>
+          </p>
+        }
+      >
+        <DatedList items={props.dates} today={props.today} />
+      </Section>
+    )}
+    <Section
+      id="advice"
+      title="Plan and run the business"
+      sideLabel="Other documents behind this page"
+      side={
+        props.documents.length > 0 && (
+          <Facts
+            facts={[
+              {
+                term: 'Other documents behind this page',
+                value: (
+                  <ul class="business-documents" role="list">
+                    {props.documents.map((document) => (
+                      <li key={document.url}>
+                        <SourceLink {...document} />
+                      </li>
+                    ))}
+                  </ul>
+                ),
+                wide: true,
+              },
+            ]}
+          />
+        )
+      }
+    >
+      <div class="business-advice">
+        {props.advice.map(({ id, title, text }) => (
+          <div id={id} key={id}>
+            <h3>{title}</h3>
+            <Paragraphs text={text} />
+          </div>
+        ))}
+      </div>
+    </Section>
+    <Places {...props.map} />
+    {props.terms.length > 0 && <Terms terms={props.terms} />}
+    <Section id="next" title="Where to go from here">
+      <NextSteps steps={nextSteps(props)} />
+    </Section>
+  </>
+);
+
+const Paragraphs = ({ text }: { text: string }) => (
+  <>
+    {paragraphsOf(text).map((paragraph) => (
+      <p key={paragraph}>{paragraph}</p>
+    ))}
+  </>
+);
+
+// ---------- What the reader picks ----------
+
+const Choices = ({ id, choices, picked, answers, isStart, totals, steps }: RouteProps) => (
+  <LiveForm
+    purpose="choices"
+    results="plan"
+    action={linkAddress(`business/${id}`)}
+    label="Choose what this page is for"
+    count={`${upperFirst(formatCount(steps.length, 'step'))}, ${formatList(totals.map(formatMoneyRange))} in fees`}
+    chosen={isStart ? [] : answers}
+  >
+    {choices.map((choice) => (
+      <div class="business-choice" key={choice.id}>
+        <ChoiceField choice={choice} picked={picked[choice.id] ?? []} />
+      </div>
+    ))}
+  </LiveForm>
+);
+
+const ChoiceField = ({ choice, picked }: { choice: Choice; picked: readonly string[] }) => {
+  const { id, label, help, pick, options, start } = choice;
+  if (pick === 'any')
+    return (
+      <CheckBoxes
+        label={label}
+        hint={help}
+        // Without this, a form with no box ticked would lead back to what the page begins with.
+        {...(start.length ? { otherwise: { name: id, value: none } } : {})}
+      >
+        {options.map((option) => (
+          <CheckBox
+            name={id}
+            value={option.id}
+            checked={picked.includes(option.id)}
+            key={option.id}
+          >
+            {option.label}
+          </CheckBox>
+        ))}
+      </CheckBoxes>
+    );
+  const field = {
+    name: id,
+    label,
+    hint: help,
+    value: picked[0] ?? '',
+    options: options.map((option) => ({ value: option.id, label: option.label })),
+  };
+  return options.length <= 4 ? (
+    <Segmented {...field} />
+  ) : (
+    <SelectField id={`choice-${id}`} {...field} />
+  );
+};
+
+// ---------- The answer in short ----------
+
+const Answer = ({
+  answers,
+  isStart,
+  licences,
+  authorities,
+  totals,
+  quotes,
+  optional,
+  allowances,
+  dates,
+}: RouteProps) => {
+  const total = formatList(totals.map(formatMoneyRange));
+  return (
+    <div class="business-answer">
+      {isStart && answers.length > 0 && <p class="print-only">Chosen: {answers.join(', ')}.</p>}
+      <p class="lede">
+        {licences.length ? (
+          <>
+            The fees set by law for the first year come to <b>{total}</b>.{' '}
+            {missingFrom(quotes.length, optional.length, allowances !== undefined)}
+          </>
+        ) : (
+          <>
+            None of the permits is chosen, so this page shows only what every company needs. The
+            fees for that come to <b>{total}</b>.
+          </>
+        )}
+      </p>
+      <div class="cols business-facts">
+        <div>
+          <p class="business-fact">
+            {licences.length === 1 ? 'Licence or permit' : 'Licences and permits'}
+          </p>
+          {licences.length ? (
+            <ul role="list">
+              {licences.map(({ id, title, optional: onlySome }) => (
+                <li key={id}>
+                  <JumpLink to={id}>{title}</JumpLink>
+                  {onlySome && ', if it applies'}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>None chosen</p>
+          )}
+        </div>
+        <div>
+          <p class="business-fact">Who grants {licences.length === 1 ? 'it' : 'them'}</p>
+          {authorities.length ? (
+            authorities.map((authority) => (
+              <p key={authority.name}>
+                <AuthorityName {...authority} />
+              </p>
+            ))
+          ) : (
+            <p>No one yet</p>
+          )}
+        </div>
+        <div>
+          <p class="business-fact">Fees set by law, first year</p>
+          {totals.map((amount) => (
+            <p class="business-total" key={amount.currency}>
+              <Amount amount={amount} />
+            </p>
+          ))}
+          <p>
+            <JumpLink to="first-year">What is in it, and what is not</JumpLink>
+          </p>
+        </div>
+      </div>
+      <nav class="business-jumps" aria-label="On this page">
+        {jumps(allowances !== undefined, dates.length > 0).map(([to, label]) => (
+          <JumpLink to={to} key={to}>
+            {label}
+          </JumpLink>
+        ))}
+      </nav>
+    </div>
+  );
+};
+
+type Jump = [id: string, label: string];
+
+/** The parts of the page. It is long, because nothing that is open stands behind a click. */
+const jumps = (hasAllowances: boolean, hasDates: boolean): Jump[] => [
+  ['steps', 'Steps'],
+  ['first-year', 'First year'],
+  ...(hasAllowances ? [['allowances', 'Our estimate'] satisfies Jump] : []),
+  ['later-years', 'Every year after'],
+  ['stop', 'Reasons to stop'],
+  ...(hasDates ? [['dates', 'Dates'] satisfies Jump] : []),
+  ['advice', 'Plan and run it'],
+  ['places', 'Map'],
+];
+
+/** Says what the sum of the fees leaves out. A reader who only sees the sum must see this as well. */
+function missingFrom(quotes: number, optional: number, hasAllowances: boolean): string {
+  const left = [
+    ...(quotes
+      ? [`${formatCount(quotes, 'cost')} ${quotes === 1 ? 'has' : 'have'} to be quoted`]
+      : []),
+    ...(hasAllowances ? ['equipment, premises and staff are not in it'] : []),
+    ...(optional
+      ? [
+          `${formatCount(optional, 'more fee')} ${optional === 1 ? 'applies' : 'apply'} only in some cases`,
+        ]
+      : []),
+  ];
+  return left.length ? `That is not the full cost: ${formatList(left)}.` : '';
+}
+
+// ---------- Steps ----------
+
+const StepsSection = ({ steps, unplaced, feeTables }: RouteProps) => (
+  <Section
+    id="steps"
+    title="Steps, in order"
+    sideLabel="Fees and what is not covered"
+    side={
+      <Facts
+        facts={[
+          {
+            term: 'Fee tables',
+            value: (
+              <LinkList
+                links={feeTables.map(({ id, name }) => ({ to: `fees/${id}`, label: name }))}
+              />
+            ),
+            wide: true,
+          },
+          {
+            term: 'Not covered',
+            value: 'State and local charges, tax and import duty',
+            wide: true,
+          },
+          {
+            term: 'Every year after',
+            value: <JumpLink to="later-years">Which fees come back</JumpLink>,
+            wide: true,
+          },
+        ]}
+      />
+    }
+  >
+    <Steps
+      steps={steps.map(({ permit, authority, lines, sources }) => ({
+        id: permit.id,
+        title: permit.title,
+        authority,
+        text: <Paragraphs text={permit.text} />,
+        validity: permit.validity,
+        fees: feesOf(permit, lines),
+        sources,
+        action: permit.apply && (
+          <LinkButton href={permit.apply} aria-label={`Apply: ${permit.title}`}>
+            Apply
+          </LinkButton>
+        ),
+      }))}
+    />
+    {unplaced.length > 0 && (
+      <div class="prose business-unplaced">
+        <p>
+          The fee schedule also lists what no step above explains. Ask the authority when it is due.
+        </p>
+        <ul role="list">
+          {unplaced.map(({ id, label, amount, optional }) => (
+            <li key={id}>
+              {label}: <Amount amount={amount ?? 'depends'} />
+              {optional && ', only if it applies'}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </Section>
+);
+
+function feesOf({ title }: Permit, lines: StepProps['lines']): StepFee[] {
+  if (!lines.length) return [{ amount: 'not-found' }];
+  return lines.map(({ label, amount, per, optional, isOfStep }) => {
+    // One fee with the name of the step says nothing new.
+    const name = isOfStep || label === title ? '' : label;
+    const words = [name, per && writePer(per), optional && 'only if it applies'];
+    const text = words.filter(Boolean).join(', ');
+    return { amount: amount ?? 'depends', ...(text ? { label: text } : {}) };
+  });
+}
+
+/** "for each ₦1,000,000 or part thereof". The schedules print N for the sign. */
+const writePer = (per: string) =>
+  per === 'year' || per === 'annum' ? 'for one year' : `for each ${per.replace(/\bN(?=\d)/g, '₦')}`;
+
+// ---------- The first year ----------
+
+const FirstYear = ({ law, totals, optional, quotes, costNote }: RouteProps) => (
+  <Section
+    id="first-year"
+    title="Add up the first year"
+    sideLabel="How the costs are worked out"
+    side={
+      <div class="business-about">
+        <p>
+          <b>Set by law</b> means that a regulation or a regulator’s own page prints the amount.
+        </p>
+        <p>
+          <b>Only if it applies</b> means that the authority asks for it in some cases. Ask before
+          you add it.
+        </p>
+        {quotes.length > 0 && (
+          <>
+            <p>
+              <b>To be quoted</b> means that no law sets the price. This site gives no estimate,
+              because prices differ by town and by month.
+            </p>
+            <p data-needs-script>
+              Your amounts stay in your browser and in the address of this page. They are not sent
+              to this site.
+            </p>
+          </>
+        )}
+        <p>
+          <SiteLink to="guide/methods-business-routes">How this site treats costs</SiteLink>
+        </p>
+      </div>
+    }
+  >
+    <CostTable
+      caption="Fees set by law for the first year"
+      groups={[
+        {
+          id: 'law',
+          title: 'Set by law',
+          rows: law.map(toRow),
+          sum: {
+            label: 'Subtotal, set by law',
+            totals,
+            says: quotes.length
+              ? 'Without the costs that have to be quoted.'
+              : 'Without equipment, premises, stock and staff.',
+          },
+        },
+        ...(optional.length
+          ? [{ id: 'optional', title: 'Only if it applies, not added', rows: optional.map(toRow) }]
+          : []),
+      ]}
+    />
+    {quotes.length > 0 && (
+      <Island
+        of="business/quotes"
+        when="visible"
+        class="business-quotes"
+        props={{ costs: quotes, fees: totals }}
+      />
+    )}
+    <div class="prose business-open">
+      <h3>What is open, and what to ask</h3>
+      <Paragraphs text={costNote} />
+    </div>
+  </Section>
+);
+
+const toRow = ({ id, label, note, amount, per, fee, price, step }: CostLine): CostRow => ({
+  id,
+  label,
+  note: step ? (
+    <>
+      {note} See <JumpLink to={step.to}>step {step.number}</JumpLink>.
+    </>
+  ) : (
+    note
+  ),
+  // A cost without an amount is one that applies in some cases only. Its note says in which.
+  amount: amount ?? 'depends',
+  per: per && writePer(per),
+  source: fee ? (
+    <>
+      <SiteLink to={fee.to}>{fee.name}</SiteLink>, {fee.locator}
+    </>
+  ) : (
+    price && <SourceLink {...price} />
+  ),
+});
+
+// ---------- Allowances ----------
+
+const Allowances = ({
+  lines,
+  startup,
+  workingCapital,
+  workingCapitalBasis,
+}: NonNullable<RouteProps['allowances']>) => (
+  <Section
+    id="allowances"
+    title="Our estimate of the other costs"
+    intro="No law sets these. They are not added to the fees above."
+    sideLabel="What an allowance is"
+    side={
+      <div class="business-about">
+        <p>
+          <b>An allowance</b> is what this site sets aside for planning. It is not a quote, and no
+          supplier has confirmed it.
+        </p>
+        <p>
+          <SiteLink to="guide/methods-business-routes">How this site treats costs</SiteLink>
+        </p>
+      </div>
+    }
+  >
+    <CostTable
+      caption="Planning allowances of this site"
+      heads={['Cost', 'Our estimate', 'What it rests on']}
+      groups={[
+        {
+          id: 'allowances',
+          rows: lines.map((line) => ({
+            ...toRow(line),
+            source: line.price ? <SourceLink {...line.price} /> : 'Allowance of this site',
+          })),
+          ...(startup
+            ? {
+                sum: {
+                  label: 'To start, our estimate',
+                  totals: [{ currency: 'NGN' as const, ...startup }],
+                  says: 'Get dated quotes before you decide.',
+                },
+              }
+            : {}),
+        },
+        ...(workingCapital
+          ? [
+              {
+                id: 'working-capital',
+                title: 'To keep it running, not added',
+                rows: [
+                  {
+                    id: 'working-capital',
+                    label: 'Working capital',
+                    amount: { currency: 'NGN' as const, ...workingCapital },
+                    source: workingCapitalBasis,
+                  },
+                ],
+              },
+            ]
+          : []),
+      ]}
+    />
+  </Section>
+);
+
+// ---------- Later years ----------
+
+const LaterYears = ({ later, validity }: RouteProps) => {
+  const { yearly, totals, optional, otherFee, open } = later;
+  const groups = [
+    ...(yearly.length
+      ? [
+          {
+            id: 'yearly',
+            title: 'The same fee every year',
+            rows: yearly.map(toRow),
+            sum: {
+              label: 'Every year, set by law',
+              totals,
+              says: 'Without what you have to ask about below.',
+            },
+          },
+        ]
+      : []),
+    ...(otherFee.length
+      ? [
+          {
+            id: 'other-fee',
+            title: 'Renewed at a fee of its own, not added',
+            rows: otherFee.map((line) => ({ ...toRow(line), amount: 'depends' as const })),
+          },
+        ]
+      : []),
+    ...(optional.length
+      ? [{ id: 'optional', title: 'Only if it applies, not added', rows: optional.map(toRow) }]
+      : []),
+  ];
+  return (
+    <Section
+      id="later-years"
+      title="Every year after that"
+      sideLabel="How long each licence holds"
+      side={
+        validity.length > 0 && (
+          <Facts
+            facts={validity.map(({ title, validity: text }) => ({
+              term: title,
+              value: text,
+              wide: true,
+            }))}
+          />
+        )
+      }
+    >
+      {groups.length > 0 && (
+        <CostTable
+          caption="Fees that come back"
+          heads={['Fee', 'A year', 'Where it comes from']}
+          groups={groups}
+        />
+      )}
+      {open.length > 0 && (
+        <div class="prose business-open">
+          <h3>Ask whether these come back every year</h3>
+          <p>The documents behind this page do not say.</p>
+          <ul role="list">
+            {open.map(({ id, label, amount }) => (
+              <li key={id}>
+                {label}: <Amount amount={amount ?? 'depends'} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Section>
+  );
+};
+
+// ---------- Places, terms and next steps ----------
+
+const Places = ({ to, marked, still, text }: RouteProps['map']) => (
+  <Section
+    id="places"
+    title="Places on the map"
+    side={
+      <Facts
+        facts={[
+          {
+            term: marked.some(({ count }) => count !== undefined) ? 'On record' : 'Marked',
+            value: (
+              <LinkList
+                links={marked.map(({ count, ...link }) => ({
+                  ...link,
+                  ...(count === undefined ? {} : { note: count }),
+                }))}
+              />
+            ),
+            wide: true,
+          },
+        ]}
+      />
+    }
+  >
+    {text && (
+      <div class="prose business-map-text">
+        <Paragraphs text={text} />
+      </div>
+    )}
+    <MapStill id="route-map" still={still} />
+    <p class="business-map-link">
+      <SiteLink to={to}>Open these places on the map</SiteLink>
+    </p>
+  </Section>
+);
+
+/** How many terms are shown at once. */
+const most = 12;
+
+const Terms = ({ terms }: Pick<RouteProps, 'terms'>) => (
+  <Section id="terms" title="Terms to know">
+    <LinkList links={terms.slice(0, most)} columns={2} />
+    {terms.length > most && (
+      <Fold summary={`${terms.length - most} more terms`}>
+        <LinkList links={terms.slice(most)} columns={2} />
+      </Fold>
+    )}
+  </Section>
+);
+
+const nextSteps = ({ guides, feeTables: [table] }: RouteProps) => [
+  ...guides
+    .slice(0, 2)
+    .map(({ to, label }) => ({ to, label, note: 'What the Act says, in plain words' })),
+  table
+    ? {
+        to: `fees/${table.id}`,
+        label: 'Look up every fee in the schedules',
+        note: 'Each amount with the page that prints it',
+      }
+    : { to: 'fees', label: 'Look up every fee in the schedules' },
+  {
+    to: 'business',
+    label: 'Compare all businesses',
+    note: 'Licence, authority and the first reason to stop',
+  },
+];
