@@ -12,12 +12,15 @@ import { openSite, origin, textOf, type Element, type Page, type Site } from './
 
 const extraPages = 'tests/fixtures/pages';
 const site = await openSite({ extraPages });
-const styles = await Promise.all(
-  (await listStyles(extraPages)).map((path) => readFile(join(root, path), 'utf8')),
-);
-const styled = new Set(
-  [...styles.join('\n').matchAll(/\.([a-z][\w-]*)/g)].map(([, name = '']) => name),
-);
+const styles = await listStyles(extraPages);
+const classesIn = async (paths: string[]) => {
+  const sheets = await Promise.all(paths.map((path) => readFile(join(root, path), 'utf8')));
+  return new Set([...sheets.join('\n').matchAll(/\.([a-z][\w-]*)/g)].map(([, name = '']) => name));
+};
+const shared = await classesIn(styles.shared);
+/** The classes that only one type of page has, by its id. */
+const own = new Map<string, Set<string>>();
+for (const [id, paths] of Object.entries(styles.pages)) own.set(id, await classesIn(paths));
 const pages = site.pages.listPages(site.data);
 const addresses = pages.flatMap((page) => page.addresses);
 const opened = new Map<string, Page>();
@@ -175,9 +178,13 @@ onEveryPage('there is one h1, and no level of heading is left out', (page, addre
   }
 });
 
-onEveryPage('every class has a style', (page) => {
+onEveryPage('every class has a style in one of the two sheets of the page', (page, address) => {
+  const { pathname } = new URL(address, origin);
+  const { pattern = '' } = site.pages.findPage(pathname) ?? {};
+  const { id = '' } = pages.find(({ paths }) => paths.includes(pattern)) ?? {};
   const used = page.all('[class]').flatMap(({ attribs }) => attribs['class']?.split(/\s+/) ?? []);
-  assert.deepEqual([...new Set(used.filter((name) => name && !styled.has(name)))], []);
+  const known = (name: string) => shared.has(name) || own.get(id)?.has(name);
+  assert.deepEqual([...new Set(used.filter((name) => name && !known(name)))], []);
 });
 
 /** Attributes that name other elements by their id. */

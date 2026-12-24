@@ -46,14 +46,16 @@ const loadWorker = async (folder: string) =>
     .default;
 const linked = (page: string) =>
   [...page.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)].map(([, path = '']) => path);
+const withoutHash = (path: string) => path.replace(/-[A-Z0-9]{8}\./, '.');
 
 test('every file that a page names is served under a hashed name, with maps kept apart', async () => {
   const worker = await loadWorker(outDir);
   const get = (path: string) => worker.fetch(new Request('https://site.example' + path));
   const links = linked(await (await get('/about')).text());
-  assert.deepEqual(links.map((path) => path.replace(/-[A-Z0-9]{8}\./, '.')).slice(0, 2), [
+  assert.deepEqual(links.map(withoutHash).slice(0, 3), [
     '/assets/first-paint.js',
     '/assets/styles.css',
+    '/assets/about.css',
   ]);
   assert.ok(links.some((path) => /^\/assets\/app-[A-Z0-9]{8}\.js$/.test(path)));
   for (const link of links) {
@@ -72,7 +74,7 @@ const readMap = async (name: string) =>
 
 test('the browser gets no code of the worker or the assistant', async () => {
   const allowed =
-    /(?:^|\/)(?:src\/web\/|src\/shared\/|src\/assistant\/contract\.ts$|node_modules\/preact\/)|^virtual:styles$/;
+    /(?:^|\/)(?:src\/web\/|src\/shared\/|src\/assistant\/contract\.ts$|node_modules\/preact\/)|^virtual:styles\//;
   const names = (await readdir(mapsDir)).filter((name) => !name.startsWith('index.'));
   assert.ok(names.length > 3);
   for (const name of names) {
@@ -125,12 +127,16 @@ test('pages for tests join a build only when it asks for them', async () => {
 
 const readAssets = async (dir: string) => ({ assets: await readdir(dir) });
 
-test('styles are joined in the order of their folders', async () => {
-  const names = await readdir(mapsDir);
-  const { sources } = await readMap(names.find((name) => /^styles-.*\.css\.map$/.test(name)) ?? '');
-  const files = sources.map((path) => path.replace(/^(\.\.\/)*/, ''));
+test('styles are joined in the order of their folders, and those of a page stand apart', async () => {
+  const names = (await readdir(mapsDir)).filter((name) => name.endsWith('.css.map'));
+  const sourcesOf = async (sheet: string) => {
+    const { sources } = await readMap(names.find((name) => name.startsWith(`${sheet}-`)) ?? '');
+    return sources.map((path) => path.replace(/^(\.\.\/)*/, ''));
+  };
+  assert.deepEqual(await sourcesOf('map'), ['src/web/pages/map/map.css']);
+  const files = await sourcesOf('styles');
   assert.deepEqual(files.slice(0, 2), ['src/web/styles/tokens.css', 'src/web/styles/base.css']);
-  const folders = ['src/web/components/', 'src/web/shell/', 'src/web/pages/'];
+  const folders = ['src/web/components/', 'src/web/shell/'];
   const place = (path: string) => folders.findIndex((name) => path.startsWith(name));
   const rest = files.slice(2);
   assert.deepEqual(

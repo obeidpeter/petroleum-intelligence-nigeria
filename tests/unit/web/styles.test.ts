@@ -5,8 +5,9 @@ import { basename, join } from 'node:path';
 import test from 'node:test';
 import { listStyles, root } from '../../../scripts/lib/bundle.ts';
 
+const { shared, pages } = await listStyles('tests/fixtures/pages');
 const files = await Promise.all(
-  (await listStyles('tests/fixtures/pages')).map(async (path) => ({
+  [...shared, ...Object.values(pages).flat()].map(async (path) => ({
     path,
     name: basename(path, '.css'),
     css: (await readFile(join(root, path), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''),

@@ -10,7 +10,7 @@ import { openSite } from './site.ts';
 const extraPages = 'tests/fixtures/pages';
 const site = await openSite({ extraPages });
 const page = await site.open('/gallery');
-const styles = await listStyles(extraPages);
+const { shared: styles } = await listStyles();
 
 test('the content rules hold for the words in the components', () => {
   const text = page

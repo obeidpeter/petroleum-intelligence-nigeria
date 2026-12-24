@@ -204,19 +204,36 @@ async function bundleClient(
     entryPoints: { 'first-paint': 'src/web/client/first-paint.ts' },
     format: 'iife',
   });
+  const { shared, pages } = await listStyles(extraPages);
+  const sheets = { styles: shared, ...pages };
   const styles = await bundle({
     ...options,
-    entryPoints: { styles: 'virtual:styles' },
+    entryPoints: Object.fromEntries(
+      Object.keys(sheets).map((name) => [name, `virtual:styles/${name}`]),
+    ),
     plugins: [
-      generated({
-        'virtual:styles': {
-          contents: (await listStyles(extraPages)).map((path) => `@import "./${path}";`).join('\n'),
-          loader: 'css',
-          resolveDir: root,
-        },
-      }),
+      generated(
+        Object.fromEntries(
+          Object.entries(sheets).map(([name, paths]) => [
+            `virtual:styles/${name}`,
+            {
+              contents: paths.map((path) => `@import "./${path}";`).join('\n'),
+              loader: 'css',
+              resolveDir: root,
+            },
+          ]),
+        ),
+      ),
     ],
   });
+  const sheetOf = (name: string) => {
+    const found = Object.entries(styles.outputs).find(
+      ([path, { entryPoint }]) =>
+        path.endsWith('.css') && entryPoint === `virtual:virtual:styles/${name}`,
+    );
+    if (!found) throw new Error(`esbuild wrote no styles for ${name}`);
+    return `/${found[0]}`;
+  };
 
   const outputOf = (source: string) => {
     const found = Object.entries(scripts.outputs).find(
@@ -249,7 +266,8 @@ async function bundleClient(
     maps: parts.flatMap(({ maps }) => maps),
     names: {
       firstPaint: only(firstPaint),
-      styles: only(styles),
+      styles: sheetOf('styles'),
+      pageStyles: Object.fromEntries(Object.keys(pages).map((name) => [name, sheetOf(name)])),
       main: unique(onEachPage),
       islands: Object.fromEntries(islands),
     },
@@ -259,24 +277,28 @@ async function bundleClient(
 const unique = (paths: Iterable<string>) => [...new Set(paths)].map((path) => `/${path}`);
 
 /**
- * Every file of styles, in the order of the finished sheet. A component does not import its styles:
- * the order follows from the folders, and every class starts with the name of its file.
+ * Every file of styles, in the order of the finished sheets. A component does not import its styles:
+ * the order follows from the folders, and every class starts with the name of its file. Each page
+ * loads the shared sheet and then the one of its own folder.
  */
-export async function listStyles(extraPages?: string): Promise<string[]> {
-  const files = ['src/web/styles/tokens.css', 'src/web/styles/base.css'];
-  for (const folder of [
-    'src/web/components',
-    'src/web/shell',
-    'src/web/pages',
-    ...(extraPages ? [extraPages] : []),
-  ]) {
-    const paths = await readdir(join(root, folder), { recursive: true });
-    const styles = paths
+export async function listStyles(extraPages?: string): Promise<{
+  shared: string[];
+  /** By the name of the folder. A page without styles of its own is not here. */
+  pages: Record<string, string[]>;
+}> {
+  const stylesIn = async (folder: string) =>
+    (await readdir(join(root, folder), { recursive: true }))
       .map((path) => path.replaceAll('\\', '/'))
-      .filter((path) => /\.css$/.test(path));
-    files.push(...styles.sort().map((path) => `${folder}/${path}`));
-  }
-  return files;
+      .filter((path) => path.endsWith('.css'))
+      .sort();
+  const shared = ['src/web/styles/tokens.css', 'src/web/styles/base.css'];
+  for (const folder of ['src/web/components', 'src/web/shell'])
+    shared.push(...(await stylesIn(folder)).map((path) => `${folder}/${path}`));
+  const pages: Record<string, string[]> = {};
+  for (const folder of ['src/web/pages', ...(extraPages ? [extraPages] : [])])
+    for (const path of await stylesIn(folder))
+      (pages[path.slice(0, path.indexOf('/'))] ??= []).push(`${folder}/${path}`);
+  return { shared, pages };
 }
 
 /**

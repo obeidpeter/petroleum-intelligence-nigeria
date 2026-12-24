@@ -88,7 +88,7 @@ export function GuidePage({ parts, sections, reviewedOn }: GuideProps) {
             {
               to: 'glossary',
               label: 'Look up a word',
-              note: 'Terms and deciders in plain words',
+              note: 'Terms and authorities in plain words',
             },
           ]}
         />

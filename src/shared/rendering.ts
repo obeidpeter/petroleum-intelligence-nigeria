@@ -7,7 +7,10 @@ import type { SiteData } from './types.ts';
 export interface ClientFiles {
   /** Sets the theme before the first paint. */
   firstPaint: string;
+  /** The styles of every page. */
   styles: string;
+  /** The styles that only one type of page needs, by its id. Not every page has some. */
+  pageStyles: Readonly<Record<string, string>>;
   /** The script of every page, and then the files that it needs at once. */
   main: readonly string[];
   /** The scripts of each island, by the name of the island. */

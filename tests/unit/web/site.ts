@@ -27,6 +27,7 @@ export const origin = 'https://site.example';
 const client: ClientFiles = {
   firstPaint: '/assets/first-paint-ABCD2345.js',
   styles: '/assets/styles-ABCD2345.css',
+  pageStyles: { about: '/assets/about-ABCD2345.css' },
   main: ['/assets/app-ABCD2345.js'],
   islands: {},
 };

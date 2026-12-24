@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact';
 import { formatDate } from '../../shared/format.ts';
-import type { ClientFiles } from '../../shared/rendering.ts';
 import { TextButton } from '../components/button/button.tsx';
 import { JumpLink } from '../components/link/site-link.tsx';
 import { boundaryCredit, Footer } from './footer.tsx';
@@ -12,7 +11,13 @@ export const siteName = 'Petroleum Intelligence Nigeria';
 interface Props {
   title: string;
   description: string;
-  files: ClientFiles;
+  files: {
+    /** Runs before the first paint. */
+    firstPaint: string;
+    styles: readonly string[];
+    /** The script of every page, and then the files that it needs at once. */
+    main: readonly string[];
+  };
   navigation: readonly NavigationItem[];
   /** False while the site has no search page. */
   canSearch: boolean;
@@ -59,7 +64,9 @@ export function Document({
         <link rel="alternate" type="application/atom+xml" title="What changed" href="/feed.xml" />
         {/* Before the styles, because a script waits for the styles that stand before it. */}
         <script src={firstPaint} />
-        <link rel="stylesheet" href={styles} />
+        {styles.map((path) => (
+          <link rel="stylesheet" href={path} key={path} />
+        ))}
         {needed.map((path) => (
           <link rel="modulepreload" href={path} key={path} />
         ))}

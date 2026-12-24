@@ -9,6 +9,7 @@ import { makeDataset, makeFiles } from './data.ts';
 export const client = {
   firstPaint: '/assets/first-paint-1.js',
   styles: '/assets/styles-1.css',
+  pageStyles: {},
   main: ['/assets/app-1.js'],
   islands: {},
 };

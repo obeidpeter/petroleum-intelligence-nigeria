@@ -146,7 +146,7 @@ export function renderPage(
     return { kind: 'redirect', to: linkAddress(props.to), permanent: false };
   return {
     kind: 'page',
-    html: () => write(visit, page.head(props), <page.component {...props} />, page.isWide),
+    html: () => write(visit, page.head(props), <page.component {...props} />, page),
   };
 }
 
@@ -183,23 +183,26 @@ function write(
   { url, data, now, files }: Visit,
   { title, description }: { title: string; description: string },
   content: ComponentChildren,
-  isWide = false,
+  { id = '', isWide }: Partial<PageModule<object>> = {},
 ): string {
+  const { firstPaint, main, islands } = files;
+  const own = files.pageStyles[id];
+  const styles = own ? [files.styles, own] : [files.styles];
   return (
     '<!doctype html>' +
     renderToString(
-      <IslandScripts.Provider value={files.islands}>
+      <IslandScripts.Provider value={islands}>
         <Document
           title={title}
           description={description}
-          files={files}
+          files={{ firstPaint, styles, main }}
           navigation={navigationFor(pages, url.pathname)}
           canSearch={canSearch()}
           footerLinks={footerLinksFor(exists)}
           today={dateInLagos(now)}
           checkedOn={data.site.checkedOn}
           address={url.href}
-          isWide={isWide}
+          isWide={isWide === true}
         >
           {content}
         </Document>

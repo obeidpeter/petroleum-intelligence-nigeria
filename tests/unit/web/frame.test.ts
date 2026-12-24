@@ -120,6 +120,7 @@ test('the head of a page names the site, the page and its files', async () => {
   assert.deepEqual(files, [
     '/assets/first-paint-ABCD2345.js',
     '/assets/styles-ABCD2345.css',
+    '/assets/about-ABCD2345.css',
     '/assets/app-ABCD2345.js',
   ]);
   // While robots are kept out, no address is named as the main one.
