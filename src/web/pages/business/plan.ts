@@ -116,7 +116,7 @@ export function planOf(route: Route, fees: Fees, picked: Picked = {}): Plan {
     })),
     unplaced: paid.filter((line) => !permits.some((permit) => belongsTo(line, permit))),
     main,
-    authorities: [...new Set(main.map(({ authority }) => authority))],
+    authorities: grantorsOf(main),
     law,
     lawTotals: addUp(law),
     optional,
@@ -125,6 +125,15 @@ export function planOf(route: Route, fees: Fees, picked: Picked = {}): Plan {
     later: laterYears(law, optional, fees),
   };
 }
+
+/** Who grants these permits, each once. "NMDPRA and SON" are two. */
+export const grantorsOf = (permits: readonly Permit[]): string[] => [
+  ...new Set(
+    permits.flatMap(({ authority }) =>
+      /^[A-Z]+ and [A-Z]+$/.test(authority) ? authority.split(' and ') : authority,
+    ),
+  ),
+];
 
 const hasFee = (line: Line, fee: FeeName) => line.fees.some((own) => sameFee(own, fee));
 

@@ -64,7 +64,10 @@ export interface RouteProps {
   isStart: boolean;
   notices: readonly QueryNotice[];
   licences: { id: string; title: string; optional: boolean }[];
+  /** Who grants what is picked. */
   authorities: Authority[];
+  /** Everyone who grants a licence of this business, whatever is picked. */
+  deciders: readonly string[];
   totals: readonly Money[];
   steps: StepProps[];
   unplaced: Plan['unplaced'];
@@ -116,9 +119,8 @@ export const RoutePage = (props: RouteProps) => (
         content: (
           <div class="business-about">
             <p>
-              General information, not legal advice.{' '}
-              {formatList(props.authorities.map(({ name }) => name)) || 'The regulator'}{' '}
-              {props.authorities.length > 1 ? 'decide' : 'decides'} which licence fits a plan.{' '}
+              General information, not legal advice. {formatList(props.deciders)}{' '}
+              {props.deciders.length > 1 ? 'decide' : 'decides'} which licence fits a plan.{' '}
               <SiteLink to="guide/about-no-advice">What that means</SiteLink>
             </p>
             <p>Last reviewed {formatDate(props.reviewedOn)}.</p>

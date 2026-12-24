@@ -6,7 +6,7 @@ import { startOptions, type Picked } from '../../../../src/shared/costs.ts';
 import { formatMoneyRange } from '../../../../src/shared/format.ts';
 import { planOf, type Plan, type Route } from '../../../../src/web/pages/business/plan.ts';
 import { tasksOf } from '../../../../src/web/pages/business/tasks.ts';
-import { openSite, type Element, type Page } from '../site.ts';
+import { openSite, origin, type Element, type Page } from '../site.ts';
 import { everyPick } from './picks.ts';
 
 const site = await openSite();
@@ -34,7 +34,8 @@ test('the table has every business with its licences, who grants them and a reas
       page.all('li', row).map((item) => page.text(item)),
       main.map(({ title }) => title),
     );
-    for (const { authority } of main) assert.ok(page.text(row).includes(authority));
+    for (const { authority } of main)
+      for (const name of authority.split(' and ')) assert.ok(page.text(row).includes(name));
     assert.ok(stopIf[0] && page.text(row).includes(stopIf[0]), `${id} has no reason to stop`);
   }
 });
@@ -218,6 +219,19 @@ test('the controls show what the page is for', async () => {
       assert.deepEqual(set, picked[id], address);
     }
     assert.deepEqual(page.all('[data-notices] > *'), [], address);
+  });
+});
+
+test('what a choice does not put in place is the same for every choice', async () => {
+  const rest = new Map<string, string>();
+  await onEveryPlan((page, _, { id }, address) => {
+    const text = ['#plan', '.live-form'].reduce(
+      (left, part) =>
+        page.all(part).reduce((whole, one) => whole.replace(page.text(one), ''), left),
+      page.text('main').replace(origin + address, ''),
+    );
+    assert.equal(text, rest.get(id) ?? text, address);
+    rest.set(id, text);
   });
 });
 

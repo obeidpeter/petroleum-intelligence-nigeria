@@ -16,7 +16,7 @@ import type { Site } from '../../lib/site.ts';
 import { termsOn } from '../../lib/uses.ts';
 import type { HubProps } from './hub.tsx';
 import { inWords, parametersOf } from './parameters.ts';
-import { planOf, type Line, type Plan, type Route } from './plan.ts';
+import { grantorsOf, planOf, type Line, type Plan, type Route } from './plan.ts';
 import type { CostLine, RouteProps } from './route.tsx';
 import { tasksOf } from './tasks.ts';
 
@@ -30,7 +30,7 @@ export const loadHub = (site: Site): HubProps => ({
       id,
       name,
       licences: main.map(({ title }) => title),
-      authorities: [...new Set(main.map(({ authority }) => authority))],
+      authorities: grantorsOf(main),
       stopIf: stopIf[0],
     };
   }),
@@ -79,6 +79,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
     notices,
     licences: plan.main.map(({ id, title, optional = false }) => ({ id, title, optional })),
     authorities: plan.authorities.map((name) => authorityOf(site, name)),
+    deciders: grantorsOf(route.permits.filter(({ main }) => main)),
     totals: plan.lawTotals,
     steps: stepsOf(site, plan),
     unplaced: plan.unplaced,
