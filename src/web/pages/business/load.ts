@@ -9,6 +9,7 @@ import type { Still } from '../../components/map/still.ts';
 import { authorityOf } from '../../lib/authorities.ts';
 import { citedSource } from '../../lib/cites.ts';
 import { datedItem } from '../../lib/dates.ts';
+import { feePlace } from '../../lib/fees.ts';
 import { linkLabel } from '../../lib/link-label.ts';
 import type { PageRequest } from '../../lib/page.ts';
 import { readQuery, writeQuery } from '../../lib/query.ts';
@@ -157,7 +158,7 @@ function toCostLine(site: Site, line: Line, number: ReadonlyMap<string, number>)
     ...(table && row
       ? {
           fee: {
-            to: `fees/${table.id}`,
+            place: feePlace(fee),
             name: site.get('sources', table.source).shortLabel,
             locator: locatorsOf(site, line.fees),
           },

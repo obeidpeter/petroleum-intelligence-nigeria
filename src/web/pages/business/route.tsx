@@ -31,7 +31,7 @@ import type { Line, Permit, Plan, Route } from './plan.ts';
 /** A cost as the tables show it. */
 export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount' | 'per'> {
   /** The row of a fee table. */
-  fee?: { to: string; name: string; locator: string };
+  fee?: { place: string; name: string; locator: string };
   /** Who published the price. */
   price?: CitedSource;
   /** The step whose text says what it is for, when the route itself does not list the cost. */
@@ -558,7 +558,10 @@ const toRow = ({ id, label, note, amount, per, fee, price, step }: CostLine): Co
   per: per && writePer(per),
   source: fee ? (
     <>
-      <SiteLink to={fee.to}>{fee.name}</SiteLink>, {fee.locator}
+      <SiteLink to="fees" place={fee.place}>
+        {fee.name}
+      </SiteLink>
+      , {fee.locator}
     </>
   ) : (
     price && <SourceLink {...price} />

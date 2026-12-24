@@ -121,6 +121,11 @@ test('the steps, the sums and the texts follow every choice together', async () 
       }
       assert.equal(page.text(page.one('.cost-table-label', row)), line.label, address);
       if (line.note) assert.ok(page.text(row).includes(line.note), `${address} ${line.id}`);
+      const [fee] = line.fees;
+      const links = page
+        .all('a[href^="/business/fees"]', row)
+        .map(({ attribs }) => attribs['href']);
+      assert.deepEqual(links, fee ? [`/business/fees#${fee.table}-${fee.row}`] : [], address);
       assert.ok(amount.startsWith(line.amount ? formatMoneyRange(line.amount) : 'It depends'));
     });
 
