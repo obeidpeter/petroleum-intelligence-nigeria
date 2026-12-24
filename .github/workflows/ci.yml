@@ -60,8 +60,8 @@ jobs:
       - name: Run golden questions
         run: npm run test:golden
 
-      - name: Run golden questions with the new assistant
-        run: npm run test:golden:new
+      - name: Check sizes and times
+        run: npm run test:limits
 
       - name: Install the test browser
         run: npx playwright install --with-deps chromium

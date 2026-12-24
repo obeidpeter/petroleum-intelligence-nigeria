@@ -1,4 +1,5 @@
-// Sizes and times. docs/architecture.md has the limits and the reasons for them.
+// Sizes and times. docs/architecture.md has the limits and the reasons for them. They stand apart from
+// the unit tests, which run many at once and make every time longer.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -7,10 +8,10 @@ import { join } from 'node:path';
 import test, { after, before } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
-import { build } from '../../../scripts/lib/bundle.ts';
-import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
-import { fixed, listsOf, twice } from '../../fixtures/double.ts';
-import { openSite, Page, type Site } from './site.ts';
+import { build } from '../../scripts/lib/bundle.ts';
+import type { WorkerModule } from '../../scripts/lib/dev-server.ts';
+import { fixed, listsOf, twice } from '../fixtures/double.ts';
+import { openSite, Page, type Site } from '../unit/web/site.ts';
 
 const kilobyte = 1000;
 const bytes = (text: string) => Buffer.byteLength(text);
@@ -70,11 +71,11 @@ test('the worker takes less than 5 MiB', async () => {
 const extraPages = 'tests/fixtures/pages';
 
 /** Milliseconds of the processor. A start has to leave no work to the page that comes first. */
-const startLimits = { start: 500, page: 20, find: 10, ask: 100 };
+const startLimits = { start: 400, page: 20, find: 10, warmUp: 250, ask: 100 };
 type Part = keyof typeof startLimits;
 const parts = Object.keys(startLimits) as Part[];
 
-test('the worker is ready within 500 ms and has prepared the first answers', async (t) => {
+test('the worker is ready within 400 ms, and the assistant soon after the first page', async (t) => {
   const outDir = join(folder, 'complete');
   await build({ outDir, mapsDir: join(folder, 'complete-maps'), extraPages });
   // The host knows that the worker is a module. Without this, Node would read all of it twice.
@@ -103,7 +104,7 @@ test('the worker is ready within 500 ms and has prepared the first answers', asy
     }
     const shown = (part: Part | 'rest') => `${time(part).toFixed(1)} ms`;
     t.diagnostic(
-      `the least of ${starts.length}: start ${shown('start')} and ${shown('rest')} after it, page ${shown('page')}, search ${shown('find')}, “${question}” ${shown('ask')}`,
+      `the least of ${starts.length}: start ${shown('start')} and ${shown('rest')} after it, page ${shown('page')}, search ${shown('find')}, then ${shown('warmUp')} for the assistant, “${question}” ${shown('ask')}`,
     );
     // Node still has to compile what the first answers use, so each takes longer than a later one.
     for (const part of parts)
@@ -169,7 +170,10 @@ const firstPage = `
   const { user, system } = process.cpuUsage(start);
   console.log((user + system) / 1000);
 `;
-/** The time of the processor for the start of a worker, its first page, search and question. */
+/**
+ * The time of the processor for the start of a worker, its first page and search, the work after
+ * the first response, and the first question.
+ */
 const firstAnswers = `
   const time = async (task) => {
     const start = process.cpuUsage();
@@ -178,8 +182,10 @@ const firstAnswers = `
     return (user + system) / 1000;
   };
   let worker, kind;
-  const open = async (path, init) =>
-    (await worker.fetch(new Request('https://site.example' + path, init))).text();
+  const later = [];
+  const lifetime = { waitUntil: (work) => later.push(work) };
+  const open = async (path, init, ...more) =>
+    (await worker.fetch(new Request('https://site.example' + path, init), {}, ...more)).text();
   const question = {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -191,8 +197,12 @@ const firstAnswers = `
   const rest = await time(() => new Promise((done) => setTimeout(done, 100)));
   const page = await time(() => open('/about'));
   const find = await time(() => open('/api/find?q=condensate'));
+  const warmUp = await time(async () => {
+    await open('/healthz', {}, lifetime);
+    await Promise.all(later);
+  });
   const ask = await time(async () => ({ kind } = JSON.parse(await open('/api/ask', question))));
-  console.log(JSON.stringify({ start, rest, page, find, ask, kind }));
+  console.log(JSON.stringify({ start, rest, page, find, warmUp, ask, kind }));
 `;
 
 // ---------- Every page, also with twice as many records ----------

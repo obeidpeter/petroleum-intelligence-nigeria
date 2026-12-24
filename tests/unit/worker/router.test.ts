@@ -379,6 +379,24 @@ test('an error without a message still has its places in the log', async (t) => 
   assert.ok((await logged(t, new Error())).places.length);
 });
 
+test('the work for later requests is done once, after the first response', async () => {
+  const done: string[] = [];
+  const kept: Promise<unknown>[] = [];
+  const asked = makeWorker({ warmUp: (now) => done.push(now.toISOString()) });
+  const host = { waitUntil: (work: Promise<unknown>) => void kept.push(work) };
+  const open = (lifetime?: typeof host) =>
+    asked.fetch(new Request('https://site.example/healthz'), null, lifetime);
+  // A server that cannot wait for it does not start it.
+  await open();
+  assert.equal(kept.length, 0);
+  assert.equal((await open(host)).status, 200);
+  assert.deepEqual(done, []);
+  await Promise.all(kept);
+  assert.deepEqual(done, ['2025-04-02T10:00:00.000Z']);
+  await open(host);
+  assert.equal(kept.length, 1);
+});
+
 test('every response has the security headers', async () => {
   const responses = {
     page: await send('/'),

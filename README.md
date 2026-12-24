@@ -45,7 +45,7 @@ npm run dev
 npm run check
 ```
 
-`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle. `npm run check` runs everything the pull request checks run: formatting, lint, types, build, unit tests, golden questions and browser tests. The browser tests need Chromium once: `npx playwright install chromium`. They build the site and serve it on port 4173; set `E2E_PORT` to use another port.
+`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle. `npm run check` runs everything the pull request checks run: formatting, lint, types, build, unit tests, golden questions, sizes and times, and browser tests. The browser tests need Chromium once: `npx playwright install chromium`. They build the site and serve it on port 4173; set `E2E_PORT` to use another port.
 
 Prettier formats the code and data. Run `npm run format` after editing or importing data. To keep formatting-only commits out of `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone.
 
@@ -55,6 +55,7 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `data/` holds every published fact, one file per record. `src/data/` describes and checks those files.
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the assistant.
+- `tests/limits/` checks the sizes of the pages and the time that they take. `npm run test:limits` runs it on its own, because other work on the same computer makes every time longer.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
 `npm run due` lists what needs a person: figures to load, dates to confirm and records to review. `npm run check:links` checks the links in `data/`, `npm run check:releases` compares the publishers' files with their records, and `npm run smoke -- <address>` checks a published copy of the site with a page of every kind. The first three run every Monday on GitHub, which keeps the result in an issue. [docs/maintenance.md](docs/maintenance.md) says what to do with it.

@@ -377,7 +377,7 @@ Then look at every state at 1440, 1024, 768, 390 and 320 px, in both themes, wit
 
 ## Limits
 
-A page has at most 200 KB of HTML and takes at most 10 ms to write, also when there is twice as much of every record. `tests/fixtures/double.ts` makes that data from the real records. The scripts that every page loads stay below 40 KB together, and the worker starts in less than 500 ms. `node --test tests/unit/web/limits.test.ts` prints the time of each kind of page.
+A page has at most 200 KB of HTML and takes at most 10 ms to write, also when there is twice as much of every record. `tests/fixtures/double.ts` makes that data from the real records. The scripts that every page loads stay below 40 KB together, and the worker starts in less than 400 ms. `npm run test:limits` prints the time of each kind of page.
 
 - `oncePer()` in `src/shared/once.ts` keeps what is worked out from all records, such as a sorted list. The first reader still waits for it.
 - A list that grows with the data is cut, says how many there are, and leads to the rest.

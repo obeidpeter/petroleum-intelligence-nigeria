@@ -4,7 +4,11 @@ import { createServer, type IncomingMessage, type Server } from 'node:http';
 import { basename, join } from 'node:path';
 
 export interface WorkerModule {
-  fetch(request: Request, env?: { REVIEWER_USER_IDS?: string }): Promise<Response>;
+  fetch(
+    request: Request,
+    env?: { REVIEWER_USER_IDS?: string },
+    lifetime?: { waitUntil: (work: Promise<unknown>) => void },
+  ): Promise<Response>;
 }
 
 export interface DevServerOptions {
@@ -49,7 +53,9 @@ export async function startDevServer(
       });
     const env = reviewerId ? { REVIEWER_USER_IDS: reviewerId } : {};
     const current = await worker();
-    const response = await current.fetch(await toRequest(request, reviewerId), env);
+    // This server does not end after a response, so nothing has to be kept awake.
+    const lifetime = { waitUntil: () => {} };
+    const response = await current.fetch(await toRequest(request, reviewerId), env, lifetime);
     // Tells the browser's developer tools where to find the original source.
     if (path.startsWith('/assets/') && response.ok)
       response.headers.set('SourceMap', `/__qa/maps/${basename(path)}.map`);

@@ -19,6 +19,12 @@ export interface Env {
   REVIEWER_USER_IDS?: unknown;
 }
 
+/** What the host offers to a request. A server on a computer may offer nothing. */
+export interface Lifetime {
+  /** Lets the worker go on with this work after the response is sent. */
+  waitUntil?: (work: Promise<unknown>) => void;
+}
+
 /** What the worker serves. */
 export interface Content {
   /** Every record, for the pages and the assistant. */
@@ -31,6 +37,8 @@ export interface Content {
   /** The names of the scripts and styles that the pages load. */
   client: ClientFiles;
   now: () => Date;
+  /** Gets ready what a later request needs. The first response does not wait for it. */
+  warmUp?: (now: Date) => void;
 }
 
 export interface Context extends Content {
@@ -62,8 +70,22 @@ const longestAddress = 4000;
 
 /** Builds the worker from its content, so tests can pass their own. */
 export function createWorker(content: Content) {
+  let isWarm = false;
+  /** Work at the start would make the first reader wait, and the host allows a start little time. */
+  const warmUp = (lifetime: Lifetime | null | undefined) => {
+    if (isWarm || !content.warmUp || !lifetime?.waitUntil) return;
+    isWarm = true;
+    lifetime.waitUntil(
+      new Promise<void>((done) => {
+        setTimeout(() => {
+          content.warmUp?.(content.now());
+          done();
+        });
+      }),
+    );
+  };
   return {
-    async fetch(request: Request, env?: Env | null): Promise<Response> {
+    async fetch(request: Request, env?: Env | null, lifetime?: Lifetime | null): Promise<Response> {
       const isTooLong = request.url.length > longestAddress;
       const url = isTooLong
         ? new URL('/', request.url.slice(0, longestAddress))
@@ -85,6 +107,7 @@ export function createWorker(content: Content) {
       }
       const { status, headers } = response;
       for (const [name, value] of Object.entries(securityHeaders)) headers.set(name, value);
+      warmUp(lifetime);
       return request.method === 'HEAD' ? new Response(null, { status, headers }) : response;
     },
   };

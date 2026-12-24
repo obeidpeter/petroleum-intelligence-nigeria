@@ -227,8 +227,8 @@ test('no question is logged, neither with an answer nor when the assistant fails
       throw new TypeError(`Cannot read ${secret}\n    at ${secret} (private:1:1)`);
     },
   });
-  // The start of the worker goes on without the assistant, because the pages do not need it.
-  prepare(data);
+  // The worker goes on without the assistant, because the pages do not need it.
+  prepare(data, '2026-12-23');
   assert.deepEqual(lines, []);
   const failing = makeWorker({ data });
   const response = await send(JSON.stringify({ question: secret }), {}, failing);
