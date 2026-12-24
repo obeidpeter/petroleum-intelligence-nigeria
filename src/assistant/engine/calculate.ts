@@ -35,9 +35,9 @@ export interface Placed extends Calculation {
 
 type Order = 'highest' | 'lowest';
 
-/** The figures from the highest or from the lowest. Equal ones stay in order of month. */
-const sorted = (points: readonly Point[], order: Order) =>
-  points.toSorted((a, b) => (order === 'highest' ? b.value - a.value : a.value - b.value));
+/** For sorting, from the highest or from the lowest. Equal ones stay in order of month. */
+export const bySize = (order: Order) => (a: { value: number }, b: { value: number }) =>
+  order === 'highest' ? b.value - a.value : a.value - b.value;
 
 export const max = (view: SeriesView, months: readonly string[]) => nth(view, months, 1, 'highest');
 export const min = (view: SeriesView, months: readonly string[]) => nth(view, months, 1, 'lowest');
@@ -50,7 +50,7 @@ export function nth(
   order: Order,
 ): Placed {
   const basis = collect(view, months);
-  const found = sorted(basis.points, order)[place - 1];
+  const found = basis.points.toSorted(bySize(order))[place - 1];
   if (!found)
     return {
       ...basis,
@@ -76,7 +76,7 @@ export function rank(
   count: number,
   order: Order,
 ): Ranking {
-  const ranked = sorted(collect(view, months).points, order).slice(0, count);
+  const ranked = collect(view, months).points.toSorted(bySize(order)).slice(0, count);
   return { ...nth(view, months, 1, order), ranked };
 }
 
@@ -138,13 +138,14 @@ export function sumVolume(view: SeriesView, months: readonly string[]): Calculat
       value: null,
       refusal: `Daily rates in ${unit} cannot be turned into a total.`,
     };
+  const value = withoutNoise(
+    sum(points.map(({ month, value }) => value * daysInMonth(month))) * total.factor,
+  );
   return {
     ...basis,
-    value: withoutNoise(
-      sum(points.map(({ month, value }) => value * daysInMonth(month))) * total.factor,
-    ),
+    value,
     unit: total.unit,
-    digits: 2,
+    digits: Math.abs(value) < 1e5 ? 2 : 0,
     notes: ['The daily rate of each month was multiplied by the number of days in it.'],
   };
 }

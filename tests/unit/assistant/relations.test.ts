@@ -11,6 +11,7 @@ import {
   isVolume,
   mean,
   overall,
+  overallFor,
   point,
   sumVolume,
   totalIn,
@@ -169,6 +170,8 @@ test('a measure is shown in the unit that a question asks for', () => {
     inAskedUnit(oil, { unit: 'barrels' }, false, true)?.view.measure.unit,
     'million barrels',
   );
+  // Nothing but zeros would be left.
+  assert.equal(inAskedUnit(petrol, { unit: 'billion cubic metres' }, false), undefined);
   // A total stays a sum over the published unit, and is converted at the end.
   assert.deepEqual(inAskedUnit(oil, { unit: 'barrels' }, true), { view: oil, totalIn: 'barrels' });
   assert.equal(inAskedUnit(oil, { per: 'day' }, true), undefined);
@@ -183,6 +186,9 @@ test('a total is converted as one figure', () => {
   // Many barrels are million barrels.
   assert.equal(totalIn(sumVolume(oil, ['2025-01']), 'barrels').unit, 'million barrels');
   assert.equal(totalIn(total, 'barrels'), total);
+  // Long numbers have no decimals.
+  const cubic = totalIn(sumVolume(petrol, ['2025-01']), 'cubic metres');
+  assert.deepEqual([Math.round(cubic.value ?? 0), cubic.digits], [1_453_900, 0]);
 });
 
 test('a volume is an amount without a time and without money', () => {
@@ -220,6 +226,15 @@ test('months are put together into quarters and years', () => {
   // Any other time is known by its months, and is complete with the ones it has.
   assert.deepEqual(groupOf(span('last summer'), months), { label: '', months, size: 4 });
   assert.deepEqual(groupOf(undefined, months), { label: '', months, size: 4 });
+});
+
+test('the totals of several times have one unit', () => {
+  const litres = overallFor(petrol, petrol.months, realContext, 'sum', 'litres');
+  assert.deepEqual(
+    [petrol.months, ['2025-01'], ['2025-02']].map((months) => litres(months).unit),
+    ['billion litres', 'billion litres', 'billion litres'],
+  );
+  assert.equal(overallFor(petrol, petrol.months, realContext, 'mean')(['2025-01']).value, 46.9);
 });
 
 test('several months come to a total, an average or a share, as the measure has it', () => {

@@ -81,8 +81,9 @@ export function isVolume({ unit = '' }: UnitValue = {}): boolean {
 /**
  * A measure in the unit that a question asks for, or as it is when the question names none or the
  * one it has. "Barrels" for a daily rate are barrels a day, and with `isMonthly` those of each month.
- * For a total the view stays as it is, and `totalIn` is the unit for the total. Long numbers get a scale: 52,988,000
- * litres are 52.99 million. Undefined when there is no exact way.
+ * For a total the view stays as it is, and `totalIn` is the unit for the total. Long numbers get a
+ * scale: 52,988,000 litres are 52.99 million. Undefined when there is no exact way, and when the
+ * unit is so large that nothing but zeros would be left.
  */
 export function inAskedUnit(
   view: SeriesView,
@@ -113,7 +114,7 @@ export function inAskedUnit(
   const first = viewIn(view, target);
   const largest = Math.max(...[...(first?.points.values() ?? [])].map(({ value }) => value));
   const other = first && viewIn(view, readableUnit(target, largest));
-  return other && { view: other };
+  return other && Number(largest.toFixed(first.measure.digits)) ? { view: other } : undefined;
 }
 
 /** A total in another unit. "Barrels" become million barrels when there are many. */
@@ -121,6 +122,8 @@ export function totalIn(result: Calculation, unit: string): Calculation {
   const size = result.value === null ? undefined : convert(result.value, result.unit, unit);
   if (size === undefined) return result;
   const own = readableUnit(unit, size);
+  if (own === result.unit) return result;
   const value = convert(size, unit, own) ?? size;
-  return { ...result, value, unit: own, digits: Math.max(result.digits, digitsFor(value)) };
+  const digits = Math.abs(value) < 1e5 ? Math.max(result.digits, digitsFor(value)) : 0;
+  return { ...result, value, unit: own, digits };
 }

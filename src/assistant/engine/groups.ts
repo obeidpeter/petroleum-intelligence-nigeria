@@ -2,6 +2,7 @@
 import { quarterOf } from '../../shared/periods.ts';
 import type { Calculation, Context, PeriodValue, SeriesView } from '../contract.ts';
 import { mean, share, sumVolume } from './calculate.ts';
+import { totalIn } from './units.ts';
 
 /** A quarter, a year, or any other time with a name. */
 export interface Group {
@@ -49,4 +50,22 @@ export function overall(
   const [part, whole] = [measures.get(formula.part), measures.get(formula.whole)];
   const { value, digits, notes } = part && whole ? share(part, whole, simple.used) : simple;
   return { ...simple, value, digits, notes };
+}
+
+/**
+ * `overall` for parts of these months. Totals are in the unit that was asked for, with one scale for
+ * all of them, so that they stand side by side: "95 billion litres and 0.9 billion litres".
+ */
+export function overallFor(
+  view: SeriesView,
+  months: readonly string[],
+  context: Pick<Context, 'measures'>,
+  how?: 'mean' | 'sum',
+  asked?: string,
+): (part: readonly string[]) => Calculation {
+  const unit = asked && totalIn(sumVolume(view, months), asked).unit;
+  return (part) => {
+    const result = overall(view, part, context, how);
+    return unit ? totalIn(result, unit) : result;
+  };
 }
