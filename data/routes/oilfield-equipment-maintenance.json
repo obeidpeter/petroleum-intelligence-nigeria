@@ -521,7 +521,7 @@
       ]
     }
   ],
-  "dates": ["data-protection-audit-return"],
+  "dates": ["data-protection-audit-return", "data-protection-registration-renewal"],
   "sources": [
     "cac",
     "nuprc-service",

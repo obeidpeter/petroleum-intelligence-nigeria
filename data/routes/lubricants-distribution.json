@@ -920,7 +920,8 @@
     "levy-gas-infrastructure-fund",
     "wholesale-levy-report",
     "bulk-sale-report",
-    "data-protection-audit-return"
+    "data-protection-audit-return",
+    "data-protection-registration-renewal"
   ],
   "sources": [
     "cac",

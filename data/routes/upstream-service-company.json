@@ -607,7 +607,7 @@
     "You cannot pay staff and suppliers until the client pays.",
     "You have only a business name, and the work is Specialised or is Major work that the guides do not open to business names."
   ],
-  "dates": ["data-protection-audit-return"],
+  "dates": ["data-protection-audit-return", "data-protection-registration-renewal"],
   "sources": [
     "cac",
     "cac-fees",

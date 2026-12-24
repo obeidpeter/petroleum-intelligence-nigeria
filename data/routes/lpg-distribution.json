@@ -377,7 +377,8 @@
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",
-    "data-protection-audit-return"
+    "data-protection-audit-return",
+    "data-protection-registration-renewal"
   ],
   "sources": [
     "cac",

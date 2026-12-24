@@ -860,7 +860,8 @@
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",
     "nmdpra-decommissioning-fund-contribution",
-    "data-protection-audit-return"
+    "data-protection-audit-return",
+    "data-protection-registration-renewal"
   ],
   "sources": [
     "cac",

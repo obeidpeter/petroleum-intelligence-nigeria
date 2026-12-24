@@ -579,7 +579,7 @@
     "The same company would repair the equipment and certify its own repair, and the client does not accept that.",
     "The regulator has not confirmed your category in writing. The Specialised fee is far higher than the Major fee and is not refunded."
   ],
-  "dates": ["data-protection-audit-return"],
+  "dates": ["data-protection-audit-return", "data-protection-registration-renewal"],
   "sources": [
     "cac",
     "cac-fees",

@@ -382,7 +382,7 @@
     "The permit turns out to be Specialised and the first contract does not cover its yearly cost.",
     "The client will not sign a data processing agreement."
   ],
-  "dates": ["data-protection-audit-return"],
+  "dates": ["data-protection-audit-return", "data-protection-registration-renewal"],
   "sources": [
     "cac",
     "cac-fees",
