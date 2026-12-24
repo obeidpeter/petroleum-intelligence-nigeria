@@ -208,6 +208,12 @@
   color: var(--ink-2);
   font-weight: 400;
 }
+@media (max-width: 44.999em) {
+  /* below the name, which stands beside a mark of 16 pixels */
+  .map-table tbody tr > td {
+    padding-left: 23px;
+  }
+}
 
 @media (min-width: 62.5em) {
   .map-about {
