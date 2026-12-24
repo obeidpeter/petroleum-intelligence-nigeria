@@ -96,11 +96,11 @@
 }
 @media (max-width: 44.999em), (pointer: coarse) {
   .layer-shape-counts li {
-    padding-block: 10px;
+    padding-block: 13px;
   }
   .layer-shape-counts a {
-    padding-block: 10px;
-    margin-block: -10px;
+    padding-block: 13px;
+    margin-block: -13px;
   }
 }
 @media print {

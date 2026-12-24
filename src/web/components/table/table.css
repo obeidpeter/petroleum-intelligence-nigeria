@@ -140,8 +140,8 @@
   .table-stack .table-over > a,
   .table-stack .table-over > .source > a {
     display: inline-block;
-    padding-block: 18px 4px;
-    margin-block: -18px -4px;
+    padding-block: 21px 4px;
+    margin-block: -21px -4px;
   }
   .table-stack td > span > a {
     display: inline-block;
@@ -191,6 +191,15 @@
   }
   .table-brief tbody .table-absent {
     display: none;
+  }
+}
+/* On a tablet the columns stay, and a name with a line below it takes the room for a finger. */
+@media (min-width: 45em) and (pointer: coarse) {
+  .table-over > a,
+  .table-over > .source > a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px -4px;
   }
 }
 /* With large text the name of a value stands above it, so that a figure keeps its line. */
