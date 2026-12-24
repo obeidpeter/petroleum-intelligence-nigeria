@@ -148,13 +148,16 @@ test('a time that is not over yet is "so far", and one without any figure is not
 });
 
 test('a volume is added up over its months, and everything else averaged', () => {
-  const total = summaryOf(during(gas, 'from January to February 2025'));
+  const total = summaryOf(during(gas, 'from January to February 2025'), largeContext);
   assert.deepEqual([total.by, total.result.value], ['sum', 590_000]);
-  const average = summaryOf(during(price, 'from January to February 2025'));
+  const average = summaryOf(during(price, 'from January to February 2025'), largeContext);
   assert.deepEqual([average.by, average.result.value], ['mean', 70.75]);
-  assert.equal(summaryOf(during(gas, 'January 2025')).by, 'month');
+  assert.equal(summaryOf(during(gas, 'January 2025'), largeContext).by, 'month');
   // Only the months that the other one has, and the third still counts as asked for.
-  const shared = summaryOf(during(oil, 'from January to March 2025'), ['2025-01', '2025-02']);
+  const shared = summaryOf(during(oil, 'from January to March 2025'), largeContext, [
+    '2025-01',
+    '2025-02',
+  ]);
   assert.deepEqual(shared.result.used, ['2025-01', '2025-02']);
   assert.deepEqual(shared.result.missing, ['2025-03']);
 });

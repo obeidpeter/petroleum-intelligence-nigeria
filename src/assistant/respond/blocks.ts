@@ -20,6 +20,8 @@ export const statOf = (
   status,
 });
 
+export const textBlock = (label: string, text: string): Block => ({ type: 'text', label, text });
+
 /** A result that is not a published figure itself, with the words that explain it. */
 export function calcOf(label: string, text: string, result: Calculation): Block {
   return {

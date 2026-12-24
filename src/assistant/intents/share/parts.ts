@@ -12,6 +12,7 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { compositionsOf, isPartOf, share, type Composition } from '../../engine/index.ts';
+import { textBlock } from '../../respond/blocks.ts';
 import { headline, listOf, nameInText, resultText, upperFirst } from '../../respond/words.ts';
 import { askedIn } from '../asked.ts';
 import {
@@ -22,7 +23,6 @@ import {
   queryOf,
   replyOf,
   summaryOf,
-  textBlock,
   timeOf,
   titleTime,
   type Part,
@@ -91,7 +91,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, context: Con
   const { months } = complete ? { months: [complete] } : partOf(whole, periods);
   const partFor = (view: SeriesView): Part => ({ id: view.measure.id, view, periods, months });
   const own = partFor(whole);
-  const total = summaryOf(own);
+  const total = summaryOf(own, context);
   const name = nameInText(measure);
   const time = timeOf(own);
   const reply = (draft: Omit<Parameters<typeof replyOf>[2], 'reading' | 'operation'>): Draft => ({
@@ -117,7 +117,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, context: Con
 
   const rows = new Map(
     ids.map((id) => {
-      const { result } = summaryOf(partFor(viewOf(id)));
+      const { result } = summaryOf(partFor(viewOf(id)), context);
       return [id, { id, result, percent: share(viewOf(id), whole, months) }] as const;
     }),
   );

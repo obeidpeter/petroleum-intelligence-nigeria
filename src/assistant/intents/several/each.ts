@@ -1,6 +1,6 @@
 // The same calculation for each of several figures: the highest month of oil and of gas, or what
 // changed in both. The results stand side by side and are never put together.
-import { addMonths, formatPeriods } from '../../../shared/periods.ts';
+import { addMonths, formatPeriods, spanName } from '../../../shared/periods.ts';
 import type {
   Block,
   Calculation,
@@ -20,7 +20,7 @@ import {
   rank,
   trend,
 } from '../../engine/index.ts';
-import { calcOf, statOf } from '../../respond/blocks.ts';
+import { calcOf, statOf, textBlock } from '../../respond/blocks.ts';
 import {
   changeText,
   headline,
@@ -39,7 +39,6 @@ import {
   summaryBlock,
   summaryOf,
   summaryWord,
-  textBlock,
   timeOf,
   titleTime,
   type Part,
@@ -67,7 +66,7 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
   // Asked for one of them, a percentage is what the other is compared by.
   const percentFirst = operations.some(({ percent }) => percent);
   const findings = parts.flatMap((part) =>
-    part.operations.flatMap((operation) => work(part, operation, percentFirst) ?? []),
+    part.operations.flatMap((operation) => work(part, operation, context, percentFirst) ?? []),
   );
   if (!findings.length) return null;
   const results = findings.flatMap((finding) => finding.results);
@@ -115,7 +114,12 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
 
 const joined = (...words: string[]) => words.filter(Boolean).join(' ');
 
-function work(part: Part, operation: OperationValue, percentFirst: boolean): Finding | undefined {
+function work(
+  part: Part,
+  operation: OperationValue,
+  context: Context,
+  percentFirst: boolean,
+): Finding | undefined {
   const { view, months } = part;
   const { name, order = 'highest', count = months.length } = operation;
   const own = { part, name: name as Operation, time: timeOf(part) };
@@ -146,7 +150,7 @@ function work(part: Part, operation: OperationValue, percentFirst: boolean): Fin
     };
   }
   if (name === 'mean' || name === 'sum') {
-    const summary = summaryOf(part, undefined, name);
+    const summary = summaryOf(part, context, undefined, name);
     const { result, by } = summary;
     return {
       ...own,
@@ -157,16 +161,21 @@ function work(part: Part, operation: OperationValue, percentFirst: boolean): Fin
     };
   }
   return /^(trend|compare|difference)$/.test(name)
-    ? movement(part, operation, percentFirst)
+    ? movement(part, operation, context, percentFirst)
     : undefined;
 }
 
 /** From one time to another: two months, the ends of a span, or the month before. */
-function movement(part: Part, { name, against }: OperationValue, percentFirst: boolean): Finding {
+function movement(
+  part: Part,
+  { name, against }: OperationValue,
+  context: Context,
+  percentFirst: boolean,
+): Finding {
   const { view, months } = part;
-  const [from, to] = endsOf(part, against);
+  const [from, to] = endsOf(part, against, context);
   const change = compare(from, to);
-  const [a, b] = [from, to].map((result) => formatPeriods(result.asked));
+  const [a, b] = [from, to].map(({ asked }) => spanName(asked));
   const text = change.value === null ? '' : changeText(change, { percentFirst });
   const run = name === 'trend' && months.length > 2 ? trend(view, months) : undefined;
   const course =
@@ -193,9 +202,13 @@ function movement(part: Part, { name, against }: OperationValue, percentFirst: b
   };
 }
 
-function endsOf(part: Part, against: OperationValue['against']): [Calculation, Calculation] {
+function endsOf(
+  part: Part,
+  against: OperationValue['against'],
+  context: Context,
+): [Calculation, Calculation] {
   const { view, periods, months } = part;
-  const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }).result;
+  const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }, context).result;
   const [only, ...others] = periods;
   if (only?.value.form === 'span' && only.value.ends && !others.length) {
     const [first, last] = only.value.ends.map((end) => monthsAskedFor(end, view));

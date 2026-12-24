@@ -2,7 +2,7 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft, Operation } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
-import { statOf } from '../../respond/blocks.ts';
+import { statOf, textBlock } from '../../respond/blocks.ts';
 import { headline, resultText } from '../../respond/words.ts';
 import {
   byMonth,
@@ -11,7 +11,6 @@ import {
   nameOf,
   namesOf,
   replyOf,
-  textBlock,
   timeOf,
   titleOf,
   titleTime,

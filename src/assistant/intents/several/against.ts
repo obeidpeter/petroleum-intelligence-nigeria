@@ -3,7 +3,7 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Block, Context, Draft } from '../../contract.ts';
 import { difference, isPartOf, ratio, wholeOf } from '../../engine/index.ts';
-import { calcOf } from '../../respond/blocks.ts';
+import { calcOf, textBlock } from '../../respond/blocks.ts';
 import { figure, headline, listOf, resultText, upperFirst, isOrAre } from '../../respond/words.ts';
 import {
   alike,
@@ -18,7 +18,6 @@ import {
   summaryBlock,
   summaryOf,
   summaryWord,
-  textBlock,
   timeOf,
   titleTime,
   unitsOf,
@@ -35,7 +34,7 @@ export function against(request: Request, context: Context): Draft {
   // Crude oil is counted without condensate, so there is nothing to take away.
   const [one, two] = request.parts;
   if (isMinus && one && two && wholeOf([one.id, two.id], context)) {
-    const summary = summaryOf(one);
+    const summary = summaryOf(one, context);
     return replyOf([one], context, {
       kind: 'not_covered',
       title: `Nothing to take away: the figure for ${nameOf(one)} has no ${nameOf(two)} in it`,
@@ -67,7 +66,11 @@ export function against(request: Request, context: Context): Draft {
         };
   }
 
-  const summaries = summariesOf(parts, asks('mean') ? 'mean' : asks('sum') ? 'sum' : undefined);
+  const summaries = summariesOf(
+    parts,
+    context,
+    asks('mean') ? 'mean' : asks('sum') ? 'sum' : undefined,
+  );
   const results = summaries.map(({ result }) => result);
   const reading = readingOf(request, summaries);
   const operation = isDifference ? 'difference' : 'compare';
@@ -150,7 +153,7 @@ export function against(request: Request, context: Context): Draft {
         ? [
             calcOf(
               'How many times',
-              `${upperFirst(a)} divided by ${b} is ${figure(times.value as number, '', times.digits).trim()}.`,
+              `${upperFirst(a)} ${isOrAre(a)} ${resultText(times)} ${b}.`,
               times,
             ),
           ]
@@ -191,12 +194,12 @@ export function inCommon(parts: readonly Part[]): Part[] {
 }
 
 /** One figure for each, over the months that all of them have when they are asked for together. */
-function summariesOf(parts: readonly Part[], wanted?: 'mean' | 'sum'): Summary[] {
+function summariesOf(parts: readonly Part[], context: Context, wanted?: 'mean' | 'sum'): Summary[] {
   const isShared = commonTime(parts) !== undefined;
   const months = parts[0]?.months.filter((month) =>
     parts.every(({ view }) => view.points.has(month)),
   );
-  return parts.map((part) => summaryOf(part, isShared ? months : undefined, wanted));
+  return parts.map((part) => summaryOf(part, context, isShared ? months : undefined, wanted));
 }
 
 /** "Total gas exports against total domestic gas, 2025". */

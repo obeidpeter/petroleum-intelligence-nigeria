@@ -12,16 +12,8 @@ import type {
   SeriesView,
   Span,
 } from '../contract.ts';
-import {
-  isPartOf,
-  latest,
-  mean,
-  monthsAskedFor,
-  point,
-  sumVolume,
-  viewIn,
-} from '../engine/index.ts';
-import { calcOf, statOf, viewsTable } from '../respond/blocks.ts';
+import { isPartOf, latest, monthsAskedFor, overall, point, viewIn } from '../engine/index.ts';
+import { calcOf, statOf, textBlock, viewsTable } from '../respond/blocks.ts';
 import { isOrAre, listOf, nameInText, resultText, upperFirst } from '../respond/words.ts';
 
 /** One part of a question: a measure with its months. */
@@ -106,8 +98,6 @@ export const queryOf = (
   entities: [],
 });
 
-export const textBlock = (label: string, text: string): Block => ({ type: 'text', label, text });
-
 /** A reply about these figures. It ends with what a reader has to know about them. */
 export function replyOf(
   parts: readonly Part[],
@@ -147,26 +137,32 @@ export function replyOf(
 export interface Summary {
   part: Part;
   result: Calculation;
-  /** A published figure of one month, an average or a total. */
-  by: 'month' | 'mean' | 'sum';
+  /** One month, an average, a total, or for a percentage one total divided by the other. */
+  by: 'month' | 'mean' | 'sum' | 'share';
 }
 
 /**
- * The months of a measure as one figure: a volume is added up, everything else averaged. `among`
- * leaves out months that another measure lacks. They still count as asked for.
+ * The months of a measure as one figure, as overall() puts it. `among` leaves out months that
+ * another measure lacks. They still count as asked for.
  */
-export function summaryOf(part: Part, among?: readonly string[], wanted?: 'mean' | 'sum'): Summary {
+export function summaryOf(
+  part: Part,
+  context: Context,
+  among?: readonly string[],
+  wanted?: 'mean' | 'sum',
+): Summary {
   const { view, months } = part;
   const [only, ...others] = months;
   if (only !== undefined && !others.length) return { part, by: 'month', result: point(view, only) };
-  const by = wanted ?? (view.measure.quantity === 'volume' ? 'sum' : 'mean');
-  const result = (by === 'sum' ? sumVolume : mean)(view, among ?? months);
+  const { quantity, formula } = view.measure;
+  const own = quantity === 'volume' ? 'sum' : formula?.kind === 'share' ? 'share' : 'mean';
+  const result = overall(view, among ?? months, context, wanted);
   const missing = months.filter((month) => !result.used.includes(month));
-  return { part, by, result: { ...result, asked: months, missing } };
+  return { part, by: wanted ?? own, result: { ...result, asked: months, missing } };
 }
 
-/** "Total" and "Average", and nothing for a month. */
-export const summaryWord = { month: '', mean: 'Average', sum: 'Total' };
+/** "Total" and "Average", and nothing for a month or a percentage. */
+export const summaryWord = { month: '', mean: 'Average', sum: 'Total', share: '' };
 
 /** The figure as a block of its own. */
 export function summaryBlock({ part: { view, months }, result, by }: Summary): Block {
@@ -175,7 +171,7 @@ export function summaryBlock({ part: { view, months }, result, by }: Summary): B
   const text = result.value === null ? result.refusal : `${resultText(result)}${rhythm(view, by)}`;
   const time = formatPeriods(result.used.length ? result.used : months);
   return calcOf(
-    `${summaryWord[by]} ${nameInText(view.measure)}`.trim(),
+    upperFirst(`${summaryWord[by]} ${nameInText(view.measure)}`.trim()),
     `${time}: ${text?.replace(/\.$/, '')}.`,
     result,
   );

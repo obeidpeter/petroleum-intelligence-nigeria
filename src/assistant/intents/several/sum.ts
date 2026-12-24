@@ -3,7 +3,7 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft } from '../../contract.ts';
 import { add, isPartOf, point, wholeOf } from '../../engine/index.ts';
-import { calcOf } from '../../respond/blocks.ts';
+import { calcOf, textBlock } from '../../respond/blocks.ts';
 import { headline, resultText, upperFirst } from '../../respond/words.ts';
 import {
   commonTime,
@@ -13,7 +13,6 @@ import {
   namesOf,
   replyOf,
   summaryOf,
-  textBlock,
   titleTime,
   unitsOf,
   type Part,
@@ -34,7 +33,7 @@ export function together(request: Request, context: Context): Draft {
           context,
         );
   const both = months.filter((month) => parts.every(({ view }) => view.points.has(month)));
-  const summaries = parts.map((part) => summaryOf(part, whole ? both : undefined, 'sum'));
+  const summaries = parts.map((part) => summaryOf(part, context, whole ? both : undefined, 'sum'));
   const results = summaries.map(({ result }) => result);
   const names = namesOf(parts);
   const lacking = summaries.filter(({ result }) => !result.used.length);
@@ -97,8 +96,7 @@ function whyNoSum(parts: readonly Part[], context: Context): string {
     for (const other of parts)
       if (isPartOf(part.id, other.id, context))
         return `${upperFirst(nameOf(other))} already includes ${nameOf(part)}, so a sum would count it twice.`;
-  const { quantity } = parts[0]?.view.measure ?? {};
-  if (quantity === 'price' || quantity === 'share' || quantity === 'days')
+  if (/price|share|days/.test(parts[0]?.view.measure.quantity ?? ''))
     return 'Prices, percentages and days of stock have no sum.';
   return 'No source gives these as separate parts of one total.';
 }

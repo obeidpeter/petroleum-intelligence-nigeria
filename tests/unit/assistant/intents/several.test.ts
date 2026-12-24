@@ -199,6 +199,28 @@ test('a share over several months is total by total, and not the average of the 
   assert.equal(blocksOf(response, 'table')[0]?.rows.length, 3);
 });
 
+test('two shares are compared with the same figures that each of them has alone', () => {
+  const months = ['2026-01', '2026-02', '2026-03'];
+  const total = (id: string) => months.reduce((sum, month) => sum + valueOf(id, month), 0);
+  const response = ask('Compare the flared share with the domestic share of gas in Q1 2026');
+  const [flared, domestic] = ['gas-flared', 'domestic'].map(
+    (id) => (total(id) / total('gas')) * 100,
+  );
+  assert.deepEqual(
+    blocksOf(response, 'calc')
+      .slice(0, 2)
+      .map(({ value }) => value?.toFixed(4)),
+    [flared?.toFixed(4), domestic?.toFixed(4)],
+  );
+  // It is no average of the three months, so the reply does not call it one.
+  assert.doesNotMatch(response.title, /average/i);
+  assert.match(
+    ask('How did the flared share and the domestic share of gas change from Q1 2026 to Q2 2026?')
+      .title,
+    /^Q1 2026 to Q2 2026: /,
+  );
+});
+
 test('a figure in another unit stands next to the published one', () => {
   const response = askShare('crude oil production in barrels a day in June 2026');
   const published = valueOf('crude', '2026-06');
