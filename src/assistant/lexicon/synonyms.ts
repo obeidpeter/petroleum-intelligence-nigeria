@@ -176,6 +176,9 @@ export const synonyms: Record<string, string> = {
   fg: 'federal government',
   coy: 'company',
   biz: 'business',
+  bizness: 'business',
+  bussiness: 'business',
+  softwear: 'software',
 
   // "Natural gas" and "gas" are one product, in names as well: "compressed natural gas".
   'natural gas': 'gas',

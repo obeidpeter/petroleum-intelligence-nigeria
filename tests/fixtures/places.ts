@@ -318,7 +318,7 @@ Who operates the refineries in Rivers State? -> port-harcourt aradel-refinery af
 Which LNG projects are not finished? -> nlng-train-7 ajaokuta-small-lng olokola-lng utm-floating-lng -nigeria-lng |
 List all the LNG plants and their status -> nigeria-lng olokola-lng nlng-train-7 | 6 LNG plants on this map | Planned, as of 14 December 2026
 How many pipelines are in your records? -> akk ob3 | 9 pipelines on this map
-How many oil fields and terminals do you map? -> bonga bonny | 67 oil and gas fields and terminals on this map
+How many oil fields and terminals do you map? -> bonga bonny | 67 oil and gas fields, and terminals on this map
 operating power stations in Rivers -> trans-amadi-power-station afam-vi-power-station -notore-onne-power-plant -omoku-ii-power-station-nipp | 4 of the 6 gas power plants on this map in Rivers are recorded as operating
 CNG stations in Nigeria -> nnpc-cng-ilasamaja starzs-gas-cng-utorogu a4e-cng-ajaokuta | 3 CNG stations on this map
 which refineries does nnpc own -> port-harcourt warri-refinery kaduna-refinery -dangote | 3 refineries on this map run by NNPC | The company that runs a place may not own it

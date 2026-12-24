@@ -110,6 +110,32 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
 | `intents/phrases.ts`                                   | Phrases that no tagger takes, such as "who runs" or "on land"                                        |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
+| Part                                                   | Owns                                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------     |
+| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                         |
+| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                      |
+| `normalise/`                                           | From text to tokens, and back to the place in the text                                               |
+| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means     |
+| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure        |
+| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                               |
+| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name          |
+| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words      |
+| `lexicon/towns.ts`                                     | The towns that the records speak of                                                                  |
+| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                    |
+| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                                 |
+| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                                 |
+| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                     |
+| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                             |
+| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
+| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
+| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
+| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
+| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
+| `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
+| `account/`                                             | Which words stop a reply, and the refusal that names them                                            |
+| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
+| `intents/business.ts`                                  | Which business route a question means, and what its other words have in common with the records      |
+| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
 
@@ -126,6 +152,11 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Records on the map, and states. Finished                                      | `intents/places/`                                             | 45       |
 | Business routes                                                               | `intents/routes/`                                             | 42       |
 | Fees and permits                                                              | `intents/fees/`                                               | 41       |
+| Records on the map, and states                                                | `intents/places/`                                             | 45       |
+| Business routes: which to choose, a budget, two side by side. Finished        | `intents/choosing/`                                           | 44       |
+| Business routes: penalties, conditions, "can I". Finished                     | `intents/rules/`                                              | 43       |
+| Business routes: how to start, permits, how long they last, steps. Finished   | `intents/routes/`                                             | 42       |
+| Business routes: official fees, cost to start, quotes. Finished               | `intents/fees/`                                               | 41       |
 | Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
 | Guide, calendar, blocks and tables                                            | `intents/content/`                                            | 35       |
 | Glossary                                                                      | `intents/glossary/`                                           | 30       |
@@ -145,6 +176,19 @@ The priority settles two intents with the same score: calculations before lookup
 - **"How much" and "how many"** ask for an amount. The glossary declines them, because a definition does not say how much: "How much is the flare penalty?" is a question for the content or for a refusal. The one exception is how many of one unit are in another, "how many litres are in a barrel": there the definition of the unit is the answer, and the intent uses the question span. A loose reply that does not use such a span is stopped.
 - **"How much is petrol"** is a question span `how-much-is` and asks for a price. "How much gas is sold" asks for a figure.
 - **A name that several kinds of record have** goes to one intent, see [Names of records](#names-of-records).
+
+### Business routes
+
+Four intents share the questions about business routes, permits and fees. `intentFrom()` in `intents/business.ts` reads the question once for all of them, and gives them the route, the regulators, the town and `rest()`, the words that nobody has explained yet. An intent claims the words it understands with a pattern, and may leave a word over only as "Not used".
+
+- **Which route.** The name in the data comes first, then the everyday names in `everyday`, each with a weight. The work counts more than the place where it is done: "software for LPG distributors" is about software.
+- **Words with the same meaning.** `meanings` lists the words that mean the same in these texts: "licence", "permit" and "approval". Add a word there when a visitor uses one that the texts do not have. It is not for synonyms that hold everywhere, which go into `lexicon/synonyms.ts`.
+- **An amount that depends on a choice** is given for every option, unless the question names one. A size between two bands belongs to none of them.
+- **Three kinds of money.** An official fee, a planning allowance and a cost that needs a quote never stand in one table, and a route with a quote in it has no total.
+- **A penalty** is given only for the act that the question names. Otherwise all penalties of the route are listed with their acts.
+- **A sentence of a route that names no document** gets a note that says so. `documents` in `intents/business.ts` lists the words that stand for a document.
+
+`tests/fixtures/business.ts` has 285 questions with what each reply has to say, and 62 more that look alike and must get no reply about a route.
 
 ### What a question asks for
 
