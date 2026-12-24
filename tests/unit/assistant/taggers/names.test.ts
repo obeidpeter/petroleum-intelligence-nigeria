@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answer } from '../../../../src/assistant/index.ts';
-import type { Tagger } from '../../../../src/assistant/contract.ts';
+import type { AskResponse, Tagger } from '../../../../src/assistant/contract.ts';
 import { otherCountries, regions } from '../../../../src/assistant/lexicon/places.ts';
 import { townsOf } from '../../../../src/assistant/lexicon/towns.ts';
 import { readQuestion } from '../../../../src/assistant/normalise/index.ts';
@@ -95,9 +95,15 @@ test('no figure for the whole country is given when a name is in the question', 
     if (tagged(name, 'measure', realContext).some(({ surface }) => surface === name))
       names.delete(name);
   assert.ok(names.size > 500);
+  /** JODI and the Central Bank publish the same figure, so the reply compares them with NUPRC. */
+  const isComparison = ({ query }: AskResponse) =>
+    query.entities.includes('guide/methods-comparison');
   const answered = [...names]
     .map((name) => `crude oil production in June 2026 for ${name}`)
-    .filter((question) => answer(data, question, { now: today }).kind === 'answer');
+    .filter((question) => {
+      const response = answer(data, question, { now: today });
+      return response.kind === 'answer' && !isComparison(response);
+    });
   assert.deepEqual(answered, []);
 });
 

@@ -338,6 +338,9 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `periodsText(periods, without, view)`                                         | 2025 (January to December 2025) without June 2025                   |
 | `groupText(group, view)`                                                      | Q1 2026, or January and February 2026 when March is missing         |
 | `nameInText(crude)`                                                           | crude oil                                                           |
+| `measureInText(crude)`, where "crude oil fell" could be about its price       | crude oil production                                                |
+| `stateText('Rivers')`                                                         | Rivers State                                                        |
+| `fromTo('2026-06', '2026-07')`                                                | June to July 2026                                                   |
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
 | `isOrAre('petrol imports')`                                                   | are                                                                 |
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
@@ -352,7 +355,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `textBlock()` for a paragraph, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 A reply about more than one figure ends with `replyOf()` from `intents/figures.ts`. It writes the query from the figures and adds what a reader has to know before setting them against each other: one is a part of the other, or they have different publishers. These rules hold for all of them:
 
@@ -385,6 +388,12 @@ A reply about more than one figure ends with `replyOf()` from `intents/figures.t
 - **A daily rate stays one.** "By how many barrels did it rise" gets barrels a day, because a longer month has more barrels at the same pace. Volumes of whole months get the change per day beside theirs.
 - **A trend is told in figures**: first, last, highest and lowest month, and how often it rose. It says nothing about the reasons, and only the notes on a month pass on what the source gives as a reason.
 - **There is no chart.** The reply has the figures and leads to the page of the measure.
+
+### Two questions in one message
+
+`partsOf(question)` in `intents/parts.ts` splits a message where a new question starts. An intent that answers one part adds `...notAnswered(question, words)` to its blocks, with the words that its reply is about. The reply then names the other question and asks for it on its own.
+
+`amountsIn(question)` in `taggers/units/read.ts` has every amount that was written, with its unit and its decimal places. Pass it the places of the periods, or a year counts as an amount.
 
 ## Add a synonym
 
@@ -432,4 +441,4 @@ The first question in a new process takes 60 to 80 ms, the second and third 10 t
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
-The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/` and `operations/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
+The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/`, `operations/` and `reconciliation/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.

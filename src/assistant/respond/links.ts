@@ -2,7 +2,7 @@ import { linkTo, namedKinds, recordsOf } from '../../shared/kinds.ts';
 import { kindsOn, parseSiteLink } from '../../shared/links.ts';
 import { oncePer } from '../../shared/once.ts';
 import type { SiteData } from '../../shared/types.ts';
-import type { Context, Entry } from '../contract.ts';
+import type { Context, Entry, TaggedQuestion } from '../contract.ts';
 import { nameInText } from './words.ts';
 
 /** Whether a link has a page, and the page a record with this id. */
@@ -48,4 +48,23 @@ export function linkToRecord(
   return name === undefined || to === undefined
     ? undefined
     : { label: `See the ${namedKinds[kind].noun} "${name}"`, to };
+}
+
+/** Links to the records that a question names, at most four. Measures get theirs in respond(). */
+export function linksToNamed(
+  { spans }: TaggedQuestion,
+  context: Context,
+): { label: string; to: string }[] {
+  const links = spans.flatMap((span) => {
+    if (span.confidence < 0.5) return [];
+    const [kind, ids]: [Entry['kind'], readonly string[]] | [undefined, []] =
+      span.type === 'entity'
+        ? [span.value.kind, span.value.ids]
+        : span.type === 'place' && span.value.kind === 'state'
+          ? ['state', [span.value.id]]
+          : [undefined, []];
+    const [id, ...others] = ids;
+    return (kind && id !== undefined && !others.length && linkToRecord(kind, id, context)) || [];
+  });
+  return [...new Map(links.map((link) => [link.to, link])).values()].slice(0, 4);
 }

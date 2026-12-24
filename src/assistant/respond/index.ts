@@ -54,9 +54,10 @@ export function respond(draft: Draft, reading: Reading, context: Context): AskRe
 
   const citations = citationsFor(draft, context, demand);
   const links = linksFor(draft, context, demand);
+  const own = (draft.blocks ?? []).map((block) => finished(block, context, demand));
   const blocks: Block[] = [
-    ...(draft.blocks ?? []).map((block) => finished(block, context, demand)),
-    ...notesOn(results, context),
+    ...own,
+    ...notesOn(results, context, own),
     ...methodOf(results, context),
   ];
   if (kind === 'not_covered')

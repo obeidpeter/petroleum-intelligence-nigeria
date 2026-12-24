@@ -70,15 +70,13 @@ function pattern(words: string): RegExp {
 }
 
 const rules = subjects.map(({ ways, not, always, ...rest }) => {
-  const others = [not, always ? undefined : elsewhere].filter((words) => words !== undefined);
+  const others = [not, always ? undefined : elsewhere].filter((words) => words);
   return {
     ...rest,
     ways: ways.map((way) => way.split(' & ').map(pattern)),
     not: others.length ? pattern(others.join('|')) : undefined,
   };
 });
-
-const ruled = new Set(rules.map(({ id }) => id));
 
 function find(sentence: Sentence, names: readonly Named[], { data }: Context): Named[] {
   const known = new Map(data.topics.map(({ id, reason }) => [id, reason]));
@@ -89,13 +87,11 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
     !found.some((other) => other.tokens.some((it) => tokens.includes(it)));
   for (const { id, ways, not, last, exceptMonths } of rules) {
     const reason = known.get(id);
-    if (reason === undefined || (last && found.length)) continue;
+    if (!reason || (last && found.length)) continue;
     let tokens: readonly number[] | undefined;
     for (const parts of ways) {
-      const own = match(parts, sentence);
-      if (!own || !isFree(own)) continue;
-      tokens = own;
-      break;
+      const own = tokens ? undefined : match(parts, sentence);
+      if (own && isFree(own)) tokens = own;
     }
     tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
     // A pattern costs most when it runs for the first time, so this one waits until it is needed.
@@ -103,13 +99,14 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
     if (!(exceptMonths && hasMonth(reason, sentence.text))) found.push({ id, tokens });
   }
   // A subject without an entry in subjects.ts has only its names.
-  for (const name of named) if (!ruled.has(name.id) && isFree(name.tokens)) found.push(name);
+  for (const name of named)
+    if (!rules.some(({ id }) => id === name.id) && isFree(name.tokens)) found.push(name);
   return found;
 }
 
 /** Whether a reason says that the site has the month that the text asks about, "November 2026". */
 const hasMonth = (reason: string, text: string) =>
-  Array.from(reason.matchAll(/([A-Z][a-z]{2})[a-z]* (20\d\d)/g)).some(([, month, year]) =>
+  [...reason.matchAll(/([A-Z][a-z]{2})[a-z]* (20\d\d)/g)].some(([, month, year]) =>
     new RegExp(` ${month}\\w* <month> (?:${year}|(?!\\d))`, 'i').test(text),
   );
 

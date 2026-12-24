@@ -27,12 +27,19 @@ interface Marked {
   isRecord?: true;
 }
 
-/** The question in sentences. A comma does not end one: "production fell in October, how come?" */
+/**
+ * The question in sentences. A comma does not end one: "production fell in October, how come?" In
+ * "the price of petrol, and what was oil production in June?" the second question starts at "and".
+ */
 export function readSentences(question: Question, context: Context): Sentence[] {
   const names = findNames(question, context);
   const sentences: { text: string; tokens: (readonly number[])[] }[] = [];
-  const ends = (at: number) => at === question.tokens.length || endsSentence(question.tokens[at]);
-  for (const { index, text } of question.tokens) {
+  const { tokens } = question;
+  const ends = (at: number) =>
+    !tokens[at] ||
+    endsSentence(tokens[at]) ||
+    (tokens[at].text === 'and' && /^(what|how)$/.test(tokens[at + 1]?.text ?? ''));
+  for (const { index, text } of tokens) {
     // "Why?" and "What drove it?" belong to the sentence before.
     const isShort = [1, 2, 3].some((length) => ends(index + length));
     if (!sentences.length || (ends(index) && !isShort)) sentences.push({ text: ' ', tokens: [[]] });
