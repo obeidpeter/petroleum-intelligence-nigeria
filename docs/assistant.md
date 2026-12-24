@@ -83,6 +83,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Business routes: official fees, cost to start, quotes               | `intents/fees/`                                               | 41       |
 | Guide, calendar, blocks and tables                                  | `intents/content/`                                            | 35       |
 | Glossary                                                            | `intents/glossary/`                                           | 30       |
+| Business routes: any other sentence that has the words              | `intents/wording/`                                            | 25       |
 | Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |
 | Greetings, thanks and help                                          | `intents/help/`                                               | 15       |
 | Every form of time: quarters, years, spans, "last three months"     | `taggers/periods/`                                            |          |

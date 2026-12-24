@@ -1,0 +1,106 @@
+// What stands anywhere in the texts of the business routes, by the words that people use: "rebrand a
+// station", "short measure". The intents about fees, permits and rules know what their words mean
+// and come first. This one knows only that a sentence has them.
+import type { Context, TaggedQuestion } from '../../contract.ts';
+import { recordHeadline, upperFirst } from '../../respond/words.ts';
+import { textBlock } from '../../respond/blocks.ts';
+import { spansOf } from '../../taggers/span.ts';
+import { inText, textCites, titleFrom, sentencesIn } from '../business.ts';
+import { confidence } from '../confidence.ts';
+import { linesOf, sayFee } from '../fee-lines.ts';
+import { partsOf } from '../parts.ts';
+import { search, type Passage } from '../passages.ts';
+import { asksForFigure, contentQuery, replyingWith, stepFor, takenIn } from '../reply.ts';
+import { leansBack, libraryOf, partOfText, type Cite } from '../texts.ts';
+
+const risk = 'Reasons not to start';
+/** A record for each permit, fee, step and note, because each has a subject of its own. */
+const library = libraryOf(({ data }) =>
+  data.routes.flatMap((route) => {
+    const make = (name: string, text = '', cites: readonly Cite[] = []) => ({
+      kind: 'route' as const,
+      id: route.id,
+      aliases: [],
+      scope: [route.name, ...route.aliases].join(' ; '),
+      name,
+      parts: [partOfText(text, cites)],
+    });
+    return [
+      ...route.permits.map(({ title, text, validity = '', cites }) =>
+        make(title, [text, validity].filter(Boolean).join(' '), cites),
+      ),
+      ...linesOf(data)
+        .filter((line) => line.route === route)
+        .map(({ label, fee, cost: { note = '' } = {} }) =>
+          make(
+            label,
+            fee ? `${upperFirst(label)}: ${sayFee(fee)}. ${note}`.trim() : note,
+            fee ? [{ source: fee.table.source, locator: fee.row.locator }] : [],
+          ),
+        ),
+      ...route.steps.map(({ title, text }) => make(title, text)),
+      make('Costs', route.costNote),
+      ...(route.stopIf ?? []).map((text) => make(risk, text)),
+    ];
+  }),
+);
+
+/** The best sentence of each record, for the reply and for tests. */
+export const wordedIn = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>
+  search(q, ctx, () => true, library(ctx));
+
+export default replyingWith(25, (q, ctx) => {
+  if (
+    asksForFigure(q) ||
+    spansOf(q, 'measure').some(({ value }) => !value.partial) ||
+    // Of two questions one alone may have an answer.
+    partsOf(q).length > 1
+  )
+    return undefined;
+  const passages = wordedIn(q, ctx);
+  const [best] = passages;
+  const route = ctx.data.routes.find(({ id }) => id === best?.record.id);
+  if (!best || !route || !stepFor(best, q)) return undefined;
+  const { near, said, titled, missing } = best;
+  // Nothing here knows what a word means. So the sentence or its names have all of them, and it
+  // has two of them together.
+  const has = new Set([...said, ...titled]);
+  if (missing.length || has.size < 2 || !near.every((at) => has.has(at))) return undefined;
+  const taken = takenIn(q, best, ctx);
+  // "The licence to operate" is a fee for each size, and none of them is the answer.
+  const alike = passages.filter(
+    ({ record, score }) => record.id === route.id && best.score - score < 0.01,
+  );
+  // The first sentence of a reason not to start is a condition, and no fact.
+  const isCondition = best.record.name === risk && best.part.sentences[0] === best.text;
+  if (!taken || isCondition || alike.length > 3) return undefined;
+  const heading = recordHeadline(
+    route.name,
+    'business route',
+    alike.length > 1 ? undefined : inText(best.record.name),
+  );
+  const text = alike.map((it) => it.text).join(' ');
+  const cites = alike.flatMap(({ part }) => part.cites);
+  return {
+    score: confidence.weak,
+    reason: `a text of a route speaks of ${Math.round(best.score * 100)}% of the question`,
+    ...taken,
+    loose: true,
+    draft: {
+      kind: 'answer',
+      title: (alike.length === 1 && titleFrom(sentencesIn(best.text).at(-1) ?? '')) || heading,
+      reading: `${heading}.`,
+      query: contentQuery([`route/${route.id}`]),
+      blocks: alike.map((it) => textBlock(upperFirst(it.record.name), withLimits(it))),
+      cites: cites.length ? cites : textCites(route, text),
+      links: [{ label: `See the business route "${route.name}"`, to: `business/${route.id}` }],
+    },
+  };
+});
+
+/** The text with the sentences after it that lean on it, so that no condition is lost. */
+function withLimits({ part: { sentences }, text }: Passage): string {
+  const next = sentences.slice(sentences.findLastIndex((it) => text.endsWith(it)) + 1);
+  const end = next.findIndex((it) => !leansBack(it));
+  return [text, ...next.slice(0, end < 0 ? undefined : end)].join(' ');
+}

@@ -60,7 +60,10 @@ const somebody =
   /\b(minister|president|commission|authority|government|nuprc|nmdpra|ncdmb|nnpc|incorporated|compan(y|ies)|communit(y|ies)|holders?|trustees|council|board|settlor|operators?|suppliers|sellers|marketers|federation account)\b/i;
 /** "How long does NUPRC have to decide": the days that the law gives a regulator. */
 const daysToDecide = /\b(has|within|had) \d+ (working )?days\b/;
+const amounts = /[₦%]|US\$|\bprison\b|\bfree\b|\bsets the (\w+ )?fee\b/;
+const isCount = /^(two|three|four|five|six)$/;
 const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
+  [/\b(what time|(opening|working|closing) (hours|time))\b/, /\d ?[ap]\.?m\b/],
   [
     /\bhow long (do|does|can|will|has|have) (nuprc|nmdpra|ncdmb|(the |a )?(\w+ )?(commission|authority|minister|regulator)) (have|take|got|get)\b/,
     daysToDecide,
@@ -87,8 +90,8 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [/\bpercent(age)?\b|\bwhat (share|part|portion)\b/, /\d%/],
   [/\bhow (big|large|deep|high)\b|\bsize\b/, isSize],
   [
-    /\bhow much\b|\b(penalty|fine|punishment) for\b|^(?!is|are|do|does|can|who|where|why).*\b(cost|fee|amount|minimum|maximum)s?\b/,
-    /[₦%]|US\$|\bprison\b/,
+    /\bhow much\b|\b(penalty|fine|punishment) for\b|^(?!is|are|do|does|can|who|where|why).*\b(cost|fee|amount|minimum|maximum)s?\b|\bwhat (do|does|will|must) .*\bpay\b/,
+    amounts,
   ],
   [/\bpenalt|\bpunish/, /%|\b(prison|penalt|punish|fine|offence|revoke|lose|loss|void)/],
   [/\bmean(s|ing)?\b|\bstands? for\b/, /\b(means?|is (a|an|the)|short for|called)\b/],
@@ -123,7 +126,7 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
   const words = wordsOf({ tokens });
   // "How many blocks" asks for a number of blocks, and not for any number.
   const counted =
-    /\bhow many (?:[a-z-]+ ){0,4}?([a-z]{3,})(?: (?:are|is|do|does|did|were|was|have|has|got|get|in|there|can|will|on|under|for|per|dey|makes?|fit|equals?)\b|$)/.exec(
+    /\bhow many (?:[a-z-]+ ){0,4}?([a-z]{3,})(?: (?:are|is|do|does|did|were|was|have|has|got|get|in|there|can|will|must|should|may|on|under|for|per|dey|makes?|fit|equals?)\b|$)/.exec(
       words,
     )?.[1];
   const found = demands.find(([question]) => question.test(words))?.[1];
@@ -139,7 +142,7 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
 };
 /** For these an answer without a number, an amount or a date is none. */
 const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
-  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bpenalt|\bpercent|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
+  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*pay)\b|\bpenalt|\bpercent|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
     wordsOf({ tokens }),
   );
 
@@ -273,12 +276,13 @@ export function alsoNamed(q: TaggedQuestion, ctx: Context): string | undefined {
   )?.id;
 }
 
-function search(
+/** `wording/` has a library of its own, in which each word has another weight. */
+export function search(
   q: TaggedQuestion,
   ctx: Context,
   among: (record: TextRecord) => boolean,
+  { texts, weight } = library(ctx),
 ): Passage[] {
-  const { texts, weight } = library(ctx);
   const { tokens } = q;
   const spoken = wordsOf(q);
   const wordsBefore = (index: number, count: number) =>
@@ -302,7 +306,11 @@ function search(
   );
   const inManner = mannerOf(q);
   const asksForMeaning = asksMeaning(q);
+  const demand = demandOf(q);
   const isContent = (token: Token) =>
+    // "How much does it cost to submit two bids": the amount is that of one.
+    !(demand === amounts && isCount.test(token.text)) &&
+    !(token.text === 'oil' && /^blocks?$/.test(tokens[token.index + 1]?.text ?? '')) &&
     !inManner.has(token.index) &&
     !(tokens[token.index + 1]?.text === 'of' && token.text === 'share') &&
     !(asksForMeaning && /^(activit(y|ies)|operations?|sector|industry)$/.test(token.text)) &&
@@ -319,11 +327,14 @@ function search(
   const isForAll =
     /\blicen[cs]e/.test(spoken) &&
     /\b(transfer|revoke|cancel|refuse|((sell|give|share|lend) (\w+ ){1,4}licen[cs]e))/.test(spoken);
+  // What a block costs is the bonus, and not a report about it.
+  const isBlock = demand === amounts && /\bblocks?\b/.test(spoken) && !/\bbid/.test(spoken);
   const words = tokens.filter(isContent).map(({ index, text }) => {
     let stem = stemOf(text);
     const isLicensed = isForAll && licensed.test(text);
     // "Sell my licence" is no sale of gas.
     if (isForAll && /^(sell|give|share|lend)$/.test(text)) stem = 'transf';
+    if (isBlock && /^(cost|price|buy|money|worth)/.test(text)) stem = 'bonus';
     const isSubject =
       isAskedFor(index) || (isForAll && /^(transf|revok|cancel|refus|withdr)/.test(stem));
     return {
@@ -397,7 +408,7 @@ function search(
     }
   }
 
-  const demand = demandOf(q);
+  const isCost = demand === amounts && !/\b(penalt|fine|punish)/.test(spoken);
   /** An event has its date in a field and not in its text. */
   const isDated =
     demand === asksWhen || demand === asksHowLong || demand === dayInText || demand === isAhead;
@@ -493,8 +504,11 @@ function search(
           : demand === daysToDecide
             ? worth.days
             : worth.demand) -
-      (isOther(text) ? worth.actor : 0) +
+      (isOther(text) ? worth.actor : 0) -
+      // A penalty is no cost.
+      (isCost && /\bpenalt/.test(text) ? worth.actor : 0) +
       (demand === inPercent ? worth.rates * (text.match(/\d%/g)?.length ?? 0) : 0) +
+      (isCost ? worth.rates * (text.match(/US\$|₦/g)?.length ?? 0) : 0) +
       (demand && isAdmitted ? worth.honest : 0) -
       (from < at ? (demand === daysToDecide ? 2 : 1) * worth.leaning : 0) -
       (isOver.test(item.sentences[at + 1] ?? '') ? worth.over : 0) -
@@ -536,6 +550,8 @@ function search(
         (demand === allows && !isMet && record.kind !== 'event') ||
         (mustMeet &&
           ((!isMet && !isShare) ||
+            // The amount in the sentence before may be that of another thing.
+            (demand === amounts && record.kind === 'route' && !amounts.test(item.sentences[at]!)) ||
             // "When is the NNPC result due": a name alone says nothing about the date.
             words.every(({ index }) => inBody.has(index)) ||
             (missing.length > 0 && !(record.kind === 'event' && inTitle.some(Boolean))))),

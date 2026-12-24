@@ -66,3 +66,47 @@ test('one rule of the Act holds for every licence of NMDPRA', () => {
     Can a mining lease be transferred to another company? => answer: Selling or transferring | ~mining lease
   `);
 });
+
+test('a fee is counted for the number of things in the question', () => {
+  const tanks = (count: number) => naira(count * fee('second-13-7'));
+  checkReplies(`
+    calibrate five tanks at a petrol station fee => answer: 5 tanks: ${tanks(5)}
+    What does calibration of two underground tanks at a fuel station cost? => answer: ${tanks(2)}
+    truck calibration for 3 tankers how much => answer: 3 trucks: ${naira(3 * fee('third-8'))}
+    operating licence fee of a blending plant making 1 million litres a year => answer: US$${400 * fee('second-2-3')}
+    third party blending approval for 200,000 litres fee => answer: ${naira(200_000 * fee('second-2-4-t1'))} | ~${fee('second-2-4-t1-processing')}
+    third party blending approval for 700,000 litres fee => answer: 500,000 litres or less | !₦700,000
+    I hold 650 kg of gas in my shop, how much is the Category D licence? => answer: 650 kilograms is above the limit of 500
+  `);
+});
+
+test('a sentence of a business route is found by words that no fee or permit is named by', () => {
+  checkReplies(`
+    How much does it cost to modify a filling station? => answer: ₦300,000 to modify
+    How much is it to rebrand my petrol station? => answer: ₦100,000 to rebrand
+    Can an agent apply for the equipment certificate for us? => answer: must apply itself
+    How often must a gas cylinder be tested? => answer: ~every five years
+    How much does a MISTDO course cost? => answer: centre sets the course fee | !penalty
+    What is the fine for short measure on a fuel pump? => answer: ₦250,000 for each nozzle
+  `);
+});
+
+test('what stands near the words of a question is no answer to it', () => {
+  checkReplies(`
+    How many vehicles must I count before I open a station? => not_covered
+    How long must a trailer driver rest? => not_covered
+    what time does the filling station close => not_covered
+    what time does nmdpra open => not_covered
+    how long does diesel last in a generator => not_covered
+    Can one company do upstream and downstream business? => not_covered
+  `);
+});
+
+test('what a block costs is the bonus, and what a bid costs is its fee', () => {
+  checkReplies(`
+    how much is one oil block => answer: ~between US$3 million and US$7 million
+    how much does it cost to buy an oil block => answer: ~between US$3 million and US$7 million
+    What will it cost to submit three bids? => answer: ~US$25,000 for each bid
+    fee to enter the 2026 bid round => answer: ~US$10,000
+  `);
+});

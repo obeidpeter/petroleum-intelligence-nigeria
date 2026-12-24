@@ -15,7 +15,7 @@ import type {
 } from '../contract.ts';
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
-import { lowerFirst, recordHeadline } from '../respond/words.ts';
+import { lowerFirst, recordHeadline, upperFirst } from '../respond/words.ts';
 import { confidence } from './confidence.ts';
 import { spansOf, namesOfKind } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
@@ -110,6 +110,7 @@ const meanings = [
   'leak release spill',
   'accident incident injury',
   'fire extinguisher',
+  'third 3rd',
   'tanker truck lorry vehicle car',
   'establish set open',
   'construct build install',
@@ -228,6 +229,12 @@ const everyday: readonly (readonly [route: string, weight: 4 | 2 | 1, words: str
     ],
     ['filling-station', 1, '(?<!flow )stations?|(petrol|diesel) tanks?'],
     ['lubricants-distribution', 2, 'lub(e|ricants?)( oil)?|engine oils?|(class )?e [dr] ?[1-4]'],
+    // Beside "lube" the plant is what is asked about, and no name.
+    [
+      'lubricants-distribution',
+      1,
+      '(?<! lub.*)(contract )?blending (plants?|approval|licen[cs]e)(?!.* lub)',
+    ],
     [
       'lpg-distribution',
       2,
@@ -673,6 +680,35 @@ export const sentencesWith = (text: string, fits: (sentence: string) => boolean)
     if (isKept[at] && leans.test(all[at] ?? '')) isKept[at - 1] = true;
   return all.filter((_, at) => isKept[at]);
 };
+
+/**
+ * A sentence that can stand alone as the first line of an answer. A long one ends where a further
+ * statement begins, and never before a condition. The whole of it follows below the title.
+ */
+export function titleFrom(sentence: string): string | undefined {
+  const all = upperFirst(
+    sentence
+      .replace(/^[^:.]{5,40}: (?=the |a )/, '')
+      // What the sentence adds to the one before it is no part of an answer that stands alone.
+      .replace(/ also\b|the same (?=\d)|\.$/g, ''),
+  );
+  const ends = [
+    ...all.matchAll(
+      /, (?!(?:unless|if|but|except|only|which|where|although|or|when|while|with|for|as|so|not)\b)/g,
+    ),
+  ]
+    .map(({ index }) => index)
+    .filter((index) => index > 40 && index <= 150);
+  // "If the plant grows, …" says nothing without what comes after the comma.
+  const text =
+    all.length <= 150 ? all : /^(If|When|Where)\b/.test(all) ? '' : all.slice(0, ends.at(-1) ?? 0);
+  return !text ||
+    /\b(this|these|them|such(?! as))\b|^(It|They|This|That|These|Its|He|But|However|Ask|Before|The (later|other|two|fees shown)|For)\b/.test(
+      text,
+    )
+    ? undefined
+    : text;
+}
 
 /** What a choice depends on. The sentences about the form on the page are left out. */
 export const helpOf = ({ help = '' }: NonNullable<Route['choices']>[number]): string[] =>

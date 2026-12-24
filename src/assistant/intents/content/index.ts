@@ -15,7 +15,10 @@ export default replyingWith(35, (q, ctx) => {
   const about = spoken.length && eventReply(q, undefined, spoken, ctx);
   if (about) return about;
   const passages = passagesFor(q, ctx);
-  const [best] = passages;
+  const [first] = passages;
+  // "How much is a block": the section about the blocks has no amount, and the next one has.
+  const best =
+    first && (passages.find((it) => !it.isOpen && first.score - it.score < 0.1) ?? first);
   if (best?.record.kind === 'guide') return guideReply(q, best, ctx);
   if (best?.record.kind === 'event') {
     // "Royalty estimates" are due for 12 months and for five years. One alone would mislead.

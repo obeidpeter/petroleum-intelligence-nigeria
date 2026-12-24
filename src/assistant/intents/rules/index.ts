@@ -1,7 +1,7 @@
 // What the texts of the business routes say about a rule: a penalty, a condition, a deadline, who
 // must do something. The reply is the text itself with the sentences that limit it.
 import { smallWords } from '../../lexicon/words.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf } from '../../respond/words.ts';
 import {
   limitIn,
   asking,
@@ -20,6 +20,7 @@ import {
   sentencesIn,
   textCites,
   textOn,
+  titleFrom,
   wordsLike,
   type Business,
   type Plan,
@@ -260,31 +261,4 @@ function rulePlan(business: Business): Plan | undefined {
       );
     },
   };
-}
-
-/**
- * A sentence that can stand alone as the first line of an answer. A long one ends where a further
- * statement begins, and never before a condition. The whole of it follows below the title.
- */
-function titleFrom(sentence: string): string | undefined {
-  const all = upperFirst(
-    sentence
-      .replace(/^[^:.]{5,40}: (?=the |a )/, '')
-      // What the sentence adds to the one before it is no part of an answer that stands alone.
-      .replace(/ also\b|the same (?=\d)|\.$/g, ''),
-  );
-  const ends = [
-    ...all.matchAll(
-      /, (?!(?:unless|if|but|except|only|which|where|although|or|when|while|with|for|as|so|not)\b)/g,
-    ),
-  ]
-    .map(({ index }) => index)
-    .filter((index) => index > 40 && index <= 150);
-  const text = all.length <= 150 ? all : all.slice(0, ends.at(-1) ?? 0);
-  return !text ||
-    /\b(this|these|them|such(?! as))\b|^(It|They|This|That|These|Its|He|But|However|Ask|Before|The (later|other|two|fees shown)|For)\b/.test(
-      text,
-    )
-    ? undefined
-    : text;
 }

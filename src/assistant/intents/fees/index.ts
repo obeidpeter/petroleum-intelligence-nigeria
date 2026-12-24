@@ -45,7 +45,6 @@ import {
   sayShort,
   sumOf,
   type Charged,
-  type Fee,
   type Line,
 } from '../fee-lines.ts';
 
@@ -167,8 +166,9 @@ function sizeIn({ q }: Business): Quantity | undefined {
   const isShare = has(q, 'share capital');
   const quantities = quantitiesIn(q);
   for (const [at, one] of quantities.entries()) {
-    const next = Math.max(...one.tokens) + 1;
-    // "Three 33,000 litre tanks" hold 99,000 litres.
+    let next = Math.max(...one.tokens) + 1;
+    while (/^(underground|storage|petrol|diesel|fuel)$/.test(q.tokens[next]?.text ?? '')) next++;
+    // "Three 33,000 litre tanks" hold 99,000 litres. "Three underground tanks" are three.
     const [count] = quantities.slice(0, at);
     const isEach =
       count?.unit === '' &&
@@ -180,19 +180,26 @@ function sizeIn({ q }: Business): Quantity | undefined {
     const unit = isShare
       ? 'share capital'
       : quantity.unit.split(' ').at(-1) || conceptOf(q.tokens[next]?.text ?? '');
-    if (/^(tonnes|kilograms|litres|share capital|tank|tanker|mmscf\S*)$/i.test(unit))
+    if (/^(tonnes|kilograms|litres|share capital|tank|tanker|year|mmscf\S*)$/i.test(unit))
       return {
         ...quantity,
         unit,
         tokens: [
           ...quantity.tokens,
-          ...(quantity.unit || isShare ? [] : [next]),
-          ...wordsLike(q, 'share capital|storage|capacity|tanks?|carry'),
+          ...(quantity.unit || isShare ? [] : span(one.tokens.at(-1)!, next)),
+          ...wordsLike(
+            q,
+            'share capital|storage|capacity|tanks?|carry|(making|producing|keep|hold(ing)?|storing|store)(?= \\d)|a year',
+          ),
         ],
       };
   }
   return undefined;
 }
+
+/** The indexes after the first up to the last. */
+const span = (from: number, to: number) =>
+  Array.from({ length: to - from }, (_, at) => from + at + 1);
 
 /** Whether "5.1 to 10 tonnes" has this size. The gap up to 5.1 tonnes is not filled here. */
 function isInBand({ value, unit }: Quantity, label: string): boolean {
@@ -262,18 +269,21 @@ function feesReply(all: readonly Charged[], business: Business, size?: Quantity)
     lines = lines.toSorted((a, b) => total(a) - total(b)).slice(0, 1);
   }
   const worked = size && workedOut(lines, size);
+  const note = size && !worked ? sizeNote(lines, size) : '';
   const tables = [...new Map(lines.map(({ fee }) => [fee.table.id, fee.table])).values()];
   return replyAbout(
     route ?? [],
     {
       // Among many fees, the size decides only one of them.
-      title: (lines.length < 5 && worked?.title) || titleOf(lines, business),
+      title:
+        (lines.length < 5 && worked?.title) ||
+        (/ above the limit/.test(note) ? note.replace(/\.$/, '') : titleOf(lines, business)),
       operation: lines.length === 1 ? 'describe' : 'list',
       part: 'official fees',
       blocks: [
         ...(worked ? [worked.block] : []),
         ...feeTable([...lines, ...alsoIn(lines)]),
-        ...textOn('The amount in your question', size && !worked ? sizeNote(lines, size) : ''),
+        ...textOn('The amount in your question', note),
         ...notesOn(lines, business),
         ...textOn(
           'How current',
@@ -391,72 +401,79 @@ function feeTable(lines: readonly Charged[]): Blocks {
   ];
 }
 
+/** The things that a fee is counted by, as a title names several of them. */
+const counted: Partial<Record<string, string>> = {
+  tanker: 'trucks',
+  tank: 'tanks',
+  litres: 'litres',
+  kilograms: 'kilograms',
+  year: 'years',
+};
+const numberIn = (text = '') => Number(/[\d,]+/.exec(text)?.[0].replaceAll(',', ''));
+
 /** What a fee per tank, per step of storage or per part of the capital comes to for this size. */
 function workedOut(lines: readonly Charged[], { value: size, unit }: Quantity) {
   const isFurther = ({ fee }: Charged) => /^additional/.test(fee.row.per ?? '');
   const isShare = unit === 'share capital';
-  const thing = conceptOf(unit.toLowerCase().replace(/^mmscf.*/, 'mmscfd'));
-  const hasSteps = unit === 'litres' && lines.some(isFurther);
-  const line = hasSteps
-    ? lines.find((item) => !isFurther(item))
-    : lines.find(({ fee }) =>
-        isShare ? /^N1,000,000/.test(fee.row.per ?? '') : conceptsIn(fee.row.per ?? '').has(thing),
-      );
+  const thing = conceptOf(
+    unit
+      .toLowerCase()
+      .replace(/^mmscf.*/, 'mmscfd')
+      .replace('year', 'annum'),
+  );
+  const further = unit === 'litres' ? lines.find(isFurther) : undefined;
+  const line = lines.find((item) =>
+    further
+      ? !isFurther(item)
+      : isShare
+        ? /^N1,000,000/.test(item.fee.row.per ?? '')
+        : conceptsIn((item.fee.row.per ?? '').replace('year', 'annum')).has(thing),
+  );
   const surface = size.toLocaleString('en-NG');
-  const result = (
-    label: string,
-    value: number,
-    text: string,
-    { currency }: Fee['row'],
-    time = '',
-  ) => ({
-    title: `${label}: ${formatMoney(value, currency)}${time}`,
+  const [large] = lines;
+  const steps = unit === 'tonnes' && lines.length === 1 && large && furtherSteps(large.fee, size);
+  const row = (steps ? large : line)?.fee.row;
+  if (!row?.amount || (!steps && line && isFurther(line))) return undefined;
+  const say = (value: number) => formatMoney(value, row.currency);
+  const result = (label: string, value: number, text: string, time = '') => ({
+    title: `${label}: ${say(value)}${time}`,
     block: {
       type: 'calc' as const,
       label,
-      text: `${text} is ${formatMoney(value, currency)}${time}.`,
+      text: `${text} is ${say(value)}${time}.`,
       value,
-      unit: currency === 'NGN' ? 'naira' : 'US$',
+      unit: row.currency === 'NGN' ? 'naira' : 'US$',
       digits: 0,
     },
   });
-  const [large] = lines;
-  const steps = unit === 'tonnes' && lines.length === 1 && large && furtherSteps(large.fee, size);
   if (steps)
     return result(
       large.label.replace(/plant of .*/, `plant of ${surface} tonnes`),
       steps.total,
       steps.text,
-      large.fee.row,
       ' a year',
     );
-  if (!line || !line.fee.row.amount || isFurther(line)) return undefined;
-  const { row } = line.fee;
-  const rate = line.fee.row.amount;
-  const say = (value: number) => formatMoney(value, row.currency);
-  const { per = '', amount } = lines.find(isFurther)?.fee.row ?? {};
-  const more = amount ?? 0;
-  if (hasSteps) {
-    const step = /\d[\d,]*/.exec(per)?.[0] ?? '';
-    const count = Math.max(0, Math.ceil(size / Number(step.replaceAll(',', ''))) - 1);
+  if (further) {
+    const { per, amount: more = 0 } = further.fee.row;
+    const step = numberIn(per);
+    const count = Math.max(0, Math.ceil(size / step) - 1);
     return result(
       `Licence to operate for ${surface} litres of storage`,
-      rate + count * more,
-      `${say(rate)} for the first ${step} litres and ${count} × ${say(more)} for the further steps`,
-      row,
+      row.amount + count * (more ?? 0),
+      `${say(row.amount)} for the first ${step.toLocaleString('en-NG')} litres and ${count} × ${say(more ?? 0)} for the further steps`,
     );
   }
-  const units = isShare ? Math.ceil(size / 1e6) : size;
-  return units === 1
-    ? undefined
-    : result(
-        isShare
-          ? `Registering a company with ${say(size)} of share capital`
-          : `${upperFirst(line.label)}, ${surface} ${{ tanker: 'trucks', tank: 'tanks', litres: unit, kilograms: unit }[unit] ?? 'MMSCFD'}`,
-        units * rate,
-        `${units.toLocaleString('en-NG')} × ${say(rate)}`,
-        row,
-      );
+  // "2,500 litres or part thereof", but "litre for volumes 500,000 litres or less".
+  const { per = '' } = row;
+  const units = Math.ceil(size / (/^N?\d/.test(per) ? numberIn(per) : 1));
+  if (units === 1 || (/or less/.test(per) && size > numberIn(per))) return undefined;
+  return result(
+    isShare
+      ? `Registering a company with ${say(size)} of share capital`
+      : `${upperFirst(line!.label.replace(/ of one \w+/, ''))}, ${surface} ${counted[unit] ?? 'MMSCFD'}`,
+    units * row.amount,
+    `${units.toLocaleString('en-NG')} × ${say(row.amount)}`,
+  );
 }
 
 /** What the fees say about a size that is in none of the calculations. */
@@ -466,7 +483,7 @@ function sizeNote(lines: readonly Charged[], size: Quantity): string {
     return '';
   return size.unit === 'kilograms' && !bands.length
     ? limitIn(size, lines.map(({ permit }) => permit?.text ?? '').join(' ')).text
-    : `No fee here is for exactly ${size.value.toLocaleString('en-NG')} ${size.unit === 'tanker' ? 'truck' : size.unit}. Ask the regulator.`;
+    : `No fee here is for exactly ${size.value.toLocaleString('en-NG')} ${counted[size.unit] ?? size.unit}. Ask the regulator.`;
 }
 
 /** The conditions of the fees: what they do not cover, and what the choice depends on. */

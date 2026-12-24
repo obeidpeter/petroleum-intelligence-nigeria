@@ -172,7 +172,7 @@ export const subjects: readonly Subject[] = [
       `<licence> & who|${ownership}|operate|operator`,
       `(oml|opl|pml|ppl)(?! \\d)|oil block|licence|marginal field|lease|block & ${ownership}|list of|which _1 company _1 (get|got|own|hold|operate)`,
     ],
-    not: `bid|bidder|round|seismic|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
+    not: `fee|hold \\d+|bid|bidder|round|seismic|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
     always: true,
   },
   {
