@@ -21,7 +21,7 @@
     "rigs by field",
     "rigs by type"
   ],
-  "reason": "The site holds national counts of rigs: active, on standby, stacked, moving and in total. Which rigs they are, where they work and who owns them is in NUPRC’s own files, which are linked.",
+  "reason": "The site holds national counts of rigs: active, on standby, stacked, moving and in total. The stacked ones are not split into cold and warm. Which rigs they are, where they work and who owns them is in NUPRC’s own files, which are linked.",
   "nearest": [
     {
       "label": "NUPRC rig disposition reports",

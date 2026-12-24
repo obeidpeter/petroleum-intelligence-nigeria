@@ -164,6 +164,7 @@ export const subjects: readonly Subject[] = [
     not: 'appoint|duty|approve|remove|site|give|act|law|sign',
     always: true,
   },
+  { id: 'rig-detail', ways: ['(cold|warm|hot|smart) _1 stack* & rig|how many|<year>'] },
   {
     id: 'rig-detail',
     ways: [`rig & name|own|owner|${singly}|offshore|onshore`],
@@ -270,6 +271,7 @@ export const subjects: readonly Subject[] = [
     id: 'refinery-output',
     ways: [
       `<refinery>(?! <company>)|refinery & ${produce}|utili*|percent of capacity|litre|turn out|refine|running at|full capacity|capacity (is )?(being )?used|how much _4 make|volume|came out`,
+      `(${motorFuel}|aviation fuel) _1 (from|by|out of) _1 (<refinery>|<company>) & <month>|<year>|how much`,
     ],
     not: `(?<!(percent of|full) )capacity(?! (is )?(being )?(used|utilisation))|where|(up|down|mid)stream|import|receive|deliver|${facts}`,
   },
