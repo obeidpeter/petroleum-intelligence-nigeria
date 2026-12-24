@@ -31,6 +31,17 @@
   padding-top: var(--s4);
   border-bottom-color: var(--ink);
 }
+/* a name that gives the address of its row, quieter than a link to another page */
+.cost-table-label > a {
+  text-decoration-color: var(--rule);
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .cost-table-label > a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+}
 /* the row that a link leads to */
 .cost-table tr:target {
   background: var(--here-wash);

@@ -120,7 +120,7 @@ export function FeesPage(props: FeesProps) {
       <Section
         id="documents"
         title="The complete schedules"
-        intro="Every other fee of these authorities is in their own documents."
+        intro="For a fee that is not on this page, look in the document of its authority."
       >
         <SourceList sources={documents} />
       </Section>
@@ -283,11 +283,7 @@ const toRow = (
   showsPlace: boolean,
 ): CostRow => ({
   id: place,
-  label: (
-    <JumpLink to={place} class="fees-item">
-      {item}
-    </JumpLink>
-  ),
+  label: <JumpLink to={place}>{item}</JumpLink>,
   note: [showsPlace && `${upperFirst(formatLocator(locator))}.`, ...notes]
     .filter(Boolean)
     .join(' '),

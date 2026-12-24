@@ -5,9 +5,6 @@
 .fees-hint {
   padding-block: var(--s2);
 }
-.fees-item {
-  text-decoration-color: var(--rule);
-}
 /* a list that opens inside of a cell, without the line that closes a wide one */
 .fees-payers .fold-summary {
   min-height: 0;
@@ -34,11 +31,6 @@
   }
 }
 @media (max-width: 44.999em), (pointer: coarse) {
-  .fees-item {
-    display: inline-block;
-    padding-block: 12px;
-    margin-block: -12px;
-  }
   .fees-payers > a {
     display: inline-block;
     padding-block: 12px;
