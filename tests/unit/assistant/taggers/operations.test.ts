@@ -43,6 +43,9 @@ test('the highest and the lowest month', () => {
     min oil production 2026 => min <min>
     record crude output => max <record>
     record gas production => max <record>
+    most gas exports => max <most>
+    top 3 highest months for gas => rank 3 highest <top 3 highest months>
+    5 worst months for oil production => rank 5 lowest <5 worst months>
     record low oil production => min <record low>
     What is the record for oil production? => max <record>
     all-time high for gas production => max <all-time high>
@@ -121,6 +124,7 @@ test('the second highest, the top three and the whole ranking', () => {
     ranking of oil production by month in 2026 => rank highest <ranking by month>
     monthly crude production from highest to lowest => rank highest <monthly from highest to lowest>
     sort crude production by month, lowest first => rank lowest <sort by month, lowest first>
+    arrange the months by gas production => rank highest <arrange months by>
     highest 3-month average of crude => max <highest>; mean <average>
     top month for gas => max <top month>
     top oil producing month => max <top month>
@@ -355,6 +359,7 @@ test('months above or below a figure', () => {
     months with more than 1,700 kb/d in 2026 => threshold above 1700 thousand barrels a day <months with more than 1,700 kb/d>
     how many months to get more than 5 litres => -
     a loan of more than 5 million in 6 months => -
+    how many months was the flaring rate above 8% => threshold above 8 % <how many months above 8%>
     were there fewer than 30 active rigs in June => threshold below 30 <fewer than 30>
     Was the petrol stock below 20 days in June? => threshold below 20 days <below 20 days>
     crude production fell for over 6 months => difference down <fell>
@@ -480,4 +485,9 @@ test('a second list, written after the tagger', () => {
     order the months from best to worst for gas production => rank highest <order months from best to worst>
     average crude production over the 3 highest months => unsupported <average over 3 highest months>
   `);
+});
+
+test('the number of active rigs is a figure, which only the data of the site has', () => {
+  assert.equal(read('most active rigs in 2025', realContext), 'max <most>');
+  assert.equal(read('the lowest number of active rigs', realContext), 'min <lowest>');
 });

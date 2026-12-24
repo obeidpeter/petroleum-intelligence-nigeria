@@ -327,7 +327,7 @@ export const rules: readonly Rule[] = [
   // ----- Two times, and one side of a time
 
   // "So far in 2025" says nothing, and "2025 to date" goes on in 2026.
-  read('F( (in|of|for))? W|W F', ([text], today, items) => {
+  read('F( (in|of|for))? W|((since|from) )?W F', ([text], today, items) => {
     const year = items.find((item) => item.text === 'W')?.first;
     if (year === yearIn('', today)) return soFar(today);
     return text[0] === 'F' ? lost : joined(undefined, items, true);

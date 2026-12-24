@@ -24,6 +24,9 @@ export function readLimit(s: Sentence, from: number): Limit | undefined {
   if (s.is(end, 'day|days') && s.has('stock|stocks'))
     return { limit: { ...limit, unit: 'days' }, tokens: range(at, end + 1), end: end + 1 };
   if (s.is(end, 'day|days|week|weeks|month|months|quarter|quarters|year|years')) return undefined;
+  // "The flaring rate was above 8%". Elsewhere, a percentage may be that of a change.
+  if (s.is(end, '%|percent') && s.has('rate|share|proportion'))
+    return { limit: { ...limit, unit: '%' }, tokens: range(at, end + 1), end: end + 1 };
   // "More than 40 active rigs": the rigs are what is counted.
   const isCount = s.is(end, 'rig|rigs') || (s.is(end, 'active') && s.is(end + 1, 'rig|rigs'));
   // "Above $80" is a price, which only a barrel has here.

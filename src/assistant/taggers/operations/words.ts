@@ -82,7 +82,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
     'from? lowest|worst|smallest to highest|best|largest',
     'lowest|smallest|worst first',
   ],
-  'rank if rank': ['rank|ranked|ranking|sort|sorted|order|ordered'],
+  'rank if rank': ['rank|ranked|ranking|sort|sorted|order|ordered|arrange|arranged'],
 
   'difference up if change': [rise],
   'difference down if change': [fall],
