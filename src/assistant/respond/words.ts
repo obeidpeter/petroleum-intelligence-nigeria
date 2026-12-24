@@ -6,10 +6,11 @@ import type { Calculation, OperationValue, PeriodValue, Point, SeriesView } from
 import { monthsAskedFor, type Change, type Group } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
 
-/** "a", "a and b", "a, b and c". */
+/** "a", "a and b", "a, b and c", and "oil and condensate, and gas". */
 export function listOf(items: readonly string[], joint = 'and'): string {
   const last = items.at(-1) ?? '';
-  return items.length > 1 ? `${items.slice(0, -1).join(', ')} ${joint} ${last}` : last;
+  const comma = items.length === 2 && items.some((item) => item.includes(' and ')) ? ',' : '';
+  return items.length > 1 ? `${items.slice(0, -1).join(', ')}${comma} ${joint} ${last}` : last;
 }
 
 /**
@@ -17,19 +18,23 @@ export function listOf(items: readonly string[], joint = 'and'): string {
  * for measures. The names of places, companies and terms keep their capital: "Bonga field".
  */
 export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
-  /^\p{Lu}(?=\p{Ll}*(?:[ -]\P{Lu}| ?$))/u.test(shortName)
+  /^\p{Lu}(?=[\p{Ll}-]*(?: \P{Lu}| \p{Lu}{2}| ?$))/u.test(shortName)
     ? shortName[0]?.toLowerCase() + shortName.slice(1)
     : shortName;
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
-/** "1,687.71 kb/d", "38.2%", "17 rigs", "US$87.93 a barrel". */
+/** "Is" or "are" after the name of a measure: "petrol imports are", "gas is". */
+export const isOrAre = (name: string): string => (/(port|rig|sale)s$/.test(name) ? 'are' : 'is');
+
+/** "1,687.71 kb/d", "38.2%", "17 rigs", "1 rig", "US$87.93 a barrel". */
 export function figure(value: number, unit: string, digits: number): string {
   const [, per] = /^US\$(?:\/(.+))?$/.exec(unit) ?? [];
   const number = formatNumber(Math.abs(value), digits);
   const sign = value < 0 ? '-' : '';
   if (unit.startsWith('US$')) return `${sign}US$${number}${per ? ` a ${per}` : ''}`;
-  return `${sign}${number}${unit === '%' ? '' : ' '}${unit}`;
+  const name = number === '1' && /^(rigs|days)$/.test(unit) ? unit.slice(0, -1) : unit;
+  return `${sign}${number}${unit === '%' ? '' : ' '}${name}`;
 }
 
 /** A figure of the question, the way it was written: "1.75 million barrels a day", "40". */
@@ -75,10 +80,14 @@ export const sayResult = <Result extends Calculation>(
 ): string => (result.value === null ? (result.refusal ?? 'There is no result.') : say(result));
 
 /**
- * "up 18.66 kb/d (1.12%)", "down 5.00 rigs" or "unchanged". Throws for a change without a result,
- * such as one from a month that is not published, see sayResult().
+ * "up 18.66 kb/d (1.12%)", "down 5 rigs (12.50%)" or "unchanged". With the percentage first, when
+ * that was asked for: "up 1.12% (18.66 kb/d)". Throws for a change without a result, such as one from
+ * a month that is not published, see sayResult().
  */
-export function changeText({ value, unit, digits, direction, percent }: Change): string {
+export function changeText(
+  { value, unit, digits, direction, percent }: Change,
+  { percentFirst = false }: { percentFirst?: boolean } = {},
+): string {
   if (value === null) throw new RangeError('This calculation has no result');
   if (value === 0 || !direction || direction === 'unchanged') return 'unchanged';
   // A change of a percentage is in percentage points. "5%" could mean a twentieth of it.
@@ -86,9 +95,9 @@ export function changeText({ value, unit, digits, direction, percent }: Change):
     unit === '%'
       ? `${formatNumber(Math.abs(value), digits)} percentage points`
       : figure(Math.abs(value), unit, digits);
-  const share =
-    unit === '%' || percent === undefined ? '' : ` (${figure(Math.abs(percent), '%', 2)})`;
-  return `${direction} ${size}${share}`;
+  if (unit === '%' || percent === undefined) return `${direction} ${size}`;
+  const share = figure(Math.abs(percent), '%', 2);
+  return percentFirst ? `${direction} ${share} (${size})` : `${direction} ${size} (${share})`;
 }
 
 /**
@@ -188,3 +197,13 @@ export const questionFor = (measure: Pick<Measure, 'shortName'>, month?: string)
   month
     ? `What is the figure for ${nameInText(measure)} in ${formatPeriod(month)}?`
     : `What is the latest figure for ${nameInText(measure)}?`;
+
+/** The same for the change of a month against the one before it, or against a year before. */
+export const changeQuestionFor = (
+  measure: Pick<Measure, 'shortName'>,
+  month: string,
+  against: 'month-before' | 'year-before' = 'month-before',
+): string =>
+  against === 'month-before'
+    ? `How did ${nameInText(measure)} change in ${formatPeriod(month)}?`
+    : `What was the year-on-year change in ${nameInText(measure)} for ${formatPeriod(month)}?`;

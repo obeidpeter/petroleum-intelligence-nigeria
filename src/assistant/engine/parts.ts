@@ -8,6 +8,8 @@ import type { Context } from '../contract.ts';
 export interface Composition {
   whole: string;
   parts: readonly string[];
+  /** What the balance says of itself: "Associated and non-associated gas make up gross gas". */
+  title?: string;
   /** The months in which the source's own total is not the sum of the parts, and why. */
   exceptions: Entity.Balance['exceptions'];
 }
@@ -24,9 +26,10 @@ function compositions({ data, measures }: Given): Composition[] {
       ? [{ whole: formula.from, parts: [formula.minus, id], exceptions: [] }]
       : [],
   );
-  const balances = data.balances.map(({ total, parts, exceptions }) => ({
+  const balances = data.balances.map(({ total, parts, title, exceptions }) => ({
     whole: total,
     parts,
+    title,
     exceptions,
   }));
   return [...formulas, ...balances].filter(({ whole, parts }) =>

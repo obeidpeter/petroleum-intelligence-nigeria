@@ -4,6 +4,7 @@ import { units } from '../../../src/data/checks/units.ts';
 import {
   convert,
   digitsFor,
+  factorText,
   fullUnit,
   perDay,
   readableUnit,
@@ -74,6 +75,19 @@ test('a unit is written in full, and as a daily rate', () => {
   for (const [from, to, expected] of cases) assert.equal(fullUnit(from, to), expected);
   assert.equal(perDay('Bscf'), 'Bscf/d');
   assert.equal(perDay('million barrels'), 'million barrels a day');
+});
+
+test('the factor between two units is said in words', () => {
+  assert.equal(factorText('kb/d', 'litres a day'), 'One barrel is 158.987 litres.');
+  assert.equal(
+    factorText('MMSCF', 'billion cubic metres'),
+    'One cubic foot is 0.0283168 cubic metres.',
+  );
+  assert.equal(factorText('litres', 'gallons'), 'One litre is 0.264172 US gallons.');
+  assert.equal(factorText('tonnes', 'kilograms'), 'One tonne is 1,000 kilograms.');
+  assert.equal(factorText('litres', 'barrels'), 'One litre is 0.00628981 barrels.');
+  assert.equal(factorText('kb/d', 'barrels a day'), undefined);
+  assert.equal(factorText('kb/d', 'tonnes'), undefined);
 });
 
 test('a long number gets a larger unit', () => {

@@ -10,11 +10,13 @@ import {
   min,
   monthsAskedFor,
   nth,
+  overall,
   point,
   range,
   rank,
   ratio,
   share,
+  steps,
   sumVolume,
   trend,
   viewOf,
@@ -144,6 +146,14 @@ test('an average has no more decimals than its size can carry', () => {
   assert.equal(digitsOf('count', [40, 41]), 1);
 });
 
+test('an average in single barrels has no hundredths of a barrel', () => {
+  const months = ['2025-01', '2025-02'];
+  const barrels = makeView('rate', 'barrels a day', '2025-01', [1_555_220, 1_716_740]);
+  assert.equal(mean({ ...barrels, measure: { ...barrels.measure, digits: 0 } }, months).digits, 0);
+  const rigs = makeView('count', 'rigs', '2025-01', [31, 22]);
+  assert.equal(mean({ ...rigs, measure: { ...rigs.measure, digits: 0 } }, months).digits, 1);
+});
+
 test('a total is a volume, and refuses what cannot be added up', () => {
   const barrels = sumVolume(oil, ['2025-01', '2025-02']);
   assert.deepEqual([barrels.value, barrels.unit], [8.7, 'million barrels']);
@@ -182,6 +192,24 @@ test('a range and a trend describe the movement', () => {
   assert.equal(trend(oil, ['2025-03']).value, null);
 });
 
+test('the change of every month is against the calendar month before it', () => {
+  const all = steps(oil, months);
+  // There is no figure for March, so April has none to go by.
+  assert.deepEqual(
+    all.map(({ from, to, value, percent }) => [from.month, to.month, value, percent]),
+    [
+      ['2025-01', '2025-02', 100, 100],
+      ['2025-04', '2025-05', -50, -25],
+    ],
+  );
+  // The month before may lie outside.
+  assert.deepEqual(
+    steps(oil, ['2025-02']).map(({ value }) => value),
+    [100],
+  );
+  assert.deepEqual(steps(oil, ['2025-01', '2025-03', '2030-01']), []);
+});
+
 test('two results can be compared, subtracted and divided', () => {
   const [january, february, april] = ['2025-01', '2025-02', '2025-04'].map((month) =>
     point(oil, month),
@@ -216,4 +244,29 @@ test('a share over several months is total by total', () => {
   assert.deepEqual([result.unit, result.measures], ['%', ['part', 'test']]);
   assert.match(share(gas, oil, months).refusal ?? '', /MMSCF/);
   assert.equal(share(part, oil, ['2025-02']).value, null);
+});
+
+test('several months come to a total, an average or a share, as the measure needs it', () => {
+  const measures = new Map([['whole', oil]]);
+  const spring = ['2025-01', '2025-02'];
+  assert.deepEqual(overall(gas, spring, { measures }), sumVolume(gas, spring));
+  assert.deepEqual(overall(gas, spring, { measures }, 'mean'), mean(gas, spring));
+  assert.deepEqual(overall(oil, spring, { measures }), mean(oil, spring));
+  assert.deepEqual(overall(oil, spring, { measures }, 'sum'), sumVolume(oil, spring));
+
+  // A percentage is one total divided by the other, and not the average of the percentages.
+  const part = makeView('rate', 'kb/d', '2025-01', [50, 10], 'part');
+  const percent = makeView('share', '%', '2025-01', [50, 5], 'percent');
+  const derived = {
+    ...percent,
+    measure: {
+      ...percent.measure,
+      formula: { kind: 'share' as const, part: 'part', whole: 'whole' },
+    },
+  };
+  measures.set('part', part);
+  const result = overall(derived, spring, { measures });
+  assert.equal(result.value, share(part, oil, spring).value);
+  assert.notEqual(result.value, mean(derived, spring).value);
+  assert.deepEqual([result.measures, result.used], [['percent'], spring]);
 });

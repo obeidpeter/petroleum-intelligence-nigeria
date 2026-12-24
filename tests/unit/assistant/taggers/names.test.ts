@@ -90,6 +90,10 @@ test('no figure for the whole country is given when a name is in the question', 
     ...regions.flatMap(({ names: own }) => own),
     ...Object.entries(otherCountries).flatMap(([id, own]) => [id.replaceAll('-', ' '), ...own]),
   ]);
+  // "For oil and condensate" names a second figure, which the reply shows next to the first.
+  for (const name of names)
+    if (tagged(name, 'measure', realContext).some(({ surface }) => surface === name))
+      names.delete(name);
   assert.ok(names.size > 500);
   const answered = [...names]
     .map((name) => `crude oil production in June 2026 for ${name}`)

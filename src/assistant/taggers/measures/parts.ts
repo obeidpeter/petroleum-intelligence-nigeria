@@ -121,26 +121,30 @@ function shareWords(readings: readonly Reading[], words: Words, names: MeasureNa
   const result = [...readings];
   for (const { tokens } of readings)
     for (const step of [-1, 1]) {
-      const shared = step < 0 ? tokens.slice(1) : tokens.slice(0, -1);
+      // "Petrol, diesel and cooking gas supply": of the three words, two are only for cooking gas.
+      const shared = tokens
+        .slice(1)
+        .map((_, at) => (step < 0 ? tokens.slice(at + 1) : tokens.slice(0, -1 - at)));
       let at = tokens.at(step < 0 ? 0 : -1) as number;
       while (shared.length) {
         const isJoined = /^(and|or)$/.test(words.text(at + step));
         if (!isJoined && !words.tokens[step < 0 ? at : at + 1]?.gap.includes(',')) break;
         at += isJoined ? 2 * step : step;
         const root = words.roots[at] as string;
-        const roots = new Set([root, ...shared.map((index) => words.roots[index] as string)]);
-        const name = names.loose
-          .get(root)
-          ?.find(
-            (one) => one.roots.size === roots.size && [...roots].every((it) => one.roots.has(it)),
-          );
+        const name = shared
+          .map((own) => new Set([root, ...own.map((index) => words.roots[index] as string)]))
+          .flatMap((roots) =>
+            (names.loose.get(root) ?? []).filter(
+              (one) => one.roots.size === roots.size && [...roots].every((it) => one.roots.has(it)),
+            ),
+          )[0];
         const own = result.findIndex((reading) => reading.tokens.includes(at));
         if (own >= 0 && result[own]?.tokens.length !== 1) break;
         // The crude oil in "crude and gas exports" is not what is produced.
         const isOther =
           step < 0 &&
           [at, tokens[0] as number].every(words.isProduct) &&
-          [...roots].some((it) => traded.has(it));
+          tokens.slice(1).some((index) => traded.has(words.roots[index] as string));
         if (own >= 0 && (name || isOther)) result.splice(own, 1);
         if (!name) break;
         result.push({ ids: [name.id], tokens: [at], by: 'loose' });

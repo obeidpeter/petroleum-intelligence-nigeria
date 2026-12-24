@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Block, Calculation, Draft, SeriesView } from '../../../src/assistant/contract.ts';
-import { compare, latest, mean, point, rank, trend } from '../../../src/assistant/engine/index.ts';
+import {
+  compare,
+  latest,
+  mean,
+  point,
+  rank,
+  trend,
+  viewIn,
+} from '../../../src/assistant/engine/index.ts';
 import { contextFor } from '../../../src/assistant/pipeline.ts';
 import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
@@ -11,12 +19,15 @@ import {
   monthsTable,
   placesTable,
   statOf,
+  viewsTable,
   workingOf,
 } from '../../../src/assistant/respond/blocks.ts';
 import {
+  changeQuestionFor,
   changeText,
   figure,
   headline,
+  isOrAre,
   listOf,
   monthText,
   nameInText,
@@ -321,17 +332,22 @@ test('words for lists, figures and periods', () => {
     [listOf([]), listOf(['a']), listOf(['a', 'b']), listOf(['a', 'b', 'c'], 'or')],
     ['', 'a', 'a and b', 'a, b or c'],
   );
-  assert.deepEqual(
-    [
-      'Gross gas',
-      'LPG supply',
-      'Bonny Light price',
-      'Crude oil',
-      'Petrol',
-      'Non-associated gas',
-    ].map((shortName) => nameInText({ shortName })),
-    ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol', 'non-associated gas'],
-  );
+  // Without the comma it could be a list of three.
+  assert.equal(listOf(['oil and condensate', 'gross gas']), 'oil and condensate, and gross gas');
+  const names = [
+    ['Gross gas', 'gross gas'],
+    ['LPG supply', 'LPG supply'],
+    ['Bonny Light price', 'Bonny Light price'],
+    ['Crude oil', 'crude oil'],
+    ['Petrol', 'petrol'],
+    ['Non-associated gas', 'non-associated gas'],
+    ['Domestic LPG', 'domestic LPG'],
+  ];
+  for (const [shortName = '', inText] of names) assert.equal(nameInText({ shortName }), inText);
+  for (const name of ['petrol imports', 'gas exports', 'active rigs', 'domestic gas sales'])
+    assert.equal(isOrAre(name), 'are', name);
+  for (const name of ['crude oil', 'gross gas', 'petrol stock', 'gas to power', 'LPG supply'])
+    assert.equal(isOrAre(name), 'is', name);
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
   assert.equal(figure(87.9, 'US$/barrel', 2), 'US$87.90 a barrel');
@@ -415,6 +431,14 @@ test('words for lists, figures and periods', () => {
     questionFor(crude.measure, '2026-06'),
     'What is the figure for crude oil only in June 2026?',
   );
+  assert.equal(
+    changeQuestionFor(crude.measure, '2026-06'),
+    'How did crude oil only change in June 2026?',
+  );
+  assert.equal(
+    changeQuestionFor(crude.measure, '2026-06', 'year-before'),
+    'What was the year-on-year change in crude oil only for June 2026?',
+  );
 });
 
 test('a change names its direction and its size', () => {
@@ -424,7 +448,13 @@ test('a change names its direction and its size', () => {
     changeText(compare(point(rate, '2025-02'), point(rate, '2025-01'))),
     'down 50 kb/d (33.33%)',
   );
+  assert.equal(
+    changeText(trend(rate, ['2025-01', '2025-02']), { percentFirst: true }),
+    'up 50.00% (50 kb/d)',
+  );
   assert.equal(changeText(trend(rate, ['2025-02', '2025-03'])), 'unchanged');
+  const rigs = makeView('count', 'rigs', '2025-01', [20, 19]);
+  assert.equal(changeText(trend(rigs, rigs.months)), 'down 1 rig (5.00%)');
   // A month that is missing is no mistake, so the sentence says why there is no result.
   const gap = compare(point(rate, '2025-02'), point(rate, '2025-09'));
   assert.throws(() => changeText(gap), RangeError);
@@ -487,6 +517,28 @@ test('months in order of size share a place when they are equal', () => {
     [1, '2025-04', 43],
     [3, '2025-03', 41],
   ]);
+});
+
+test('a table of months can show a measure in another unit next to the published one', () => {
+  const converted = viewIn(crude, 'barrels a day') as SeriesView;
+  const table = viewsTable('By month', [converted, crude], ['2026-06', '2026-06', '2026-05']);
+  assert.ok(table.type === 'table');
+  assert.deepEqual(
+    table.columns.map((column) => column.unit),
+    [undefined, 'barrels a day', 'kb/d'],
+  );
+  const [may, only] = ['2026-05', '2026-06'].map((month) => crude.points.get(month)?.value ?? 0);
+  assert.deepEqual(
+    table.rows.map(([month, barrels, published]) => [
+      month,
+      Math.round(Number(barrels)),
+      published,
+    ]),
+    [
+      ['2026-05', Math.round((may as number) * 1000), may],
+      ['2026-06', Math.round((only as number) * 1000), only],
+    ],
+  );
 });
 
 test('every kind of record that has a page can be linked to by its name', () => {

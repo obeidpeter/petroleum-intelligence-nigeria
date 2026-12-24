@@ -423,6 +423,7 @@ test('one result for each month, quarter or year', () => {
 test('what something is made up of', () => {
   check(`
     breakdown of gas production in August => parts <breakdown>
+    What is gas utilised made up of? => parts <made up of>
     Break down November 2026 oil production by operator => parts <break down>
     gas production broken down by use => parts <broken down>
     breakdown of crude production by month => list by month <breakdown by month>

@@ -53,6 +53,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
 | `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
 | `intents/claims.ts`, `which.ts`                        | What every answer about figures reads in the same way, and the question back "which figure?"     |
+| `intents/asked.ts`, `wanted.ts`, `figures.ts`          | What a question for several figures or another unit asks for, and the parts of its reply         |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
@@ -132,6 +133,7 @@ The operations tagger says what is to be worked out. It answers nothing, and the
 - **`partial` is a guess.** The words are only a part of names: "production", "petrol". It has every measure with that word, the most important first. Ask back, show all of them, or leave the question to another intent.
 - **"Oil" and "gas" alone are their production.** They are measures in "oil company" and "natural gas reserves" too. An intent that replies without a figure may list such a span in `uses`, because the promise is only checked for replies with figures.
 - **Figures share their words.** "Petrol and diesel imports" is two spans, "petrol" and "diesel imports". "Petrol supply compared to imports" is about imports of petrol. In "crude and gas exports", "crude" is left over, because nobody publishes that figure.
+- **"Crude oil and condensate" is one figure or two.** It is the name of the combined figure. After "between", and with "separately" or "respectively", it is crude oil and condensate.
 - **The word for a figure belongs to its product.** In "how much oil does Shell produce", the span is "oil" and "produce".
 - **A share that is a measure is one span**: "gas flared as a share of gas production" is `gas-flared-share`, without an operation. The operation `share` is left when the part is no measure: "what share of oil production does NNPC own".
 
@@ -179,6 +181,12 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 | `phraseList()` in `taggers/phrases.ts`                                        | Finds phrases that are written as data: `'how\|what do\|does it cost'`                        |
 | `namesQuantity()`, `isActivity()`, `rootOf()` in `lexicon/roots.ts`           | Whether a word says what is measured, and what "sold" and "sales" have in common              |
 | `isPartOfWhole()` in `taggers/requests.ts`                                    | Tells "a share of" from "please share"                                                        |
+| `askedIn()`, `takenAway()` in `intents/asked.ts`                              | What the question names, what it rules out, and what it takes away: "gas that is not flared"  |
+| `phrasesIn()`, `linksBefore()`, `countsBefore()` in `intents/asked.ts`        | The small words that an intent claims, such as "to" in "convert to litres"                    |
+| `inWantedUnit()` in `intents/wanted.ts`                                       | A measure in the unit of the question, as a daily rate and as a volume, or the reason why not |
+| `partOf()`, `summaryOf()`, `alike()` in `intents/figures.ts`                  | A measure with its months, one figure for them, and several measures in one unit              |
+| `viewIn()` in `engine/`                                                       | A measure in another unit. Every calculation then works in that unit                          |
+| `compositionsOf()`, `isPartOf()`, `wholeOf()` in `engine/`                    | What a measure is made up of, and whether several may be added up                             |
 | `context.lexicon.find()`, `.entries()`                                        | Names of any kind in the question, and all names of a kind                                    |
 | `townsOf()` in `lexicon/towns.ts`                                             | The towns of the records with their states                                                    |
 
@@ -326,6 +334,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `groupText(group, view)`                                                      | Q1 2026, or January and February 2026 when March is missing         |
 | `nameInText(crude)`                                                           | crude oil                                                           |
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
+| `isOrAre('petrol imports')`                                                   | are                                                                 |
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
 | `averageText(mean(gas, months), gas)`                                         | 225,501.15 MMSCF a month                                            |
 | `monthText(crude.measure, june)`                                              | 1,555.22 kb/d in June 2026                                          |
@@ -337,7 +346,14 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `statOf()` for one published figure, `statsOf()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `statOf()` for one published figure, `statsOf()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+
+A reply about more than one figure ends with `replyOf()` from `intents/figures.ts`. It writes the query from the figures and adds what a reader has to know before setting them against each other: one is a part of the other, or they have different publishers. These rules hold for all of them:
+
+- **Different units stand side by side.** They are never added, subtracted or called higher. A monthly volume and a daily rate of the same kind are put into one unit first, and the published figure stays in the reply.
+- **A sum needs one whole.** `wholeOf()` finds it in `data/balances/` and in the formulas of derived measures. Without it, the reply has the separate figures and the reason.
+- **A share needs its whole, and one publisher for both.** Over several months it is total divided by total, and not the average of the monthly shares.
+- **Each figure keeps its own months.** For "latest crude and latest gas" the title has the month after each. A comparison without a time takes the latest month that both have.
 
 ## Add a synonym
 
