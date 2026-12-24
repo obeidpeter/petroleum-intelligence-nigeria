@@ -109,4 +109,4 @@ The setting is a list of user ids with commas between them, such as `id-one, id-
 
 Do not load any internal data on the strength of this role. How far the visitor's identity can be trusted, and how the data is classified, must be reviewed first.
 
-The assistant uses text matching and allowlisted operations over the same structured data as the pages. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.
+The assistant reads a question by fixed rules and answers from the same structured data as the pages, with the calculations in its code. It does not require a model service. It has no restricted records, so a reviewer gets no more from it than everyone else. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.

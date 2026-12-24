@@ -120,7 +120,7 @@ It ends with 0 whatever it finds, and with 2 when it could not run or no site an
 
 ## A published copy: `npm run smoke -- https://site.example`
 
-Opens the start page and one page of every kind, such as one state and one source, with their stylesheets and scripts. Then it checks the addresses, caching, compression, the published figures, the files to download with their newest month, the site search, one answer of the assistant, the answers to wrong requests, `/healthz`, that a made-up identity opens nothing, and that the security headers come with every one of these answers. It takes the addresses and the figures from the pages and `data/` in your checkout, and the headers from `src/worker/headers.ts`, so check out the commit that was published first. `--expect-version x` also compares the version in `/healthz`.
+Opens the start page and one page of every kind, such as one state and one source, with their stylesheets and scripts. Then it checks the addresses, caching, compression, the published figures, the files to download with their newest month, the site search, one answer of the assistant with its month, figure and source, the answers to wrong requests, `/healthz`, that a made-up identity opens nothing, and that the security headers come with every one of these answers. It takes the addresses and the figures from the pages and `data/` in your checkout, and the headers from `src/worker/headers.ts`, so check out the commit that was published first. `--expect-version x` also compares the version in `/healthz`.
 
 Each check prints `pass`, `fail` or `check by hand`. A list of what only a person can check follows, for example that the hosting platform removes an identity that a visitor sends.
 
