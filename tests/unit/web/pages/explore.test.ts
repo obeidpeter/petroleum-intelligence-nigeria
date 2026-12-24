@@ -195,6 +195,12 @@ test('an index without a month that all measures have says so and offers one', a
     page.text('.message-empty'),
     /^These measures share no month from .* That month is 100\./,
   );
+  // The page begins with the longer record, and the field says so.
+  assert.equal(
+    page.text('#explore-from option[selected]'),
+    formatPeriod(firstOf(longest), 'short'),
+  );
+  assert.equal(page.all('.explore-take').length, 0);
   const offered = page.one('.message-empty a');
   assert.equal(page.text(offered), `Show the index from ${formatPeriod(shared)}`);
   const index = await site.open(offered.attribs['href'] ?? '');

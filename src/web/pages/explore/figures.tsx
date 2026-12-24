@@ -20,7 +20,7 @@ import { LineKey } from '../../components/line-key/line-key.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
 import { Empty } from '../../components/message/message.tsx';
 import { againstNames, type ExplorerValues } from './parameters.ts';
-import { newestMonths, notesOn, type Compared, type Range } from './view.ts';
+import { hasSomething, newestMonths, notesOn, type Compared, type Range } from './view.ts';
 
 interface Props {
   title: string;
@@ -38,7 +38,6 @@ interface Props {
 export function Figures(props: Props) {
   const { title, measures, figures, range, compared, values, today, change, queryWith } = props;
   const { month, against, rows, lines } = compared;
-  const isDrawn = figures.measures.some(({ months }) => months.some(({ value }) => value !== null));
   return (
     <>
       <Comparison
@@ -51,7 +50,7 @@ export function Figures(props: Props) {
       />
       <NewestOfEach {...props} />
       <NotesOnMonths measures={measures} months={[month, ...(against ? [against] : [])]} />
-      {!isDrawn ? (
+      {!hasSomething(figures) ? (
         <NothingToShow {...props} />
       ) : values.view === 'table' ? (
         <MonthlyTable figures={figures} title={title} queryWith={queryWith} />

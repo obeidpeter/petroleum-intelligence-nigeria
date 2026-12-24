@@ -1,4 +1,5 @@
 // What the explorer shows for the measures and the months that a reader has chosen.
+import type { ChartFigures } from '../../components/chart/figures.ts';
 import { compareMeasures, type ComparedMeasure } from '../../components/comparison/rows.ts';
 import { linesOf, type LineNumber } from '../../components/line-key/lines.ts';
 import { addMonths, comparePeriods, monthsBetween } from '../../../shared/periods.ts';
@@ -144,6 +145,10 @@ export const pageTitleOf = (chosen: readonly Choice[]): string =>
   chosen.length && chosen.map(({ id }) => id).join() !== usualMeasures.join()
     ? toTitle(titleOf(chosen), ' by month')
     : 'Explore Nigeria’s oil, gas and fuel figures';
+
+/** False when no month shown has a figure in this way, such as an index without a first month. */
+export const hasSomething = ({ measures }: ChartFigures): boolean =>
+  measures.some(({ months }) => months.some(({ value }) => value !== null));
 
 /** Everything that depends on the measures, the range and the month. */
 export interface Compared {

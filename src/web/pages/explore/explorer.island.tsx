@@ -43,6 +43,7 @@ import { Picker } from './picker.tsx';
 import { TakeAway } from './take-away.tsx';
 import {
   compare,
+  hasSomething,
   monthToRead,
   newestMonths,
   notesOn,
@@ -98,6 +99,14 @@ export default function Explorer({
   const chosen = values.s.flatMap((id) => choices.find((choice) => choice.id === id) ?? []);
   const title = chosen.length ? titleOf(chosen) : 'No measure is chosen';
   const range = useMemo(() => rangeOf(measures, values), [measures, values]);
+  /** Where the months begin and end when the reader leaves one of the two open. */
+  const usual = useMemo(
+    () => ({
+      from: rangeOf(measures, { from: '', to: values.to })?.from ?? '',
+      to: rangeOf(measures, { from: values.from, to: '' })?.to ?? '',
+    }),
+    [measures, values.from, values.to],
+  );
   const compared = range && compare(measures, values, range, today);
   // A month that is no longer shown is not in the address either.
   const month = compared?.month === values.month ? values.month : '';
@@ -193,8 +202,8 @@ export default function Explorer({
                     id="explore-from"
                     name="from"
                     label="From"
-                    value={values.from === range.start ? '' : values.from}
-                    options={monthOptions(range, range.start, values.from)}
+                    value={values.from === usual.from ? '' : values.from}
+                    options={monthOptions(range, usual.from, values.from)}
                     onPick={(value) => change({ from: value })}
                   />
                 </FilterItem>
@@ -203,8 +212,8 @@ export default function Explorer({
                     id="explore-to"
                     name="to"
                     label="To"
-                    value={values.to === range.last ? '' : values.to}
-                    options={monthOptions(range, range.last, values.to).reverse()}
+                    value={values.to === usual.to ? '' : values.to}
+                    options={monthOptions(range, usual.to, values.to).reverse()}
                     onPick={(value) => change({ to: value })}
                   />
                 </FilterItem>
@@ -354,18 +363,22 @@ export default function Explorer({
                 change={change}
                 queryWith={queryWith}
               />
-              <TakeAway
-                figures={figures}
-                title={
-                  values.mode === 'value' ? title : `${title}, ${modes[values.mode].toLowerCase()}`
-                }
-                sources={sources}
-                zero={Boolean(values.zero)}
-                compared={compared.against}
-                chosen={chosen}
-                sizes={sizes}
-                names={names}
-              />
+              {hasSomething(figures) && (
+                <TakeAway
+                  figures={figures}
+                  title={
+                    values.mode === 'value'
+                      ? title
+                      : `${title}, ${modes[values.mode].toLowerCase()}`
+                  }
+                  sources={sources}
+                  zero={Boolean(values.zero)}
+                  compared={compared.against}
+                  chosen={chosen}
+                  sizes={sizes}
+                  names={names}
+                />
+              )}
             </>
           )}
         </Section>
@@ -404,9 +417,8 @@ function monthOptions(
   usual: string,
   chosen: string = usual,
 ) {
-  const periods = periodRange(first, last);
-  const all = chosen && !periods.includes(chosen) ? [...periods, chosen].sort() : periods;
-  return all.map((period) => ({
+  const all = new Set([...periodRange(first, last), usual, ...(chosen ? [chosen] : [])]);
+  return [...all].sort().map((period) => ({
     value: period === usual ? '' : period,
     label: formatPeriod(period, 'short'),
   }));

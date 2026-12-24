@@ -86,6 +86,9 @@
 .explore-ways-button {
   display: none;
 }
+.explore .message-waiting + [role='alert'] {
+  margin-top: var(--s3);
+}
 .explore-chart {
   margin-top: var(--s4);
 }
@@ -154,6 +157,10 @@
 .explore-about > p {
   padding-top: var(--s3);
   border-top: 1px solid var(--rule);
+}
+/* The next measure begins with a line of its own. */
+.explore-about .fold:not([open]) > .fold-summary {
+  border-bottom: 0;
 }
 .explore-about h3 {
   font-size: var(--t-note);
