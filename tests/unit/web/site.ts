@@ -34,13 +34,15 @@ const client: ClientFiles = {
 export interface SiteOptions {
   /** Other records than the ones in data/. */
   data?: SiteData;
+  /** The records behind the files at /data/v1/, when the build would refuse to publish `data`. */
+  published?: SiteData;
   /** The day in Lagos. Without it, the day on which the data was last checked. */
   today?: string;
   /** A folder with more pages. */
   extraPages?: string;
 }
 
-export async function openSite({ data, today, extraPages }: SiteOptions = {}) {
+export async function openSite({ data, published, today, extraPages }: SiteOptions = {}) {
   const files = await loadData(join(root, 'data'));
   const records = freeze(data ?? siteData(files));
   const day = today ?? records.site.checkedOn;
@@ -51,7 +53,7 @@ export async function openSite({ data, today, extraPages }: SiteOptions = {}) {
   const { fetch } = createWorker({
     data: records,
     dataset: publicDataset(files),
-    files: (await publishedFiles(records)) satisfies StaticFiles,
+    files: (await publishedFiles(published ?? records)) satisfies StaticFiles,
     version: 'test',
     pages,
     client,

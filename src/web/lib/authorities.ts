@@ -30,3 +30,13 @@ const known = oncePer((site: Site): ReadonlyMap<string, Authority> => {
 /** What the site knows about an authority. The name alone, when it knows no more. */
 export const authorityOf = (site: Site, name: string): Authority =>
   known(site).get(name) ?? { name };
+
+/** Who decides in a case, and the page that says what each one does. For LegalNote. */
+export const deciders = {
+  nuprc: { label: 'NUPRC', to: 'guide/pia-commission' },
+  nmdpra: { label: 'NMDPRA', to: 'guide/pia-authority' },
+  minister: { label: 'the Minister', to: 'guide/pia-minister' },
+  ncdmb: { label: 'NCDMB', to: 'glossary/ncdmb' },
+  revenue: { label: 'the Nigeria Revenue Service', to: 'glossary/nigeria-revenue-service' },
+} as const;
+export type Decider = keyof typeof deciders;

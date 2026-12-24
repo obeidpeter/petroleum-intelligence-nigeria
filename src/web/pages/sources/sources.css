@@ -1,0 +1,23 @@
+.sources-hint {
+  padding-bottom: var(--s3);
+}
+.sources-parts {
+  display: grid;
+  gap: var(--s2);
+  padding-top: var(--s3);
+}
+.sources-host {
+  margin-left: var(--s2);
+  overflow-wrap: anywhere;
+}
+.sources-supports {
+  display: grid;
+  gap: var(--s5);
+}
+.sources-supports h3 {
+  margin-bottom: var(--s1);
+}
+/* Closed lists stand close to each other. */
+.sources-supports details + details {
+  margin-top: calc(-1 * var(--s4));
+}

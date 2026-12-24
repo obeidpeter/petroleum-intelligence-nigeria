@@ -53,6 +53,72 @@ test('a link can lead to one cost, and only in a table that says so', () => {
     assert.equal(page.all(`a[href="#${row.attribs['id']}"]`, row).length, 1);
 });
 
+test('a link to a file with one date says which date it is', () => {
+  const [link] = page.all('.dated-list-file a');
+  assert.ok(link);
+  assert.match(link.attribs['href'] ?? '', /^\/data\/v1\/calendar\/.+\.ics$/);
+  assert.ok('download' in link.attribs);
+  // What a screen reader hears starts with the words that are seen.
+  const label = link.attribs['aria-label'] ?? '';
+  assert.ok(label.startsWith(`${page.text(link)}: `), label);
+});
+
+test('the pages before and after say which way they lead, and a missing one leaves no gap', () => {
+  const [middle, first, last] = page
+    .all('nav.pager')
+    .map((pager) => page.all('a', pager).map((link) => page.text(link).split(': ')[0]));
+  assert.deepEqual([middle, first, last], [['Before', 'Next'], ['Next'], ['Before']]);
+});
+
+test('a list by group has a title for each group and marks only the open page', () => {
+  for (const list of page.all('.grouped-list')) {
+    assert.equal(page.all('[aria-current="page"]', list).length, 1);
+    for (const group of page.all('.grouped-list-group', list)) {
+      const names = page.one('ul', group);
+      assert.equal(names.attribs['aria-labelledby'], page.one('h3', group).attribs['id']);
+      assert.ok(page.all('a', names).length > 0);
+    }
+  }
+});
+
+test('a head that shows something else than its words keeps them for a screen reader', () => {
+  const [head] = page.all('.table:has(.months) th:has(> .year-scale)');
+  assert.ok(head);
+  assert.equal(page.text(page.one('.sr', head)), 'Months on record');
+  assert.equal(page.one('.year-scale', head).attribs['aria-hidden'], 'true');
+});
+
+test('a strip has a line for each run of reported months, and its label says the others', () => {
+  // The fourth strip was made for the sheet: 20 months, and then one of each other status.
+  const strip = page.all('.gallery-strips .months')[3];
+  assert.ok(strip);
+  const runs = page.all('.months-run', strip).map(({ attribs }) => attribs['d']);
+  assert.deepEqual(runs, ['M1 8H159']);
+  // An outline for each of the four, and a stroke through the block of a month without a figure.
+  assert.equal(page.all('.months-open', strip).length, 5);
+  assert.match(
+    strip.attribs['aria-label'] ?? '',
+    /^January 2024 to December 2025\. Revised: September 2025\. No usable figure: October 2025\./,
+  );
+  const empty = page.all('.gallery-strips .months')[4];
+  assert.equal(empty?.attribs['aria-label'], 'No month is on record');
+});
+
+test('many files of a publisher are folded after the newest ones, and none is left out', () => {
+  const [folded] = page.all('.publisher-files-earlier');
+  assert.ok(folded);
+  const hidden = page.all('tbody tr', folded).length;
+  assert.match(page.text(page.one('summary', folded)), /^\S+ earlier files?$/);
+  const dated = site.data.releases.filter(({ publisherDate }) => publisherDate).length;
+  assert.equal(hidden, dated - 6);
+});
+
+test('the note on the law names who decides and the day of the review', () => {
+  const [full, none] = page.all('.legal-note').map((note) => page.text(note));
+  assert.match(full ?? '', /^General information, not legal advice\. .+Who decides: .+Reviewed \d/);
+  assert.doesNotMatch(none ?? '', /Who decides/);
+});
+
 test('each file of examples stands beside its component', async () => {
   for (const folder of await readdir(join(root, 'src/web/components'))) {
     const files = await readdir(join(root, 'src/web/components', folder));

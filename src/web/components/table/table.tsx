@@ -4,6 +4,8 @@ import { NotStated } from '../facts/facts.tsx';
 export interface Column<Row> {
   /** Also names the value when a phone shows each row as a block. */
   head: string;
+  /** What the head shows in place of its words, such as the years above a strip of months. */
+  headAs?: ComponentChildren;
   /** What the cell shows. Null or undefined when nothing is on record. */
   cell: (row: Row) => ComponentChildren;
   /** A smaller second line, such as the publisher below a title. */
@@ -131,9 +133,10 @@ export function Table<Row>({
       <caption class={showCaption ? undefined : 'sr'}>{caption}</caption>
       <thead role={role('rowgroup')}>
         <tr role={role('row')}>
-          {columns.map(({ head, number }) => (
+          {columns.map(({ head, headAs, number }) => (
             <th scope="col" role={role('columnheader')} class={join([number && 'num'])} key={head}>
-              {head}
+              {headAs ? <span class="sr">{head}</span> : head}
+              {headAs}
             </th>
           ))}
         </tr>

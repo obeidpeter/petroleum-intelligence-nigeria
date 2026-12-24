@@ -1,0 +1,297 @@
+// The catalogue and the page of each dataset, as the worker writes them.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { formatCount, formatNumber } from '../../../../src/shared/format.ts';
+import { formatPeriod, monthsBetween } from '../../../../src/shared/periods.ts';
+import type { SiteData } from '../../../../src/shared/types.ts';
+import { openSite, type Page } from '../site.ts';
+
+const site = await openSite();
+const { series, tables, sources, balances, releases } = site.data;
+const list = await site.open('/catalogue');
+
+const sourceOf = (id: string) => {
+  const source = sources.find((item) => item.id === id);
+  assert.ok(source, id);
+  return source;
+};
+const newestOf = (id: string) =>
+  series
+    .find((item) => item.id === id)
+    ?.observations.filter(({ value }) => value !== null)
+    .at(-1)?.period ?? '';
+/** Whether one of the numbers in a text is this figure, rounded to the decimals it is shown with. */
+const shows = (text: string, value: number) =>
+  (text.match(/−?\d[\d,]*(\.\d+)?/g) ?? []).some(
+    (found) => found === formatNumber(value, found.split('.')[1]?.length ?? 0),
+  );
+const linksIn = (page: Page, place: string) =>
+  page.all(`${place} a`).map(({ attribs }) => attribs['href']);
+
+// ---------- The list ----------
+
+test('every series and table has a row with its source, its newest month and its files', () => {
+  assert.equal(list.all('.catalogue-list tbody tr').length, series.length + tables.length);
+  for (const { id, name, source } of series) {
+    const [row] = list.all(`.catalogue-list tr:has(th > a[href="/catalogue/${id}"])`);
+    assert.ok(row, id);
+    const text = list.text(row);
+    assert.ok(text.startsWith(name), text);
+    assert.ok(text.includes(sourceOf(source).shortLabel), text);
+    assert.ok(text.includes(formatPeriod(newestOf(id), 'short')), text);
+    for (const format of ['csv', 'json'])
+      assert.ok(
+        list.one(`a[href="/data/v1/series/${id}.${format}"]`, row).attribs['download'] === '',
+      );
+    assert.equal(list.all('svg.months', row).length, 1);
+  }
+  for (const { id, title, rows } of tables) {
+    const [row] = list.all(`.catalogue-list tr:has(th > a[href="/catalogue/${id}"])`);
+    assert.ok(row, id);
+    const text = list.text(row);
+    assert.ok(text.startsWith(title), text);
+    assert.ok(text.includes(`Table with ${formatCount(rows.length, 'row')}`), text);
+    assert.ok(list.one(`a[href="/data/v1/tables/${id}.csv"]`, row));
+  }
+});
+
+test('the groups are the ones of the records, and the links at the top lead to them', () => {
+  const groups = new Set([...series, ...tables].map(({ group }) => group));
+  const jumps = list.all('nav[aria-label="Groups"] a');
+  assert.deepEqual(new Set(jumps.map((link) => list.text(link))), groups);
+  for (const jump of jumps) {
+    const section = list.one(jump.attribs['href'] ?? '');
+    assert.equal(list.text(list.one('h2', section)), list.text(jump));
+  }
+});
+
+test('a strip ends in the newest year, and what is older is said in words', () => {
+  const newest =
+    series
+      .map(({ id }) => newestOf(id))
+      .sort()
+      .at(-1) ?? '';
+  const years = list.all('.catalogue-list .year-scale').map((scale) => list.text(scale));
+  assert.ok(years.length > 1);
+  for (const scale of years) assert.ok(scale.endsWith(newest.slice(0, 4)), scale);
+  for (const { observations } of series) {
+    const first = observations.find(({ value }) => value !== null)?.period ?? '';
+    assert.ok(list.html.includes(`Since ${formatPeriod(first)}`), first);
+  }
+});
+
+test('the list says which files are for whom and offers itself as a file', () => {
+  assert.equal(list.one('#more a[href="/data/v1/index.json"]').attribs['download'], '');
+  assert.match(list.text('#more'), /JSON, \d/);
+});
+
+// ---------- A series ----------
+
+test('the page of a series says what is counted and shows the newest figure and the files', async () => {
+  for (const item of series) {
+    const page = await site.open(`/catalogue/${item.id}`);
+    assert.equal(page.text('h1'), item.name);
+    assert.ok(item.description.startsWith(page.text('.lede')), item.id);
+    const said = [page.text('.lede'), ...page.all('#method .prose').map((p) => page.text(p))];
+    assert.equal(
+      said.join(' '),
+      [item.description, item.method ?? ''].join(' ').replace(/\s+/g, ' ').trim(),
+    );
+    const top = page.text('.catalogue-newest');
+    assert.ok(top.includes(formatPeriod(newestOf(item.id))), top);
+    for (const format of ['csv', 'json'])
+      assert.ok(linksIn(page, '.catalogue-take').includes(`/data/v1/series/${item.id}.${format}`));
+  }
+});
+
+test('every month has a block, however far back the record goes', async () => {
+  const [longest] = [...series].sort((a, b) => b.observations.length - a.observations.length);
+  assert.ok(longest);
+  const page = await site.open(`/catalogue/${longest.id}`);
+  const scales = page.all('#coverage .year-scale').map((scale) => page.text(scale));
+  const [first, last] = [longest.observations[0]?.period, longest.observations.at(-1)?.period];
+  assert.ok(first && last);
+  assert.ok(scales[0]?.includes(first.slice(0, 4)));
+  assert.ok(scales.at(-1)?.includes(last.slice(0, 4)));
+  const blocks = page
+    .all('#coverage .catalogue-strip .months-run')
+    .map(({ attribs }) => /^M(\d+) 8H(\d+)$/.exec(attribs['d'] ?? '') ?? [])
+    .reduce((all, [, from, to]) => all + (Number(to) - Number(from) + 2) / 8, 0);
+  const reported = longest.observations.filter(({ status }) => status === 'reported').length;
+  assert.equal(blocks, reported);
+  assert.ok(monthsBetween(first, last) >= reported - 1);
+});
+
+test('every note and every replaced figure is there, with the figure that stands now', async () => {
+  for (const item of series) {
+    const page = await site.open(`/catalogue/${item.id}`);
+    for (const { period, value, note, revisionNote } of item.observations) {
+      for (const [text, place] of [
+        [note, '#notes'],
+        [revisionNote, '#revisions'],
+      ] as const) {
+        if (!text) continue;
+        // Months with the same note share a row, unless something else is noted between them.
+        const figures = page
+          .all(`${place} tbody tr`)
+          .filter((row) => page.text(row).includes(text.replace(/\s+/g, ' ')))
+          .map((row) => page.text(page.all('td', row)[0] ?? 'td'));
+        assert.ok(figures.length, `${item.id} ${period}: ${text}`);
+        // A figure of the record, and not the daily average that the chart shows.
+        if (value !== null)
+          assert.ok(
+            figures.some((figure) => shows(figure, value)),
+            `${item.id} ${period}: ${figures.join()}`,
+          );
+      }
+    }
+  }
+});
+
+test('gas is shown as a daily average, and the volumes of the publisher stand below it', async () => {
+  const averages = series.filter(({ display }) => display.perDay);
+  assert.ok(averages.length);
+  for (const { id, unit, observations, display } of averages) {
+    const page = await site.open(`/catalogue/${id}`);
+    assert.ok(page.text('.catalogue-newest').includes(display.unit), id);
+    assert.ok(page.text('.catalogue-volumes thead').endsWith(unit), id);
+    const rows = page.all('#months .catalogue-volumes tbody tr');
+    assert.equal(rows.length, observations.length);
+    for (const [index, { period, value }] of [...observations].reverse().entries()) {
+      const [month = '', volume = ''] = page
+        .all('th, td', rows[index])
+        .map((cell) => page.text(cell));
+      assert.equal(month, formatPeriod(period));
+      if (value !== null) assert.ok(shows(volume, value), `${id} ${period}: ${volume}`);
+    }
+  }
+});
+
+test('the checked sums stand with their total and with each part', async () => {
+  for (const { total, parts, title, exceptions } of balances)
+    for (const id of [total, ...parts]) {
+      const page = await site.open(`/catalogue/${id}`);
+      const text = page.text('#sums');
+      assert.ok(text.includes(title), `${id}: ${title}`);
+      for (const { period, note } of exceptions)
+        assert.ok(text.includes(`${formatPeriod(period)}: ${note}`), `${id}: ${note}`);
+      // Each of the others is a link.
+      for (const other of [total, ...parts].filter((name) => name !== id))
+        assert.ok(linksIn(page, '#sums').includes(`/catalogue/${other}`), `${id}: ${other}`);
+    }
+});
+
+test('the files of the publisher have their address and their checksum', async () => {
+  for (const { id, observations } of series) {
+    const page = await site.open(`/catalogue/${id}`);
+    const used = new Set(observations.flatMap(({ release }) => release ?? []));
+    const text = used.size ? page.text('#publisher-files') : '';
+    for (const { sha256, fileUrl } of releases.filter((release) => used.has(release.id))) {
+      assert.ok(text.includes(sha256), `${id}: ${fileUrl}`);
+      assert.ok(linksIn(page, '#publisher-files').includes(fileUrl), `${id}: ${fileUrl}`);
+    }
+  }
+});
+
+test('the figure of a month without one is not written as zero, and the page says why', async () => {
+  const item = series.find(({ observations }) =>
+    observations.some(({ status }) => status === 'missing'),
+  );
+  assert.ok(item, 'no month is without a usable figure any more');
+  const page = await site.open(`/catalogue/${item.id}`);
+  assert.match(page.text('#coverage'), /no usable figure for/);
+});
+
+// ---------- A table ----------
+
+test('a table is shown whole, with every note', async () => {
+  for (const { id, title, columns, rows, notes } of tables) {
+    const page = await site.open(`/catalogue/${id}`);
+    assert.equal(page.text('h1'), title);
+    const heads = page.all('#table thead th').map((head) => page.text(head));
+    assert.equal(heads.length, columns.length);
+    for (const [index, { label }] of columns.entries()) assert.ok(heads[index]?.startsWith(label));
+    const shown = page.all('#table tbody tr');
+    assert.equal(shown.length, rows.length, id);
+    for (const [index, row] of rows.entries()) {
+      const cells = page.all('th, td', shown[index]).map((cell) => page.text(cell));
+      for (const [at, value] of row.entries()) {
+        const cell = cells[at] ?? '';
+        if (value === null) assert.equal(cell, 'No figure');
+        else if (typeof value === 'number')
+          assert.equal(Number(cell.replaceAll(',', '').replace('−', '-')), value, `${id}: ${cell}`);
+        else assert.ok(cell.length > 0);
+      }
+    }
+    for (const note of notes) assert.ok(page.text('#table').includes(note), note);
+  }
+});
+
+test('a table with figures of several publishers names each of them', async () => {
+  const several = tables.filter(({ columns }) => columns.some((column) => column.series));
+  assert.ok(several.length);
+  for (const { id, source, columns } of several) {
+    const page = await site.open(`/catalogue/${id}`);
+    const links = new Set(linksIn(page, 'aside'));
+    const publishers = new Set(
+      [
+        source,
+        ...series
+          .filter((item) => columns.some((column) => column.series === item.id))
+          .map((item) => item.source),
+      ].map((name) => sourceOf(name).publisherId),
+    );
+    assert.ok(links.size >= publishers.size, id);
+    assert.ok(links.has(`/sources/${source}`), id);
+  }
+});
+
+// ---------- Terms that allow a link only ----------
+
+/** The same records, with terms for one source that allow a link only. */
+const withLinkOnly = (id: string): SiteData => ({
+  ...site.data,
+  sources: sources.map((source) =>
+    source.id === id
+      ? { ...source, terms: { ...source.terms, policy: 'link', status: 'restricted' } as const }
+      : source,
+  ),
+});
+
+test('a dataset whose terms allow a link only has no figures, and leads to its publisher', async () => {
+  const [item] = series.filter(({ observations }) => observations.length > 12);
+  const [table] = tables;
+  assert.ok(item && table);
+  for (const dataset of [item, table]) {
+    const changed = await openSite({
+      data: withLinkOnly(dataset.source),
+      published: site.data,
+    });
+    const page = await changed.open(`/catalogue/${dataset.id}`);
+    assert.match(page.text('.notice'), /This page has no figures\..*terms of the publisher/);
+    assert.ok(linksIn(page, 'main').includes(sourceOf(dataset.source).url));
+    assert.equal(page.all('table, svg.months, [data-island="chart/chart"]').length, 0);
+    assert.doesNotMatch(page.html, new RegExp(`/data/v1/(series|tables)/${dataset.id}\\.`));
+    const values =
+      'rows' in dataset
+        ? dataset.rows.flat().filter((value) => typeof value === 'number' && value > 999)
+        : dataset.observations.flatMap(({ value }) => value ?? []);
+    for (const value of values as number[]) {
+      assert.ok(!page.html.includes(String(value)), String(value));
+      assert.ok(!page.html.includes(formatNumber(value)), formatNumber(value));
+    }
+    const all = await changed.open('/catalogue');
+    const [row] = all.all(`.catalogue-list tr:has(th > a[href="/catalogue/${dataset.id}"])`);
+    assert.ok(row);
+    assert.match(all.text(row), /Linked only/);
+    assert.equal(all.all('svg.months, a[download]', row).length, 0);
+    assert.equal(
+      all.one(`a[href="${sourceOf(dataset.source).url}"]`, row).attribs['aria-label'],
+      `Open the publisher: ${'title' in dataset ? dataset.title : dataset.name}`,
+    );
+  }
+});
+
+test('a dataset that does not exist gives the page for that', async () => {
+  assert.equal((await site.fetch('/catalogue/no-such-series')).status, 404);
+});

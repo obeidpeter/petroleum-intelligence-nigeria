@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import type { EventDate } from '../../../shared/calendar.ts';
 import { formatDate, formatDateRange, formatDaysAway } from '../../../shared/format.ts';
 import { upperFirst } from '../../../shared/words.ts';
-import { SiteLink } from '../link/site-link.tsx';
+import { FileLink, SiteLink } from '../link/site-link.tsx';
 import { Sources, type CitedSource } from '../source/source.tsx';
 import { CertaintyWord } from '../status/status.tsx';
 
@@ -30,6 +30,8 @@ export interface DatedItem {
   /** Every entry has a source, or links to pages of this site that name theirs. */
   sources: readonly CitedSource[];
   links?: readonly { to: string; label: string }[];
+  /** A file with this date for a calendar program. `label` says what the reader does with it. */
+  file?: { href: `/${string}`; label: string };
   /** For the one or two entries that many readers must not miss. */
   important?: boolean;
 }
@@ -58,9 +60,10 @@ export const DatedList = ({ items, today }: Props) => (
             <p class={note ? 'dated-list-title dated-list-name' : 'dated-list-title'}>{title}</p>
             {today && typeof when !== 'string' && <DaysAway when={when} today={today} />}
             {who && <p class="dated-list-who">For: {who}</p>}
-            {note && <p>{note}</p>}
+            {note && <p class="dated-list-note">{note}</p>}
             {rule && <p class="dated-list-rule">How the day is set: {rule}</p>}
             <About {...item} />
+            <Links {...item} />
           </div>
         </li>
       );
@@ -69,23 +72,40 @@ export const DatedList = ({ items, today }: Props) => (
 );
 
 /** The kind, how certain it is, and where that is written. */
-const About = ({ kind, certainty, sources, links = [] }: DatedItem) => (
-  <p class="dated-list-about">
-    {kind && `${kind}. `}
-    {certainty && (
-      <>
-        <CertaintyWord certainty={certainty} />.{' '}
-      </>
-    )}
-    <Sources sources={sources} />
-    {links.map(({ to, label }, index) => (
-      <span key={to}>
-        {(index > 0 || sources.length > 0) && '; '}
-        <SiteLink to={to}>{label}</SiteLink>
-      </span>
-    ))}
-  </p>
-);
+const About = ({ kind, certainty, sources }: DatedItem) =>
+  (kind || certainty || sources.length > 0) && (
+    <p class="dated-list-about">
+      {kind}
+      {kind && certainty && '. '}
+      {certainty && <CertaintyWord certainty={certainty} />}
+      {(kind || certainty) && sources.length > 0 && '. '}
+      <Sources sources={sources} />
+    </p>
+  );
+
+/** What the reader can open next. */
+const Links = ({ title, links = [], file }: DatedItem) =>
+  (links.length > 0 || file) && (
+    <ul class="dated-list-links" role="list">
+      {links.map(({ to, label }) => (
+        <li key={to}>
+          <SiteLink to={to}>{label}</SiteLink>
+        </li>
+      ))}
+      {file && (
+        <li class="dated-list-file">
+          <FileLink
+            href={file.href}
+            download
+            // Many entries have the same words here, so a screen reader hears the title as well.
+            aria-label={typeof title === 'string' ? `${file.label}: ${title}` : undefined}
+          >
+            {file.label}
+          </FileLink>
+        </li>
+      )}
+    </ul>
+  );
 
 const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text);
 

@@ -1,5 +1,10 @@
 // What the publications share. A publication is a folder here with an index.ts whose default export
 // makes files that the site serves under /data/v1/.
+import {
+  originOf as readOrigin,
+  originOfTable as readOriginOfTable,
+  type Origin,
+} from '../../shared/origins.ts';
 import { isPeriod } from '../../shared/periods.ts';
 import type { Entity, SiteData } from '../../shared/types.ts';
 
@@ -65,51 +70,23 @@ export function creditFor(
 }
 
 /** The sources and the files that a series or a table is from. */
-export function originOf(
-  data: Pick<SiteData, 'releases'>,
-  source: string,
-  releaseIds: Iterable<string | undefined>,
-) {
-  const ids = new Set(releaseIds);
-  const releases = data.releases.filter(({ id }) => ids.has(id));
-  return {
-    sources: [source, ...releases.map((release) => release.source)],
-    releases: releases.map(
-      ({ id, source: from, title, fileUrl, sha256, retrievedOn, publisherDate, covers }) => ({
-        id,
-        source: from,
-        title,
-        fileUrl,
-        sha256,
-        retrievedOn,
-        ...(publisherDate === undefined ? {} : { publisherDate }),
-        covers,
-      }),
-    ),
-  };
-}
+export const originOf = (...asked: Parameters<typeof readOrigin>) =>
+  toPublished(readOrigin(...asked));
 
 /** The same for a table, with those of the series that it repeats. */
-export function originOfTable(data: Pick<SiteData, 'releases' | 'series'>, table: Entity.Table) {
-  const months = new Set(table.rows.map(([name]) => name));
-  const beside = table.columns.flatMap(({ series: id }) => {
-    const series = data.series.find((item) => item.id === id);
-    if (!series) return [];
-    const shown = series.observations.filter(({ period }) => months.has(period));
-    return originOf(
-      data,
-      series.source,
-      shown.map(({ release }) => release),
-    );
-  });
-  const own = originOf(data, table.source, [table.release, ...(table.rowReleases ?? [])]);
-  const all = [...beside, own];
-  const releases = all.flatMap((origin) => origin.releases);
-  return {
-    sources: all.flatMap((origin) => origin.sources),
-    releases: [...new Map(releases.map((release) => [release.id, release])).values()],
-  };
-}
+export const originOfTable = (...asked: Parameters<typeof readOriginOfTable>) =>
+  toPublished(readOriginOfTable(...asked));
+
+const toPublished = ({ sources, releases }: Origin) => ({
+  sources,
+  releases: releases.map(
+    ({ id, source, title, fileUrl, sha256, retrievedOn, publisherDate, covers }) => ({
+      ...{ id, source, title, fileUrl, sha256, retrievedOn },
+      ...(publisherDate === undefined ? {} : { publisherDate }),
+      covers,
+    }),
+  ),
+});
 
 /** The last columns of every CSV file: where a figure is from and when that was checked. */
 export const originColumns = ['source', 'source_url', 'checked_on'];

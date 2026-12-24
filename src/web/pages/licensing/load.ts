@@ -22,6 +22,7 @@ export interface LinkTo {
 }
 
 export interface Paragraph extends CitedParagraph {
+  text: string;
   /** Its id on the page, for one that tells where the documents of the round do not agree. */
   place?: string;
 }

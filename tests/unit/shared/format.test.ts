@@ -130,6 +130,8 @@ test('counts up to ten are words', () => {
   assert.equal(formatCount(1, 'layer'), 'one layer');
   assert.equal(formatCount(0, 'route'), 'no routes');
   assert.equal(formatCount(12, 'route'), '12 routes');
+  assert.equal(formatCount(2, 'entry', 'entries'), 'two entries');
+  assert.equal(formatCount(1, 'entry', 'entries'), 'one entry');
 });
 
 test('naira amounts are shortened to millions or thousands', () => {

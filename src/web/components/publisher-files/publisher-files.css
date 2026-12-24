@@ -1,0 +1,8 @@
+/* 64 signs without a space. They may break anywhere, and a reader can still select them whole. */
+.publisher-files-sum {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.publisher-files-earlier {
+  padding-top: var(--s2);
+}

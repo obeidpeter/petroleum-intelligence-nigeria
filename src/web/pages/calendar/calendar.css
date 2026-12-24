@@ -1,0 +1,70 @@
+.calendar-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+.calendar-months a {
+  display: inline-block;
+  padding-block: 4px;
+}
+.calendar-month {
+  padding-top: var(--s5);
+}
+.calendar-month h3 {
+  padding-bottom: var(--s2);
+  font-size: var(--t-lede);
+}
+.calendar-again-title {
+  margin: 0;
+  padding-block: var(--s2) 2px;
+  font-size: var(--t-note);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.calendar-again > div {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0 var(--s4);
+  padding-block: 3px;
+  break-inside: avoid;
+}
+.calendar-again dt {
+  grid-row: 1 / span 20;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-again dd {
+  grid-column: 2;
+}
+.calendar-monthly a {
+  display: inline-block;
+  padding-block: 4px;
+}
+/* Beside the text, the files are one more part of the margin. Below it, each part has its line. */
+@media (min-width: 62.5em) {
+  .calendar-files {
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .calendar-months a {
+    padding-block: 11px;
+  }
+  .calendar-monthly a {
+    padding-block: 13px;
+  }
+}
+@media (max-width: 44.999em) {
+  .calendar-again > div {
+    display: block;
+  }
+  .calendar-again dt {
+    font-weight: 600;
+  }
+}
+@media print {
+  .calendar-files,
+  .calendar-months {
+    display: none;
+  }
+}
