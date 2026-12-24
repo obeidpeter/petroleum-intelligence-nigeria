@@ -2,6 +2,7 @@
 import type { Cell, Column } from '../../../assistant/contract.ts';
 import { formatMoney, formatNumber, formatQuantity, type Money } from '../../../shared/format.ts';
 import { formatPeriod, isPeriod } from '../../../shared/periods.ts';
+import { amountInWords } from '../../../shared/words.ts';
 
 const currencies: Readonly<Record<string, Money['currency']>> = {
   naira: 'NGN',
@@ -17,12 +18,20 @@ const currencyOf = (unit: string) =>
 export const digitsOf = (value: number): number =>
   Math.min(10, /\.(\d+)$/.exec(String(value))?.[1]?.length ?? 0);
 
-/** "1,716.74 kb/d", "₦5,500", "7.5%" or "31". */
+/** The unit of a price that is written in words, as in the title of an answer. */
+const priceUnit = 'US$/barrel';
+
+/** "1,716.74 kb/d", "US$27.90 a barrel", "₦5,500", "7.5%" or "31". */
 export function writeValue(value: number, unit = '', digits = digitsOf(value)): string {
   const currency = currencyOf(unit);
   if (currency) return formatMoney(value, currency);
+  if (unit === priceUnit) return amountInWords(value, { unit, digits });
   return unit ? formatQuantity(value, unit, digits) : formatNumber(value, digits);
 }
+
+/** An amount of money has no figure where none is stated. A month without a figure is another thing. */
+export const isMoney = ({ kind, unit = '' }: Column): boolean =>
+  kind === 'number' && currencyOf(unit) !== undefined;
 
 /** Units whose sign stands at every number, such as "₦5,500" and "7.5%". */
 const isSign = (unit: string) => unit === '%' || currencyOf(unit) !== undefined;

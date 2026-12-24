@@ -106,7 +106,13 @@ export default {
           id="answer-figure"
           question="How much oil does Nigeria produce?"
           answer={figure(site)}
-          change={<ChangeForm id="answer-figure" fields={fields} />}
+          change={
+            <ChangeForm
+              id="answer-figure"
+              about="How much oil does Nigeria produce?"
+              fields={fields}
+            />
+          }
         />
       ),
     },

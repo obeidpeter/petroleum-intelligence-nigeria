@@ -19,7 +19,7 @@ export interface Column<Row> {
   /** Small text, for a source or a status. */
   small?: boolean;
   /** What stands in a cell without a value. "Not stated" when left out. */
-  absent?: string;
+  absent?: ComponentChildren;
 }
 
 /** Rows that belong together, such as the facilities of one kind. */

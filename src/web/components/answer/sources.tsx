@@ -20,7 +20,7 @@ export function AnswerSources({ citations }: { citations: readonly Citation[] })
     </ul>
   );
   return (
-    <>
+    <div>
       <h3 class="answer-label">{citations.length > 1 ? 'Sources' : 'Source'}</h3>
       {list(citations.slice(0, count))}
       {count < citations.length && (
@@ -29,7 +29,7 @@ export function AnswerSources({ citations }: { citations: readonly Citation[] })
           {list(citations.slice(count))}
         </details>
       )}
-    </>
+    </div>
   );
 }
 
@@ -58,7 +58,7 @@ function OneSource({ id, title, url, period, checkedOn, locators = [] }: Citatio
         {isId(id) && (
           <>
             {about && '. '}
-            <SiteLink to={`sources/${id}`}>
+            <SiteLink class="answer-about" to={`sources/${id}`}>
               About this source<span class="sr">: {title}</span>
             </SiteLink>
           </>

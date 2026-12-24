@@ -11,8 +11,9 @@ import { paragraphsOf } from '../../lib/text.ts';
 import { AddressLink } from '../link/address-link.tsx';
 import { StatusWord } from '../status/status.tsx';
 import { Table } from '../table/table.tsx';
+import { countItems, countRows } from './arrange.ts';
 import type { ReadBlock } from './read.ts';
-import { digitsOf, writeCell, writeHead, writeValue } from './values.ts';
+import { digitsOf, isMoney, writeCell, writeHead, writeValue } from './values.ts';
 
 /** Asks another question in place. Without it the button sends the form that it stands in. */
 export type OnAsk = ((question: string) => void) | undefined;
@@ -71,7 +72,7 @@ type Figure = Extract<ReadBlock, { type: 'stat' }>;
 interface StandingProps extends Pick<Figure, 'period' | 'status' | 'unit'> {
   /** What stands above it and may name the month already. */
   above?: string;
-  /** False when a figure before it has explained the unit. */
+  /** False when a figure before it has explained the unit, or when none of them shows it. */
   explain?: boolean | undefined;
 }
 
@@ -99,13 +100,6 @@ export function Standing({ period, status, unit, above = '', explain = true }: S
   );
 }
 
-/** True when the title of the answer already gives the figure of a block. */
-export const isInTitle = (title: string, block: ReadBlock): boolean =>
-  block.type === 'stat' && title.includes(writeValue(block.value, block.unit, block.digits));
-
-/** So many items of a list, and rows of a table, stand there at once. */
-const most = { items: 8, rows: 16 };
-
 interface BlockProps {
   /** Different for every block of the page. */
   id: string;
@@ -115,23 +109,27 @@ interface BlockProps {
   longest?: number;
   /** False when a figure before this one has explained the unit. */
   explain?: boolean;
+  /** True when it stands between the answer and its sources, where there is less room. */
+  isNear?: boolean;
 }
 
 /** One block of an answer, whatever its kind. */
-export function AnswerBlock({ id, block, onAsk, longest = 260, explain }: BlockProps) {
+export function AnswerBlock({ id, block, onAsk, longest = 260, explain, isNear }: BlockProps) {
   const { label, more = [] } = block;
   const others = more.map((text) => <p key={text}>{text}</p>);
   switch (block.type) {
-    case 'stat':
+    case 'stat': {
+      const value = writeValue(block.value, block.unit, block.digits);
       return (
         <Part label={label}>
           <p>
-            <b class="answer-figure">{writeValue(block.value, block.unit, block.digits)}</b>{' '}
-            <Standing {...block} explain={explain} />
+            <b class="answer-figure">{value}</b>{' '}
+            <Standing {...block} explain={explain && value.includes(block.unit)} />
           </p>
           {others}
         </Part>
       );
+    }
     case 'calc': {
       const { text, value, unit, digits } = block;
       const result = value === undefined ? '' : writeValue(value, unit, digits);
@@ -155,7 +153,12 @@ export function AnswerBlock({ id, block, onAsk, longest = 260, explain }: BlockP
     case 'table':
       return (
         <div class="answer-table">
-          <AnswerTable label={label} columns={block.columns} rows={block.rows} />
+          <AnswerTable
+            label={label}
+            columns={block.columns}
+            rows={block.rows}
+            isNear={isNear ?? false}
+          />
           {others}
         </div>
       );
@@ -181,8 +184,7 @@ interface ItemsProps {
 }
 
 function Items({ id, label, items, onAsk }: ItemsProps) {
-  // One item more takes no more room than the line that offers it.
-  const count = items.length > most.items + 1 ? most.items : items.length;
+  const count = countItems(items.map(({ text }) => text));
   const isQuestion = ({ text, href }: Item) => !href && text.endsWith('?');
   if (items.length > 0 && items.every(isQuestion))
     return <Questions questions={items.map(({ text }) => ({ question: text }))} onAsk={onAsk} />;
@@ -261,9 +263,18 @@ interface TableProps {
   label: string;
   columns: readonly Column[];
   rows: readonly (readonly Cell[])[];
+  isNear: boolean;
 }
 
-function AnswerTable({ label, columns, rows }: TableProps) {
+/** For an amount that does not exist. A phone leaves the line out. */
+const NoneStated = () => (
+  <span class="answer-none">
+    <span aria-hidden="true">–</span>
+    <span class="sr">none stated</span>
+  </span>
+);
+
+function AnswerTable({ label, columns, rows, isNear }: TableProps) {
   const lines = rows.map((cells, index) => ({ id: String(index), cells }));
   const heads = columns.map((column, index) => {
     const sizes = rows.map((cells) => (typeof cells[index] === 'number' ? cells[index] : 0));
@@ -275,7 +286,7 @@ function AnswerTable({ label, columns, rows }: TableProps) {
       head: isTwice ? `${head} (${index + 1})` : head,
       number: column.kind === 'number',
       plain: true,
-      absent: 'no figure',
+      absent: isMoney(column) || column.kind !== 'number' ? <NoneStated /> : 'no figure',
       cell: ({ cells }: (typeof lines)[number]) =>
         writeCell(cells[index] ?? null, { ...column, digits }),
     };
@@ -283,9 +294,8 @@ function AnswerTable({ label, columns, rows }: TableProps) {
   const [name, ...others] = heads;
   if (!name) return null;
   // Months and numbers are compared from row to row. Rows with sentences are read one by one.
-  const isNumbers =
-    columns.slice(1).every(({ kind }) => kind === 'number') &&
-    (columns[0]?.kind === 'month' || columns.length <= 2);
+  const isShort = ({ kind }: Column) => kind === 'number' || kind === 'month';
+  const isNumbers = columns.slice(columns.length > 2 ? 0 : 1).every(isShort);
   const table = (shown: typeof lines, caption: string) => (
     <Table
       caption={caption}
@@ -297,7 +307,7 @@ function AnswerTable({ label, columns, rows }: TableProps) {
       tight={isNumbers}
     />
   );
-  const count = rows.length > most.rows + 2 ? most.rows : rows.length;
+  const count = countRows(rows.length, columns.length, isNear);
   return (
     <>
       {table(lines.slice(0, count), label)}

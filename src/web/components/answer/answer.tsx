@@ -1,19 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { askAddress } from '../../../shared/asking.ts';
 import { CopyButton } from '../button/button.tsx';
+import { LegalNote } from '../legal-note/legal-note.tsx';
 import { AddressLink } from '../link/address-link.tsx';
 import { SiteLink } from '../link/site-link.tsx';
-import {
-  AnswerBlock,
-  isInTitle,
-  LongText,
-  Part,
-  Questions,
-  Rest,
-  Standing,
-  type OnAsk,
-} from './blocks.tsx';
-import { citeAnswer } from './citation.ts';
+import { arrange, longestTitle, type Arranged } from './arrange.ts';
+import { AnswerBlock, LongText, Part, Questions, Rest, Standing, type OnAsk } from './blocks.tsx';
+import { citeAnswer, tellAnswer } from './citation.ts';
 import { questionsIn, type ReadAnswer, type ReadBlock } from './read.ts';
 import { AnswerSources } from './sources.tsx';
 
@@ -21,17 +14,17 @@ interface FrameProps {
   /** Different for every question on the page. A link can lead to it. */
   id: string;
   question: string;
-  /** What stands in the margin on a wide screen. */
+  /** What stands in the margin on a wide screen, and right below the answer on a phone. */
   side?: ComponentChildren;
-  /** What follows the margin on a phone. */
-  next?: ComponentChildren;
+  /** What only some readers need. It follows the margin on a phone. */
+  more?: ComponentChildren;
   /** True while a newer answer is on its way to this place. */
   isBusy?: boolean | undefined;
   children: ComponentChildren;
 }
 
 /** One question with what stands below it: an answer, a sign that it is on its way, or a problem. */
-export const Turn = ({ id, question, side, next, isBusy, children }: FrameProps) => (
+export const Turn = ({ id, question, side, more, isBusy, children }: FrameProps) => (
   <section
     class={isBusy ? 'answer answer-busy' : 'answer'}
     id={id}
@@ -39,9 +32,9 @@ export const Turn = ({ id, question, side, next, isBusy, children }: FrameProps)
     aria-busy={isBusy ? true : undefined}
   >
     <div class="answer-main">
+      {/* The word is there for everybody: a link can bring a question that its reader never wrote. */}
       <h2 class="answer-question" id={`${id}-question`}>
-        <span class="sr">Question: </span>
-        {question}
+        Question: {question}
       </h2>
       {children}
     </div>
@@ -50,7 +43,7 @@ export const Turn = ({ id, question, side, next, isBusy, children }: FrameProps)
         {side}
       </aside>
     )}
-    {next && <div class="answer-next">{next}</div>}
+    {more && <div class="answer-more">{more}</div>}
   </section>
 );
 
@@ -60,27 +53,26 @@ interface Props extends Pick<FrameProps, 'id' | 'question' | 'isBusy'> {
   note?: ComponentChildren;
   /** How to change what the question was read as. */
   change?: ComponentChildren;
+  /** While another answer is on its way: the words for that, in the place of how it was read. */
+  state?: string | undefined;
+  /** Links past the rest of the answer, for readers who do not use a mouse. */
+  skip?: ComponentChildren;
   onAsk?: OnAsk;
 }
 
+/** So many of the pages that help further stand right below the answer. */
+const mostLinks = 2;
+
 /**
  * An answer of the assistant under its question. A refusal and a question back are answers too and
- * look the same. The order is that of the reader's questions: what is it, is this what I meant, how
- * was it worked out, what is missing, who says so, where can I read more, how do I pass it on.
+ * look the same. The order is that of the reader's questions: what is it, is this what I meant, who
+ * says so, how do I pass it on, how was it worked out, where can I read more.
  */
-export function Answer({ id, question, answer, note, change, onAsk, isBusy }: Props) {
-  const { kind, title, interpretation, blocks, coverage, citations, options } = answer;
-  const [first] = blocks;
-  // A text at the start is a part of the answer: a definition, or why there is no figure.
-  const lead = first?.type === 'text' ? first : undefined;
+export function Answer({ id, question, answer, note, change, state, skip, onAsk, isBusy }: Props) {
+  const { kind, title, interpretation, blocks, coverage, citations, options, links } = answer;
+  const { figure, lead, near, far } = arrange(answer);
   const figures = blocks.filter((block) => block.type === 'stat');
-  const [figure] = figures;
-  const isRepeated = figures.length === 1 && figure !== undefined && isInTitle(title, figure);
-  const others = blocks.filter((block) => block !== lead && !(isRepeated && block === figure));
-  // What is missing belongs to the figures, and stands before what is said about them.
-  const texts = others.findIndex((block) => block.type === 'text');
-  const end = texts < 0 ? others.length : texts;
-  const toBlock = (block: ReadBlock) => {
+  const toBlock = (isNear: boolean) => (block: ReadBlock) => {
     const index = blocks.indexOf(block);
     const isExplained =
       block.type === 'stat' && figures.find(({ unit }) => unit === block.unit) !== block;
@@ -90,6 +82,7 @@ export function Answer({ id, question, answer, note, change, onAsk, isBusy }: Pr
         block={block}
         onAsk={onAsk}
         explain={!isExplained}
+        isNear={isNear}
         key={index}
       />
     );
@@ -102,58 +95,77 @@ export function Answer({ id, question, answer, note, change, onAsk, isBusy }: Pr
       .map((own) => ({ question: own, label: own })),
   ];
   // Without anything to choose from, somebody who was refused would be stuck.
-  const isStuck = kind !== 'answer' && !answer.links.length && !offers.length;
+  const isStuck = kind !== 'answer' && !links.length && !offers.length;
+  // Below one figure its months are an explanation. Below several they say how final the answer is.
+  const months = figure ? coverage : undefined;
+  const hasMore = far.length > 0 || months !== undefined;
+  const count = hasMore && links.length > mostLinks + 1 ? mostLinks : links.length;
+  const isLegal = kind === 'answer' && isAboutLaw(answer);
   return (
     <Turn
       id={id}
       question={question}
       isBusy={isBusy}
-      side={citations.length > 0 && <AnswerSources citations={citations} />}
-      next={
-        <>
-          <Links links={answer.links} isStuck={isStuck} />
-          {citations.length > 0 && (
-            <div>
-              <CopyButton
-                from={`#${id}-citation`}
-                said="Answer and sources copied."
-                withAddress={askAddress(question)}
-              >
-                Copy with citation
-              </CopyButton>
-              <Rest label="Show the citation" about="">
-                <p class="answer-citation" id={`${id}-citation`}>
-                  {citeAnswer(question, answer)}
-                </p>
-              </Rest>
-            </div>
-          )}
-        </>
+      side={
+        (citations.length > 0 || isLegal) && (
+          <>
+            {citations.length > 0 && (
+              <>
+                <AnswerSources citations={citations} />
+                <div class="answer-copy">
+                  <CopyButton
+                    from={`#${id}-citation`}
+                    said="Answer and sources copied."
+                    withAddress={askAddress(question)}
+                  >
+                    Copy with citation
+                  </CopyButton>
+                  <Rest label="Show the citation" about="">
+                    <p class="answer-citation" id={`${id}-citation`}>
+                      {citeAnswer(question, answer)}
+                    </p>
+                  </Rest>
+                </div>
+              </>
+            )}
+            {isLegal && (
+              <LegalNote law="The documents named here are the law, and the regulator decides each case." />
+            )}
+          </>
+        )
+      }
+      more={
+        hasMore && (
+          <>
+            {months && (
+              <Part label={months.missing.length ? 'What is missing' : 'Months'}>
+                <LongText text={months.text} about="Months" most={260} />
+              </Part>
+            )}
+            {far.map(toBlock(false))}
+            {count < links.length && <Links links={links.slice(count)} />}
+          </>
+        )
       }
     >
       {note}
-      <p
-        class={title.length > 100 ? 'answer-title answer-title-long' : 'answer-title'}
-        id={`${id}-answer`}
-        tabindex={-1}
-      >
-        {title}
-      </p>
-      {isRepeated && figure.type === 'stat' && (
-        <p class="answer-standing">
-          <Standing {...figure} above={title} />
-          {figure.more?.map((text) => ` ${text}`)}
-        </p>
-      )}
-      {lead && (
-        <div class="answer-lead">
-          {lead.label && <h3 class="answer-label">{lead.label}</h3>}
-          <LongText text={lead.text} about={lead.label} most={520} />
-          {lead.more?.map((text) => (
-            <p key={text}>{text}</p>
-          ))}
-        </div>
-      )}
+      {/* It gets the focus once the answer has come, and a screen reader then says its name. */}
+      <div id={`${id}-answer`} role="group" tabindex={-1} aria-label={tellAnswer(answer)}>
+        <Title title={title} lead={lead} />
+        {figure && (
+          <p class="answer-standing">
+            <Standing {...figure} above={title} explain={title.includes(figure.unit)} />
+            {figure.more?.map((text) => ` ${text}`)}
+          </p>
+        )}
+        {lead && <Lead {...lead} />}
+        {coverage && !figure && (
+          <div class="answer-standing">
+            <LongText text={coverage.text} about="Months" most={260} />
+          </div>
+        )}
+      </div>
+      {skip}
       {offers.length > 0 && (
         <Questions
           questions={offers.map(({ question: own, label }) => ({
@@ -166,51 +178,80 @@ export function Answer({ id, question, answer, note, change, onAsk, isBusy }: Pr
       )}
       {(interpretation || change) && (
         <div class="answer-reading">
-          {interpretation && (
-            <p>
-              <span class="answer-label">Read as</span> {interpretation}
+          {(interpretation || state) && (
+            <p class={state ? 'answer-read answer-read-busy' : 'answer-read'}>
+              {state && <span>{state}</span>}
+              {interpretation && (
+                <span>
+                  <span class="answer-label">Read as</span> {interpretation}
+                </span>
+              )}
             </p>
           )}
           {change}
         </div>
       )}
-      {(others.length > 0 || coverage) && (
-        <>
-          {others.slice(0, end).map(toBlock)}
-          {coverage && (
-            <Part label={coverage.missing.length ? 'What is missing' : 'Months'}>
-              <LongText text={coverage.text} about="Months" most={260} />
-            </Part>
-          )}
-          {others.slice(end).map(toBlock)}
-        </>
-      )}
+      {near.map(toBlock(true))}
+      <Links links={links.slice(0, count)} isStuck={isStuck} />
     </Turn>
   );
 }
 
-const Links = ({ links, isStuck }: Pick<ReadAnswer, 'links'> & { isStuck: boolean }) => (
-  <>
-    {(links.length > 0 || isStuck) && (
-      <ul class="answer-rows" role="list">
-        {links.map(({ label, href }) => (
-          <li key={`${label} ${href}`}>
-            <AddressLink href={href}>{label}</AddressLink>
+/** Questions about permits, fees, duties and penalties, by what the assistant read them as. */
+const isAboutLaw = ({ query }: ReadAnswer) =>
+  query !== undefined && ['route', 'regulator', 'content'].includes(query.intent);
+
+/** The largest text is the answer. When the title only names a thing, that is the sentence below. */
+function Title({ title, lead }: { title: string; lead: Arranged['lead'] }) {
+  if (lead?.isAnswer)
+    return (
+      <>
+        <p class="answer-name">{title}</p>
+        <p class="answer-title">{lead.first}</p>
+      </>
+    );
+  return (
+    <p class={title.length > longestTitle ? 'answer-title answer-title-long' : 'answer-title'}>
+      {title}
+    </p>
+  );
+}
+
+function Lead({ label, first, rest, more, isAnswer }: NonNullable<Arranged['lead']>) {
+  const text = isAnswer ? rest : [first, rest].filter(Boolean).join(' ');
+  if (!text && !more.length) return null;
+  return (
+    <div class="answer-lead">
+      {label && !isAnswer && <h3 class="answer-label">{label}</h3>}
+      {text && <LongText text={text} about={label} most={520} />}
+      {more.map((own) => (
+        <p key={own}>{own}</p>
+      ))}
+    </div>
+  );
+}
+
+function Links({ links, isStuck = false }: Pick<ReadAnswer, 'links'> & { isStuck?: boolean }) {
+  if (!links.length && !isStuck) return null;
+  return (
+    <ul class="answer-rows" role="list">
+      {links.map(({ label, href }) => (
+        <li key={`${label} ${href}`}>
+          <AddressLink href={href}>{label}</AddressLink>
+        </li>
+      ))}
+      {isStuck && (
+        <>
+          <li>
+            <SiteLink to="guide/about-coverage">
+              What this site covers and what it does not
+            </SiteLink>
           </li>
-        ))}
-        {isStuck && (
-          <>
-            <li>
-              <SiteLink to="guide/about-coverage">
-                What this site covers and what it does not
-              </SiteLink>
-            </li>
-            <li>
-              <SiteLink to="search">Search this site</SiteLink>
-            </li>
-          </>
-        )}
-      </ul>
-    )}
-  </>
-);
+          <li>
+            <SiteLink to="search">Search this site</SiteLink>
+          </li>
+        </>
+      )}
+    </ul>
+  );
+}

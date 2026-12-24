@@ -36,12 +36,22 @@
   line-height: 1.35;
   text-wrap: pretty;
 }
+/* the name of a term or a date, above the sentence that answers */
+.answer-name {
+  max-width: var(--measure);
+  margin-top: var(--s2);
+  font-weight: 600;
+}
+.answer-name + .answer-title {
+  margin-top: 2px;
+}
 .answer-title-long {
   max-width: var(--measure);
   font-size: var(--t-lede);
   line-height: 1.45;
 }
 .answer-standing {
+  max-width: var(--measure);
   margin-top: var(--s1);
 }
 .answer-lead {
@@ -70,7 +80,19 @@
   border-block: 1px solid var(--rule);
 }
 .answer-reading > p {
+  min-width: 0;
   max-width: var(--measure);
+  overflow-wrap: anywhere;
+}
+/* The words for a new answer stand in the same place, so that the fields below do not move. */
+.answer-read-busy {
+  display: grid;
+}
+.answer-read-busy > span {
+  grid-area: 1 / 1;
+}
+.answer-read-busy > span + span {
+  visibility: hidden;
 }
 .answer-reading:last-child {
   padding-bottom: 0;
@@ -88,8 +110,9 @@ form + .answer-reading {
   align-items: end;
   gap: var(--s2) var(--s3);
 }
+/* As wide as its longest option, as far as there is room. */
 .answer-fields > .field {
-  flex: 0 1 12rem;
+  flex: 0 1 auto;
 }
 
 /* the parts: a quiet name, and beside it what it says */
@@ -187,18 +210,29 @@ form + .answer-reading {
   color: var(--ink-2);
 }
 
-.answer-next {
-  display: grid;
-  gap: var(--s4);
-  align-content: start;
+.answer-main > .answer-rows {
+  margin-top: var(--s4);
+}
+/* What stands above has a line already. */
+.answer-part + .answer-rows,
+.answer-reading + .answer-rows {
+  margin-top: 0;
+  border-top: 0;
+}
+.answer-more {
+  margin-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.answer-more > .answer-rows {
   margin-top: var(--s4);
 }
 
-/* the margin */
+/* the margin: who says so, and the answer to take away */
 .answer-side {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
   margin-top: var(--s4);
-  padding-top: var(--s3);
-  border-top: 1px solid var(--rule);
 }
 .answer-sources > li {
   padding-block: var(--s2);
@@ -243,7 +277,7 @@ form + .answer-reading {
     align-content: center;
   }
   .answer-fields > .field {
-    flex: 1 1 40%;
+    flex-grow: 1;
   }
   /* Two months of a span stand side by side. The last child is the button of the form. */
   .answer-fields > .field:first-child,
@@ -258,6 +292,11 @@ form + .answer-reading {
   }
   .answer-source > a {
     padding-block: 14px;
+  }
+  .answer-about {
+    display: block;
+    width: fit-content;
+    padding-block: 13px;
   }
   .answer-list a {
     padding-block: 13px;
@@ -277,7 +316,7 @@ form + .answer-reading {
     column-gap: 48px;
   }
   .answer > .answer-main:only-child,
-  .answer > .answer-next:nth-child(2) {
+  .answer > .answer-more:nth-child(2) {
     grid-column: 1 / -1;
   }
   .answer > .answer-side {
@@ -285,18 +324,19 @@ form + .answer-reading {
     grid-row: 1 / span 2;
     margin: 0 0 0 -24px;
     padding: 0 0 0 24px;
-    border-top: 0;
     border-left: 1px solid var(--rule);
   }
-  .answer > .answer-next {
+  .answer > .answer-more {
     grid-column: 1;
+    border-top: 0;
   }
 }
 @media print {
   .answer-reading .answer-fields {
     display: none;
   }
-  .answer-rows {
+  .answer-rows,
+  .answer-rest[open] > summary {
     display: none;
   }
 }
@@ -307,5 +347,18 @@ form + .answer-reading {
     display: block;
     height: auto;
     content-visibility: visible;
+  }
+}
+@supports selector(::details-content) {
+  @media print {
+    .answer-rest > summary {
+      display: none;
+    }
+  }
+}
+/* A stacked row leaves out an amount that does not exist. Older browsers show the dash. */
+@media (max-width: 44.999em) {
+  .answer-table .table-absent:has(.answer-none) {
+    display: none;
   }
 }

@@ -12,18 +12,20 @@ export interface ChangeField {
 interface Props {
   /** Different for every answer on the page. */
   id: string;
+  /** The question. Several answers on a page have such a form. */
+  about: string;
   fields: readonly ChangeField[];
   /** Asks again as soon as something is chosen. Without a script the form has a button. */
   onPick?: ((name: string, value: string) => void) | undefined;
 }
 
 /** What a question was read as, as fields. Another choice asks again. */
-export const ChangeForm = ({ id, fields, onPick }: Props) => (
+export const ChangeForm = ({ id, about, fields, onPick }: Props) => (
   <form
     class="answer-fields"
     method="post"
     action={linkAddress('ask')}
-    aria-label="Change how the question was read"
+    aria-label={`Change how “${about}” was read`}
   >
     {fields.map(({ name, ...field }) => (
       <SelectField
