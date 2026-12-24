@@ -356,7 +356,7 @@ export const subjects: readonly Subject[] = [
       `why|reason|attack|vandalism|sabotage|cause|how come|what (made|make|drove|drive)|responsible|behind|affect|impact|because|due to|explain|effect|strike & ${changed}|impact & ${produce}|sale|${goods}`,
       'what happened to _3 (production|output|sale)',
     ],
-    not: `annual report|table|site|page|blank|differ*|match|your?|count|exclud*|includ*|revis*|missing|publish|provisional|price|cost|${mapped}`,
+    not: `annual report|table|site|page|blank|differ*|match|your?|count|exclud*|includ*|revis*|missing|publish|provisional|price|cost|assessment|environmental|${mapped}`,
     last: true,
   },
   {
