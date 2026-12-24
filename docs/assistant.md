@@ -49,9 +49,11 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                    |
 | `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                  |
 | `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both  |
+| `src/shared/asset-words.ts`                            | How the status and the capacity of a map record are written                                      |
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
 | `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
+| `intents/phrases.ts`                                   | Phrases that no tagger takes, such as "who runs" or "on land"                                    |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
@@ -66,7 +68,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Comparison of months, change and trend                                        | `intents/change/`                                             | 67       |
 | Several months of one measure: list, highest, lowest, ranking, average, total | `intents/calculation/`                                        | 65       |
 | One figure. Finished                                                          | `intents/figure/`                                             | 50       |
-| Records on the map, and states                                                | `intents/places/`                                             | 45       |
+| Records on the map, and states. Finished                                      | `intents/places/`                                             | 45       |
 | Business routes                                                               | `intents/routes/`                                             | 42       |
 | Fees and permits                                                              | `intents/fees/`                                               | 41       |
 | Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
@@ -289,6 +291,37 @@ Mark what you recognise and cannot use as well, as the periods tagger does with 
 8. For a question back, give complete questions as options, for example from `questionFor()`. `trace().dropped` lists those that the assistant does not understand itself, and a test asks for none in all golden questions.
 9. A refusal about a subject sets `query.topic`, or has a block that says why.
 
+### Read words that no tagger takes
+
+An intent about records has to read phrases such as "who runs", "on land" or "still under construction". `readerOf(question, { A: assets, P: places })` in `intents/phrases.ts` writes each name as one letter and looks for phrases in the rest: "does Chevron run Escravos terminal" becomes "does chevron run A". No word inside a name is then read for itself, and a phrase can say where the name has to be.
+
+| Part           | What it does                                                               |
+| -------------- | -------------------------------------------------------------------------- |
+| `take(phrase)` | Whether the phrase stands in the question. Its words count as understood   |
+| `has(phrase)`  | The same without that, for a phrase that only decides between two readings |
+| `add(tokens)`  | Words that count as understood for another reason                          |
+| `left()`       | What nobody has understood yet, by the rules of `account/`                 |
+| `understood()` | `uses` and `words` for the score                                           |
+
+In a phrase, `|` stands between two forms, `~` is any ending of a word, and brackets only group: `who|whom|(run|operat)~ by`.
+
+### Map records, lists and states
+
+`intents/places/` reads a question in one of two ways.
+
+- **With the name of a record**, `request.ts` finds what is asked: place, status, operator, capacity or a date. Any other word has to stand in the record itself, and the sentence of the record with most of these words goes into the title. A word that stands nowhere gives the refusal "the record does not say", with the word in it. Every reply has the whole description of the record and all its sources.
+- **Without one**, `selection.ts` makes conditions of the words: a kind of facility, places, a status, a company, land or sea, and words that stand in the records, such as "LPG" or "OML 67". A word that no record has gives no list at all. Neither does a "not" or "except" that belongs to anything but a place or a status, because the list would then show the opposite.
+
+These rules keep a reply from saying more than the sources:
+
+- A list says that the map is a selection. A list by status says for how many records no status is known.
+- Nobody gets coordinates as an answer, because no position on the map is surveyed.
+- A capacity has the source and the day in its note. The largest one is named only among facilities with the same unit, with their number, and capacities are never added up.
+- The record names who runs a facility. Who owns it is said only in the words of the record.
+- A facility at sea is in no state. It counts for the Niger Delta when its position says so.
+
+`tests/fixtures/places.ts` has 350 questions with the answers worked out by hand. Add a line before you change how a question is read.
+
 What `respond()` does, so that no intent has to:
 
 | From         | It adds                                                                                                                                                                           |
@@ -317,6 +350,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `recordHeadline('LPG distribution', 'business route', 'licence and permits')` | LPG distribution, business route: licence and permits               |
 | `nameInText(crude)`                                                           | crude oil                                                           |
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
+| `lowerFirst('Oil or gas field')`                                              | oil or gas field. `LNG plant` keeps its capitals                    |
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
 | `sayResult(compare(may, june), changeText)`                                   | up 24.87 kb/d (1.63%)                                               |
 | The same for a month without a figure                                         | There is no published figure for the months asked for.              |
@@ -324,7 +358,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. `textBlock('What to know', isPlanned && 'It is planned.')` joins the sentences that there are. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 ## Add a synonym
 
@@ -372,4 +406,4 @@ The first question in a new process takes 60 to 80 ms, the second and third 10 t
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
-The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/` and `operations/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
+The code is 191 KB when it is fully minified, and 246 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/`, `operations/` and `places/` have nearly reached theirs. Look for a shorter way there before you add to them. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
