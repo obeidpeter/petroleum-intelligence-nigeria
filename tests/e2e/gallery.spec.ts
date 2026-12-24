@@ -35,6 +35,8 @@ const broken = (page: Page) =>
       // The head of a table with blocks for rows is for screen readers, like .sr.
       const unseen = place?.closest('thead, .sr');
       if (!place?.checkVisibility() || (unseen && unseen.clientWidth <= 1)) continue;
+      // The 64 signs of a checksum may break anywhere.
+      if (place.closest('.publisher-files-sum')) continue;
       const figure = /\d[\d,.]*|(Jan|Febr)uary|March|April|August|\p{Lu}[a-z]+ber/gu;
       for (const { index, 0: word } of (node.textContent ?? '').matchAll(figure)) {
         const range = document.createRange();

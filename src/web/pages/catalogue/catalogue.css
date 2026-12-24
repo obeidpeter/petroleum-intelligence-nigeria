@@ -78,6 +78,12 @@
     padding-block: 12px;
     margin-block: -12px;
   }
+  /* The source stands close below the name, so the room for a finger is below it. */
+  .catalogue-list .table-below a {
+    display: inline-block;
+    padding-block: 4px 24px;
+    margin-block: -4px -24px;
+  }
 }
 .catalogue-more {
   display: grid;
@@ -131,11 +137,12 @@
   gap: var(--s2);
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  .catalogue-newest .figure-about a,
   .catalogue-related a,
   .catalogue-sums a {
     display: inline-block;
-    padding-block: 11px;
-    margin-block: -7px;
+    padding-block: 14px;
+    margin-block: -10px;
   }
 }
 @media print {

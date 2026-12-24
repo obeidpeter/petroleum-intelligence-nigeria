@@ -1,5 +1,5 @@
 // The parts that the pages of a series and of a table share.
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { Citation } from '../../components/citation/citation.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
 import { LinkedText } from '../../components/linked-text/linked-text.tsx';
@@ -13,10 +13,10 @@ import type { DatasetFiles, DatasetText, NamedSources } from './dataset.ts';
 export const SourceLinks = ({ sources }: { sources: NamedSources }) => (
   <>
     {sources.map(({ id, label }, index) => (
-      <span key={id}>
+      <Fragment key={id}>
         {index > 0 && ', '}
         <SiteLink to={`sources/${id}`}>{label}</SiteLink>
-      </span>
+      </Fragment>
     ))}
   </>
 );

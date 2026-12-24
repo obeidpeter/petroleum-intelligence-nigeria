@@ -199,7 +199,8 @@ const NoteTable = ({
     rows={rows}
     rowId={({ months, text }) => `${months} ${text}`}
     columns={[
-      { head: 'Month', cell: ({ months }) => months },
+      // The month and its year stay together.
+      { head: 'Month', cell: ({ months }) => months.replace(/ (?=\d{4})/g, '\u00a0') },
       {
         head: `Figure now, ${unit}`,
         cell: ({ figure, unit: own }) => (

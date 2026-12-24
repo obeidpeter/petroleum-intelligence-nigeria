@@ -56,14 +56,17 @@
   }
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  .changes-links li {
+    padding-block: 0;
+  }
   .changes-links a {
     display: inline-block;
-    padding-block: 9px;
+    padding-block: 11px;
   }
   .changes-corrections a {
     display: inline-block;
-    padding-block: 11px;
-    margin-block: -7px;
+    padding-block: 13px;
+    margin-block: -9px;
   }
 }
 @media print {
