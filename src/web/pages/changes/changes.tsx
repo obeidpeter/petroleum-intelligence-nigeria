@@ -104,7 +104,7 @@ export const ChangesPage = ({ days, corrections, newest, shown, total }: Changes
         <p>Nothing has changed since the site began.</p>
       </Section>
     )}
-    <Section id="next" title="Where to go from here" hideTitle>
+    <Section id="next" title="Where to go from here">
       {shown < total && (
         <p class="changes-rest">
           These are the newest {shown} of {total} changes.{' '}

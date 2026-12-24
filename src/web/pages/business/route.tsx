@@ -1,5 +1,5 @@
 import type { Amount as Money, NairaRange } from '../../../shared/costs.ts';
-import { formatCount, formatDate, formatList, formatMoneyRange } from '../../../shared/format.ts';
+import { formatCount, formatList, formatMoneyRange } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { upperFirst } from '../../../shared/words.ts';
 import { Amount } from '../../components/amount/amount.tsx';
@@ -10,6 +10,7 @@ import { Facts } from '../../components/facts/facts.tsx';
 import { CheckBox, CheckBoxes, SelectField } from '../../components/field/field.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
 import { Island } from '../../components/island/island.tsx';
+import { LegalNote } from '../../components/legal-note/legal-note.tsx';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
 import { LiveForm } from '../../components/live-form/live-form.tsx';
@@ -117,14 +118,10 @@ export const RoutePage = (props: RouteProps) => (
       side={{
         label: 'About this page',
         content: (
-          <div class="business-about">
-            <p>
-              General information, not legal advice. {formatList(props.deciders)}{' '}
-              {props.deciders.length > 1 ? 'decide' : 'decides'} which licence fits a plan.{' '}
-              <SiteLink to="guide/about-no-advice">What that means</SiteLink>
-            </p>
-            <p>Last reviewed {formatDate(props.reviewedOn)}.</p>
-          </div>
+          <LegalNote
+            law={`${formatList(props.deciders)} ${props.deciders.length > 1 ? 'decide' : 'decides'} which licence fits a plan.`}
+            reviewedOn={props.reviewedOn}
+          />
         ),
       }}
     >

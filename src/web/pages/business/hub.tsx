@@ -1,5 +1,6 @@
 import { formatDate, formatList } from '../../../shared/format.ts';
 import { Facts } from '../../components/facts/facts.tsx';
+import { LegalNote } from '../../components/legal-note/legal-note.tsx';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
@@ -30,15 +31,7 @@ export const HubPage = ({ groups, businesses, regulators, feesFrom, checkedOn }:
       lede="Choose what you want to do. The page of each business says which licence it takes, who grants it, what the law charges, in which order the steps come, and when to stop."
       side={{
         label: 'About these pages',
-        content: (
-          <div class="business-about">
-            <p>General information, not legal advice.</p>
-            <p>
-              The regulator decides which licence fits a plan.{' '}
-              <SiteLink to="guide/about-no-advice">What that means</SiteLink>
-            </p>
-          </div>
-        ),
+        content: <LegalNote law="The regulator decides which licence fits a plan." />,
       }}
     />
     <Section

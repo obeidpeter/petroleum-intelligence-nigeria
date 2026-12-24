@@ -1,4 +1,3 @@
-.licensing-about > * + *,
 .licensing-status > * + * {
   margin-top: var(--s3);
 }

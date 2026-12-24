@@ -1,7 +1,4 @@
 /* above the results there is little room on a phone */
-.fees-about > * + * {
-  margin-top: var(--s2);
-}
 .fees-hint {
   padding-block: var(--s2);
 }

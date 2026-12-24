@@ -312,7 +312,7 @@ test('the page says at its top that it is no advice, who decides and when it was
     const page = await site.open(`/business/${id}`);
     const about = page.text('.top .side');
     assert.match(about, /General information, not legal advice\. .+ which licence fits a plan\./);
-    assert.match(about, /Last reviewed \d/);
+    assert.match(about, /Reviewed \d/);
     assert.ok(permits.some(({ main, authority }) => main && about.includes(authority)));
   }
 });

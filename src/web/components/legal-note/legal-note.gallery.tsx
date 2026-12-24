@@ -4,7 +4,7 @@ import { LegalNote } from './legal-note.tsx';
 export default {
   title: 'Not legal advice',
   about:
-    'In the margin at the top of every page that explains the law: the guide, the calendar, a business route.',
+    'In the margin at the top of every page that explains the law: the guide, the calendar, the business routes, the fees and the licensing round.',
   examples: [
     {
       name: 'With two authorities, and with none',
@@ -18,11 +18,7 @@ export default {
             ]}
             reviewedOn="2026-12-23"
           />
-          <LegalNote
-            law="Each date names the document that sets it."
-            decides={[]}
-            reviewedOn="2026-12-23"
-          />
+          <LegalNote law="Each date names the document that sets it." reviewedOn="2026-12-23" />
         </div>
       ),
     },

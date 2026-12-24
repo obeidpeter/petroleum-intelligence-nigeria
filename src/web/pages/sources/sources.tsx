@@ -97,7 +97,7 @@ export function SourcesPage(props: ListProps) {
           <Documents {...props} />
         </div>
       </Section>
-      <Section id="next" title="Where to go from here" hideTitle>
+      <Section id="next" title="Where to go from here">
         <NextSteps
           steps={[
             {

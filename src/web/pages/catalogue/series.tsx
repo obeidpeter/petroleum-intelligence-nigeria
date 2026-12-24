@@ -111,7 +111,7 @@ export const SeriesPage = (props: SeriesProps) => {
       <Sums sums={props.sums} own={id} />
       <FilesOfPublisher publisherFiles={props.publisherFiles} monthsHead="Months from it" />
       <TermsAndCitation rules={rules} citation={props.citation} />
-      <Section id="next" title="Where to go from here" hideTitle>
+      <Section id="next" title="Where to go from here">
         <NextSteps
           steps={[
             {

@@ -87,7 +87,7 @@ export const TablePage = (props: TableProps) => {
       </Method>
       <FilesOfPublisher publisherFiles={props.publisherFiles} monthsHead="Covers" />
       <TermsAndCitation rules={rules} citation={props.citation} />
-      <Section id="next" title="Where to go from here" hideTitle>
+      <Section id="next" title="Where to go from here">
         <NextSteps
           steps={[
             {

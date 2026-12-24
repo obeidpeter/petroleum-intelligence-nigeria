@@ -17,7 +17,7 @@ export const ExplorePage = ({ notices, explorer }: ExploreProps) => (
       <AddressNotice notices={notices} />
     </PageTop>
     <Island of="explore/explorer" when="now" props={explorer} />
-    <Section id="next" title="Go on">
+    <Section id="next" title="Where to go from here">
       <NextSteps
         steps={[
           {

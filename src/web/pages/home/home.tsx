@@ -45,7 +45,7 @@ export const HomePage = (props: HomeProps) => (
     <Map {...props} />
     {/* Paper leads nowhere. */}
     <div class="no-print">
-      <Section id="next" title="Go on">
+      <Section id="next" title="Where to go from here">
         <NextSteps
           steps={[
             {

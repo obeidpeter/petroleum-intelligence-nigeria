@@ -165,7 +165,7 @@ const Entries = ({ kind, label, items }: SourceProps['supports'][number]) =>
   );
 
 const Next = ({ publisher, siblings, dataset }: SourceProps) => (
-  <Section id="next" title="Where to go from here" hideTitle>
+  <Section id="next" title="Where to go from here">
     <NextSteps
       steps={[
         ...(dataset ? [{ ...dataset, note: 'Every month, with its notes and its files.' }] : []),

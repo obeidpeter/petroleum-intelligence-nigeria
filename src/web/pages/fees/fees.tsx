@@ -7,6 +7,7 @@ import { Facts } from '../../components/facts/facts.tsx';
 import { SelectField, TextField } from '../../components/field/field.tsx';
 import { FilterItem } from '../../components/filter-bar/filter-bar.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
+import { LegalNote } from '../../components/legal-note/legal-note.tsx';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
 import { LiveForm } from '../../components/live-form/live-form.tsx';
@@ -72,13 +73,9 @@ export function FeesPage(props: FeesProps) {
         side={{
           label: 'About this page',
           content: (
-            <div class="fees-about">
-              <p>
-                General information, not legal advice. Each authority sets its own fees, so ask it
-                before you pay. <SiteLink to="guide/about-no-advice">What that means</SiteLink>
-              </p>
+            <LegalNote law="Each authority sets its own fees, so ask it before you pay.">
               <p>Compared with the schedules on {formatList(comparedOn.map(formatDate))}.</p>
-            </div>
+            </LegalNote>
           ),
         }}
       >

@@ -9,6 +9,7 @@ import { Facts } from '../../components/facts/facts.tsx';
 import { SelectField, TextField } from '../../components/field/field.tsx';
 import { FilterItem } from '../../components/filter-bar/filter-bar.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
+import { LegalNote } from '../../components/legal-note/legal-note.tsx';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
 import { LiveForm } from '../../components/live-form/live-form.tsx';
@@ -34,12 +35,14 @@ export const LicensingPage = (props: LicensingProps) => {
         side={{
           label: 'About this page',
           content: (
-            <div class="licensing-about">
-              <p>
-                General information, not legal advice.{' '}
-                <SiteLink to="glossary/nuprc">NUPRC</SiteLink> runs the round, and only its own
-                documents count. <SiteLink to="guide/about-no-advice">What that means</SiteLink>
-              </p>
+            <LegalNote
+              law={
+                <>
+                  <SiteLink to="glossary/nuprc">NUPRC</SiteLink> runs the round, and only its own
+                  documents count.
+                </>
+              }
+            >
               {datesReadOn && (
                 <p>
                   Dates and rules as read on {formatDate(datesReadOn)}. NUPRC can change them, and
@@ -51,7 +54,7 @@ export const LicensingPage = (props: LicensingProps) => {
                   <SourceLink {...portal} />
                 </p>
               )}
-            </div>
+            </LegalNote>
           ),
         }}
       >

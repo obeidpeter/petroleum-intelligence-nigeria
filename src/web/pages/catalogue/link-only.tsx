@@ -27,7 +27,7 @@ export const LinkOnlyPage = (props: DatasetText) => {
       </PageTop>
       <Method {...props} />
       <TermsAndCitation rules={rules} />
-      <Section id="next" title="Where to go from here" hideTitle>
+      <Section id="next" title="Where to go from here">
         <NextSteps
           steps={[
             {

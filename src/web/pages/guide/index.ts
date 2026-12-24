@@ -65,9 +65,10 @@ function loadTopic(site: Site, topic: Topic, today: string): TopicProps {
   return {
     ...{ title, summary, law, reviewedOn, today, before },
     place: place(`${at + 1} of ${all.length}`),
+    // The page about one of them has no link to itself.
     decides: (placeOf(topic).decides ?? [])
       .map((name) => deciders[name])
-      .filter(({ to }) => to !== `guide/${id}`),
+      .map(({ label, to }) => (to === `guide/${id}` ? { label } : { label, to })),
     paragraphs: paragraphs.map(({ cites }, index) => ({
       text: texts[index] ?? [],
       sources: cites.map((cite) => citedSource(site, cite)),
