@@ -7,12 +7,16 @@ export interface Method {
   label: string;
 }
 
-export function methodsOf(
-  site: Site,
-  { id, source, ...dataset }: RecordOf<'series'> | RecordOf<'tables'>,
-): Method[] {
+/** What this file needs to know of a series, a table or a measure that the site works out. */
+export interface MethodSubject {
+  id: string;
+  source: string;
+  partOf?: string | undefined;
+}
+
+export function methodsOf(site: Site, { id, source, partOf }: MethodSubject): Method[] {
   const topics = site.guide.filter(({ guide }) => guide === 'methods');
-  const names = 'partOf' in dataset ? [id, ...totalsOf(site, dataset.partOf)] : [id];
+  const names = [id, ...totalsOf(site, partOf)];
   const pages = names.flatMap((name) => [`explore/${name}`, `catalogue/${name}`]);
   const about = topics.filter(({ related = [] }) => related.some((link) => pages.includes(link)));
   if (about.length) return about.slice(0, 3).map(toMethod);

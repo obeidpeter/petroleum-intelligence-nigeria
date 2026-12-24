@@ -2,9 +2,10 @@
 import type { CoveredMonth } from '../../../shared/coverage.ts';
 import { formatCount, formatDate } from '../../../shared/format.ts';
 import { oncePer } from '../../../shared/once.ts';
-import { originOfSeries, originOfTable } from '../../../shared/origins.ts';
+import { originOfDerived, originOfSeries, originOfTable } from '../../../shared/origins.ts';
 import { formatPeriod, formatPeriodSpan } from '../../../shared/periods.ts';
-import { hasFigure, shownMeasures } from '../../../shared/shown.ts';
+import type { Formula } from '../../../shared/measures.ts';
+import { hasFigure, shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import { sourceUses } from '../../lib/labels.ts';
 import { rulesOf } from '../../components/terms/rules.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
@@ -61,6 +62,9 @@ export const catalogueOf = oncePer((site: Site): Catalogue => {
         title,
         datasets: [
           ...own.map((item) => listSeries(site, item)),
+          ...derivedMeasures(site)
+            .filter(({ group }) => group === title)
+            .map((item) => listDerived(site, item)),
           ...tables.map((item) => listTable(site, item)),
         ],
         methods: [...new Map(methods.map((method) => [method.to, method])).values()],
@@ -69,21 +73,51 @@ export const catalogueOf = oncePer((site: Site): Catalogue => {
   };
 });
 
+export type DerivedMeasure = ShownMeasure & { formula: Formula };
+
+/** The measures that the site works out from the series. */
+export const derivedMeasures = (site: Site): DerivedMeasure[] =>
+  [...shownMeasures(site).values()].filter((measure): measure is DerivedMeasure =>
+    Boolean(measure.formula),
+  );
+
 function listSeries(site: Site, series: RecordOf<'series'>): ListedDataset {
   const { id, name } = series;
   const { sources } = originOfSeries(site, series);
   const about = { id, name, ...originFor(site, series.source, sources) };
   if (isLinkOnly(site, sources)) return { ...about, ...withoutFigures(site, series.source) };
+  return { ...about, ...figuresOf(site, id), files: filesOf('series', id) };
+}
+
+function listDerived(site: Site, { id, name }: DerivedMeasure): ListedDataset {
+  const { sources } = originOfDerived(site, id);
+  const [main = ''] = sources;
+  const about = { id, name, ...originFor(site, main, sources) };
+  if (isLinkOnly(site, sources)) return { ...about, ...withoutFigures(site, main) };
+  const { covers, ...figures } = figuresOf(site, id);
+  return {
+    ...about,
+    ...figures,
+    covers: `${covers}, worked out by this site`,
+    files: filesOf('derived', id),
+  };
+}
+
+const filesOf = (folder: Parameters<typeof fileOf>[0], id: string) => ({
+  csv: fileOf(folder, id, 'csv'),
+  json: fileOf(folder, id, 'json'),
+});
+
+/** The months of a measure, and what is said about them. */
+function figuresOf(site: Site, id: string) {
   const months = shownMeasures(site).get(id)?.months ?? [];
   const figures = months.filter(hasFigure);
   const [first, last] = [figures[0], figures.at(-1)];
   return {
-    ...about,
     // The strip needs no more of a month than this.
     months: months.map(({ period, status }) => ({ period, status })),
     covers: first ? `Since ${formatPeriod(first.period)}` : 'No month has a figure',
     ...(last ? { newest: { when: formatPeriod(last.period, 'short'), status: last.status } } : {}),
-    files: { csv: fileOf('series', id, 'csv'), json: fileOf('series', id, 'json') },
   };
 }
 
@@ -99,7 +133,7 @@ function listTable(site: Site, table: RecordOf<'tables'>): ListedDataset {
     ...about,
     covers: covers ? `${size}, ${time}` : `${size}, as of ${time}`,
     ...(newest ? { newest: { when: formatPeriod(newest, 'short') } } : {}),
-    files: { csv: fileOf('tables', id, 'csv'), json: fileOf('tables', id, 'json') },
+    files: filesOf('tables', id),
   };
 }
 

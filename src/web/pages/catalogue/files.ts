@@ -3,7 +3,7 @@ import type { Download } from '../../components/downloads/downloads.tsx';
 import type { PageRequest } from '../../lib/page.ts';
 import type { Site } from '../../lib/site.ts';
 
-type Folder = 'series' | 'tables';
+type Folder = 'series' | 'derived' | 'tables';
 
 /** The address of a file. src/data/publish/ makes them. */
 export const fileOf = (folder: Folder, id: string, format: 'csv' | 'json'): `/${string}` =>
@@ -22,7 +22,7 @@ export function downloadsOf(
   fileSize: PageRequest['fileSize'],
 ): Download[] {
   const [csv, json] = [fileOf(folder, id, 'csv'), fileOf(folder, id, 'json')];
-  const what = folder === 'series' ? 'Every month' : 'The whole table';
+  const what = folder === 'tables' ? 'The whole table' : 'Every month';
   return [
     { name: `${what}, for a spreadsheet`, format: 'CSV', href: csv, bytes: fileSize(csv) },
     { name: `${what}, for a program`, format: 'JSON', href: json, bytes: fileSize(json) },

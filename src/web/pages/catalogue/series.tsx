@@ -20,7 +20,7 @@ import { describeSum, type CheckedSum } from './sums.ts';
 
 export const SeriesPage = (props: SeriesProps) => {
   const { id, name, shortName, group, lede, newest, freshness, units, unit, span, figures } = props;
-  const { sources, rules, files, chart, volumes, total, parts, tables, notes, revisions } = props;
+  const { sources, rules, files, chart, volumes, notes, revisions, workedOut } = props;
   return (
     <>
       <PageTop
@@ -28,7 +28,7 @@ export const SeriesPage = (props: SeriesProps) => {
         place={{ above: [{ to: 'catalogue' }], here: shortName }}
         lede={lede}
         side={{
-          label: 'About this series',
+          label: workedOut ? 'About this measure' : 'About this series',
           content: (
             <Facts
               facts={[
@@ -74,7 +74,9 @@ export const SeriesPage = (props: SeriesProps) => {
           </div>
         )}
       </Section>
-      <Method {...props} side={<Relations total={total} parts={parts} tables={tables} />} />
+      <Method {...props} side={<Relations {...props} />}>
+        {workedOut && <WorkedOut {...workedOut} />}
+      </Method>
       <Months {...props} />
       {notes.length > 0 && (
         <Section id="notes" title="Notes on single months">
@@ -130,10 +132,26 @@ export const SeriesPage = (props: SeriesProps) => {
   );
 };
 
-type RelationProps = Pick<SeriesProps, 'parts' | 'tables'> & { total: SeriesProps['total'] };
+/** How the site gets the figures, with a link to both of the measures behind them. */
+const WorkedOut = ({ kind, from, other }: NonNullable<SeriesProps['workedOut']>) => {
+  const [first, second] = [from, other].map(({ id, name }) => (
+    <SiteLink to={`catalogue/${id}`} key={id}>
+      {name}
+    </SiteLink>
+  ));
+  return (
+    <p class="prose">
+      For each month: {first} {kind === 'share' ? 'divided by' : 'minus'} {second}
+      {kind === 'share' && ', in percent'}. The files have both of these figures beside the result.
+      A month is only as final as the less final of the two.
+    </p>
+  );
+};
+
+type RelationProps = Pick<SeriesProps, 'total' | 'parts' | 'derived' | 'tables'>;
 
 /** The series and tables that this one belongs with. */
-const Relations = ({ total, parts, tables }: RelationProps) => {
+const Relations = ({ total, parts, derived, tables }: RelationProps) => {
   const list = (term: string, items: readonly { id: string; name: string }[]): Fact[] =>
     items.length
       ? [
@@ -155,6 +173,7 @@ const Relations = ({ total, parts, tables }: RelationProps) => {
     { term: 'Covers', value: 'Nigeria as a whole, month by month' },
     ...list('Part of', total ? [total] : []),
     ...list('Its parts', parts),
+    ...list('Worked out from it', derived),
     ...list('Also in the table', tables),
   ];
   return <Facts facts={facts} />;

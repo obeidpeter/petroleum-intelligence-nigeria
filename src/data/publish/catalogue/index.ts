@@ -1,7 +1,16 @@
-// index.json: every series and table, what it covers and where its files are.
+// index.json: every series, every measure that the site works out and every table, what it covers and
+// where its files are.
 import { latestPeriod, nextExpected } from '../../../shared/freshness.ts';
+import { listMeasures } from '../../../shared/measures.ts';
 import type { Entity, SiteData } from '../../../shared/types.ts';
-import { creditFor, fileLinks, originOf, originOfTable, type Publication } from '../publication.ts';
+import {
+  creditFor,
+  fileLinks,
+  originOf,
+  originOfDerived,
+  originOfTable,
+  type Publication,
+} from '../publication.ts';
 
 export default ((data) => ({
   'index.json': {
@@ -22,10 +31,7 @@ export default ((data) => ({
         unit,
         group,
         quantity,
-        from: observations.find(({ value }) => value !== null)?.period ?? null,
-        to: latest ?? null,
-        figures: observations.filter(({ value }) => value !== null).length,
-        statuses: countStatuses(observations),
+        ...figuresIn(observations),
         /** Days after the end of a month until its figure usually appears. */
         lagDays: cadence.lagDays,
         /** The page compares this with today's date. */
@@ -34,6 +40,20 @@ export default ((data) => ({
         credit,
         files: fileLinks('series', id),
       };
+    }),
+    derived: listMeasures(data).flatMap((measure) => {
+      const { id, name, unit, group, quantity, formula, months } = measure;
+      if (!formula) return [];
+      const { credit, rule } = creditFor(data, originOfDerived(data, id).sources, 'aggregates');
+      return [
+        {
+          ...{ id, name, unit, group, quantity, formula },
+          ...figuresIn(months),
+          rule,
+          credit,
+          files: fileLinks('derived', id),
+        },
+      ];
     }),
     tables: data.tables.map((table) => {
       const { id, title, group, asOf, covers, rows, checkedOn } = table;
@@ -73,9 +93,19 @@ function creditOfAll(data: SiteData) {
   return { credit, rule };
 }
 
+type Months = readonly Pick<Entity.Observation, 'period' | 'value' | 'status'>[];
+
+/** Which months have a figure, and how final the figures are. */
+const figuresIn = (months: Months) => ({
+  from: months.find(({ value }) => value !== null)?.period ?? null,
+  to: latestPeriod(months) ?? null,
+  figures: months.filter(({ value }) => value !== null).length,
+  statuses: countStatuses(months),
+});
+
 /** How many months have each status, such as { reported: 6, provisional: 2 }. */
-function countStatuses(observations: readonly Entity.Observation[]) {
+function countStatuses(months: Months) {
   const counts: Partial<Record<Entity.Observation['status'], number>> = {};
-  for (const { status } of observations) counts[status] = (counts[status] ?? 0) + 1;
+  for (const { status } of months) counts[status] = (counts[status] ?? 0) + 1;
   return counts;
 }

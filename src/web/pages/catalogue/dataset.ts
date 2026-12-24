@@ -7,10 +7,10 @@ import type { TextPart } from '../../components/linked-text/linked-text.tsx';
 import type { PublisherFile } from '../../components/publisher-files/publisher-files.tsx';
 import { rulesOf } from '../../components/terms/rules.ts';
 import type { SourceRule } from '../../components/terms/terms.tsx';
-import type { RecordOf, Site } from '../../lib/site.ts';
+import type { Site } from '../../lib/site.ts';
 import { linkTerms } from '../../lib/term-links.ts';
 import { firstSentence } from '../../lib/text.ts';
-import { methodsOf, type Method } from './methods.ts';
+import { methodsOf, type Method, type MethodSubject } from './methods.ts';
 
 /** One source for each publisher of the figures, the main one first. */
 export type NamedSources = [
@@ -43,7 +43,12 @@ export interface DatasetFiles {
   citation: string;
 }
 
-type Dataset = RecordOf<'series'> | RecordOf<'tables'>;
+/** A series, a table, or a measure that the site works out. */
+interface Dataset extends MethodSubject {
+  group: string;
+  description: string;
+  method?: string | undefined;
+}
 
 export function textOf(
   site: Site,

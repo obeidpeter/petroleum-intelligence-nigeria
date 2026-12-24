@@ -130,6 +130,17 @@ export function listMeasures({ series, releases = [] }: MeasureData): Measure[] 
 export const inputsOf = (formula: Formula): [first: string, second: string] =>
   formula.kind === 'share' ? [formula.part, formula.whole] : [formula.from, formula.minus];
 
+/** The ids of the series behind a measure, in the order of its formula: a series is its own. */
+export function seriesBehind(
+  measures: ReadonlyMap<string, Pick<Measure, 'formula'>>,
+  id: string,
+): string[] {
+  const formula = measures.get(id)?.formula;
+  return formula
+    ? unique(inputsOf(formula).flatMap((input) => seriesBehind(measures, input)))
+    : [id];
+}
+
 function fromSeries(series: Series, releaseSources: Map<string, string>): Measure {
   const months = series.observations.map(
     ({ period, value, status, release, note, revisionNote }): MeasureMonth => ({

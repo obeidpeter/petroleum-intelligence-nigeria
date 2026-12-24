@@ -1,5 +1,7 @@
 // Where the figures of a series or a table are from: its sources, and the files of the publishers
 // that were read. The pages and the published files both take it from here, so they name the same.
+import { seriesBehind } from './measures.ts';
+import { shownMeasures } from './shown.ts';
 import type { DeepReadonly, Entity, SiteData } from './types.ts';
 
 type Release = DeepReadonly<Entity.Release>;
@@ -35,6 +37,23 @@ export const originOfSeries = (
     observations.map(({ release }) => release),
   );
 
+/** The same for a measure that the site works out from several series. */
+export function originOfDerived(data: Records, id: string): Origin {
+  const behind = seriesBehind(shownMeasures(data), id);
+  return joinOrigins(
+    data.series
+      .filter((series) => behind.includes(series.id))
+      .map((series) => originOfSeries(data, series)),
+  );
+}
+
+const joinOrigins = (all: readonly Origin[]): Origin => ({
+  sources: all.flatMap(({ sources }) => sources),
+  releases: [
+    ...new Map(all.flatMap(({ releases }) => releases).map((item) => [item.id, item])).values(),
+  ],
+});
+
 /** The same for a table. The series that its columns repeat come first, for the months it shows. */
 export function originOfTable(
   data: Records,
@@ -47,11 +66,5 @@ export function originOfTable(
     const observations = series.observations.filter(({ period }) => months.has(period));
     return [originOfSeries(data, { source: series.source, observations })];
   });
-  const all = [...beside, originOf(data, source, [release, ...rowReleases])];
-  return {
-    sources: all.flatMap((origin) => origin.sources),
-    releases: [
-      ...new Map(all.flatMap(({ releases }) => releases).map((item) => [item.id, item])).values(),
-    ],
-  };
+  return joinOrigins([...beside, originOf(data, source, [release, ...rowReleases])]);
 }

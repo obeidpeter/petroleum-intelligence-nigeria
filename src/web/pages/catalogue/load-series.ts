@@ -1,8 +1,8 @@
 import { describeAbsence, statusWords, type CoveredMonth } from '../../../shared/coverage.ts';
 import { formatNumber, formatQuantity } from '../../../shared/format.ts';
 import { describeFreshness } from '../../../shared/freshness.ts';
-import type { MonthStatus } from '../../../shared/measures.ts';
-import { originOfSeries, type Origin } from '../../../shared/origins.ts';
+import { inputsOf, type Formula, type MonthStatus } from '../../../shared/measures.ts';
+import { originOfDerived, originOfSeries, type Origin } from '../../../shared/origins.ts';
 import { formatPeriod, formatPeriods, formatPeriodSpan } from '../../../shared/periods.ts';
 import { hasFigure, shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import { describeCourse, summarise, type MonthNote } from '../../../shared/summary.ts';
@@ -12,10 +12,11 @@ import type { ChartIslandProps } from '../../components/chart/chart.island.tsx';
 import { chartProps } from '../../components/chart/chart-props.ts';
 import { newestFirst, publisherFile } from '../../components/publisher-files/files.ts';
 import type { PageRequest } from '../../lib/page.ts';
-import type { RecordOf } from '../../lib/site.ts';
+import type { RecordOf, Site } from '../../lib/site.ts';
 import { calendarsFor, type Calendar } from './calendar.ts';
 import { citationOf, textOf, type DatasetFiles, type DatasetText } from './dataset.ts';
 import { downloadsOf, isLinkOnly } from './files.ts';
+import type { DerivedMeasure } from './groups.ts';
 import { sumsOf, type CheckedSum } from './sums.ts';
 
 type Series = RecordOf<'series'>;
@@ -45,6 +46,10 @@ export interface SeriesProps extends DatasetText, DatasetFiles {
   absences: string[];
   total?: Related;
   parts: Related[];
+  /** Only for a measure that the site works out: the two measures that the formula needs. */
+  workedOut?: { kind: Formula['kind']; from: Related; other: Related };
+  /** The measures that the site works out from this one. */
+  derived: Related[];
   /** The tables that have this series in a column. */
   tables: Related[];
   notes: NoteRow[];
@@ -71,16 +76,65 @@ export interface NoteRow {
 }
 
 /** The page of a series, or what may be said when its terms allow a link only. */
-export function loadSeries(
-  { site, today, fileSize }: PageRequest,
-  series: Series,
-): SeriesProps | DatasetText {
+export function loadSeries(request: PageRequest, series: Series): SeriesProps | DatasetText {
+  const { site } = request;
   const { id, name, shortName, partOf } = series;
   const origin = originOfSeries(site, series);
   const text = textOf(site, series, { name, shortName }, origin);
   const measure = shownMeasures(site).get(id);
   if (!measure || isLinkOnly(site, origin.sources)) return text;
+  return {
+    ...text,
+    ...figuresOf(request, measure, origin, 'series'),
+    ...(partOf ? { total: relatedTo(site, [partOf])[0] as Related } : {}),
+    parts: relatedTo(
+      site,
+      site.series.filter((other) => other.partOf === id).map((other) => other.id),
+    ),
+    tables: site.tables
+      .filter(({ columns }) => columns.some((column) => column.series === id))
+      .map((table) => ({ id: table.id, name: table.title })),
+    sums: sumsOf(site, id),
+    publisherFiles: filesOf(series, origin),
+  };
+}
 
+/** The same for a measure that the site works out from two others. */
+export function loadDerived(
+  request: PageRequest,
+  measure: DerivedMeasure,
+): SeriesProps | DatasetText {
+  const { site } = request;
+  const { id, name, shortName, group, description, formula } = measure;
+  const origin = originOfDerived(site, id);
+  const [from, other] = relatedTo(site, inputsOf(formula)) as [Related, Related];
+  const [source = ''] = origin.sources;
+  const text = textOf(
+    site,
+    { id, group, description, source, partOf: from.id },
+    { name, shortName },
+    origin,
+  );
+  if (isLinkOnly(site, origin.sources)) return text;
+  return {
+    ...text,
+    ...figuresOf(request, measure, origin, 'derived'),
+    workedOut: { kind: formula.kind, from, other },
+    ...{ parts: [], tables: [], sums: [], publisherFiles: [] },
+  };
+}
+
+const relatedTo = (site: Site, ids: readonly string[]): Related[] =>
+  ids.map((id) => ({ id, name: shownMeasures(site).get(id)?.name ?? id }));
+
+/** What the figures give: the newest one, the chart, the months and the notes. */
+function figuresOf(
+  { site, today, fileSize }: PageRequest,
+  measure: ShownMeasure,
+  origin: Origin,
+  folder: 'series' | 'derived',
+) {
+  const { id, name } = measure;
   const summary = summarise(measure, today);
   const { newest, freshness, notes } = summary;
   const months = measure.months.map(({ period, status }) => ({ period, status }));
@@ -89,10 +143,7 @@ export function loadSeries(
   const span =
     first && last ? formatPeriodSpan(withFigures[0]?.period ?? first, newest?.period ?? last) : '';
   const { unit, digits, published } = measure;
-  const relatedTo = (ids: readonly string[]): Related[] =>
-    ids.map((other) => ({ id: other, name: site.get('series', other).name }));
   return {
-    ...text,
     ...(newest
       ? {
           newest: {
@@ -109,7 +160,7 @@ export function loadSeries(
     unit: spellOutUnit(unit),
     span,
     figures: withFigures.length,
-    files: downloadsOf('series', id, fileSize),
+    files: downloadsOf(folder, id, fileSize),
     chart: chartProps(site, {
       id: 'figures',
       measures: [id],
@@ -120,16 +171,15 @@ export function loadSeries(
     months,
     calendars: first && last ? calendarsFor(first, last) : [],
     absences: summary.absences.map(describeAbsence),
-    ...(partOf ? { total: relatedTo([partOf])[0] as Related } : {}),
-    parts: relatedTo(site.series.filter((other) => other.partOf === id).map((other) => other.id)),
-    tables: site.tables
-      .filter(({ columns }) => columns.some((column) => column.series === id))
-      .map((table) => ({ id: table.id, name: table.title })),
+    derived: relatedTo(
+      site,
+      [...shownMeasures(site).values()]
+        .filter(({ formula }) => formula && inputsOf(formula).includes(id))
+        .map((other) => other.id),
+    ),
     notes: rowsOf(measure, notes, 'note'),
     revisions: rowsOf(measure, notes, 'revision'),
     noteUnit: (published ?? measure).unit,
-    sums: sumsOf(site, id),
-    publisherFiles: filesOf(series, origin),
     citation: citationOf(site, origin, span ? `${name}, ${span}` : name),
   };
 }

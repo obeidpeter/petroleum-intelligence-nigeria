@@ -2,6 +2,7 @@
 // makes files that the site serves under /data/v1/.
 import {
   originOf as readOrigin,
+  originOfDerived as readOriginOfDerived,
   originOfTable as readOriginOfTable,
   type Origin,
 } from '../../shared/origins.ts';
@@ -77,6 +78,10 @@ export const originOf = (...asked: Parameters<typeof readOrigin>) =>
 export const originOfTable = (...asked: Parameters<typeof readOriginOfTable>) =>
   toPublished(readOriginOfTable(...asked));
 
+/** The same for a measure that the site works out. */
+export const originOfDerived = (...asked: Parameters<typeof readOriginOfDerived>) =>
+  toPublished(readOriginOfDerived(...asked));
+
 const toPublished = ({ sources, releases }: Origin) => ({
   sources,
   releases: releases.map(
@@ -118,8 +123,13 @@ export function originCellsOfRow(data: SiteData, table: Entity.Table, index: num
     const month = series.observations.find(({ period }) => period === row[0]);
     return [originCells(data, series.source, month?.release)];
   });
-  const different = [...new Map((cells.length ? cells : [own]).map((item) => [item.join(), item]))];
-  const joined = (at: number) => different.map(([, item]) => item[at] ?? '');
+  return joinCells(cells.length ? cells : [own]);
+}
+
+/** The same cells for a figure with several origins: each is named once, and the earliest day. */
+export function joinCells(all: readonly string[][]): string[] {
+  const different = [...new Map(all.map((item) => [item.join(), item])).values()];
+  const joined = (at: number) => different.map((item) => item[at] ?? '');
   return [joined(0).join('; '), joined(1).join('; '), joined(2).toSorted()[0] ?? ''];
 }
 
@@ -133,8 +143,8 @@ export function monthsOfRow(data: SiteData, table: Entity.Table, index: number):
   return covers ? `${covers.from} to ${covers.to}` : (table.asOf ?? '');
 }
 
-/** The addresses of the files of a series or a table. */
-export const fileLinks = (folder: 'series' | 'tables', id: string) => ({
+/** The addresses of the files of a series, of a measure that the site works out, or of a table. */
+export const fileLinks = (folder: 'series' | 'derived' | 'tables', id: string) => ({
   json: `${publishedAt}${folder}/${id}.json`,
   csv: `${publishedAt}${folder}/${id}.csv`,
 });

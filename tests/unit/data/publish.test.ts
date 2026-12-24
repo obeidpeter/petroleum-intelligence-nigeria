@@ -63,20 +63,23 @@ function makePublished() {
 const json = (files: Map<string, string>, path: string): Record<string, unknown> =>
   JSON.parse(files.get(`/data/v1/${path}`) ?? '') as Record<string, unknown>;
 
-test('each series and table has a JSON and a CSV file, and the index lists them', () => {
+test('each series, derived measure and table has a JSON and a CSV file, and the index lists them', () => {
   const files = publishFiles(makePublished());
-  const { series, tables, checkedOn, credit, rule } = json(files, 'index.json') as {
+  const { series, derived, tables, checkedOn, credit, rule } = json(files, 'index.json') as {
     checkedOn: string;
     credit: string;
     rule: string;
     series: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
+    derived: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
     tables: ({ id: string; files: Record<string, string> } & Record<string, unknown>)[];
   };
   assert.deepEqual([checkedOn, credit, rule], ['2025-04-02', 'Test publisher', 'aggregates']);
   // Other publications, such as the dates for a calendar program, have files of their own.
   assert.deepEqual(
-    [...files.keys()].filter((path) => /^\/data\/v1\/(series|tables)\//.test(path)).toSorted(),
-    [...series, ...tables].flatMap((item) => Object.values(item.files)).toSorted(),
+    [...files.keys()]
+      .filter((path) => /^\/data\/v1\/(series|derived|tables)\//.test(path))
+      .toSorted(),
+    [...series, ...derived, ...tables].flatMap((item) => Object.values(item.files)).toSorted(),
   );
   assert.deepEqual(
     series.map(({ id }) => id),
@@ -98,6 +101,13 @@ test('each series and table has a JSON and a CSV file, and the index lists them'
     credit: 'Test publisher',
     files: { json: '/data/v1/series/gas.json', csv: '/data/v1/series/gas.csv' },
   });
+  assert.deepEqual(
+    derived.map(({ id, files: own }) => [id, own['csv']]),
+    ['condensate', 'condensate-share', 'domestic-share'].map((id) => [
+      id,
+      `/data/v1/derived/${id}.csv`,
+    ]),
+  );
   assert.deepEqual(tables, [
     {
       id: 'gas-buyers',
@@ -126,6 +136,42 @@ test('each measure has a file as the pages show it, also one that the site works
     const file = json(files, `shown/${measure.id}.json`);
     assert.deepEqual([file['credit'], file['rule']], ['Test publisher', 'aggregates']);
     assert.deepEqual(unpackMeasure(file['measure'] as PackedMeasure), measure);
+  }
+});
+
+test('the file of a derived measure has both of the figures behind each result', () => {
+  const data = makePublished();
+  const files = publishFiles(data);
+  const observationsOf = (id: string) =>
+    data.series.find((series) => series.id === id)?.observations ?? [];
+  const [domestic, gas] = [observationsOf('domestic'), observationsOf('gas')];
+  const [head = '', ...rows] = (files.get('/data/v1/derived/domestic-share.csv') ?? '').split(
+    '\r\n',
+  );
+  assert.match(head, /"status","[^"]+ \(MMSCF\)","[^"]+ \(MMSCF\)","note","source"/);
+  const { observations, formula, releases } = json(files, 'derived/domestic-share.json') as {
+    observations: Entity.Observation[];
+    formula: unknown;
+    releases: { id: string }[];
+  };
+  assert.deepEqual(formula, { kind: 'share', part: 'domestic', whole: 'gas' });
+  assert.deepEqual(
+    releases.map(({ id }) => id),
+    [release.id],
+  );
+  assert.ok(observations.some(({ value }) => value !== null));
+  for (const [index, { period, value }] of observations.entries()) {
+    const [part, whole] = [domestic, gas].map(
+      (months) => months.find((month) => month.period === period)?.value ?? null,
+    );
+    const cells = (rows[index] ?? '').split(',').map((cell) => cell.replaceAll('"', ''));
+    assert.equal(cells[0], period);
+    assert.deepEqual(
+      [cells[4], cells[5]],
+      [part, whole].map((figure) => String(figure ?? '')),
+    );
+    if (value !== null && part && whole)
+      assert.ok(Math.abs(value - (part / whole) * 100) < 0.01, period);
   }
 });
 

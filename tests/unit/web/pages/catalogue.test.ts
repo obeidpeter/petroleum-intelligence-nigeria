@@ -2,13 +2,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatCount, formatNumber } from '../../../../src/shared/format.ts';
+import { inputsOf } from '../../../../src/shared/measures.ts';
 import { formatPeriod, monthsBetween } from '../../../../src/shared/periods.ts';
+import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
 import type { SiteData } from '../../../../src/shared/types.ts';
 import { openSite, type Page } from '../site.ts';
 
 const site = await openSite();
 const { series, tables, sources, balances, releases } = site.data;
 const list = await site.open('/catalogue');
+/** The measures that the site works out from the series. */
+const derived = [...shownMeasures(site.data).values()].flatMap((measure) =>
+  measure.formula ? [{ ...measure, formula: measure.formula }] : [],
+);
 
 const sourceOf = (id: string) => {
   const source = sources.find((item) => item.id === id);
@@ -31,7 +37,10 @@ const linksIn = (page: Page, place: string) =>
 // ---------- The list ----------
 
 test('every series and table has a row with its source, its newest month and its files', () => {
-  assert.equal(list.all('.catalogue-list tbody tr').length, series.length + tables.length);
+  assert.equal(
+    list.all('.catalogue-list tbody tr').length,
+    series.length + derived.length + tables.length,
+  );
   for (const { id, name, source } of series) {
     const [row] = list.all(`.catalogue-list tr:has(th > a[href="/catalogue/${id}"])`);
     assert.ok(row, id);
@@ -52,6 +61,22 @@ test('every series and table has a row with its source, its newest month and its
     assert.ok(text.startsWith(title), text);
     assert.ok(text.includes(`Table with ${formatCount(rows.length, 'row')}`), text);
     assert.ok(list.one(`a[href="/data/v1/tables/${id}.csv"]`, row));
+  }
+});
+
+test('a measure that the site works out has a row that says so, in the group of its series', () => {
+  assert.ok(derived.length);
+  for (const { id, name, group } of derived) {
+    const [row] = list.all(`.catalogue-list tr:has(th > a[href="/catalogue/${id}"])`);
+    assert.ok(row, id);
+    const text = list.text(row);
+    assert.ok(text.startsWith(name), text);
+    assert.match(text, /, worked out by this site/);
+    assert.ok(list.one(`a[href="/data/v1/derived/${id}.csv"]`, row));
+    const section = list
+      .all('main section')
+      .find((item) => list.all(`[href="/catalogue/${id}"]`, item).length);
+    assert.equal(list.text(list.one('h2', section)), group);
   }
 });
 
@@ -200,6 +225,26 @@ test('the figure of a month without one is not written as zero, and the page say
   assert.ok(item, 'no month is without a usable figure any more');
   const page = await site.open(`/catalogue/${item.id}`);
   assert.match(page.text('#coverage'), /no usable figure for/);
+});
+
+// ---------- A measure that the site works out ----------
+
+test('the page of a derived measure names its formula and links to both of its measures', async () => {
+  for (const { id, name, formula, months } of derived) {
+    const page = await site.open(`/catalogue/${id}`);
+    assert.equal(page.text('h1'), name);
+    for (const input of inputsOf(formula)) {
+      assert.ok(linksIn(page, '#method .prose').includes(`/catalogue/${input}`), `${id}: ${input}`);
+      const other = await site.open(`/catalogue/${input}`);
+      assert.ok(linksIn(other, '#method').includes(`/catalogue/${id}`), `${input}: ${id}`);
+    }
+    const newest = months.filter(hasFigure).at(-1);
+    assert.ok(newest);
+    const top = page.text('.catalogue-newest');
+    assert.ok(top.includes(formatPeriod(newest.period)) && shows(top, newest.value), top);
+    for (const format of ['csv', 'json'])
+      assert.ok(linksIn(page, '.catalogue-take').includes(`/data/v1/derived/${id}.${format}`));
+  }
 });
 
 // ---------- A table ----------

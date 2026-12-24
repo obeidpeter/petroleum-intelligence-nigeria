@@ -1,4 +1,4 @@
-import { formatDate } from '../../../shared/format.ts';
+import { formatCount, formatDate } from '../../../shared/format.ts';
 import type { MonthStatus } from '../../../shared/measures.ts';
 import { Downloads, type Download } from '../../components/downloads/downloads.tsx';
 import { Facts } from '../../components/facts/facts.tsx';
@@ -19,6 +19,8 @@ export interface CatalogueProps {
   groups: DatasetGroup[];
   calendar: Calendar;
   series: number;
+  /** Measures that the site works out from the series. */
+  derived: number;
   tables: number;
   /** The statuses that the strips show, in the order of the legend. */
   statuses: MonthStatus[];
@@ -27,12 +29,12 @@ export interface CatalogueProps {
 }
 
 export const CataloguePage = (props: CatalogueProps) => {
-  const { groups, calendar, series, tables, statuses, checkedOn, index } = props;
+  const { groups, calendar, series, derived, tables, statuses, checkedOn, index } = props;
   return (
     <>
       <PageTop
         title="Data catalogue"
-        lede={`${series} monthly series and ${tables} tables about Nigerian oil, gas and fuel, each with its source, its terms and its files.`}
+        lede={`${formatCount(series, 'monthly series', 'monthly series')}, ${formatCount(derived, 'measure')} worked out from them and ${formatCount(tables, 'table')} about Nigerian oil, gas and fuel, each with its source, its terms and its files.`}
         side={{
           label: 'About the catalogue',
           content: (

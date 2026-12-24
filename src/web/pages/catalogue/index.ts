@@ -1,5 +1,6 @@
 import type { MonthStatus } from '../../../shared/measures.ts';
 import { oncePer } from '../../../shared/once.ts';
+import { shownMeasures } from '../../../shared/shown.ts';
 import { entriesOf } from '../../lib/entries.ts';
 import { NotFound, type PageModule, type PageRequest } from '../../lib/page.ts';
 import type { Site } from '../../lib/site.ts';
@@ -7,9 +8,9 @@ import { toDescription, toTitle } from '../../lib/text.ts';
 import { CataloguePage, type CatalogueProps } from './catalogue.tsx';
 import type { DatasetText } from './dataset.ts';
 import { indexFile } from './files.ts';
-import { catalogueOf } from './groups.ts';
+import { catalogueOf, derivedMeasures } from './groups.ts';
 import { LinkOnlyPage } from './link-only.tsx';
-import { loadSeries, type SeriesProps } from './load-series.ts';
+import { loadDerived, loadSeries, type SeriesProps } from './load-series.ts';
 import { loadTable, type TableProps } from './load-table.ts';
 import { SeriesPage } from './series.tsx';
 import { TablePage } from './table.tsx';
@@ -42,6 +43,7 @@ function loadList({ site, fileSize }: PageRequest): CatalogueProps {
   return {
     ...catalogueOf(site),
     series: site.series.length,
+    derived: derivedMeasures(site).length,
     tables: site.tables.length,
     statuses: statusesOf(site),
     checkedOn: site.site.checkedOn,
@@ -50,22 +52,27 @@ function loadList({ site, fileSize }: PageRequest): CatalogueProps {
       format: 'JSON',
       href: indexFile,
       bytes: fileSize(indexFile),
-      note: 'Every series and table with its months, its terms and the addresses of its files, for a program.',
+      note: 'Everything in this list with its months, its terms and the addresses of its files, for a program.',
     },
   };
 }
 
+function loadMeasure(request: PageRequest, id: string): SeriesProps | DatasetText | undefined {
+  const series = request.site.find('series', id);
+  if (series) return loadSeries(request, series);
+  const derived = derivedMeasures(request.site).find((measure) => measure.id === id);
+  return derived && loadDerived(request, derived);
+}
+
 function loadDataset(request: PageRequest, id: string): Props | NotFound {
   const { site } = request;
-  const series = site.find('series', id);
-  if (series) {
-    const props = loadSeries(request, series);
+  const props = loadMeasure(request, id);
+  if (props)
     return 'files' in props ? { page: 'series', ...props } : { page: 'link-only', ...props };
-  }
   const table = site.find('tables', id);
   if (!table) return new NotFound();
-  const props = loadTable(request, table);
-  return 'files' in props ? { page: 'table', ...props } : { page: 'link-only', ...props };
+  const whole = loadTable(request, table);
+  return 'files' in whole ? { page: 'table', ...whole } : { page: 'link-only', ...whole };
 }
 
 export default {
@@ -119,7 +126,7 @@ export default {
   },
   addresses: (site) => [
     '/catalogue',
-    ...[...site.series, ...site.tables].map(({ id }) => `/catalogue/${id}`),
+    ...[...shownMeasures(site).values(), ...site.tables].map(({ id }) => `/catalogue/${id}`),
   ],
   search: (site) => entriesOf(site, 'catalogue'),
 } satisfies PageModule<Props>;
