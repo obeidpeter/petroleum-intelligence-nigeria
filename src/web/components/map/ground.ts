@@ -174,22 +174,31 @@ function simplifyGround(file: MapGround, grid: number) {
 
 /**
  * The part of the ground inside a box in degrees, in steps of `grid` units. `more` is how much
- * more is drawn on each side, as a share of the box, for a place on the page that is wider.
+ * more is drawn on each side, as a share of the width and of the height of the box, for a place on
+ * the page that has another shape.
  */
 export function drawPicture(
   file: MapGround,
   box: Box,
-  { grid, more, chosen }: { grid: number; more: number; chosen?: string | undefined },
+  {
+    grid,
+    more,
+    chosen,
+  }: {
+    grid: number;
+    more: readonly [across: number, down: number];
+    chosen?: string | undefined;
+  },
 ): GroundPicture {
   const { arcs, country, inner, beyond, borders, sea } = simplified(file)(grid);
   const steps = file.unitsPerDegree / grid;
   const [left, top, right, bottom] = box.map((value) => value * steps) as unknown as Box;
   const [width, height] = [right - left, bottom - top];
   const around: Box = [
-    left - width * more,
-    top - height * more,
-    right + width * more,
-    bottom + height * more,
+    left - width * more[0],
+    top - height * more[1],
+    right + width * more[0],
+    bottom + height * more[1],
   ];
   const closed = (rings: readonly Line[]) =>
     rings

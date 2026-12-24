@@ -65,6 +65,35 @@ test('a phone can show another part on the same ground', () => {
   assert.equal(still.edge, undefined);
 });
 
+/** The outermost places of closed paths such as "M10 20l5 0 0-5z": left, top, right and bottom. */
+function reachOf(paths: string): number[] {
+  const [across, down]: [number[], number[]] = [[], []];
+  for (const ring of paths.split('M').slice(1)) {
+    const numbers = (ring.match(/-?\d+/g) ?? []).map(Number);
+    let [x, y] = [0, 0];
+    for (let index = 0; index < numbers.length; index += 2) {
+      across.push((x += numbers[index] ?? 0));
+      down.push((y += numbers[index + 1] ?? 0));
+    }
+  }
+  return [Math.min(...across), Math.min(...down), Math.max(...across), Math.max(...down)];
+}
+
+test('the ground of a state goes on to the edge of its place, on a phone and on a wide screen', () => {
+  for (const { id } of site.states) {
+    const { ground, ratio } = stateMap(site, id).still;
+    const [x, y, width, height] = ground.box;
+    const [left = 0, top = 0, right = 0, bottom = 0] = reachOf(
+      ground.country + ground.beyond + ground.sea.map(({ path }) => path).join(''),
+    );
+    // The place is as high as it is wide on a phone, and twice as wide at most elsewhere.
+    const [above, beside] = [(width - height) / 2, (2 * height - width) / 2];
+    assert.ok(y - top >= above && bottom - y - height >= above, `${id}, of the shape ${ratio}`);
+    // Nigeria ends in the east and in the west, but not the land.
+    assert.ok(x - left >= beside && right - x - width >= beside, `${id}, of the shape ${ratio}`);
+  }
+});
+
 test('every state and every record has a map', () => {
   for (const { id, name } of site.states) {
     const map = stateMap(site, id);

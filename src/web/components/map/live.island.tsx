@@ -35,12 +35,8 @@ export default function PlacedMap({ state, record, ...map }: PlacedMapProps) {
       <LiveMap {...map} filter={{ state }} chosen={pressed} onChoose={setPressed} />
       <TouchHint />
       {!map.nothing && (
-        <div class="map-view-pressed" role="status">
-          {pressed ? (
-            <PressedRecord id={pressed} />
-          ) : (
-            <p data-needs-script>Press a mark to see its name.</p>
-          )}
+        <div class="map-view-pressed" role="status" data-needs-script>
+          {pressed ? <PressedRecord id={pressed} /> : <p>Press a mark to see its name.</p>}
         </div>
       )}
     </div>

@@ -110,6 +110,13 @@ export interface StillOptions {
 const toBox = (part: ViewName | Box): Box => (typeof part === 'string' ? viewBox(part) : part);
 const ratioOf = ([left, top, right, bottom]: Box): number =>
   Math.round(((right - left) / (bottom - top)) * 1000) / 1000;
+/** The highest and the widest place in which a first drawing stands, as width by height. */
+const frames = { high: 0.9, wide: 2.2 };
+/** How much ground is drawn round a box of this shape, so that it fills those places. */
+const roundIt = (ratio: number): [across: number, down: number] => [
+  Math.max(0.75, frames.wide / ratio / 2 - 0.45),
+  Math.max(0.75, ratio / frames.high / 2 - 0.45),
+];
 const percent = (part: number, all: number) => Math.round((part / all) * 10_000) / 100;
 
 export function makeStill(
@@ -144,7 +151,11 @@ export function makeStill(
   return {
     label,
     ratio: ratioOf(box),
-    ground: drawPicture(ground, box, { grid, more: isStart ? 0.75 : 0.02, chosen: state }),
+    ground: drawPicture(ground, box, {
+      grid,
+      more: isStart ? roundIt(ratioOf(box)) : [0.02, 0.02],
+      chosen: state,
+    }),
     routes: drawRoutes(records, ground.unitsPerDegree / grid),
     small,
     ...(widths.wide ? { wide: arrange(widths.wide, box, gaps.mouse) } : {}),
