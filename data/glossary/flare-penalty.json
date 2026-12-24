@@ -3,7 +3,7 @@
   "term": "Flare penalty",
   "aliases": ["gas flaring penalty", "flaring penalty", "gas flare penalty", "flaring fine"],
   "category": "fiscal",
-  "definition": "The flare penalty is a fine a company pays for flaring or venting gas, except in an emergency, under an exemption or as an accepted safety practice. The regulators set it by regulation, and it cannot be recovered as a cost or deducted for tax. Since February 2026 an executive order sends the penalties that NUPRC imposes to the Federation Account. NMDPRA’s penalties for midstream flaring go to the gas infrastructure fund.",
+  "definition": "The flare penalty is a fine a company pays for flaring or venting gas, except in an emergency, under an exemption or as an accepted safety practice. NUPRC and NMDPRA set the amounts by regulation. The Petroleum Industry Act says that a fine under its section 104, which NUPRC prescribes, cannot be recovered as a cost or deducted for tax. Since February 2026 an executive order sends the penalties that NUPRC imposes to the Federation Account. NMDPRA’s 2025 regulations give the penalties for midstream flaring to the gas infrastructure fund, and the order does not name NMDPRA’s penalties.",
   "related": ["gas-flaring", "mdgif", "nuprc"],
   "cites": [
     {
