@@ -18,10 +18,17 @@ export const monthNames = [
 
 export const isPeriod = (text: string): boolean => /^20\d\d-(0[1-9]|1[0-2])$/.test(text);
 
+/** The months read so far. There are 1,200 at most, and one page asks for the same ones often. */
+const parsed = new Map<string, Readonly<{ year: number; month: number }>>();
+
 /** The month is 1 to 12. */
-export function parsePeriod(period: string): { year: number; month: number } {
+export function parsePeriod(period: string): Readonly<{ year: number; month: number }> {
+  const known = parsed.get(period);
+  if (known) return known;
   if (!isPeriod(period)) throw new RangeError(`"${period}" is not a month (YYYY-MM)`);
-  return { year: Number(period.slice(0, 4)), month: Number(period.slice(5)) };
+  const parts = { year: Number(period.slice(0, 4)), month: Number(period.slice(5)) };
+  parsed.set(period, parts);
+  return parts;
 }
 
 export function toPeriod(year: number, month: number): string {

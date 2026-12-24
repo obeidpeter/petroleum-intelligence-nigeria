@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { describeCourse, describeNote, summarise } from '../../../src/shared/summary.ts';
+import { courseOf, describeCourse, describeNote, summarise } from '../../../src/shared/summary.ts';
 import { makeShown } from '../../fixtures/shown.ts';
 
 const today = '2026-04-20';
@@ -53,6 +53,20 @@ test('a range narrows everything except the month to compare with', () => {
   assert.equal(summary.years.length, 1);
   assert.deepEqual(summary.absences, []);
   assert.equal(summary.freshness?.next.period, '2026-04');
+});
+
+test('the course alone has the same figures and gives the same sentences', () => {
+  for (const range of [
+    {},
+    { from: '2025-07', to: '2026-02' },
+    { from: '2025-07', to: '2025-07' },
+  ]) {
+    const [course, summary] = [courseOf(measure, range), summarise(measure, today, range)];
+    for (const [name, value] of Object.entries(course))
+      assert.deepEqual(summary[name as keyof typeof course], value);
+    assert.equal(describeCourse(course), describeCourse(summary));
+  }
+  assert.equal(courseOf(measure, { from: '2025-07', to: '2025-07' }).newest, undefined);
 });
 
 test('a month that the publisher left out has come out all the same', () => {
