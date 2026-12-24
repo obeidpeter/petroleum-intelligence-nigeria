@@ -239,8 +239,11 @@ export interface MeasureValue {
 
 /** engine/months.ts turns a period into months for a given measure. */
 export type PeriodValue =
-  /** "latest", "current", "now": the latest published month, whichever that is. */
-  | { form: 'latest' }
+  /**
+   * "latest", "current", "now": the latest published month, whichever that is. `shared` is set for
+   * "the latest month for which both are available", which is one month for several figures.
+   */
+  | { form: 'latest'; shared?: true }
   /**
    * So many months before the latest published one: 1 for "the latest month and the month before",
    * 12 for "up from the same month last year".

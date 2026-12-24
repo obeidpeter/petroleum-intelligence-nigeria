@@ -6,7 +6,7 @@ import { hasWord, spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
 import { asksYesNo } from '../claims.ts';
-import { isAlike, partOf, type Part } from '../figures.ts';
+import { isAlike, latestOfAll, partOf, type Part } from '../figures.ts';
 import { inWantedUnit } from '../wanted.ts';
 
 /** A measure with its months, and the calculations for it: "average crude and total gas". */
@@ -104,7 +104,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
   const times = isInTurn
     ? new Map(named.map((span, at) => [span, [periods[at] as Span<'period'>]] as const))
     : pairUp(named, periods, q.tokens);
-  const parts = times && partsOf(named, times, ctx);
+  const parts = times && inShared(partsOf(named, times, ctx));
   // "Gas minus gas" has one figure, and nothing to take away from it.
   const isOne = parts?.length === 1 && (minus.length > 0 || !ruledOut.length);
   if (!parts?.length || isOne) return undefined;
@@ -240,6 +240,15 @@ function pairUp(
       ),
     ),
   );
+}
+
+/** "The latest month for which both are available": the same month for all of them, if there is one. */
+function inShared(parts: OwnPart[]): OwnPart[] {
+  const isShared = parts.some(({ periods }) =>
+    periods.some(({ value }) => value.form === 'latest' && value.shared),
+  );
+  const month = isShared && latestOfAll(parts.map(({ view }) => view));
+  return month ? parts.map((part) => ({ ...part, months: [month] })) : parts;
 }
 
 /** Every measure once. An unclear name stands for all that it could mean. */

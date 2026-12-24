@@ -130,7 +130,7 @@ export const openingPhrases: readonly string[] = [
   'look at|up',
   'export|download|print|draft|write|prepare|create|make|generate|compile me|us? a|an|the',
   'summarise|summarize (word)',
-  'one? short|quick|brief|simple|line? briefing|brief|note|summary|sentence|paragraph|report on|about|of|for',
+  'one|a|an|the? short|quick|brief|simple|line? briefing|brief|note|summary|overview|sentence|paragraph|report on|about|of|for',
   'just? a|one? quick|small|simple|short one|question|favour|favor|check|request',
   'one|a question|favour|favor (end)',
   'my question is',

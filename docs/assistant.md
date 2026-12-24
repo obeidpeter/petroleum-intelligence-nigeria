@@ -310,6 +310,7 @@ The site has figures for months. Everything that `taggers/periods/` reads is one
 | "June"                                                        | The most recent June that is over. Several months without a year lie in one year, if they can                         |
 | "last month", "last quarter", "last year"                     | The one before the one that is running today, whether published or not                                                |
 | "latest", "now"                                               | The latest published month                                                                                            |
+| "the latest month for which both are available"               | The latest month in which every figure of the question is published                                                   |
 | "the month before", "a year earlier"                          | Counted from the other time in the question, or from the latest month in "up from a year earlier". Otherwise `unread` |
 | "the last three months", "the past year"                      | The last three or twelve published months                                                                             |
 | "so far this year"                                            | January to the last month that is over                                                                                |
@@ -648,7 +649,7 @@ On 24 December 2026 it got 120 questions that it had never seen. Their writers s
 
 So it seldom misleads, and it refuses more than half of what the site could answer. A refusal lists the pages with the words of the question. 7 of the 27 right refusals said only that no answer was found, and not that the site does not have it.
 
-An earlier round with 130 other questions had 7 wrong answers and did not pass. Their causes were repaired before this one. The wrong answer of this round, and three replies about something else, were repaired after it, so the version in this repository has not been measured again. The questions of both rounds have been read since. They can help with repairs and cannot measure any more.
+An earlier round with 130 other questions had 7 wrong answers and did not pass. Their causes were repaired before this one. The wrong answer of this round, and three replies about something else, were repaired after it. The other 116 replies have kept their titles, but the version in this repository has not been measured with new questions again. The questions of both rounds have been read since. They can help with repairs and cannot measure any more.
 
 ## Check a change
 

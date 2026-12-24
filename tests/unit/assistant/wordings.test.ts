@@ -238,3 +238,24 @@ test('a rule for one branch of the trade, or for an emergency, is not given to a
     who runs shell nigeria => not_covered: who holds an office
   `);
 });
+
+test('the latest month that several figures have in common', () => {
+  checkSame(`
+    Give me oil and gross gas for the latest month for which both are available. = oil and gross gas in August 2026
+    latest month with both oil and gross gas = oil and gross gas in August 2026
+    what is the latest month with figures for both oil and gas flared = oil and gas flared in August 2026
+    oil, gross gas and rigs for the last month where all have a figure = oil, gross gas and rigs in March 2026
+  `);
+  checkReplies(`
+    latest oil and gross gas => answer: November 2026 | August 2026
+    What was crude oil in the latest month for which both are available? => not_covered
+  `);
+});
+
+test('a briefing, a note and an overview are the figure itself', () => {
+  checkSame(`
+    Give me a briefing on crude oil production = crude oil production
+    a short note on crude oil production = crude oil production
+    an overview of gas flaring in 2025 = gas flaring in 2025
+  `);
+});

@@ -91,6 +91,8 @@ function read(q: TaggedQuestion): Request | undefined {
   // "Everything but gas" asks for the others.
   if (measure && !isAsked(measure)) return undefined;
   if (period && !['latest', 'month'].includes(period.value.form)) return undefined;
+  // "The latest month that both have" is about a second figure, which was not read.
+  if (period && 'shared' in period.value) return undefined;
   // "Not in November" is understood only next to another month that is meant instead. "The latest,
   // not November" may be October. "Without yesterday" is no month at all.
   const others = periods.filter((span) => span !== period);
