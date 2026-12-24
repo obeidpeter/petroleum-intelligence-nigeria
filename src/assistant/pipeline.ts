@@ -18,7 +18,7 @@ import type {
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import intentFolders from './intents/index.gen.ts';
-import { afterStatement, firstOf, leftOut } from './intents/parts.ts';
+import { afterStatement, firstOf, halvesOf, leftOut } from './intents/parts.ts';
 import { prose } from './respond/blocks.ts';
 import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
@@ -121,8 +121,12 @@ export function trace(
   /** "I am a student. How much gas was flared in 2025?" Only the question is read. */
   const questionAlone = (q: TaggedQuestion): Draft | undefined => {
     const { said, question } = afterStatement(q) ?? {};
-    const draft = question && read(question).verdict.draft;
-    return draft && draft.kind === 'answer'
+    const draft = question ? read(question).verdict.draft : undefined;
+    // "No figure for June 2026" is about the question as well.
+    const isAbout =
+      draft?.kind === 'answer' ||
+      (draft?.kind === 'not_covered' && draft.query.measures.length > 0);
+    return draft && isAbout
       ? {
           ...draft,
           blocks: [
@@ -131,6 +135,18 @@ export function trace(
           ],
         }
       : undefined;
+  };
+
+  /** "Crude exports and crude production in october": the half that the site has, and the other named. */
+  const oneHalf = (q: TaggedQuestion): Draft | undefined => {
+    for (const { own, dated, other } of halvesOf(q)) {
+      const { draft } = read(dated ?? own).verdict;
+      if (draft?.kind !== 'answer' || !draft.query.measures.length) continue;
+      const rest = read(other).verdict.draft;
+      if (rest?.kind === 'answer' || rest?.kind === 'not_covered')
+        return { ...draft, blocks: [leftOut([other]), ...(draft.blocks ?? [])] };
+    }
+    return undefined;
   };
 
   const { q, candidates, verdict } = read(text);
@@ -147,7 +163,12 @@ export function trace(
       ? tried.query.intent === 'restricted'
       : tried?.query.intent !== 'content' || !hasWord(q.tokens, /^(much|cost|fee)s?$/);
   const isAnswered = tried && !isOpen && isWhole;
-  const alone = isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q));
+  const isAboutFigures = (tried?.query.measures.length ?? 0) > 0;
+  const mayBeHalf =
+    !isAboutFigures && tried?.query.intent !== 'restricted' && spansOf(q, 'measure').length > 0;
+  const alone =
+    (isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q))) ??
+    (mayBeHalf ? oneHalf(q) : undefined);
   const draft =
     alone ??
     (tried && !isOpen

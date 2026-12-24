@@ -3,6 +3,7 @@
 import type { Block, Draft, Question, TaggedQuestion, Token } from '../contract.ts';
 import { prose } from '../respond/blocks.ts';
 import { listOf } from '../respond/words.ts';
+import { namesQuantity } from '../lexicon/roots.ts';
 import { surfaceOf, hasWord } from '../taggers/span.ts';
 
 const joins = /^(and|also|then|plus|but)$/;
@@ -52,36 +53,130 @@ export function firstOf(q: Question): { first: string; others: string[] } | unde
 }
 
 /** What a sentence must not have in it to be left aside: it could say which figure is meant. */
-const narrowing = /^(period|place|unit|operation|polarity)$/;
+const narrowing = /^(period|unit|operation|polarity)$/;
 const limiting =
   /^(without|only|just|except|excluding|including|instead|ignore|forget|not|net|gross)$/;
 /** "By contractor" and "before tax" are no sentences, and limit the question after them. */
 const verbs =
-  /^(is|are|am|was|were|has|have|had|need|want|wants|said|says|heard|read|lost|got|gets?|told|cheated|live|work)$/;
+  /^(is|are|am|was|were|has|have|had|need|want|wan|wants|said|says|heard|read|lost|got|gets?|told|asked|cheated|live|work|works|run|runs|own|owns|study|serve|serving|everywhere|queues?|scarce)$/;
+const scolding = /^(nonsense|rubbish|useless|stupid|fools?|foolish|idiots?|mumu|dumb|yeye)$/;
+/** The state where somebody lives says nothing about what is asked after it. */
+const ofOneself = /^(i|we|my|our)$/;
+/** "My supervisor asked me to find how much …": the question starts without a full stop. */
+const asksFor =
+  /\b(asked|told|sent|want(s|ed)?|need(s|ed)?|like|trying|here) ((me|us|you) )?to (find|know|get|check|ask|confirm|see|learn)( out)?( about)?$/;
+
+/** The words before the last question, and the question. */
+function lastQuestion(q: TaggedQuestion): readonly [Token[], Token[]] | undefined {
+  const { tokens } = q;
+  const at = tokens.findLastIndex(
+    ({ text }, index) =>
+      /^(how|what|which|when|where|who)$/.test(text) &&
+      asksFor.test(
+        tokens
+          .slice(Math.max(0, index - 6), index)
+          .map((token) => token.text)
+          .join(' '),
+      ),
+  );
+  if (at > 0) return [tokens.slice(0, at), tokens.slice(at)];
+  const parts = partsOf(q);
+  const last = parts.pop();
+  const [first] = last ?? [];
+  return last && first && /[.!]/.test(first.gap) && partStart.test(first.text)
+    ? [parts.flat(), last]
+    : undefined;
+}
 
 /**
  * "Fuel is scarce here. How many days of petrol are in stock?" as what is said and what is asked.
  * Undefined when the question leans on what was said, or that could narrow it down.
  */
 export function afterStatement(q: TaggedQuestion): { said: string; question: string } | undefined {
-  const parts = partsOf(q);
-  const last = parts.pop();
-  const [first] = last ?? [];
-  const before = parts.flat();
+  const [before = [], last = []] = lastQuestion(q) ?? [];
   const spans = q.spans.filter(({ tokens }) => before.some(({ index }) => tokens.includes(index)));
-  return first &&
-    before.length &&
-    /[.!]/.test(first.gap) &&
-    partStart.test(first.text) &&
-    !hasWord(last!, /^(it|its|that|this|they|them|their|one|those|there|we|our|us|my|then)$/) &&
-    hasWord(before, verbs) &&
+  const isOwn = hasWord(before, ofOneself);
+  const isNow = (own: readonly number[]) =>
+    own.every((at) => /^(today|now|currently|this|morning|week)$/.test(q.tokens[at]!.text));
+  // "We" are the visitors only when they have spoken of themselves.
+  const leans =
+    hasWord(last, /^(it|its|that|this|they|them|their|one|those|there|then)$/) ||
+    (isOwn && hasWord(last, ofOneself));
+  return before.length &&
+    last.length &&
+    !leans &&
+    (hasWord(before, verbs) || hasWord(before, scolding)) &&
     !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
     !spans.some(
-      ({ type, value }) =>
-        narrowing.test(type) || (type === 'entity' && /^(body|asset|block)$/.test(value.kind)),
+      ({ type, value, optional, tokens }) =>
+        (narrowing.test(type) && !optional && !isNow(tokens)) ||
+        (type === 'place' && !(isOwn && /^(state|town)$/.test(value.kind))) ||
+        (type === 'entity' && /^(body|asset|block)$/.test(value.kind)),
     )
-    ? { said: surfaceIn(q, before), question: surfaceIn(q, last!) }
+    ? { said: surfaceIn(q, before), question: surfaceIn(q, last) }
     : undefined;
+}
+
+/** With these the two halves of a sentence are about each other. */
+const relating =
+  /^(both|compared?|versus|difference|differ|than|ratio|share|percent|percentage|minus|less|plus|total|sum|average|between|each|by|respectively|same|or|not|without|except|excluding|change|growth)$/;
+
+/**
+ * "Price of oil in october, price of petrol too", "crude exports and crude production in october":
+ * the two halves around each "and" or comma, as questions of their own. A time that one half has is
+ * offered for the other: "gas flared and gas reserves in 2025".
+ */
+export function halvesOf(q: TaggedQuestion): { own: string; dated?: string; other: string }[] {
+  const { tokens } = q;
+  if (tokens.length > 40 || hasWord(tokens, relating)) return [];
+  const spansIn = (part: readonly Token[], type: string) =>
+    q.spans.filter(
+      (span) => span.type === type && part.some(({ index }) => span.tokens.includes(index)),
+    );
+  /** "And in July by Shell", "in Ogun State, …": words that may be about both halves. */
+  const limitsBoth = (part: readonly Token[]) =>
+    /^(in|for|from|under|with|at|by|on|to|of|as|per|within|among|if|when)$/.test(
+      part[0]?.text ?? '',
+    ) ||
+    (!partStart.test(part[0]?.text ?? '') &&
+      (spansIn(part, 'place').length > 0 ||
+        spansIn(part, 'entity').some(
+          (span) => span.type === 'entity' && span.value.kind === 'body',
+        )));
+  const timeIn = (part: readonly Token[]) => {
+    const [time, ...more] = spansIn(part, 'period');
+    if (!time || more.length) return undefined;
+    const before = tokens[time.start - 1];
+    const from = before && /^(in|for|on|during)$/.test(before.text) ? time.start - 1 : time.start;
+    return surfaceOf(q, tokens.slice(from, time.end));
+  };
+  const cuts = tokens.filter(
+    ({ index, text, gap }) =>
+      index > 0 &&
+      (joins.test(text) || gap.includes(',')) &&
+      // "Oil and gas fields" are one thing.
+      !(tokens[index - 1]?.text === 'oil' && tokens[index + 1]?.text === 'gas'),
+  );
+  return cuts.slice(0, 4).flatMap(({ index }) => {
+    const left = tokens.slice(0, index);
+    const rest = tokens.slice(index);
+    const right = rest.slice(rest.findIndex(({ text }) => !joins.test(text)));
+    while (/^(too|also|well|as|please)$/.test(right.at(-1)?.text ?? '')) right.pop();
+    // "No, defined" is no second question.
+    const isWord = (part: readonly Token[]) =>
+      part.length < 2 && !['measure', 'topic', 'entity'].some((type) => spansIn(part, type).length);
+    if ([left, right].some((part) => limitsBoth(part) || isWord(part))) return [];
+    const make = (own: readonly Token[], other: readonly Token[]) => {
+      // In "oil and gas revenue" the last word is about both products.
+      if (!own.some(({ text }) => namesQuantity(text))) return [];
+      const time = spansIn(own, 'period').length ? undefined : timeIn(other);
+      const text = surfaceOf(q, own);
+      return [
+        { own: text, ...(time ? { dated: `${text} ${time}` } : {}), other: surfaceOf(q, other) },
+      ];
+    };
+    return [...make(left, right), ...make(right, left)];
+  });
 }
 
 /** Says which questions of a message a reply leaves out. `answered` has the words it is about. */

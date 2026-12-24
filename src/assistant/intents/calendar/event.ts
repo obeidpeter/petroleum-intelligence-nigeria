@@ -72,6 +72,8 @@ export function eventReply(
       : verb && dayInText.test(text) && text.includes(verb.text.replace(/s$/, '')),
   );
   const isPenalty = asksPenalty.test(words);
+  /** "When must I renew, and is there a penalty": the day first. */
+  const isBoth = isPenalty && /\b(when|what (date|day)|deadline)\b/.test(words);
   const penaltyIn = ({ text }: Entity.Event) =>
     sentencesOf(text).find((sentence) => saysPenalty.test(sentence));
   if (isPenalty && !events.every(penaltyIn)) return undefined;
@@ -89,18 +91,19 @@ export function eventReply(
     const { text: when, isPlain } = said.get(event.id)!;
     const who = `${event.appliesTo}.`.replace(/\.\.$/, '.');
     const [label, ...lines] = [
-      ...(isPenalty ? [['', penaltyIn(event)!] as const] : []),
+      ...(isPenalty && !isBoth ? [['', penaltyIn(event)!] as const] : []),
       ...(events.length < 2 && spoken && isPlain ? [['', spoken] as const] : []),
       ...(wantsWho
         ? [['Who it applies to', who] as const, ['When', when] as const]
         : [['When', when] as const, ['Who it applies to', who] as const]),
+      ...(isBoth ? [['If it is late', penaltyIn(event)!] as const] : []),
       ['What it is about', event.text] as const,
     ];
     return [prose(event.title, label![1]), ...lines.map(([name, text]) => prose(name, text))];
   };
   /** The first line has the day too, where the question asks for no other thing. */
   const isOwn = [...said.values()].some((it) => it.isOwn);
-  const isOther = isPenalty || wantsWho || (spoken !== undefined && !isOwn);
+  const isOther = (isPenalty && !isBoth) || wantsWho || (spoken !== undefined && !isOwn);
   const lines = events.map(({ id, title }) => ({ title, day: isOther ? undefined : said.get(id) }));
   const titles = events.map(({ title }) => title);
   // "The annual report for 2026": the year that the deadline was worked out for.
