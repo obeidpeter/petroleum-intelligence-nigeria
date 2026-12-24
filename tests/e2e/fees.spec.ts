@@ -15,6 +15,10 @@ const all = tables.flatMap(({ id, authority, rows }) =>
 );
 const shortName = (authority: string) => /\(([^()]+)\)$/.exec(authority)?.[1] ?? authority;
 
+/** A processing or service charge stands in the row of its fee. */
+const isCharge = ({ id }: { id: string }) => /-(processing|service-charge)$/.test(id);
+const shown = all.filter((row) => !isCharge(row));
+
 /** The authority with the fewest fees, and one of its fees. */
 const [fee] = [...tables]
   .sort((a, b) => a.rows.length - b.rows.length)
@@ -22,11 +26,11 @@ const [fee] = [...tables]
     all.filter(({ place }) => rows.some((row) => place === `${id}-${row.id}`)),
   );
 if (!fee) throw new Error('No fees on record');
-const own = all.filter(({ authority }) => authority === fee.authority);
+const own = shown.filter(({ authority }) => authority === fee.authority);
 
 /** An amount that some fees have and most do not. */
 const amount = all.find((row) => row.amount && row.amount >= 100_000)?.amount ?? 0;
-const withAmount = all.filter((row) => row.amount === amount);
+const withAmount = shown.filter((row) => row.amount === amount);
 
 const rows = (page: Page) => page.locator('#fees tbody tr[id]');
 const row = (page: Page, place: string) => page.locator(`tr[id="${place}"]`);
@@ -36,10 +40,10 @@ const count = (page: Page) => page.locator('.live-form [role="status"]');
 
 test('an amount from an invoice finds its fees, and the link to one marks it', async ({ page }) => {
   await page.goto('/business/fees');
-  await expect(rows(page)).toHaveCount(all.length);
+  await expect(rows(page)).toHaveCount(shown.length);
   await islandsAreReady(page);
   await words(page).pressSequentially(amount.toLocaleString('en-GB'));
-  await expect(count(page)).toHaveText(new RegExp(`^\\d+ of ${all.length} fees$`));
+  await expect(count(page)).toHaveText(new RegExp(`^\\d+ of ${shown.length} fees$`));
   for (const { place } of withAmount) await expect(row(page, place)).toBeVisible();
   await expectNoSidewaysScrolling(page);
 
@@ -57,6 +61,15 @@ test('an amount from an invoice finds its fees, and the link to one marks it', a
   await expect(row(page, place)).not.toHaveCSS('box-shadow', before);
 });
 
+test('the address of a processing fee marks the row of its fee', async ({ page }) => {
+  const charge = all.find((item) => item.place.endsWith('-processing'));
+  if (!charge) throw new Error('No processing fee on record');
+  await page.goto(`/business/fees#${charge.place}`);
+  const own = row(page, charge.place.replace(/-processing$/, ''));
+  await expect(own).toBeInViewport();
+  await expect(own).not.toHaveCSS('box-shadow', 'none');
+});
+
 test('an authority can be chosen with the keyboard, and one link undoes it', async ({ page }) => {
   await page.goto('/business/fees');
   await islandsAreReady(page);
@@ -69,7 +82,7 @@ test('an authority can be chosen with the keyboard, and one link undoes it', asy
     `/business/fees?authority=${shortName(fee.authority).toLowerCase()}`,
   );
   await page.getByRole('link', { name: 'Clear the filters' }).click();
-  await expect(rows(page)).toHaveCount(all.length);
+  await expect(rows(page)).toHaveCount(shown.length);
 });
 
 test('the businesses that pay a fee open below it, and Back returns to the same list', async ({
@@ -82,10 +95,10 @@ test('the businesses that pay a fee open below it, and Back returns to the same 
   const link = fold.getByRole('link').first();
   const name = (await link.innerText()).trim();
   await words(page).fill(name);
-  await expect(count(page)).toHaveText(new RegExp(` of ${all.length} fees$`));
+  await expect(count(page)).toHaveText(new RegExp(` of ${shown.length} fees$`));
   const found = await rows(page).count();
-  expect(found).toBeLessThan(all.length);
-  const payers = rows(page).first().locator('td').last();
+  expect(found).toBeLessThan(shown.length);
+  const payers = rows(page).first().locator('.cost-table-source');
   if (await payers.locator('summary').count()) await payers.locator('summary').click();
   await payers.getByRole('link').first().click();
   await expect(page).toHaveURL(/\/business(\/[a-z-]+)?$/);

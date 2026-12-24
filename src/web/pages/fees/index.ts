@@ -18,7 +18,7 @@ function load({ site, query }: PageRequest): FeesProps {
   const chosen = options.find(({ id }) => id === authority);
 
   const all = feesOf(site);
-  const { found: matches, readAs } = q ? matching(all, q) : { found: all };
+  const { found: matches, readAs, meant } = q ? matching(all, q) : { found: all };
   const found = matches.filter(
     ({ schedule }) => !chosen || shortName(schedule.authority) === chosen.name,
   );
@@ -29,6 +29,9 @@ function load({ site, query }: PageRequest): FeesProps {
     options,
     notices,
     readAs: found.length ? readAs : undefined,
+    meant: site.routes
+      .filter(({ name }) => meant?.includes(name))
+      .map(({ id, name }) => ({ to: `business/${id}`, label: name })),
     count: found.length,
     total: all.length,
     elsewhere: matches.length - found.length,
@@ -36,7 +39,7 @@ function load({ site, query }: PageRequest): FeesProps {
     schedules: toSchedules(found).map((schedule) => ({
       ...schedule,
       authority: authorityOf(site, schedule.authority),
-      whole: site.get('fees', schedule.id).rows.length,
+      whole: all.filter((item) => item.schedule.id === schedule.id).length,
       document: listedSource(site, { source: schedule.source }),
       gaps: site.get('sources', schedule.source).gaps,
     })),

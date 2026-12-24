@@ -23,6 +23,14 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   'map/refinery': ['refinery list', 'refineries in Nigeria'],
   'map/depot': ['tank farm'],
 
+  'fees/cac-fees-2025': [
+    'company registration',
+    'register a company',
+    'registering a company',
+    'business registration',
+    'register a business',
+  ],
+
   'business/filling-station': [
     'petrol station licence',
     'petrol licence',
@@ -43,6 +51,7 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
     'cooking gas licence',
     'gas shop',
     'gas cylinder business',
+    'cylinder business',
     'gas retail',
     'LPG licence',
   ],

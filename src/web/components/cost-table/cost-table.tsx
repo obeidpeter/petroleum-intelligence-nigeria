@@ -54,59 +54,72 @@ export const CostTable = ({
   heads = ['Cost', 'Amount', 'Where it comes from'],
   groups,
   linked = false,
-}: Props) => (
-  // On a phone the rows become blocks. A block has no role of a table row, so they are written out.
-  <table class="cost-table" role="table">
-    <caption class="sr">{caption}</caption>
-    <thead role="rowgroup">
-      <tr role="row">
-        {heads.map((head, index) => (
-          <th scope="col" role="columnheader" class={index === 1 ? 'num' : undefined} key={head}>
-            {head}
-          </th>
-        ))}
-      </tr>
-    </thead>
-    {groups.map(({ id, title, rows, sum }) => (
-      <tbody role="rowgroup" key={id}>
-        {title && (
-          <tr role="row" class="cost-table-group">
-            <th scope="rowgroup" role="rowheader" colspan={3}>
-              {title}
+}: Props) => {
+  const hasNotes = groups.some(({ rows }) => rows.some(({ note }) => note));
+  // The rows are grids, so that a note stands below its cost and is no part of the name of the row.
+  // A grid has no role of a table row, so the roles are written out.
+  return (
+    <table class="cost-table" role="table">
+      <caption class="sr">{caption}</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          {heads.map((head, index) => (
+            <th scope="col" role="columnheader" class={index === 1 ? 'num' : undefined} key={head}>
+              {head}
             </th>
-          </tr>
-        )}
-        {rows.map((row) => (
-          <tr role="row" id={linked ? row.id : undefined} key={row.id}>
-            <th scope="row" role="rowheader">
-              <span class="cost-table-label">{row.label}</span>
-              {row.note && <small>{row.note}</small>}
+          ))}
+          {hasNotes && (
+            <th scope="col" role="columnheader" class="cost-table-note">
+              Note
             </th>
-            <td role="cell" class="num">
-              <Value {...row} />
-            </td>
-            <td role="cell" class="cost-table-source">
-              {row.source}
-            </td>
-          </tr>
-        ))}
-        {sum && (
-          <tr role="row" class="cost-table-sum">
-            <th scope="row" role="rowheader">
-              <span class="cost-table-label">{sum.label}</span>
-            </th>
-            <td role="cell" class="num">
-              <Totals totals={sum.totals} />
-            </td>
-            <td role="cell" class="cost-table-says">
-              {sum.says}
-            </td>
-          </tr>
-        )}
-      </tbody>
-    ))}
-  </table>
-);
+          )}
+        </tr>
+      </thead>
+      {groups.map(({ id, title, rows, sum }) => (
+        <tbody role="rowgroup" key={id}>
+          {title && (
+            <tr role="row" class="cost-table-group">
+              <th scope="rowgroup" role="rowheader" colspan={hasNotes ? 4 : 3}>
+                {title}
+              </th>
+            </tr>
+          )}
+          {rows.map((row) => (
+            <tr role="row" id={linked ? row.id : undefined} key={row.id}>
+              <th scope="row" role="rowheader">
+                <span class="cost-table-label">{row.label}</span>
+              </th>
+              <td role="cell" class="num">
+                <Value {...row} />
+              </td>
+              <td role="cell" class="cost-table-source">
+                {row.source}
+              </td>
+              {row.note && (
+                <td role="cell" class="cost-table-note">
+                  {row.note}
+                </td>
+              )}
+            </tr>
+          ))}
+          {sum && (
+            <tr role="row" class="cost-table-sum">
+              <th scope="row" role="rowheader">
+                <span class="cost-table-label">{sum.label}</span>
+              </th>
+              <td role="cell" class="num">
+                <Totals totals={sum.totals} />
+              </td>
+              <td role="cell" class="cost-table-says">
+                {sum.says}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      ))}
+    </table>
+  );
+};
 
 const Value = ({ amount, per }: CostRow) => {
   if (typeof amount === 'object' && !isMoney(amount)) return <>{amount.field}</>;

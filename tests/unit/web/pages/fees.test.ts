@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatMoney } from '../../../../src/shared/format.ts';
 import type { Entity } from '../../../../src/shared/types.ts';
+import { toWords } from '../../../../src/web/lib/fees.ts';
 import { matching } from '../../../../src/web/pages/fees/matching.ts';
 import { openSite, type Element, type Page } from '../site.ts';
 
@@ -18,6 +19,21 @@ const shortName = ({ authority }: Table) => /\(([^()]+)\)$/.exec(authority)?.[1]
 
 const open = (query: Record<string, string> = {}) =>
   site.open(`/business/fees?${new URLSearchParams(query).toString()}`);
+
+/** The fee that a processing or service charge is paid with. A row shows both. */
+const feeOf = ({ rows }: Table, { id }: Row) =>
+  rows.find(
+    (row) =>
+      `${row.id}-processing` === id ||
+      (row.id.replace(/-fee$/, '-service-charge') === id && row.id !== id),
+  );
+const chargeOf = (table: Table, row: Row) =>
+  table.rows.find((other) => feeOf(table, other) === row);
+const fees = all.filter(({ table, row }) => !feeOf(table, row));
+/** The place of the row on the page that has this row of a schedule. */
+const shownAt = ({ table, row }: { table: Table; row: Row }) =>
+  placeOf(table, feeOf(table, row) ?? row);
+
 const rows = (page: Page): Element[] => page.all('#fees tbody tr[id]');
 const places = (page: Page) => rows(page).map(({ attribs }) => attribs['id'] ?? '');
 const count = (page: Page) => page.text('.live-form [role="status"]');
@@ -35,18 +51,54 @@ const namedBy = ({ costs, permits }: Entity.Route) =>
 
 test('every fee is there once, with its amount, its words, its place and its note', async () => {
   const page = await open();
-  assert.deepEqual(places(page).sort(), all.map(({ table, row }) => placeOf(table, row)).sort());
-  assert.equal(count(page), `${all.length} fees`);
-  for (const { table, row } of all) {
+  assert.deepEqual(places(page).sort(), fees.map(({ table, row }) => placeOf(table, row)).sort());
+  assert.equal(count(page), `${fees.length} fees`);
+  for (const { table, row } of fees) {
     const element = page.one(`tr[id="${placeOf(table, row)}"]`);
     const link = page.one('th a', element);
     assert.equal(page.text(link), row.item);
     assert.equal(link.attribs['href'], `#${placeOf(table, row)}`);
     const amount = page.text(page.one('td.num', element));
     if (row.amount) assert.ok(amount.startsWith(formatMoney(row.amount, row.currency)), row.id);
-    // Whatever the schedule adds to the amount is there in its own words.
-    if (!/^\D*[\d,.]+$/.test(row.printed)) assert.ok(amount.includes(row.printed), row.printed);
     if (row.note) assert.ok(page.text(element).includes(row.note), row.note);
+  }
+});
+
+test('whatever the schedule adds to an amount is there, and nothing is there twice', async () => {
+  const page = await open();
+  const wordsOf = (text: string) => new Set(toWords(text.replaceAll('liter', 'litre')));
+  const small = wordsOf('for each every per a an of the p annum attract subsequently ngn usd');
+  for (const { table, row } of all) {
+    const place = page.one(`[id="${placeOf(table, row)}"]`);
+    // The words of two cells have no space between them here.
+    const shown = [place, ...page.all('*', place)].flatMap((part) => [...wordsOf(page.text(part))]);
+    for (const word of wordsOf(row.printed))
+      assert.ok(
+        small.has(word) || shown.some((own) => own.startsWith(word)),
+        `${row.printed}: ${word}`,
+      );
+  }
+  for (const { table, row } of fees) {
+    const cell = page.text(page.one(`tr[id="${placeOf(table, row)}"] td.num`));
+    if (row.amount && row.per && !chargeOf(table, row))
+      assert.equal(cell.split(formatMoney(row.amount, row.currency)).length, 2, cell);
+  }
+});
+
+test('the schedules stand above the fees, each with the number that the filters leave', async () => {
+  for (const query of [{}, { q: 'registration' }]) {
+    const page = await open(query);
+    const links = page.all('.fees-schedules li');
+    assert.ok(links.length > 1);
+    assert.deepEqual(
+      links.map((item) => page.one('a', item).attribs['href']),
+      page.all('#fees section').map(({ attribs }) => `#${attribs['id']}`),
+    );
+    for (const item of links) {
+      const id = page.one('a', item).attribs['href']?.slice(1);
+      const own = page.all(`section[id="${id}"] tbody tr[id]`).length;
+      assert.equal(/\d+$/.exec(page.text(item))?.[0], String(own));
+    }
   }
 });
 
@@ -55,11 +107,12 @@ test('each schedule says who set it, whether it is in force, and where to read a
   for (const table of tables) {
     const section = page.one(`section[id="${table.id}"]`);
     const text = page.text(section);
+    const own = fees.filter((fee) => fee.table === table);
     assert.equal(page.text(page.one('h2', section)), table.title);
     assert.ok(text.includes(table.authority.replace(/ \([^()]+\)$/, '')), table.id);
     assert.equal(/In force since \d/.test(text), table.status === 'in-force', table.id);
     assert.equal(text.includes('The start date is not confirmed.'), table.status !== 'in-force');
-    assert.match(text, new RegExp(`${table.rows.length} fees, not the whole schedule`));
+    assert.match(text, new RegExp(`${own.length} fees, not the whole schedule`));
     const { url } = sources.find(({ id }) => id === table.source) ?? {};
     assert.equal(page.all(`aside a[href="${url}"]`, section).length, 1);
     assert.equal(page.all(`#documents a[href="${url}"]`).length, 1);
@@ -90,9 +143,9 @@ test('every business that names a fee is beside it, with a link', async () => {
   const page = await open();
   for (const { table, row } of all) {
     const place = placeOf(table, row);
-    const element = page.one(`tr[id="${place}"]`);
+    const element = page.one(`tr[id="${shownAt({ table, row })}"]`);
     const payers = routes.filter((route) => namedBy(route).has(place));
-    const links = page.all('td:last-child a', element).map(({ attribs }) => attribs['href']);
+    const links = page.all('.cost-table-source a', element).map(({ attribs }) => attribs['href']);
     if (payers.length === routes.length) assert.deepEqual(links, ['/business'], place);
     else
       for (const { id } of payers) assert.ok(links.includes(`/business/${id}`), `${place} ${id}`);
@@ -100,20 +153,22 @@ test('every business that names a fee is beside it, with a link', async () => {
   }
 });
 
-test('a fee with a processing fee says what both come to', async () => {
+test('a processing fee stands with its fee, and its address leads there', async () => {
   const page = await open();
-  const pairs = all.filter(({ row }) => row.id.endsWith('-processing'));
-  assert.ok(pairs.length > 0);
-  for (const { table, row: charge } of pairs) {
-    const row = table.rows.find(({ id }) => `${id}-processing` === charge.id);
-    if (!row) continue;
-    const text = page.text(page.one(`tr[id="${placeOf(table, row)}"] th`));
-    const isSum = row.currency === charge.currency && !row.per && !charge.per;
+  const pairs = all.flatMap(({ table, row }) => {
+    const charge = chargeOf(table, row);
+    return charge ? [{ table, row, charge }] : [];
+  });
+  assert.ok(pairs.length > 10);
+  for (const { table, row, charge } of pairs) {
+    const element = page.one(`tr[id="${placeOf(table, row)}"]`);
+    const own = page.text(page.one(`[id="${placeOf(table, charge)}"]`, element));
+    assert.ok(own.includes(formatMoney(charge.amount ?? 0, charge.currency)), own);
+    assert.match(own, /, (processing fee|application fee|service charge)/);
+    const isSum = row.currency === charge.currency && row.per === charge.per;
     const sum = formatMoney((row.amount ?? 0) + (charge.amount ?? 0), row.currency);
-    assert.ok(
-      text.includes(isSum ? `it comes to ${sum}.` : 'A processing fee is paid with it.'),
-      text,
-    );
+    if (isSum) assert.ok(page.text(element).includes(`it comes to ${sum}`), sum);
+    else assert.doesNotMatch(page.text(element), /it comes to/);
   }
 });
 
@@ -140,8 +195,8 @@ test('an amount finds the fees with it, however it is written', async () => {
       ].map(async (words) => places(await open({ q: words }))),
     );
     for (const list of found) assert.deepEqual(list, found[0], String(amount));
-    for (const { table, row } of expected)
-      assert.ok(found[0]?.includes(placeOf(table, row)), `${amount} does not find ${row.id}`);
+    for (const fee of expected)
+      assert.ok(found[0]?.includes(shownAt(fee)), `${amount} does not find ${fee.row.id}`);
     // A row with another amount is there only because it names this one, as a sum or in its words.
     const page = await open({ q: String(amount) });
     for (const row of rows(page))
@@ -156,33 +211,77 @@ test('the name of every fee finds it', async () => {
   for (const { table, row } of all) {
     const page = await open({ q: row.item });
     assert.deepEqual(page.all('[data-notices] > *'), [], row.item);
-    assert.ok(places(page).includes(placeOf(table, row)), row.item);
+    assert.ok(places(page).includes(shownAt({ table, row })), row.item);
   }
 });
 
 test('the name of a business finds everything that it pays', async () => {
   for (const route of routes) {
     const found = places(await open({ q: route.name.toLowerCase() }));
-    for (const place of namedBy(route)) assert.ok(found.includes(place), `${route.id}: ${place}`);
+    for (const fee of all)
+      if (namedBy(route).has(placeOf(fee.table, fee.row)))
+        assert.ok(found.includes(shownAt(fee)), `${route.id}: ${fee.row.id}`);
   }
 });
 
+test('what people call a business finds everything that it pays, and says which one', async () => {
+  for (const route of routes) {
+    const paid = all.filter(({ table, row }) => namedBy(route).has(placeOf(table, row)));
+    for (const alias of route.aliases) {
+      const page = await open({ q: alias });
+      for (const fee of paid)
+        assert.ok(places(page).includes(shownAt(fee)), `${alias}: ${fee.row.id}`);
+      if (alias.toLowerCase() !== route.name.toLowerCase())
+        assert.ok(page.all(`.fees-hint a[href="/business/${route.id}"]`).length, alias);
+    }
+  }
+});
+
+test('everyday words find the fees of a business, and those of a company', async () => {
+  const paidBy = {
+    'filling-station': ['petrol station', 'fuel'],
+    'lpg-distribution': ['cooking gas', 'cylinder'],
+    'petroleum-haulage': ['tanker', 'tanker licence'],
+  };
+  for (const [id, list] of Object.entries(paidBy)) {
+    const route = routes.find((item) => item.id === id);
+    assert.ok(route);
+    for (const q of list) {
+      const found = places(await open({ q }));
+      const paid = all.filter(({ table, row }) => namedBy(route).has(placeOf(table, row)));
+      assert.ok(paid.length > 0);
+      for (const fee of paid) assert.ok(found.includes(shownAt(fee)), `${q}: ${fee.row.id}`);
+    }
+  }
+  const cac = all.filter(({ table }) => shortName(table) === 'CAC');
+  for (const q of ['company registration', 'register a company'])
+    for (const fee of cac) assert.ok(places(await open({ q })).includes(shownAt(fee)), q);
+});
+
 test('a word that a fee has does not bring the fees of a business with it in the name', () => {
-  const calibration = { words: new Set(['tank', 'calibration']), payers: ['Filling station'] };
+  const calibration = {
+    words: new Set(['tank', 'calibration']),
+    payers: [{ name: 'Filling station', others: ['petrol station'] }],
+    others: [],
+  };
   const reservation = {
     words: new Set(['name', 'reservation']),
-    payers: ['Testing and calibration'],
+    payers: [{ name: 'Testing and calibration', others: ['calibration company'] }],
+    others: ['book a name'],
   };
   const items = [calibration, reservation];
   assert.deepEqual(matching(items, 'calibration').found, [calibration]);
   assert.deepEqual(matching(items, 'testing and calibration').found, [reservation]);
   assert.deepEqual(matching(items, 'testing').found, [reservation]);
   assert.deepEqual(matching(items, 'station fees').found, [calibration]);
+  assert.deepEqual(matching(items, 'petrol station').meant, ['Filling station']);
+  assert.deepEqual(matching(items, 'filling station').meant, undefined);
+  assert.deepEqual(matching(items, 'book a name').found, [reservation]);
 });
 
 test('a number is not the beginning of a longer one, unless nothing else fits', () => {
-  const small = { words: new Set(['100000']), payers: [] };
-  const large = { words: new Set(['1000000']), payers: [] };
+  const small = { words: new Set(['100000']), payers: [], others: [] };
+  const large = { words: new Set(['1000000']), payers: [], others: [] };
   assert.deepEqual(matching([small, large], '100,000').found, [small]);
   assert.deepEqual(matching([small, large], '10000').found, [small, large]);
   assert.deepEqual(matching([small, large], '99').found, []);
@@ -195,19 +294,19 @@ test('a corrected spelling is said', async () => {
 });
 
 test('words that every fee has leave all of them', async () => {
-  assert.equal(count(await open({ q: 'fees' })), `${all.length} of ${all.length} fees`);
+  assert.equal(count(await open({ q: 'fees' })), `${fees.length} of ${fees.length} fees`);
 });
 
 test('an authority leaves only its own fees, and both filters work together', async () => {
   for (const name of new Set(tables.map(shortName))) {
-    const own = all.filter(({ table }) => shortName(table) === name);
+    const own = fees.filter(({ table }) => shortName(table) === name);
     const page = await open({ authority: name.toLowerCase() });
     assert.deepEqual(
       places(page).sort(),
       own.map(({ table, row }) => placeOf(table, row)).sort(),
       name,
     );
-    assert.equal(count(page), `${own.length} of ${all.length} fees`);
+    assert.equal(count(page), `${own.length} of ${fees.length} fees`);
     assert.ok(page.text('option[selected]').startsWith(name));
 
     const [first] = own;
@@ -244,7 +343,7 @@ test('words that only another authority has lead to it', async () => {
 test('an authority without fees here gets a notice, and all fees', async () => {
   const page = await open({ authority: 'opec' });
   assert.match(page.text('[data-notice-about="authority"]'), /“opec”.*“All authorities”/);
-  assert.equal(rows(page).length, all.length);
+  assert.equal(rows(page).length, fees.length);
 });
 
 test('a fee without a single amount shows the words of the schedule', async () => {
