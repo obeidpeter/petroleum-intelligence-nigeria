@@ -141,7 +141,7 @@ const notes: Readonly<Record<string, ComponentChildren>> = {
   'petrol-supply': 'from imports and refineries in Nigeria',
   'petrol-stock-days': (
     <>
-      <SiteLink to="glossary/stock-days">how long it would last</SiteLink>
+      how long <SiteLink to="glossary/stock-days">the stock</SiteLink> would last
     </>
   ),
   'price-crude': (

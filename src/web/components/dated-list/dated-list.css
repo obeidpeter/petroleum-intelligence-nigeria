@@ -45,6 +45,7 @@
 .dated-list-important .dated-list-title {
   font-weight: 600;
 }
+.dated-list-title > a,
 .dated-list-about a {
   display: inline-block;
   padding-block: 4px;
@@ -56,6 +57,13 @@
   margin-top: var(--s2);
   border-top: 0;
 }
+/* the letters are smaller there, so a line needs more room for a finger */
+@media (max-width: 44.999em), (pointer: coarse) {
+  .side .dated-list-title > a {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
 .side .dated-list > li {
   grid-template-columns: minmax(0, 1fr);
   padding-block: 8px;
@@ -64,6 +72,7 @@
   font-weight: 600;
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  .dated-list-title > a,
   .dated-list-about a {
     padding-block: 12px;
     margin-block: -12px;

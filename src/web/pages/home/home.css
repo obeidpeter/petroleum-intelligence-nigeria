@@ -54,12 +54,12 @@
     margin-block: -13px;
   }
   /* The two links can stand one below the other, so each grows away from the other. */
-  .home-source a {
-    padding-block: 13px 2px;
-    margin-block: -13px -2px;
+  .home-source .source > a {
+    padding-block: 26px 2px;
+    margin-block: -26px -2px;
   }
   .home-source > a {
-    padding-block: 2px 13px;
-    margin-block: -2px -13px;
+    padding-block: 2px 26px;
+    margin-block: -2px -26px;
   }
 }

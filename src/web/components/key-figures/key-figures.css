@@ -113,6 +113,10 @@
     padding-block: 11px 2px;
     margin-block: -11px -2px;
   }
+  .key-figures-name > a:only-child {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
   /* above the month in the cell below it, which holds no link in its first line */
   .key-figures-name small a {
     position: relative;
