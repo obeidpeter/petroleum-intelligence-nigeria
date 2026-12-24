@@ -42,6 +42,8 @@ export function linkToRecord(
   }
   if (kind === 'measure') {
     const measure = ctx.measures.get(id)?.measure;
+    // Without a page of its own, see linksFor() in index.ts.
+    if (measure?.formula) return undefined;
     return measure && { label: `See ${nameInText(measure)} by month`, to: `explore/${id}` };
   }
   const [name, to] = [nameFor(`${kind}/${id}`, ctx), linkTo(kind, id)];

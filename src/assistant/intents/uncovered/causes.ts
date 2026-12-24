@@ -7,6 +7,7 @@ import {
   formatPeriod,
   formatPeriods,
   periodRange,
+  spanName,
 } from '../../../shared/periods.ts';
 import type {
   Calculation,
@@ -41,6 +42,8 @@ import {
 import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 
+type Pair = readonly [readonly string[], readonly string[]];
+
 /** A change that the question names, with every word of the question taken into account. */
 export interface ChangeAsked {
   view: SeriesView;
@@ -54,7 +57,7 @@ export interface ChangeAsked {
   /** Which way "low" or "high" leans. */
   level?: 'up' | 'down';
   /** "From 2024 to 2025": the averages are compared, and no single months. */
-  years?: readonly [string, string];
+  spans?: Pair;
   /** Set for a whole year, which can also be compared with the year before. */
   year?: string;
   /** The question names no month. */
@@ -110,7 +113,7 @@ export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undef
   );
   if (account(q, { uses, words }).blocking.length) return undefined;
 
-  const years = yearsOf(periods, q);
+  const spans = spansOfTime(periods, q);
   const ends = monthsOf(periods, operations, view);
   if (!ends) return undefined;
   const claim = operations.flatMap(({ value }) => value.direction ?? [])[0];
@@ -119,7 +122,7 @@ export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undef
     periods.length === 2;
   // In "lower in June than in May", June is what was low.
   const [first = '', second = ''] = periods.map(({ value }) =>
-    value.form === 'month' ? value.month : yearIn(value),
+    value.form === 'month' ? value.month : value.form === 'span' ? value.from : '',
   );
   const isTurned = isComparison && first < second;
   const level = q.tokens.flatMap(({ text: word }) => levels.get(word) ?? [])[0];
@@ -132,7 +135,7 @@ export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undef
     ...(level ? { level } : {}),
     isComparison,
     ...(year ? { year } : {}),
-    ...(years ? { years } : {}),
+    ...(spans ? { spans } : {}),
     isOpen: !periods.length,
     uses,
     words,
@@ -142,22 +145,30 @@ export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undef
 const yearIn = (value: PeriodValue | undefined) =>
   value?.form === 'span' ? /^20\d\d$/.exec(value.label ?? '')?.[0] : undefined;
 
-/** Two years, in order: "from 2024 to 2025", "higher in 2025 than in 2024", "higher in 2025". */
-function yearsOf(
+/**
+ * Two years, halves or quarters, in order, each as its months: "from 2024 to 2025", "lower in Q3 than
+ * in Q2", "higher in 2025".
+ */
+function spansOfTime(
   [one, other]: readonly Span<'period'>[],
   { tokens }: TaggedQuestion,
-): [string, string] | undefined {
-  const only = other ? undefined : yearIn(one?.value);
-  if (only && hasWord(tokens, /^(higher|lower|more|less)$/))
-    return [String(Number(only) - 1), only];
+): Pair | undefined {
+  const year = other ? undefined : yearIn(one?.value);
+  if (year && hasWord(tokens, /^(higher|lower|more|less)$/))
+    return [monthsOfYear(Number(year) - 1), monthsOfYear(year)];
   const ends = other
     ? [one?.value, other.value]
     : one?.value.form === 'span'
       ? (one.value.ends ?? [])
       : [];
-  const [first, second] = ends.map(yearIn).toSorted();
-  return first && second && first !== second ? [first, second] : undefined;
+  const [first, second] = ends
+    .map((value) => (value?.form === 'span' ? periodRange(value.from, value.to) : []))
+    .toSorted((a, b) => ((a[0] ?? '') < (b[0] ?? '') ? -1 : 1));
+  const isPair = first && second && first.length > 1 && first.length === second.length;
+  return isPair && first[0] !== second[0] ? [first, second] : undefined;
 }
+
+const monthsOfYear = (year: number | string) => periodRange(`${year}-01`, `${year}-12`);
 
 /** The two months between which it changed. */
 function monthsOf(
@@ -165,6 +176,9 @@ function monthsOf(
   operations: readonly Span<'operation'>[],
   view: SeriesView,
 ): { from: string; to: string } | undefined {
+  const sizes = periods.map(({ value }) => monthsAskedFor(value, view).length);
+  // "Why is 2025 higher than last month"
+  if (new Set(sizes).size > 1) return undefined;
   const months = periods.flatMap(({ value }) => monthsAskedFor(value, view));
   const { latest = '' } = view;
   const [first, last] = [months.toSorted()[0], months.toSorted().at(-1)];
@@ -193,9 +207,9 @@ const denials = {
 };
 
 export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
-  const { view, from, to, years, claimed, level, isComparison, isOpen } = asked;
+  const { view, from, to, spans, claimed, level, isComparison, isOpen } = asked;
   const { measure } = view;
-  const spans = years?.map((year) => periodRange(`${year}-01`, `${year}-12`));
+  const names = spans?.map(spanName);
   const [earlier, later] = (spans?.map((months) => mean(view, months)) ?? [
     point(view, from),
     point(view, to),
@@ -209,8 +223,8 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
     periods: spans?.flat() ?? [from, to],
     entities: [],
   };
-  const name = `${years ? 'the average of ' : ''}${measureInText(measure)}`;
-  const time = years?.join(' to ') ?? fromTo(from, to);
+  const name = `${names ? 'the average of ' : ''}${measureInText(measure)}`;
+  const time = names?.join(' to ') ?? fromTo(from, to);
   const reading = `Why ${name} changed from ${time}${isOpen ? ', the latest published month' : ''}.`;
   const refused = {
     kind: 'not_covered',
@@ -222,7 +236,7 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
   if (change.value === null || !direction)
     return {
       ...refused,
-      title: `No ${years ? '' : 'figure for '}${name.replace('the ', '')} ${years ? `for ${earlier.value === null ? years[0] : years[1]}` : `in ${formatPeriods(change.missing)}`}`,
+      title: `No ${names ? '' : 'figure for '}${name.replace('the ', '')} ${names ? `for ${earlier.value === null ? names[0] : names[1]}` : `in ${formatPeriods(change.missing)}`}`,
       blocks: [
         prose(
           'Why',
@@ -231,19 +245,19 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
       ],
     };
 
-  const isNext = !years && addMonths(from, 1) === to;
+  const isNext = !names && addMonths(from, 1) === to;
   const place = isNext ? `in ${formatPeriod(to)}` : `from ${time}`;
   const said = `${capital(name)} ${verbs[direction]} ${place}`;
   // "2026" is January to November as long as December is not published.
   const [first, second] = [earlier, later].map(({ missing, used }, index) =>
-    years && !missing.length ? years[index] : formatPeriods(used),
+    names && !missing.length ? names[index] : formatPeriods(used),
   );
   const happened = [
     prose(
       'What happened',
-      `From ${years ? 'an average of ' : ''}${textOf(earlier)} in ${first} to ${textOf(later)} in ${second}: ${changeText(change)}.${years ? '' : extremeNote(asked)}`,
+      `From ${names ? 'an average of ' : ''}${textOf(earlier)} in ${first} to ${textOf(later)} in ${second}: ${changeText(change)}.${names ? '' : extremeNote(asked)}`,
     ),
-    ...(years ? [] : [...perDay(asked, direction), ...yearly(asked)]),
+    ...(names ? [] : [...perDay(asked, direction), ...yearly(asked)]),
   ];
   const note = isNext ? view.points.get(to)?.note : undefined;
   const isWrong = claimed !== undefined && claimed !== direction;
@@ -258,11 +272,11 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
       blocks: [prose('What the records say', note), ...happened],
       results: [change],
     };
-  const denial = claimed && denials[claimed][isComparison && !years ? 'comparison' : 'change'];
+  const denial = claimed && denials[claimed][isComparison && !names ? 'comparison' : 'change'];
   return {
     ...refused,
     title: isWrong
-      ? isComparison && !years
+      ? isComparison && !names
         ? `${capital(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}. It ${verbs[direction]}`
         : `${capital(name)} ${denial} ${place}. It ${verbs[direction]}`
       : level && level !== direction

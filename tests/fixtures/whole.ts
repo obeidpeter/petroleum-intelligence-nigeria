@@ -13,10 +13,12 @@ const names =
     ' ',
   );
 
-/** The figures of a measure in a month, a year or "2025-01..2025-06", in the order of the months. */
+/** The figures of a measure, by month: "2025-01", "2025", "2025-01..2025-06", "latest" or "ever". */
 function figuresOf(id: string, time: string): [month: string, value: number][] {
   const [from = '', to = from] = time.split('..');
-  const own = [...(facts.measures[id]?.values ?? [])].filter(
+  const all = [...(facts.measures[id]?.values ?? [])];
+  if (time === 'latest') return all.slice(-1);
+  const own = all.filter(
     ([month]) => time === 'ever' || (month >= from && month.slice(0, to.length) <= to),
   );
   assert.ok(own.length, `data/ has nothing for ${id} in ${time}`);

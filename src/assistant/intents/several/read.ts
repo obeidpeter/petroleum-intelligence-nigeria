@@ -103,9 +103,11 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     named.length === periods.length && named.length > 1 && hasWord(q.tokens, /^respectively$/);
   const times = isInTurn
     ? new Map(named.map((span, at) => [span, [periods[at] as Span<'period'>]] as const))
-    : pairUp(named, periods);
+    : pairUp(named, periods, q.tokens);
   const parts = times && partsOf(named, times, ctx);
-  if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
+  // "Gas minus gas" has one figure, and nothing to take away from it.
+  const isOne = parts?.length === 1 && (minus.length > 0 || !ruledOut.length);
+  if (!parts?.length || isOne) return undefined;
   const wanted = inUnits(parts, named, units, countsBefore(q, units).length > 0);
   if (!wanted) return undefined;
 
@@ -122,7 +124,8 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     : above.length || (facing.length && !operations.length)
       ? 'against'
       : taskOf(q, wanted, operations, adding, ctx);
-  if (!task) return undefined;
+  // Several figures, of which one is ruled out: "how much higher was crude than not gas"
+  if (!task || (/^(against|sum|minus)$/.test(task) && parts.length < 2)) return undefined;
   if (task === 'each') divide(wanted, named, operations);
   // "Gas against domestic sales, plus domestic sales as a share of gas": the reply to the first two
   // has their share.
@@ -183,6 +186,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
 function pairUp(
   measures: readonly Span<'measure'>[],
   periods: readonly Span<'period'>[],
+  tokens: TaggedQuestion['tokens'],
 ): Map<Span<'measure'>, readonly Span<'period'>[]> | undefined {
   // "Crude, gas, May, July" is two runs, and "crude in May and gas in July" is four.
   const runs: (Span<'measure'> | Span<'period'>)[][] = [];
@@ -191,9 +195,35 @@ function pairUp(
     if (run?.[0]?.type === span.type) run.push(span);
     else runs.push([span]);
   }
+  /** "Latest gas": the time belongs to the name behind it, unless a comma parts them. */
+  const isBefore = (time: Span | undefined, name: Span | undefined) =>
+    !!time && time.end === name?.start && !tokens[name.start]?.gap.includes(',');
+  const isJoined = (span: Span | undefined) =>
+    /^(and|or|with|to|against|versus|than)$/.test(tokens[(span?.start ?? 0) - 1]?.text ?? '');
+  // "Crude in June and latest gas", "latest crude and gas in June"
+  const [[one] = [], [two, three, four] = [], [five] = []] = runs;
+  if (runs.length === 3 && runs.flat().length === 4 && two && three && !four && one && five)
+    if (isBefore(three, five) || (isBefore(one, two) && !isJoined(five)))
+      return new Map(
+        one.type === 'measure'
+          ? [
+              [one, [two as Span<'period'>]],
+              [five as Span<'measure'>, [three as Span<'period'>]],
+            ]
+          : [
+              [two as Span<'measure'>, [one]],
+              [three as Span<'measure'>, [five as Span<'period'>]],
+            ],
+      );
   const isEach = runs.length > 3;
   if (isEach && runs.length % 2) return undefined;
   const step = runs[0]?.[0]?.type === 'measure' ? 1 : -1;
+  // "Oil and latest gas, June 2026" does not say what June is for.
+  const isUnclear = runs.some(
+    (run, at) =>
+      run[0]?.type === 'period' && isJoined(run[0]) && isBefore(run.at(-1), runs[at + 1]?.[0]),
+  );
+  if (isEach && step === 1 && isUnclear) return undefined;
   return new Map(
     runs.flatMap((run, at) =>
       run.flatMap((span) =>

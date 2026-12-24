@@ -110,7 +110,13 @@ export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undef
   // "What share of the gas of 2025 was flared in December" has a time for each of the two, and "as a
   // percentage of last year" names nothing that the year is of.
   const times = periods.map(({ value }) => monthsAskedFor(value, whole).length);
-  const isUneven = new Set(times).size > 1;
+  // "Gas flared in June as a share of gas in July" has one as well.
+  const isEach =
+    times.length === 2 &&
+    measures.some(({ tokens }) =>
+      tokens.some((at) => periods[0]!.start < at && at < periods[1]!.start),
+    );
+  const isUneven = new Set(times).size > 1 || (isEach && months.length > 1);
   if (isUneven || (!second && cue && periods.some(({ start }) => isAt(q, cue.end, start))))
     return undefined;
   if (own && months.length < 2) return undefined;

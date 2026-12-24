@@ -25,7 +25,8 @@ import {
   prose,
   workingOf,
 } from '../../respond/blocks.ts';
-import { headline, nameInText, questionFor, textOf } from '../../respond/words.ts';
+import { linkToRecord } from '../../respond/links.ts';
+import { headline, questionFor, textOf } from '../../respond/words.ts';
 import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
@@ -95,11 +96,12 @@ function read(q: TaggedQuestion): Request | undefined {
   if (measure && !isAsked(measure)) return undefined;
   if (period && !['latest', 'month'].includes(period.value.form)) return undefined;
   // "Not in November" is understood only next to another month that is meant instead. "The latest,
-  // not November" may be October.
+  // not November" may be October. "Without yesterday" is no month at all.
   const others = periods.filter((span) => span !== period);
   const asked = period?.value.form === 'month' && period.value.month;
-  if (others.some(({ value }) => !asked || (value.form === 'month' && value.month === asked)))
-    return undefined;
+  const isRuledOut = ({ value }: Span<'period'>) =>
+    asked && value.form !== 'unread' && !(value.form === 'month' && value.month === asked);
+  if (!others.every(isRuledOut)) return undefined;
   const total =
     measure && asked
       ? spansOf(q, 'operation').find(
@@ -268,10 +270,10 @@ const alsoFrom = ({ measure }: SeriesView, month = '', { measures }: Context): B
     );
 
 /** "Production in November": oil or gas? */
-function askWhichMeasure({ measure, period }: Request, { measures }: Context): Draft {
+function askWhichMeasure({ measure, period }: Request, ctx: Context): Draft {
   const offered = offeredFor(
     measure,
-    [...measures.values()].map((view) => view.measure),
+    [...ctx.measures.values()].map((view) => view.measure),
   );
   const month = period?.value.form === 'month' ? period.value.month : undefined;
   // The words are part of one name only. That is a guess, and a question back needs a choice.
@@ -283,7 +285,7 @@ function askWhichMeasure({ measure, period }: Request, { measures }: Context): D
       reading: `"${measure.surface}" is not the name of a figure on this site.`,
       query: askQuery,
       blocks: [prose('The closest figure', `${only.name}. Ask: ${questionFor(only, month)}`)],
-      links: [{ label: `See ${nameInText(only)} by month`, to: `explore/${only.id}` }],
+      links: [linkToRecord('measure', only.id, ctx) ?? []].flat(),
     };
   return askWhichOf(
     measure,

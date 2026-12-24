@@ -1,7 +1,7 @@
 // Checks that a reply keeps what its intent promised in Score.uses. Word accounting trusts that
 // list, so an intent that names a span and then ignores it would give a wrong figure without a
 // word. That is a mistake in the code, never in a question, and so it is thrown.
-import type { Context, Draft, Score, Span, TaggedQuestion } from '../contract.ts';
+import type { Context, Draft, PeriodValue, Score, Span, TaggedQuestion } from '../contract.ts';
 import { monthsAskedFor } from '../engine/index.ts';
 import { spansOf, tokensOf } from '../taggers/span.ts';
 
@@ -58,8 +58,8 @@ export function checkPromise(
         span.value.ids.some((id) => query.measures.includes(id)),
         `it uses "${span.surface}", which is not among the measures of its reply`,
       );
-    if (span.type === 'period') checkPeriod(span);
   }
+  checkPeriods(kept.filter((span) => span.type === 'period'));
   for (const month of query.measures.length ? query.periods : [])
     demand(asked.has(month), `its reply is about ${month}, and no calculation is`);
   for (const block of blocks) {
@@ -75,37 +75,51 @@ export function checkPromise(
     );
   }
 
-  function checkPeriod({ value, surface }: Extract<Span, { type: 'period' }>) {
-    if (value.form === 'month') {
+  function checkPeriods(times: readonly Span<'period'>[]) {
+    const lost = times.map(({ value, surface }) => {
+      if (value.form !== 'month') return lostFrom(value);
       demand(query.periods.includes(value.month), `it uses "${surface}" and leaves that month out`);
-      return;
-    }
-    for (const id of query.measures) {
+      return [];
+    });
+    // "Gas since 2021 and crude in June": each measure has a time, and each time a measure.
+    const isInTurn =
+      times.length > 1 &&
+      query.measures.length > 1 &&
+      lost.every((own) => own.length < query.measures.length);
+    for (const [at, own] of lost.entries())
+      demand(
+        isInTurn || !own.length,
+        `it uses "${times[at]?.surface}" and leaves out ${own.join(', ')}`,
+      );
+  }
+
+  /** The months of a time that no result has, for each measure that lacks some. */
+  function lostFrom(value: PeriodValue): string[] {
+    return query.measures.flatMap((id) => {
       const view = measures.get(id);
-      if (!view) continue;
+      if (!view) return [];
       // "2026 without June" is not about June.
       const without = new Set(
         left.flatMap((span) =>
           span.value.form === 'unread' ? [] : monthsAskedFor(span.value, view),
         ),
       );
-      // "The last six months" of two measures may be the last ones that both have.
+      // "The last six months" of two measures may be the last ones that both have, and "now" too.
       const shared = view.months.filter((month) =>
         query.measures.every((other) => measures.get(other)?.points.has(month)),
       );
       const own = monthsAskedFor(value, view);
-      const isShared = value.form === 'last' && !own.every((month) => asked.has(month));
-      const all = (isShared ? shared.slice(-value.count) : own).filter(
-        (month) => !without.has(month),
-      );
+      const count = value.form === 'last' ? value.count : value.form === 'latest' ? 1 : 0;
+      const isShared = count > 0 && !own.every((month) => asked.has(month));
+      const all = (isShared ? shared.slice(-count) : own).filter((month) => !without.has(month));
       const ends =
         value.form === 'span' && value.ends
           ? value.ends.flatMap((end) => monthsAskedFor(end, view))
           : [all[0], all.at(-1)];
-      const lost = (isChange && value.form === 'span' ? ends : all).filter(
+      const lost = (isChange && /^(span|last)$/.test(value.form) ? ends : all).filter(
         (month) => month && view.points.has(month) && !asked.has(month),
       );
-      demand(!lost.length, `it uses "${surface}" and leaves out ${lost.join(', ')} of ${id}`);
-    }
+      return lost.length ? `${lost.join(', ')} of ${id}` : [];
+    });
   }
 }

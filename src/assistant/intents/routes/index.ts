@@ -130,6 +130,8 @@ function routePlan(biz: Business): Plan | undefined {
     const sites = sitesIn(biz, route);
     const from = namedBy(open, permitsFrom(permits, sites?.authorities ?? authorities));
     const own = from.length ? from : permits;
+    // Not every route has a permit from the body for local content. The step on permits says why.
+    const content = permitsFrom(route.permits, ['NCDMB']);
     const isPermit = has(open, permitWords);
     const isGiver =
       has(open, givers) && has(open, 'approves?|licen[cs]es?|permits?|approvals?|certificates?');
@@ -153,9 +155,9 @@ function routePlan(biz: Business): Plan | undefined {
             option('a part of a route', `${asked}|${more}`, () =>
               step === 'categories'
                 ? categories(route, biz)
-                : step === 'local content'
-                  ? permitsReply(route, permitsFrom(route.permits, ['NCDMB']), biz)
-                  : stepsReply(route, [step], biz),
+                : step === 'local content' && content.length
+                  ? permitsReply(route, content, biz)
+                  : stepsReply(route, [step === 'local content' ? 'permits' : step], biz),
             ),
           ]
         : []),
