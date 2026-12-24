@@ -110,6 +110,25 @@ test('documents come last unless they are named, and an amount is never named', 
   assert.equal(find('licence to operate').named, 0);
 });
 
+test('a subject that the site does not have comes after what it has', () => {
+  const missing = 'Not on this site';
+  const find = makeSearch([
+    entry('Work in the industry', ['offshore jobs', 'NEPA'], 'No jobs offshore.', missing),
+    entry('Power prices', ['electricity tariff'], 'No prices.', missing),
+    entry('Pipelines', [], 'Some of them lie offshore.'),
+    entry('Offshore'),
+    entry('Regulated electricity prices', ['electricity tariff']),
+  ]);
+  const found = (words: string) => find(words).entries.map(({ name }) => name);
+  assert.deepEqual(found('electricity tariff'), ['Regulated electricity prices', 'Power prices']);
+  // One word of "offshore jobs" does not mean the subject, unless nothing else has the word.
+  assert.deepEqual(found('offshore'), ['Offshore', 'Pipelines']);
+  assert.deepEqual(found('jobs'), ['Work in the industry']);
+  assert.equal(found('offshore jobs')[0], 'Work in the industry');
+  assert.equal(find('offshore jobs').named, 1);
+  assert.equal(find('nepa').named, 1);
+});
+
 test('a single letter finds the names that begin with it', () => {
   assert.deepEqual(names('r'), ['Rice']);
   assert.deepEqual(names('b'), ['Bonny', 'Bonny LNG plant', 'Bonny Light price']);

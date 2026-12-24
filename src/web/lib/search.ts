@@ -71,6 +71,8 @@ const ranks = {
   sameAlias: 1,
   /** And a little more for each place further down in the list of these words. */
   sameEveryday: 1.2,
+  /** A subject that the site does not have. What it has under the same name comes first. */
+  sameSubject: 1.4,
   /** A document with this name. The subject of the document comes before it. */
   sameDocument: 1.5,
   nameBegins: 2,
@@ -257,10 +259,18 @@ function prepare(entry: SearchEntry, place: number): Prepared {
     const text = simplify(name);
     return { text, tight: text.replaceAll(' ', '') };
   });
-  const inNames = ` ${names.map(({ text }) => text).join(' ')} `;
-  const inAll = `${inNames}${simplify([entry.text, ...(entry.more ?? [])].join(' '))} `;
+  const [own = [], others = []] = isSubject(entry) ? [names.slice(0, 1), names.slice(1)] : [names];
+  const inNames = ` ${own.map(({ text }) => text).join(' ')} `;
+  const texts = simplify([entry.text, ...(entry.more ?? [])].join(' '));
+  const inAll = `${inNames}${[...others.map(({ text }) => text), texts].join(' ')} `;
   return { entry, place, names, inNames, inAll };
 }
+
+/**
+ * The other names of a subject that the site does not have are phrases, such as "offshore jobs". One
+ * word of them does not mean the subject.
+ */
+const isSubject = ({ kind }: SearchEntry) => kind === 'Not on this site';
 
 // ---------- Order ----------
 
@@ -303,13 +313,14 @@ function rankAll(
 }
 
 function rankOf(
-  { entry, names }: Prepared,
+  { entry, names: all }: Prepared,
   at: number,
   { phrase, tight, words }: Wanted,
 ): number | undefined {
   const has = ({ found }: Word, bit: number) => ((found[at] ?? 0) & bit) !== 0;
-  const same = names.findIndex((name) => tight.includes(name.tight));
+  const same = all.findIndex((name) => tight.includes(name.tight));
   if (same >= 0) {
+    if (isSubject(entry)) return ranks.sameSubject;
     if (entry.kind === 'Source') return ranks.sameDocument;
     // Several amounts have the name of one permit, so the name does not say which is meant.
     if (entry.kind === 'Fee') return ranks.nameBegins;
@@ -317,11 +328,16 @@ function rankOf(
     if (everyday && same > aliases.length) return ranks.sameEveryday + everyday.place / 1000;
     return same ? ranks.sameAlias : ranks.sameName;
   }
+  const names =
+    isSubject(entry) && words.length < 2
+      ? all.filter(({ text }, place) => !place || !text.includes(' '))
+      : all;
   // A single letter is the start of a name, and no word of a text.
   if (phrase.length < 2)
     return names[0]?.text.startsWith(phrase) ? ranks.nameBeginsLoosely : undefined;
   const begins = names.findIndex(({ text }) => text.startsWith(`${phrase} `));
-  if (begins >= 0) return begins ? ranks.aliasBegins : ranks.nameBegins;
+  if (begins >= 0 && !(begins && isSubject(entry)))
+    return begins ? ranks.aliasBegins : ranks.nameBegins;
   if (words.every((word) => has(word, where.inNames))) return ranks.inNames;
 
   // "gasfla" begins "gas flaring" while it is typed without its space.
@@ -336,7 +352,9 @@ function rankOf(
   if (!words.every((word) => has(word, word.loose.inAll))) return undefined;
   const share = words.filter((word) => has(word, word.loose.inNames)).length / words.length;
   const isExact = words.every((word) => has(word, where.inAll));
-  return (isExact ? ranks.inTexts : ranks.inTextsLoosely) - share;
+  // Something that the site has comes before a subject that only mentions the words.
+  const isLess = isSubject(entry) && !share;
+  return (isExact ? ranks.inTexts : ranks.inTextsLoosely) - share + Number(isLess);
 }
 
 /** True when the question has a whole name in it, and little beside it. */

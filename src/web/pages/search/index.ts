@@ -86,9 +86,17 @@ function load({ site, query, today, find }: PageRequest): SearchProps {
   };
 }
 
-/** True when the names of an entry have all the words. */
+/**
+ * True when the names of an entry have all the words. A single word has to be in the first name,
+ * because the others are phrases, such as "offshore jobs".
+ */
 const isAbout = (entry: SearchEntry, words: readonly string[]) =>
-  countWanted(listNames(entry).join(' '), words) === words.length;
+  countWanted(
+    listNames(entry)
+      .slice(0, words.length > 1 ? undefined : 1)
+      .join(' '),
+    words,
+  ) === words.length;
 
 export default {
   id: 'search',
