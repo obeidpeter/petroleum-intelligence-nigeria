@@ -129,6 +129,14 @@ const isUnit = (word = '') =>
     /^(barrel|bbl|lit|tonne|dollar|\w+illion|thousand|\w*watt|\w*scf|people|jobs|wells|rigs|blocks|companies|times)/.test(
       word,
     ));
+/** "June 2026 kbpd", "exports in 2025 barrels", "2021 percent": the unit stands after the year. */
+export const isYearAt = (tokens: readonly Token[], at: number): boolean => {
+  const [before = '', , after] = [-1, 0, 1].map((step) => tokens[at + step]?.text);
+  return (
+    /^(19|20)\d\d$/.test(tokens[at]?.surface ?? '') &&
+    (monthOf(before) !== undefined || /^(in|since|during)$/.test(before) || after === 'percent')
+  );
+};
 /** And after one of these: "₦2025", "OML 118", "PIA 2021". */
 const beforeAmounts = /^(naira|[op][mp]l|block|section|number|no|act|pia|law)$/;
 function textOf(tokens: readonly Token[], at: number): string {
@@ -143,7 +151,7 @@ function textOf(tokens: readonly Token[], at: number): string {
   if (month) return month;
   if (/^(19|20)\d\d$/.test(text)) {
     const isOther = surface.includes(',') || beforeAmounts.test(before);
-    return isOther || isUnit(after) ? text : `Y${text}`;
+    return isOther || (isUnit(after) && !isYearAt(tokens, at)) ? text : `Y${text}`;
   }
   if (/^\d\d$/.test(text) && sign.endsWith("'")) return `Y20${text}`;
   const isCount = /^\d{1,3}$/.test(text) && !isUnit(after);

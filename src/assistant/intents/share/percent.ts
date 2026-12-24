@@ -28,7 +28,7 @@ import {
 } from '../../engine/index.ts';
 import { calcOf, statOf, viewsTable, prose } from '../../respond/blocks.ts';
 import { changeText, headline, nameInText, textOf, capital } from '../../respond/words.ts';
-import { askedIn, phrasesIn } from '../asked.ts';
+import { askedIn, linksBefore, phrasesIn } from '../asked.ts';
 import {
   alike,
   cautionBlocks,
@@ -74,7 +74,11 @@ export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undef
   const cue = operations.find(({ value }) => value.name === 'share');
   let pair: [part: SeriesView | undefined, whole: SeriesView | undefined];
   let own: SeriesView | undefined;
-  const words = phrasesIn(q, ['came from', 'come from', 'comes from']);
+  const words = [
+    ...phrasesIn(q, ['came from', 'come from', 'comes from']),
+    // "As a share of total liquids"
+    ...linksBefore(q, measures, ['total', 'all', 'overall']),
+  ];
   if (formula?.kind === 'share') {
     // One month of a share is a figure like any other, and its highest month too.
     if (second || (wanted && !/share|list|mean/.test(wanted))) return undefined;

@@ -232,6 +232,15 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       if (own.kind === 'comparative') join(own, [], [...how, than(own)], { kind: 'difference' });
       else if (own.value.limit === 'average') splitAverage(own, 'difference', how);
     }
+    // "In percent" and "as a percentage", but not "as a percentage of".
+    const percents = () =>
+      of('share').filter(({ end }) => s.is(end - 1, 'percent|percentage') && !s.is(end, 'of'));
+    const wordsBefore = (all: readonly Item[]) => all.map(({ start }) => free(start - 1, 'by|in'));
+    const [compared] = of('compare', 'comparative');
+    if (compared && percents()[0] && !of('difference')[0])
+      join(compared, percents(), wordsBefore(percents()), {
+        value: { ...compared.value, percent: true },
+      });
     for (const change of of('difference')) {
       const before = of('sum', 'list').find(
         ({ value, end }) =>
@@ -239,20 +248,17 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
           end <= change.start &&
           s.hasOnly('percentage|percent', end, change.start),
       );
-      // "In percent" and "as a percentage", but not "as a percentage of".
-      const percent = of('share').filter(
-        ({ end }) => s.is(end - 1, 'percent|percentage') && !s.is(end, 'of'),
-      );
+      const percent = percents();
       const [against] = of('against');
       const by = before?.value.by;
       const previous =
         against?.value.against ?? (by && (by === 'month' ? 'month-before' : 'year-before'));
-      const words = [
+      const own = [
         change.value.direction ? undefined : question(change),
         ...amountAsked(change),
-        ...percent.map(({ start }) => free(start - 1, 'by|in')),
+        ...wordsBefore(percent),
       ];
-      join(change, [against, before, ...percent], words, {
+      join(change, [against, before, ...percent], own, {
         value: {
           ...change.value,
           ...(previous ? { against: previous } : {}),

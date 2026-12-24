@@ -117,3 +117,23 @@ export function checkReplies(table: string, now = today): void {
     });
   assert.deepEqual(wrong, []);
 }
+
+/**
+ * Checks lines such as "gas that left the country = gas exports": both get an answer, with the same
+ * first line.
+ */
+export function checkSame(table: string, now = today): void {
+  const context: Context = now === today ? realContext : contextFor(realContext.data, now);
+  const replyTo = (question: string) => trace(question, context).response;
+  const pairs = table.split('\n').flatMap((line) => {
+    const [own, plain] = line.trim().split(' = ');
+    return own && plain ? [[own, plain] as const] : [];
+  });
+  assert.ok(pairs.length);
+  const wrong = pairs.flatMap(([own, plain]) => {
+    const [a, b] = [replyTo(own), replyTo(plain)];
+    const isSame = a.kind === 'answer' && a.title === b.title;
+    return isSame ? [] : [`${own}\n    ${a.title}\n    ${b.title}`];
+  });
+  assert.deepEqual(wrong, []);
+}

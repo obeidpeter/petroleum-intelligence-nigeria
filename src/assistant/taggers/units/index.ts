@@ -7,6 +7,7 @@ import type { Context, Question, Tagger } from '../../contract.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { numberIn } from '../numbers.ts';
 import { sentencesOf, type Sentence } from '../sentence.ts';
+import { isYearAt } from '../periods/line.ts';
 import { range, spanOf } from '../span.ts';
 import { readAmount, readDay, readPer, readUnitAt, scaleAlone } from './read.ts';
 
@@ -66,6 +67,7 @@ function read(q: Question, at: number): { end: number; item?: Found } {
     const price = readPer(q, at);
     return price ? take(price.end, { per: price.per }) : skip(at + 1);
   }
+  if (isYearAt(q.tokens, at)) return skip(at + 1);
   const amount = readAmount(q, at);
   if (amount) return skip(amount.end);
   const found = readUnitAt(q, at);

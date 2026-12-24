@@ -1,6 +1,7 @@
 import { monthNames } from '../../shared/periods.ts';
 import type { Lexicon, Question, Token } from '../contract.ts';
 import { measureWords } from '../lexicon/names.ts';
+import { reword } from './reword.ts';
 import { applySynonyms } from './synonyms.ts';
 import { tokenise } from './tokenise.ts';
 
@@ -14,7 +15,9 @@ export function readQuestion(original: string, lexicon: Lexicon): Question {
     closest.set(word, found);
     return found;
   };
-  const tokens = applySynonyms(written.map((token) => correct(token, written, lexicon, lookUp)));
+  const tokens = reword(
+    applySynonyms(written.map((token) => correct(token, written, lexicon, lookUp))),
+  );
   return { original, tokens };
 }
 
