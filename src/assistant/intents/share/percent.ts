@@ -27,7 +27,7 @@ import {
   sumVolume,
   viewOf,
 } from '../../engine/index.ts';
-import { calcOf, statOf, viewsTable, prose } from '../../respond/blocks.ts';
+import { calcOf, latestValue, statOf, viewsTable, prose } from '../../respond/blocks.ts';
 import { limitText } from '../../respond/questions.ts';
 import { changeText, headline, nameInText, textOf, capital } from '../../respond/words.ts';
 import { askedIn, linksBefore, phrasesIn } from '../asked.ts';
@@ -266,7 +266,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
         prose(
           'Latest published month',
           last
-            ? `${formatPeriods([last])}: ${textOf(point(monthly, last))}.`
+            ? `${formatPeriods([last])}: ${latestValue(monthly)}.`
             : 'No month has both figures.',
         ),
       ],

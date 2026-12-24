@@ -1,5 +1,7 @@
 import type { AskResponse, Context } from './contract.ts';
 import { respond } from './respond/index.ts';
+import { figure } from './respond/words.ts';
+import { pairOf } from './intents/reconciliation/differ.ts';
 
 // A comparison of category meanings is different from a comparison of counts.
 // Only accept two recognised statuses and a definition/comparison phrase.
@@ -11,24 +13,22 @@ function rigCategories(text: string, ctx: Context): AskResponse | undefined {
       /\b(?:(active|moving|stacked|standby) rigs?|rigs? (?:on )?(standby|moving|stacked|active))\b/g,
       (_, before: string, after: string) => {
         ids.push('rigs-' + (before || after));
-        return 'category';
+        return '#';
       },
     )
-    .replace(/\b(?:a|an|the|is|are|what|between|as|and|do|does)\b|[?.]/g, ' ')
+    .replace(/\b(?:an?|the|is|are|what|between|as|and|do|does)\b|[?.]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   if (
-    !/^(?:difference category category|category (?:same|different from|versus|vs|equivalent to) category|category category (?:same|different))$/.test(
+    !/^(?:difference # #|# (?:same|different from|versus|vs|equivalent to) #|# # (?:same|different))$/.test(
       remainder,
     ) ||
     new Set(ids).size !== 2
   )
     return;
-  const balance = ctx.data.balances.find((b) => b.id === 'rigs');
-  if (!balance || !ids.every((id) => balance.parts.includes(id))) return;
   const items = ids.flatMap((id) => {
     const view = ctx.measures.get(id);
-    if (!view) return [];
+    if (view?.measure.partOf !== 'rigs-total') return [];
     const term = ctx.data.glossary.find((t) => t.id === id.replace('rigs-', '') + '-rig');
     return [{ measure: view.measure, term }];
   });
@@ -73,6 +73,48 @@ export function refineQuantities(
 ): AskResponse | undefined {
   if (base.kind === 'denied' || base.query.intent === 'restricted') return;
 
+  // Keep the reconciliation intent's qualifiers, links and monthly comparison.
+  // The requested rate comes from the annual row, never a mean of the monthly series.
+  if (
+    (base.kind === 'not_covered' || base.query.intent === 'glossary') &&
+    /\breconciled\b/i.test(text) &&
+    /\b(?:average|mean)\b/i.test(text)
+  ) {
+    const units = /\bin (kb\/d|b\/d|bpd|barrels (?:per|a) day)\b/i;
+    const bpd = /^b/i.test(units.exec(text)?.[1] ?? '');
+    const a = ask(
+      text.replace(units, '').replace(/\b(?:(?:annual|yearly) )?(?:average|mean)\b/i, 'figure'),
+    );
+    const { measures, periods, intent } = a.query;
+    if (intent === 'reconciliation' && periods.length === 12 && measures.length === 1) {
+      const year = periods[0]!.slice(0, 4);
+      const view = ctx.measures.get(measures[0]!);
+      const m = view?.measure;
+      if (a.kind === 'not_covered') return a;
+      const annual = m?.annual?.find((row) => row.year === Number(year));
+      if (
+        view &&
+        a.kind === 'answer' &&
+        m?.unit === 'kb/d' &&
+        annual &&
+        annual.cites.some((c) => a.citations.some((s) => s.id === c.source))
+      ) {
+        // Older reports contain only the yearly figure.
+        const rate = pairOf(view, year, ctx)[1] ?? annual.value;
+        const value = bpd ? Math.round(rate * 1000) : rate,
+          unit = bpd ? 'b/d' : m.unit,
+          digits = bpd ? 0 : 3;
+        const label = m.name + ', reconciled annual average for ' + year;
+        return {
+          ...a,
+          title: label + ': ' + figure(value, unit, digits),
+          interpretation: label + '.',
+          blocks: [{ type: 'stat', label, value, unit, digits }, ...a.blocks],
+        };
+      }
+    }
+  }
+
   if (base.kind === 'not_covered') {
     if (/\brigs?\b/i.test(text)) {
       const compared = rigCategories(text, ctx);
@@ -107,14 +149,12 @@ export function refineQuantities(
         'The cause of the month-to-month change is unknown',
       ),
       blocks: base.blocks.map((b) =>
-        b.label === 'Revisions'
-          ? { ...b, label: 'Changes to the published figures' }
-          : b.label === 'Why' && b.type === 'text'
-            ? {
-                ...b,
-                text: 'A revision explains a change to a published figure. The records do not establish what caused the change between months.',
-              }
-            : b,
+        b.label === 'Why' && b.type === 'text'
+          ? {
+              ...b,
+              text: 'Revisions do not establish what caused a change between months.',
+            }
+          : b,
       ),
     };
   }

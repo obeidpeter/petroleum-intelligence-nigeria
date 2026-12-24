@@ -74,3 +74,17 @@ test('the grading distinction applies only to titles, never to a generated claim
   assert.deepEqual(run(a.title).problems, []);
   assert.ok(run('forbidden-test-phrase').problems.length);
 });
+
+test('an unspecified use of natural gas needs a measure and a period, preserving constraints', () => {
+  const q = ask('How much gas did we use?');
+  assert.equal(q.kind, 'clarify');
+  assert.match(q.title, /period/);
+  assert.ok(q.options && q.options.length >= 3);
+  for (const option of q.options) assert.equal(ask(option.question).kind, 'answer');
+  const dated = ask('How much gas did Nigeria consume in July 2026?');
+  assert.equal(dated.kind, 'clarify');
+  assert.ok(dated.options?.every((o) => o.question.includes('July 2026')));
+  assert.equal(ask('Gas used in the field in June 2026?').query.measures[0], 'gas-field-use');
+  assert.equal(ask('How much gas did Lagos use?').kind, 'not_covered');
+  assert.equal(ask('What is gas demand in Nigeria?').query.topic, 'demand');
+});

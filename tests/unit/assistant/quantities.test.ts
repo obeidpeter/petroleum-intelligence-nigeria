@@ -215,3 +215,34 @@ test('a request for a future price receives the forecast coverage limit', () => 
   assert.match(JSON.stringify(reply.blocks), /no forecast/i);
   assert.ok(!reply.blocks.some((b) => b.type === 'stat' || b.type === 'calc'));
 });
+
+test('reconciled annual rates use the annual report, with the monthly series identified separately', () => {
+  const crude = answered(
+    'What was the reconciled annual average of crude oil alone in 2025?',
+    'crude',
+  );
+  assert.match(crude.title, /1,475\.882 kb\/d/);
+  assert.ok(crude.citations.some((c) => c.id === 'nuprc-annual-report-2025'));
+  assert.ok(crude.links.some((link) => link.href === '/catalogue/oil-2025-reconciled'));
+  assert.match(JSON.stringify(crude.blocks), /monthly table.*1,453\.17 kb\/d/i);
+  assert.match(
+    answered('Reconciled annual average for oil and condensate, 2025', 'combined').title,
+    /1,615\.344 kb\/d/,
+  );
+  assert.match(
+    answered('What was the reconciled annual average for condensate in 2025 in b/d?', 'condensate')
+      .title,
+    /139,462 b\/d/,
+  );
+  assert.match(
+    answered('What was the reconciled annual average for crude oil in 2024?', 'crude').title,
+    /1,310\.318 kb\/d/,
+  );
+});
+
+test('reconciled annual rates never substitute another scope, period, unit or publisher', () => {
+  for (const scope of ['in Rivers', 'in tonnes', 'according to OPEC', 'for February', 'in Ghana']) {
+    const q = 'What was the reconciled annual average for crude oil ' + scope + ' in 2025?';
+    assert.notEqual(ask(q).kind, 'answer', q);
+  }
+});

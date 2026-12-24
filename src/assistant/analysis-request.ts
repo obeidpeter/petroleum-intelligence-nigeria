@@ -16,21 +16,30 @@ const connectors = new Set(
 const allowed = {
   chart: 'chart plot trend graph draw line visualise visualize time series',
   brief:
-    'draft short concise write summary brief summarise summarize changes change two sentence sentences briefing note trend',
+    'draft short concise summary brief summarise summarize changes change two sentence sentences briefing note trend',
   file: 'export download csv file save spreadsheet',
   coverage: 'complete full available missing how months records published coverage',
   point: 'much how',
 };
-function choices(subject: 'gas' | 'price', period: string, ctx: Context) {
+function choices(subject: 'gas' | 'price' | 'use', period: string, ctx: Context) {
   const labels =
-    subject === 'gas'
-      ? ['Gross gas production', 'Domestic gas sales', 'Gas supply', 'Gas flared']
-      : ['Bonny Light crude oil price', 'Petrol pump price', 'Cooking gas price'];
+    subject === 'use'
+      ? ['Gas used in the field', 'Gas utilised', 'Domestic gas sales', 'Gas to power plants']
+      : subject === 'gas'
+        ? ['Gross gas production', 'Domestic gas sales', 'Gas supply', 'Gas flared']
+        : ['Bonny Light crude oil price', 'Petrol pump price', 'Cooking gas price'];
   return respond(
     {
       kind: 'clarify',
-      title: subject === 'gas' ? 'Which gas measure do you mean?' : 'Which price do you mean?',
-      reading: 'Select the measure to keep the requested period.',
+      title:
+        subject === 'price'
+          ? 'Which price do you mean?'
+          : period
+            ? 'Which gas measure do you mean?'
+            : 'Which gas measure and period do you mean?',
+      reading: period
+        ? 'Choose a measure for ' + period + '.'
+        : 'Give a month and year or choose a measure for its latest month.',
       query: noQuery,
       options: labels.map((label) => ({
         label,
@@ -71,24 +80,28 @@ export function analyse(
   const measures = spansOf(q, 'measure'),
     times = spansOf(q, 'period');
   if (
-    !measures.length ||
+    (!measures.length && base.query.topic !== 'demand') ||
     times.some((t) => t.value.form === 'unread') ||
     spansOf(q, 'polarity').length ||
     spansOf(q, 'place').some((s) => s.value.kind === 'state')
   )
     return;
-  const used = new Set([...measures, ...times].flatMap((s) => s.tokens));
+  const usage = base.query.topic === 'demand';
+  const used = new Set((usage ? times : [...measures, ...times]).flatMap((s) => s.tokens));
   const words = q.tokens.filter((t) => !used.has(t.index)).map((t) => t.surface.toLowerCase());
   const rest = words.filter((w) => !connectors.has(w));
+  // Unqualified use could mean field use, utilisation or sales. Preserve the
+  // requested period without dropping extra places, sectors or qualifiers.
+  if (usage)
+    return times.length <= 1 &&
+      /^(how much )?(natural )?gas (used?|consumed?|consumption|usage)$/.test(rest.join(' '))
+      ? choices('use', times[0]?.surface ?? '', ctx)
+      : undefined;
   if (
     measures.length === 2 &&
     !times.length &&
     /\b(?:difference|differ|same|distinguish|different)\b/.test(text) &&
-    rest.every((w) =>
-      ['difference', 'differ', 'same', 'thing', 'distinguish', 'different', 'how', 'does'].includes(
-        w,
-      ),
-    )
+    rest.every((w) => /^(differ(ence|ent)?|same|thing|distinguish|how|does)$/.test(w))
   ) {
     const ids = measures.map((m) => (m.value.ids.length === 1 ? m.value.ids[0] : undefined));
     const crude = ctx.measures.get('crude'),
@@ -230,11 +243,7 @@ export function analyse(
       ctx,
     );
   }
-  if (
-    !rest.some((w) => allowed[intent].split(' ').includes(w)) ||
-    periodRange(from, to).length !== months.length
-  )
-    return;
+  if (!rest.length || periodRange(from, to).length !== months.length) return;
   if (
     intent === 'chart' &&
     (months.length < 2 || !/\b(chart|plot|graph|visualise|visualize)\b/.test(text))
