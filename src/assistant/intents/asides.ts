@@ -40,39 +40,18 @@ const people = either(
   'uncle aunt father mother dad mum wife husband family team union association members readers',
   'listeners viewers audience parents neighbour neighbours cousin nephew niece',
 );
-const doing = either(
-  'need needs needed want wants wanted write writes writing prepare prepares preparing work works',
-  'working',
-  'studying teach teaches teaching argue argues arguing debating discussing compile compiling',
-  'researching making doing asking asks asked wondering checking presenting finishing updating',
-  'drafting editing waiting keeps',
-);
-const feelings = either(
-  'curious confused worried interested surprised angry tired busy stuck excited nervous',
-);
+/** What somebody does with an answer. The word after it says whether it is a remark. */
+const doing = 'needs?|needed|wants?|wanted|works?|\\w+ing';
 const hurry = either('urgent urgently hurry asap fast');
-/** Words that somebody who has these is speaking of a task, and not of a business. */
-const having = 'have|has|had|having|got';
 const persons = 'i|we|he|she|they|it|this|someone|somebody';
 
+/** The signs of a remark that is no sentence, or that stands in one. */
 const whole = [
-  // "My editor needs it for tomorrow's paper", "we are arguing in the office", "I have an exam"
-  new RegExp(
-    `^(${persons}|(my|our|his|her|their) (\\w+ ){0,2}(${people}|${places})) (\\w+ )*?((${doing}|${feelings}|${hurry})\\b|(${having}) ((a|an|the|some|my|our) )?(\\w+ ){0,2}(${things})\\b)`,
-  ),
   // "Asking for a friend", "need it for a board paper", "writing an essay", "for my report"
   new RegExp(
     `^(just |only |i )?(${doing}|for|in) (.* )?(${things}|${places}|${people}|${hurry}|it)\\b`,
   ),
   new RegExp(`^(\\w+ ){0,3}(${hurry})\\b`),
-  // "It's for my thesis"
-  new RegExp(
-    `^(it|this|that|these) (is|are) (all |just )?for ((a|an|the|my|our) )?(\\w+ ){0,2}(${things}|${people}|${places})\\b`,
-  ),
-  // "I'm a student", and no trade: a driver who asks for a licence asks for one of a driver
-  new RegExp(
-    `^(i|we) (am|are) ((just|only|also) )?((a|an|the|all) )?(\\w+ ){0,2}(${people}|journalists?|reporters?|bloggers?|columnists?|writers?|researchers?|scholars?|analysts?|economists?)\\b`,
-  ),
   // "Quick question for my thesis"
   new RegExp(
     `^(just )?((a|an|one) )?((quick|small|simple|short|last) )?(one|question|check|request|favou?r) (for|from) (my|our|a|an) (\\w+ ){0,2}(${things}|${people})\\b`,
@@ -83,7 +62,7 @@ const whole = [
 const greeting =
   /^(good (morning|afternoon|evening|day)|merry christmas|happy new year|(many )?thank(s| you)?( (very|so) much)?)( (all|everyone|team|again|in advance))?$/;
 
-const reason = `(because|since|as|cos|coz|cause) (${persons}|my|our) (.* )?(${doing}|${things}|${people}|${feelings})\\b.*`;
+const reason = `(because|since|as|cos|coz|cause) (${persons}|my|our) (.* )?(${doing}|${things}|${people})\\b.*`;
 const use =
   'put|use|include|quote|cite|add|show|share|present|mention|write|prepare|finish|complete|settle|win|prove|tell|send|convince|explain|impress|teach|answer';
 /** What may stand behind a question without a comma. */
@@ -170,7 +149,7 @@ function areOrdinary(
   isStrange = false,
 ): boolean {
   const isListed = (text: string) =>
-    new RegExp(`^(${things}|${places}|${people}|${doing}|${feelings}|${hurry})$`).test(text);
+    new RegExp(`^(${things}|${places}|${people}|needs?|needed|wants?|${hurry})$`).test(text);
   return tokens.every(({ index, text, number, candidates, capitalised }, at) => {
     if (number !== undefined) return counted.test(tokens[at + 1]?.text ?? '');
     if (candidates || limiting.test(text)) return false;
