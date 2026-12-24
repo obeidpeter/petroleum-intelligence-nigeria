@@ -73,7 +73,7 @@ A part that needs a script is an island: a file `<part>.island.tsx` with a compo
 <Island of="explore/explorer" when="visible" props={{ series: ['crude'] }} />
 ```
 
-The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, at once with `when="now"` or when the reader comes near with `when="visible"`.
+The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, with `when="now"` as soon as the styles are there, or when the reader comes near with `when="visible"`.
 
 - **The first drawing must equal the worker's HTML.** Preact does not repair an attribute that differs. Read the clock, the window or the stored settings in an effect. Lint refuses the usual causes, and a browser test compares both drawings.
 - **Props are plain JSON and small.** They are part of the page. Fetch what grows with the data from `/data/v1/`, with `fetchJson()` from `lib/fetch-json.ts`.
@@ -113,10 +113,10 @@ Each file in `src/web/client/parts/` has a function as its default export, which
 | The scripts that every page loads                                   | 40 KB               |
 | The worker                                                          | 5 MiB               |
 | Writing a page, the middle of several tries                         | 10 ms               |
-| The start of the worker, with the search and the assistant prepared | 250 ms              |
+| The start of the worker, with the search and the assistant prepared | 500 ms              |
 | The first question after a start                                    | 100 ms              |
 
-The host does not say how long a request or a start may take, so the last three are budgets and not its rules. The last two are the time of the processor in Node, and the test takes the least of several. It also measures the first page and the first search after a start, which wait for nothing that is prepared. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
+The host does not say how long a request or a start may take, so the last three are budgets and not its rules. The last two are the time of the processor in Node, and the test takes the least of several. The start answers one question that nobody sees, because it can take its time and a request can not. The test measures each question that the page `/ask` offers as the first one after a start, and the first page and the first search, which wait for nothing that is prepared. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
 ### Browsers
 
@@ -163,7 +163,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - **One spelling.** Capitals, a slash at the end and `/index.html` lead to the one address of a page, always on the same host.
 - **Errors on a page.** People get a page with the id from the log, and programs get JSON.
 - **The site search.** `src/web/lib/search.ts` ranks what `lib/entries.ts` lists: names first, then everyday words, then texts, and a word that is not there is read as the nearest one. The worker prepares this when it starts and not with the first search. `/search?q=` shows all results by kind, with the answer first when the words name one thing. `/api/find?q=` gives the first eight as JSON for the suggestions below the field. Without them the form still leads to the page.
-- **The assistant.** `POST /api/ask` takes `{ "question": "…" }` and gives the `AskResponse` of `src/assistant/contract.ts`. A question may have 420 characters. A longer one is refused and never cut, and so is a list of questions. `src/worker/assistant.ts` is the only file that calls the assistant. It passes on the records, the day in Lagos and whether the visitor is a reviewer; nothing else in a request counts. When the assistant fails, the visitor gets an answer that says so, and the log one line without the question. The page `/ask` calls the same function for a form, and `src/web/pages/ask/` sends the other questions to this address.
+- **The assistant.** `POST /api/ask` takes `{ "question": "…" }` and gives the `AskResponse` of `src/assistant/contract.ts`. A question may have 420 characters. A longer one is refused and never cut, and so is a list of questions. `src/worker/assistant.ts` is the only file that calls the assistant. `prepare()` asks it one question when the worker starts, so that the first reader does not wait. It passes on the records, the day in Lagos and whether the visitor is a reviewer; nothing else in a request counts. When the assistant fails, the visitor gets an answer that says so, and the log one line without the question. The page `/ask` calls the same function for a form, and `src/web/pages/ask/` sends the other questions to this address.
 - **The feed.** `/feed.xml` has the records in `data/changes/` as Atom.
 - **Long addresses.** More than 4,000 characters get HTTP 414. A search field takes far fewer.
 - **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
