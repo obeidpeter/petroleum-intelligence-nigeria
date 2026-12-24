@@ -11,6 +11,8 @@ import {
   nameOf,
   namesOf,
   replyOf,
+  summaryBlock,
+  summaryOf,
   timeOf,
   titleOf,
   titleTime,
@@ -20,6 +22,7 @@ import type { Request } from './read.ts';
 
 /** More figures than this do not fit in a title. */
 const inTitle = 4;
+const inWords = { month: '', mean: ' on average', sum: ' in total', share: '' };
 
 export function sideBySide(
   { parts, operations }: Pick<Request, 'parts' | 'operations'>,
@@ -53,14 +56,17 @@ export function sideBySide(
       results,
     });
 
-  const single = found.filter(({ months }) => months.length === 1);
-  const figures = single.map((part) => ({
-    part,
-    result: point(part.view, part.months[0] as string),
-  }));
+  const figures = found.map((part) => summaryOf(part, context));
   const lacking = parts.filter((part) => !has(part));
-  const isShort = single.length === found.length && single.length <= inTitle;
-  const shown = figures.map(({ part, result }) => ({ part, text: resultText(result) }));
+  // "By month" is answered by the table.
+  const isShort =
+    found.length <= inTitle &&
+    figures.every(({ result }) => result.value !== null) &&
+    !operations.some(({ name }) => name === 'list');
+  const shown = figures.map(({ part, result, by }) => ({
+    part,
+    text: `${resultText(result)}${inWords[by]}`,
+  }));
   return replyOf(parts, context, {
     title: isShort
       ? `${titleOf(shown)}${lacking.length ? `; no figure for ${namesOf(lacking, 'or')}` : ''}`
@@ -71,9 +77,10 @@ export function sideBySide(
       ...(why ? [textBlock('Different units', why)] : []),
       ...(isList
         ? [
+            ...(isShort ? figures.map(summaryBlock) : []),
             byMonth(
               parts,
-              parts.flatMap((part) => part.months),
+              parts.flatMap(({ months }) => months),
             ),
           ]
         : figures.flatMap(({ part, result }) =>
@@ -81,6 +88,6 @@ export function sideBySide(
           )),
       ...missingBlocks(lacking),
     ],
-    results,
+    results: [...results, ...figures.map(({ result }) => result)],
   });
 }

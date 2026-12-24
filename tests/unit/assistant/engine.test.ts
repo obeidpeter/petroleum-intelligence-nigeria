@@ -85,7 +85,7 @@ test('a missing month has a reason', () => {
     describeAbsence(['2024-12', '2025-03', '2025-06', '2025-07', '2025-08', '2025-09'], oil, now),
     [
       'The figures on this site start in January 2025, so there are none for December 2024.',
-      'The source has no figure for March 2025.',
+      'The source has no usable figure for March 2025.',
       'June 2025 is not published yet.',
       'July 2025 is not published yet, because the month has not ended.',
       'August and September 2025 are still to come.',

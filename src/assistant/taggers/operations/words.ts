@@ -91,6 +91,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'difference if delta': ['delta'],
   'difference if subtracted': ['minus|less|subtract'],
   'difference if change': ['change|changes|changed|vary|varied'],
+  'difference if moved': ['move|moved'],
   'difference up percent': ['growth rate', 'rate of growth|increase'],
   'difference down percent': ['rate of decline|decrease|fall'],
   'difference percent': ['rate of change'],
@@ -118,6 +119,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
     'getting worse|lower|smaller',
   ],
   'trend if state': ['stable|steady|flat'],
+  'trend if change': ['develop|developed|evolve|evolved'],
   'trend chart': [
     'trend|line|bar? chart|graph',
     'draw a|the? line|bar? chart|graph',
@@ -177,6 +179,7 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   share: ['as a|the? percentage|percent|share|proportion|fraction'],
   'share if share': ['share|proportion|fraction'],
   'share if percentage': ['what|which? percentage|percent', 'what|which share|proportion|fraction'],
+  'share if part': ['what part of'],
   ratio: ['ratio|ratios', 'more|less than? doubled|tripled|halved'],
   'ratio if measured': ['double|doubled|twice|triple|tripled|halve|halved', 'how many times'],
   parts: ['breakdown', 'made up|composed of'],

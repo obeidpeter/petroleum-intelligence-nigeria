@@ -58,7 +58,13 @@ export type Absence =
   /** Between published months: the source has no figure. */
   | 'gap';
 
-export function whyAbsent(month: string, { first, latest }: SeriesView, now: string): Absence {
+export function whyAbsent(
+  month: string,
+  { first, latest, measure }: SeriesView,
+  now: string,
+): Absence {
+  if (measure.months.some(({ period, status }) => period === month && status === 'missing'))
+    return 'gap';
   if (!latest || month > latest) return month < now.slice(0, 7) ? 'not-yet' : 'future';
   return first && month < first ? 'before' : 'gap';
 }
@@ -86,7 +92,7 @@ export function describeAbsence(
       case 'before':
         return `The figures on this site start in ${formatPeriod(view.first as string)}, so there are none for ${names}.`;
       default:
-        return `The source has no figure for ${names}.`;
+        return `The source has no usable figure for ${names}.`;
     }
   });
 }

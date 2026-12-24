@@ -162,7 +162,10 @@ export class Sentence {
 
   /** "Crude oil production" and "the volume of gas" start here, but not "gas plant". */
   startsFigure(at: number): boolean {
-    let isFound = false;
+    // "Associated gas production", "Bonny Light price"
+    let isFound = this.context.lexicon
+      .find(this.question, ['measure'])
+      .some(({ start }) => start === at);
     let index = at;
     for (; index < this.end && (index === at || !breaks(this.gap(index))); index++)
       if (this.isMeasured(index)) isFound = true;

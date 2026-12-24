@@ -63,7 +63,10 @@ export function judged(
 
 /** The change in percent as a figure of its own. A change of a percentage is in points only. */
 export function percentBlock({ percent, unit }: Change, earlier: string, later: string): Block[] {
-  if (!percent || unit === '%') return [];
+  if (unit === '%') return [];
+  if (percent === undefined || percent === null)
+    return [textBlock('In percent', `${earlier} was 0, so there is no percentage.`)];
+  if (!percent) return [];
   const size = figure(Math.abs(percent), '%', 2);
   const text = `${later} was ${size} ${percent < 0 ? 'lower' : 'higher'} than ${earlier}.`;
   return [{ type: 'calc', label: 'In percent', text, value: percent, unit: '%', digits: 2 }];

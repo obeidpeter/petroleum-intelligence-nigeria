@@ -31,7 +31,7 @@ function fromPublisher(
   words: Words,
   names: MeasureNames,
   question: Question,
-  { lexicon, measures }: Context,
+  { lexicon, measures, data }: Context,
 ): readonly Reading[] {
   const [publisher, ...others] = lexicon.find(question, ['body']);
   if (!publisher || others.length) return readings;
@@ -56,12 +56,22 @@ function fromPublisher(
         roots.every((root) => names.vocabulary.get(id)?.has(root))
       );
     });
-    if (!variant || by === 'part' || ids.length > 1 || tokens.includes(start)) return reading;
+    if (by === 'part' || ids.length > 1 || tokens.includes(start)) return reading;
+    // The figure is from this publisher anyway: "petrol imports according to NMDPRA".
+    const source = measures.get(ids[0] ?? '')?.measure.sources[0];
+    const isOwn = data.sources.some(
+      (it) => it.id === source && publisher.entries.some(({ id }) => id === it.publisherId),
+    );
+    if (!variant && !(isOwn && isSaid)) return reading;
     // "Central Bank crude figures"
     const isBefore = tokens[0] === end;
     if (!isSaid && !isBefore) return reading;
     const all = new Set([...tokens, ...range(isSaid ? first : start, isBefore ? end : last)]);
-    return { ids: [variant.id], tokens: [...all].sort((a, b) => a - b), by: 'loose' };
+    return {
+      ids: variant ? [variant.id] : ids,
+      tokens: [...all].sort((a, b) => a - b),
+      by: 'loose',
+    };
   });
 }
 

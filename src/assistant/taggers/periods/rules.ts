@@ -181,6 +181,11 @@ export const rules: readonly Rule[] = [
   ),
   read('so far|(to|until) (date|present|now|today)', () => ({ ...allMonths, text: 'F' })),
   read('(a )?couple( of)?', () => 'N2'),
+  read('start of Y#(?=_(until|till|to|up)_)', ([text], today) => ({
+    text: 'D',
+    first: yearIn(text, today),
+    length: 1,
+  })),
   // "Since the start of 2026" and "until the end of June" are exact.
   read('(since|from) (start|since) of|(until|to) end of', ([text]) => /^\w+/.exec(text)?.[0]),
 
@@ -302,6 +307,8 @@ export const rules: readonly Rule[] = [
 
   // ----- Years, and the latest month
 
+  // It runs from October to September.
+  read(`gas year( ${aYear})?`, () => lost),
   // "The year with the highest output" is no year yet.
   read(
     `((whole|full|entire|all|calendar|fiscal|financial|fy)( of)?( month)?( of| in)? )?(year )?${aYear}`,

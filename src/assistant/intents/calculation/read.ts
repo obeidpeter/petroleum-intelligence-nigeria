@@ -42,6 +42,8 @@ export interface Request {
   isMonthly: boolean;
   /** "The highest average" or "which of 2024 and 2025", and not "the highest and the average". */
   isJoint: boolean;
+  /** "The average annual total": one figure, and not one for each year. */
+  isAcross: boolean;
   /** "The highest month of each year", and not "the highest year". */
   isMonthOf: boolean;
   /** "Was June the highest month?" */
@@ -97,6 +99,9 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   // "At least 1.4 and at most 1.5" is one condition, and not two counts of months. "The average of the
   // months above 1.6" is not the average of all months.
   if (others.findLastIndex(({ value }) => value.limit) > 0) return undefined;
+  // Nor is "the average of the highest and the lowest month".
+  if (summary && extreme && word(summary.end) === 'of' && summary.start < extreme.start)
+    return undefined;
   const speaksOfMonths = (span?: Span) =>
     !!span?.tokens.some((index) => /^month/.test(word(index)));
   const isMonthOf = speaksOfMonths(extreme);
@@ -254,6 +259,10 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     isMonthly,
     isJoint,
     isMonthOf,
+    isAcross:
+      quantity === 'volume' &&
+      summary?.value.name === 'mean' &&
+      operations.some(({ start, value }) => value.by === by && start === summary.end),
     ...(month ? { focus: month } : {}),
     isDaily: !!extreme && quantity === 'rate' && tokens.some(({ text }) => text === 'daily'),
     uses,

@@ -1,6 +1,6 @@
 // A figure in the unit that the visitor wants: "gas production in Bscf per day". The published figure
 // always stands next to it.
-import { readUnit } from '../../../shared/conversion.ts';
+import { digitsFor, readUnit } from '../../../shared/conversion.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
 import type {
   Block,
@@ -43,6 +43,8 @@ export interface UnitRequest {
   isAmount: boolean;
   operation?: Name;
   isLatest: boolean;
+  /** "Per month": the average month of several. */
+  isMonthly: boolean;
   uses: Span[];
   words: number[];
 }
@@ -76,6 +78,7 @@ export function readUnits(question: TaggedQuestion, context: Context): UnitReque
     wanted,
     isAmount: counting.length > 0 || operation === 'sum',
     ...(operation ? { operation } : {}),
+    isMonthly: operations.some(({ value }) => value.name === 'list'),
     isLatest: periods.every(({ value }) => value.form === 'latest'),
     uses: [measure, ...periods, ...operations, ...units, ...ruledOut, ...negations, ...counting],
     words: [
@@ -86,7 +89,7 @@ export function readUnits(question: TaggedQuestion, context: Context): UnitReque
 }
 
 export function answerUnits(request: UnitRequest): Draft {
-  const { part, unit, wanted, isAmount, operation, isLatest } = request;
+  const { part, unit, wanted, isAmount, operation, isLatest, isMonthly } = request;
   const { measure } = part.view;
   const time = titleTime([part]) ?? '';
   const name = nameInText(measure);
@@ -136,7 +139,9 @@ export function answerUnits(request: UnitRequest): Draft {
 
   const { view, volume } = wanted;
   const isSame = view === part.view;
-  const main = isAmount && volume ? volume : view;
+  // "In litres" is the whole volume of several months, and the average day of a single one.
+  const isWhole = isAmount || (others.length > 0 && !isExtreme && unit.value.per === undefined);
+  const main = isWhole && volume ? volume : view;
   const other = main === volume ? view : volume;
   const table = (label: string): Block[] =>
     others.length && months.length <= 24
@@ -144,10 +149,17 @@ export function answerUnits(request: UnitRequest): Draft {
       : [];
 
   // Several months of an amount are added up: "how many barrels in 2025".
-  const work = operation ?? (isAmount && others.length ? 'sum' : undefined);
+  const isRateOnly = main.measure.quantity !== 'volume';
+  const work =
+    operation ?? (others.length ? (isMonthly || isRateOnly ? 'mean' : 'sum') : undefined);
   if (work) {
     const run = { mean, sum: sumVolume, max, min }[work];
-    const result = run(main, months);
+    const worked = run(main, months);
+    // The converted months are rounded, so their total has no more digits than they have.
+    const result = {
+      ...worked,
+      digits: isSame ? worked.digits : Math.min(worked.digits, digitsFor(worked.value ?? 0)),
+    };
     const source = run(part.view, months);
     const placed = 'months' in result ? formatPeriods(result.months as string[]) : undefined;
     const subject = operationHeadline(work, [measure], time);
@@ -185,16 +197,6 @@ export function answerUnits(request: UnitRequest): Draft {
   }
 
   const results = months.map((month) => point(main, month));
-  if (others.length)
-    return {
-      kind: 'answer',
-      title: `${plain}, in ${main.measure.unit}`,
-      reading,
-      query: asked(ownOperation, results),
-      blocks: table('By month'),
-      results,
-    };
-
   const month = only as string;
   const [result] = results as [Calculation];
   const second = other && other !== part.view ? point(other, month) : undefined;

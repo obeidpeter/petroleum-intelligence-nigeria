@@ -50,7 +50,12 @@ const tests = {
   /** "The most oil", "most rigs in 2025", "produced most in June", but not "most of" and "most recent". */
   most: (s, at, end) => {
     const isEnd = s.isClosed(end) && !s.is(end, 'of|recent|recently');
-    const isAsked = at === s.start || s.is(at - 1, 'the') || isActivity(s.word(at - 1));
+    // "In which month were most rigs active", and not "were most rigs active"
+    const isAsked =
+      at === s.start ||
+      s.is(at - 1, 'the') ||
+      isActivity(s.word(at - 1)) ||
+      (s.has('month|year|quarter') && s.is(at - 1, 'had|has|were|was|are'));
     return (
       (isAsked && (isEnd || (!s.is(end, 'of') && s.startsFigure(end)))) ||
       (isEnd && s.has(`change|changed|${rise}|${fall}`))
@@ -114,6 +119,12 @@ const tests = {
     !s.is(end, 'in|price|capital|holder|holders|certificate') &&
     (s.is(end, 'of') || !s.is(at - 1, 'one|per|a|each|buy|sell|own')),
 
+  /** "How much did it move", but not "what range did it move in" or "how it moved". */
+  moved: (s) => s.has('much|far|points'),
+
+  /** "What part of petrol supply", and not "what part of the country". */
+  part: (s, _, end) => s.startsFigure(end),
+
   /** "What percentage", but not "a 0.5% levy". */
   percentage: (s, at) => s.number(at - 1) === undefined,
 
@@ -154,7 +165,7 @@ const tests = {
   /** "Monthly production", "how much do we produce a month", but not "once a year". */
   each: (s, at, end) => {
     if (s.is(at, 'a') && s.is(at - 1, 'once|twice|times|half|in|for')) return false;
-    if (s.is(end, 'ago|earlier|later|back')) return false;
+    if (s.is(end, 'ago|earlier|later|back') || (s.is(at, 'a') && s.is(end, 'of'))) return false;
     if (s.is(end, 'figure|figures|numbers|data|values')) return !s.has('licence|fee|fees');
     return (
       s.is(

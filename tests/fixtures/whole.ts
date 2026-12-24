@@ -62,8 +62,10 @@ function monthOf(text: string): string {
 }
 
 /** Everything that a reply says, without its links and the names of its sources. */
-export const saidBy = ({ title, interpretation, blocks, options }: AskResponse): string =>
-  [title, interpretation, JSON.stringify(blocks), JSON.stringify(options)].join(' ');
+export const saidBy = ({ title, interpretation, blocks, options, coverage }: AskResponse): string =>
+  [title, interpretation, JSON.stringify(blocks), JSON.stringify(options), coverage?.text].join(
+    ' ',
+  );
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

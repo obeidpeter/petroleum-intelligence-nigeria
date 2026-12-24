@@ -100,3 +100,81 @@ test('one figure in the month in which another one was highest or lowest', () =>
     when were gas exports and domestic gas lowest in 2023 => answer: [min gas-exports 2023] | [min domestic 2023]
   `);
 });
+
+test('a figure that nobody publishes is refused by its name, whatever shares its month', () => {
+  checkReplies(`
+    Bonny Light sales volume in March 2026 => not_covered: This site has no figure for | !{price-crude 2026-03}
+    Bonny Light output in 2025 => not_covered: This site has no figure for
+    petrol exports in 2026 => not_covered: This site has no figure for "petrol exports"
+    kerosene supply in May 2026 => not_covered: This site has no figure for "kerosene supply"
+    diesel production in March 2026 => not_covered: This site has no figure for "diesel production"
+    Bonny Light price in March 2026 => answer: {price-crude 2026-03}
+    crude oil production in July 2026 for the royalty return => not_covered|answer
+  `);
+});
+
+test('one name that limits another is a figure of its own, which nobody publishes', () => {
+  checkReplies(`
+    associated gas exported in 2024 => not_covered: no figure for "associated gas exported" | ~{gas-exports 2024}
+    non-associated gas flared in March 2026 => not_covered
+    domestic gas exported in 2023 => not_covered: no figure for "domestic gas exported"
+    imported diesel stock in May 2026 => not_covered: no figure for "imported diesel stock"
+    how much of the non-associated gas was exported in 2024 => not_covered: no figure for
+    domestic diesel consumption in May 2026 => answer: {diesel-consumption 2026-05}
+    associated gas and gas flared in March 2026 => answer: {gas-associated 2026-03} | {gas-flared 2026-03}
+    associated gas compared with gas exported in March 2026 => answer: {gas-associated 2026-03 - gas-exports 2026-03}
+  `);
+});
+
+test('the average of years and quarters is worked out from whole ones', () => {
+  checkReplies(`
+    average annual gas exports from 2022 to 2024 => answer: {gas-exports 2022..2024 / 3} | a year
+    average quarterly gas flared in 2024 => answer: {gas-flared 2024 / 4} | a quarter
+    average yearly gas production, 2022 to 2025 => answer: {gas 2022..2025 / 4} | a year
+    average monthly gas flared in 2024 => answer: {gas-flared 2024 / 12} | a month
+    average of the highest and lowest gas month in 2024 => not_covered: !{gas 2024 / 12}
+    a third of gas exports in 2024 => not_covered
+    a quarter of gas exports in 2024 => not_covered
+    gas year 2024 gas exports => not_covered
+    gas exports in each quarter of 2024 => answer: {gas-exports 2024-01..2024-03}
+  `);
+});
+
+test('several months have their total or average in the first line', () => {
+  checkReplies(`
+    crude production in 2024 in litres => answer: {crude 2024 * 366 * 158.987294928 / 1000000} billion litres
+    How much gas was flared and how much was exported in 2024? => answer: {gas-flared 2024} | {gas-exports 2024} | in total
+    gas exports in 2023 and crude production in 2024 => answer: {gas-exports 2023} | {crude 2024} | on average
+    gas exported per day in 2024 in million cubic feet => answer: {gas-exports 2024 / 366}
+    crude and condensate production in 2024 separately => answer: {crude 2024} | {condensate 2024}
+    crude oil and gas exports by month in 2025 => answer: !on average
+  `);
+});
+
+test('what a figure lacks is said for the right reason', () => {
+  checkReplies(`
+    volume of diesel in stock in May 2026 => answer: No volume is published. | {diesel-stock-days 2026-05} days
+    gas shrinkage in August 2026 => not_covered: ~The source has no usable figure for August 2026. | !not published yet
+    gas shrinkage in September 2026 => not_covered: ~not published yet
+    condensate production in May 2019 => not_covered: !Central Bank
+    percent change in petrol imports from May to June 2026 => answer: {petrol-imports 2026-06 - petrol-imports 2026-05}
+    percent change in cooking gas imports from March to April 2025 => answer: ~March 2025 was 0, so there is no percentage.
+  `);
+});
+
+test('more ways to ask for a figure', () => {
+  checkReplies(`
+    crude production in March 2026 according to NUPRC => answer: {crude 2026-03}
+    diesel supply in May 2026 according to the NMDPRA => answer: {diesel-supply 2026-05}
+    diesel supply in May 2026 according to NUPRC => not_covered
+    mean Bonny Light price in 2015 => answer: {price-crude 2015}
+    mean associated gas production in 2023 => answer: {gas-associated 2023 / 12}
+    in which month of 2026 were most rigs active => answer: {max rigs-active 2026}
+    what part of diesel supply was imported in May 2026 => answer: {diesel-imports 2026-05 / diesel-supply 2026-05 * 100}%
+    average crude from the start of 2024 until March 2024 => answer: {crude 2024-01..2024-03}
+    by how many percentage points did the flared share of gas move from May to June 2026 => answer: percentage points
+    lowest crude production in the record => answer: {min crude ever}
+    how much did gas flared move from March to April 2026 => answer: {gas-flared 2026-04 - gas-flared 2026-03}
+    how much diesel did domestic refineries deliver in May 2026 => answer: {diesel-supply-domestic 2026-05}
+  `);
+});

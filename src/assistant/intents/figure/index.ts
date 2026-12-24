@@ -67,7 +67,13 @@ const figureIntent: IntentModule = {
     const request = read(question);
     if (!request) return null;
     const view = settledView(request.measure, context);
-    return view ? answer(view, request, context) : askWhichMeasure(request, context);
+    if (!view) return askWhichMeasure(request, context);
+    const draft = answer(view, request, context);
+    // "The volume of petrol in stock"
+    const isVolume = question.tokens.some(({ text }) => /^volumes?$/.test(text));
+    return isVolume && view.measure.unit === 'days'
+      ? { ...draft, title: `No volume is published. ${draft.title}` }
+      : draft;
   },
 };
 export default figureIntent;
@@ -221,6 +227,8 @@ const alsoFrom = ({ measure }: SeriesView, month = '', { measures }: Context): B
     .filter(
       ({ points, measure: { id, group, quantity, secondary } }) =>
         secondary &&
+        // The Central Bank counts crude oil without condensate.
+        measure.id !== 'condensate' &&
         id !== measure.id &&
         group === measure.group &&
         quantity === measure.quantity &&

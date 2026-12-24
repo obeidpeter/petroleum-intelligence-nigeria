@@ -46,6 +46,10 @@ export const freePhrases: readonly string[] = [
   'as of|at (word)',
   // "How much cooking gas came from domestic plants", "according to the Central Bank"
   '(used) came|comes|come from (used)',
+  '(used) deliver|delivered|provide|provided',
+  // "Percentage points"
+  '(used) points',
+  '(used) in|on the|our record|records',
   'according to the? (used)',
   // "How many days of diesel do we have in stock"
   '(used) do|does we|nigeria have in (quantity)',

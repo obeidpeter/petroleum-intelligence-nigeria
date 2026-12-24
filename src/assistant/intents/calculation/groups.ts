@@ -40,7 +40,7 @@ export function groupedPart(
   view: SeriesView,
   context: Context,
 ): Part | undefined {
-  const { by, tasks, months, totalIn } = request;
+  const { by, tasks, months, totalIn, isAcross } = request;
   const how = tasks.find(({ name }) => /^(mean|sum)$/.test(name))?.name as
     'mean' | 'sum' | undefined;
   const pick = tasks.find(({ name }) => /^(max|min|rank)$/.test(name));
@@ -67,6 +67,31 @@ export function groupedPart(
     return { group, name, month, result, amount, value: result.value ?? 0, text };
   });
   if (all.some(({ result }) => result.value === null)) return totalPart(view, months);
+  // The times without a figure are part of the question too.
+  const asked = { ...collect(view, months), value: null };
+  if (isAcross) {
+    const whole = groups.filter(
+      ({ months: own, size }) => own.filter((it) => view.points.has(it)).length === size,
+    );
+    const sum = overallFor(view, months, context, 'sum', totalIn)(whole.flatMap((it) => it.months));
+    if (sum.value === null) return undefined;
+    const result = { ...sum, value: sum.value / whole.length };
+    const text = `${resultText(result)} a ${by}`;
+    return {
+      operation: 'mean',
+      head: 'average',
+      text,
+      blocks: [
+        calcOf(
+          'Average',
+          `${resultText(sum)} over ${formatCount(whole.length, `whole ${by}`)} is ${text}.`,
+          result,
+        ),
+        ...totalPart(view, months).blocks,
+      ],
+      results: [result, asked],
+    };
+  }
   const isWhole = ({ group, result }: (typeof all)[number]) => result.used.length === group.size;
 
   // "Oil production by year" may mean the average day or the whole volume.
@@ -92,8 +117,6 @@ export function groupedPart(
       ...(totals[index] ? [totals[index].value] : []),
     ]),
   };
-  // The times without a figure are part of the question too.
-  const asked = { ...collect(view, months), value: null };
   const results = [...all.map(({ result }) => result), ...totals, asked];
 
   if (pick && !isMonths) {
