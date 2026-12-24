@@ -72,6 +72,38 @@ test('a list by group has a title for each group and marks only the open page', 
   }
 });
 
+test('a head that shows something else than its words keeps them for a screen reader', () => {
+  const [head] = page.all('.table:has(.months) th:has(> .year-scale)');
+  assert.ok(head);
+  assert.equal(page.text(page.one('.sr', head)), 'Months on record');
+  assert.equal(page.one('.year-scale', head).attribs['aria-hidden'], 'true');
+});
+
+test('a strip has a line for each run of reported months, and its label says the others', () => {
+  // The fourth strip was made for the sheet: 20 months, and then one of each other status.
+  const strip = page.all('.gallery-strips .months')[3];
+  assert.ok(strip);
+  const runs = page.all('.months-run', strip).map(({ attribs }) => attribs['d']);
+  assert.deepEqual(runs, ['M1 8H159']);
+  // An outline for each of the four, and a stroke through the block of a month without a figure.
+  assert.equal(page.all('.months-open', strip).length, 5);
+  assert.match(
+    strip.attribs['aria-label'] ?? '',
+    /^January 2024 to December 2025\. Revised: September 2025\. No usable figure: October 2025\./,
+  );
+  const empty = page.all('.gallery-strips .months')[4];
+  assert.equal(empty?.attribs['aria-label'], 'No month is on record');
+});
+
+test('many files of a publisher are folded after the newest ones, and none is left out', () => {
+  const [folded] = page.all('.publisher-files-earlier');
+  assert.ok(folded);
+  const hidden = page.all('tbody tr', folded).length;
+  assert.match(page.text(page.one('summary', folded)), /^\S+ earlier files?$/);
+  const dated = site.data.releases.filter(({ publisherDate }) => publisherDate).length;
+  assert.equal(hidden, dated - 6);
+});
+
 test('the note on the law names who decides and the day of the review', () => {
   const [full, none] = page.all('.legal-note').map((note) => page.text(note));
   assert.match(full ?? '', /^General information, not legal advice\. .+Who decides: .+Reviewed \d/);
