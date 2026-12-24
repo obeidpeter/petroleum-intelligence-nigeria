@@ -19,25 +19,24 @@ difficult disappoint discuss draft dream easy editor email enjoy especially essa
 everyone exam examine example excite excuse express face fact fair familiar family fancy fare father
 fear feel fellow folk fool friend full funny gave gentle give given glad goodness grandfather
 grateful guess guy happen happy hard hate headline hear heard help hence her him honest honestly
-hope hopefully however humble hurry husband idea important impress indeed inform insist instance
-interested interesting interview itself joke journal journalist joy kid knew know known lady laugh
-learn lecture lecturer lesson letter like listen little look lot love lovely luck lucky mad madam
-magazine man manage mate matter maybe meanwhile mention mere merely mess message mild mind mister
-moreover mother mum myself namely naturally nervous news newspaper nice noise notable note notice
-obvious obviously odd offend okay onto opinion outcome overall page paper paragraph patience patient
-perfect perform perhaps personally persuade phone picture plain plead pleasant pleasure poor
-possibly post prefer prepare presentation press pretend pretty print probably proper properly proud
-provide pupil purpose put question quiet quite quiz radio random rather reach read reader ready
-recall reckon refer reference regard relate remark remarkable remember remind repeat reply request
-research respect respectively respond response roughly rubbish rumour sad said sake satisfy saw say
-scholar see seek seem seen seldom sense serious seriously settle shame shock sick sigh silly sister
-sleep slide smart smile somebody somehow someone somewhat son song sound speak speech spell spoke
-spoken stand stay stood story straight strange strong struggle student study stuff stupid subject
-submit sudden suddenly suggest surely surprise suspect talk teach teacher team tell terrible text
-themselves therefore thesis thing think thought thrill thus tired title topic touch tough tried
-truly try turn ugly ultimately uncle understand understood unfortunately upset urgent verify very
-video view wait warn watch weak website welcome whatever whatsoever whether wife wish woman wonder
-wonderful word worry write written wrote yet yourself
+hope hopefully however humble hurry husband idea important impress indeed insist instance interested
+interesting interview itself joke journal journalist joy kid knew know known lady laugh learn
+lecture lecturer lesson like listen little look lot love lovely luck lucky mad madam magazine man
+manage mate matter maybe meanwhile mention mere merely mess message mild mind mister moreover mother
+mum myself namely naturally nervous news newspaper nice noise notable note obvious obviously odd
+offend okay onto opinion outcome overall page paper paragraph patience patient perfect perform
+perhaps personally persuade phone picture plain plead pleasant pleasure poor possibly post prefer
+prepare presentation press pretend pretty print probably proper properly proud provide pupil put
+question quiet quite quiz radio random rather reach read reader ready recall reckon refer reference
+regard relate remark remarkable remember remind repeat research respect respectively roughly rubbish
+rumour sad said sake satisfy saw say scholar see seek seem seen seldom sense serious seriously shame
+shock sick sigh silly sister sleep slide smart smile somebody somehow someone somewhat son song
+sound speak speech spell spoke spoken stand stay stood story straight strange strong struggle
+student study stuff stupid subject sudden suddenly suggest surely surprise suspect talk teach
+teacher team tell terrible text themselves therefore thesis thing think thought thrill thus tired
+title topic touch tough tried truly try turn ugly ultimately uncle understand understood
+unfortunately upset urgent very video view wait warn watch weak website welcome whatever whatsoever
+whether wife wish woman wonder wonderful word worry write wrote yet yourself
 
 # telling: they can say which figure or which rule is meant, or whether one is true. They stop an
 # answer, as a word does that stands in no list.
@@ -62,110 +61,85 @@ fire firm fiscal fixed flag flame flat fleet flight float flood flow fluid forei
 fractional fraud free freeze fresh fuel fulfil fund further gain gallon garage gate gather generate
 global gone govern grade grant gross group grow guard guide half hazard health heat heavy held
 highway hoard hold hospital hostel hotel hour house human hydrogen illegal impact import improve
-incident include income independence induce industry injure inland input insert insure intend
+incident include income independence induce industry inform injure inland input insert insure intend
 internal inventory invest investor involve iron island isolate join joint kilogram king labour lake
 land large lead leaf league leak lean lease leave left legal lend length liable licence lift light
 limit line liquid load loan local locate location lorry lose lost lower machine main mainland major
-majority make margin marginal market marsh mass massive match measure mechanic meet member merchant
-meter metre military mine mineral ministry minority mistake mixture mobile mode model moderate
-modern money motor move movement multiple native natural nature near need negative neither network
-neutral never none north northern nothing nowhere obey object ocean offer office official offset
-open operate operator option order organic other ought outlook outside outsider overhead overseas
-owed owner paid pair park part partial party pass payment peak penalty pension people percent permit
-persist person personal pilot pipe pipeline place plan plane planet plant platform plenty plot
-pocket police policy popular port portable portion position positive possess pound power powerful
-practice precise predict premium preserve price primary prime priority private probable problem
-proceed produce product productive productivity profile profit program project promote prompt
-proportional prospect prospective protect protest prove provision pump punish purchase pure push
-qualify quality quantity quarter quota race rain raise range rapid rare rate ratio realise reality
-reason rebuild receipt receive record recover recovery recruit recycle reduce reform refuse regime
-region regional register regulate release reliable relieve remain remote remove renew repair reserve
-resource restrict retail retain retire return revenue reverse revise rich right ring riot risk risky
-river road roof round route routine royal rule rural sack safe safety salary salt sample save scale
-scarce schedule scheme scrap seal seat second secret sector secure seed seize self sell separate
-service severe shale shallow share sharp shed shelf shell shelter shift ship shop shore short
-shortage shot shut side sign single site size slope slow small smooth smuggle soft software solar
-sold sole solid source south southern spare specific spend spent spill split sponsor spray spread
-stable stage stake stakeholder stale standard start state station status steady steal steam stock
-stole stolen stop stoppage storage store strategy stream strength strike subsidy succeed sufficient
-supplier surplus surround survey survive sustain sweet switch system tail take taken tank target
-tariff task taxation term terminal terminate test theft thief thin third thousand threaten throw
-tight together total toward tower track trade tradition traditional traffic trail train transfer
-transform transit transmit trap travel treasury treaty trend trouble truck trust truth turbine twice
-type unable unit urban usage used useful user utility vacant valid validate valuable valve variable
-variety vary vehicle vendor venture vessel violate voluntary wage water wealth welfare well west
-western wide wind withdraw without work world worse worst worth wrong yield young zone
+majority make margin marginal marine market marsh mass massive match measure mechanic meet member
+merchant meter metre military mine mineral ministry minority mistake mixture mobile mode model
+moderate modern money motor move movement multiple native natural nature near need negative neither
+network neutral never none north northern nothing notice nowhere obey object ocean offer office
+official offset open operate operator option order organic other ought outlook outside outsider
+overhead overseas owed owner paid pair park part partial party pass payment peak penalty pension
+people percent permit persist person personal pilot pipe pipeline place plan plane planet plant
+platform plenty plot pocket police policy popular port portable portion position positive possess
+pound power powerful practice precise predict premium preserve price primary prime priority private
+probable problem proceed produce product productive productivity profile profit program project
+promote prompt proportional prospect prospective protect protest prove provision pump punish
+purchase pure purpose push qualify quality quantity quarter quota race rain raise range rapid rare
+rate ratio realise reality reason rebuild receipt receive record recover recovery recruit recycle
+reduce reform refuse regime region regional register regulate release reliable relieve remain remote
+remove renew repair reserve resource response restrict retail retain retire return revenue reverse
+revise rich right ring riot risk risky river road roof round route routine royal rule rural sack
+safe safety salary salt sample save scale scarce schedule scheme scrap seal seat second secret
+sector secure seed seize self sell separate service severe shale shallow share sharp shed shelf
+shell shelter shift ship shop shore short shortage shot shut side sign single site size slope slow
+small smooth smuggle soft software solar sold sole solid source south southern spare specific spend
+spent spill split sponsor spray spread stable stage stake stakeholder stale standard start state
+station status steady steal steam stock stole stolen stop stoppage storage store strategy stream
+strength strike subsidy succeed sufficient supplier surplus surround survey survive sustain sweet
+switch system tail take taken tank target tariff task taxation term terminal terminate test theft
+thief thin third thousand threaten throw tight together total toward tower track trade tradition
+traditional traffic trail train transfer transform transit transmit trap travel treasury treaty
+trend trouble truck trust truth turbine twice type unable unit urban usage used useful user utility
+vacant valid validate valuable valve variable variety vary vehicle vendor venture vessel violate
+voluntary wage water wealth welfare well west western wide wind withdraw without work world worse
+worst worth wrong yield young zone
 
 # other: they stop an answer in the question itself, and not in a sentence of its own beside it.
 
 able across action activate activity added admin administrator advance affair agent ahead alarm
-alert align alive almost alter ambition american amid among animal answer anywhere apple arena arise
-arrange aside aspect assign assist assure attach attempt attend attract auto avoid await award away
-backward ball band banner barrier basic basis basket battle bean beat became because become beer
-begun behave behind belief bell belt bench bend bigger bind bird birth bitter blank blind blood blue
-board body bogus bone boot bore born bound boxed brand bread breed brick bride bridge brief bright
-bring buffer bull bump bunch butter cage cake came camp campaign campus captain card cast castle
-casual catch categorise category cattle caught census centre chain chair chamber channel charity
-charts chase cheer chemist chemistry chest chief choose chose church circle citizen civil clerk
-click climate climb clinic clock cloth club coach coat cocoa code coherence coin cold collector
-college colour combat come comfort command common competition compilation complex comply comprise
-computation compute computer concept concern concrete confidence congress contact contest context
-continent continue contradict contrail contrary contrast convent convention converse convey cool
-cope copper cores corn couch cough counsel count counter court cover covert craft cream create
-creative creature creditor creed critical crowd crucial cruder crush curtain dairy daisy damage damp
-dark dave dawn dead deadline deal dealt decent decision decode dedicate deed deem defeat defence
-defend define deletion depart deprecate deputy derive desert deserve despite destruction detect
-detector diary dies diesel differ direct direction director disaster disease dismiss disorder
-distinct doctor dominate door dose drag drew drink drug dying dynamic earliest ease easier easily
-eaten eats edit educate eight eighteen eighty either elder elect election element eleven eligible
-else emerge emphasis empire endorse endorsement engage english enhance enormous ensure enter
-entrance entry equivalence event every everyday eviction execute execution exercise exit extend
-extent extreme eyes facilitate faculty falk fame famous fast fatal fate feature feed feet felt
-female fertile fever fibre fifteen fifth fifty fight figurine file filing film filter find finger
-five fixture fixtures flake flash flew flexible floor flour flying focus food foot football forbid
-forever fork form formal format forth forty forum forward foster found four fourteen france freedom
-frequent front fully function game gang garden general genuine geography geometry giant gift girl
-goal goat goes going gold good governor grace gradual graduate graft grain grand grass grave great
-green greet grey grunt guest gulf habit hair hall hand handle hang harbour harsh haven head heal
-healthy heap heavily hectare height helpful herself hill himself hire hole holiday holy horse hose
-host huge hundred hurt ideal identify identity ignore illness image imagine imply incidental
-indicate informal initialise initiate inquire inquiry insertion inside inspector inspire instant
-instead instruct integrate intention intentional interact intercept interest interface internet
-interval invent invert invite jail judge judgment judicial jump junk jury justice justify keen kick
-kidnap kingdom knock laid lame lane language laptop lately latent latter lawyer layer lazy leather
-lengthy lens library life lifetime likewise link list live lobby locale lock logic logical logo
-london lone long loose lord loud loyal lunch lung lying made magnet mail male mandate manner manual
-marco mark marred martin mature mayor meal meant meat medal media medical medium mental menu
-midnight mile minister minus minute miracle mission mole moment monitor monkey monster monty moon
-moral morning mortgage motion motive mount mountain mouth movie multiply music mutual mystery myth
-naked name narrow neat neglect nerve nest night nine nineteen ninety nonmember nonsense noon nose
-notation notify notion numerous oath observe occasion occupation occupy occur odds older olive
-online opal opponent oppose opposite organise outdoor outer oven overlook oversee pace package
-packet pain painful palace pale palm panel panic parity particle passage passive passport pasta
-paste pause peace pear perceive petition photo physics pick piece pitch plate play plug plus poem
-poet pole polish politics pond pope positional postpone pour poverty powder practical practise
-praise precede precious precision preference pregnant presence presidency pride primarily prince
-princess prise privacy prize promise promotion proposal provoke publish pursue putting qualifier
-quantify quarry query queue quick quit quote radical rally ranch rang rational react reaction
-readily real rebel recession recipe refuge refugee refusal registrar registry regret relation
-relative relax religion relocation removal resemble resent resign resist resolve resort respective
-resume retirement reveal review revive revolution reward rice ride ripe roar rode role roll roman
-room root rope rotate rough rouse ruin rush sail salad same scandal scenario scene science scream
-screen secondary sect section segment senator send senior sensible sent sequence servant seven
-seventy shade shadow shake shape sheep sheer sheet shim shine shirt shoe shoot shout show shown
-sight signal silent simple simply sing sixteen sixth sixty skill skin skirt slake slave slept slight
-slip smell smoke snake snow soap soccer social society soldier solution solve sort soul soup space
-spade spark specify speed sphere spin spirit spit sport spring square stack stair stall stamp star
-stare statement statute steak steep stem stick stir stoke stone storm street stress strict string
-strive stroke stub stuck studio style success suffer sufficiently sugar suit suitable suite summary
-summer super suppose supreme surgery survival survivor swear sweat sweep swell swept swing symbol
-sympathy table tack tackle tale talent tall tape taste taught teenager teeth tempt tenant tend tense
-tent theme theory thereby thick thirteen thirty thorough though thread three threw through thrown
-tide time tiny toast tone tool torn tour tourist trace transformation transitional translate
-translation transpose tray tree tribunal trick trigger trillion trip troop tunnel twelve twenty
-twist tyre ultimate uniform union unique unite unknown unless unlike unusual upon urge useless
-utterly validation variant various vast venue verdict vertical vice victim violence violent virtual
-virtue visa visible vision visit visitor visual vital voice voluntarily vote waist wake walk wall
-want warm wave weakness wealthy weapon wear weather weed weigh weight went wheat whenever whereas
-wherever while white whoever whole whom whose width wild wildcard winner winter wisdom wise witness
-women wood wooden wool wore workshop worried worship wrist yellow
+alert almost alter american among answer anywhere apple arena arise arrange aside assign assist
+attach attend attract auto avoid await award away backward ball band basic basis basket bean beat
+became because become begun behind bell belt bench bend bigger bind birth bitter blank blind board
+body bogus boot bore born boxed brand bread bridge brief bring buffer bull bunch butter cage cake
+came camp card cast catch categorise category caught centre chain chair charts chase chemistry chief
+choose church circle civil click climate climb clock coat code coherence cold collector colour come
+command common competition compilation comply computation compute computer concept concern
+confidence contact contest context continent continue contradict contrail contrary contrast convent
+convention converse cool cope cores count counter court cover covert create creative creed critical
+cruder crush dairy daisy damage dave dawn dead deadline deal decision decode deed deem defend define
+deletion derive destruction detector diesel differ direct direction director distinct drag drew
+drink dying earliest ease easier easily eats edit eight eighteen either elder election eleven else
+emerge empire endorse endorsement engage english enter entry equivalence event every everyday
+eviction execution exercise extend extreme falk fast feature feed feet felt fever fibre fifteen
+fifth fifty figurine file filing film filter find five fixture fixtures flake flash flew floor food
+foot football forbid forever form formal format forth forum forward found four fourteen frequent
+front fully function game general geography geometry giant gift goes going gold good grace graduate
+graft grain grand grass grave great green greet grey grunt gulf hair hall hand handle head heal
+healthy heap hectare height helpful hire hole holiday horse hose host huge hundred identify identity
+ignore image incidental initialise initiate insertion inside inspector instead integrate intention
+intentional interact intercept interest interface internet interval invent invert jail judge jump
+junk jury kick kingdom knock laid lame lane language lately latent latter layer lengthy lens life
+link list live locale logo lone long loose loyal lung lying made mail male mandate marco mark marred
+martin mayor meal meant meat media medical menu midnight minister minus minute mole moment monitor
+monkey monty morning mouth movie multiply music naked name narrow neat nest night nine nonmember
+nonsense noon nose notation notify occupation occur older olive online opal opposite organise oven
+oversee pace package pain palace pale palm panel panic parity passage passport pasta paste pause
+peace pear pick piece plate play plug plus poem poet politics pond positional pour powder practical
+practise praise precious precision presidency pride primarily prince princess prise privacy prize
+promise promotion publish pursue putting qualifier query queue quick quote rang react reaction real
+recession recipe refusal registrar registry relation relative religion relocation removal resent
+resolve resort respective resume retirement reveal review revolution rice ride ripe roar rode role
+roll room root rope rough rouse ruin rush salad same scream screen secondary sect section segment
+send sent sequence seven shade shake shape sheer sheet shim shoe shout show shown sight signal
+silent simple simply sing sixth skill skin slake slave slept slight slip smell smoke snake snow soap
+soccer social solution solve sort soul soup space spade speed spirit spit sport spring square stack
+stall stamp star stare statement steak stem stick stoke stone street strict string stub stuck style
+sufficiently sugar suitable suite summary summer super suppose sweat sweep swell swept table tack
+tale tall tape tend tent theory thick thirteen thirty though three threw through thrown tide time
+tone tool tourist trace transformation transitional translate translation transpose tree trick
+trigger trip twelve twenty tyre ultimate union unique unite unknown unless unlike unusual useless
+validation variant verdict vice victim violence virtual visa visible visit visitor voice voluntarily
+vote walk wall want warm weakness weather weed weigh weight went wheat wherever while white whoever
+whole whom whose width wild wildcard winner winter women wood wool wore workshop worried

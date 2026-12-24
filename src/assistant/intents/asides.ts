@@ -9,6 +9,7 @@
 import type { Context, Question, TaggedQuestion, Token } from '../contract.ts';
 import { classOf } from '../lexicon/common-words.ts';
 import {
+  kin,
   operationWords,
   politeWords,
   quantityWords,
@@ -18,40 +19,36 @@ import {
 } from '../lexicon/words.ts';
 import { surfaceOf } from '../taggers/span.ts';
 
-const either = (...lines: string[]): string => lines.join(' ').replaceAll(' ', '|');
+/** One of these words, also with an -s. */
+const oneOf = (...lines: string[]): string => `(${lines.join(' ').replaceAll(' ', '|')})(s|es)?`;
 const wordsIn = (tokens: readonly Token[]): string => tokens.map(({ text }) => text).join(' ');
 
 /** What people make with an answer, and the occasions on which they speak of it. */
-const things = either(
-  'report reports project projects thesis dissertation research assignment homework coursework',
-  'presentation study paper papers article articles essay blog post newsletter bulletin magazine',
-  'newspaper story column editorial broadcast podcast video book chapter briefing brief memo note',
-  'notes letter email statement submission proposal pitch spreadsheet poster leaflet campaign',
-  'petition meeting hearing seminar lecture conference training panel debate interview exam exams',
-  'test quiz speech talk slide slides deck argument bet discussion deadline course class',
+const things = oneOf(
+  'report project thesis dissertation research assignment homework coursework presentation study',
+  'paper article essay blog post newsletter bulletin magazine newspaper story column editorial',
+  'broadcast podcast video book chapter briefing brief memo note letter email statement submission',
+  'proposal pitch spreadsheet poster leaflet campaign petition meeting hearing seminar lecture',
+  'conference training panel debate interview exam test quiz speech talk slide deck argument bet',
+  'discussion deadline course class',
 );
-/** Where they do so. "Gas for a school" is about the school, so these alone are no sign. */
-const places = either(
-  'work school university college office newsroom library church mosque club board committee',
-);
-const people = either(
-  'boss bosses manager director editor friend friends colleague colleagues teacher teachers',
-  'lecturer professor supervisor student students pupils children kids son daughter brother sister',
-  'uncle aunt father mother dad mum wife husband family team union association members readers',
-  'listeners viewers audience parents neighbour neighbours cousin nephew niece',
+/** For whom they do so, and where. "Gas for a school" is about the school: these are no sign alone. */
+const people = oneOf(
+  kin,
+  'manager director editor colleague teacher lecturer professor supervisor student pupil kid team',
+  'union association member reader listener viewer audience nephew niece work school university',
+  'college office newsroom library church mosque club board committee',
 );
 /** What somebody does with an answer. The word after it says whether it is a remark. */
 const doing = 'needs?|needed|wants?|wanted|works?|\\w+ing';
-const hurry = either('urgent urgently hurry asap fast');
+const hurry = '(urgent|urgently|hurry|asap|fast)';
 const persons = 'i|we|he|she|they|it|this|someone|somebody';
 
 /** The signs of a remark that is no sentence, or that stands in one. */
 const whole = [
   // "Asking for a friend", "need it for a board paper", "writing an essay", "for my report"
-  new RegExp(
-    `^(just |only |i )?(${doing}|for|in) (.* )?(${things}|${places}|${people}|${hurry}|it)\\b`,
-  ),
-  new RegExp(`^(\\w+ ){0,3}(${hurry})\\b`),
+  new RegExp(`^(just |only |i )?(${doing}|for|in) (.* )?(${things}|${people}|${hurry}|it)\\b`),
+  new RegExp(`^(\\w+ ){0,3}${hurry}\\b`),
   // "Quick question for my thesis"
   new RegExp(
     `^(just )?((a|an|one) )?((quick|small|simple|short|last) )?(one|question|check|request|favou?r) (for|from) (my|our|a|an) (\\w+ ){0,2}(${things}|${people})\\b`,
@@ -67,14 +64,14 @@ const use =
   'put|use|include|quote|cite|add|show|share|present|mention|write|prepare|finish|complete|settle|win|prove|tell|send|convince|explain|impress|teach|answer';
 /** What may stand behind a question without a comma. */
 const behind = [
-  `(for|in) (a|an|my|our|some|this|his|her|their) (\\w+ ){0,3}(${things})\\b.*`,
-  `for (the|school|work|class|tomorrow|today) ?(\\w+ ){0,3}(${things})\\b.*`,
+  `(for|in) (a|an|my|our|some|this|his|her|their) (\\w+ ){0,3}${things}\\b.*`,
+  `for (the|school|work|class|tomorrow|today) ?(\\w+ ){0,3}${things}\\b.*`,
   `(just )?(to|so (that )?(i|we) can) (${use}) (.* )?(${things}|${people}|it|this|that|them)\\b.*`,
   reason,
   `(asking|needed|need it|want it) .*`,
 ].map((pattern) => new RegExp(`^${pattern}$`));
 /** "Check it for our union": only after a request, or the union is the one that uses the diesel. */
-const forPeople = new RegExp(`^for (my|our) (\\w+ ){0,2}(${people}|${places})$`);
+const forPeople = new RegExp(`^for (my|our) (\\w+ ){0,2}${people}$`);
 const request =
   /\b(tell|give|show|check|find|get|need|want|send|explain|help|know|provide|share|looking)\b/;
 
@@ -107,17 +104,15 @@ export const pointsAtPart = (tokens: readonly Token[]): boolean =>
     ({ text }, at) => parts.test(text) && !/^(works?|working)$/.test(tokens[at - 1]?.text ?? ''),
   );
 /** Ordinary words of up to three letters. A longer one is known to the lexicon. */
-const short = new Set(
-  either(
-    'all app ask bad bet big boy by dad due end fun get got had has her him his job joy kid law lot',
-    'man mum new off old one our out own put sad say see she sir son try tv use way who win yet',
-    'phd msc bsc nysc ngo',
-  ).split('|'),
-);
+const short =
+  /^(app|big|boy|by|due|end|fun|get|got|job|law|new|off|old|out|own|tv|use|way|who|win|phd|msc|bsc|nysc|ngo)$/;
 
 /** Who or what a sentence is about. "At night" is none, and says more about the question beside it. */
 const subject = new RegExp(`^(${persons}|you|my|our|his|her|their|people|some|there) `);
 const thing = /^(the|an?|this|that|these|those) /;
+/** With these somebody says what is wanted, so that a rare word may be the one that counts. */
+const choosing =
+  /\b(want|need|mean|ask|look|talk|speak|prefer|interest|care|take|use|give|show|tell|check|leave|like|about)(s|ing|ed)?\b/;
 /** "I am filing in twenty minutes", "I have two questions". */
 const counted = /^(minutes?|mins?|hours?|questions?)$/;
 /** A sentence that asks something, unless it asks for help. */
@@ -139,8 +134,8 @@ function segmentsOf(tokens: readonly Token[]): Token[][] {
 }
 
 /**
- * Whether none of these words can say which figure, record or rule is meant. In a sentence without a
- * sign of a remark, `isStrange`, the list of ordinary words has to say so of each.
+ * Whether none of these words can say which figure, record or rule is meant. A sentence without a sign
+ * of a remark, `isStrange`, may have no word that the lists of ordinary words call telling.
  */
 function areOrdinary(
   tokens: readonly Token[],
@@ -148,8 +143,9 @@ function areOrdinary(
   { lexicon }: Context,
   isStrange = false,
 ): boolean {
+  const isChoice = choosing.test(wordsIn(tokens));
   const isListed = (text: string) =>
-    new RegExp(`^(${things}|${places}|${people}|needs?|needed|wants?|${hurry})$`).test(text);
+    new RegExp(`^(${things}|${people}|needs?|needed|wants?|${hurry})$`).test(text);
   return tokens.every(({ index, text, number, candidates, capitalised }, at) => {
     if (number !== undefined) return counted.test(tokens[at + 1]?.text ?? '');
     if (candidates || limiting.test(text)) return false;
@@ -162,8 +158,10 @@ function areOrdinary(
       [timeWords, operationWords, statusWords, quantityWords].some((it) => it.has(text))
     )
       return false;
-    if (smallWords.has(text) || politeWords.has(text) || short.has(text)) return true;
-    if (isStrange) return /^(free|other)$/.test(classOf(text) ?? '') && !(at && capitalised);
+    const own = classOf(text);
+    if (smallWords.has(text) || own === 'free' || short.test(text)) return true;
+    if (isStrange && !own) return !isChoice && !(at && capitalised) && !lexicon.isKnown(text);
+    if (isStrange) return own !== 'telling';
     return text.length > 3 && lexicon.isKnown(text);
   });
 }

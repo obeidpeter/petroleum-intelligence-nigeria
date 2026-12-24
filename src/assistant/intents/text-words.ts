@@ -213,9 +213,6 @@ const chatter = new Set(
   ).split(' '),
 );
 
-/** "How", "long", "must": a word that asks, or that joins others. */
-export const isChatter = ({ text }: Pick<Token, 'text'>): boolean => chatter.has(text);
-
 /**
  * Words of asking, which a question about any list or table may have. "Much", "amount" and
  * "volume" are missing: they ask for a figure that a list does not have.
