@@ -6,8 +6,11 @@ import { keepTyped } from './typed.ts';
 
 type Load = () => Promise<{ default: ComponentType<object> }>;
 
-/** How far from the screen a part with when="visible" starts to load. */
-const margin = '600px 0px';
+/**
+ * How far from the screen a part with when="visible" starts to load. Until the reader scrolls, only
+ * what is on the screen does, because many never go further than that.
+ */
+const margins = { atFirst: '0px', later: '600px 0px' };
 
 /** The end of each island that has started, or that waits to be seen. */
 const ends = new WeakMap<HTMLElement, () => void>();
@@ -36,19 +39,29 @@ export function stopIslands(root: ParentNode): void {
 function whenNear(host: HTMLElement, action: () => void) {
   const end = () => {
     observer.disconnect();
+    removeEventListener('scroll', reachFurther);
     for (const name of ['focusin', 'pointerdown']) host.removeEventListener(name, now);
   };
   const now = () => {
     end();
     action();
   };
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) now();
-    },
-    { rootMargin: margin },
-  );
-  observer.observe(host);
+  const watch = (rootMargin: string) => {
+    const own = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) now();
+      },
+      { rootMargin },
+    );
+    own.observe(host);
+    return own;
+  };
+  const reachFurther = () => {
+    observer.disconnect();
+    observer = watch(margins.later);
+  };
+  let observer = watch(scrollY > 0 ? margins.later : margins.atFirst);
+  addEventListener('scroll', reachFurther, { once: true, passive: true });
   // The keyboard can reach a part before it is scrolled to.
   for (const name of ['focusin', 'pointerdown']) host.addEventListener(name, now);
   ends.set(host, end);

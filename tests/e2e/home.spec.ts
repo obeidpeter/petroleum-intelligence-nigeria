@@ -1,6 +1,6 @@
 // What a reader does with the start page in a browser. What the worker writes on other days and for
 // other months is checked in tests/unit/web/pages/home.test.ts.
-import type { Page } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { expect, expectNoSidewaysScrolling, test } from './fixtures.ts';
 import { read } from './site-data.ts';
 
@@ -40,6 +40,15 @@ test('the first screen has the finding, the exact figure, how fresh it is and th
   for (const way of await ways.all()) await expect(way).toBeInViewport(whole);
   await expect(page.locator('.freshness dd').first()).toBeInViewport(whole);
   await expectNoSidewaysScrolling(page);
+});
+
+test('a visit without scrolling loads less than 200 KB', async ({ page }) => {
+  const responses: Response[] = [];
+  page.on('response', (response) => responses.push(response));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const sizes = await Promise.all(responses.map(async (answer) => (await answer.body()).length));
+  expect(sizes.length).toBeGreaterThan(3);
+  expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(200_000);
 });
 
 test('a part far below loads its script when the reader comes near it', async ({ page }) => {
