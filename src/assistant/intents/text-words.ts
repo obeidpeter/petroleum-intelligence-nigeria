@@ -15,6 +15,8 @@ const stemmed = new Map([
   ['generally', 'general'],
   ['generator', 'generator'],
   ['generators', 'generator'],
+  // The fuel, and all that comes out of the ground.
+  ['petroleum', 'petroleum'],
 ]);
 
 /**

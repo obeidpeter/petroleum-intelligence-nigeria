@@ -35,6 +35,15 @@ const upstream = '(oil|gas|marginal)? ?fields?|upstream|oil production|(oil|gas)
 const middle = 'pipelines?|depots?|refiner(y|ies)|midstream|terminals?';
 const retail = `${station}|downstream|retail|fuel distribution`;
 
+const consent = {
+  at: 'guide/pia-licence-applications',
+  says: [
+    'A holder needs prior written consent',
+    'Under the 2025 regulations a merger',
+    'The holder first notifies',
+  ],
+};
+
 export const known: readonly Known[] = [
   // ---------- The licensing round ----------
   {
@@ -162,12 +171,7 @@ export const known: readonly Known[] = [
     not: 'minister|transfer|development plan',
   },
   {
-    at: 'guide/pia-licence-applications',
-    says: [
-      'A holder needs prior written consent',
-      'Under the 2025 regulations a merger',
-      'The holder first notifies',
-    ],
+    ...consent,
     ask: [
       'pass|transfer(s|red|ring)?|give|hand|sell|assign|move|share',
       'licen[cs]e|permit',
@@ -175,6 +179,36 @@ export const known: readonly Known[] = [
       'another|other|new owner|some(one| one|body)|anybody|buyer|brother|sister|son|friend|third party',
     ],
     not: `nuprc|leases?|prospecting|upstream|mining|${money}|penalt\\w+|gas to|petrol to`,
+  },
+  {
+    ...consent,
+    ask: [
+      'can|may|could|how|possible|allowed',
+      '(transfer|sell|assign|pass on|give away) (my |our |the |a |his )?((depot|station|filling station|retail|lpg|nmdpra) )?(licen[cs]e|permit)',
+    ],
+    not: `nuprc|leases?|blocks?|prospecting|upstream|mining|${money}|penalt\\w+|without`,
+  },
+  {
+    at: 'guide/pia-overview',
+    says: ['began on'],
+    ask: [
+      'when|(what|which) (year|date|day|month)',
+      'sign(ed)?|pass(ed)?|enact(ed)?|assent\\w*|(become|became|made|into|a) law',
+      'pia|petroleum industry act',
+    ],
+    not: 'sections?|chapters?|regulations?|amend\\w*|memorandum',
+    title: 'This site does not say when the Petroleum Industry Act was signed or passed. The Act …',
+  },
+  {
+    at: 'guide/pia-midstream-downstream-licences',
+    says: ['ends on 31 December', 'An application to renew is due'],
+    ask: [
+      'how often|every year|each year|yearly|annually',
+      'pay|paid|renew(ed|al)?|fees?',
+      'licen[cs]es?',
+    ],
+    not: 'nuprc|leases?|blocks?|prospecting|exploration|upstream|mining|rent|penalt\\w+|how much|import\\w*|flar\\w*|driver',
+    title: 'A licence of NMDPRA …',
   },
   {
     at: 'guide/pia-midstream-downstream-licences',

@@ -59,6 +59,9 @@ test('what people say of themselves is left aside, and what limits the question 
     fuel is scarce here today. how many days of petrol stock do we have? => answer: {petrol-stock-days 2026-11}
     hello sir i am a student in Enugu State and my lecturer asked me to find out how much condensate nigeria produced in May 2026 => answer: {condensate 2026-05}
     foolish question but what is a barrel => answer: Barrel
+    will the diesel last long => answer: {diesel-stock-days latest}
+    how many days can our petrol stock last => answer: {petrol-stock-days latest}
+    did we import more diesel than we refine in May 2026 => answer: ~2026
     how much crude did our refineries get in May 2026 => answer: {crude-to-refineries 2026-05}
     crude production minus what the refineries took in May 2026 => answer: Crude oil minus crude to refineries, May 2026
     how much gas is remaining in our cylinder => not_covered: !retail
@@ -106,5 +109,8 @@ test('a sentence with the same words is no answer to another kind of question', 
     when will the country stop importing petrol => not_covered: past months
     will Nigeria end gas flaring by 2030 => not_covered: past months
     when does the data end => answer: runs to
+    which work requires no permit => not_covered
+    what happens after the bids are submitted => not_covered
+    what size of plot does a petrol station need => not_covered
   `);
 });

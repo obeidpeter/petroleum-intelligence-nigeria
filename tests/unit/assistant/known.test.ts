@@ -63,6 +63,10 @@ test('how long a licence lasts is told by a sentence about that licence', () => 
     how long does a marginal field licence last => not_covered
     how long does it take to get a depot licence => not_covered
     how long is a depot licence to construct valid => not_covered
+    how often must I renew my licence => answer: A licence of NMDPRA ends on 31 December
+    could I sell my depot licence => answer: prior written consent
+    how can we transfer our permit => answer: prior written consent
+    can I sell gas without a permit => answer|not_covered: !prior written consent
   `);
 });
 
@@ -100,4 +104,13 @@ test('another year, place, company or number makes it another question', () => {
     return candidates.some(({ name }) => name === 'known');
   });
   assert.deepEqual(taken, []);
+});
+
+test('the Act has a day on which it began, and none on which it was signed', () => {
+  checkReplies(`
+    when was the PIA enacted => answer: The Act began on 16 August 2021
+    what year was the Petroleum Industry Act passed => answer: does not say when
+    which president signed the Petroleum Industry Act => not_covered: no history
+    when did NNPC sign the memorandum on the stocks => answer|not_covered: !does not say when the Petroleum
+  `);
 });

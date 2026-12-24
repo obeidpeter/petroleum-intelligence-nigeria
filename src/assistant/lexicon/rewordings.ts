@@ -84,6 +84,8 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     'how many days of $1 are in stock',
+    `how (?:many days|long) (?:can|will|would|could) (?:our |the |nigerias? )*(petrol|diesel) (?:stocks? |reserves? )?last(?: us)?`,
+    `(?:can|will|would|could) (?:our |the |nigerias? )(petrol|diesel) (?:stocks? |reserves? )?last(?: us| long| for long)?(?=[,.]|$)`,
     `how many days? (?:of )?(petrol|diesel) (?:${doing}(?:get|got|have|hold) )?(?:is |are )?(?:remain|remains|remaining|left|for ground|on ground|available)(?: (?:for|in) (?:the |our )?(?:country|nigeria))?`,
   ],
   [
@@ -146,6 +148,7 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   [
     'is $1 imports more than domestic $1',
     `(?:is|does) (?:most|the majority) of (?:our |the |nigerian )?${fuel} (?:is |still |now )*(?:imported|foreign|from (?:abroad|outside|imports?)|come from (?:abroad|outside|imports?))(?: now| today)?`,
+    `(?:do|does|did) ${nation} (?:still |now )?import more ${fuel} than (?:we|it) (?:make|refine|produce)s?(?: here| locally| at home| ourselves| itself)?(?: now| today)?`,
     `(?:do|does|is) ${nation} (?:still |now )?import most of (?:our |its |the )?${fuel}(?: now| today)?`,
   ],
   [

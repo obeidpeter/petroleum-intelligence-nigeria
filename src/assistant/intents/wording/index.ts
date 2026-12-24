@@ -71,6 +71,8 @@ function replyTo(q: TaggedQuestion, ctx: Context): Draft | null {
     // What these words limit is no part of the sentence that is found.
     hasWord(q.tokens, /^(both|instead)$/) ||
     spansOf(q, 'measure').some(({ value }) => !value.partial) ||
+    // A route tells how to start a business, and nothing about bids for oil blocks.
+    hasWord(q.tokens, /^(bids?|bidders?|winners?|blocks?)$/) ||
     // Of two questions one alone may have an answer.
     partsOf(q).length > 1
   )

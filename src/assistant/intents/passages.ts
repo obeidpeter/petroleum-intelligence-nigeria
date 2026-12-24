@@ -55,6 +55,8 @@ const takesSoLong = new RegExp(
 );
 const isRepeated =
   /\b(once|twice|times|every|yearly|annual(ly)?|monthly|weekly|daily|quarterly|(a|each) (year|quarter|month|week|day|time))\b/i;
+/** "Which business needs no licence" */
+const withoutLicence = /\b(needs?|requires?|with) no (licen[cs]e|permit|approval)\b/;
 const asksWhen = new RegExp(
   `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
 );
@@ -88,6 +90,7 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [/\bhow long\b.*\b(last|lasts|valid)$/, tellsHowLong],
   [/\bhow long\b.*\btakes?\b/, takesSoLong],
   [/\bhow often\b/, isRepeated],
+  [withoutLicence, /\bno (licen[cs]e|permit|approval)\b|\bnot (need|require)\b/],
   [
     /\bhow many ([a-z-]+ )?(people|workers?|staff|persons|jobs)\b/,
     /\d[\d,.]* (people|workers|staff|persons|jobs)\b/,
@@ -178,7 +181,8 @@ const claiming = new RegExp(
 );
 /** For these an answer without a number, an amount or a date is none. */
 const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
-  /\bhow (many|much|long|soon|often|big|large)\b|^(do|does|did|is) (nigeria|the country) (\w+ )?(import|export|refin|buy|sell|produc|suppl)|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*(pay|cost))\b|\bpenalt|\bpercent|\bwho (can|may) (hold|have|own|get)\b|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
+  withoutLicence.test(wordsOf({ tokens })) ||
+  /\bhow (many|much|long|soon|often|big|large)\b|\bsize\b|^(do|does|did|is) (nigeria|the country) (\w+ )?(import|export|refin|buy|sell|produc|suppl)|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*(pay|cost))\b|\bpenalt|\bpercent|\bwho (can|may) (hold|have|own|get)\b|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
     wordsOf({ tokens }),
   );
 
