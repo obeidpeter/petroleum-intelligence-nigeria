@@ -1,4 +1,5 @@
 import { dateInLagos } from '../../shared/today.ts';
+import { answerFor } from '../assistant.ts';
 import { cacheControl } from '../headers.ts';
 import { readForm } from '../read-body.ts';
 import { html } from '../respond.ts';
@@ -15,7 +16,12 @@ export const page: Handler = async (context) => {
   const form = request.method === 'POST' ? await readForm(request, maxFormBytes) : undefined;
   const moment = now();
   const sizeOf = (path: string) => (Object.hasOwn(files, path) ? files[path]?.size : undefined);
-  const result = pages.renderPage(url, data, moment, { files: client, form, sizeOf });
+  const result = pages.renderPage(url, data, moment, {
+    files: client,
+    form,
+    sizeOf,
+    ask: (question) => answerFor(question, context, pages.findPage(url.pathname)?.pattern ?? ''),
+  });
 
   if (result.kind === 'redirect')
     return new Response(null, {
@@ -24,7 +30,7 @@ export const page: Handler = async (context) => {
       headers: { Location: result.to, 'Cache-Control': cacheControl.page },
     });
   if (result.kind === 'not-found') return notFound(context);
-  if (form) return html(result.html());
+  if (form) return html(result.html(), 200, { 'Cache-Control': cacheControl.sent });
 
   // Everything that decides what the page says: the build with its data, the day and the address.
   const tag = `${version}-${dateInLagos(moment)}-${await hashOf(url.href)}`;

@@ -53,11 +53,12 @@ const sentForm = (body: string, type = 'application/x-www-form-urlencoded'): Req
   body,
 });
 
-test('a page that accepts a form reads it from the body and is never kept', async () => {
+test('a page that accepts a form reads it from the body and is kept for its reader only', async () => {
   const response = await send('/form', sentForm('q=Bonny+%26+Forcados'));
   assert.equal(response.status, 200);
   assert.match(await response.text(), /Bonny & Forcados/);
-  assert.equal(response.headers.get('cache-control'), 'no-store');
+  // With "no-store" the Back button shows an error of the browser in place of the answer.
+  assert.equal(response.headers.get('cache-control'), 'private, no-cache');
   assert.equal(response.headers.get('etag'), null);
 });
 
