@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { formatList } from '../../../shared/format.ts';
+import { AskForm } from '../../components/ask-form/ask-form.tsx';
 import { DatedList } from '../../components/dated-list/dated-list.tsx';
 import { Facts } from '../../components/facts/facts.tsx';
 import { FreshnessStrip, type FreshnessItem } from '../../components/freshness/freshness.tsx';
@@ -93,25 +94,30 @@ const Top = ({ finding }: HomeProps) => {
       side={{
         label: 'Where to start',
         content: (
-          <NextSteps
-            steps={[
-              {
-                to: 'explore',
-                label: 'Check, compare or cite a figure',
-                note: 'Oil, gas, rigs, fuel supply and prices, month by month',
-              },
-              {
-                to: 'business',
-                label: 'Start or run a petroleum business',
-                note: 'Permits, who grants them and what the law charges',
-              },
-              {
-                to: 'ask',
-                label: 'Ask a question',
-                note: 'In plain words. Every answer names its source',
-              },
-            ]}
-          />
+          <>
+            <NextSteps
+              steps={[
+                {
+                  to: 'explore',
+                  label: 'Check, compare or cite a figure',
+                  note: 'Oil, gas, rigs, fuel supply and prices, month by month',
+                },
+                {
+                  to: 'business',
+                  label: 'Start or run a petroleum business',
+                  note: 'Permits, who grants them and what the law charges',
+                },
+                {
+                  to: 'ask',
+                  label: 'Ask a question',
+                  note: 'In plain words. Every answer names its source',
+                },
+              ]}
+            />
+            <div class="home-ask">
+              <AskForm id="home-question" />
+            </div>
+          </>
         ),
       }}
     >

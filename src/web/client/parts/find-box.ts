@@ -2,6 +2,8 @@
 // of a form that leads to the search page. When no suggestion arrives, for whatever reason, the form
 // still does.
 
+import { askAddress, isQuestion } from '../../../shared/asking.ts';
+
 /** What GET /api/find gives. */
 interface Findings {
   results: { kind: string; name: string; href: string }[];
@@ -74,7 +76,13 @@ function suggest(box: HTMLElement, input: HTMLInputElement) {
     hits.replaceChildren();
     if (note) add(hits, 'p', { class: 'find-box-note' }, note);
     const listbox = addListbox();
-    listbox.hidden = !results.length;
+    const canAsk = isQuestion(typed);
+    listbox.hidden = !results.length && !canAsk;
+    if (canAsk) {
+      const option = add(listbox, 'a', { href: askAddress(typed) });
+      add(option, 'span', {}, `Ask “${typed}”`);
+      add(option, 'small', {}, 'Question');
+    }
     for (const { name, kind, href } of results) {
       const option = add(listbox, 'a', { href });
       add(option, 'span', {}, name);
@@ -93,10 +101,11 @@ function suggest(box: HTMLElement, input: HTMLInputElement) {
       }))
         option.setAttribute(name, value);
     hits.hidden = false;
-    input.setAttribute('aria-expanded', String(results.length > 0));
+    input.setAttribute('aria-expanded', String(!listbox.hidden));
     choose(-1);
-    const count = results.length === 1 ? 'One suggestion' : `${results.length} suggestions`;
-    status.textContent = results.length ? [note, count].filter(Boolean).join('. ') : note;
+    const all = results.length + Number(canAsk);
+    const count = all === 1 ? 'One suggestion' : `${all} suggestions`;
+    status.textContent = all ? [note, count].filter(Boolean).join('. ') : note;
   }
 
   async function look() {

@@ -231,10 +231,23 @@ test('otherwise the nearest names, what the site covers and the assistant are of
   assert.ok(close.all('#results a[href="/search?q=Condensate"]').length);
 });
 
-test('the words go to the assistant behind the "#", which no server sees', async () => {
-  const page = await search('why is light & fuel bad?');
-  const { href } = page.one('main a[href^="/ask"]').attribs;
-  assert.equal(href, `/ask#q=${encodeURIComponent('why is light & fuel bad?')}`);
+test('the words can go on to the assistant, in the body of a form and in no address', async () => {
+  const offers = (page: Page) =>
+    page.all('main form[method="post"]').map((form) => {
+      assert.equal(form.attribs['action'], linkAddress('ask'));
+      const { attribs } = page.all('button[name="q"]', form)[0] ?? {};
+      return attribs?.['value'];
+    });
+  const question = 'why is light & fuel bad?';
+  const asked = await search(question);
+  assert.deepEqual(offers(asked), [question]);
+  // A question is offered above the results, and other words in the margin.
+  assert.equal(asked.all('main .top form[method="post"]').length, 1);
+  const words = await search('petrol price');
+  assert.deepEqual(offers(words), ['petrol price']);
+  assert.equal(words.all('main .top form[method="post"]').length, 0);
+  for (const page of [asked, words])
+    assert.deepEqual(page.all('main a[href*="/ask?"], main a[href*="/ask#"]'), []);
 });
 
 // ---------- The address ----------

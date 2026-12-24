@@ -7,6 +7,9 @@
   padding-block: 4px;
   margin-block: -4px;
 }
+.home-ask {
+  margin-top: var(--s3);
+}
 .home-newest {
   padding-bottom: var(--s6);
 }
