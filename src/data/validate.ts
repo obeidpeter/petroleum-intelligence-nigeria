@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { checkBalances } from './checks/balances.ts';
 import { checkChoices } from './checks/choices.ts';
 import { checkDates } from './checks/dates.ts';
+import { checkEvents } from './checks/events.ts';
 import { checkGuides } from './checks/guides.ts';
 import { checkAssets, checkLayers, checkStates } from './checks/map.ts';
 import { checkNames } from './checks/names.ts';
@@ -17,6 +18,7 @@ import {
   boundariesSchema,
   boundarySchema,
   folders,
+  groundSchema,
   lists,
   siteSchema,
   type Data,
@@ -84,6 +86,7 @@ export function check(files: DataFiles, today = latestDay()): Checked {
   checkReleases(data, report);
   checkTables(data, report);
   checkGuides(data, report);
+  checkEvents(data, report);
   checkSeries(data, ids, report);
   checkDates(data, today, report);
   checkBalances(data, report);
@@ -158,6 +161,7 @@ function parseFiles(files: DataFiles, report: Report): { data: Parsed; ids: Ids 
   const site = parseOne('site.json', siteSchema);
   const boundary = parseOne('geo/boundary.json', boundarySchema);
   const boundaries = boundary && parseOne(`geo/${boundary.localFile}`, boundariesSchema);
+  const ground = parseOne('geo/ground.json', groundSchema);
   if (!boundary)
     for (const file of unread) if (/^geo\/[^/]+\.geojson$/.test(file)) unread.delete(file);
 
@@ -192,5 +196,6 @@ function parseFiles(files: DataFiles, report: Report): { data: Parsed; ids: Ids 
   if (site) data.site = site;
   if (boundary) data.boundary = boundary;
   if (boundaries) data.boundaries = boundaries;
+  if (ground) data.ground = ground;
   return { data, ids };
 }

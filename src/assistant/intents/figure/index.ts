@@ -7,7 +7,6 @@ import type {
   Draft,
   IntentModule,
   ParsedQuery,
-  Point,
   Score,
   SeriesView,
   Span,
@@ -30,7 +29,7 @@ import { headline, questionFor, textOf } from '../../respond/words.ts';
 import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
-import { asksYesNo, countWords, refuted, settledView, unitWords } from '../claims.ts';
+import { countWords, refuted, settledView, statusAsked, unitWords, verdictOn } from '../claims.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 
@@ -72,7 +71,7 @@ const figureIntent: IntentModule = {
     if (!request) return null;
     const view = settledView(request.measure, ctx);
     if (!view) return askWhichMeasure(request, ctx);
-    const draft = answer(view, request, ctx, asksYesNo(q) ? statusNamed(q) : undefined);
+    const draft = answer(view, request, ctx, statusAsked(q));
     // "The volume of petrol in stock"
     const isVolume = hasWord(q.tokens, /^volumes?$/);
     return isVolume && view.measure.unit === 'days'
@@ -81,9 +80,6 @@ const figureIntent: IntentModule = {
   },
 };
 export default figureIntent;
-
-const statusNamed = ({ tokens }: TaggedQuestion) =>
-  tokens.find(({ text }) => statusWords.has(text))?.text;
 
 /** Undefined when the question needs more than one figure, or another intent. */
 function read(q: TaggedQuestion): Request | undefined {
@@ -95,6 +91,8 @@ function read(q: TaggedQuestion): Request | undefined {
   // "Everything but gas" asks for the others.
   if (measure && !isAsked(measure)) return undefined;
   if (period && !['latest', 'month'].includes(period.value.form)) return undefined;
+  // "The latest month that both have" is about a second figure, which was not read.
+  if (period && 'shared' in period.value) return undefined;
   // "Not in November" is understood only next to another month that is meant instead. "The latest,
   // not November" may be October. "Without yesterday" is no month at all.
   const others = periods.filter((span) => span !== period);
@@ -169,21 +167,11 @@ function statusWordsIn(
   return [...found];
 }
 
-/** "Is the figure for June final?" The site only knows what the source says about it. */
-function verdictOn(word: string, status: Point['status']): string {
-  const isOpen = status === 'provisional';
-  if (/^(final|confirmed)$/.test(word))
-    return isOpen ? 'no, it is provisional. ' : 'it is not marked as provisional. ';
-  if (/^(provisional|preliminary|unconfirmed)$/.test(word))
-    return isOpen ? 'yes, it is provisional. ' : 'no, it is not marked as provisional. ';
-  return '';
-}
-
 function answer(
   view: SeriesView,
   { period, total }: Request,
   ctx: Context,
-  statusAsked?: string,
+  status: string | undefined,
 ): Draft {
   const { measure } = view;
   const asked = period?.value.form === 'month' ? period.value.month : undefined;
@@ -202,13 +190,13 @@ function answer(
   const subject = headline(measure.name, formatPeriod(month));
   const volume = total && measure.quantity === 'rate' ? sumVolume(view, [month]) : undefined;
   // Few readers know what 1,717 kb/d is.
-  const { value, status } = found;
+  const { value } = found;
   const inWords =
     measure.unit === 'kb/d' ? `, or ${formatNumber(value / 1000, 2)} million barrels a day` : '';
   const inTotal = volume ? `, ${textOf(volume)} in total` : '';
   return {
     kind: 'answer',
-    title: `${subject}: ${statusAsked ? verdictOn(statusAsked, status) : ''}${textOf(result)}${inTotal || inWords}`,
+    title: `${subject}: ${verdictOn(status, [found])}${textOf(result)}${inTotal || inWords}`,
     reading: `${subject}${asked ? '' : ', the latest published month'}.`,
     query,
     blocks: [

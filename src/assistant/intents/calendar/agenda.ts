@@ -1,7 +1,8 @@
 // "What is due in January", "which reports are due on 31 March", "what deadlines are coming up".
 import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
-import { daysBetween, nextDates } from '../../../shared/calendar.ts';
+import { nextDates } from '../../../shared/calendar.ts';
+import { daysBetween } from '../../../shared/format.ts';
 import { formatCount, formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { unique } from '../../../shared/unique.ts';

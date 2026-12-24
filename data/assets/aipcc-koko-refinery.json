@@ -4,7 +4,7 @@
   "aliases": ["Koko refinery", "AIPCC Koko"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Koko, Delta",
+  "geography": "Koko, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 130000,
     "unit": "barrels per day",
-    "basis": "Planned capacity of all three units on an undated company page, read on this date",
+    "basis": "Planned capacity of all three units, on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "aipcc-operations"
   },

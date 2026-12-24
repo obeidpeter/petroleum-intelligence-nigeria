@@ -61,8 +61,13 @@ const inTable = 24;
 export function forEach({ parts, operations, isYesNo }: Request, ctx: Context): Draft | null {
   // Asked for one of them, a percentage is what the other is compared by.
   const percentFirst = operations.some(({ percent }) => percent);
-  const findings = parts.flatMap((part) =>
+  const found = parts.flatMap((part) =>
     part.operations.flatMap((operation) => work(part, operation, ctx, percentFirst) ?? []),
+  );
+  // "Grew more" is two words for one calculation.
+  const findings = found.filter(
+    ({ part, text }, at) =>
+      found.findIndex((item) => item.part === part && item.text === text) === at,
   );
   if (!findings.length) return null;
   const results = findings.flatMap((finding) => finding.results);

@@ -16,7 +16,7 @@
   "tier": "Cost depends on the site",
   "promise": "Sell petrol and diesel by the litre from a licensed site, after the location, the supply and the monthly sales are tested on paper.",
   "sector": "Downstream",
-  "atlasTarget": "depot",
+  "atlasTarget": ["depot", "refinery"],
   "costs": [
     {
       "id": "name-reservation",
@@ -25,7 +25,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -74,8 +75,8 @@
         "table": "nmdpra-fees-2024",
         "row": "fourth-4-5-downstream"
       },
-      "optional": true,
-      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate."
+      "note": "The Act asks for the plan with the application for a licence that involves building, and the schedule charges this fee “as per requirement”. NMDPRA may leave some licence holders out, so ask. The consultant’s fee is separate.",
+      "step": "licence-to-construct"
     },
     {
       "id": "tank-calibration",
@@ -107,7 +108,8 @@
         "quantity": 1
       },
       "optional": true,
-      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it."
+      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it.",
+      "step": "safety-clearance"
     },
     {
       "id": "lto",
@@ -128,6 +130,64 @@
         "quantity": 2
       },
       "note": "The fee rises for each further 20,000 litres of storage, or part of it. An outlet with 60,000 litres pays for two such steps, so its licence costs ₦200,000. Renewal costs ₦110,000 for the same outlet. A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay for a renewal each year."
+    },
+    {
+      "id": "spill-plan",
+      "label": "Spill or release contingency plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-2-downstream"
+      },
+      "optional": true,
+      "note": "Licence and permit holders send NMDPRA their current plan in the last three months of every year. The schedule charges this fee “as per requirement”, so ask whether NMDPRA charges it for each review.",
+      "step": "licence-to-operate"
+    },
+    {
+      "id": "environmental-monitoring",
+      "label": "Environmental compliance monitoring, four quarters",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-3-downstream",
+        "quantity": 4
+      },
+      "optional": true,
+      "note": "₦125,000 for each quarter. A facility “with recipient water body” pays ₦175,000. The schedule sets the charge for downstream facilities and names no exception for small ones. No document found says whom NMDPRA charges, so ask.",
+      "step": "licence-to-operate"
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     },
     {
       "id": "land",
@@ -184,7 +244,35 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and the payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
+  "unconfirmed": [
+    {
+      "id": "remediation-fund",
+      "name": "environmental remediation fund",
+      "authority": "NMDPRA",
+      "yearly": {
+        "currency": "USD",
+        "low": 11680,
+        "high": 14600
+      },
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year. For a whole year that is about ₦16 million to ₦20 million, at the ₦1,365.05 to the dollar that NMDPRA’s fact sheet gives for November 2026.",
+      "link": "glossary/environmental-remediation-fund",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "November 2026, page 10"
+        }
+      ]
+    }
+  ],
+  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit and ₦80,000 for an environmental evaluation study. The Environmental Regulations ask for that study every five years. Ask which of these your outlet will be charged.",
   "steps": [
     {
       "id": "customers",
@@ -232,7 +320,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it.",
       "order": 1,
       "apply": "https://cac.gov.ng/services/company-registration",
       "fee": {
@@ -289,7 +377,9 @@
       "authority": "NMDPRA",
       "text": "The first licence for the site. It does not allow building or sales. The Act gives NMDPRA 90 days from the application to decide. Applications go through ROMS, which needs an account.",
       "order": 4,
+      "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Revalidation costs ₦25,000. Ask what applies if the licence ends before the building work starts.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://roms.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -319,7 +409,9 @@
       "authority": "NMDPRA",
       "text": "Needed before building starts. It does not allow sales. Building without it carries a penalty of ₦10,000,000 or loss of the facility. The Act requires the application to include a plan for closing the outlet and clearing the site, called a decommissioning and abandonment plan. The fee schedule lists ₦200,000 for the plan, charged as required, and the penalty for not submitting one is ₦2,500,000. NMDPRA may leave some licence holders out of this rule, so ask whether it applies to your outlet.",
       "order": 5,
+      "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Ask what applies if the building work runs into a new year.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://roms.nmdpra.gov.ng/",
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -372,6 +464,7 @@
       "text": "Required for staff of filling stations. The employer is responsible for it. Registration on the portal is free, and the training centre sets the course fee. Failing to train staff carries a penalty of ₦2,000,000.",
       "order": 7,
       "validity": "Generally two years for each certificate, and it can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
       "apply": "https://mistdo.nmdpra.gov.ng/",
       "cites": [
         {
@@ -391,7 +484,7 @@
       "id": "safety-clearance",
       "title": "Pre-start-up audit, safety clearance and commissioning",
       "authority": "NMDPRA",
-      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee shown is for authorisation to pre-commission and commission.",
+      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee of ₦50,000 is for the authorisation to pre-commission and commission. The schedule has a separate fee for certifying safety equipment, charged as required.",
       "order": 8,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -404,7 +497,7 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 13, page B875"
+          "locator": "Second Schedule, Table 13, page B875; Fourth Schedule, Table 4, item 10, page B884"
         }
       ]
     },
@@ -414,7 +507,9 @@
       "authority": "NMDPRA",
       "text": "Needed before the first sale, and it has to be on display. The fee is ₦100,000 for the first 20,000 litres of storage and ₦50,000 for each further 20,000 litres or part of it. On renewal the further steps cost ₦5,000 each. The Act uses one name, petroleum product retail licence, for the right to establish, build and run an outlet.",
       "order": 9,
+      "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date, and penalise renewal after 31 March.",
+      "dates": ["nmdpra-licence-renewal"],
       "apply": "https://roms.nmdpra.gov.ng/",
       "fees": [
         {
@@ -441,14 +536,6 @@
         {
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Second Schedule, Table 13, page B875; Fourth Schedule, Tables 2 and 4, pages B882 and B884"
-        },
-        {
-          "source": "pia-2021",
-          "locator": "Section 103(1)"
-        },
-        {
-          "source": "nmdpra-remediation-fund-regulations-2023",
-          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },
@@ -472,8 +559,9 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a filling station counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a filling station counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 11,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -512,6 +600,14 @@
     "No licensed supplier will put the price basis, smallest load and delivery time in writing.",
     "You are buying an existing outlet and the seller’s licence, tank calibration and tax records do not match. Transfer needs NMDPRA’s consent, and the fee is ₦500,000 or 5% of the value of the deal, whichever is higher.",
     "You cannot pay for a second truckload before the first is sold and the money is in the bank."
+  ],
+  "dates": [
+    "nmdpra-remediation-fund-contribution",
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "nmdpra-decommissioning-fund-contribution",
+    "data-protection-audit-return",
+    "data-protection-registration-renewal"
   ],
   "sources": [
     "cac",

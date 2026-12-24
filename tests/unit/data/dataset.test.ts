@@ -60,7 +60,7 @@ test('a source without a citation is listed when site.json asks for it', () => {
   assert.equal('operator' in oldShape(files).sources, true);
 });
 
-test('a statutory cost takes its amount from the fee table', () => {
+test('the list of allowances leaves out the fees set by law', () => {
   const files = makeFiles();
   files['fees/registry-fees.json'] = {
     id: 'registry-fees',
@@ -82,18 +82,10 @@ test('a statutory cost takes its amount from the fee table', () => {
     ],
   } satisfies Entity.FeeTable;
   change<Entity.Route>(files, 'routes/shop.json', (route) => {
-    route.costs[0] = {
-      id: 'registration',
-      label: 'Registration',
-      basis: 'statutory',
-      fee: { table: 'registry-fees', row: 'basic', quantity: 3 },
-    };
-    route.startup = { low: 1_200_000, high: 2_100_000 };
+    const fee = { table: 'registry-fees', row: 'basic' };
+    route.costs.push({ id: 'registration', label: 'Registration', basis: 'statutory', fee });
   });
-  assert.deepEqual(oldShape(files).founders.routes[0]?.startup_items_m_ngn, [
-    ['Registration', 0.6, 0.6],
-    ['Stock', 0.6, 1.5],
-  ]);
+  assert.deepEqual(oldShape(files).founders, oldShape(makeFiles()).founders);
 });
 
 test('a route without totals comes last in the site data and is not in the public dataset', () => {
@@ -164,6 +156,21 @@ test('a month that is not published yet is missing in the public dataset only', 
   assert.equal(oldShape(files).metrics['crude']?.rows[2]?.status, 'missing');
   const crude = siteData(validate(files)).series.find((series) => series.id === 'crude');
   assert.equal(crude?.observations[2]?.status, 'not_yet_published');
+});
+
+test('the site data has the words of a publisher, and no note of whoever read its terms', () => {
+  const files = makeFiles();
+  change<Entity.Source>(files, 'sources/registry.json', ({ terms }) => {
+    Object.assign(terms, { status: 'stated', statement: 'Copying is allowed.' });
+  });
+  change<Entity.Source>(files, 'sources/gas.json', ({ terms }) => {
+    terms.statement = 'Nothing found. Pages read: https://publisher.example/';
+  });
+  const { sources } = siteData(validate(files));
+  const termsOf = (id: string) => sources.find((source) => source.id === id)?.terms;
+  assert.equal(termsOf('registry')?.statement, 'Copying is allowed.');
+  assert.equal(termsOf('gas')?.status, 'not-found');
+  assert.equal('statement' in (termsOf('gas') ?? {}), false);
 });
 
 test('the site data is in display order and leaves out the shapes of the states', () => {

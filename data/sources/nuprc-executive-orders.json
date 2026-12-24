@@ -6,7 +6,7 @@
   "publisherId": "nuprc",
   "kind": "institutional",
   "url": "https://www.nuprc.gov.ng/laws/executive-orders",
-  "published": "Live page, checked 23 December 2026",
+  "published": "23 December 2026 (web page, as read)",
   "geography": "Nigeria",
   "gaps": "The page shows titles only, and one of them is not complete. This site has not read the two presidential directives of 2024 that it lists.",
   "checkedOn": "2026-12-23",
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -5,13 +5,14 @@
   "kind": "filing",
   "yearly": "03-31",
   "deadline": "by",
-  "appliesTo": "Midstream and downstream licensees",
+  "appliesTo": "Holders of NMDPRA licences whose facilities flare gas",
+  "guide": ["pia-gas-flaring"],
   "certainty": "confirmed",
-  "text": "Licensees report the gas flared in the year before, with data for each facility and the quantity of flare gas used.",
+  "text": "Licensees report the gas flared in the year before, with data for each facility and the quantity of flare gas used. The rule stands in the part on midstream gas flaring, so it is about plants with a flare, such as gas processing plants. The regulations do not say whether a business that flares no gas, such as a filling station, has to report that.",
   "cites": [
     {
       "source": "nmdpra-operations-regulations-2025",
-      "locator": "Regulation 72(1) and (2)"
+      "locator": "Part VI, regulations 64 and 72(1) and (2)"
     }
   ],
   "reviewedOn": "2026-12-23"

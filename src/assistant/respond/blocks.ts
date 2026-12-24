@@ -85,8 +85,12 @@ export const covers = ({ description }: { description: string }): Block =>
 
 /** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
 export function latestMonth(view: SeriesView): Block {
-  return view.latest
-    ? prose('Latest published month', `${formatPeriod(view.latest)}: ${textOf(newest(view))}.`)
+  const { first, latest } = view;
+  return first && latest
+    ? prose(
+        'Latest published month',
+        `${formatPeriod(latest)}: ${textOf(newest(view))}. The figures here begin in ${formatPeriod(first)}.`,
+      )
     : prose('Why', 'No month of this measure is published yet.');
 }
 

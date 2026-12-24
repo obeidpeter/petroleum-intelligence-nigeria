@@ -3,7 +3,7 @@
   "date": "2026-12-23",
   "kind": "data",
   "title": "Oil production now starts in January 2024",
-  "text": "The two oil series cover every month from January 2024 to November 2026, and each figure names the NUPRC file it comes from. Two tables are new. One shows the 2025 figures before and after reconciliation, which differ most for condensate. The other shows the share of crude oil from the five largest terminals together.",
+  "text": "The two oil series go back to January 2024, and each figure names the NUPRC file it comes from. Two tables are new. One shows the 2025 figures before and after reconciliation, which differ most for condensate. The other shows the share of crude oil from the five largest terminals together.",
   "links": [
     "explore/combined",
     "explore/crude",

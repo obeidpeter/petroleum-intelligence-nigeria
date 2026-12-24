@@ -28,6 +28,9 @@ const beforeFor = /^(stands?|deadline|prices?|fees?|licen[cs]es?|costs?|permits?
 /** "D price 4 oil", "how 2 start": in messages a letter or a number is a word. */
 function shortForm(token: Token, index: number, all: readonly Token[]): Token {
   const [before = '', after] = [all[index - 1]?.text, all[index + 1]];
+  // "Less than a million barrels".
+  if (token.text === 'a' && /^(million|billion|thousand)$/.test(after?.text ?? ''))
+    return { ...token, text: '1', number: 1 };
   const text =
     token.text === 'd' &&
     !/[-/]/.test(token.gap) &&

@@ -26,7 +26,7 @@ export function formatDue(due: Due, { all = false }: { all?: boolean } = {}): st
   if (isNothingDue(due))
     return [
       `Nothing is due on ${formatDate(today)}.`,
-      ...(next ? [`The next figures are expected ${describeNext(next)}.`] : []),
+      ...(next ? [describeNext(next)] : []),
       ...(waiting.length
         ? [`Not there yet when somebody last looked: ${waiting.map(nameFile).join(', ')}.`]
         : []),
@@ -94,18 +94,20 @@ export function formatDue(due: Due, { all = false }: { all?: boolean } = {}): st
   );
 }
 
-/** "by 11 January 2027: December 2026, NUPRC oil production table" */
-export const describeNext = ({ title, period, on }: NonNullable<Due['next']>): string =>
-  `by ${formatDate(on)}: ${period ? `${formatPeriod(period)}, ` : ''}${title}`;
+/** "The next figures are expected by 13 January 2027: December 2026, NUPRC oil production table." */
+const describeNext = ({ title, period, on, hasNoDay }: NonNullable<Due['next']>): string =>
+  `${hasNoDay || !period ? 'Look for the next figures from' : 'The next figures are expected by'} ${formatDate(on)}: ${period ? `${formatPeriod(period)}, ` : ''}${title}.`;
 
 /** "NMDPRA fact sheet, December 2026" */
 export const nameFile = ({ title, period }: Pick<DueFile, 'title' | 'period'>): string =>
   period ? `${title}, ${formatPeriod(period)}` : title;
 
 /** "September 2026, expected by 14 October 2026" */
-export function describeWait({ period, on, isLoaded }: DueFile): string {
+export function describeWait({ period, on, hasNoDay, isLoaded }: DueFile): string {
   if (!period) return `the publisher gives no schedule; look for a newer file since ${on}`;
   if (isLoaded) return `${formatPeriod(period)} is loaded, but not for these tables`;
+  if (hasNoDay)
+    return `${formatPeriod(period)}, which has no fixed day; worth a look since ${formatDate(on)}`;
   return `${formatPeriod(period)}, expected by ${formatDate(on)}`;
 }
 

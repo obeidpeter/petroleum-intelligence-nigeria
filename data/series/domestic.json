@@ -10,8 +10,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "Monthly domestic gas sales recorded by NUPRC, one indicator of domestic supply. The series does not measure all deliveries or demand.",
-  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "description": "Gas sold in the month to buyers in Nigeria, as NUPRC records it. Domestic sales do not measure all the gas that is delivered or needed in the country.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas-utilised",
   "display": {
     "unit": "Bscf/d",
@@ -22,7 +22,27 @@
     "kpi": true,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 666384.76,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 15, Table 1.8"
+    },
+    {
+      "year": 2024,
+      "value": 665781.27,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 16, Table 1.8"
+    },
+    {
+      "year": 2025,
+      "value": 803130.8,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 34, Table 22"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 49124.81, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 44977.98, "status": "reported", "release": "nuprc-gas-2021" },

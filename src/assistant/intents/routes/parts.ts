@@ -275,10 +275,16 @@ export function renewals(
   isCost = false,
 ): Draft | null {
   const lasting = permits.filter(({ validity }) => validity);
+  // A question about one permit gets nothing about the fees of another.
+  const isWhole = permits.length === route.permits.length;
   const notes = [
     ...permits.map(({ text }) => text),
-    ...route.costs.flatMap(({ note = '', when }) => (when ? [] : note)),
-    ...(isCost ? [] : [route.costNote]),
+    ...linesOf(biz.ctx.data).flatMap(({ route: own, cost, permit }) =>
+      own === route && cost?.note && !cost.when && (permit ? permits.includes(permit) : isWhole)
+        ? cost.note.replaceAll('This one', cost.label)
+        : [],
+    ),
+    ...(isCost || !isWhole ? [] : [route.costNote]),
   ].flatMap(renewalSentences);
   // The licence that comes back is the last one, to operate.
   const last = lasting.filter(isMain).at(-1) ?? (lasting.length === 1 ? lasting[0] : undefined);

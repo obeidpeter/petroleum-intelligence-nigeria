@@ -9,6 +9,7 @@
   "deadline": "by",
   "rule": "By the 21st of the month after the sale",
   "appliesTo": "Wholesale suppliers of petroleum products",
+  "guide": ["pia-gas-infrastructure-fund"],
   "certainty": "confirmed",
   "text": "Suppliers collect 0.5% of the wholesale price of petroleum products from wholesale customers and pay it to the Authority Fund. The regulations also say that the levy falls due immediately on the sale. An unpaid levy costs a further 10% for each month or part of a month after the due date. NMDPRA may direct another date.",
   "cites": [

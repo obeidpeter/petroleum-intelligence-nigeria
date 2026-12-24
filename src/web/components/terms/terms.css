@@ -1,0 +1,25 @@
+.terms-rule {
+  display: grid;
+  gap: var(--s1);
+  padding-block: 9px;
+  border-top: 1px solid var(--rule);
+}
+.terms-rule:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .terms-source {
+    display: inline-block;
+  }
+  .terms-rule a {
+    display: inline-block;
+    padding-block: 11px;
+    margin-block: -9px;
+  }
+}
+@media print {
+  .terms-rule {
+    break-inside: avoid;
+  }
+}

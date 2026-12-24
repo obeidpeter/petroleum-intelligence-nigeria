@@ -6,17 +6,19 @@
   "publisherId": "supabase",
   "kind": "reference",
   "url": "https://supabase.com/pricing",
-  "published": "Pricing page checked 23 Dec 2026",
-  "gaps": "Use an actual architecture, consumption estimate and current exchange rate. The planning allowance also covers onboarding and staff support.",
-  "coverage": "Example managed database pricing in US dollars",
+  "published": "23 December 2026 (web page, as read)",
+  "gaps": "These are list prices for one example. What a system costs depends on its design, its use and the exchange rate. The planning allowance on this site also covers onboarding and staff support.",
+  "coverage": "Prices of a hosted database service, in US dollars",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "aggregates",
     "status": "not-found",
     "statement": "No reuse terms found. The page https://supabase.com/terms covers customers of the service, not the reuse of published prices.",
-    "termsUrl": "https://supabase.com/terms",
     "attribution": "Supabase",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -8,7 +8,6 @@
   "url": "https://seplatpetroleum.com/news-media/news/anoh-gas-project-achieves-first-gas/",
   "published": "20 January 2026",
   "publishedOn": "2026-01-20",
-  "period": "January 2026 first gas",
   "geography": "Nigeria",
   "gaps": "Output figures are from the first weeks only.",
   "checkedOn": "2026-12-23",
@@ -19,5 +18,8 @@
     "attribution": "Seplat Energy",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

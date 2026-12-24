@@ -1,0 +1,8 @@
+.island-problem {
+  margin-top: var(--s3);
+}
+@media print {
+  .island-problem {
+    display: none;
+  }
+}

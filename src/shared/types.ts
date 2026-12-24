@@ -1,10 +1,31 @@
 // The types of the records in data/ come from the schemas and carry no code: Entity.Asset, for
 // example. The types without "Entity" describe /data/public.json, which has an older shape.
 export type * as Entity from '../data/schema.ts';
-import type { Data } from '../data/schema.ts';
+import type { Data, Source as SourceRecord } from '../data/schema.ts';
 
-/** Everything in data/ except the shapes of the states, for the new assistant. */
-export type SiteData = Omit<Data, 'boundaries'>;
+/**
+ * Everything in data/ except the shapes of the states and the notes of whoever checks the terms of
+ * a source. The pages and the assistant read it.
+ */
+export type SiteData = Omit<Data, 'boundaries' | 'sources'> & { sources: SiteSource[] };
+
+type SiteSource = Omit<SourceRecord, 'terms'> & { terms: SourceTerms };
+type TermsRecord = SourceRecord['terms'];
+
+/**
+ * What a source allows. `statement` is there for readers only with the status "stated", in the
+ * publisher's own words. Otherwise the file in data/ has a note there, and SiteData leaves it out.
+ */
+export type SourceTerms = Omit<TermsRecord, 'status' | 'statement'> &
+  (
+    | { status: 'stated'; statement: string }
+    | { status: Exclude<TermsRecord['status'], 'stated'>; statement?: string }
+  );
+
+/** The same, with nothing in it that can be changed: no push(), no sort(), no new value. */
+export type DeepReadonly<Value> = Value extends object
+  ? { readonly [Name in keyof Value]: DeepReadonly<Value[Name]> }
+  : Value;
 
 /** The published dataset, as the worker serves it at /data/public.json. */
 export interface Dataset {
@@ -167,28 +188,4 @@ export interface Boundaries {
       | { type: 'Polygon'; coordinates: Position[][] }
       | { type: 'MultiPolygon'; coordinates: Position[][][] };
   }[];
-}
-
-/** What the assistant returns, as the worker serves it at /api/ask. */
-export interface Answer {
-  title: string;
-  lines: AnswerLine[];
-  sources: AnswerSource[];
-  /** The series the answer is about. */
-  metric?: string;
-  periods?: string[];
-  chart?: boolean;
-  /** The atlas view to offer: a layer id or "all". */
-  atlas?: string;
-}
-
-export interface AnswerLine {
-  type: string;
-  text: string;
-}
-
-export interface AnswerSource {
-  title: string;
-  url: string;
-  period: string;
 }

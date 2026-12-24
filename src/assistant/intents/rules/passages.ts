@@ -59,7 +59,10 @@ const library = oncePer((data: SiteData): Library => {
         ...make('permit', title, text, cites, validity),
         authority,
       })),
-      ...route.steps.map(({ title, text }) => make('step', title, text)),
+      // One step says how to use the map of this site, and that is no rule.
+      ...route.steps.flatMap(({ id, title, text }) =>
+        id === 'intelligence' ? [] : make('step', title, text),
+      ),
       ...route.costs.flatMap(({ id, label, note, fee }) => {
         const authority = fee && byId(data.fees, fee.table)?.authority;
         return note

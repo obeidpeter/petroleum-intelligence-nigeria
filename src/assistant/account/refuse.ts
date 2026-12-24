@@ -3,6 +3,7 @@
 import type {
   Context,
   Draft,
+  DraftBlock,
   Option,
   ParsedQuery,
   Span,
@@ -11,12 +12,14 @@ import type {
 } from '../contract.ts';
 import { linksToNamed } from '../respond/links.ts';
 import { listOf, noFigureFor, questionFor } from '../respond/words.ts';
-import { spansOf, surfaceOf, tokensOf } from '../taggers/span.ts';
+import { spansOf, surfaceOf } from '../taggers/span.ts';
 import { formatPeriod } from '../../shared/periods.ts';
 import { unique } from '../../shared/unique.ts';
 import { closestTexts } from './closest.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 import { noQuery, prose } from '../respond/blocks.ts';
+import { nearby } from './nearby.ts';
+import { onRecord } from './on-record.ts';
 
 const explanations: Record<Exclude<Obstacle, 'unknown'>, (words: string) => string> = {
   time: (words) => `The assistant could not tell which months ${words} means here.`,
@@ -28,6 +31,12 @@ const priceOrStock =
   'A product without a word such as "production" or "sales" could mean its price or what is left in the ground.';
 
 const quote = (words: string) => `"${words}"`;
+
+/** The question as it was typed. A long one would only repeat what stands above the answer. */
+const asked = ({ original }: TaggedQuestion): string => {
+  const text = original.trim().replace(/\s+/g, ' ');
+  return text.length > 120 ? 'the question' : quote(text);
+};
 
 const mayDiffer = 'So what comes closest on this site may be about something else.';
 
@@ -89,18 +98,20 @@ export function refuse(
     ),
     ...(isAboutPrice ? [priceOrStock] : []),
   ].join(' ');
-  const [asked] = spansOf(q, 'period').flatMap(({ value }) =>
+  const [time] = spansOf(q, 'period').flatMap(({ value }) =>
     value.form === 'month' ? value.month : value.form === 'span' ? (value.label ?? []) : [],
   );
   const closest = isLacking || isOnlyDays || !strange.length ? undefined : closestTexts(q, ctx);
   if (closest)
     return {
       kind: 'not_covered',
-      reading: `The assistant did not understand ${namesOf(blocking)}. ${mayDiffer}`,
+      reading: `The assistant could not use ${namesOf(blocking)}. ${mayDiffer}`,
       query: emptyQuery(),
       ...closest,
       links: [...closest.links, ...linksToNamed(q, ctx)],
     };
+  const known = isLacking || isOnlyDays ? undefined : onRecord(q, ctx);
+  const pages = isLacking || isOnlyDays ? undefined : nearby(q, ctx);
   return {
     kind: 'not_covered',
     title: isLacking
@@ -108,17 +119,18 @@ export function refuse(
       : isOnlyDays
         ? 'The figures are for whole months'
         : strange.length
-          ? 'Part of the question was not understood'
+          ? (known?.title ?? 'No answer was found to all of this')
           : 'This site has no answer to all of this together',
     reading: isLacking
       ? 'A figure that this site does not have.'
       : isOnlyDays
         ? `No figure is given, because ${namesOf(days)} ${another ? 'are not whole months' : 'is not a whole month'}.`
         : strange.length
-          ? `The assistant did not understand ${namesOf(blocking)}, so it gives no ${measures.length ? 'figure' : 'answer'}.`
+          ? `The assistant could not use ${namesOf(blocking)}, so it gives no ${measures.length ? 'figure' : 'answer'}.`
           : `The assistant knows ${namesOf(blocking)}, but cannot put them together.`,
     query: emptyQuery(measures),
-    blocks: [
+    blocks: withPages(pages, [
+      ...(known?.blocks ?? []),
       ...(isLacking
         ? [
             {
@@ -138,15 +150,22 @@ export function refuse(
           : reasons
             ? [prose('What stood in the way', reasons)]
             : []),
-      ...whatToAsk(
-        isLacking ? closestTo(q) : measures,
-        ctx,
-        day && !another ? dayIn(day)?.month : asked,
-      ),
-    ],
+      ...((known ?? pages) && !measures.length
+        ? []
+        : whatToAsk(
+            isLacking ? closestTo(q) : measures,
+            ctx,
+            day && !another ? dayIn(day)?.month : time,
+          )),
+    ]),
+    cites: known?.cites ?? [],
     links: linksToNamed(q, ctx),
   };
 }
+
+/** The pages follow the first block: on a phone, whatever comes later stands below the sources. */
+const withPages = (pages: DraftBlock | undefined, [first, ...others]: readonly DraftBlock[]) =>
+  [first, pages, ...others].filter((block) => block !== undefined);
 
 /** What the site has about the same product or the same activity. */
 const closestTo = (q: TaggedQuestion): string[] =>
@@ -211,12 +230,11 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
       reading: 'The question names no subject.',
       query: emptyQuery(),
     };
-  const words = tokensOf(blocking);
   const closest = closestTexts(q, ctx);
   if (closest)
     return {
       kind: 'not_covered',
-      reading: `This site has no answer that fits all of ${quote(surfaceOf(q, words))}. ${mayDiffer}`,
+      reading: `This site has no answer that fits all of ${asked(q)}. ${mayDiffer}`,
       query: emptyQuery(),
       ...closest,
       links: [...closest.links, ...linksToNamed(q, ctx)],
@@ -225,20 +243,24 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
   const known = q.spans.filter(
     ({ type }: Span) => !['question', 'operation', 'polarity'].includes(type),
   );
+  const records = onRecord(q, ctx);
+  const pages = nearby(q, ctx);
   return {
     kind: 'not_covered',
-    title: 'No answer was found',
-    reading: `This site has no answer that fits ${quote(surfaceOf(q, words))}.`,
+    title: records?.title ?? 'No answer was found',
+    reading: `This site has no answer that fits ${asked(q)}.`,
     query: emptyQuery(measures),
-    blocks: [
+    blocks: withPages(pages, [
+      ...(records?.blocks ?? []),
       prose(
         'Why',
         known.length
           ? `The assistant knows ${listOf(unique(known.map(({ surface }) => quote(surface))))}, but has no single answer for the question.`
           : 'The assistant knows none of the words that say what the question is about.',
       ),
-      ...whatToAsk(measures, ctx),
-    ],
+      ...((records ?? pages) && !measures.length ? [] : whatToAsk(measures, ctx)),
+    ]),
+    cites: records?.cites ?? [],
     links: linksToNamed(q, ctx),
   };
 }

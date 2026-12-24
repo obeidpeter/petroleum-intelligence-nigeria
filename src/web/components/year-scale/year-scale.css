@@ -1,0 +1,34 @@
+.year-scale {
+  display: flex;
+  font-size: var(--t-axis);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ink-2);
+  text-align: center;
+}
+.year-scale span {
+  flex: 1;
+}
+.year-scale span::after {
+  content: '';
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  background: var(--ink-2);
+}
+.year-scale span:nth-child(even)::after {
+  border: solid var(--ink-2);
+  border-width: 1px 0;
+  background: var(--paper);
+}
+@media (forced-colors: active) {
+  .year-scale span::after {
+    forced-color-adjust: none;
+  }
+}
+@media print {
+  .year-scale span::after {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

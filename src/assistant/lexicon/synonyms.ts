@@ -86,7 +86,6 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'where is: wheres',
   'where: whr',
   'how: hw',
-  'which: whch',
   'you: u',
   'yours: urs',
   'are: r',
@@ -94,8 +93,8 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'from: frm',
   'between: btw, btwn',
   'now: nw',
-  'highest: hiest, higest, higehst',
-  'licence: licens, lisence, liscence, licience, lisense',
+  'highest: hiest',
+  'licence: licens, lisense',
   'every day: everyday',
   'thanks: thx, tnx',
   'much: mch',
@@ -116,8 +115,8 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'percent: pct, per cent',
   'year: yr',
   'years: yrs',
-  'month: mth, mnth',
-  'months: mths, mnths',
+  'month: mth',
+  'months: mths',
   'quarter: qtr',
   'quarters: qtrs',
   'week: wk',
@@ -130,8 +129,12 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'government: govt',
   'federal government: fg',
   'company: coy',
-  'business: biz, bizness, bussiness',
-  'software: softwear',
+  'business: biz, bizness',
+
+  'a month: in a month',
+  'go below: enter below',
+  'go under: enter under',
+  'share: slice',
 
   // "Pump" alone is also what a filling station has
   'we produce: we pump',
@@ -147,7 +150,11 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   // "Crude is up on last year" sets this year against the last one
   'higher than last year: up on last year, up from last year',
   'lower than last year: down on last year, down from last year',
-  'licensing round: oil block bidding, block bidding',
+  'licensing round: oil block bidding, block bidding, oil block bid round, block bid round, oil bid round',
+  'at the same time: at once',
+  'annual report: yearly report, year end report, report for the year',
+  'annual return: yearly return',
+  'days are left: days remain, days remains, days is left',
   'on offer: up for sale',
   'blocks on offer: blocks for sale, blocks are for sale, block dey for sale',
 
@@ -255,6 +262,7 @@ export const wordFamilies: readonly string[] = [
 /** Phrases that mean "domestic" when a measure has that word in its name, and nothing otherwise. */
 export const domesticPhrases: readonly string[] = [
   'at home',
+  'to ourselves',
   'here at home',
   'inside nigeria',
   'within nigeria',

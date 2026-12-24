@@ -12,7 +12,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Okoloma, Oyigbo, Rivers",
+  "geography": "Okoloma, Oyigbo, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",
@@ -26,7 +26,7 @@
   "capacity": {
     "value": 966,
     "unit": "MW",
-    "basis": "Installed capacity of Afam I to V together with the newer Afam Three plant, as stated on the company page, which has no date",
+    "basis": "Installed capacity of Afam I to V together with the newer Afam Three plant, on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "transafam-about"
   },

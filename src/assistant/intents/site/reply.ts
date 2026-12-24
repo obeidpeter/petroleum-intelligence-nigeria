@@ -3,6 +3,7 @@ import type { Context, Draft, DraftBlock, ParsedQuery, SeriesView } from '../../
 import { answerFrom, type Frame } from '../../respond/quote.ts';
 import type { Words } from '../subject-words.ts';
 import { prose } from '../../respond/blocks.ts';
+import { listOf } from '../../respond/words.ts';
 import { unique } from '../../../shared/unique.ts';
 
 export interface SiteReply extends Omit<Frame, 'query'> {
@@ -67,3 +68,18 @@ export const sourceIn = ({ measure, points, latest }: View): string =>
 
 /** The documents behind the main figures. */
 export const mainSources = (ctx: Context): string[] => unique(mainViews(ctx).map(sourceIn));
+
+/** Every answer names a document. What the site says about itself stands in none. */
+export function officialDocuments(ctx: Context): {
+  block: DraftBlock;
+  cites: { source: string }[];
+} {
+  const documents = mainSources(ctx);
+  return {
+    block: siteBlock(
+      'Official documents',
+      `The main figures here come from ${listOf(publishersOf(documents, ctx))}. The sources listed with this answer are their files.`,
+    ),
+    cites: citing(documents),
+  };
+}

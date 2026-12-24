@@ -117,8 +117,8 @@ check('how recent the figures are', [
 
 check('how often a source comes out', [
   {
-    first: 'NUPRC oil production table: monthly, one file for a year',
-    says: /around the 11th/,
+    first: 'NUPRC oil production table: monthly, in one table for the year',
+    says: /between the 11th and the 13th/,
     cites: 'oil',
     asked: [
       'How often does NUPRC publish oil production?',
@@ -135,19 +135,19 @@ check('how often a source comes out', [
   },
   {
     first:
-      'No date is given for the next figures. NUPRC oil production table: monthly, one file for a year',
-    says: /around the 11th/,
+      'No date is given for the next figures. NUPRC oil production table: monthly, in one table for the year',
+    says: /between the 11th and the 13th/,
     cites: 'oil',
     asked: ['when is the next oil data coming out', 'When will the next oil figures be released?'],
   },
   {
-    first: 'NMDPRA fact sheet: monthly',
-    says: /One issue a month/,
+    first: 'NMDPRA fact sheet: monthly since October 2025',
+    says: /within 24 days of the end of the month/,
     cites: 'nmdpra-monthly-factsheet',
     asked: ['how often do petrol consumption figures come out'],
   },
   {
-    first: 'NUPRC rig counts: irregular batches',
+    first: 'NUPRC rig counts: irregular, several months at a time',
     cites: 'nuprc-rig-disposition',
     asked: ['How often is the rig count published?'],
   },

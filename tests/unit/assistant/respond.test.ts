@@ -94,7 +94,9 @@ test('an answer gets its sources, coverage and links from the calculations', () 
     expected: 1,
     missing: [],
   });
-  assert.deepEqual(response.links, [{ label: 'See crude oil only by month', href: '#overview' }]);
+  assert.deepEqual(response.links, [
+    { label: 'See crude oil only by month', href: '/explore?s=crude' },
+  ]);
   assert.equal(response.interpretation, 'Crude oil, June 2026.');
   assert.equal(response.options, undefined);
 });
@@ -368,7 +370,7 @@ test('links in a list are written like all links in data/, and converted', () =>
     type: 'list',
     label: 'x',
     items: [
-      { text: 'Field', href: '#atlas/asset-001' },
+      { text: 'Field', href: '/map?asset=asset-001' },
       { text: 'Site', href: 'https://a.example' },
       { text: 'z' },
     ],
@@ -387,7 +389,7 @@ test('a refusal always leads somewhere', () => {
     results: [],
     blocks: [{ type: 'text', label: 'Why', text: 'It is not here.' }],
   });
-  assert.deepEqual(links, [{ label: 'See the sources', href: '#sources' }]);
+  assert.deepEqual(links, [{ label: 'See the sources', href: '/sources' }]);
   assert.deepEqual(citations, []);
 });
 

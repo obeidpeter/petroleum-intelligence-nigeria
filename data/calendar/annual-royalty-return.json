@@ -7,6 +7,7 @@
   "deadline": "by",
   "rule": "Within five months of the end of the accounting period",
   "appliesTo": "Licensees and lessees",
+  "guide": ["pia-taxes-and-royalties"],
   "certainty": "confirmed",
   "text": "The return states the royalty actually paid in the accounting period. The Act gives no calendar date. This site worked out the date shown for a period that ends on 31 December.",
   "cites": [

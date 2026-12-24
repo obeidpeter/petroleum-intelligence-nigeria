@@ -4,7 +4,7 @@
   "aliases": ["reported status"],
   "category": "data",
   "definition": "On this site, a figure that the publisher has printed without calling it provisional. It can still change if the publisher corrects it later.",
-  "example": "Gas data for January to June 2026 is shown as reported, because the note in the file calls only July and August provisional.",
+  "example": "Gas data for January to June 2026 is shown as reported, because the note in the file of August 2026 calls only July and August provisional.",
   "related": ["provisional-figure", "revised-figure", "not-yet-published"],
   "cites": [
     {

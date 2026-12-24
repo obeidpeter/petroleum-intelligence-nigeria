@@ -10,7 +10,7 @@ import { spansOf, wordsOf, tokensOf, indexesOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { certain, likely, possible } from '../confidence.ts';
-import { differ, isBank, overview, bothIn } from './differ.ts';
+import { differ, isBank, overview, bothIn, pairOf } from './differ.ts';
 import { balance, claimIn, claimsIn, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
 
@@ -23,7 +23,8 @@ const differing =
   '(conflict|discrepanc|mismatch|inconsisten|contradict|disagree|match|reconcil|unreconcil)\\w*|differ(s|ing|ent)?|agrees?';
 /** Words that say that one of them is not right, or ask which one is. */
 const doubted = 'misprints?|typo|mistakes?|errors?|wrong|incorrect|inaccurate|doubtful';
-const pickedOut = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
+const pickedOut =
+  'correct|right|true|accurate|(?<!\\b(we|nigeria|people|nigerians|they) )use|trust|believe|quote|cite|rely';
 /** "Why did NMDPRA change the figure?" asks for a revision, "why did it change?" does not. */
 const revised =
   '(?<=\\b(nuprc|nmdpra|cbn|they|you) )change|revised?|revisions?|restated|corrected|updated|changed';
@@ -182,7 +183,10 @@ export function readRequest(
           ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, ctx)
           : undefined;
 
-      const isClaim = isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really');
+      // "Was it more than 7%?" has a limit in it, and no figure that could be right or wrong.
+      const isLimit = has('more|less|fewer|higher|lower|above|below|over|under|at least|at most');
+      const isClaim =
+        !isLimit && (isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really'));
       // "Is it true that Nigeria produces 2 million barrels a day?" is about now.
       const isNow = !period && amount?.unit && !has('did|was|were|had|ever');
       const about = month ?? (isNow ? view.latest : undefined);
@@ -190,7 +194,9 @@ export function readRequest(
         const { note = '', revisionNote = '' } = view.points.get(about) ?? {};
         const written = formatNumber(amount.value, amount.decimals);
         // "Were 42 rigs active in August 2025?" One file has 41, and another one has 42.
-        if (isNews || says(note, written))
+        // The title of that reply has the figures of both publications next to each other.
+        const isPair = from === 'report' && pairOf(view, about, ctx).length === 2;
+        if (isNews || isPair || says(note, written))
           return () => differ({ view, time: about, from, isChoice: false }, ctx);
         // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
         if (!isOurs) return undefined;

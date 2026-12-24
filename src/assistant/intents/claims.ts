@@ -1,10 +1,11 @@
 // Words that an answer about a figure takes into account although no tagger or no calculation needs
 // them. For Score.uses and Score.words.
 import { perDay } from '../../shared/conversion.ts';
-import type { Context, SeriesView, Span, TaggedQuestion } from '../contract.ts';
+import { formatPeriods } from '../../shared/periods.ts';
+import type { Context, Point, SeriesView, Span, TaggedQuestion } from '../contract.ts';
 import { viewIn } from '../engine/index.ts';
 import { isActivity } from '../lexicon/roots.ts';
-import { figureWords, politeWords } from '../lexicon/words.ts';
+import { figureWords, politeWords, statusWords } from '../lexicon/words.ts';
 import { spansOf, tokensOf } from '../taggers/span.ts';
 
 /** The measure, when the words name exactly one and it has figures. */
@@ -176,3 +177,19 @@ export function wordBefore(
 export const isYesNo = (q: TaggedQuestion): boolean =>
   asksYesNo(q) ||
   /^(can|could|may|must|should|do|does|did|will|need)$/.test(q.tokens[0]?.text ?? '');
+
+/** "Final" in "is the figure for June final?" */
+export const statusAsked = (q: TaggedQuestion): string | undefined =>
+  asksYesNo(q) ? q.tokens.find(({ text }) => statusWords.has(text))?.text : undefined;
+
+/** The answer to it. The site only knows what the source says about its figures. */
+export function verdictOn(status = '', points: readonly Point[]): string {
+  const isDoubt = /^(provisional|preliminary|unconfirmed)$/.test(status);
+  if (!isDoubt && !/^(final|confirmed)$/.test(status)) return '';
+  const open = points.filter((point) => point.status === 'provisional').map(({ month }) => month);
+  const [it, them] = points.length > 1 ? ['they are', 'all of them are'] : ['it is', 'it is'];
+  if (!open.length) return `${isDoubt ? 'no, ' : ''}${it} not marked as provisional. `;
+  const which =
+    open.length < points.length ? `${formatPeriods(open)} ${open.length > 1 ? 'are' : 'is'}` : them;
+  return `${isDoubt ? 'yes' : 'no'}, ${which} provisional. `;
+}

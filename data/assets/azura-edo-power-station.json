@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ihovbor, Edo",
+  "geography": "Ihovbor, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",
@@ -24,13 +24,13 @@
   "capacity": {
     "value": 461,
     "unit": "MW",
-    "basis": "Capacity, as stated on the company page, which has no date",
+    "basis": "Capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "azura-power"
   },
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "An open-cycle gas power station at Ihovbor in Edo, run by Azura Power West Africa. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026, under the name Ihovbor_2.",
+  "description": "An open-cycle gas power station at Ihovbor in Edo State, run by Azura Power West Africa. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026, under the name Ihovbor_2.",
   "evidence": [
     {
       "source": "azura-power",

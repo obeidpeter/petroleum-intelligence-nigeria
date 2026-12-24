@@ -66,11 +66,12 @@ test('where the amount depends on a choice, every option is shown', () => {
   const open = ask('How much is the licence to establish an LPG refilling plant?');
   assert.ok(plant.every((row) => hasAmount(open, row)));
   assert.match(open.title, /by size, class or category/);
-  // With a size, only that of its band.
-  const [first, second, third, last] = plant.map((row) =>
-    hasAmount(ask('licence to establish fee for a 30 tonne lpg plant'), row),
+  // With a size, only that of its band. A sentence below it may name the lowest and the highest.
+  const own = ask('licence to establish fee for a 30 tonne lpg plant');
+  assert.deepEqual(
+    plant.map((row) => hasAmount(own, row, own.title)),
+    [false, false, true, false],
   );
-  assert.deepEqual([first, second, third, last], [false, false, true, false]);
 });
 
 test('a size between two bands is not put into one of them', () => {

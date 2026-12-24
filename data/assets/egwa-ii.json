@@ -4,7 +4,7 @@
   "aliases": ["Egwa II", "Egwa 2", "Egwa field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Warri South-West area, Delta",
+  "geography": "Warri South-West area, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

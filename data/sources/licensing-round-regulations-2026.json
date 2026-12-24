@@ -6,7 +6,7 @@
   "publisherId": "nuprc",
   "kind": "legal",
   "url": "https://www.nuprc.gov.ng/upload/nuprc_laws/Licencing_Round_Regulation_2026_435f82a9a0eb5418ab758225.pdf",
-  "published": "Gazette No. 230, dated 16 December 2026. In force from 7 December 2026.",
+  "published": "16 December 2026 (Gazette No. 230), in force from 7 December 2026",
   "publishedOn": "2026-12-16",
   "geography": "Nigeria",
   "gaps": "They lapse after one year unless confirmed. The text is linked, not reproduced. This site describes it in its own words, which is not legal advice.",
@@ -19,5 +19,5 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
 }

@@ -100,3 +100,162 @@ test('the first line answers what was asked', () => {
     diesel from Dangote in September 2026 => not_covered: ~single refinery
   `);
 });
+
+test('a part of the whole against a limit is a share', () => {
+  checkSame(`
+    was the gas flared more than 7% of gross gas in August 2026 = was the flared share of gas above 7% in August 2026
+    were domestic gas sales over a quarter of gross gas production in August 2026 = was the domestic share of gas above 25% in August 2026
+    was domestic gas lower than 25% of gross gas in August 2026 = was the domestic share of gas below 25% in August 2026
+  `);
+  checkReplies(`
+    Were gas exports more than half of gas production in 2025 => answer: {gas-exports 2025 / gas 2025 * 100}%, which is not above 50%
+    were petrol imports at least 50% of petrol supply in October 2026 => answer: {petrol-imports 2026-10 / petrol-supply 2026-10 * 100}%, which is
+    was cooking gas supply above 4,000 tonnes a day in August 2026 => answer: {lpg-supply 2026-08} thousand tonnes a day
+  `);
+});
+
+test('what comes out of the ground, is burnt or has a price', () => {
+  checkSame(`
+    How much oil came out of the ground last month? = how much oil was produced last month?
+    When was crude oil cheapest? = when was the oil price lowest?
+    When was oil at its most expensive? = when was the oil price highest?
+    Does Nigeria sell more gas abroad or at home? = which is higher, gas exports or domestic gas sales
+    Is our cooking gas imported or made here? = what share of cooking gas supply is imported
+    how much gas did Nigeria burn off in 2025 = how much gas did Nigeria flare in 2025
+  `);
+  checkReplies(`
+    What are the prices of oil and gas? => not_covered: !{gas latest}
+    oil price and gas price => answer: Bonny Light | ~Not answered here
+    how much gas was sold? => clarify
+    how big is the market for cooking gas? => not_covered
+    was crude rising steadily from April to June 2026 => answer: Crude oil
+  `);
+});
+
+test('a year before the figures begin gets no figure, and is understood', () => {
+  checkReplies(`
+    oil production in 1999 => not_covered: no figures for January to December 1999 | ~begin in January 2024
+    Show gas production for February 1997 => not_covered: no figure for February 1997
+    oil in 2005 => not_covered: no figures for 2005
+    was oil ever above 2000 => not_covered: !January to December 2000
+  `);
+});
+
+test('one block of the licensing round has a place and a contract', () => {
+  checkReplies(`
+    Is PPL 2A139 on land or at sea? => answer: PPL 2A139 | ~shallow water
+    Under what contract is PPL 3019 offered? => answer: PPL 3019 | ~deep offshore | ~production sharing contracts
+    who won PPL 3019 => not_covered
+    licence fee for a gas shop that stores 800 kg => answer: above the limit
+    How much is the Category D fee for a gas shop that keeps 300 kg => answer: ₦20,000 | ~within the limit
+  `);
+});
+
+test('what somebody says before the question is no part of it', () => {
+  checkSame(`
+    journalist here, on deadline. how much gas was flared in 2025 = how much gas was flared in 2025
+    now that Dangote is running, what share of our petrol still comes from abroad? = what share of petrol is imported
+    Since 2021, which year was the worst for gas production? I only need the year = which year had the lowest gas production since 2021
+  `);
+  checkReplies(`
+    now that Dangote is running, how much petrol does Dangote sell? => not_covered
+    trader here. how much gas was flared by Shell in 2025 => not_covered
+  `);
+});
+
+test('the best and the worst time, and the lowest that a figure has gone', () => {
+  checkSame(`
+    which year was the worst for our crude oil production = which year had the lowest crude oil production
+    which month was the best for gas production in 2025 = which month had the highest gas production in 2025
+    what is the lowest price our bonny light has dropped to since 2006 = lowest bonny light price since 2006
+    what is the highest our gas production has reached since 2022 = highest gas production since 2022
+    gas exports crashed in one month in 2025 and then jumped back. which month was it and how bad? = which month had the lowest gas exports in 2025
+    average price of a barrel of Nigerian crude in 2025, and is 2026 looking better? = average price of bonny light in 2025 and 2026
+    is oil output for 2025 higher than for 2024? by how much = is oil output for 2025 higher than for 2024
+    has gas flaring come down since 2021? compare it with 2025 = has gas flaring come down from 2021 to 2025
+  `);
+  // Whether much flaring is good or bad is not for the assistant to say.
+  checkReplies(`
+    which year was the best for gas flaring => clarify|not_covered
+    has gas flaring come down since 2021 and in 2025 => not_covered|clarify
+  `);
+});
+
+test('gas by who gets it, and by where it comes from', () => {
+  checkSame(`
+    which gets more gas, power plants or industry = which is higher, gas to power or gas to industry
+    do power stations get more gas than factories? = which is higher, gas to power or gas to industry
+    between power plants, factories and commercial businesses, who gets the most gas every day = gas to power, gas to industry and gas to commercial
+    For 2025, which gas plenty pass: the one wey dey come out with crude oil or the one from gas-only wells? = For 2025, which is more, associated gas or non-associated gas
+    was less than 8% of the gas flared in August 2026 = was gas flared as a share of gross gas less than 8 percent in August 2026
+  `);
+});
+
+test('fuel, rigs, licences and fees in everyday words', () => {
+  checkSame(`
+    how many litres of jet fuel are used in nigeria daily = aviation fuel consumption
+    If petrol stops coming in today, how many days would what the country has in store last? = how many days of petrol are in stock
+    How much cooking gas does Nigeria get in a day and how much of that is imported? = how much cooking gas is supplied a day and how much is imported
+    How many rigs dey drill for Naija now, and e better pass last year? = how many active rigs now, and is it more than last year
+    how many oil licences and leases will run out in 2027? = how many licences and leases expire in 2027
+    cost to register a company at CAC with 10 million naira share capital, for oil servicing = how much is cac registration for 10 million share capital
+  `);
+});
+
+test('what a question names beside its subject', () => {
+  checkReplies(`
+    which of the small modular refineries are actually working at the moment => answer: of the 6 refineries
+    What plants are in Kogi State? I am from Lokoja and want to know what is around us => answer: in Kogi
+    when will they announce who won the blocks in the 2026 licensing round? => answer: No winners yet
+    I want to start a small workshop that repairs pumps for oil companies. What should I budget? => answer: to start
+    how much is the workshop for an equipment maintenance business => answer: shared workshop
+    we may file the estimated tax return five days after the deadline. what will the penalty be? => answer: ~₦18,000,000 | ~28 February 2027
+    For the lubricants licence, what is the difference between class E-D1 and E-D4? => answer: does not say what separates
+    How much does class E-D1 cost for lubricants => answer: ₦250,000
+  `);
+});
+
+test('now, by the day, and out of the ground', () => {
+  checkSame(`
+    how much gas does nigeria have coming out per day = how much gas is produced a day
+    how much gas we pump daily = how much gas is produced a day
+    how much oil do we have coming out of the ground daily = how much oil is produced a day
+    How much petrol do we import these days? = How much petrol do we import now?
+    Who runs the Bonny terminal these days? = Who runs the Bonny terminal?
+  `);
+  checkReplies(`
+    Which of these days is a deadline? => not_covered
+  `);
+});
+
+test('a rule for one branch of the trade, or for an emergency, is not given to another', () => {
+  checkReplies(`
+    How much does an oil producer pay in fines for every thousand cubic feet of gas it burns off at the field? => answer: No rate is given here for oil and gas fields | !0.50
+    What is the fine for gas that is burnt off at an oil field, per thousand cubic feet? => answer: No rate is given here for oil and gas fields | !0.50
+    An oil company wants to drill on my family's land. Can they just come in, or must they pay us first? => not_covered: !emergency services
+    oil from the pipeline has entered our farm => not_covered: emergency services
+    Who runs the Bonny terminal these days, is it still Shell? => answer: ~Renaissance Africa Energy
+    who runs shell nigeria => not_covered: who holds an office
+  `);
+});
+
+test('the latest month that several figures have in common', () => {
+  checkSame(`
+    Give me oil and gross gas for the latest month for which both are available. = oil and gross gas in August 2026
+    latest month with both oil and gross gas = oil and gross gas in August 2026
+    what is the latest month with figures for both oil and gas flared = oil and gas flared in August 2026
+    oil, gross gas and rigs for the last month where all have a figure = oil, gross gas and rigs in March 2026
+  `);
+  checkReplies(`
+    latest oil and gross gas => answer: November 2026 | August 2026
+    What was crude oil in the latest month for which both are available? => not_covered
+  `);
+});
+
+test('a briefing, a note and an overview are the figure itself', () => {
+  checkSame(`
+    Give me a briefing on crude oil production = crude oil production
+    a short note on crude oil production = crude oil production
+    an overview of gas flaring in 2025 = gas flaring in 2025
+  `);
+});

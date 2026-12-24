@@ -53,6 +53,28 @@ test('parts that add up within the tolerance pass', () => {
   assert.deepEqual(problemsOf(decimals), []);
 });
 
+test('the figures for whole years have to add up as well', () => {
+  const withYears = (total: number, exports: number) => {
+    const files = withBalance((_, own) => {
+      own.annual = [{ year: 2025, value: exports, source: 'gas', locator: 'Table 1' }];
+    });
+    for (const [path, value] of [
+      ['series/gas.json', total],
+      ['series/domestic.json', 500],
+    ] as const)
+      change<Entity.Series>(files, path, (series) => {
+        series.annual = [{ year: 2025, value, source: 'gas', locator: 'Table 1' }];
+      });
+    return problemsOf(files);
+  };
+  assert.deepEqual(withYears(2500, 2000), []);
+  // Tables of one report differ a little.
+  assert.deepEqual(withYears(2500.2, 2000), []);
+  assert.deepEqual(withYears(2500, 2010), [
+    'balances/gas-use.json, 2025: the parts of the whole year add up to 2510, not to gas (2500); correct "annual" of one of them',
+  ]);
+});
+
 test('a month that does not add up is a problem, unless the balance lists it with a note', () => {
   const wrong = (balance: Entity.Balance, exports: Entity.Series) => {
     figure(exports, 1).value = 171;

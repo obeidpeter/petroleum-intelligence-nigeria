@@ -6,7 +6,7 @@
   "publisherId": "nmdpra",
   "kind": "guidance",
   "url": "https://www.nmdpra.gov.ng/LPCATEGORIES",
-  "published": "Live page with no date",
+  "published": "No date shown on the page",
   "geography": "Nigeria",
   "gaps": "Names only: no descriptions, fees or requirements.",
   "checkedOn": "2026-12-23",
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -1,0 +1,272 @@
+/*
+ * A shade at the side says that there are more columns. Two covers in the colour of the paper move
+ * with the table and lie on the shade when there is nothing more on that side.
+ */
+.table-scroll {
+  /* Holds the words for screen readers in its cells, which would widen the page otherwise. */
+  position: relative;
+  overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--paper) 45%, transparent) 0 0 / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 45%, transparent) 100% 0 / 32px 100% no-repeat local,
+    linear-gradient(to right, var(--edge), transparent) 0 0 / 12px 100% no-repeat,
+    linear-gradient(to left, var(--edge), transparent) 100% 0 / 12px 100% no-repeat;
+}
+.table-scroll:focus-visible {
+  outline-offset: 0;
+}
+.table-tight th,
+.table-tight td {
+  padding-block: 7px;
+}
+.table tbody .table-small {
+  font-size: var(--t-note);
+  /* on one line with the larger text beside it */
+  line-height: calc(1.5 * var(--t-body));
+}
+.table tbody .table-plain {
+  font-weight: 400;
+}
+.table-below {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+.table tr[aria-current] {
+  background: var(--here-wash);
+}
+.table tr[aria-current] > :first-child {
+  padding-left: 14px;
+  box-shadow: inset 4px 0 0 var(--here);
+}
+/* The name of a group is larger than the names of its rows, and stands closer to them. */
+.table .table-group > th {
+  padding-top: var(--s5);
+  padding-bottom: var(--s2);
+  border-bottom-color: var(--ink);
+  font-size: var(--t-lede);
+}
+.table thead + .table-part .table-group > th {
+  padding-top: var(--s4);
+}
+.table .table-sum > * {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+  font-weight: 600;
+}
+.table .table-sum > .table-small {
+  font-weight: 400;
+}
+
+@media (min-width: 45em) {
+  .table-one-line {
+    white-space: nowrap;
+  }
+}
+/* The name of a facility beside its mark is a place to press. The lines around it stay where they are. */
+.table th > .layer-shape a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  /* What the facility is stands right below. */
+  .table th > .layer-shape a {
+    padding-block: 21px 4px;
+    margin-block: -21px -4px;
+  }
+}
+@media (max-width: 44.999em) {
+  /* The columns move sideways anyway, so text keeps a width that can be read. */
+  .table-scroll .table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .table-scroll th,
+  .table-scroll td {
+    max-width: 14rem;
+  }
+  .table-scroll thead .num {
+    max-width: 6.75rem;
+    white-space: normal;
+  }
+  .table-scroll tbody th {
+    /* wide enough for the longest month with its year */
+    max-width: 9.5rem;
+  }
+  /* The caption may be wider than what is seen of the columns. */
+  .table-scroll caption {
+    max-width: calc(100vw - 2 * var(--gutter));
+  }
+  .table-stack,
+  .table-stack tbody {
+    display: block;
+  }
+  .table-stack caption {
+    display: block;
+  }
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table-stack tbody {
+    border-top: 1px solid var(--ink);
+  }
+  .table-stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .table-stack tr:last-child {
+    border-bottom-color: var(--ink);
+  }
+  .table-stack .table-part {
+    border-top: 0;
+  }
+  .table-stack .table-group {
+    padding-block: var(--s5) var(--s2);
+    border-bottom-color: var(--ink);
+  }
+  .table-stack thead + .table-part > .table-group {
+    padding-top: 0;
+  }
+  .table-stack tbody tr > * {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .table-stack .table-group > th,
+  .table-stack thead + .table-part .table-group > th {
+    padding: 0;
+    border: 0;
+  }
+  .table-stack tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    gap: var(--s3);
+    margin-top: 3px;
+  }
+  .table-stack td::before {
+    content: attr(data-label);
+    font-size: var(--t-note);
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  /* The mark stays with its word, and only a long status takes two lines. */
+  .table-stack .status {
+    display: inline-block;
+    white-space: normal;
+  }
+  .table-stack th > a {
+    display: block;
+    padding-block: 11px;
+    margin-block: -11px;
+  }
+  /* As high for a finger, and clear of the line below the name. */
+  .table-stack .table-over > a,
+  .table-stack .table-over > .source > a {
+    display: inline-block;
+    padding-block: 21px 4px;
+    margin-block: -21px -4px;
+  }
+  .table-stack td > span > a {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .table-stack tr[aria-current] {
+    padding-left: 14px;
+    box-shadow: inset 4px 0 0 var(--here);
+  }
+  .table-stack tr[aria-current] > :first-child {
+    padding-left: 0;
+    box-shadow: none;
+  }
+  .table-stack .table-sum > * {
+    border: 0;
+  }
+  .table-stack .table-sum {
+    border-top: 1px solid var(--ink);
+    border-bottom: 3px double var(--ink);
+  }
+  .table-stack .table-below {
+    grid-column: 2;
+    margin-top: calc(-1 * var(--s2));
+  }
+  .table-stack th .table-below {
+    margin-top: 2px;
+  }
+  .table-brief tr {
+    display: block;
+  }
+  .table-brief tbody td {
+    display: block;
+    margin-top: 2px;
+  }
+  /* Short words, such as a kind and a status, share a line. */
+  .table-brief tbody .table-small {
+    display: inline-block;
+    margin-right: var(--s4);
+  }
+  .table-brief td::before {
+    content: none;
+  }
+  .table-brief .table-named::before {
+    content: attr(data-label) ': ';
+  }
+  .table-brief .table-named > span {
+    display: inline;
+  }
+  /* The value above it is no part of a grid here. */
+  .table-brief tbody .table-below {
+    margin-top: 2px;
+  }
+  /* Out of sight only: without the cell the ones after it would count as the wrong column. */
+  .table-brief tbody .table-absent {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* On a tablet the columns stay, and a name with a line below it takes the room for a finger. */
+@media (min-width: 45em) and (pointer: coarse) {
+  .table-over > a,
+  .table-over > .source > a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px -4px;
+  }
+}
+/* With large text the name of a value stands above it, so that a figure keeps its line. */
+@media (max-width: 22.499em) {
+  .table-stack tbody td {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media print {
+  .table-scroll {
+    overflow: visible;
+    background: none;
+  }
+  .table-scroll .table {
+    width: 100%;
+  }
+  .table-scroll th,
+  .table-scroll td {
+    max-width: none;
+  }
+}
+@media (forced-colors: active) {
+  .table tr[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

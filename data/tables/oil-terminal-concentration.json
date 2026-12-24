@@ -8,7 +8,7 @@
   "description": "How much of Nigeria’s crude oil the five largest terminals account for together, year by year. NUPRC’s table lists output by export terminal or crude stream.",
   "method": "The crude oil of each terminal is added up for the months shown, and the five largest are divided by the national total. Condensate is not counted. The five are chosen again for each year.",
   "notes": [
-    "Each year comes from NUPRC’s table for that year. The current year covers the published months only, and its figures are provisional.",
+    "Each year comes from NUPRC’s table for that year. The months of each row are in the table. Figures for 2026 are provisional.",
     "No terms for reusing the source were found, so the site gives the share of the five together and no figure for a single terminal."
   ],
   "columns": [

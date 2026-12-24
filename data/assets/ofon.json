@@ -4,7 +4,7 @@
   "aliases": ["Ofon", "Ofon oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Offshore, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off the eastern Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -20,6 +20,10 @@
     {
       "source": "totalenergies-nigeria-projects",
       "supports": "OML 102, the first phase in 1997 and the second phase"
+    },
+    {
+      "source": "offshore-technology-ofon",
+      "supports": "The field off the south-east coast, in shallow water"
     }
   ],
   "lastVerified": "2026-12-23",

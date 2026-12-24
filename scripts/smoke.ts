@@ -1,12 +1,13 @@
 // Checks a published copy of the site from outside. docs/operations.md explains it.
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { publicDataset } from '../src/data/dataset.ts';
+import { publicDataset, siteData } from '../src/data/dataset.ts';
 import { loadData } from '../src/data/load.ts';
 import { securityHeaders } from '../src/worker/headers.ts';
-import { root } from './lib/bundle.ts';
+import { importModule, root } from './lib/bundle.ts';
 import { handChecks } from './lib/hand-checks.ts';
 import { requireCertificateChecks } from './lib/http.ts';
+import { exampleAddresses } from './lib/page-kinds.ts';
 import { exitCode, formatCheck, smoke } from './lib/smoke.ts';
 import type { Closed } from './lib/smoke-gate.ts';
 
@@ -16,11 +17,15 @@ try {
   requireCertificateChecks();
   const { address, expectVersion } = readArguments();
   const accessToken = readAccessToken();
-  const { metrics } = publicDataset(await loadData(join(root, 'data')));
+  const data = await loadData(join(root, 'data'));
+  const { metrics } = publicDataset(data);
+  const { listPages } =
+    await importModule<typeof import('../src/web/render.tsx')>('src/web/render.tsx');
   console.log(`Checking ${address.origin}\n`);
   const report = await smoke({
     address,
     expected: metrics,
+    pages: listPages(siteData(data)).flatMap(exampleAddresses),
     securityHeaders,
     expectVersion,
     accessToken,

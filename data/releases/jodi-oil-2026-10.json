@@ -5,7 +5,7 @@
   "fileUrl": "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/primaryyear2026.csv",
   "sha256": "4c8e087ae652d4e161deb80e60690c6b9d6b0b2b8ad3f281b3ea1c946f4e86d6",
   "bytes": 9269823,
-  "mediaType": "text/plain",
+  "mediaType": "text/csv",
   "retrievedOn": "2026-12-23",
   "covers": { "from": "2026-01", "to": "2026-10" },
   "extractor": "jodi-oil",

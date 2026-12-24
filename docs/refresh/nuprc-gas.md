@@ -21,6 +21,14 @@ NUPRC reissues the table of the current year. On 23 December 2026 the newest one
 
 A release is named after its year when the table is complete, such as `nuprc-gas-2025`, and otherwise after its last month, such as `nuprc-gas-2026-08`.
 
+## When an annual report comes out
+
+It gives the volumes of the whole year in the tables on gas use and on gas production and flaring, which had the numbers 22 and 23 in the report for 2025. No extractor reads them. Write by hand:
+
+- `data/sources/nuprc-annual-report-<year>.json`, and `"ended": true` in the one of the year before
+- one entry in `annual` of each of the nine series, with the page of the PDF and the table. Field use is fuel gas, gas lift and re-injection added up, and its `locator` says so
+- the comparison of the months in the `method` of `gas-flared` and `gas`, and in `data/guide/methods-gas.json`
+
 ## The files
 
 | Year         | Loaded from | Year is printed in    | Also read                                    |

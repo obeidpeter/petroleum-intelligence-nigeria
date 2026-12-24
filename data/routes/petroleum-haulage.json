@@ -18,12 +18,12 @@
   "tier": "Cost depends on the truck",
   "promise": "Carry petrol and diesel from depots to licensed buyers for a transport fee, with one approved truck and a signed contract before any second truck.",
   "sector": "Downstream",
-  "atlasTarget": "depot",
+  "atlasTarget": ["depot", "refinery"],
   "choices": [
     {
       "id": "permit-category",
       "label": "Category of the NMDPRA service permit",
-      "help": "Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks before you pay.",
+      "help": "Both NMDPRA guides name petroleum product haulage under Major, and list “Bulk Haulage” under Specialised without explaining the difference. Ask NMDPRA which one covers your trucks before you pay.",
       "pick": "one",
       "options": [
         {
@@ -46,7 +46,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -67,7 +68,7 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦36,250. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "permit-category",
         "option": "major"
@@ -94,7 +95,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "permit-category",
         "option": "specialised"
@@ -133,7 +134,65 @@
         "row": "fourth-4-8-downstream"
       },
       "note": "The schedule lists this fee for “storage tanks, BRV tanks etc.”, payable as required. It does not explain BRV, which is read here as bulk road vehicle. An integrity test authorisation, at ₦100,000 a tank, is listed for storage, vessel and pressure tanks. Ask NMDPRA which one your truck needs, and how often.",
-      "optional": true
+      "optional": true,
+      "step": "truck-approval"
+    },
+    {
+      "id": "distribution-licence",
+      "label": "Distribution licence: example of 100,000 litres",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-1-t1",
+        "quantity": 100000
+      },
+      "optional": true,
+      "note": "Only if you buy and supply products yourself. The fee is ₦0.50 for each litre. The schedule does not say over which period the litres are counted, so ask NMDPRA."
+    },
+    {
+      "id": "spill-plan",
+      "label": "Spill or release contingency plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-2-downstream"
+      },
+      "optional": true,
+      "note": "Licence and permit holders send NMDPRA their current plan in the last three months of every year. The schedule charges this fee “as per requirement”, so ask whether NMDPRA charges it for each review.",
+      "step": "service-permit"
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     },
     {
       "id": "truck",
@@ -184,7 +243,7 @@
       "note": "Ask the depot and the local branch which dues are paid there, and ask for a receipt."
     }
   ],
-  "costNote": "No total is given, because the price of a truck depends on its size, age and condition, and running costs depend on the route. The haulier earns a transport fee and does not have to buy the product. A company that buys products to supply outlets or other customers needs a distribution licence, and the fee is ₦0.50 for each litre. NMDPRA fees are not refundable.",
+  "costNote": "No total is given, because the price of a truck depends on its size, age and condition, and running costs depend on the route. The haulier earns a transport fee and does not have to buy the product. NMDPRA fees are not refundable.",
   "steps": [
     {
       "id": "customers",
@@ -232,7 +291,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The NMDPRA guide does not accept a business name for the Specialised category. In the Major category it accepts one only for some services, such as legal work and accounting, and does not name haulage. NMDPRA’s guide also asks for a tax clearance certificate, proof of registration with the Nigeria Social Insurance Trust Fund, and a list of equipment.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. The NMDPRA guide does not accept a business name for the Specialised category. In the Major category it accepts one only for some services, such as legal work and accounting, and does not name haulage. NMDPRA’s guide also asks for a tax clearance certificate, proof of registration with the Nigeria Social Insurance Trust Fund, and a list of equipment.",
       "order": 1,
       "apply": "https://cac.gov.ng/services/company-registration",
       "fee": {
@@ -257,9 +316,11 @@
       "id": "service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP), haulage",
       "authority": "NMDPRA",
-      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. Working without it carries a penalty of up to ₦1,000,000, a suspension of up to one year, or both. Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
+      "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. Working without it carries a penalty of up to ₦1,000,000, a suspension of up to one year, or both. Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks. With the service charge, a Major permit costs ₦27,500 for one year and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 2,
+      "main": true,
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
+      "dates": ["nmdpra-service-permit-renewal"],
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
         {
@@ -298,7 +359,7 @@
       "id": "truck-approval",
       "title": "Transport approval, truck approval and tank calibration",
       "authority": "NMDPRA",
-      "text": "For midstream operations, the Act requires a licence for the bulk transport of petroleum liquids by rail, barge or other means, and the term includes liquid petroleum products. The 2025 regulations require a licence, permit or authorisation to move petroleum liquids by vehicle, with registration of the “mode of transportation”. Road vehicles also have to be certified fit for the purpose and approved by NMDPRA, with inspection records shown on demand. NMDPRA’s gas portal has a “Truck tankers” section for integrity tests and calibration, but it does not say whether petrol and diesel trucks use it. No page that names the form, the documents or a fee for petrol and diesel transport was found, so ask the field office. The fee shown is for calibration, for each truck.",
+      "text": "For midstream operations, the Act requires a licence for the bulk transport of petroleum liquids by rail, barge or other means, and the term includes liquid petroleum products. The 2025 regulations require a licence, permit or authorisation to move petroleum liquids by vehicle, with registration of the “mode of transportation”. Road vehicles also have to be certified fit for the purpose and approved by NMDPRA, with inspection records shown on demand. NMDPRA’s gas portal has a “Truck tankers” section for integrity tests and calibration, but it does not say whether petrol and diesel trucks use it. No page that names the form, the documents or a fee for petrol and diesel transport was found, so ask the field office. The schedule charges ₦10,000 for the calibration of each truck.",
       "order": 3,
       "validity": "Not stated in the documents read. Ask for the date of the next calibration.",
       "fee": {
@@ -308,7 +369,7 @@
       "cites": [
         {
           "source": "pia-2021",
-          "locator": "Section 174(1)(d), and section 318, \"petroleum liquids\""
+          "locator": "Section 174(1)(d), and section 318, “petroleum liquids”"
         },
         {
           "source": "lpg-safety",
@@ -316,7 +377,7 @@
         },
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulation 9(1)(g), page B2118, and regulation 157, \"virtual transportation\""
+          "locator": "Regulation 9(1)(g), page B2118, and regulation 157, “virtual transportation”"
         },
         {
           "source": "nmdpra-fees-regulations-2024",
@@ -335,6 +396,7 @@
       "text": "Required for truck drivers and their assistants. The training calendar lists a course on petroleum product delivery. Registration on the portal is free, and the centre sets the course fee. Failing to train drivers and assistants carries a penalty of ₦2,000,000.",
       "order": 4,
       "validity": "Generally two years for each certificate, and it can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
       "apply": "https://mistdo.nmdpra.gov.ng/",
       "cites": [
         {
@@ -357,6 +419,7 @@
       "text": "Transport operators that cross state lines have to set up a safety unit and appoint a safety manager. FRSC assesses and certifies fleets, and it has a group for operators with fewer than 25 vehicles. Register at any FRSC office. The FRSC presentation that says this is from 2017, so ask for the current form.",
       "order": 5,
       "validity": "FRSC describes a yearly assessment.",
+      "dates": ["frsc-fleet-assessment"],
       "cites": [
         {
           "source": "frsc-rtsss",
@@ -381,8 +444,9 @@
       "id": "distribution-licence",
       "title": "Petroleum product distribution licence, only if you buy and supply products",
       "authority": "NMDPRA",
-      "text": "The Act requires a licence for the distribution of petroleum products, and describes the holder as supplying individual customers and retailers. A holder may buy products only from a wholesale supplier. The fee is charged for each litre. The documents read do not say whether a haulier that never owns the product also needs this licence, so ask NMDPRA in writing. Selling kerosene or diesel to end users from a truck is a separate licensed activity.",
+      "text": "The Act requires a licence for the distribution of petroleum products, and describes the holder as supplying individual customers and retailers. A holder may buy products only from a wholesale supplier. The fee is charged for each litre. The documents read do not say whether a haulier that never owns the product also needs this licence, so ask NMDPRA in writing. Ask at the same time about the environmental remediation fund: the Act makes a payment into it a condition for the grant of a licence, and the rate is US$32 to US$40 a day for each licence on land. Selling kerosene or diesel to end users from a truck is a separate licensed activity.",
       "order": 7,
+      "optional": true,
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-21-1-t1"
@@ -390,7 +454,7 @@
       "cites": [
         {
           "source": "pia-2021",
-          "locator": "Sections 174(2)(c), 201 and 202(a)"
+          "locator": "Sections 103(1), 174(2)(c), 201 and 202(a)"
         },
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -399,16 +463,22 @@
         {
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Second Schedule, Table 21, page B879"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ],
-      "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date."
+      "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date.",
+      "dates": ["nmdpra-licence-renewal"]
     },
     {
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as driver records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a haulier counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as driver records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a haulier counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 8,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -448,6 +518,12 @@
     "You cannot pay for a breakdown, an accident excess and a month without trips.",
     "The customer asks for product to be diverted, moved to another truck or delivered to an unlicensed site. The gazetted penalty for diversion by truck is ₦5,000,000 a truck."
   ],
+  "dates": [
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "data-protection-audit-return",
+    "data-protection-registration-renewal"
+  ],
   "sources": [
     "cac",
     "cac-fees",
@@ -456,11 +532,13 @@
     "nmdpra-operations-regulations-2025",
     "lpg-safety",
     "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
     "nmdpra-service-guidelines-2023",
     "nmdpra-fees",
     "nmdpra-portals",
     "nmdpra-crude-trucking-guideline",
     "nmdpra-environmental-regulations-2023",
+    "nmdpra-remediation-fund-regulations-2023",
     "nmdpra-mistdo",
     "frsc-rtsss",
     "nan-tanker-limits-2025",

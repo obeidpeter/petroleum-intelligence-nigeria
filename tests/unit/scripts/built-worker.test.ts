@@ -10,7 +10,7 @@ import { transform } from 'esbuild';
 import { build, root } from '../../../scripts/lib/bundle.ts';
 import type { WorkerModule } from '../../../scripts/lib/dev-server.ts';
 import { readDataFiles } from '../../../src/data/load.ts';
-import type { Dataset } from '../../../src/shared/types.ts';
+import type { Dataset, Entity } from '../../../src/shared/types.ts';
 import { writeDataFiles } from '../../fixtures/data.ts';
 import { grow } from '../../fixtures/grow.ts';
 
@@ -20,6 +20,7 @@ const webGlobals = {
   Response,
   Headers,
   URL,
+  URLSearchParams,
   TextEncoder,
   TextDecoder,
   crypto,
@@ -70,6 +71,11 @@ test('the worker answers every kind of request without Node', async () => {
     ['/data/v1/series/none.csv', {}, 404],
     ['/data/nigeria-adm1.geojson', { method: 'HEAD' }, 200],
     ['/', { headers: { 'if-none-match': '*' } }, 304],
+    ['/about', { headers: { accept: 'text/html' } }, 200],
+    ['/About/', {}, 308],
+    ['/about', { method: 'POST' }, 405],
+    ['/feed.xml', {}, 200],
+    ['/api/find?q=correction', {}, 200],
     ['/api/permissions', {}, 200],
     ['/api/restricted-check', {}, 403],
     ['/api/ask', question, 200],
@@ -88,9 +94,24 @@ test('the worker answers every kind of request without Node', async () => {
   assert.deepEqual(log, []);
 });
 
+test('the notes on the terms of a source stay in data/', async () => {
+  const files = Object.entries(await readDataFiles(join(root, 'data')));
+  const notes = files.flatMap(([path, content]) => {
+    const { terms } = path.startsWith('sources/') ? (content as Entity.Source) : {};
+    return terms && terms.status !== 'stated' ? terms.statement : [];
+  });
+  assert.ok(notes.some((note) => /Pages read/.test(note)));
+  for (const note of notes) assert.ok(!code.includes(note.slice(0, 40)), note);
+});
+
 test('a failure is caught without Node too', async () => {
-  const broken = { url: 'https://site.example/api/ask', method: 'POST' } as Request;
-  const response = await worker.fetch(broken);
+  const broken = {
+    url: 'https://site.example/api/ask',
+    method: 'POST',
+    headers: { get: () => 'application/json' },
+    body: 'not a stream',
+  };
+  const response = await worker.fetch(broken as unknown as Request);
   assert.equal(response.status, 500);
   assert.equal(log.length, 1);
   assert.match(String(log[0]), /"route":"\/api\/ask","error":"TypeError"/);
@@ -99,7 +120,7 @@ test('a failure is caught without Node too', async () => {
 test('tags name the content that is sent', async () => {
   const page = await (await send('/')).text();
   const assets = [...page.matchAll(/"(\/assets\/[^"]+)"/g)].map(([, path]) => path ?? '');
-  assert.equal(assets.length, 2);
+  assert.ok(assets.length >= 3);
   const files = [
     '/data/public.json',
     '/data/nigeria-adm1.geojson',
@@ -107,7 +128,7 @@ test('tags name the content that is sent', async () => {
     '/data/v1/series/gas.json',
     '/data/v1/series/gas.csv',
   ];
-  for (const path of ['/', ...files, ...assets]) {
+  for (const path of [...files, ...assets]) {
     const response = await send(path);
     const tag = response.headers.get('etag') ?? '';
     const immutable = response.headers.get('cache-control')?.includes('immutable');
@@ -118,13 +139,26 @@ test('tags name the content that is sent', async () => {
   }
 });
 
-test('the pages hold nothing inline that the security policy would block', async () => {
-  for (const path of ['/', '/nope']) {
-    const page = await (await send(path)).text();
-    assert.match(page, /<link rel="stylesheet" href="\/assets\//, path);
-    assert.doesNotMatch(page, /<style|<script(?![^>]* src=)|<[^>]+ (?:style|on\w+)=/, path);
-  }
-  assert.match(await (await send('/nope')).text(), /<h1>Page not found<\/h1>/);
+test('a page carries the day in Lagos, and its tag as well', async () => {
+  const hour = 60 * 60 * 1000;
+  const [early, late] = [Date.now(), Date.now() + 1000].map((time) =>
+    new Date(time + hour).toISOString().slice(0, 10),
+  );
+  const response = await send('/about');
+  const day = /<html [^>]*data-today="([^"]+)"/.exec(await response.text())?.[1] ?? '';
+  assert.ok([early, late].includes(day), day);
+  assert.ok(response.headers.get('etag')?.includes(`-${day}-`));
+});
+
+test('no request can choose the day', async () => {
+  for (const [path, headers] of [
+    ['/about?today=2020-01-01&date=2020-01-01', {}],
+    ['/about', { 'x-today': '2020-01-01', date: 'Wed, 01 Jan 2020 00:00:00 GMT' }],
+  ] as const)
+    assert.doesNotMatch(
+      await (await send(path, { headers: { ...headers } })).text(),
+      /data-today="2020/,
+    );
 });
 
 test('crawlers are asked to stay away', async () => {

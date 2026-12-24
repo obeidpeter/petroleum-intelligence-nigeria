@@ -11,7 +11,7 @@
   ],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Ogbele, Rivers",
+  "geography": "Ogbele, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

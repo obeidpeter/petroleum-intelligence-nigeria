@@ -11,7 +11,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Gwagwalada, FCT",
+  "geography": "Gwagwalada, Federal Capital Territory (FCT)",
   "states": ["fct"],
   "offshore": false,
   "precision": "locality",

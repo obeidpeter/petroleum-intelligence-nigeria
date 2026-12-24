@@ -6,11 +6,11 @@
   "publisherId": "nmdpra",
   "kind": "fees",
   "url": "https://alps.blob.core.windows.net/nmdprawebsite/Regulation/Upload-5922fdab-fb0e-4ed5-aef2-d263d3dcd1c1.pdf",
-  "published": "Gazette dated 4 November 2024. In force from 30 October 2024.",
+  "published": "4 November 2024 (gazette), in force from 30 October 2024",
   "publishedOn": "2024-11-04",
   "geography": "Nigeria",
   "units": "Naira and US dollars",
-  "gaps": "A few processing-fee cells are blank in the gazette. Only the rows needed for a business route are shown. A draft amendment was published in January 2026.",
+  "gaps": "A few processing-fee cells are blank in the gazette. A draft amendment was published in January 2026.",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "aggregates",

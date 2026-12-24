@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addDays, daysBetween, nextDates } from '../../../src/shared/calendar.ts';
+import { hasDate, nextDates } from '../../../src/shared/calendar.ts';
 
 const days = (...args: Parameters<typeof nextDates>) => nextDates(...args).map(({ date }) => date);
 
@@ -8,22 +8,6 @@ test('a monthly event comes on its day of each month', () => {
   const levy = { monthly: { day: 21 }, deadline: 'by' } as const;
   assert.deepEqual(days(levy, '2026-12-21', 3), ['2026-12-21', '2027-01-21', '2027-02-21']);
   assert.deepEqual(days(levy, '2026-12-22', 2), ['2027-01-21', '2027-02-21']);
-});
-
-test('a rule that counts the days of each year moves by a day in a leap year', () => {
-  const report = {
-    yearly: '03-31',
-    deadline: 'by',
-    rule: 'Within 90 days of the end of each calendar year',
-  } as const;
-  assert.deepEqual(days(report, '2027-01-01', 3), ['2027-03-31', '2028-03-30', '2029-03-31']);
-  assert.deepEqual(days(report, '2027-04-01'), ['2028-03-30']);
-  const estimate = {
-    deadline: 'by',
-    rule: 'Within 60 days of the beginning of each year',
-  } as const;
-  assert.deepEqual(days(estimate, '2027-03-01', 2), ['2027-03-01', '2028-02-29']);
-  assert.deepEqual(days(estimate, '2027-03-02'), ['2028-02-29']);
 });
 
 test('a shorter month has the event on its last day', () => {
@@ -44,6 +28,43 @@ test('a yearly event comes on its day of each year', () => {
   assert.deepEqual(days({ yearly: '02-29', deadline: 'by' }, '2027-01-01', 2), [
     '2027-02-28',
     '2028-02-29',
+  ]);
+});
+
+test('a rule that counts the days of a year is a day earlier in a leap year', () => {
+  const statement = { yearly: { day: 90 }, deadline: 'by' } as const;
+  assert.deepEqual(days(statement, '2026-12-23', 3), ['2027-03-31', '2028-03-30', '2029-03-31']);
+  assert.deepEqual(days(statement, '2028-03-31'), ['2029-03-31']);
+  assert.deepEqual(days({ yearly: { day: 60 }, deadline: 'by' }, '2027-01-01', 2), [
+    '2027-03-01',
+    '2028-02-29',
+  ]);
+  assert.deepEqual(nextDates({ yearly: { day: 1 }, deadline: 'before' }, '2026-12-31'), [
+    { date: '2027-01-01', lastSafeDay: '2026-12-31' },
+  ]);
+});
+
+test('a quarterly event comes on its day of each quarter', () => {
+  const report = { quarterly: { day: 30 }, deadline: 'by' } as const;
+  const expected = ['2027-01-30', '2027-04-30', '2027-07-30', '2027-10-30', '2028-01-30'];
+  assert.deepEqual(days(report, '2026-12-23', 5), expected);
+  assert.deepEqual(days(report, '2027-01-30', 5), expected);
+  // It is over for this quarter, whatever month of the quarter it is.
+  for (const from of ['2027-01-31', '2027-02-01', '2027-03-31', '2027-04-01'])
+    assert.deepEqual(days(report, from), ['2027-04-30'], from);
+});
+
+test('a negative day of a quarter counts back from the start of the next one', () => {
+  const list = { quarterly: { day: -30 }, deadline: 'by' } as const;
+  const expected = ['2027-03-02', '2027-06-01', '2027-09-01', '2027-12-02', '2028-03-02'];
+  assert.deepEqual(days(list, '2026-12-23', 5), expected);
+  assert.deepEqual(days(list, '2026-12-02'), ['2026-12-02']);
+  assert.deepEqual(days({ quarterly: { day: -1 }, deadline: 'by' }, '2027-02-01', 2), [
+    '2027-03-31',
+    '2027-06-30',
+  ]);
+  assert.deepEqual(nextDates({ quarterly: { day: 1 }, deadline: 'before' }, '2027-03-31'), [
+    { date: '2027-04-01', lastSafeDay: '2027-03-31' },
   ]);
 });
 
@@ -74,17 +95,6 @@ test('an event of several days counts until its last day', () => {
 
 test('an event with only a rule has no dates', () => {
   assert.deepEqual(nextDates({ deadline: 'by' }, '2026-12-23', 3), []);
-});
-
-test('adds days across the end of a month, a year and a February', () => {
-  assert.equal(addDays('2026-12-23', 30), '2027-01-22');
-  assert.equal(addDays('2027-01-01', -1), '2026-12-31');
-  assert.equal(addDays('2028-02-28', 1), '2028-02-29');
-  assert.equal(addDays('2027-02-28', 1), '2027-03-01');
-});
-
-test('counts the days that are left', () => {
-  assert.equal(daysBetween('2026-12-23', '2027-01-15'), 23);
-  assert.equal(daysBetween('2026-12-23', '2026-12-23'), 0);
-  assert.equal(daysBetween('2027-01-15', '2027-01-14'), -1);
+  assert.equal(hasDate({ deadline: 'by' }), false);
+  assert.equal(hasDate({ deadline: 'by', quarterly: { day: 30 } }), true);
 });

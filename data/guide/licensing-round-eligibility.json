@@ -16,11 +16,24 @@
       ]
     },
     {
-      "text": "Companies may apply as a consortium of at least two members. They name a lead member and an operator, and the operator holds at least 30% of the consortium.",
+      "text": "Companies may apply as a consortium of at least two members. They name a lead member and an operator, and the operator holds at least 30% of the consortium. The operator has to meet the technical, health, safety and environmental criteria, and every member the legal ones. Any one member that meets the financial requirement by itself is enough.",
       "cites": [
         {
           "source": "nuprc-licensing-guidelines-2026",
-          "locator": "Paragraph 6.3"
+          "locator": "Paragraphs 6.3, 12.1(d) and 12.3(h)"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents do not agree on the liability of the members of a consortium. The guidelines, a file of 17 December 2026, make the members jointly and severally liable, so that each of them can be held to the whole obligation. The explanatory notes, a file of 16 December 2026, list changes to the guidelines and call this the old rule. Under the changed one each member is liable only in proportion to its share in the licence. Ask NUPRC before you form a consortium.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 6.3(i) and 25.2"
+        },
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Item 1"
         }
       ]
     },
@@ -42,7 +55,7 @@
       ]
     },
     {
-      "text": "The documents also differ on what the amount covers. The guidelines and the prequalification criteria set it for each category applied for. Only the explanatory notes count it for each block, and they say that the same funds cannot be counted twice. By their example, two blocks in category B need US$170 million. The guidelines and the notes write their count for applicants that prove their funding with bank letters, loan agreements or equity commitments. The prequalification criteria ask every applicant for the minimum in its category. An applicant that shows the higher amount once for each block meets the amounts in all three documents. Ask NUPRC before you apply for two blocks.",
+      "text": "NUPRC’s documents also differ on whether the funding counts for each category or for each block. The guidelines and the prequalification criteria set it for each category applied for. Only the explanatory notes count it for each block, and they say that the same funds cannot be counted twice. By their example, two blocks in category B need US$170 million. The guidelines and the notes write their count for applicants that prove their funding with bank letters, loan agreements or equity commitments. The prequalification criteria ask every applicant for the minimum in its category. An applicant that shows the higher amount once for each block meets the amounts in all three documents. Ask NUPRC before you apply for two blocks.",
       "cites": [
         {
           "source": "nuprc-round-explanatory-notes-2026",
@@ -72,11 +85,24 @@
       ]
     },
     {
-      "text": "Applicants also show upstream experience, or an agreement with a partner that has it. The guidelines let a technical partner support no more than two applicants, and later applications that rely on it are disqualified. The explanatory notes say three. A partner that supports no more than two applicants stays within both limits. For categories B to D, a new company, or one without that experience, may rely on its management team if the team has at least five years in exploration and production. This does not apply to category A.",
+      "text": "Applicants also show experience in upstream operations, or an agreement with a partner that has it. For categories B to D, a new company, or one without that experience, may rely on its management team if the team has at least five years in exploration and production. The prequalification criteria ask for five years from each senior manager. This way is not open for category A.",
       "cites": [
         {
           "source": "nuprc-licensing-guidelines-2026",
-          "locator": "Paragraph 12.2(b) to (i)"
+          "locator": "Paragraph 12.2(b) to (f)"
+        },
+        {
+          "source": "nuprc-prequalification-criteria-2026",
+          "locator": "Sections A.1 and A.2"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents do not agree on how many applicants one technical partner may support. The guidelines allow two, and applications that rely on the same partner after that are disqualified. The explanatory notes describe such a limit as a new rule and put it at three. Both documents count the partner together with its affiliates. A partner that, with its affiliates, supports no more than two applicants stays within both limits.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.2(i)"
         },
         {
           "source": "nuprc-round-explanatory-notes-2026",

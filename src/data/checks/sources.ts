@@ -1,15 +1,19 @@
 // What may be taken from each source, and whether the sources agree with each other.
+import { formatDate } from '../../shared/format.ts';
+import type { SiteData } from '../../shared/types.ts';
 import type { Source } from '../schema.ts';
 import { fileOf, groupBy, type Folder, type Parsed, type Report } from './shared.ts';
 import { findSingles } from './single.ts';
 
 type Policy = Source['terms']['policy'];
+/** The records in data/, or what the worker gets of them: that has no notes on the terms. */
+type Records = Omit<Parsed, 'sources'> & Pick<SiteData, 'sources'>;
 
 /** Terms that let rows be shown. Without such terms a source gives aggregates, or no figures. */
 const permission: Source['terms']['status'][] = ['open-licence', 'stated'];
 
 /** Figures may only come from sources whose terms allow them. */
-export function checkTerms(data: Parsed, report: Report) {
+export function checkTerms(data: Records, report: Report) {
   const sources = new Map(data.sources.map((source) => [source.id, source]));
   const allow = (
     policies: Policy[],
@@ -32,7 +36,7 @@ export function checkTerms(data: Parsed, report: Report) {
     allow(['publish'], 'single rows', id, file, field);
 
   for (const source of data.sources) {
-    const { policy, status, statement } = source.terms;
+    const { policy, status, statement = '' } = source.terms;
     if (policy === 'publish' && !permission.includes(status))
       report(
         fileOf('sources', source),
@@ -57,7 +61,13 @@ export function checkTerms(data: Parsed, report: Report) {
   for (const folder of ['releases', 'series', 'tables', 'fees'] as const satisfies Folder[])
     for (const record of data[folder])
       allowFigures(record.source, fileOf(folder, record), 'source');
+  for (const series of data.series)
+    series.annual?.forEach(({ source }, index) =>
+      allowFigures(source, fileOf('series', series), `annual[${index}].source`),
+    );
   for (const block of data.blocks) allowRows(block.source, fileOf('blocks', block), 'source');
+  for (const [index, { source }] of (data.ground?.madeFrom ?? []).entries())
+    allowRows(source, 'geo/ground.json', `madeFrom[${index}].source`);
   for (const route of data.routes)
     route.costs.forEach(({ source, basis }, index) => {
       if (basis !== 'quote')
@@ -89,7 +99,11 @@ const grouping =
  * Terms with the policy "aggregates" allow totals, averages and shares, but no series and no row
  * for one place, licence or company. A company that data/ does not name has to be found by eye.
  */
-function checkSingles(data: Parsed, sources: ReadonlyMap<string, Source>, report: Report) {
+function checkSingles(
+  data: Records,
+  sources: ReadonlyMap<string, SiteData['sources'][number]>,
+  report: Report,
+) {
   const isStrict = (id: string | undefined) => sources.get(id ?? '')?.terms.policy === 'aggregates';
   const strictReleases = new Set(
     data.releases.filter(({ source }) => isStrict(source)).map(({ id }) => id),
@@ -119,7 +133,10 @@ function checkSingles(data: Parsed, sources: ReadonlyMap<string, Source>, report
   }
   for (const table of data.tables) {
     const { id, title, shortTitle, aliases, columns, rows, source, release } = table;
-    const files = [release, ...(table.rowReleases ?? [])];
+    const files = [
+      ...[release, ...(table.rowReleases ?? [])],
+      ...columns.flatMap(({ releases = [] }) => releases),
+    ];
     const beside = data.series.filter((series) =>
       columns.some((item) => item.series === series.id),
     );
@@ -141,8 +158,20 @@ function checkSingles(data: Parsed, sources: ReadonlyMap<string, Source>, report
   }
 }
 
-/** One id for each publisher and for each address. */
+/** One id for each publisher and for each address, and one date in both forms. */
 export function checkSources({ sources }: Parsed, report: Report) {
+  for (const source of sources) {
+    const { published, publishedOn } = source;
+    const isDay = /^\d{1,2} \p{Lu}\p{Ll}+ \d{4}$/u.test(published);
+    const [day] = publishedOn ? [formatDate(publishedOn)] : [];
+    if (day ? !published.startsWith(day) : isDay)
+      report(
+        fileOf('sources', source),
+        'published',
+        day ? `starts with another day than publishedOn, ${day}` : 'is a day; add publishedOn',
+      );
+  }
+
   const byAddress = groupBy(sources, ({ url }) => addressKey(url));
   for (const same of byAddress.values())
     for (const source of same) {

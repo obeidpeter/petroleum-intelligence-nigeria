@@ -4,7 +4,9 @@
 // It gives way to everything that the site does have: a measure or a table with the same words, and
 // a glossary term when the question asks what it means. So a subject goes by itself once the data
 // covers it.
+import type { Entity, SiteData } from '../../../shared/types.ts';
 import type { Context, Question, Span, Tagger } from '../../contract.ts';
+import { mayMatch } from '../../lexicon/anchors.ts';
 import { spanOf, indexesOf } from '../span.ts';
 import { formless, readSentences, type Sentence } from './reading.ts';
 import { elsewhere, subjects } from './subjects.ts';
@@ -86,15 +88,15 @@ const rules = subjects.map(({ ways, not, always, ...rest }, at) => {
 });
 
 function findIn(sentence: Sentence, names: readonly Named[], { data }: Context): Named[] {
-  const known = new Map(data.topics.map(({ id, reason }) => [id, reason]));
+  const known = new Map(data.topics.map((topic) => [topic.id, topic]));
   const inSentence = new Set(sentence.tokens.flat());
   const named = names.filter(({ tokens }) => inSentence.has(tokens[0] as number));
   const found: Named[] = [];
   const isFree = (tokens: readonly number[]) =>
     !found.some((other) => other.tokens.some((it) => tokens.includes(it)));
   for (const { id, ways, not, last, exceptMonths, hasNames } of rules) {
-    const reason = known.get(id);
-    if (!reason || (last && found.length)) continue;
+    const topic = known.get(id);
+    if (!topic || (last && found.length)) continue;
     let tokens: readonly number[] | undefined;
     for (const parts of ways) {
       const own = tokens ? undefined : matchOf(parts, sentence);
@@ -103,7 +105,10 @@ function findIn(sentence: Sentence, names: readonly Named[], { data }: Context):
     if (hasNames) tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
     // A pattern costs most when it runs for the first time, so this one waits until it is needed.
     if (!tokens || (not && sentence.text.search(not) >= 0)) continue;
-    if (!(exceptMonths && hasMonth(reason, sentence.text))) found.push({ id, tokens });
+    const isExample = examplesFor(topic, data).some(({ example = '' }) =>
+      hasMonth(example, sentence.text),
+    );
+    if (!(exceptMonths && isExample)) found.push({ id, tokens });
   }
   // A subject without an entry in subjects.ts has only its names.
   for (const name of named)
@@ -111,9 +116,15 @@ function findIn(sentence: Sentence, names: readonly Named[], { data }: Context):
   return found;
 }
 
-/** Whether a reason says that the site has the month that the text asks about, "November 2026". */
-const hasMonth = (reason: string, text: string) =>
-  [...reason.matchAll(/([A-Z][a-z]{2})[a-z]* (20\d\d)/g)].some(([, month, year]) =>
+/** The terms that a subject leads to, whose example has the one month that the site covers. */
+export const examplesFor = ({ nearest }: Entity.Topic, { glossary }: SiteData): Entity.Term[] =>
+  glossary.filter(
+    ({ id, example }) => example && nearest.some(({ to }) => to === `glossary/${id}`),
+  );
+
+/** Whether an example is about the month that the text asks about, "November 2026". */
+const hasMonth = (example: string, text: string) =>
+  [...example.matchAll(/([A-Z][a-z]{2})[a-z]* (20\d\d)/g)].some(([, month, year]) =>
     new RegExp(` ${month}\\w* <month> (?:${year}|(?!\\d))`, 'i').test(text),
   );
 
@@ -121,6 +132,7 @@ const hasMonth = (reason: string, text: string) =>
 function matchOf(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
   let from: number | undefined;
   const found: (readonly number[])[] = [];
+  if (!parts.every((part) => mayMatch(part, text))) return undefined;
   for (const part of parts) {
     const all = [...text.matchAll(part)];
     const far = ({ index }: RegExpExecArray) => Math.abs(index - (from ?? 0));

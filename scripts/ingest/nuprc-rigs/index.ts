@@ -124,7 +124,7 @@ function describe(
                 period,
                 value: null,
                 status: 'not_yet_published' as const,
-                note: 'NUPRC prints a zero in every column for this month, so there is no count yet.',
+                note: 'NUPRC prints a zero in every column for this month, so there is no count.',
               },
         ),
       ),

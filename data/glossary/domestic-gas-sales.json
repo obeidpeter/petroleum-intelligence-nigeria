@@ -1,0 +1,18 @@
+{
+  "id": "domestic-gas-sales",
+  "term": "Domestic gas sales",
+  "aliases": ["domestic gas", "domestic sales of gas", "gas sold in Nigeria"],
+  "category": "gas",
+  "definition": "Gas that producers sell in Nigeria, as NUPRC counts it. It leaves out exports and the gas that producers use in the field. NMDPRA’s figure for gas supply is another measure, because it includes gas sent to Nigeria LNG.",
+  "related": ["gas-utilisation", "field-use", "domestic-gas-delivery-obligation"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, page 2, notes"
+    }
+  ]
+}

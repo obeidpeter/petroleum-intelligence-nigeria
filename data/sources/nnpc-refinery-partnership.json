@@ -8,7 +8,6 @@
   "url": "https://www.nnpcgroup.com/insights/press-statement-nnpc-limited-confirms-49-ownership-in-technical-equity-partnership-reveals-mobilisation-plan-for-warri-port-harcourt-refineries",
   "published": "15 December 2026",
   "publishedOn": "2026-12-15",
-  "period": "December 2026 rehabilitation update",
   "geography": "Nigeria",
   "gaps": "A company announcement. It does not show how the site is running today.",
   "checkedOn": "2026-12-23",
@@ -20,5 +19,8 @@
     "attribution": "NNPC Limited",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

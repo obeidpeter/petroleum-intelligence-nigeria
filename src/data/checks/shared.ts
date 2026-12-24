@@ -10,7 +10,7 @@ export type Kind = Folder | keyof typeof lists;
 /** The ids of every record, also of those that could not be read. */
 export type Ids = Record<Kind, Set<string>>;
 
-type SingleFiles = 'site' | 'boundary' | 'boundaries';
+type SingleFiles = 'site' | 'boundary' | 'boundaries' | 'ground';
 
 /** What could be read. A record with a problem is left out, but its id is still known. */
 export type Parsed = Omit<Data, SingleFiles> & Partial<Pick<Data, SingleFiles>>;

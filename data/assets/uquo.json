@@ -4,7 +4,7 @@
   "aliases": ["Uquo", "Uquo gas field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Uquo, Esit Eket, Akwa Ibom",
+  "geography": "Uquo, Esit Eket, Akwa Ibom State",
   "states": ["akwa-ibom"],
   "offshore": false,
   "precision": "locality",
@@ -17,7 +17,7 @@
   "operator": "Frontier Oil",
   "status": "operating",
   "statusAsOf": "2026-10-31",
-  "description": "A gas field in Akwa Ibom. NUPRC lists Frontier Oil as operator, and Savannah Energy develops and sells the gas. Savannah’s update of 30 November 2026 reports a new well on stream since August 2026 and gas found in an exploration well at Uquo South.",
+  "description": "A gas field in Akwa Ibom State. NUPRC lists Frontier Oil as operator, and Savannah Energy develops and sells the gas. Savannah’s update of 30 November 2026 reports a new well on stream since August 2026 and gas found in an exploration well at Uquo South.",
   "evidence": [
     {
       "source": "savannah-update-2026-11",

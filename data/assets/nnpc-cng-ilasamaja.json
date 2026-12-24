@@ -4,7 +4,7 @@
   "aliases": ["Ilasamaja CNG", "Ilasamaja CNG station", "Ilasamaja gas station"],
   "layer": "cng",
   "sector": "Downstream",
-  "geography": "Ilasamaja, Lagos",
+  "geography": "Ilasamaja, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

@@ -10,8 +10,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "Gas produced in the month together with crude oil, from the same reservoirs. With non-associated gas it makes up gross gas production.",
-  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. For October and November 2024 the two kinds of gas do not add up to the total that NUPRC gives.",
+  "description": "Gas produced in the month together with crude oil, from the same reservoirs. Associated and non-associated gas together make up gross gas production.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation. For October and November 2024 the two kinds of gas do not add up to the total that NUPRC gives.",
   "partOf": "gas",
   "display": {
     "unit": "Bscf/d",
@@ -21,7 +21,27 @@
     "order": 22,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 1537830.5,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 13, Table 1.6"
+    },
+    {
+      "year": 2024,
+      "value": 1436144.5,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 12, Table 1.6"
+    },
+    {
+      "year": 2025,
+      "value": 1478485.7,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 32, Table 20"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 117415.35, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 118786.27, "status": "reported", "release": "nuprc-gas-2021" },

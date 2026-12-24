@@ -10,7 +10,8 @@ import { otherNames } from '../../lexicon/common-words.ts';
 import { prose, noQuery } from '../../respond/blocks.ts';
 import { linksToNamed, nameFor } from '../../respond/links.ts';
 import { sentencesOf, stateText, capital } from '../../respond/words.ts';
-import { spansOf, tokensOf, indexesOf } from '../../taggers/span.ts';
+import { indexesOf, spansOf, tokensOf, wordsOf } from '../../taggers/span.ts';
+import { examplesFor } from '../../taggers/topics/index.ts';
 import { unique } from '../../../shared/unique.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
@@ -42,6 +43,9 @@ const uncovered: IntentModule = {
     const topics = topicsIn(q, ctx);
     if (!topics.length) return null;
     const words = wordsAbout(q);
+    // "A list of the companies that hold leases" asks for names, and no rule gives them.
+    const wantsNames =
+      /\b(lists?|names?) of (all |the )*(\w+ )?(companies|firms|operators|holders|owners)\b/;
     // "The floor price of gas for industries": a sentence that says all of it is no refusal.
     const [best] = passagesFor(q, ctx);
     const isAnswered =
@@ -52,6 +56,7 @@ const uncovered: IntentModule = {
       new Set([...best.said, ...best.titled].map((at) => q.tokens[at]?.text)).size > 3 &&
       /^(guide|term)$/.test(best.record.kind) &&
       partsOf(q).length < 2 &&
+      !wantsNames.test(wordsOf(q)) &&
       !asksForFigure(q);
     return {
       score: isAnswered ? weak : spansOf(q, 'topic').length ? certain : likely,
@@ -136,6 +141,7 @@ function refuse(topics: readonly Entity.Topic[], q: TaggedQuestion, ctx: Context
   });
   const details = detailsOf(q, ctx);
   const assets = assetsIn(q, ctx);
+  const examples = ordered.flatMap((topic) => examplesFor(topic, ctx.data));
   return {
     kind: 'not_covered',
     title: lines.join('. '),
@@ -147,9 +153,11 @@ function refuse(topics: readonly Entity.Topic[], q: TaggedQuestion, ctx: Context
     },
     blocks: [
       ...ordered.map((topic) => prose(topics.length > 1 ? labelOf(topic) : 'Why', topic.reason)),
+      ...examples.map(({ example = '' }) => prose('What the site has', example)),
       ...assets.map((asset) => prose(asset.name, factsOf(asset))),
       ...notAnswered(q, wordsAbout(q)),
     ],
+    cites: examples.flatMap(({ cites }) => cites),
     links: [...topics.flatMap(({ nearest }) => nearest), ...linksToNamed(q, ctx)],
   };
 }

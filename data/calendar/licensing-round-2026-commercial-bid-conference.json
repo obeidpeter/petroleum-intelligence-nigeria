@@ -1,6 +1,6 @@
 {
   "id": "licensing-round-2026-commercial-bid-conference",
-  "title": "2026 licensing round: commercial bids opened and winners named",
+  "title": "2026 licensing round: opening of commercial bids and naming of winners",
   "aliases": [
     "commercial bid conference",
     "opening of the bids",
@@ -10,6 +10,8 @@
   "date": "2027-05-07",
   "deadline": "on",
   "appliesTo": "Bidders",
+  "guide": ["licensing-round-timetable"],
+  "round": "2026",
   "certainty": "expected",
   "text": "Commercial bids are to be opened in public, and the winning and reserve bidders announced the same day. A licence follows only after the conditions of the offer are met and the Minister approves. NUPRC can change the timetable.",
   "cites": [

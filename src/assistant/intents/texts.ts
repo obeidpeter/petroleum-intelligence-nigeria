@@ -47,14 +47,21 @@ const opensWithReference =
 const hasOwnName =
   /[,;:]|\b(if|when|that|which|who|unless|because|where|before|after|as|so|until|while|or|whether|how|for|and (it|them))\b/i;
 
-/** "The Minister chairs it", "the same share" and "the other 13" cannot be understood without the sentence before. */
+/** "The Minister chairs it", "without one", "the same share" and "the other 13" cannot be understood without the sentence before. */
 export function leansBack(sentence: string): boolean {
   if (opensWithReference.test(sentence)) return true;
-  if (/^\w+ \w+ then\b|\b(also|the same|the other \w+|later (is|are))\b/.test(sentence))
+  if (/^\w+ \w+ then\b|\b(also|without one|the same|the other \w+|later (is|are))\b/.test(sentence))
     return true;
   const [, before] = /^(.*?)\b(?:it|them)\b/.exec(sentence) ?? [];
   return before !== undefined && !hasOwnName.test(before);
 }
+
+/**
+ * "NUPRC's documents do not agree on ..." says how sure a fact is and not what it is about. A
+ * question about the documents of an applicant would find each of these sentences.
+ */
+const wordsOfSentence = (sentence: string): ReadonlySet<string> =>
+  stemsOf(sentence.replace(/^\w+’s documents (?:also )?(?:do not agree|differ)\b/, ''));
 
 export const partOfText = (text: string, cites: readonly Cite[]): Part => ({
   sentences: splitSentences(text),
@@ -138,7 +145,7 @@ export const libraryOf = (sources: (ctx: Context) => Source[]) =>
       const scope = stemsOf(about);
       const names = union([new Set(title), scope]);
       const indexed = parts.map((item) => {
-        const words = item.sentences.map(stemsOf);
+        const words = item.sentences.map(wordsOfSentence);
         const starts: number[] = [];
         item.sentences.forEach((sentence, at) =>
           starts.push(at && leansBack(sentence) ? (starts[at - 1] ?? 0) : at),

@@ -6,6 +6,7 @@
   "deadline": "on",
   "rule": "One year from 7 December 2026",
   "appliesTo": "NUPRC and companies in later rounds",
+  "guide": ["licensing-round-changes", "pia-changes"],
   "certainty": "expected",
   "text": "The regulations took effect on 7 December 2026 and are valid for one year from that day, unless they are confirmed under the Act. This site worked out the end date from the start date.",
   "cites": [

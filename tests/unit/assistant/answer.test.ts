@@ -96,7 +96,7 @@ test('a missing month does not hide a dimension that was left out', () => {
   ]) {
     const response = ask(question);
     assert.equal(response.kind, 'not_covered', question);
-    assert.match(response.interpretation, /did not understand .*, so it gives no figure/, question);
+    assert.match(response.interpretation, /could not use .*, so it gives no figure/, question);
     assert.doesNotMatch(text(response), /kb\/d/, question);
   }
 });
@@ -105,9 +105,9 @@ test('a refusal says why, also when no intent wanted the question', () => {
   const reasons: Record<string, RegExp> = {
     'crude oil production early 2026': /could not tell which months "early 2026" means/,
     'crude oil production in 2024/25': /could not tell which months "2024\/25" means/,
-    'crude oil production by Shell early 2025': /did not understand "by Shell" and "early 2025"/,
-    'crude oil production in all but June 2026': /did not understand "all but"/,
-    'how heavy is water early 2025': /did not understand .*"early 2025"/,
+    'crude oil production by Shell early 2025': /could not use "by Shell" and "early 2025"/,
+    'crude oil production in all but June 2026': /could not use "all but"/,
+    'how heavy is water early 2025': /could not use .*"early 2025"/,
   };
   for (const [question, reason] of Object.entries(reasons))
     assert.match(text(ask(question)).replaceAll('\\"', '"'), reason, question);
@@ -130,7 +130,7 @@ test('a refusal says that the figures are monthly when a day was asked for', () 
   );
   // What else was not understood is still named.
   const both = ask('crude oil production by Shell yesterday');
-  assert.match(both.interpretation, /did not understand "by Shell" and "yesterday"/);
+  assert.match(both.interpretation, /could not use "by Shell" and "yesterday"/);
   assert.match(text(both), /The figures are monthly, so there is none for \\"yesterday/);
   // Without a measure there are no figures to speak of.
   assert.doesNotMatch(text(ask('Who visited Abadara field yesterday?')), /monthly/);
@@ -140,10 +140,11 @@ test('a refusal speaks of a figure only when one was asked for, and links what i
   const figure = ask('crude oil production by Shell');
   assert.match(figure.interpretation, /gives no figure\.$/);
   const other = ask('What is the filing fee for Abadara field in 2025?');
-  assert.match(other.interpretation, /^No answer is given/);
+  assert.match(other.interpretation, /no exact answer to “filing fee 2025”/);
+  assert.doesNotMatch(other.interpretation, /figure/);
   assert.deepEqual(other.links[0], {
     label: 'See the map record "Abadara field"',
-    href: '#atlas/asset-001',
+    href: '/map?asset=asset-001',
   });
 });
 

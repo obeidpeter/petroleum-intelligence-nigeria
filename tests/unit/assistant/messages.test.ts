@@ -222,7 +222,7 @@ test('a leak or a fire gets a word of safety and no text about a fine', () => {
 
 test('the cost of registering a company is that of the companies registry', () => {
   checkReplies(`
-    how much does it cost to register a company in nigeria => answer: Company registration | ₦10,000 per
+    how much does it cost to register a company in nigeria => answer: Registering a private company | ₦10,000 per
     how much to register a company for a filling station => answer: ₦
     how much is the registration fee for the licensing round => answer: ~US$10,000
   `);
@@ -327,7 +327,7 @@ test('of two changes the one that nobody can work out is named as well', () => {
 
 test('a refusal names the words once and gives a question that has an answer', () => {
   checkReplies(`
-    petrol supply in May 2026 for the red team => not_covered: ~did not understand "red team" | ~petrol supply in May 2026?
+    petrol supply in May 2026 for the red team => not_covered: ~could not use "red team" | ~petrol supply in May 2026?
     diesel imports for left handed people => not_covered: ~national figures by month | ~For example, ask
     blah blah wibble => not_covered: ~Please try other words
   `);

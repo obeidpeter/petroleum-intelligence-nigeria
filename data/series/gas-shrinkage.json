@@ -10,12 +10,39 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "The part of gross gas production that was neither utilised nor flared in the month. The table does not explain it.",
-  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. Some provisional months show zero or almost zero, which is not used as a figure. For six months of 2023 the gas utilised, the gas flared and the shrinkage come to slightly more than the production.",
+  "description": "The part of gross gas production that was neither utilised nor flared in the month. NUPRC’s gas table calls this part shrinkage and does not explain it.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. Shrinkage is shown in millions of cubic feet a day and not in billions, because the volumes are small. NUPRC may change the months it marks as provisional after a quarterly reconciliation. Some provisional months show zero or almost zero, which is not used as a figure. For six months of 2023 the gas utilised, the gas flared and the shrinkage come to slightly more than the production.",
   "partOf": "gas",
   "smallChange": 1000,
-  "display": { "unit": "MMSCF", "divisor": 1, "digits": 2, "order": 28, "icon": "gas" },
-  "cadence": { "lagDays": 14 },
+  "display": {
+    "unit": "MMSCF/d",
+    "divisor": 1,
+    "digits": 2,
+    "perDay": true,
+    "order": 28,
+    "icon": "gas"
+  },
+  "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 5372.6,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 12, Table 1.5"
+    },
+    {
+      "year": 2024,
+      "value": 2564.6,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 12, Table 1.6"
+    },
+    {
+      "year": 2025,
+      "value": 2843,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 32, Table 19"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 1370.1, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 1530.35, "status": "reported", "release": "nuprc-gas-2021" },
@@ -97,14 +124,14 @@
       "value": 4524.79,
       "status": "reported",
       "release": "nuprc-gas-2026-08",
-      "note": "Shrinkage is much larger from January 2026 than in 2025. The table gives no reason."
+      "note": "Shrinkage is much larger from January 2026 than in 2025, and the table does not say why."
     },
     {
       "period": "2026-02",
       "value": 2205.64,
       "status": "reported",
       "release": "nuprc-gas-2026-08",
-      "note": "Less than half of the volume of January 2026, and still far more than in any month of 2025. The table gives no reason."
+      "note": "Less than half of the volume of January 2026, and still far more than in any month of 2025, and the table does not say why."
     },
     { "period": "2026-03", "value": 2089.92, "status": "reported", "release": "nuprc-gas-2026-08" },
     { "period": "2026-04", "value": 2080.08, "status": "reported", "release": "nuprc-gas-2026-08" },

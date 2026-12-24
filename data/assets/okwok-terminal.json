@@ -4,7 +4,7 @@
   "aliases": ["Okwok FPSO", "Okwok oil terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Shallow water, south-eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -17,7 +17,7 @@
   "capacity": {
     "value": 40000,
     "unit": "barrels per day",
-    "basis": "Design throughput of the planned vessel in a field plan filed in December 2017, as described on an undated page of Oriental Energy",
+    "basis": "Design throughput of the planned vessel in a field plan filed in December 2017, on Oriental Energy’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "oriental-okwok"
   },
@@ -34,6 +34,10 @@
     {
       "source": "oriental-okwok",
       "supports": "The planned floating production vessel, its design capacity and the field east of Ebok"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "OML 67, in shallow water south of Akwa Ibom State"
     }
   ],
   "related": ["ebok-terminal", "okwok"],

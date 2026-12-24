@@ -13,6 +13,9 @@ type Series = Entity.Series;
 
 const latest = '2026-10';
 const sourceCount = 185;
+const example = 'https://publisher.example';
+/** Sources that a page names itself, because what it says from them is in no record. */
+const namedInPages = ['usgs-energy-abbreviations', 'pia-2021', 'jodi-oil-manual'];
 
 /** The same numbers on every run, from 0 up to 1. */
 function sequence(seed: number): () => number {
@@ -224,6 +227,10 @@ const states = JSON.parse(
   readFileSync(new URL('../../data/states.json', import.meta.url), 'utf8'),
 ) as Entity.State[];
 
+const ground = JSON.parse(
+  readFileSync(new URL('../../data/geo/ground.json', import.meta.url), 'utf8'),
+) as Entity.Ground;
+
 const outlines: Entity.Boundaries['features'] = states
   .filter(({ id }) => id !== 'rivers')
   .map(({ boundaryName }, index) => {
@@ -275,11 +282,15 @@ export function makeLargeFiles(): DataFiles {
   files['states.json'] = states;
   (files['geo/boundary.json'] as Entity.Boundary).unitCount = states.length;
   (files['geo/states.geojson'] as Entity.Boundaries).features.push(...outlines);
+  files['geo/ground.json'] = {
+    ...ground,
+    madeFrom: (files['geo/ground.json'] as Entity.Ground).madeFrom,
+  } satisfies Entity.Ground;
   files['sources/round.json'] = {
     ...source,
     id: 'round',
     title: 'Licensing round',
-    url: 'https://publisher.example/round',
+    url: `${example}/round`,
     terms: { ...source.terms, policy: 'publish', status: 'stated' },
   } satisfies Entity.Source;
 
@@ -292,6 +303,15 @@ export function makeLargeFiles(): DataFiles {
       publisher: `Agency ${pick(placeNames, index % 23)}`,
       publisherId: `agency-${(index % 23) + 1}`,
       url: `https://agency.example/${number}`,
+    })),
+  );
+  add(
+    'sources',
+    namedInPages.map((id): Entity.Source => ({
+      ...source,
+      id,
+      title: id,
+      url: `${example}/${id}`,
     })),
   );
   add('series', rows.map(makeSeries));
@@ -339,9 +359,12 @@ export function makeLargeFiles(): DataFiles {
       ],
       category: index % 8 ? 'production' : 'institutions',
       // Every source has to be cited somewhere.
-      cites: [index, index + 160]
-        .filter((at) => at < sourceCount)
-        .map((at) => ({ source: `statistics-${String(at + 1).padStart(3, '0')}` })),
+      cites: [
+        ...[index, index + 160]
+          .filter((at) => at < sourceCount)
+          .map((at) => ({ source: `statistics-${String(at + 1).padStart(3, '0')}` })),
+        ...(index ? [] : namedInPages.map((id) => ({ source: id }))),
+      ],
     })),
   );
   add(

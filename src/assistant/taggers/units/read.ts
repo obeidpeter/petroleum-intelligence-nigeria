@@ -196,10 +196,13 @@ export function readAmount(q: Question, at: number): Amount | undefined {
   return scale ? { value: value * scaleSize(scale), end: next + 1 } : { value, end: next };
 }
 
-/** An amount that a figure of the site can have, and no year: "1.7 million", but not "$80". */
+/**
+ * An amount that a figure of the site can have, and no year: "1.7 million", but not "$80". A weight
+ * without "a day" is that of a shop: "a plant of 10 tonnes".
+ */
 export const isFigure = ({ value, unit }: Amount): boolean =>
   unit
-    ? readUnit(unit)?.dimension === 'volume'
+    ? readUnit(unit)?.dimension === 'volume' || unit.endsWith('tonnes a day')
     : !(Number.isInteger(value) && value >= 1900 && value < 2100);
 
 const scaleSize = (scale: string) =>

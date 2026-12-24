@@ -17,7 +17,7 @@ import { leansBack, libraryOf, partOfText, type Cite } from '../texts.ts';
 
 const risk = 'Reasons not to start';
 /** A record for each permit, fee, step and note, because each has a subject of its own. */
-const library = libraryOf(({ data }) =>
+export const textsOfRoutes = libraryOf(({ data }) =>
   data.routes.flatMap((route) => {
     const make = (name: string, text = '', cites: readonly Cite[] = [], role?: 'fee') => ({
       kind: 'route' as const,
@@ -53,7 +53,7 @@ export const isCondition = ({ record, part, text }: Passage): boolean =>
   record.name === risk && part.sentences[0] === text;
 
 const wordedInOnce = oncePer((q: TaggedQuestion) =>
-  oncePer((ctx: Context) => search(q, ctx, () => true, library(ctx))),
+  oncePer((ctx: Context) => search(q, ctx, () => true, textsOfRoutes(ctx))),
 );
 /** The best sentence of each record. A refusal looks for the closest one again, so it is kept. */
 export const wordedIn = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>

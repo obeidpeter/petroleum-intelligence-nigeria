@@ -1,4 +1,4 @@
-// A hundred questions about the measures and tables that came after the first assistant: the years
+// A hundred questions about the measures and tables that came after the first four series: the years
 // from 2021, rigs, fuel supply, the crude price, flaring and the tables. Every figure is worked out
 // from data/ by the rules of the golden set, so none is typed here and none comes from src/.
 import { evaluate, type Facts } from '../golden/lib/facts.ts';

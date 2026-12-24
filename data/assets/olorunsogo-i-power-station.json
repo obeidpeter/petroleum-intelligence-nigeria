@@ -4,7 +4,7 @@
   "aliases": ["Olorunsogo I", "Olorunsogo 1", "Olorunsogo Power Plc", "Papalanto power plant"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Olorunsogo, Ogun",
+  "geography": "Olorunsogo, Ogun State",
   "states": ["ogun"],
   "offshore": false,
   "precision": "locality",

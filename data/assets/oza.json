@@ -4,7 +4,7 @@
   "aliases": ["Oza", "Oza marginal field", "Oza oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Ukwa West area, Abia",
+  "geography": "Ukwa West area, Abia State",
   "states": ["abia"],
   "offshore": false,
   "precision": "locality",

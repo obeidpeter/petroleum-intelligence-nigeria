@@ -100,7 +100,7 @@ village community
 community host
 vandalise vandalism sabotage damage
 destroy damage vandalism
-money fund contribution
+money fund contribution account
 pay tax charge apply
 currency dollars naira
 bonus offer
@@ -203,18 +203,15 @@ export const otherStems = new Map(
 /** Words that only carry a question. They are neither looked for nor missed. */
 const chatter = new Set(
   (
-    'who whom whose brother sister friend wife husband son ask asks asked asking why when where how long soon often many much suppose supposed like likes want wants ' +
+    'who whom whose brother sister friend wife husband son ask asks asked asking why when where how long soon often suppose supposed like likes want wants ' +
     'need needs know tell explain describe say says said else people person someone somebody anybody anyone ' +
-    'thing things way really still go goes going gone get gets got make makes made take takes use used ' +
-    'happen happens happened mean means meaning definition define called call kind type sort part please abeg ' +
-    'under per if yes now today currently current must every each different difference percentage ' +
+    'thing things way go goes going gone get gets got make makes made take takes use used ' +
+    'happen happens happened mean means meaning definition define called call kind type sort part abeg ' +
+    'under per if now today currently current every different difference percentage ' +
     'between same versus compare inside count counts look put let set sets another other others ' +
-    'by out into off up about left within before after during until while because than too very already yet ever again away far ahead advance based new big large size automatically actually usually soon exact next show list rate rates due deadline deadlines date dates day days time times will would'
+    'by out off up left within before after during until while because than too very already yet ever again away far ahead advance based new big large size automatically usually exact next show list rate rates due deadline deadlines date dates day days time times will'
   ).split(' '),
 );
-
-/** "How", "long", "must": a word that asks, or that joins others. */
-export const isChatter = ({ text }: Pick<Token, 'text'>): boolean => chatter.has(text);
 
 /**
  * Words of asking, which a question about any list or table may have. "Much", "amount" and

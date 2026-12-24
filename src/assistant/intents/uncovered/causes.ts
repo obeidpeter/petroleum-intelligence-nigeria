@@ -277,11 +277,11 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
     ...refused,
     title: isWrong
       ? isComparison && !names
-        ? `${capital(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}. It ${verbs[direction]}`
-        : `${capital(name)} ${denial} ${place}. It ${verbs[direction]}`
+        ? `${capital(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}, but ${verbs[direction]}`
+        : `${capital(name)} ${denial} ${place}, but ${verbs[direction]}`
       : level && level !== direction
         ? `This site has no reason for the level of ${name} in ${formatPeriod(to)}`
-        : `${said}. ${note && /gives no reason/.test(note) ? 'The source gives no reason' : 'This site has no reason for it'}`,
+        : `${said}. ${note && /gives no reason|does not say why/.test(note) ? 'The source gives no reason' : 'This site has no reason for it'}`,
     blocks: [...happened, ...(topic ? [prose('Why', reasonFor(topic.reason, asked))] : [])],
     links: (topic?.nearest ?? []).filter(
       ({ to: link, label }) => isAbout(label, asked) && /^sources\//.test(link),

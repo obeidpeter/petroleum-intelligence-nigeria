@@ -1,0 +1,24 @@
+{
+  "id": "data-protection-registration-renewal",
+  "title": "Data protection registration at the lowest level: renew it",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "Every year; the directive names no day",
+  "appliesTo": "Companies registered at the ordinary high level, the lowest of the three",
+  "task": "renew",
+  "certainty": "confirmed",
+  "text": "A company at the lowest level renews its registration with the Nigeria Data Protection Commission every year, and then does not have to file the yearly audit return. The two higher levels register once and file the return instead.",
+  "fees": [
+    {
+      "table": "ndpc-registration-2024",
+      "row": "ordinary-high-level"
+    }
+  ],
+  "cites": [
+    {
+      "source": "ndpc-gaid-2025",
+      "locator": "Article 9(2) and (3)"
+    }
+  ],
+  "reviewedOn": "2026-12-24"
+}

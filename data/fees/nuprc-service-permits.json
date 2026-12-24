@@ -13,6 +13,7 @@
       "amount": 6250,
       "currency": "NGN",
       "printed": "₦ 6,250",
+      "everyYear": "same-fee",
       "locator": "Schedule of Permit Fee"
     },
     {
@@ -22,6 +23,7 @@
       "amount": 500,
       "currency": "NGN",
       "printed": "₦ 500",
+      "everyYear": "same-fee",
       "locator": "Schedule of Permit Fee"
     },
     {
@@ -31,6 +33,7 @@
       "amount": 31250,
       "currency": "NGN",
       "printed": "₦ 31,250",
+      "everyYear": "same-fee",
       "locator": "Schedule of Permit Fee"
     },
     {
@@ -40,6 +43,7 @@
       "amount": 2500,
       "currency": "NGN",
       "printed": "₦ 2,500",
+      "everyYear": "same-fee",
       "locator": "Schedule of Permit Fee"
     },
     {
@@ -49,6 +53,7 @@
       "amount": 312500,
       "currency": "NGN",
       "printed": "₦ 312,500",
+      "everyYear": "same-fee",
       "locator": "Schedule of Permit Fee"
     },
     {
@@ -58,6 +63,7 @@
       "amount": 7500,
       "currency": "NGN",
       "printed": "₦ 7,500",
+      "everyYear": "same-fee",
       "locator": "Schedule of Permit Fee"
     }
   ]

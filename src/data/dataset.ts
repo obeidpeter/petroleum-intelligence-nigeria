@@ -1,5 +1,6 @@
 // Turns the records in data/ into what the worker serves and what the assistant reads.
-import { costRange, type NairaRange } from '../shared/costs.ts';
+import { costRange, isInTotal, type NairaRange } from '../shared/costs.ts';
+import { mapTargets } from '../shared/links.ts';
 import { describeTerms } from '../shared/terms.ts';
 import type {
   Asset as PublicAsset,
@@ -8,6 +9,7 @@ import type {
   Metric,
   SiteData,
   Source as PublicSource,
+  SourceTerms,
 } from '../shared/types.ts';
 import type { Asset, Data, FeeTable, Layer, Route, Series, Source, Term } from './schema.ts';
 
@@ -18,10 +20,11 @@ const inOrder = (series: readonly Series[]) =>
   series.toSorted((a, b) => a.display.order - b.display.order);
 const earliest = (dates: string[], otherwise: string) => dates.toSorted()[0] ?? otherwise;
 
-/** Every record with its own type, in the order to show it. This is for the new assistant. */
+/** Every record with its own type, in the order to show it. The pages and the assistant read it. */
 export function siteData(data: Data): SiteData {
   return {
     ...without(data, 'boundaries'),
+    sources: data.sources.map((source) => ({ ...source, terms: forReaders(source.terms) })),
     series: inOrder(data.series),
     layers: data.layers.toSorted((a, b) => a.order - b.order),
     routes: cheapestFirst(data.routes).map((route) => ({
@@ -34,6 +37,12 @@ export function siteData(data: Data): SiteData {
   };
 }
 
+/** Without the note of whoever read the terms. Only words of the publisher itself are for readers. */
+const forReaders = (terms: Source['terms']): SourceTerms =>
+  terms.status === 'stated'
+    ? { ...terms, status: terms.status }
+    : { ...without(terms, 'statement'), status: terms.status };
+
 /** The routes without a total come last. */
 const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>
   routes.toSorted((a, b) => {
@@ -42,17 +51,17 @@ const cheapestFirst = <Item extends Route>(routes: readonly Item[]): Item[] =>
   });
 
 // ---------- /data/public.json ----------
-// The shape the page and the first assistant read. It goes when both read SiteData.
+// The shape of the records in the first version of this site, for programs that read it.
 
 /**
- * The records and the first month that /data/public.json holds, whatever else data/ has. The first
- * assistant answers with the first match it finds, so the order counts as well.
+ * The records and the first month that /data/public.json holds, whatever else data/ has. The ids
+ * stand in the order that the file has always had.
  */
 const firstRecords = {
   month: '2026-01',
   series: ['combined', 'crude', 'domestic', 'gas'],
   routes: ['gas-logistics-software', 'oilfield-equipment-maintenance', 'lpg-distribution'],
-  sources: ['oil', 'gas', 'oil-october', 'mpr', 'nuprc', 'nmdpra', 'neiti', 'nbs', 'nnpc', 'gis'],
+  sources: ['oil', 'gas', 'oil-october', 'mpr', 'nuprc', 'nmdpra', 'neiti', 'nnpc', 'gis'],
   assets: ['bonga', 'akk', 'ob3', 'anoh', 'ahl', 'bonny', 'dangote', 'port-harcourt'],
   glossary: [
     'condensate',
@@ -242,8 +251,8 @@ function publicRoute(route: RouteWithTotals, fees: readonly FeeTable[]): Busines
     promise: route.promise,
     startup_ngn: [route.startup.low, route.startup.high],
     working_capital_ngn: [route.workingCapital.low, route.workingCapital.high],
-    startup_items_m_ngn: route.costs.map((cost) => {
-      // A route has totals only when every cost has an amount.
+    startup_items_m_ngn: route.costs.filter(isInTotal).map((cost) => {
+      // A route has totals only when every cost in them has an amount.
       const { low, high } = costRange(cost, fees) as NairaRange;
       return [cost.label, low / 1e6, high / 1e6];
     }),
@@ -258,7 +267,8 @@ function publicRoute(route: RouteWithTotals, fees: readonly FeeTable[]): Busines
     intelligence_link: step('intelligence'),
     source_ids: route.sources.map(publicSourceId),
     cost_basis_note: route.costNote,
-    atlas_target: route.atlasTarget,
+    // The older format has room for one.
+    atlas_target: mapTargets(route)[0] ?? 'all',
   };
 }
 

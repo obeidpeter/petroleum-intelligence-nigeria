@@ -27,12 +27,14 @@ const table: Entity.FeeTable = {
     row('large-service-charge', 20),
   ],
 };
-const paid = (id: string, fee: string, option: string): Entity.Route['costs'][number] => ({
+const paidWith = (row: string) => ({ table: 'licences', row });
+const option = (id: string) => ({ choice: 'size', option: id });
+const paid = (id: string, fee: string, size: string): Entity.Route['costs'][number] => ({
   id,
   label: id,
   basis: 'statutory',
-  fee: { table: 'licences', row: fee },
-  when: { choice: 'size', option },
+  fee: paidWith(fee),
+  when: option(size),
 });
 
 /** The problems of a shop with a small and a large licence, after a change. */
@@ -65,6 +67,13 @@ function problemsAfter(edit: (route: Required<Entity.Route>) => unknown = () => 
       paid('large-licence-charge', 'large-service-charge', 'large'),
       { id: 'rent', label: 'Rent', basis: 'quote', note: 'Ask owners.' },
     ];
+    const [permit] = route.permits;
+    assert.ok(permit);
+    route.permits = [
+      { ...permit, fees: [paidWith('small'), paidWith('large-fee')] },
+      { ...permit, id: 'audit', order: 2, fee: paidWith('large-fee'), when: [option('large')] },
+      { ...permit, id: 'visit', order: 3, when: [option('large')] },
+    ];
     edit(route as Required<Entity.Route>);
   });
   return check(files).problems.map(describeProblem);
@@ -77,7 +86,38 @@ test('a route with choices passes', () => {
 test('several options may apply, or none', () => {
   for (const start of [[], ['small'], ['small', 'large']])
     assert.deepEqual(
-      problemsAfter(({ choices }) => Object.assign(choices[0]!, { pick: 'any', start })),
+      problemsAfter(({ choices, permits }) => {
+        Object.assign(choices[0]!, { pick: 'any', start });
+        permits[0]!.when = [option('small'), option('large')];
+      }),
+      [],
+    );
+});
+
+test('a cost can stand at a step that does not name its fee', () => {
+  assert.deepEqual(
+    problemsAfter(({ costs }) => {
+      costs[4]!.step = 'registration';
+      costs[2]!.step = 'visit';
+    }),
+    [],
+  );
+});
+
+const payment: NonNullable<Entity.Route['unconfirmed']>[number] = {
+  id: 'fund',
+  name: 'fund',
+  authority: 'Registry',
+  yearly: { currency: 'NGN', low: 1, high: 2 },
+  note: 'For a full year.',
+  link: 'glossary/mmscf',
+  cites: [{ source: 'registry' }],
+};
+
+test('a payment that nobody has confirmed can belong to an option', () => {
+  for (const own of [{}, { when: [option('large')] }])
+    assert.deepEqual(
+      problemsAfter((route) => (route.unconfirmed = [{ ...payment, ...own }])),
       [],
     );
 });
@@ -85,9 +125,20 @@ test('several options may apply, or none', () => {
 const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, problem: RegExp][] =
   [
     [
-      'a total beside choices',
-      (route) => (route.startup = { low: 1, high: 2 }),
-      /choices: a route with a total has no choices/,
+      'a cost of an option in a total',
+      (route) => {
+        route.startup = { low: 1, high: 2 };
+        const when = { choice: 'size', option: 'small' };
+        route.costs.push({
+          id: 'shelf',
+          label: 'Shelf',
+          basis: 'assumption',
+          low: 1,
+          high: 2,
+          when,
+        });
+      },
+      /costs\[\d+\]\.when: a cost that the total counts applies to everyone/,
     ],
     [
       'an option without a cost',
@@ -130,6 +181,16 @@ const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, p
       /costs\[4\]\.when\.option: "size" has no option "huge"/,
     ],
     [
+      'a cost at no step',
+      ({ costs }) => (costs[4]!.step = 'visa'),
+      /costs\[4\]\.step: there is no permit "visa"/,
+    ],
+    [
+      'a cost for everyone at a step for some',
+      ({ costs }) => (costs[4]!.step = 'visit'),
+      /costs\[4\]\.step: "visit" does not belong to every option/,
+    ],
+    [
       'an optional cost without a note',
       ({ costs }) => (costs[0]!.optional = true),
       /costs\[0\]\.note: an optional cost needs a note that says when/,
@@ -148,6 +209,47 @@ const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, p
       'a service charge that always applies',
       ({ costs }) => delete costs[3]!.when,
       /costs\[2\]\.fee: "large-service-charge" is paid with this fee/,
+    ],
+    [
+      'a step of no option',
+      ({ permits }) => (permits[2]!.when = [option('huge')]),
+      /permits\[2\]\.when\[0\]\.option: "size" has no option "huge"/,
+    ],
+    [
+      'an unconfirmed payment of no option',
+      (route) => (route.unconfirmed = [{ ...payment, when: [option('huge')] }]),
+      /unconfirmed\[0\]\.when\[0\]\.option: "size" has no option "huge"/,
+    ],
+    [
+      'an unconfirmed payment with its amounts the wrong way round',
+      (route) =>
+        (route.unconfirmed = [{ ...payment, yearly: { currency: 'NGN', low: 3, high: 2 } }]),
+      /unconfirmed\[0\]\.yearly: the low amount is above the high amount/,
+    ],
+    [
+      'an unconfirmed payment without its source',
+      (route) => (route.unconfirmed = [{ ...payment, cites: [{ source: 'nope' }] }]),
+      /unconfirmed\[0\]\.cites\[0\]\.source: unknown source "nope"/,
+    ],
+    [
+      'an unconfirmed payment that leads nowhere',
+      (route) => (route.unconfirmed = [{ ...payment, link: 'glossary/nope' }]),
+      /unconfirmed\[0\]\.link: "glossary\/nope" leads nowhere/,
+    ],
+    [
+      'an option that a step names twice',
+      ({ permits }) => permits[2]!.when!.push(option('large')),
+      /permits\[2\]\.when\[1\]: "size\/large" is named twice/,
+    ],
+    [
+      'a step for everyone with a fee for some',
+      ({ permits }) => delete permits[1]!.when,
+      /permits\[1\]\.when: its fees belong to size\/large, so the step does too/,
+    ],
+    [
+      'a step for some with fees for everyone',
+      ({ permits }) => (permits[0]!.when = [option('small')]),
+      /permits\[0\]\.when: its fees belong to every option, so the step does too/,
     ],
   ];
 

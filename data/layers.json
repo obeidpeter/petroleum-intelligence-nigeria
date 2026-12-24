@@ -1,7 +1,7 @@
 [
   {
     "id": "field",
-    "label": "Oil & gas fields",
+    "label": "Oil and gas fields",
     "singular": "Oil or gas field",
     "aliases": ["oil field", "gas field", "field"],
     "group": "production",
@@ -11,9 +11,10 @@
   },
   {
     "id": "terminal",
-    "label": "Terminals",
-    "singular": "Terminal",
+    "label": "Terminals and floating units",
+    "singular": "Terminal or floating unit",
     "aliases": [
+      "terminal",
       "oil terminal",
       "crude oil terminal",
       "export terminal",
@@ -47,8 +48,9 @@
   },
   {
     "id": "cng",
-    "label": "CNG stations",
-    "singular": "CNG station",
+    "label": "CNG facilities",
+    "singular": "CNG facility",
+    "aliases": ["CNG station"],
     "group": "gas",
     "colour": "#137f99",
     "shape": "cross",
@@ -76,9 +78,10 @@
   },
   {
     "id": "depot",
-    "label": "Fuel depots",
-    "singular": "Fuel depot",
+    "label": "Fuel and LPG depots",
+    "singular": "Fuel or LPG depot",
     "aliases": [
+      "fuel depot",
       "depot",
       "petroleum depot",
       "petroleum products depot",
@@ -92,12 +95,12 @@
   },
   {
     "id": "power",
-    "label": "Gas power plants",
-    "singular": "Gas power plant",
+    "label": "Gas power stations",
+    "singular": "Gas power station",
     "aliases": [
+      "gas power plant",
       "power plant",
       "power station",
-      "gas power station",
       "gas-fired power plant",
       "thermal power plant",
       "thermal power station"

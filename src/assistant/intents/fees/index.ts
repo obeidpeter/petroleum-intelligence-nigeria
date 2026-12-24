@@ -21,6 +21,7 @@ import {
   quantitiesIn,
   replyAbout,
   scoreFor,
+  tellingIn,
   sentencesIn,
   sentencesWith,
   textCites,
@@ -35,6 +36,7 @@ import {
   askWhichBusiness,
 } from '../business.ts';
 import { isYesNo } from '../claims.ts';
+import { openPayments, openPaymentsOf } from '../open-payments.ts';
 import { certain } from '../confidence.ts';
 import {
   distinct,
@@ -56,7 +58,9 @@ const licenceWords = 'licen[cs]es?|permits?|approvals?|certificates?|authori[sz]
 /** "What did the 2023 guide print": an amount that is no longer charged. */
 const olderGuide = '(pdf |old |word )*(guide|guidance|edition)( price)?|2023|prints?|printed';
 const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|pays|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|true|correct|right|really|all|altogether|everything|how long|lasts?|valid(?:ity)?|dear(?:er|est)?|cheaper|pricier|expensive|more|less|agency|who|gives?|issues?|where|see|find|list|show|current(?:ly)?`;
-const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(?:ly)?|covers?|construct\\w*`;
+const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months?|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(ly)?|covers?|construct\\w*|hold|together|least|most|maximum|lasts?|per|takes?|part|items?|biggest|largest|guide`;
+/** "What takes the biggest part of the money?" */
+const largestPart = '(biggest|largest|main|highest|most) (of|part|share|cost|expense|item)';
 
 const stages: readonly (readonly [words: string, label: RegExp])[] = [
   ['establish(ment)?|lte', /licence to establish/i],
@@ -116,6 +120,9 @@ function officialFees(biz: Business): Plan | undefined {
   const isShare = size?.unit === 'share capital';
   // These ask for what a route needs to start, and not for a fee.
   if (has(q, '(?<!share )capital|estimates?|budget|startup|breakdown|quotes?')) return undefined;
+  // "The difference between class E-D1 and E-D4" is what each is for, and the fees do not say it.
+  if (has(q, 'differences?|differs?|separates?') && !has(q, `${moneyWords}|how much`))
+    return undefined;
   if (!wanted.length && !isShare && (route ? !isLicence && !authorities.length : !stage.length))
     return undefined;
 
@@ -588,8 +595,16 @@ function wholeOrPart(biz: Business, route: Route): Plan | undefined {
       ` ${text(q.tokens)} `,
     ) ?? [];
   const claimed = wordsLike(q, capitalWords);
-  const rest = biz.rest(claimed);
-  const wanted = [...rest.values(), ...conceptsIn(thing ?? '')];
+  const rest = new Map(tellingIn(biz.rest(claimed), q));
+  // "I want to start a workshop that repairs pumps. What should I budget?": the first sentence says
+  // which business it is, and the second one asks for the whole of it.
+  const last = q.tokens.findLast(({ gap, index }) => index && /[.;?!]/.test(gap))?.index ?? 0;
+  const [before, asked] = [q.tokens.slice(0, last), q.tokens.slice(last)].map((own) => text(own));
+  const isWhole =
+    /\b(start|open|set ?up|launch|begin|establish)\b/.test(before ?? '') &&
+    /\b(budget|how much|cost|capital|money)\b/.test(asked ?? '') &&
+    [...rest.keys()].every((index) => index < last);
+  const wanted = isWhole ? [] : [...rest.values(), ...conceptsIn(thing ?? '')];
   const isProduct = named.every(({ tokens }) =>
     products.test(text(q.tokens.filter(({ index }) => tokens.includes(index)))),
   );
@@ -602,7 +617,10 @@ function wholeOrPart(biz: Business, route: Route): Plan | undefined {
     score: scoreFor(biz, certain, reason, [...biz.words, ...claimed, ...rest.keys()]),
     draft,
   });
-  if (!wanted.length) return planFor('what a route costs', () => startingMoney(route, biz));
+  // "Does it include land and a van": the reply says what the amounts leave out.
+  const isCovered = route.startup && has(q, 'include[sd]?|covers?|join|leaves? out');
+  if (!wanted.length || isCovered)
+    return planFor('what a route costs', () => startingMoney(route, biz));
   const parts = linesOf(ctx.data).filter(
     (line) =>
       line.route === route && !line.fee && wanted.every((concept) => line.concepts.has(concept)),
@@ -653,21 +671,28 @@ const noteOf = ({ costNote }: Route) =>
     .join(' ')
     .replace(' on this page', '');
 
-const costCites = (route: Route) =>
-  textCites(route, `${route.costNote} ${route.workingCapitalBasis ?? ''}`);
+const costCites = (route: Route) => [
+  ...textCites(route, `${route.costNote} ${route.workingCapitalBasis ?? ''}`),
+  ...openPaymentsOf(route).flatMap(({ cites }) => cites),
+];
 
 function startingMoney(route: Route, biz: Business): Draft {
   const { name, startup, workingCapital, costs, workingCapitalBasis } = route;
   const { q } = biz;
   if (!startup || !workingCapital) return withoutTotal(route, biz);
-  const onlyWorking = has(q, 'working capital') && !has(q, 'start|startup|total|include');
-  const wantsParts = has(q, 'breakdown|break down|included?|includes|made up|covers?');
+  const onlyWorking =
+    has(q, 'working capital') && !has(q, 'start|startup|total|include|together|set ?up');
+  const [largest] = has(q, largestPart)
+    ? rangesIn(costs).toSorted(([, a], [, b]) => b.high - a.high)
+    : [];
+  const wantsParts =
+    largest || has(q, 'breakdown|break down|included?|includes|made up|covers?|join');
   const both = { low: startup.low + workingCapital.low, high: startup.high + workingCapital.high };
   const { low, high } = onlyWorking ? workingCapital : startup;
   return replyAbout(
     route,
     {
-      title: `${name}: ${formatMoneyRange(low, high, 'NGN')} ${onlyWorking ? 'of working capital' : 'to start'}`,
+      title: `${name}: ${formatMoneyRange(low, high, 'NGN')} ${onlyWorking ? 'of working capital' : 'to start'}${largest ? `. The largest cost is “${largest[0]}”` : ''}`,
       part: onlyWorking ? 'working capital' : 'cost to start and working capital',
       operation: 'range',
       blocks: [
@@ -678,6 +703,7 @@ function startingMoney(route: Route, biz: Business): Draft {
           ...(onlyWorking ? [] : [['Both together', both] as const]),
         ]),
         ...textOn('What the working capital assumes', workingCapitalBasis),
+        ...(onlyWorking ? [] : openPayments(route)),
         ...textOn('What it is', onlyWorking ? '' : noteOf(route)),
       ],
       cites: costCites(route),
@@ -717,6 +743,7 @@ function withoutTotal(route: Route, biz: Business): Draft {
             cost?.basis === 'quote' && !cost.optional ? cost.label : [],
           ),
         ),
+        ...openPayments(route),
       ],
       cites: [...feeCites(shown), ...costCites(route)],
       links: [{ label: 'See the fee tables', to: 'fees' }],

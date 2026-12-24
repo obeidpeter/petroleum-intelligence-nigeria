@@ -131,3 +131,33 @@ test('the dates of a month have those that come once in a quarter', () => {
   assert.match(events('What is due in June 2027?'), /nigerian-content-contract-list/);
   assert.doesNotMatch(events('What is due in August 2027?'), /nigerian-content-(proc|contract)/);
 });
+
+test('the end of a licence and the application to renew it are two days', () => {
+  check([
+    [
+      'My NMDPRA licence ends on 30 June 2027. By when must I apply to renew it?',
+      '2026-12-24',
+      /^Due by 31 May 2027/,
+    ],
+  ]);
+});
+
+test('a yearly report on a year is due in the year after it, whatever its text says', () => {
+  check([
+    [
+      'When is the performance report on 2027 due at NCDMB?',
+      '2026-12-24',
+      /^Due by 29 February 2028/,
+    ],
+    [
+      'When is the statement of the decommissioning fund for 2027 due?',
+      '2026-12-24',
+      /^Due by 30 March 2028/,
+    ],
+    [
+      'When is the first data protection audit return of a new company due?',
+      '2026-12-24',
+      /within 15 months/,
+    ],
+  ]);
+});

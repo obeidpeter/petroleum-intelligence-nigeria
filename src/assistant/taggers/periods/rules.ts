@@ -36,6 +36,8 @@ const aYear = `(Y#( full)?( year)?|(this|current|next|(last )?last|${prior}) yea
 /** "2026", "of last year", "in the year 2026", "two years ago". */
 const itsYear = `((of |in )?((year )?${aYear}|N# year (ago|back))|(of|in) (the|that|same) year(?! before))`;
 const edge = '(early|mid|late|(end|start|beginning|middle|close|rest) of)';
+const newest = '(latest|newest|last|most recent)';
+const aFigure = '(a )?(figures?|data|numbers?|values?)';
 /** "Which two months", "how many months", "each month": asked for, or how often. */
 const notAsked = '(?<!\\b(which|what|top|best|worst|highest|lowest|many|per|each|every|by|on) )';
 /** A word of a comparison between two times. */
@@ -54,6 +56,7 @@ const finer = (first = 0) => {
   return { text: 'X', value: { form: 'unread', finer: true, ...month } as const };
 };
 const theLatest = () => ({ text: 'V', value: { form: 'latest' } as const });
+const inBoth = () => ({ text: 'V', value: { form: 'latest', shared: true } as const });
 const allMonths = { text: 'A', value: { form: 'all' } } as const;
 const lastMonths = (count: number) => ({ text: 'A', value: { form: 'last', count } as const });
 const monthNamed = ([text]: RegExpExecArray) => `M${text === 'may' ? 5 : 3}x1`;
@@ -189,6 +192,11 @@ export const rules: readonly Rule[] = [
     yearIn(text, today) === yearIn('', today) ? soFar(today) : lost,
   ),
   like('(most )?up to date', theLatest),
+  // "The latest month for which both are available", "the last month with figures for both"
+  like(
+    `${newest} (shared|common) month|${newest} month (they|both|all) (have|share)( in common)?|${newest} month (that|where|when|with|having|(for|in|on) which)( (has|have|had|there (is|are)))?( (${aFigure})( (for|on|of|in))?)?( (they|we|you|i))?( (are|have))? (both|all)( (two|of (them|these|those)))?(( (are|is|have|has|were))? (${aFigure}|available|published|out|known|reported))*`,
+    inBoth,
+  ),
   // "This year, how much oil so far?" says the same thing in two places.
   like('so far|this year', ({ input }, today) =>
     /so far/.test(input) && /this year/.test(input) ? soFar(today) : undefined,

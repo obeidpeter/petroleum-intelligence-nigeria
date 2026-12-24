@@ -6,9 +6,9 @@
   "publisherId": "nuprc",
   "kind": "legal",
   "url": "https://www.nuprc.gov.ng/upload/nuprc_laws/Gas_Flaring_Venting_and_Methane_Reg_2023_cd4e70a88c3295914a6466e9.pdf",
-  "published": "2023. The hosted copy has no day or month and no signature.",
+  "published": "2023",
   "geography": "Nigeria",
-  "gaps": "Penalty rates are not shown on this site until a dated, signed copy is found. The text is linked, not reproduced. This site describes it in its own words, which is not legal advice.",
+  "gaps": "The copy on the website of NUPRC has no day, no month and no signature, so this site shows no penalty rates from it. The text is linked, not reproduced. This site describes it in its own words, which is not legal advice.",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
@@ -18,5 +18,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "by-hand",
+    "checkedOn": "2026-12-23"
+  }
 }

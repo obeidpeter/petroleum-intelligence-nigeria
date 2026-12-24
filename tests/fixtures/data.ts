@@ -8,7 +8,11 @@ import type { Boundaries, Dataset, Entity } from '../../src/shared/types.ts';
 
 const checkedOn = '2025-04-02';
 
-const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entity.Source => ({
+const source = (
+  id: string,
+  title: string,
+  policy: 'publish' | 'aggregates' | 'link',
+): Entity.Source => ({
   id,
   title,
   shortLabel: title,
@@ -16,7 +20,7 @@ const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entit
   publisherId: 'publisher',
   kind: 'statistics',
   url: `https://publisher.example/${id}`,
-  published: '1 April 2025',
+  published: 'April 2025',
   period: 'January to March 2025',
   method: 'Test method.',
   gaps: 'Test gaps.',
@@ -24,8 +28,8 @@ const source = (id: string, title: string, policy: 'aggregates' | 'link'): Entit
   checkedOn,
   terms: {
     policy,
-    status: 'not-found',
-    statement: 'No reuse terms found.',
+    status: policy === 'publish' ? 'stated' : 'not-found',
+    statement: policy === 'publish' ? 'Free for any use.' : 'No reuse terms found.',
     attribution: 'Test publisher',
     decidedOn: checkedOn,
   },
@@ -149,6 +153,22 @@ const boundaries: Entity.Boundaries = {
   ],
 };
 
+/** One state with straight borders: 6 to 8 degrees east and 4 to 6 degrees north. */
+const ground: Entity.Ground = {
+  credit: 'Test credit.',
+  madeFrom: [
+    { source: 'borders', file: 'test.geojson', sha256: '0'.repeat(64), use: 'The whole ground.' },
+  ],
+  parallel: 0,
+  unitsPerDegree: 1000,
+  states: [{ id: 'rivers', area: 2_000_000, at: [7300, -4700], border: [[0]] }],
+  arcs: ['6000-4000 2000 0 0-2000-2000 2000'],
+  beyond: ['2000-9000 10000 0 0 6000-2000 0 0-2000-8000 0'],
+  borders: ['5000-9000 0 3000'],
+  sea: [{ km: 100, outline: '1000-10000 12000 0 0 8000-12000 0' }],
+  names: [{ name: 'Test sea', kind: 'water', at: [[4000, -2000]] }],
+};
+
 const alpha: Entity.Asset = {
   id: 'alpha',
   name: 'Alpha terminal',
@@ -205,6 +225,7 @@ const shop: Entity.Route = {
       authority: 'Registry',
       text: 'Register.',
       order: 1,
+      main: true,
       cites: [{ source: 'registry' }],
     },
   ],
@@ -238,12 +259,13 @@ export const makeFiles = (): DataFiles =>
     'layers.json': layers,
     'geo/boundary.json': boundary,
     'geo/states.geojson': boundaries,
+    'geo/ground.json': ground,
     'sources/oil.json': {
       ...source('oil', 'Oil report', 'aggregates'),
       catalogue: 'https://catalogue.example/reports',
     },
     'sources/gas.json': source('gas', 'Gas report', 'aggregates'),
-    'sources/borders.json': source('borders', 'Borders', 'link'),
+    'sources/borders.json': source('borders', 'Borders', 'publish'),
     'sources/registry.json': source('registry', 'Registry', 'link'),
     'sources/operator.json': operator,
     'series/combined.json': series('combined', 'Oil and condensate', 1, [1000, 1100, null]),

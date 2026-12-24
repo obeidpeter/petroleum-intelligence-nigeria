@@ -6,7 +6,7 @@ import { formatPeriod, isPeriod } from '../../src/shared/periods.ts';
 import type { Dataset } from '../../src/shared/types.ts';
 import { describeFailure, userAgent } from './http.ts';
 import { gradeAnswer } from './smoke-answer.ts';
-import { assetPaths, firstLook, hasSiteTitle, type Closed, type Reply } from './smoke-gate.ts';
+import { assetPaths, firstLook, namesSite, type Closed, type Reply } from './smoke-gate.ts';
 
 export type Verdict = 'pass' | 'fail' | 'check by hand';
 
@@ -21,6 +21,8 @@ export interface SmokeOptions {
   address: URL;
   /** The series that the site should publish, by id. */
   expected: Dataset['metrics'];
+  /** An address for each kind of page. */
+  pages: readonly string[];
   /** The headers that every response should carry. */
   securityHeaders: Record<string, string>;
   /** The version that /healthz should name. */
@@ -147,7 +149,7 @@ interface Step {
 
 function makeSteps(
   { page, send, replies }: Site,
-  { expected, securityHeaders, expectVersion }: SmokeOptions,
+  { address, expected, pages, securityHeaders, expectVersion, pauseMs = 100 }: SmokeOptions,
 ): Step[] {
   const assets = assetPaths(page.body);
   // Loaded once for all the checks that need them.
@@ -157,6 +159,11 @@ function makeSteps(
     loaded.set(path, reply);
     return reply;
   };
+  const loadAsset = async (path: string) => {
+    const reply = await load(path);
+    expectReply(reply, path, 200, assetTypes[path.split('.').at(-1) ?? '']);
+    expect(reply.body, `${path} is empty.`);
+  };
   const published = async () => readDataset(await load('/data/public.json'));
 
   return [
@@ -164,8 +171,26 @@ function makeSteps(
       name: 'Page loads',
       async run() {
         expectReply(page, '/', 200, 'text/html');
-        expect(hasSiteTitle(page), 'The page has another title.');
+        expect(namesSite(page), 'The page does not name the site.');
         return `HTTP 200, ${page.type}.`;
+      },
+    },
+    {
+      name: 'Pages have their own addresses',
+      async run() {
+        const about = await send('/about', { headers: wantsPage });
+        expectReply(about, '/about', 200, 'text/html');
+        expect(namesSite(about) && /<h1\b/.test(about.body), '/about is not a page of the site.');
+        expect(titleOf(about) !== titleOf(page), '/about gives the same page as /.');
+        // One address has one spelling. The answer must not name another site.
+        const { status, headers } = await send('/About/', { headers: wantsPage });
+        const target = headers.get('location') ?? '';
+        expect(
+          status === 308 && new URL(target, address).href === new URL('/about', address).href,
+          `/About/ gives HTTP ${status} and "Location: ${target}". It should lead to /about.`,
+        );
+        expectReply(await send('/feed.xml'), '/feed.xml', 200, 'application/atom+xml');
+        return '/about loads, another spelling of it leads there, and /feed.xml loads.';
       },
     },
     {
@@ -176,12 +201,33 @@ function makeSteps(
             assets.some((path) => path.endsWith(kind)),
             `The page names no ${kind} file of its own.`,
           );
-        for (const path of assets) {
-          const reply = await load(path);
-          expectReply(reply, path, 200, assetTypes[path.split('.').at(-1) ?? '']);
-          expect(reply.body, `${path} is empty.`);
-        }
+        for (const path of assets) await loadAsset(path);
         return `${assets.join(', ')}.`;
+      },
+    },
+    {
+      name: 'Every kind of page opens',
+      async run() {
+        const titles = new Map([[titleOf(page), '/']]);
+        const files = new Set<string>();
+        // The checks above have opened these two.
+        const others = pages.filter((path) => path !== '/' && path !== '/about');
+        for (const path of others) {
+          const reply = await send(path, { headers: wantsPage });
+          expectReply(reply, path, 200, 'text/html');
+          expect(
+            namesSite(reply) && /<h1\b/.test(reply.body),
+            `${path} is not a page of the site.`,
+          );
+          const same = titles.get(titleOf(reply));
+          expect(same === undefined, `${path} gives the same page as ${same}.`);
+          titles.set(titleOf(reply), path);
+          for (const file of assetPaths(reply.body)) if (!assets.includes(file)) files.add(file);
+          await sleep(pauseMs);
+        }
+        // Most kinds of page have a stylesheet of their own.
+        for (const file of files) await loadAsset(file);
+        return `${others.length} pages and ${files.size} more files of theirs load.`;
       },
     },
     {
@@ -246,13 +292,58 @@ function makeSteps(
       },
     },
     {
+      name: 'Files to download',
+      async run() {
+        const index = '/data/v1/index.json';
+        const reply = await send(index);
+        expectReply(reply, index, 200, 'application/json');
+        const { series, derived, tables } = parseJson(reply, index) as FileIndex;
+        for (const [id, { rows }] of Object.entries(expected)) {
+          const files = series.find((item) => item.id === id)?.files;
+          expect(files, `${index} does not name the files of "${id}".`);
+          const month = rows.findLast(isPublished)?.period ?? '';
+          for (const [path, type] of [
+            [files.csv, 'text/csv'],
+            [files.json, 'application/json'],
+          ] as const) {
+            const file = await send(path);
+            expectReply(file, path, 200, type);
+            expect(file.body.includes(month), `${path} has no figure for ${month}.`);
+          }
+          await sleep(pauseMs);
+        }
+        // One table and one measure that the site works out stand for the others.
+        for (const { files } of [...derived.slice(0, 1), ...tables.slice(0, 1)])
+          expectReply(await send(files.csv), files.csv, 200, 'text/csv');
+        return `${Object.keys(expected).length} series load as CSV and JSON, up to their newest month, and so does a table.`;
+      },
+    },
+    {
+      name: 'The search finds a series',
+      async run() {
+        const [name = ''] = Object.values(expected).map((series) => series.name);
+        const path = `/api/find?q=${encodeURIComponent(name)}`;
+        const reply = await send(path);
+        expectReply(reply, path, 200, 'application/json');
+        const { results } = parseJson(reply, path) as { results: { name: string }[] };
+        expect(
+          results.some((result) => result.name === name),
+          `${path} does not find "${name}".`,
+        );
+        return `"${name}" is among the ${results.length} results for these words.`;
+      },
+    },
+    {
       name: 'Assistant answers with a published figure',
       async run() {
-        const { metrics } = await published();
-        for (const [id, { name, unit, rows }] of Object.entries(metrics)) {
-          const row = rows.filter(isPublished).at(-1);
+        const { metrics, sources } = await published();
+        for (const [series, { name, unit, rows, ...metric }] of Object.entries(metrics)) {
+          const row = rows.findLast(isPublished);
           if (!row) continue;
-          const month = formatPeriod(row.period);
+          const { period, value } = row;
+          const source = sources[row.source ?? metric.source]?.url;
+          expect(source, `/data/public.json does not name the source of "${series}".`);
+          const month = formatPeriod(period);
           const question = `What was ${name} in ${month}?`;
           const reply = await send('/api/ask', {
             method: 'POST',
@@ -260,10 +351,11 @@ function makeSteps(
             body: JSON.stringify({ question }),
           });
           expectReply(reply, '/api/ask', 200, 'application/json');
-          const figure = `${formatNumber(row.value)} ${unit}`;
-          const problem = gradeAnswer(parseJson(reply, '/api/ask'), { id, unit }, row);
+          const figure = `${formatNumber(value)} ${unit}`;
+          const answer = parseJson(reply, '/api/ask');
+          const problem = gradeAnswer(answer, { series, period, value, unit, source });
           expect(!problem, `"${question}" should give ${figure}. ${problem}`);
-          return `"${question}" gives ${figure}, as published.`;
+          return `"${question}" gives ${figure} and the source, as published.`;
         }
         throw new Failed('The published data has no figure to ask about.');
       },
@@ -291,6 +383,7 @@ function makeSteps(
       async run() {
         const forPeople = await send('/no-such-page-for-a-check', { headers: wantsPage });
         expectReply(forPeople, 'An unknown page', 404, 'text/html');
+        expect(namesSite(forPeople), 'The page for an unknown address does not name the site.');
         const forPrograms = await send('/api/no-such-address-for-a-check');
         expectReply(forPrograms, 'An unknown API address', 404, 'application/json');
         return 'HTTP 404, as a page for people and as JSON for programs.';
@@ -352,6 +445,14 @@ function makeSteps(
     },
   ];
 }
+
+/** The part of /data/v1/index.json that is checked. */
+type FileIndex = Record<
+  'series' | 'derived' | 'tables',
+  { id: string; files: { csv: string; json: string } }[]
+>;
+
+const titleOf = ({ body }: Reply): string => /<title>([^<]*)/.exec(body)?.[1] ?? '';
 
 /** Returns the first difference between a published series and the one in data/. */
 function compareSeries(
@@ -416,7 +517,7 @@ function readDataset(reply: Reply): Dataset {
     typeof item.unit === 'string' &&
     Array.isArray(item.rows) &&
     item.rows.every(isRow);
-  expect(series.every(isSeries), `${path} has an unexpected form.`);
+  expect(series.every(isSeries) && data.sources, `${path} has an unexpected form.`);
   return data as Dataset;
 }
 

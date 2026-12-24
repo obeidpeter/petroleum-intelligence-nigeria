@@ -4,7 +4,7 @@
   "aliases": ["Awoba", "Awoba unit field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Mangrove swamp south of Port Harcourt, Rivers",
+  "geography": "Mangrove swamp south of Port Harcourt, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

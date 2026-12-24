@@ -174,7 +174,8 @@ What is DPR? -> term/dpr
 How to cite this site -> guide/about-citing
 What does the Act say on marginal fields? -> guide/pia-marginal-fields
 Host community money: the 3% contribution and what damage costs -> guide/pia-host-community-money
-What is a service permit? -> term/service-permit
+What is an OGISP? -> term/service-permit
+What is an MDOGISP? -> term/midstream-downstream-service-permit
 When is the monthly royalty return due? -> event/monthly-royalty-return
 When is the annual royalty return due? -> event/annual-royalty-return
 When are the monthly flare and vent logs due? -> event/monthly-flare-logs

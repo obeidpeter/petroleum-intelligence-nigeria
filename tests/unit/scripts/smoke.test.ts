@@ -13,7 +13,7 @@ import {
   type SmokeReport,
 } from '../../../scripts/lib/smoke.ts';
 import type { AskResponse, Block } from '../../../src/assistant/contract.ts';
-import type { Answer, Dataset } from '../../../src/shared/types.ts';
+import type { Dataset } from '../../../src/shared/types.ts';
 import { makeDataset } from '../../fixtures/data.ts';
 import { closedPort, listenHttp } from '../../fixtures/http.ts';
 
@@ -45,33 +45,93 @@ const html = (body: string, options?: Record<string, string | number>) =>
   reply('text/html; charset=utf-8', body, options);
 const forever = { cache: 'public, max-age=31536000, immutable' };
 
-const page = `<!doctype html><title>Petroleum Intelligence Nigeria</title>
+const siteName = '<meta name="application-name" content="Petroleum Intelligence Nigeria"/>';
+const page = `<!doctype html><title>The newest figures</title>${siteName}
   <link rel="canonical" href="/elsewhere"><link rel="stylesheet" href="/assets/app-1.css" />
   <script type="module" src="/assets/app-2.js"></script>`;
-const answer: Answer = {
-  title: 'Oil and condensate',
-  lines: [{ type: 'Reported fact', text: 'February 2025 recorded 1,100.00 kb/d.' }],
-  sources: [],
-  metric: 'combined',
-  periods: ['2025-02'],
+/** The month of the newest figure, and the figure as the assistant should give it. */
+const stat = {
+  type: 'stat',
+  label: 'Oil and condensate',
+  value: 1100,
+  unit: 'kb/d',
+  period: '2025-02',
+} as const satisfies Block;
+const answer: AskResponse = {
+  kind: 'answer',
+  title: 'Oil and condensate, February 2025',
+  interpretation: 'Oil and condensate, February 2025.',
+  query: {
+    intent: 'series',
+    operation: 'point',
+    measures: ['combined'],
+    periods: ['2025-02'],
+    entities: [],
+  },
+  blocks: [stat, { type: 'text', label: 'What it covers', text: 'All of it.' }],
+  citations: [
+    {
+      id: 'oil',
+      title: 'Oil report',
+      url: dataset.sources['oil']?.url ?? '',
+      period: '2025',
+      checkedOn: '2025-04-02',
+    },
+  ],
+  links: [],
+};
+
+/** A page of another kind, with a stylesheet of its own. */
+const stateAddress = '/states/somewhere';
+const statePage = html(
+  `<title>Somewhere</title>${siteName}<link rel="stylesheet" href="/assets/state-1.css"/><h1>Somewhere</h1>`,
+);
+const newest = (id: string) =>
+  dataset.metrics[id]?.rows.findLast(({ value }) => value !== null)?.period;
+const filesOf = (path: string) => ({
+  json: `/data/v1/${path}.json`,
+  csv: `/data/v1/${path}.csv`,
+});
+const fileIndex = {
+  derived: [{ id: 'share', files: filesOf('derived/share') }],
+  tables: [{ id: 'mix', files: filesOf('tables/mix') }],
+  series: Object.keys(dataset.metrics).map((id) => ({
+    id,
+    files: filesOf(`series/${id}`),
+  })),
 };
 
 /** What a site that works answers. */
 const pages: Record<string, Reply> = {
   'GET /': html(page),
+  'GET /about': html(`<title>About</title>${siteName}<h1>About</h1>`, { cache: 'no-cache' }),
+  'GET /About/': reply('', '', { status: 308, location: '/about' }),
+  'GET /feed.xml': reply('application/atom+xml; charset=UTF-8', '<feed/>'),
   'GET /assets/app-1.css': reply('text/css', 'p{}', forever),
   'GET /assets/app-2.js': reply('text/javascript; charset=utf-8', 'run()', {
     ...forever,
     'content-encoding': 'identity',
   }),
+  [`GET ${stateAddress}`]: statePage,
+  'GET /assets/state-1.css': reply('text/css', 'h1{}', forever),
   'GET /data/public.json': json(dataset),
+  'GET /data/v1/index.json': json(fileIndex),
+  ...Object.fromEntries(
+    fileIndex.series.flatMap(({ id, files }) => [
+      [`GET ${files.json}`, json({ rows: [{ period: newest(id) }] })],
+      [`GET ${files.csv}`, reply('text/csv; charset=utf-8', `Month\n${newest(id)}\n`)],
+    ]),
+  ),
+  'GET /data/v1/derived/share.csv': reply('text/csv', 'Month'),
+  'GET /data/v1/tables/mix.csv': reply('text/csv', 'State'),
+  'GET /api/find?q=Oil%20and%20condensate': json({ results: [{ name: 'Oil and condensate' }] }),
   'POST /data/public.json': json({}, { status: 405, allow: 'GET, HEAD' }),
   'GET /api/permissions': json({ role: 'public-data viewer' }),
   'GET /api/restricted-check': json({ error: 'No' }, { status: 403 }),
   'POST /api/ask': json(answer),
   'GET /api/ask': json({}, { status: 405, allow: 'POST' }),
   'GET /healthz': json({ status: 'ok', version: 'abc123' }),
-  'GET /no-such-page-for-a-check': html('Not found', { status: 404 }),
+  'GET /no-such-page-for-a-check': html(`${siteName}Not found`, { status: 404 }),
   'GET /api/no-such-address-for-a-check': json({}, { status: 404 }),
 };
 const goodSite: Site = ({ method, url }) => pages[`${method} ${url}`] ?? json({}, { status: 404 });
@@ -85,7 +145,14 @@ async function serve(t: TestContext, site: Site, seen: IncomingMessage[] = []): 
   return new URL(`http://127.0.0.1:${await listenHttp(t, listener)}`);
 }
 const run = async (address: URL, options: Partial<SmokeOptions> = {}): Promise<SmokeReport> =>
-  smoke({ address, expected: dataset.metrics, securityHeaders, pauseMs: 0, ...options });
+  smoke({
+    address,
+    expected: dataset.metrics,
+    pages: ['/', '/about', stateAddress],
+    securityHeaders,
+    pauseMs: 0,
+    ...options,
+  });
 const failures = ({ checks }: SmokeReport) => checks.filter((check) => check.verdict === 'fail');
 
 test('a site that works passes every check', async (t) => {
@@ -107,54 +174,18 @@ test('a site that works passes every check', async (t) => {
   assert.deepEqual(identities.filter(Boolean), Array(2).fill('made-up-id-for-a-check'));
 });
 
-test('the answer of the new assistant is understood too', async (t) => {
-  const response = (value: number, period = '2025-02'): Partial<AskResponse> => ({
-    kind: 'answer',
-    title: 'Oil and condensate',
-    query: {
-      intent: 'series',
-      operation: 'point',
-      measures: ['combined'],
-      periods: [period],
-      entities: [],
-    },
-    blocks: [{ type: 'stat', label: 'February 2025', value, unit: 'kb/d', period }],
-  });
-  type Stat = Omit<Extract<Block, { type: 'stat' }>, 'type' | 'label'>;
-  const stats = (...items: (Stat | string)[]): Partial<AskResponse> => ({
-    ...response(0),
-    blocks: items.map((item) =>
-      typeof item === 'string'
-        ? { type: 'text', label: '', text: item }
-        : { type: 'stat', label: '', ...item },
-    ),
-  });
-  for (const [body, problems] of [
-    [response(1100), 0],
-    [response(1000), 1],
-    [response(1100, '2025-01'), 1],
-    [{ ...response(1100), kind: 'clarify' }, 1],
-    [stats({ value: 1.1, unit: 'm b/d', period: '2025-02' }), 0],
-    [stats({ value: 1.2, unit: 'm b/d', period: '2025-02' }), 1],
-    [stats({ value: 1100, unit: 'bbl', period: '2025-02' }), 1],
-    [stats({ value: 1100, unit: 'kb/d' }), 0],
-    // The figure of another month does not count, and neither does one that only the text has.
-    [stats({ value: 1100, unit: 'kb/d', period: '2025-01' }), 1],
-    [
-      stats(
-        { value: 1000, unit: 'kb/d', period: '2025-01' },
-        { value: 1100, unit: 'kb/d', period: '2025-02' },
-      ),
-      0,
-    ],
-    [stats({ value: 5, unit: 'kb/d' }, 'February 2025 recorded 1,100.00 kb/d.'), 1],
-    [stats('February 2025 recorded 1,100.00 kb/d.'), 0],
-    [stats('After 1,000.00 kb/d in January, February 2025 recorded 1,100.00 kb/d.'), 0],
-  ] as const) {
+test('a right answer passes in either unit of a figure, and beside other figures', async (t) => {
+  const headline: Block = { ...stat, value: 1.1, unit: 'm b/d' };
+  const before: Block = { ...stat, value: 1000, period: '2025-01' };
+  const { period, ...withoutMonth } = stat;
+  assert.equal(period, answer.query.periods[0]);
+  for (const blocks of [[headline], [before, stat], [before, headline], [withoutMonth]]) {
     const address = await serve(t, (request) =>
-      request.method === 'POST' && request.url === '/api/ask' ? json(body) : goodSite(request),
+      request.method === 'POST' && request.url === '/api/ask'
+        ? json({ ...answer, blocks })
+        : goodSite(request),
     );
-    assert.equal(failures(await run(address)).length, problems, JSON.stringify(body));
+    assert.deepEqual(failures(await run(address)), [], JSON.stringify(blocks));
   }
 });
 
@@ -165,7 +196,10 @@ const withDataset = (edit: (metrics: Dataset['metrics']) => unknown): Reply => {
   edit(changed.metrics);
   return json(changed);
 };
-const says = (text: string) => json({ ...answer, lines: [{ type: '', text }] });
+const says = (changes: Partial<typeof stat> | Record<string, unknown>) =>
+  json({ ...answer, blocks: [{ ...stat, ...changes }] });
+const about = (query: Partial<AskResponse['query']>) =>
+  json({ ...answer, query: { ...answer.query, ...query } });
 const withoutCsp = (path: string): Reply => {
   const { headers, ...others } = pages[path] as Reply;
   const kept = Object.entries(headers).filter(([name]) => name !== 'Content-Security-Policy');
@@ -185,7 +219,42 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
     'GET /',
     html(page.replace('Petroleum', 'Parked')),
     'Page loads',
-    /another title/,
+    /does not name the site/,
+  ],
+  [
+    'the start page for every address',
+    'GET /about',
+    html(page.replace('</title>', '</title><h1>Start</h1>')),
+    'Pages have their own addresses',
+    /\/about gives the same page/,
+  ],
+  [
+    'another page of another site',
+    'GET /about',
+    html('<h1>Parked</h1>'),
+    'Pages have their own addresses',
+    /\/about is not a page of the site/,
+  ],
+  [
+    'an address with two spellings',
+    'GET /About/',
+    html(`${siteName}<h1>About</h1>`),
+    'Pages have their own addresses',
+    /\/About\/ gives HTTP 200/,
+  ],
+  [
+    'another spelling that leads to another site',
+    'GET /About/',
+    reply('', '', { status: 308, location: '//other.example/about' }),
+    'Pages have their own addresses',
+    /Location: \/\/other\.example/,
+  ],
+  [
+    'a feed that is a page',
+    'GET /feed.xml',
+    html(page),
+    'Pages have their own addresses',
+    /\/feed\.xml has the type "text\/html"/,
   ],
   [
     'a missing script',
@@ -221,6 +290,62 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
     reply('text/css', 'p{}', { cache: 'public, max-age=60' }),
     'Assets are cacheable',
     /max-age=60/,
+  ],
+  [
+    'a kind of page that is missing',
+    `GET ${stateAddress}`,
+    html(`${siteName}Not found`, { status: 404 }),
+    'Every kind of page opens',
+    /\/states\/somewhere gives HTTP 404/,
+  ],
+  [
+    'one page at two addresses',
+    `GET ${stateAddress}`,
+    html(page.replace('</title>', '</title><h1>Start</h1>')),
+    'Every kind of page opens',
+    /\/states\/somewhere gives the same page as \//,
+  ],
+  [
+    'a kind of page without its stylesheet',
+    'GET /assets/state-1.css',
+    html(page, { status: 404 }),
+    'Every kind of page opens',
+    /state-1\.css gives HTTP 404/,
+  ],
+  [
+    'a series without its files',
+    'GET /data/v1/index.json',
+    json({ ...fileIndex, series: fileIndex.series.slice(1) }),
+    'Files to download',
+    /does not name the files of "/,
+  ],
+  [
+    'an old file to download',
+    'GET /data/v1/series/combined.csv',
+    reply('text/csv', 'Month\n2024-12\n'),
+    'Files to download',
+    /combined\.csv has no figure for 2025-/,
+  ],
+  [
+    'a file to download that is a page',
+    'GET /data/v1/series/combined.json',
+    html(page),
+    'Files to download',
+    /combined\.json has the type "text\/html"/,
+  ],
+  [
+    'a table that is missing',
+    'GET /data/v1/tables/mix.csv',
+    json({}, { status: 404 }),
+    'Files to download',
+    /mix\.csv gives HTTP 404/,
+  ],
+  [
+    'a search that finds nothing',
+    'GET /api/find?q=Oil%20and%20condensate',
+    json({ results: [] }),
+    'The search finds a series',
+    /does not find "Oil and condensate"/,
   ],
   [
     'an old page from a cache on the way',
@@ -320,65 +445,131 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
   [
     'another figure in the answer',
     'POST /api/ask',
-    says('February 2025 recorded 1,000.00 kb/d.'),
+    says({ value: 1000 }),
     'Assistant answers with a published figure',
-    /should give 1,100\.00 kb\/d.*with 1,000\.00 kb\/d for February 2025/,
-  ],
-  [
-    'the right figure for another month',
-    'POST /api/ask',
-    says('February 2025 recorded 9,999.00 kb/d, up from 1,100.00 kb/d in January.'),
-    'Assistant answers with a published figure',
-    /with 9,999\.00 kb\/d for February 2025/,
+    /should give 1,100\.00 kb\/d.*with 1000 kb\/d for February 2025/,
   ],
   [
     'the right figure in another unit',
     'POST /api/ask',
-    says('February 2025 recorded 1,100.00 barrels a year.'),
+    says({ unit: 'barrels a year' }),
     'Assistant answers with a published figure',
-    /without that figure in kb\/d/,
+    /with 1100 barrels a year for February 2025/,
   ],
   [
-    'a longer figure that ends the same',
+    'another figure in the larger unit',
     'POST /api/ask',
-    says('February 2025 recorded 21,100.00 kb/d.'),
+    says({ value: 1.2, unit: 'm b/d' }),
     'Assistant answers with a published figure',
-    /with 21,100\.00 kb\/d/,
+    /with 1\.2 m b\/d for February 2025/,
   ],
   [
-    'the right figure without its month',
+    'a figure of another month',
     'POST /api/ask',
-    says('The latest month recorded 1,100.00 kb/d.'),
+    says({ period: '2025-01' }),
     'Assistant answers with a published figure',
-    /without that figure/,
+    /without a figure for February 2025/,
+  ],
+  [
+    'a figure that only a sentence has',
+    'POST /api/ask',
+    json({ ...answer, blocks: [{ type: 'text', label: '', text: 'It was 1,100.00 kb/d.' }] }),
+    'Assistant answers with a published figure',
+    /without a figure for February 2025/,
+  ],
+  [
+    'two figures and neither with its month',
+    'POST /api/ask',
+    json({
+      ...answer,
+      blocks: [1000, 1100].map((value) => ({ type: 'stat', value, unit: 'kb/d' })),
+    }),
+    'Assistant answers with a published figure',
+    /without a figure for February 2025/,
+  ],
+  [
+    'an answer without its source',
+    'POST /api/ask',
+    json({ ...answer, citations: [] }),
+    'Assistant answers with a published figure',
+    /without its source https:/,
+  ],
+  [
+    'an answer with another source',
+    'POST /api/ask',
+    json({ ...answer, citations: [{ ...answer.citations[0], url: 'https://other.example/' }] }),
+    'Assistant answers with a published figure',
+    /without its source https:/,
+  ],
+  [
+    'a question that comes back',
+    'POST /api/ask',
+    json({ ...answer, kind: 'clarify' }),
+    'Assistant answers with a published figure',
+    /of the kind "clarify"/,
   ],
   [
     'an answer in an unknown form',
     'POST /api/ask',
-    json({ ...answer, lines: 'x' }),
+    json({ ...answer, blocks: 'x' }),
     'Assistant answers with a published figure',
     /unexpected form/,
   ],
   [
-    'an answer with an empty line',
+    'an answer with an empty block',
     'POST /api/ask',
-    json({ ...answer, lines: [null] }),
+    json({ ...answer, blocks: [null] }),
+    'Assistant answers with a published figure',
+    /unexpected form/,
+  ],
+  [
+    'an answer without a list of sources',
+    'POST /api/ask',
+    json({ ...answer, citations: undefined }),
     'Assistant answers with a published figure',
     /unexpected form/,
   ],
   [
     'an answer about another month',
     'POST /api/ask',
-    json({ ...answer, periods: ['2025-01'] }),
+    about({ periods: ['2025-01'] }),
     'Assistant answers with a published figure',
     /about 2025-01/,
   ],
   [
+    'an answer about more than the month',
+    'POST /api/ask',
+    about({ periods: ['2025-01', '2025-02'] }),
+    'Assistant answers with a published figure',
+    /about 2025-01,2025-02/,
+  ],
+  [
     'an answer about another series',
     'POST /api/ask',
-    json({ ...answer, metric: 'crude' }),
+    about({ measures: ['crude'] }),
     'Assistant answers with a published figure',
     /another series/,
+  ],
+  [
+    'an answer without what it is about',
+    'POST /api/ask',
+    json({ title: 'Hello', kind: 'answer' }),
+    'Assistant answers with a published figure',
+    /another series/,
+  ],
+  [
+    'an answer in the form of an error',
+    'POST /api/ask',
+    json({ error: 'x' }),
+    'Assistant answers with a published figure',
+    /of the kind "none"/,
+  ],
+  [
+    'data without the source of a figure',
+    'GET /data/public.json',
+    json({ ...dataset, sources: {} }),
+    'Assistant answers with a published figure',
+    /does not name the source of "combined"/,
   ],
   [
     'an assistant that breaks',
@@ -407,6 +598,13 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
     html(page),
     'Unknown address is not found',
     /HTTP 200 and not 404/,
+  ],
+  [
+    'the page of the platform for an unknown address',
+    'GET /no-such-page-for-a-check',
+    html('Not found', { status: 404 }),
+    'Unknown address is not found',
+    /does not name the site/,
   ],
   [
     'JSON for a person',

@@ -1,7 +1,7 @@
 // Which record names which. Every id must lead to a record, and nothing may be left unused.
 import { findFee } from '../../shared/costs.ts';
-import { kindsOn, parseSiteLink } from '../../shared/links.ts';
-import { fileOf, type Ids, type Kind, type Parsed, type Report } from './shared.ts';
+import { gasLayers, kindsOn, mapTargets, parseSiteLink } from '../../shared/links.ts';
+import { checkUnique, fileOf, type Ids, type Kind, type Parsed, type Report } from './shared.ts';
 
 const words: Record<Kind, string> = {
   sources: 'source',
@@ -64,6 +64,11 @@ export function findReferences(data: Parsed): References {
   };
 
   from('geo/boundary.json').refer('sources', data.boundary?.source, 'source');
+  const ground = from('geo/ground.json');
+  data.ground?.madeFrom.forEach(({ source }, index) =>
+    ground.refer('sources', source, `madeFrom[${index}].source`),
+  );
+  data.ground?.states.forEach(({ id }, index) => ground.refer('states', id, `states[${index}].id`));
   const site = from('site.json');
   site.referToAll('sources', data.site?.listedSources, 'listedSources');
   site.referToAll('series', data.site?.awaitingRelease, 'awaitingRelease');
@@ -73,6 +78,9 @@ export function findReferences(data: Parsed): References {
     const { refer } = from(fileOf('series', series));
     refer('sources', series.source, 'source');
     refer('series', series.partOf, 'partOf');
+    series.annual?.forEach(({ source }, index) =>
+      refer('sources', source, `annual[${index}].source`),
+    );
     for (const { period, release } of series.observations)
       refer('releases', release, `${period}, release`);
   }
@@ -80,9 +88,10 @@ export function findReferences(data: Parsed): References {
     const { refer, referToAll } = from(fileOf('tables', table));
     refer('sources', table.source, 'source');
     refer('releases', table.release, 'release');
-    table.columns.forEach(({ series }, index) =>
-      refer('series', series, `columns[${index}].series`),
-    );
+    table.columns.forEach(({ series, releases }, index) => {
+      refer('series', series, `columns[${index}].series`);
+      referToAll('releases', releases, `columns[${index}].releases`);
+    });
     referToAll('releases', table.rowReleases, 'rowReleases');
   }
   for (const balance of data.balances) {
@@ -106,8 +115,9 @@ export function findReferences(data: Parsed): References {
     );
   }
   for (const route of data.routes) {
-    const { refer, referToAll, referToFee, cite } = from(fileOf('routes', route));
+    const { refer, referToAll, referToFee, cite, link } = from(fileOf('routes', route));
     referToAll('sources', route.sources, 'sources');
+    referToAll('calendar', route.dates, 'dates');
     route.costs.forEach(({ source, fee }, index) => {
       refer('sources', source, `costs[${index}].source`);
       referToFee(fee, `costs[${index}].fee`);
@@ -116,10 +126,21 @@ export function findReferences(data: Parsed): References {
       cite(permit, `permits[${index}].`);
       referToFee(permit.fee, `permits[${index}].fee`);
       permit.fees?.forEach((fee, at) => referToFee(fee, `permits[${index}].fees[${at}]`));
+      referToAll('calendar', permit.dates, `permits[${index}].dates`);
+      if (permit.link) link(permit.link, `permits[${index}].link`);
+    });
+    route.unconfirmed?.forEach((payment, index) => {
+      cite(payment, `unconfirmed[${index}].`);
+      link(payment.link, `unconfirmed[${index}].link`);
     });
   }
-  for (const table of data.fees)
-    from(fileOf('fees', table)).refer('sources', table.source, 'source');
+  for (const table of data.fees) {
+    const { refer, referToFee } = from(fileOf('fees', table));
+    refer('sources', table.source, 'source');
+    table.rows.forEach(({ everyYear }, index) => {
+      if (everyYear !== 'same-fee') referToFee(everyYear, `rows[${index}].everyYear`);
+    });
+  }
   for (const term of data.glossary) {
     const { referToAll, cite } = from(fileOf('glossary', term));
     cite(term);
@@ -132,8 +153,9 @@ export function findReferences(data: Parsed): References {
     section.related?.forEach((to, index) => link(to, `related[${index}]`));
   }
   for (const event of data.calendar) {
-    const { cite, referToFee } = from(fileOf('calendar', event));
+    const { cite, referToAll, referToFee } = from(fileOf('calendar', event));
     cite(event);
+    referToAll('guide', event.guide, 'guide');
     event.fees?.forEach((fee, index) => referToFee(fee, `fees[${index}]`));
   }
   for (const block of data.blocks)
@@ -178,13 +200,27 @@ export function checkReferences(data: Parsed, found: References, ids: Ids, repor
     if (mapViews.includes(id))
       report('layers.json', `[${index}].id`, `"${id}" already names a view of the map`);
   });
-  for (const route of data.routes)
-    if (![ids.assets, ids.layers, new Set(mapViews)].some((set) => set.has(route.atlasTarget)))
+  for (const route of data.routes) {
+    const targets = mapTargets(route);
+    const tell = (index: number, message: string) =>
       report(
         fileOf('routes', route),
-        'atlasTarget',
-        `"${route.atlasTarget}" is not an asset, a layer, "all" or "gas"`,
+        typeof route.atlasTarget === 'string' ? 'atlasTarget' : `atlasTarget[${index}]`,
+        message,
       );
+    targets.forEach((target, index) => {
+      if (![ids.assets, ids.layers, new Set(mapViews)].some((set) => set.has(target)))
+        tell(index, `"${target}" is not an asset, a layer, "all" or "gas"`);
+    });
+    checkUnique(targets, (index, id) => tell(index, `"${id}" is named twice`));
+    // The pages count what stands in a layer, so a record of it would be counted twice.
+    const whole = targets.flatMap((target) => (target === 'gas' ? gasLayers : target));
+    targets.forEach((target, index) => {
+      const layer = data.assets.find(({ id }) => id === target)?.layer;
+      if (layer && (whole.includes(layer) || whole.includes('all')))
+        tell(index, `"${target}" is in the layer "${layer}", which the list holds already`);
+    });
+  }
   for (const table of data.tables)
     if (ids.series.has(table.id))
       report(

@@ -20,9 +20,12 @@ test('a packed list has the same words', () => {
   assert.deepEqual(unpack(''), []);
 });
 
-test('the assistant has every ordinary word of the list', async () => {
-  const words = readWords(await readFile(file, 'utf8'));
-  assert.ok(words.length > 2000);
-  assert.deepEqual(words, [...new Set(words)].sort(), 'the list is in order, without repeats');
-  assert.deepEqual(commonWords, words);
+test('the assistant has every ordinary word of the lists', async () => {
+  const lists = readWords(await readFile(file, 'utf8'));
+  assert.deepEqual(Object.keys(lists), ['free', 'telling', 'other']);
+  for (const [name, words] of Object.entries(lists)) {
+    assert.deepEqual(words, [...new Set(words)].sort(), `"${name}" is in order, without repeats`);
+    assert.ok(words.length > 300 && words.every((word) => /^[a-z]+$/.test(word)));
+  }
+  assert.deepEqual([...commonWords], Object.values(lists).flat());
 });

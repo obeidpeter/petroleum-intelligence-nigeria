@@ -63,7 +63,7 @@ test('one rule of the Act holds for every licence of NMDPRA', () => {
     May I sell my CNG station licence to another company? => answer: granted, refused, transferred | ~written consent
     Can NMDPRA cancel my depot licence? => answer: granted, refused, transferred | ~revoked on grounds such as
     Can they refuse my filling station licence? => answer: granted, refused, transferred | ~A refusal comes with reasons
-    Can a mining lease be transferred to another company? => answer: Selling or transferring | ~mining lease
+    Can a mining lease be transferred to another company? => answer: ~prior written consent | ~mining lease
   `);
 });
 
@@ -158,5 +158,39 @@ test('silence, a refusal and an appeal have the rule of the regulator that is na
     Can I get my money back if NMDPRA refuses my licence => answer: not refunded
     what is the fine for filing the petroleum tax return late => answer: ~₦10,000,000
     how long does it take NMDPRA to issue a licence => not_covered: No figures on actual waiting times
+  `);
+});
+
+test('a payment that nobody has confirmed is named with its amount, and with that doubt', () => {
+  checkReplies(`
+    How much is the environmental remediation fund payment for a filling station per year? => answer: US$11,680 to US$14,600 a year | not confirmed
+    Are small LPG plants exempt from the remediation fund? => answer: not confirmed | ~name no exception for small sites
+    does a mother station pay into the remediation fund => answer: not confirmed
+    how much does it cost to open a filling station => answer: ~US$11,680 to US$14,600 a year
+    how much does it cost to start a cooking gas shop => answer: ~not confirmed
+    when is the remediation fund contribution due => answer: ~both 31 March and 31 December
+  `);
+});
+
+test('what comes back at a renewal is about the permit in the question', () => {
+  checkReplies(`
+    How long is the Nigerian Content Equipment Certificate valid? => answer: two years for manufacturing | ~One year for the other | !Data protection | !This one
+    how long do the permits of an oil and gas service company last => answer: ~Data protection registration, lowest level is for | !This one
+  `);
+});
+
+test('questions about a business in the words of somebody who wants to start one', () => {
+  checkReplies(`
+    Is a delivery van included in the cost of a gas shop? => answer: LPG distribution | ~delivery fleet of your own
+    Does the start-up budget for gas delivery software cover the vehicles? => answer: Gas logistics software | ~no fleet
+    What is the biggest item in the start-up cost of an LPG shop? => answer: The largest cost is “Cylinders and storage equipment
+    set-up cost and working capital together for an LPG outlet => answer: ₦8,000,000 to ₦25,000,000 to start | ~Both together
+    How many months does the working capital for oilfield maintenance last? => answer: of working capital | ~Two months
+    How do I know that enough customers will buy from my gas shop? => answer: validate demand
+    Who gives a pump repair workshop its first job? => answer: pursue a first paid engagement
+    I am a mechanic, which permits do I need for repairing pumps? => answer: OGISP | ~MDOGISP
+    app that tracks lpg deliveries, how much to start => answer: Gas logistics software
+    which licence does a small LPG retailer apply for and which office gives it => answer: Category D
+    What do FRSC officers look at before a tanker is allowed to load? => not_covered
   `);
 });

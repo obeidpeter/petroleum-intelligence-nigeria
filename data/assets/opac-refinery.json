@@ -10,7 +10,7 @@
   ],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Umuseti, Ndokwa West, Delta",
+  "geography": "Umuseti, Ndokwa West, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",
@@ -24,7 +24,7 @@
   "capacity": {
     "value": 10000,
     "unit": "barrels per day",
-    "basis": "Capacity on an undated company page, read on this date",
+    "basis": "Capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "opac-home"
   },

@@ -51,4 +51,8 @@ test('what the site shows follows from the policy of the source', () => {
     describeTerms(terms({ policy: 'link', status: 'restricted' })),
     /^The publisher restricts reuse/,
   );
+  // A law is linked and described. What it sets, such as a day or a share, is stated on the pages.
+  const law = describeTerms(terms({ policy: 'link', status: 'not-applicable' }));
+  assert.match(law, /in its own words/);
+  assert.doesNotMatch(law, /no figures/);
 });

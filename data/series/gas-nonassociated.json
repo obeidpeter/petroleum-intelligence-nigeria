@@ -10,8 +10,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "Gas produced in the month from reservoirs that hold little or no crude oil. With associated gas it makes up gross gas production.",
-  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. For October and November 2024 the two kinds of gas do not add up to the total that NUPRC gives.",
+  "description": "Gas produced in the month from reservoirs that hold little or no crude oil. Associated and non-associated gas together make up gross gas production.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation. For October and November 2024 the two kinds of gas do not add up to the total that NUPRC gives.",
   "partOf": "gas",
   "display": {
     "unit": "Bscf/d",
@@ -21,7 +21,27 @@
     "order": 23,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 965131.4,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 13, Table 1.6"
+    },
+    {
+      "year": 2024,
+      "value": 1075252.4,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 12, Table 1.6"
+    },
+    {
+      "year": 2025,
+      "value": 1248645.2,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 32, Table 20"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 119293.77, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 105401.81, "status": "reported", "release": "nuprc-gas-2021" },
@@ -95,7 +115,7 @@
       "value": 113923.76,
       "status": "provisional",
       "release": "nuprc-gas-2025",
-      "note": "53.5% more than in September 2025. The table gives no reason."
+      "note": "53.5% more than in September 2025, and the table does not say why."
     },
     {
       "period": "2025-11",

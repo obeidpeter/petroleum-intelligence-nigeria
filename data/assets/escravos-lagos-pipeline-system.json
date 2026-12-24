@@ -1,16 +1,10 @@
 {
   "id": "escravos-lagos-pipeline-system",
   "name": "Escravos–Lagos Pipeline System",
-  "aliases": [
-    "ELPS",
-    "Escravos-Lagos Pipeline System",
-    "Escravos-Lagos pipeline",
-    "Escravos Lagos gas pipeline",
-    "ELP"
-  ],
+  "aliases": ["ELPS", "Escravos-Lagos pipeline", "Escravos Lagos gas pipeline", "ELP"],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Delta to Lagos",
+  "geography": "Delta State to Lagos State",
   "states": ["delta", "ondo", "ogun", "lagos"],
   "offshore": false,
   "precision": "corridor",

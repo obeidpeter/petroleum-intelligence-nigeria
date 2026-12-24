@@ -6,7 +6,7 @@
   "publisherId": "ncdmb",
   "kind": "guidance",
   "url": "https://www.ncdmb.gov.ng/services/equipment-certification",
-  "published": "Guidance notes NCDMB/CBD/SBD/001/25, December 2025",
+  "published": "December 2025 (guidance notes NCDMB/CBD/SBD/001/25)",
   "geography": "Nigeria",
   "gaps": "The link opens the service page, because file links on this site expire. The guidance notes are on the resources page.",
   "checkedOn": "2026-12-23",
@@ -18,7 +18,7 @@
     "decidedOn": "2026-12-23"
   },
   "link": {
-    "status": "ok",
+    "status": "by-hand",
     "checkedOn": "2026-12-23"
   }
 }

@@ -9,7 +9,7 @@
   ],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Eastern Niger Delta, offshore",
+  "geography": "Offshore, off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -21,7 +21,7 @@
   "operator": "NNPC Exploration and Production, with Natural Oilfield Services",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "A floating storage and offloading terminal for Utapate crude from OML 13. NNPC Exploration and Production runs the lease with Natural Oilfield Services, a Sterling Oil company. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "description": "A floating storage and offloading terminal for Utapate crude from OML 13 in Akwa Ibom State. NUPRC’s monthly output table shows output for every month from January to November 2026. None of the listed sources says whether the vessel lies inside the lease. The record says midstream, where the Petroleum Industry Act puts export terminals.",
   "evidence": [
     {
       "source": "oil",
@@ -31,13 +31,18 @@
     },
     {
       "source": "nnpc-utapate-crude",
-      "supports": "The Utapate crude terminal, OML 13 and its two operating companies"
+      "supports": "The Utapate crude terminal, OML 13 in Akwa Ibom State and its two operating companies"
     },
     {
       "source": "nuprc-annual-report-2025",
       "supports": "NNPC Exploration and Production applied for the Utapate FSO terminal establishment order",
       "date": "2025-12-31",
       "locator": "Section 2.5.5"
+    },
+    {
+      "source": "pia-2021",
+      "supports": "Export terminals for petroleum liquids listed among the midstream operations",
+      "locator": "Section 318, midstream petroleum liquids operations"
     }
   ],
   "related": ["utapate"],

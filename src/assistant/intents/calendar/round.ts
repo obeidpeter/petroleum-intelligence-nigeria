@@ -6,8 +6,7 @@ import { linkToRecord } from '../../respond/links.ts';
 import { capital } from '../../respond/words.ts';
 import { prose } from '../../respond/blocks.ts';
 import { wordsOf } from '../../taggers/span.ts';
-import { daysBetween } from '../../../shared/calendar.ts';
-import { formatDate } from '../../../shared/format.ts';
+import { daysBetween, formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
 import { inDays } from '../deadlines.ts';
@@ -34,7 +33,7 @@ const elsewhere =
   /\b(how (much|many)|fees?|costs?|bonus(es)?|guarantee|funding|requirements?|documents?|rules|regulations|who can|foreign|nigerian|extend(ed)?|change[ds]?|terms|terrain|deep|shallow|onshore|frontier|when (is|are|does|do|will|did|was) (the )?(registration|bids?|bidding|qualified|winners?|results?|commercial|technical)|time does|date|days|deadline|timetable|results?|time (is|does))\b/;
 
 const words =
-  /^(licen[cs]ing|licen[cs]es?|bids?|bidding|bidders?|rounds?|process|exercise|blocks?|oil|gas|nuprc|nigeria|ended|over|finished|concluded|completed?|done|closed?|closes|open|ongoing|running|state|status|stage|phase|progress|update|latest|news|far|next|step|come|comes|happens?|happening|going|now|stand|standing|today|still|yet|late|too|time|left|join|apply|register|participate|part|take|enter|new|applicants?|bidders|compan(y|ies)|applications?|accept(ed|ing)?|another|future|following|upcoming|current|this|year|won|winners?|winning|got|start(s|ed)?|begun|end|ends|already|anymore|more|for|possible|registration|submit|my|we|one|has|have|been|did|awarded|results?|who|are|were|was|is|there|will|be|did|do|does|cancel(l?ed)?|postponed?|suspended|stopped|gone|how|long|after|i|gotten|closing)$/;
+  /^(licen[cs]ing|licen[cs]es?|bids?|bidding|bidders?|rounds?|process|exercise|blocks?|oil|gas|nuprc|nigeria|ended|over|finished|concluded|completed?|done|closed?|closes|open|ongoing|running|state|status|stage|phase|progress|update|latest|news|far|next|step|come|comes|happens?|happening|going|now|stand|standing|today|still|yet|late|too|time|left|join|apply|register|participate|part|take|enter|new|applicants?|bidders|compan(y|ies)|applications?|accept(ed|ing)?|another|future|following|upcoming|current|this|year|won|winners?|winning|got|announce[ds]?|named?|names|they|when|start(s|ed)?|begun|end|ends|already|anymore|more|for|possible|registration|submit|my|we|one|has|have|been|did|awarded|results?|who|are|were|was|is|there|will|be|did|do|does|cancel(l?ed)?|postponed?|suspended|stopped|gone|how|long|after|i|gotten|closing)$/;
 
 export function roundReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
   const { data, now } = ctx;
@@ -43,9 +42,10 @@ export function roundReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
   const steps = data.calendar
     .filter(({ id, date }) => date && id.startsWith(`licensing-round-${year}-`))
     .sort((a, b) => (a.date! < b.date! ? -1 : 1));
-  const [first] = steps;
   const last = steps.at(-1);
-  if (!year || !first || !last) return undefined;
+  // Registration has a day on which it opens and one on which it closes.
+  const closes = steps.filter(({ task }) => task === 'apply').at(-1);
+  if (!year || !closes || !last) return undefined;
   const isJoining = joins.test(text) && stillOpen.test(text) && /\b(blocks?|round)\b/.test(text);
   if ((!names.test(text) && !isJoining) || elsewhere.test(text)) return undefined;
   const isKnown = q.tokens.every(
@@ -63,13 +63,13 @@ export function roundReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
 
   const isOverdue = ({ date, endDate = date }: Entity.Event) => endDate! < now;
   const next = steps.find((step) => !isOverdue(step));
-  const isOpen = !isOverdue(first);
+  const isOpen = !isOverdue(closes);
   const nameOf = ({ title }: Entity.Event) => title.replace(/^[^:]*: /, '');
-  const closing = `Registration ${isOpen ? 'closes' : 'closed'} on ${formatDate(first.date!)}`;
+  const closing = `Registration ${isOpen ? 'closes' : 'closed'} on ${formatDate(closes.date!)}`;
   const ending = `the last step in its timetable was planned for ${formatDate(last.date!)}`;
   const timeOf = ({ date, endDate }: Entity.Event) =>
     `${formatDate(date!)}${endDate ? ` to ${formatDate(endDate)}` : ''}`;
-  const isUnderWay = !!next && next.date! <= now && next !== first;
+  const isUnderWay = !!next && next.date! <= now && next !== closes;
   const after = isUnderWay ? steps[steps.indexOf(next) + 1] : undefined;
   const nextStep = next
     ? `${isUnderWay ? 'Under way' : 'Next'}: ${nameOf(next)}, ${timeOf(next)}${after ? `. Then: ${nameOf(after)}, ${timeOf(after)}` : ''}`
@@ -98,7 +98,7 @@ export function roundReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
         : `The winners of the ${year} round are not on this site`;
     if (isJoining || (joins.test(text) && isYesNo)) {
       const answer = verdict(isOpen);
-      return `${answer && `${answer}. `}${closing}, ${isOpen ? inDays(daysBetween(now, first.date!)) : 'and later applications are rejected'}`;
+      return `${answer && `${answer}. `}${closing}, ${isOpen ? inDays(daysBetween(now, closes.date!)) : 'and later applications are rejected'}`;
     }
     if (/^when\b/.test(text))
       return /\b(ends?|over|finish(ed)?|concluded?|completed?)\b/.test(text)
@@ -115,9 +115,9 @@ export function roundReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
   const title = say();
   if (!title) return undefined;
   const lineOf = (step: Entity.Event) =>
-    `${timeOf(step)}: ${nameOf(step)}${isOverdue(step) ? ' (has passed)' : step.date! <= now && step !== first ? ' (under way)' : ''}`;
+    `${timeOf(step)}: ${nameOf(step)}${isOverdue(step) ? ' (has passed)' : step.date! <= now && step !== closes ? ' (under way)' : ''}`;
   const more = next
-    ? title.includes(nextStep)
+    ? title.includes(nextStep) || (next === closes && title.includes(closing))
       ? ''
       : ` ${nextStep}.`
     : `${title.includes(ending) || title.includes('last step') ? '' : ` ${capital(ending)}.`} This site has no later news of the round.`;
@@ -130,7 +130,7 @@ export function roundReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
       title: capital(title),
       reading: `${year} licensing round, by the calendar of this site. Today is ${formatDate(now)}.`,
       query: contentQuery([
-        ...new Set([`event/${(isJoining || asksNext ? first : (next ?? last)).id}`]),
+        ...new Set([`event/${(isJoining || asksNext ? closes : (next ?? last)).id}`]),
       ]),
       blocks: [
         prose('Answer', `${capital(title)}.${more}`),

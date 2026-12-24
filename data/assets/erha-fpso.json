@@ -4,7 +4,7 @@
   "aliases": ["Erha terminal", "Erha oil terminal", "Erha floating production vessel"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore, western Niger Delta",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -16,7 +16,7 @@
   "operator": "Esso Exploration and Production Nigeria",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "The floating production, storage and offloading vessel at the Erha field in OML 133, operated by Esso Exploration and Production Nigeria. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "description": "The Erha field’s floating production, storage and offloading vessel in OML 133, operated by Esso Exploration and Production Nigeria. NUPRC’s monthly output table shows output for every month from January to November 2026.",
   "evidence": [
     {
       "source": "oil",

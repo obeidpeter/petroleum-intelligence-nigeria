@@ -6,9 +6,9 @@
   "publisherId": "ncdmb",
   "kind": "guidance",
   "url": "https://www.ncdmb.gov.ng/services",
-  "published": "Live guidance checked 23 Dec 2026",
-  "gaps": "Confirm applicability, exceptions and bid-specific requirements.",
-  "coverage": "Vendor registration and local content prequalification",
+  "published": "23 December 2026 (web page, as read)",
+  "gaps": "It does not say what each tender asks for, or when an exception applies.",
+  "coverage": "Where to register a company, certify equipment and pay into the Nigerian Content Development Fund, and how a project is reviewed",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
@@ -18,8 +18,8 @@
     "decidedOn": "2026-12-23"
   },
   "link": {
-    "status": "ok",
+    "status": "by-hand",
     "checkedOn": "2026-12-23",
-    "note": "This page replaces https://www.ncdmb.gov.ng/services-and-procedures/, which returns \"not found\"."
+    "note": "The page has moved, and its older address no longer works."
   }
 }

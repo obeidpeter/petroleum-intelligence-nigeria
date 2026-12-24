@@ -24,7 +24,7 @@ export interface Subject {
   always?: true;
   /** Only when the sentence is about no other subject. */
   last?: true;
-  /** The reason in the data names the months that the site does cover. */
+  /** The glossary has an example for one month, and a question about that month belongs to it. */
   exceptMonths?: true;
 }
 
@@ -56,11 +56,12 @@ const singly =
 export const elsewhere = `${law}|(${aPermit})(?! area| holder)|must|requirement|obligation|deadline|bid|bidder|stake|host|calibration|haulage|lubricant|engine oil|working capital|equipment|csv|excel|website`;
 /** What the site says about a place on the map, or explains, instead of what is produced there. */
 const facts =
-  'who(?! is the| (is )?(produce|pump))|why|when(?! last)|start|began|begin|can(?! you)|status|commission|build|operate|discover*|price|service|sell|pay|rig|map|block|round|royalty|community';
+  'who(?! is the| (is )?(produce|pump))|why(?! is there no)|when(?! last)|start|began|begin|can(?! you)|status|commission|build|operate|discover*|price|service|sell|pay|rig|map|block|round|royalty|community';
 
 /** The special subject comes before the general one, which cannot use the same words again. */
 export const subjects: readonly Subject[] = [
-  { id: 'off-topic', ways: [], always: true },
+  // The old names of the electricity company. The site search finds the gas-fired plants with them.
+  { id: 'off-topic', ways: ['nepa|phcn'], always: true },
   {
     id: 'emergency',
     ways: [
@@ -72,9 +73,10 @@ export const subjects: readonly Subject[] = [
       '(bush|gas|tanker|fuel|petrol|big) _1 fire|fire _1 (near|at|for|from|around) & what (to|do|can|should) _1 (i|we|do)|who (do|to|can) _1 (i|we|call|tell)|near _1 (pipeline|<pipeline>|depot|station|tank)',
       `swallow|drank|drink|drunk|inhale|breath* in & ${motorFuel}|gas`,
       '(burnt|injured|wounded|bleeding|unconscious) & (who|what) (to|do|can|should|must) _1 (i|we|do|call|tell)|help|hospital|ambulance',
+      `(${oil}|${motorFuel}) _4 (enter*|in|into|inside|on|flow*|pour*|reach|for) _1 (our|my) _1 (river|water|farm|land|creek|stream|well|pond|borehole)`,
       'spill|spillage & who _3 (call|tell|contact)|help|(in|on|into) (our|my) _1 (river|water|farm|land|village|creek|stream|well)',
     ],
-    not: `${law}|penalty|must|hour|test|methane|${aPermit}|how many|how much|insur*|statistics|safety|service|extinguisher|(?<!oil )(?<!the )company|compensat*|claim|pay|paid|liable|responsible`,
+    not: `${law}|penalty|must|hour|test|methane|${aPermit}|how many|how much|insur*|statistics|safety|service|extinguisher|(?<!oil )(?<!the )company|drill|explore|compensat*|claim|pay|paid|liable|responsible`,
     always: true,
   },
   // "No gas in my area", "fuel queue everywhere": where it is on sale, and not how much there is.
@@ -125,7 +127,7 @@ export const subjects: readonly Subject[] = [
       'job|vacancy|employment & apply|application|vacancy',
       '(any|there|get|need|want|wan) _1 job|(need|want|wan|find|get|looking for|(can|do) i|i fit) _3 work & oil company|<company>|<regulator>|offshore|rig|refinery',
     ],
-    not: 'job of|local content|nigerian|how many',
+    not: 'job of|local content|nigerian|how many|first|repair',
   },
   {
     id: 'other-business-routes',
@@ -142,7 +144,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       `who _3 (supply|sell|fabricate|install)|(company|depot|shop) _2 (make|sell|supply)|supplier|contractor|(where|who) (can|do|to|i|fit|we) _3 (buy|get|find|order)|place to (buy|get)|contact (of|for)|recommend & ${motorFuel}|${cooking}|gas|cng|cylinder|tank|skid|dispenser|truck|filling station`,
     ],
-    not: `register|difference|complain|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money`,
+    not: `register|difference|complain|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money|quote|amount|app`,
   },
   {
     id: 'profitability',
@@ -179,10 +181,17 @@ export const subjects: readonly Subject[] = [
     id: 'people',
     ways: [
       'president|minister( of (state|petroleum))?|chairman|dg|boss|head & who|name|current|new',
-      'who _2 (run|lead|manage|in charge|oga)|boss|head & <regulator>|<company>',
+      'who _2 (lead|in charge|oga)|boss|head & <regulator>|<company>',
       'who is _1 <name>',
     ],
     not: 'appoint|duty|approve|remove|site|give|act|law|sign',
+    always: true,
+  },
+  // "Who runs the Bonny terminal, is it still Shell" asks for the operator, which the map has.
+  {
+    id: 'people',
+    ways: ['who _2 (run|manage) & <regulator>|<company>'],
+    not: 'appoint|duty|approve|remove|site|give|act|law|sign|terminal|refinery|plant|pipeline|depot|field|project',
     always: true,
   },
   { id: 'rig-detail', ways: ['(cold|warm|hot|smart) _1 stack* & rig|how many|<year>'] },
@@ -253,9 +262,10 @@ export const subjects: readonly Subject[] = [
   {
     id: 'demand',
     ways: [
+      `(size|value|worth) _3 market|market (size|value|worth)|how (big|large) _4 market & ${motorFuel}|${goods}|lpg|cng|energy`,
       `demand|shortage|shortfall|scarcity|enough|(nigerian?|country|we|people) (need|require|use|consume)|consumption & ${motorFuel}|gas|lpg|cng|energy|electricity`,
     ],
-    not: 'test|start|business|customer|company|(need|require) to',
+    not: 'test|start|business|customer|company|buy from|(need|require) to',
   },
   {
     id: 'imports',
@@ -288,7 +298,8 @@ export const subjects: readonly Subject[] = [
   {
     id: 'opec-quota',
     ways: ['(opec )?quota & <month>|<year>|year|month|time|met|meet|comply|exceed'],
-    not: 'who|set|include',
+    // The example of the glossary is for the latest month.
+    not: 'who|set|include|what _2 current _1 quota|what _3 quota _2 now',
     exceptMonths: true,
   },
   {
@@ -324,7 +335,7 @@ export const subjects: readonly Subject[] = [
       `<field>|<\\w+> _1 field & ${produce}|how much (${goods})`,
       `(each|per|by|which|every|single|top|best|most|our|biggest|largest|the|all|marginal|list) _3 field & ${produce}`,
     ],
-    not: `still|(?<!how (much|many) _1 )(is|are) _4 \\S+ producing|field _2 producing(?! _1 (most|more))|capacity|operator|where|reserve|company|${facts}`,
+    not: `(?<!of )(our|my) _1 field (make|produce|pump)|still|(?<!how (much|many) _1 )(is|are) _4 \\S+ producing|field _2 producing(?! _1 (most|more))|capacity|operator|where|reserve|company|${facts}`,
   },
   {
     id: 'operator-production',

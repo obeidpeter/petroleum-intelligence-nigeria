@@ -1,14 +1,14 @@
 {
   "id": "okoro",
   "name": "Okoro field",
-  "aliases": ["Okoro", "Okoro oil field", "Okoro and Setu", "Okoro/Setu"],
+  "aliases": ["Okoro", "Okoro oil field", "Okoro and Setu"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "locality",
-  "precisionNote": "The mark is the floating production vessel named Okoro Setu in open data from 2014. The field itself is not surveyed. The record of the Okoro export vessel uses the same point.",
+  "precisionNote": "The mark is the floating production vessel named Okoro Setu in open data from 2014. The nearest coast is that of Akwa Ibom. The field itself is not surveyed. The record of the Okoro export vessel uses the same point.",
   "location": {
     "source": "nowri-ogim-subset",
     "method": "open-data-point"
@@ -28,6 +28,10 @@
     {
       "source": "amni-okoro-setu",
       "supports": "OML 112, the operator, the start of production in 2008, and Setu not yet developed"
+    },
+    {
+      "source": "woodmac-oml-112",
+      "supports": "The field in the shallow water of the south-east"
     },
     {
       "source": "nowri-ogim-subset",

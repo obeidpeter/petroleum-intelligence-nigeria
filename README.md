@@ -6,10 +6,28 @@ This is a pilot. It asks search engines to stay away until its owner decides oth
 
 This repository is public. Never commit secrets, internal data or files downloaded from a publisher. The code has no licence yet. What may be reused of the data depends on each publisher; see [docs/data-terms.md](docs/data-terms.md).
 
+## What is on it
+
+| Address                                            | What a reader finds                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/`                                                | The newest national figures, what changed, the next dates and the ways in            |
+| `/explore`                                         | Up to four measures over time, as values, an index or changes, with files and images |
+| `/map`, `/states`, `/assets/<facility>`            | Facilities on a map and as a list, a page for each state and for each facility       |
+| `/business`, `/business/<route>`, `/business/fees` | What a business needs: permits in order, costs, dates and the official fees          |
+| `/licensing`                                       | The licensing round: the blocks, the dates and what the documents ask for            |
+| `/calendar`                                        | Dates in the law and announced ones, also as files for a calendar program            |
+| `/guide`, `/glossary`                              | The Petroleum Industry Act in plain words, and the terms                             |
+| `/sources`, `/catalogue`                           | Every source with its limits, and every measure and table with all months and files  |
+| `/ask`                                             | Answers to questions in plain words, each with its sources and a way to change it    |
+| `/changes`, `/about`, `/search`                    | What changed, how the site works, and everything that the words name                 |
+
+## Where to read on
+
 | Page                                         | For                                                                  |
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | This page                                    | Running the site, refreshing the figures, and who may see what       |
 | [docs/architecture.md](docs/architecture.md) | The folders, adding a page or a question type, what the worker sends |
+| [docs/pages.md](docs/pages.md)               | Building a page, with the list of components                         |
 | [docs/data.md](docs/data.md)                 | The files in `data/` and their checks                                |
 | [docs/data-terms.md](docs/data-terms.md)     | What each publisher allows                                           |
 | [docs/operations.md](docs/operations.md)     | The weekly look, the checks of links and files, a published copy     |
@@ -27,23 +45,24 @@ npm run dev
 npm run check
 ```
 
-`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle. `npm run check` runs everything the pull request checks run: formatting, lint, types, build, unit tests, golden questions and browser tests. The browser tests need Chromium once: `npx playwright install chromium`. They build the site and serve it on port 4173; set `E2E_PORT` to use another port.
+`npm run build` deletes `dist/` before it starts, and `npm test` builds first, so a failed build cannot be hidden by an older bundle. `npm run check` runs everything the pull request checks run: formatting, lint, types, build, unit tests, golden questions, sizes and times, and browser tests. The browser tests need Chromium once: `npx playwright install chromium`. They build the site and serve it on port 4173; set `E2E_PORT` to use another port.
 
 Prettier formats the code and data. Run `npm run format` after editing or importing data. To keep formatting-only commits out of `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone.
 
 The code is TypeScript. Node runs the scripts and tests directly, and esbuild bundles the site:
 
-- `src/web/` is the browser code, written in TSX and rendered by Preact. The build gives its script and stylesheet names that contain a hash of their content, and serves them under `/assets/`.
+- `src/web/` holds the pages, written in TSX with Preact. The worker sends each one as complete HTML. A few parts have a script in the browser. The build names scripts and styles after their content and serves them under `/assets/`.
 - `src/worker/` is the Cloudflare Worker, `src/assistant/` answers questions and `src/shared/` holds types and helpers for both sides.
 - `data/` holds every published fact, one file per record. `src/data/` describes and checks those files.
-- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the new assistant, which is being built next to the one in use.
+- `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the assistant.
+- `tests/limits/` checks the sizes of the pages and the time that they take. `npm run test:limits` runs it on its own, because other work on the same computer makes every time longer.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
-`npm run due` lists what needs a person: figures to load, dates to confirm and records to review. `npm run check:links` checks the links in `data/`, `npm run check:releases` compares the publishers' files with their records, and `npm run smoke -- <address>` checks a published copy of the site. The first three run every Monday on GitHub, which keeps the result in an issue. [docs/maintenance.md](docs/maintenance.md) says what to do with it.
+`npm run due` lists what needs a person: figures to load, dates to confirm and records to review. `npm run check:links` checks the links in `data/`, `npm run check:releases` compares the publishers' files with their records, and `npm run smoke -- <address>` checks a published copy of the site with a page of every kind. The first three run every Monday on GitHub, which keeps the result in an issue. [docs/maintenance.md](docs/maintenance.md) says what to do with it.
 
 The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
-`npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server answers only to the names `localhost` and `127.0.0.1`, and ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=ada npm run dev`. Any id works that follows the rules under [Permissions and AI](#permissions-and-ai).
+`npm run dev` builds the site into its own folder, serves it at `http://localhost:3000` to this computer only, and rebuilds it when a file in `src/`, `data/` or `public/` changes. Set `PORT` to use another port. The browser's developer tools show the original source. A narrow viewport QA iframe is available at `/__qa/mobile`. The server answers only to the names `localhost` and `127.0.0.1`, and ignores any visitor identity a browser sends. To test as a reviewer, start it with `DEV_REVIEWER_ID=ada npm run dev`. Any id works that follows the rules under [Permissions and AI](#permissions-and-ai). `DEV_TODAY=2027-02-28` shows the site as on another day, and `DEV_PAGES=tests/fixtures/pages` adds the pages that the browser tests use. The published site ignores all of these settings.
 
 ## Refresh public data
 
@@ -74,7 +93,7 @@ The build first checks everything in `data/`: the form of each file, the referen
 
    `series` is the name of a file in `data/series/`, and `release` the name of the record of the publisher's file in `data/releases/`, which you write first. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. `checkedOn` may not lie in the future. The command prints each change. If anything is wrong, it lists every problem and changes no file.
 
-4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may: a new month changes what a few of them expect, and what the first assistant takes a month without a year to mean. [tests/golden/README.md](tests/golden/README.md) says what to do then. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
+4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may, because a new month changes what a few of them expect. [tests/golden/README.md](tests/golden/README.md) says what to do then. Look at the start page, the explorer and the page of each measure in the catalogue, and try the downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
 5. Check the files in `data/assets/` and `data/routes/` when `npm run due` lists them. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.
 
 ## Permissions and AI
@@ -90,4 +109,4 @@ The setting is a list of user ids with commas between them, such as `id-one, id-
 
 Do not load any internal data on the strength of this role. How far the visitor's identity can be trusted, and how the data is classified, must be reviewed first.
 
-The assistant uses text matching and allowlisted operations over the same structured data as the dashboard. It does not require a model service. Briefings and charts use published records and explicit calculations. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.
+The assistant reads a question by fixed rules and answers from the same structured data as the pages, with the calculations in its code. It does not require a model service. It has no restricted records, so a reviewer gets no more from it than everyone else. Add a model integration only after approval, with the same read-only data scope and server-side access boundary.

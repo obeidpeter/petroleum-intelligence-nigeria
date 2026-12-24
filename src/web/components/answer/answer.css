@@ -1,0 +1,366 @@
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: var(--s4) var(--s6);
+  border-top: 2px solid var(--ink);
+}
+/* The old answer fades while a new one is on its way. Its quiet texts would fade too far. */
+.answer-busy {
+  --ink-2: var(--ink);
+}
+.answer-busy > * {
+  opacity: 0.7;
+}
+.answer-question {
+  max-width: var(--measure);
+  font-size: var(--t-body);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+/* A sign that the answer is on its way, or why it did not come. */
+.answer-state {
+  max-width: var(--measure);
+  margin-top: var(--s3);
+}
+.answer-state .button {
+  display: flex;
+  margin-top: var(--s2);
+}
+.answer-title {
+  max-width: 36rem;
+  margin-top: var(--s2);
+  font-size: var(--t-figure);
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+/* the name of a term or a date, above the sentence that answers */
+.answer-name {
+  max-width: var(--measure);
+  margin-top: var(--s2);
+  font-weight: 600;
+}
+.answer-name + .answer-title {
+  margin-top: 2px;
+}
+.answer-title-long {
+  max-width: var(--measure);
+  font-size: var(--t-lede);
+  line-height: 1.45;
+}
+.answer-standing {
+  max-width: var(--measure);
+  margin-top: var(--s1);
+}
+.answer-lead {
+  max-width: var(--measure);
+  margin-top: var(--s2);
+}
+.answer-lead p + p,
+.answer-content p + p {
+  margin-top: var(--s2);
+}
+.answer-label {
+  font-size: var(--t-note);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* how the question was read, with the fields that change it */
+.answer-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin-top: var(--s4);
+  padding-block: var(--s3);
+  border-block: 1px solid var(--rule);
+}
+.answer-reading > p {
+  min-width: 0;
+  max-width: var(--measure);
+  overflow-wrap: anywhere;
+}
+/* The words for a new answer stand in the same place, so that the fields below do not move. */
+.answer-read-busy {
+  display: grid;
+}
+.answer-read-busy > span {
+  grid-area: 1 / 1;
+}
+.answer-read-busy > span + span {
+  visibility: hidden;
+}
+.answer-reading:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+/* The last row of the offers has a line already. */
+form + .answer-reading {
+  margin-top: 0;
+  border-top: 0;
+}
+.answer-fields {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s2) var(--s3);
+}
+/* As wide as its longest option, as far as there is room. */
+.answer-fields > .field {
+  flex: 0 1 auto;
+}
+
+/* the parts: a quiet name, and beside it what it says */
+.answer-part {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--s3);
+  border-bottom: 1px solid var(--rule);
+}
+.answer-part:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.answer-content {
+  min-width: 0;
+  max-width: var(--measure);
+}
+.answer-table {
+  padding-block: var(--s4);
+}
+.answer-table .table caption {
+  padding-bottom: var(--s2);
+}
+.answer-list > li + li {
+  margin-top: 6px;
+}
+.answer-figure {
+  font-size: var(--t-lede);
+}
+
+/* more of a text, a list or a table */
+.answer-rest > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: fit-content;
+  min-height: 1.5rem;
+  margin-top: var(--s1);
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+  list-style: none;
+  cursor: pointer;
+}
+.answer-rest > summary::-webkit-details-marker {
+  display: none;
+}
+.answer-rest > summary::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.answer-rest[open] > summary::before {
+  transform: rotate(45deg);
+}
+.answer-rest > summary:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.answer-rest > :nth-child(n + 2) {
+  margin-top: var(--s2);
+}
+
+/* rows to press: pages that help further, and questions to ask */
+.answer-rows {
+  max-width: var(--measure);
+  border-top: 1px solid var(--ink);
+}
+.answer-main form > .answer-rows {
+  margin-top: var(--s3);
+}
+.answer-rows a,
+.answer-rows button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  width: 100%;
+  min-height: 2.75rem;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+.answer-rows a:hover,
+.answer-rows button:hover {
+  background: var(--wash);
+}
+.answer-rows small {
+  color: var(--ink-2);
+}
+
+.answer-main > .answer-rows {
+  margin-top: var(--s4);
+}
+/* What stands above has a line already. */
+.answer-part + .answer-rows,
+.answer-reading + .answer-rows {
+  margin-top: 0;
+  border-top: 0;
+}
+.answer-more {
+  margin-top: var(--s4);
+  border-top: 1px solid var(--rule);
+}
+.answer-more > .answer-rows {
+  margin-top: var(--s4);
+}
+
+/* the margin: who says so, and the answer to take away */
+.answer-side {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  margin-top: var(--s4);
+}
+.answer-sources > li {
+  padding-block: var(--s2);
+}
+.answer-sources > li + li {
+  border-top: 1px solid var(--rule);
+}
+.answer-source {
+  overflow-wrap: anywhere;
+}
+.answer-citation {
+  max-width: 46rem;
+  padding-left: var(--s3);
+  border-left: 1px solid var(--edge);
+  font-size: var(--t-note);
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+/* A control that gets the focus must not lie below the field that stays at the end of the screen. */
+.answer a,
+.answer button,
+.answer select,
+.answer summary {
+  scroll-margin-block: 1rem 7rem;
+}
+
+@media (min-width: 45em) {
+  .answer-part {
+    grid-template-columns: 8.5rem minmax(0, 1fr);
+    gap: var(--s3);
+  }
+  /* on one line with the larger text beside it */
+  .answer-part > .answer-label {
+    line-height: calc(1.5 * var(--t-body));
+  }
+}
+@media (max-width: 44.999em) {
+  .answer-rows button {
+    display: grid;
+    align-content: center;
+  }
+  .answer-fields > .field {
+    flex-grow: 1;
+  }
+  /* Two months of a span stand side by side. The last child is the button of the form. */
+  .answer-fields > .field:first-child,
+  .answer-fields > .field:nth-child(2):nth-last-child(4) {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .answer-rest > summary {
+    min-height: 2.75rem;
+    margin-top: 0;
+  }
+  .answer-source > a {
+    padding-block: 14px;
+  }
+  .answer-about {
+    display: block;
+    width: fit-content;
+    padding-block: 13px;
+  }
+  .answer-list a {
+    padding-block: 13px;
+  }
+  .answer-list > li + li {
+    margin-top: var(--s3);
+  }
+  /* More room between links, so that a finger hits the right one. */
+  .answer-links > li + li {
+    margin-top: var(--s4);
+  }
+}
+@media (min-width: 62.5em) {
+  .answer {
+    grid-template-columns: minmax(0, 1fr) var(--margin);
+    grid-template-rows: auto 1fr;
+    column-gap: 48px;
+  }
+  .answer > .answer-main:only-child,
+  .answer > .answer-more:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+  .answer > .answer-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0 0 0 -24px;
+    padding: 0 0 0 24px;
+    border-left: 1px solid var(--rule);
+  }
+  .answer > .answer-more {
+    grid-column: 1;
+    border-top: 0;
+  }
+}
+@media print {
+  .answer-reading .answer-fields {
+    display: none;
+  }
+  .answer-rows,
+  .answer-rest[open] > summary {
+    display: none;
+  }
+}
+/* Paper shows what is closed on the screen. The selector stands alone, because a browser that does
+   not know it drops the whole rule. */
+@media print {
+  .answer-rest::details-content {
+    display: block;
+    height: auto;
+    content-visibility: visible;
+  }
+}
+@supports selector(::details-content) {
+  @media print {
+    .answer-rest > summary {
+      display: none;
+    }
+  }
+}
+/* A stacked row leaves out an amount that does not exist. Older browsers show the dash. */
+@supports selector(:has(*)) {
+  @media (max-width: 44.999em) {
+    .answer-table .table-absent:has(.answer-none) {
+      display: none;
+    }
+  }
+}

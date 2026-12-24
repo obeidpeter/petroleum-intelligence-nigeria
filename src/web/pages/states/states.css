@@ -1,0 +1,54 @@
+/* What a facility is stands below its name, beside its mark. */
+.states-what {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+.states-count {
+  margin-left: var(--s2);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.states-all {
+  display: block;
+  margin-top: 2px;
+}
+.states-link,
+.states-hint,
+.states-button {
+  margin-top: var(--s3);
+}
+.states-hint {
+  margin-bottom: var(--s3);
+}
+.states-link a {
+  display: inline-block;
+  padding-block: 4px;
+}
+/* The lines around the link stay where they are. */
+.states-alone a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.states-list {
+  margin-top: var(--s4);
+}
+@media (max-width: 44.999em) {
+  /* below the name, which stands beside a mark of 16 pixels */
+  .states-facilities tbody tr > td {
+    padding-left: 23px;
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .states-link a {
+    padding-block: 12px;
+  }
+  .states-alone a {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
+.states-outline {
+  margin-top: var(--s4);
+}

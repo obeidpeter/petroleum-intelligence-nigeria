@@ -9,6 +9,7 @@
   "deadline": "by",
   "rule": "By the 30th of each month",
   "appliesTo": "Wholesale suppliers of petroleum products and natural gas",
+  "guide": ["pia-gas-infrastructure-fund"],
   "certainty": "confirmed",
   "text": "The report names each wholesale customer and gives the price and volume sold, with copies of the sales documents. February has no 30th, and the regulation does not say what applies then. This calendar shows the last day of February.",
   "cites": [

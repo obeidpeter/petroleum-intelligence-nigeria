@@ -10,7 +10,7 @@
       "cites": []
     },
     {
-      "text": "Provisional means that the figure is expected to change. In most cases the publisher says so. NUPRC heads its 2026 oil table “provisional”. In its gas reports it marks October to December 2024, October to December 2025, and July and August 2026. This site also marks the newest month of NMDPRA’s fuel figures as provisional, because later issues have changed recent months.",
+      "text": "Provisional means that the figure is expected to change. In most cases the publisher says so. NUPRC heads its 2026 oil table “provisional”. In its gas reports since 2024 it marks the last months of a file, such as October to December 2025. This site also marks the newest month of NMDPRA’s fuel figures as provisional, because later issues have changed recent months.",
       "cites": [
         {
           "source": "oil",
@@ -29,18 +29,22 @@
       "cites": []
     },
     {
-      "text": "Missing means that the publisher’s file covers the month but gives no figure that can be used. An example is gas shrinkage in October to December 2024 and in July and August 2026. The files print zero or almost zero there, and NUPRC marks those months as provisional, so the number is not used.",
+      "text": "Missing means that the publisher’s file covers the month but gives no figure that can be used. An example is gas shrinkage in October to December 2024 and in July and August 2026. The files print zero or almost zero there, and NUPRC marks those months as provisional, so the number is not used. Another is the rig counts of November and December 2025. NUPRC’s file prints zeros for them, its lists for those months are empty, and later months have counts.",
       "cites": [
         {
           "source": "nuprc-gas-production-status"
+        },
+        {
+          "source": "nuprc-rig-disposition"
         }
       ]
     },
     {
-      "text": "Not yet published means that no figure for the month had come out on the day of checking. A file may still print a zero for it. NUPRC’s rig statistics do so for November and December 2025, and the lists for those months are empty. A month without a figure is never shown as zero.",
+      "text": "Not yet published means that no figure for the month had come out on the day of checking. A file may still have a place for it, such as NUPRC’s oil table, which prints a dash for the months to come. A month without a figure is never shown as zero.",
       "cites": [
         {
-          "source": "nuprc-rig-disposition"
+          "source": "oil",
+          "locator": "Page 2, national totals"
         }
       ]
     }

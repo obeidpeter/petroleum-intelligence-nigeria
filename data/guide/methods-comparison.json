@@ -21,7 +21,7 @@
       ]
     },
     {
-      "text": "The Central Bank’s figure equals NUPRC’s, rounded to 0.01 million barrels a day, in all 34 months from January 2024 to October 2026.",
+      "text": "The Central Bank’s figure equals NUPRC’s, rounded to 0.01 million barrels a day, in every month from January 2024 to October 2026.",
       "cites": [
         {
           "source": "cbn-crude-oil-price"
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "text": "JODI is within 0.5 kb/d of NUPRC in all 12 months of 2025 and in 9 of 10 months of 2026, but in only 4 of 12 months of 2024. The largest gap is 24 kb/d, in July 2024. The cause was not found.",
+      "text": "JODI is within 0.5 kb/d of NUPRC in all 12 months of 2025 and in 9 of the first 10 months of 2026, but in only 4 of 12 months of 2024. The largest gap in these months is 24 kb/d, in July 2024. The cause was not found.",
       "cites": [
         {
           "source": "jodi-oil-nigeria"
@@ -68,12 +68,13 @@
           "locator": "Page 18 (page 23 of the PDF), Figure 13"
         },
         {
-          "source": "jodi-oil-nigeria"
+          "source": "jodi-oil-nigeria",
+          "locator": "Country notes (Excel file), note on Nigeria"
         }
       ]
     },
     {
-      "text": "The Central Bank’s table also has a column for exports. In all 250 months it equals production less exactly 0.45 million barrels a day. It is not a measurement of exports, so this site does not show it.",
+      "text": "The Central Bank’s table also has a column for exports. In every month from January 2006 to October 2026 it equals production less exactly 0.45 million barrels a day. It is not a measurement of exports, so this site does not show it.",
       "cites": [
         {
           "source": "cbn-crude-oil-price"

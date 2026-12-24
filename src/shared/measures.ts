@@ -1,9 +1,9 @@
 // Every measure in one list: the series in data/, and the measures worked out from them. All have
 // the same shape, so nothing that shows or compares a measure needs to know which kind it is.
-import type { Entity } from './types.ts';
+import type { DeepReadonly, Entity } from './types.ts';
 import { unique } from './unique.ts';
 
-export type Series = Entity.Series;
+export type Series = DeepReadonly<Entity.Series>;
 export type Quantity = Series['quantity'];
 export type MonthStatus = Entity.Observation['status'];
 
@@ -17,6 +17,15 @@ export interface MeasureMonth {
   sources: readonly string[];
   note?: string;
   revisionNote?: string;
+}
+
+/** What a report of the publisher gives for a whole year. The months can give something else. */
+export interface AnnualFigure {
+  year: number;
+  /** The average of a rate, the total of a volume, or a share. */
+  value: number;
+  /** The reports, by the ids of their sources, and the places in them. */
+  cites: readonly { source: string; locator: string }[];
 }
 
 /** How a derived measure follows from two others. */
@@ -52,6 +61,8 @@ export interface Measure {
   sources: readonly string[];
   /** In order. A month that is not listed was never expected to have a figure. */
   months: readonly MeasureMonth[];
+  /** In order. Left out when no report has a figure for a whole year. */
+  annual?: readonly AnnualFigure[];
 }
 
 interface Derived extends Pick<Measure, 'id' | 'name' | 'shortName' | 'aliases' | 'description'> {
@@ -69,7 +80,7 @@ const derivedMeasures: readonly Derived[] = [
     shortName: 'Condensate',
     aliases: ['condensate production', 'condensate only'],
     description:
-      'Condensate produced in Nigeria. This site works it out as oil and condensate minus crude oil. NUPRC’s table gives it in two parts, blended and unblended.',
+      'Condensate produced in Nigeria. This site works condensate out as oil and condensate minus crude oil. NUPRC’s table gives it in two parts, blended and unblended.',
     formula: { kind: 'difference', from: 'combined', minus: 'crude' },
   },
   {
@@ -110,7 +121,7 @@ const derivedMeasures: readonly Derived[] = [
 export interface MeasureData {
   series: readonly Series[];
   /** Needed only when figures name the publisher file they come from. */
-  releases?: readonly Entity.Release[];
+  releases?: readonly DeepReadonly<Entity.Release>[];
 }
 
 /** Every measure: the series in their order, then the derived ones. */
@@ -130,6 +141,17 @@ export function listMeasures({ series, releases = [] }: MeasureData): Measure[] 
 /** The two measures a formula needs: what is divided or reduced comes first. */
 export const inputsOf = (formula: Formula): [first: string, second: string] =>
   formula.kind === 'share' ? [formula.part, formula.whole] : [formula.from, formula.minus];
+
+/** The ids of the series behind a measure, in the order of its formula: a series is its own. */
+export function seriesBehind(
+  measures: ReadonlyMap<string, Pick<Measure, 'formula'>>,
+  id: string,
+): string[] {
+  const formula = measures.get(id)?.formula;
+  return formula
+    ? unique(inputsOf(formula).flatMap((input) => seriesBehind(measures, input)))
+    : [id];
+}
 
 function fromSeries(series: Series, releaseSources: Map<string, string>): Measure {
   const months = series.observations.map(
@@ -159,6 +181,14 @@ function fromSeries(series: Series, releaseSources: Map<string, string>): Measur
     display: series.display,
     sources: [series.source],
     months,
+    ...(series.annual
+      ? {
+          annual: series.annual.map(({ year, value, source, locator }) => ({
+            ...{ year, value },
+            cites: [{ source, locator }],
+          })),
+        }
+      : {}),
   };
 }
 
@@ -212,8 +242,14 @@ function derive(definition: Derived, first: Measure, second: Measure, order: num
     };
     if (a.value === null || b.value === null || (formula.kind === 'share' && b.value === 0))
       return [{ ...base, value: null, status: absent(a, b) }];
-    const value = formula.kind === 'share' ? (a.value / b.value) * 100 : a.value - b.value;
-    return [{ ...base, value: withoutNoise(value), status: combined(a, b) }];
+    return [{ ...base, value: apply(formula, a.value, b.value), status: combined(a, b) }];
+  });
+  const annual = (first.annual ?? []).flatMap((a): AnnualFigure[] => {
+    const b = second.annual?.find(({ year }) => year === a.year);
+    if (!b?.value) return [];
+    const places = new Map([...a.cites, ...b.cites].map((cite) => [JSON.stringify(cite), cite]));
+    const value = apply(formula, a.value, b.value);
+    return [{ year: a.year, value, cites: [...places.values()] }];
   });
   return {
     ...definition,
@@ -225,8 +261,13 @@ function derive(definition: Derived, first: Measure, second: Measure, order: num
     digits: formula.kind === 'share' ? 2 : Math.max(first.digits, second.digits),
     sources: unique([...first.sources, ...second.sources]),
     months,
+    ...(annual.length ? { annual } : {}),
   };
 }
+
+/** Works a figure out from two others. */
+const apply = ({ kind }: Formula, a: number, b: number): number =>
+  withoutNoise(kind === 'share' ? (a / b) * 100 : a - b);
 
 /** The notes on both figures. Each names its measure, because the result is another one. */
 function notesOf(

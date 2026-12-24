@@ -1,6 +1,6 @@
 {
   "id": "oil-october",
-  "title": "NUPRC · October production reporting",
+  "title": "NUPRC notice on oil production in October 2026",
   "shortLabel": "NUPRC October 2026 production notice",
   "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
   "publisherId": "nuprc",
@@ -12,8 +12,8 @@
   "period": "October 2026",
   "geography": "Nigeria, national",
   "units": "Barrels per day",
-  "method": "Compare prose and table independently. The updated Jan–Nov numeric table is the canonical record.",
-  "gaps": "The October prose contains a unit error in the combined volume.",
+  "method": "The notice has a text and a table. This site takes its figures from the table of January to November 2026, which NUPRC published later.",
+  "gaps": "The text gives the combined volume of October in a wrong unit.",
   "frequency": "Monthly",
   "checkedOn": "2026-12-23",
   "terms": {
@@ -23,5 +23,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

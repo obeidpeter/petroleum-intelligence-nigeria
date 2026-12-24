@@ -9,7 +9,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Okpai, Ndokwa East, Delta",
+  "geography": "Okpai, Ndokwa East, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

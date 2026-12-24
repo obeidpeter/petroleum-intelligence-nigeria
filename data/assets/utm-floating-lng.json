@@ -4,7 +4,7 @@
   "aliases": ["UTM FLNG", "UTM Offshore", "UTM LNG", "Yoho floating LNG"],
   "layer": "lng",
   "sector": "Midstream",
-  "geography": "Offshore, near the Yoho field",
+  "geography": "Offshore, off Akwa Ibom State, near the Yoho field",
   "states": [],
   "offshore": true,
   "precision": "region",

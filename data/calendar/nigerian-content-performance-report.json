@@ -2,12 +2,15 @@
   "id": "nigerian-content-performance-report",
   "title": "Nigerian content: yearly performance report",
   "kind": "filing",
-  "date": "2027-03-01",
+  "yearly": {
+    "day": 60
+  },
   "deadline": "by",
   "rule": "Within 60 days of the beginning of each year",
   "appliesTo": "Operators",
+  "guide": ["pia-nigerian-content"],
   "certainty": "confirmed",
-  "text": "Each operator reports to the Nigerian Content Development and Monitoring Board on the Nigerian content of all its projects and activities in the year before. For 2027, this site counts 60 days from 1 January, which gives 1 March.",
+  "text": "Each operator reports to the Nigerian Content Development and Monitoring Board on the Nigerian content of all its projects and activities in the year before. This site counts 1 January as the first of the 60 days, so the last one is 1 March, and 29 February in a leap year.",
   "cites": [
     {
       "source": "nigerian-content-act-2010",

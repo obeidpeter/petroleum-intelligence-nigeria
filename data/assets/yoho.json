@@ -4,7 +4,7 @@
   "aliases": ["Yoho", "Yoho oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -16,7 +16,7 @@
   "point": [7.5, 4],
   "operator": "Seplat Energy Producing Nigeria",
   "status": "not-stated",
-  "description": "An offshore field in OML 104, operated by Seplat Energy Producing Nigeria. NUPRC’s monthly output table shows output for Yoho in January 2026 only, and its annual report notes fire-related disruption at the Yoho platform in December 2025. NNPC said on 22 December 2026 that the field will supply gas to the planned UTM floating LNG plant.",
+  "description": "An offshore field in OML 104, operated by Seplat Energy Producing Nigeria. NUPRC’s monthly output table shows output for Yoho in January 2026 and none from February to November, and its annual report notes fire-related disruption at the Yoho platform in December 2025. NNPC said on 22 December 2026 that the field will supply gas to the planned UTM floating LNG plant.",
   "evidence": [
     {
       "source": "oil",
@@ -27,6 +27,10 @@
     {
       "source": "nnpc-floating-lng",
       "supports": "The field in OML 104, its operator, and its gas for the floating LNG project"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "The field in OML 104, in shallow water south of Akwa Ibom State"
     },
     {
       "source": "nuprc-annual-report-2025",

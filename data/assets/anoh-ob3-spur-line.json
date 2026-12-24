@@ -4,7 +4,7 @@
   "aliases": ["ANOH-OB3 spur line", "ANOH spur line", "ANOH-OB3 pipeline", "ANOH to OB3 pipeline"],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Ohaji area, Imo, to the Obrikom area, Rivers",
+  "geography": "Ohaji area, Imo State, to the Obrikom area, Rivers State",
   "states": ["imo", "rivers"],
   "offshore": false,
   "precision": "corridor",

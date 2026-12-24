@@ -14,8 +14,9 @@
       "amount": 5000,
       "currency": "NGN",
       "printed": "NGN5,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 19, page B879",
-      "note": "The portal calls this amount the fee."
+      "note": "The portal calls the processing fee “Fee”."
     },
     {
       "id": "general-category-service-charge",
@@ -24,8 +25,9 @@
       "amount": 500,
       "currency": "NGN",
       "printed": "NGN 500",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 19, page B879",
-      "note": "The portal calls this amount the service charge."
+      "note": "The portal calls the application fee “Service charge”."
     },
     {
       "id": "major-category-fee",
@@ -34,8 +36,9 @@
       "amount": 25000,
       "currency": "NGN",
       "printed": "NGN25,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 19, page B879",
-      "note": "The portal calls this amount the fee."
+      "note": "The portal calls the processing fee “Fee”."
     },
     {
       "id": "major-category-service-charge",
@@ -44,8 +47,9 @@
       "amount": 2500,
       "currency": "NGN",
       "printed": "NGN 2,500",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 19, page B879",
-      "note": "The portal calls this amount the service charge."
+      "note": "The portal calls the application fee “Service charge”."
     },
     {
       "id": "specialized-category-fee",
@@ -54,8 +58,9 @@
       "amount": 250000,
       "currency": "NGN",
       "printed": "NGN250,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 19, page B879",
-      "note": "The portal calls this amount the fee."
+      "note": "The portal calls the processing fee “Fee”."
     },
     {
       "id": "specialized-category-service-charge",
@@ -64,8 +69,9 @@
       "amount": 7500,
       "currency": "NGN",
       "printed": "NGN 7,500",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 19, page B879",
-      "note": "The portal calls this amount the service charge."
+      "note": "The portal calls the application fee “Service charge”."
     }
   ]
 }

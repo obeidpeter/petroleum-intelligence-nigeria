@@ -1,14 +1,19 @@
 {
   "id": "nbs-lpg",
-  "title": "NBS Liquefied Petroleum Gas Price Watch",
-  "shortLabel": "NBS LPG Price Watch reports",
+  "title": "NBS Liquefied Petroleum Gas (Cooking Gas) Price Watch",
+  "shortLabel": "NBS cooking gas prices",
   "publisher": "National Bureau of Statistics",
   "publisherId": "nbs",
   "kind": "statistics",
-  "url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160/related-materials",
-  "published": "April 2026 report published 26 May 2026, catalogue checked 23 Dec 2026",
-  "gaps": "Retail price context only. Obtain delivered supplier quotes to calculate a margin.",
-  "coverage": "State and national survey of household retail LPG prices",
+  "url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/160",
+  "catalogue": "https://microdata.nigerianstat.gov.ng/index.php/catalog",
+  "published": "26 May 2026 (report for April 2026)",
+  "publishedOn": "2026-05-26",
+  "period": "January 2016 to April 2026",
+  "geography": "Nigeria: states, zones and national",
+  "units": "Naira per refill of a 5 kg or a 12.5 kg cylinder",
+  "gaps": "Nothing after April 2026 was listed on the day of checking. These are prices that households pay. What a business pays its supplier is another price. The NBS terms do not allow redistribution without written agreement, so this site links to the reports and shows no figures.",
+  "frequency": "Monthly",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "link",
@@ -18,5 +23,8 @@
     "attribution": "National Bureau of Statistics",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

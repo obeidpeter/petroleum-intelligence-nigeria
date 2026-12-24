@@ -19,11 +19,11 @@ export const countOf = (month: string) => 24_000 + monthsBetween('2000-01', mont
 export const monthAt = (count: number) => addMonths('2000-01', count - 24_000);
 export const lastOf = ({ first = 0, length = 1 }: Months) => first + length - 1;
 
-/** What the engine calls these months. The site can have none far from the years it covers. */
+/** What the engine calls these months, from 1950 on. No figure of oil in Nigeria is older. */
 export function nameMonths(months: Months | undefined): PeriodValue {
   const { first = 0, length = 1, name, relative } = months ?? {};
   const last = lastOf({ first, length });
-  if (first < 24_012 || last > 25_187) return unread;
+  if (first < 23_400 || last > 25_187) return unread;
   const [from, to] = [monthAt(first), monthAt(last)];
   if (first === last) return { form: 'month', month: from, ...(relative && { relative }) };
   const year = from.slice(0, 4);

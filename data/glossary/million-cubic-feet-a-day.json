@@ -8,13 +8,16 @@
     "mmcf/d",
     "million standard cubic feet per day",
     "million cubic feet per day",
+    "billion cubic feet a day",
+    "billion cubic feet per day",
+    "billion standard cubic feet per day",
     "bscfd",
     "bscf/d",
     "bcfd",
     "bcf/d"
   ],
   "category": "units",
-  "definition": "A rate of gas flow, written MMscf/d or MMcfd. The capacity of a gas plant is often given this way. A thousand of these make one Bscf a day.",
+  "definition": "A rate of gas flow, written MMscf/d or MMcfd. The capacity of a gas plant is often given this way. A thousand of these make one billion cubic feet a day, written Bscf/d or Bcf/d.",
   "example": "Nigeria produced an average of 8,191.86 MMscf/d, or 8.19 Bscf/d, in June 2026.",
   "related": ["mmscf", "standard-cubic-foot", "daily-average"],
   "cites": [

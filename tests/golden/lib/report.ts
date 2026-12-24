@@ -17,8 +17,6 @@ export interface Report {
   pending: Map<string, number>;
   /** Cases whose expectation cannot be worked out from data/. */
   broken: string[];
-  /** Cases about figures that this assistant is not asked about. They are not graded. */
-  leftOut: string[];
 }
 
 export interface Thresholds {
@@ -74,17 +72,8 @@ export function onlyCategories(categories: Category[], only: Selection = {}): Ca
 
 export const defaultNow = '2026-12-23';
 
-/**
- * `facts` holds the figures that the assistant is asked about, and `everything` all of data/. A case
- * that only `everything` can answer is left out.
- */
-export function runCases(
-  categories: Category[],
-  ask: Ask,
-  facts: Facts,
-  everything: Facts = facts,
-): Report {
-  const report: Report = { results: [], pending: new Map(), broken: [], leftOut: [] };
+export function runCases(categories: Category[], ask: Ask, facts: Facts): Report {
+  const report: Report = { results: [], pending: new Map(), broken: [] };
   for (const { name: category, cases } of categories) {
     const active = cases.filter((item) => item.status === 'active');
     report.pending.set(category, cases.length - active.length);
@@ -99,13 +88,8 @@ export function runCases(
       }
       try {
         report.results.push({ category, item, ...grade(item, response, facts) });
-      } catch {
-        try {
-          grade(item, response, everything);
-          report.leftOut.push(item.id);
-        } catch (error) {
-          report.broken.push(`${item.id}: ${(error as Error).message}`);
-        }
+      } catch (error) {
+        report.broken.push(`${item.id}: ${(error as Error).message}`);
       }
     }
   }
@@ -117,7 +101,7 @@ const accuracy = (results: Result[]) => (results.length ? correct(results) / res
 const percent = (share: number) => `${(share * 100).toFixed(1)}%`;
 
 /** `show` is "all" or a category, and lists every wrong answer in it. */
-export function describeReport({ results, pending, leftOut }: Report, show?: string): string {
+export function describeReport({ results, pending }: Report, show?: string): string {
   if (!results.length) return 'No active golden cases.';
   const row = (name: string, own: Result[], waiting: number) =>
     name.padEnd(22) +
@@ -145,7 +129,6 @@ export function describeReport({ results, pending, leftOut }: Report, show?: str
       results,
       [...pending.values()].reduce((a, b) => a + b, 0),
     ),
-    ...(leftOut.length ? [`Left out, because they need other figures: ${leftOut.length}`] : []),
     '',
     `Silent wrong answers: ${silent.length}`,
     ...silent.map(describe),

@@ -1,6 +1,6 @@
 // What a question about the calendar asks for: a day, a month, or whatever comes next.
 import type { TaggedQuestion } from '../contract.ts';
-import { addDays } from '../../shared/calendar.ts';
+import { addDays } from '../../shared/freshness.ts';
 import { addMonths, daysInMonth, monthNames } from '../../shared/periods.ts';
 
 export interface AskedTime {
@@ -33,6 +33,10 @@ const wholeMonth = (month: string) => ({
   to: `${month}-${padded(daysInMonth(month))}`,
 });
 
+/** Beside one of these, "may" and "march" are months: "in May", "5 May", "by the end of March". */
+const besideMonth =
+  /^(in|of|on|by|for|from|to|until|till|before|after|since|this|next|last|and|or|20\d\d|\d{1,2}(st|nd|rd|th)?)$/;
+
 /** Every day and month that the question names, read as one that lies ahead. */
 export function timesNamed({ tokens }: TaggedQuestion, now: string): AskedTime[] {
   const word = (index: number) => tokens[index]?.text ?? '';
@@ -48,6 +52,9 @@ export function timesNamed({ tokens }: TaggedQuestion, now: string): AskedTime[]
       ];
     const name = monthNames.findIndex((name) => name.toLowerCase() === text);
     if (name < 0) return [];
+    // "We may file it late."
+    if (/^(may|march)$/.test(text) && ![word(index - 1), next].some((it) => besideMonth.test(it)))
+      return [];
     const year = [index + 1, index + 2].find((at) => /^20\d\d$/.test(word(at)));
     const month = year === undefined ? nextOf(name + 1, now) : `${word(year)}-${padded(name + 1)}`;
     const day = [index - 1, index - 2, index + 1].find(

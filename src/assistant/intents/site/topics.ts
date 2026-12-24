@@ -3,9 +3,9 @@
 import type { Context } from '../../contract.ts';
 import { fromQuotes, quotes } from '../../respond/quote.ts';
 import { newest } from '../../engine/index.ts';
-import { listOf, nameInText } from '../../respond/words.ts';
+import { nameInText } from '../../respond/words.ts';
 import { fitsTo, type Cue, type Said } from '../subject-words.ts';
-import { asView, siteBlock, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
+import { asView, siteBlock, citing, officialDocuments, type SiteReply } from './reply.ts';
 
 export interface SiteTopic extends Cue {
   /** The answer in one line. */
@@ -201,11 +201,11 @@ export const siteTopics: readonly SiteTopic[] = [
     title: 'The costs are planning allowances, except official fees and published prices',
     from: 'methods-business-routes/1-3',
     note: 'routeEstimates',
-    asks: ['cost estimate'],
-    test: /official|quote|estimate|accurate|reliable|real|exact|true|just|trust|sure|guess|come from|calculat/,
+    asks: ['cost estimate amount'],
+    test: /official|quot|estimate|accurate|reliable|real|exact|true|just|trust|sure|guess|come from|calculat/,
     knows:
-      'startup start up business route official quote real accurate reliable come calculate put exact true trust sure guess only got',
-    no: /^are\b.*\bquotes?\b/,
+      'startup start up business page route supplier official quote quotation take bank real accurate reliable come calculate put exact true trust sure guess only got',
+    no: /^are\b.*\bquot/,
   },
   {
     title:
@@ -271,7 +271,7 @@ export const fromTopics = (said: Said, ctx: Context): SiteReply[] =>
   fitsTo(siteTopics, said).map(({ entry, knows }) => {
     const { title, from, no, cites, note, about, isUnsaid = false } = entry;
     const named = [...fromQuotes(quotes(from, ctx)).cites, ...citing(cites?.split(' ') ?? [])];
-    const documents = named.length ? [] : mainSources(ctx);
+    const documents = named.length ? undefined : officialDocuments(ctx);
     return {
       knows: [knows],
       from,
@@ -280,14 +280,7 @@ export const fromTopics = (said: Said, ctx: Context): SiteReply[] =>
       isUnsaid,
       ...figureOf(about, ctx),
       before: note ? [siteBlock('In short', ctx.data.site.notes[note])] : [],
-      after: documents.length
-        ? [
-            siteBlock(
-              'Official documents',
-              `The main figures here come from ${listOf(publishersOf(documents, ctx))}. The sources listed with this answer are their files.`,
-            ),
-          ]
-        : [],
-      cites: named.length ? named : citing(documents),
+      after: documents ? [documents.block] : [],
+      cites: documents ? documents.cites : named,
     };
   });

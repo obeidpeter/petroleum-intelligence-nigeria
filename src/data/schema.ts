@@ -202,8 +202,11 @@ export const sourceSchema = z.strictObject({
   url,
   /** The page that lists this document and its later versions. */
   catalogue: optional(url),
-  /** The publication date in words. publishedOn is the same as a date, when there is one. */
-  published: text,
+  /**
+   * The date first, and in brackets what it is the date of: "6 July 2026 (PDF created)". A list of
+   * documents shows it on one line. publishedOn is the same day.
+   */
+  published: text.max(90, 'is too long: give the date, and put the rest in frequency or gaps'),
   publishedOn: optional(date),
   period: optional(text),
   geography: optional(text),
@@ -232,7 +235,11 @@ export const sourceSchema = z.strictObject({
     decidedOn: date,
   }),
   link: z.strictObject({
-    status: z.enum(['ok', 'dead', 'unreachable']),
+    /**
+     * by-hand: the publisher asks automated tools to stay out, so only a person can say whether the
+     * address works. checkedOn is then the day on which it was last opened.
+     */
+    status: z.enum(['ok', 'dead', 'unreachable', 'by-hand']),
     checkedOn: date,
     note: optional(text),
   }),
@@ -271,6 +278,19 @@ export const observationSchema = z
     { path: ['value'], error: 'does not fit the status; only an absent figure is null' },
   );
 
+/**
+ * What the publisher prints for a whole year in a report of its own, such as its annual report. That
+ * can differ from what the months give, and then the pages show both.
+ */
+export const annualFigureSchema = z.strictObject({
+  year: z.int().min(2000).max(2100),
+  /** The average of a rate, or the total of a volume, in the unit of the series. */
+  value: z.number().min(0),
+  source: id,
+  /** Where it stands: "Page 34, Table 23". */
+  locator: text,
+});
+
 export const seriesSchema = z.strictObject({
   id,
   name: text,
@@ -305,8 +325,16 @@ export const seriesSchema = z.strictObject({
     kpi: optional(z.boolean()),
     icon: optional(id),
   }),
-  /** How many days after the end of a month its figure usually appears. */
-  cadence: z.strictObject({ lagDays: count }),
+  /**
+   * How long after the end of a month its figure comes. `lagDays` needs several issues that show the
+   * delay. A publisher without a fixed day has `lookAfterDays`: the site then names no day, and only
+   * `npm run due` counts the days, to remind whoever looks after the data.
+   */
+  cadence: z.union(
+    [z.strictObject({ lagDays: count }), z.strictObject({ lookAfterDays: count })],
+    'needs either lagDays or lookAfterDays, as a whole number of days',
+  ),
+  annual: optional(z.array(annualFigureSchema).min(1)),
   observations: z.array(observationSchema),
 });
 
@@ -393,6 +421,9 @@ const choiceSchema = z.strictObject({
   start: z.array(id),
 });
 
+/** Names an option of a choice. */
+const optionSchema = z.strictObject({ choice: id, option: id });
+
 export const routeSchema = z.strictObject({
   id,
   name: text,
@@ -400,9 +431,15 @@ export const routeSchema = z.strictObject({
   tier: text,
   promise: text,
   sector,
-  /** What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all". */
-  atlasTarget: id,
-  /** The sum of the costs, in naira. Left out when the amount of a cost is not known. */
+  /**
+   * What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all".
+   * Several of them stand in a list, the closest to the business first.
+   */
+  atlasTarget: z.union([id, z.array(id).min(2)], 'is not an id or a list of two or more ids'),
+  /**
+   * The sum of the allowances and published prices, in naira. Fees set by law are not in it. Left
+   * out when the amount of such a cost is not known.
+   */
   startup: optional(amountRange),
   workingCapital: optional(amountRange),
   workingCapitalBasis: optional(text),
@@ -427,12 +464,45 @@ export const routeSchema = z.strictObject({
         source: optional(id),
         note: optional(text),
         /** The cost counts only when this option of a choice is picked. */
-        when: optional(z.strictObject({ choice: id, option: id })),
+        when: optional(optionSchema),
         /** The regulator asks for it only in some cases. The note says when. */
         optional: optional(z.literal(true)),
+        /** The permit whose text explains this fee, when the permit does not name the fee itself. */
+        step: optional(id),
       }),
     )
     .min(1),
+  /**
+   * Payments that the law ties to the licence, while no document says whether a business of this
+   * kind is charged. They are in no sum, and the page says so beside each one.
+   */
+  unconfirmed: optional(
+    z
+      .array(
+        z.strictObject({
+          id,
+          /** What is paid, in the middle of a sentence: "environmental remediation fund". */
+          name: text,
+          /** Who would charge it. */
+          authority: text,
+          /** What a full year comes to for one licence. */
+          yearly: z
+            .strictObject({
+              currency: z.enum(['NGN', 'USD']),
+              low: z.int().positive(),
+              high: z.int().positive(),
+            })
+            .refine(({ low, high }) => low <= high, 'the low amount is above the high amount'),
+          note: text,
+          /** It belongs to these options. Left out when it does not depend on a choice. */
+          when: optional(z.array(optionSchema).min(1)),
+          /** The page of this site that explains it. */
+          link: siteLink,
+          cites: z.array(cite).min(1),
+        }),
+      )
+      .min(1),
+  ),
   costNote: text,
   steps: z.array(z.strictObject({ id, title: text, text })).min(1),
   permits: z.array(
@@ -443,17 +513,29 @@ export const routeSchema = z.strictObject({
       text,
       /** The place of the permit in the sequence. */
       order: count,
+      /** A licence, permit or certificate that the business stands on. The page names it first. */
+      main: optional(z.literal(true)),
+      /** The step belongs to these options. Left out when it does not depend on a choice. */
+      when: optional(z.array(optionSchema).min(1)),
+      /** It is asked for only in some cases. The title or the text says when. */
+      optional: optional(z.literal(true)),
       validity: optional(text),
+      /** Events of the calendar that come with this permit, such as its renewal. */
+      dates: optional(z.array(id).min(1)),
       /** Where to apply. */
       apply: optional(url),
       fee: optional(feeRow),
       /** In place of "fee" when the class or the size decides which fee applies. */
       fees: optional(z.array(feeRow).min(2)),
+      /** The page of this site that has more on the step, such as another business. */
+      link: optional(siteLink),
       cites: z.array(cite).min(1),
     }),
   ),
   /** Plain reasons not to choose this route. */
   stopIf: optional(z.array(text).min(1)),
+  /** Events of the calendar that apply to whoever runs this business, whatever is picked. */
+  dates: optional(z.array(id).min(1)),
   sources: z.array(id).min(1),
   reviewedOn: date,
 });
@@ -468,6 +550,13 @@ export const feeRowSchema = z.strictObject({
   /** The amount as the schedule prints it. */
   printed: text,
   per: optional(text),
+  /**
+   * What each later year costs: this fee again, or the row that is paid in its place, such as the
+   * fee for a renewal. Left out when no document says that it is paid every year.
+   */
+  everyYear: optional(z.union([z.literal('same-fee'), feeRow])),
+  /** What the documents say about paying it again, when that is not once a year. */
+  again: optional(text),
   /** The page or section of the schedule. */
   locator: text,
   note: optional(text),
@@ -538,8 +627,29 @@ export const eventSchema = z
     date: optional(date),
     /** The last day of an event that takes several. */
     endDate: optional(date),
-    /** The day of an event that comes round every year. */
-    yearly: optional(dayOfYear),
+    /**
+     * The day of an event that comes round every year. A rule that counts days has the number of
+     * the day instead: the 90th is 31 March, and 30 March in a leap year.
+     */
+    yearly: optional(
+      z.union(
+        [dayOfYear, z.strictObject({ day: z.int().min(1).max(365) })],
+        'is not a day of the year (MM-DD), or its number from 1 to 365 as { "day": 90 }',
+      ),
+    ),
+    /**
+     * The day of an event that comes round every quarter: 30 is its 30th day, and -30 is the day
+     * that is 30 days before the next quarter begins.
+     */
+    quarterly: optional(
+      z.strictObject({
+        day: z
+          .int()
+          .min(-30)
+          .max(30)
+          .refine((day) => day !== 0, 'counts from 1, or back from -1'),
+      }),
+    ),
     /** The day of an event that comes round every month. A shorter month has it on its last day. */
     monthly: optional(z.strictObject({ day: z.int().min(1).max(31) })),
     /** With "before", the last safe day is the day before the date. */
@@ -548,6 +658,16 @@ export const eventSchema = z
     rule: optional(text),
     /** Who has to act. */
     appliesTo: optional(text),
+    /** The sections of the guide that explain the rule, the closest one first. */
+    guide: optional(z.array(id).min(1)),
+    /** The licensing round that the date belongs to, as its blocks name it. */
+    round: optional(text),
+    /**
+     * What a company does on this date or by it. When several dates of a round have the same task,
+     * it begins on the first of them and ends on the last. To renew has nothing to do with a round:
+     * a permit, a licence or a certificate runs out.
+     */
+    task: optional(z.enum(['apply', 'bid', 'renew'])),
     certainty: z.enum(['confirmed', 'expected']),
     text,
     /** Rows of fee tables that the event speaks of. */
@@ -555,18 +675,28 @@ export const eventSchema = z
     cites: z.array(cite).min(1),
     reviewedOn: date,
   })
-  .refine((event) => event.date ?? event.yearly ?? event.monthly ?? event.rule, {
-    path: ['date'],
-    error: 'needs a date, a day of the year or the month, or a rule',
-  })
   .refine(
-    ({ date, yearly, monthly }) =>
-      [date, yearly, monthly].filter((item) => item !== undefined).length < 2,
-    { path: ['date'], error: 'takes the place of "yearly" and "monthly"; keep only one of them' },
+    ({ date, yearly, quarterly, monthly, rule }) => date ?? yearly ?? quarterly ?? monthly ?? rule,
+    {
+      path: ['date'],
+      error: 'needs a date, a day of the year, the quarter or the month, or a rule',
+    },
+  )
+  .refine(
+    ({ date, yearly, quarterly, monthly }) =>
+      [date, yearly, quarterly, monthly].filter((item) => item !== undefined).length < 2,
+    {
+      path: ['date'],
+      error: 'takes the place of "yearly", "quarterly" and "monthly"; keep only one of them',
+    },
   )
   .refine(({ date, endDate }) => endDate === undefined || (date !== undefined && date <= endDate), {
     path: ['endDate'],
     error: 'needs a date, and is not before it',
+  })
+  .refine(({ task, round }) => !task || (task === 'renew') === (round === undefined), {
+    path: ['task'],
+    error: 'needs the round that it belongs to, and "renew" belongs to none',
   });
 
 export const blockSchema = z.strictObject({
@@ -624,11 +754,21 @@ export const tableSchema = z
           unit: optional(text),
           /** The figures repeat this series, so its source and its files count for them. */
           series: optional(id),
+          /**
+           * The releases that this column is from, when it is not from that of the table alone. A
+           * column that the site works out from two of them names both.
+           */
+          releases: optional(z.array(id).min(1)),
         }),
       )
       .min(2),
     /** Null where the source gives no figure. */
     rows: z.array(z.array(z.union([text, z.number(), z.null()]))).min(1),
+    /**
+     * Set when the last row is the total of the rows above it, or the whole year of these months:
+     * averages weighted by the days in each month, and percentages worked out from the averages.
+     */
+    lastRow: optional(z.enum(['total', 'year'])),
     checkedOn: date,
   })
   .refine(({ asOf, covers }) => (asOf === undefined) !== (covers === undefined), {
@@ -672,6 +812,60 @@ export const changeSchema = z
     error: 'does not start with the date of the change',
   });
 
+/** A line in map units: the first point, then the steps to the others, "2741-6372 5-3 12 8". */
+const mapLine = z.string().regex(/^-?\d+(?: \d+|-\d+)+$/, 'is not a line');
+const mapPoint = z.tuple([z.int(), z.int()]);
+
+/**
+ * What lies under the marks of the map: the states, the land round the country and the distances
+ * from the coast. `npm run ground` makes it; nobody edits it. A map unit is a small part of a degree
+ * of latitude, x runs to the right and y down.
+ */
+export const groundSchema = z.strictObject({
+  credit: text,
+  madeFrom: z
+    .array(
+      z.strictObject({
+        source: id,
+        /** The file that the publisher or the package offers. */
+        file: text,
+        sha256: z.string().regex(/^[0-9a-f]{64}$/, 'is not a SHA-256 checksum'),
+        /** What was taken from it, and what was changed. */
+        use: text,
+      }),
+    )
+    .min(1),
+  /** The latitude at which the map is true to scale. */
+  parallel: z.number(),
+  unitsPerDegree: count,
+  states: z.array(
+    z.strictObject({
+      id,
+      /** In square map units. The names of large states are written first. */
+      area: count,
+      /** Where the name of the state has the most room. */
+      at: mapPoint,
+      /** The closed lines round the state, each from arcs. -1 is arc 0 from its end to its start. */
+      border: z.array(z.array(z.int()).min(1)).min(1),
+    }),
+  ),
+  arcs: z.array(mapLine),
+  /** The land outside the country. It runs on under the states, which are drawn over it. */
+  beyond: z.array(mapLine),
+  /** Between other countries. */
+  borders: z.array(mapLine),
+  /** Everything up to so many kilometres from the coast, with the land behind it. */
+  sea: z.array(z.strictObject({ km: count, outline: mapLine })),
+  names: z.array(
+    z.strictObject({
+      name: text,
+      kind: z.enum(['country', 'water']),
+      /** Where the name may stand. The first place with room is taken. */
+      at: z.array(mapPoint).min(1),
+    }),
+  ),
+});
+
 // ---------- Where the files are ----------
 
 /** Folders of data/ that hold one record per file. The name of the file is the id. */
@@ -700,9 +894,11 @@ export type State = z.infer<typeof stateSchema>;
 export type Layer = z.infer<typeof layerSchema>;
 export type Boundary = z.infer<typeof boundarySchema>;
 export type Boundaries = z.infer<typeof boundariesSchema>;
+export type Ground = z.infer<typeof groundSchema>;
 export type Source = z.infer<typeof sourceSchema>;
 export type Release = z.infer<typeof releaseSchema>;
 export type Observation = z.infer<typeof observationSchema>;
+export type AnnualFigure = z.infer<typeof annualFigureSchema>;
 export type Series = z.infer<typeof seriesSchema>;
 export type Asset = z.infer<typeof assetSchema>;
 export type Route = z.infer<typeof routeSchema>;
@@ -726,4 +922,5 @@ export interface Data extends Records {
   site: Site;
   boundary: Boundary;
   boundaries: Boundaries;
+  ground: Ground;
 }

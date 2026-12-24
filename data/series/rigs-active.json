@@ -21,7 +21,7 @@
   "method": "NUPRC prints one count for each month and does not say on which day it was taken. It does not define “active” either. The rigs it lists as active are drilling, completing, logging or working over wells. This is the count to compare over time.",
   "partOf": "rigs-total",
   "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 30 },
-  "cadence": { "lagDays": 90 },
+  "cadence": { "lookAfterDays": 90 },
   "observations": [
     { "period": "2024-01", "value": 29, "status": "reported", "release": "nuprc-rigs-2024-12" },
     { "period": "2024-02", "value": 30, "status": "reported", "release": "nuprc-rigs-2024-12" },
@@ -54,14 +54,14 @@
     {
       "period": "2025-11",
       "value": null,
-      "status": "not_yet_published",
-      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+      "status": "missing",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count."
     },
     {
       "period": "2025-12",
       "value": null,
-      "status": "not_yet_published",
-      "note": "NUPRC prints a zero in every column for this month, so there is no count yet."
+      "status": "missing",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count."
     },
     { "period": "2026-01", "value": 40, "status": "reported", "release": "nuprc-rigs-2026-03" },
     {

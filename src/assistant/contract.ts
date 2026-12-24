@@ -1,8 +1,6 @@
 // The contract of the assistant. The first part is the response, which the page shows and the golden
 // suite in tests/golden grades. The second part is what taggers, calculations and intents hand to
 // each other. This file holds types only. docs/assistant.md explains how the parts work together.
-//
-// The first assistant in legacy/ returns the Answer type from src/shared/types.ts instead.
 import type { NamedKindId } from '../shared/kinds.ts';
 import type { Measure } from '../shared/measures.ts';
 import type { SiteData } from '../shared/types.ts';
@@ -241,8 +239,11 @@ export interface MeasureValue {
 
 /** engine/months.ts turns a period into months for a given measure. */
 export type PeriodValue =
-  /** "latest", "current", "now": the latest published month, whichever that is. */
-  | { form: 'latest' }
+  /**
+   * "latest", "current", "now": the latest published month, whichever that is. `shared` is set for
+   * "the latest month for which both are available", which is one month for several figures.
+   */
+  | { form: 'latest'; shared?: true }
   /**
    * So many months before the latest published one: 1 for "the latest month and the month before",
    * 12 for "up from the same month last year".
@@ -491,6 +492,8 @@ export interface IntentModule {
   score(question: TaggedQuestion, ctx: Context): Score | null;
   /** Null when it cannot reply after all. Then the next intent is asked. */
   run(question: TaggedQuestion, ctx: Context): Draft | null;
+  /** It is asked only when no other intent has an answer. */
+  speaksLast?: boolean;
 }
 
 /** What an intent hands to respond/, which checks it and makes the response. */

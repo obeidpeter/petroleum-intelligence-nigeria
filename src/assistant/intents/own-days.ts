@@ -1,7 +1,9 @@
 // What a day of the visitor means for a deadline. "Issued on 5 August" is no day to send something:
 // it is the start of a licence. "The return for November" is about a month that is over, and "filed
 // on 16 December" says when it was sent.
-import { addDays, daysBetween, nextDates } from '../../shared/calendar.ts';
+import { nextDates } from '../../shared/calendar.ts';
+import { addDays } from '../../shared/freshness.ts';
+import { daysBetween } from '../../shared/format.ts';
 import { formatDate, formatCount } from '../../shared/format.ts';
 import { addMonths, daysInMonth, formatPeriod, monthsBetween } from '../../shared/periods.ts';
 import type { Entity } from '../../shared/types.ts';

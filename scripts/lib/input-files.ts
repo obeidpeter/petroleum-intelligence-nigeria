@@ -29,7 +29,17 @@ export function mediaTypeOf(bytes: Buffer): string {
   if (/^\s*[{[]/.test(start)) return 'application/json';
   if (/^(ï»¿)?\s*(<\?xml[^>]*>\s*|<!--.*?-->\s*)*<(!doctype html|html|head)\b/is.test(start))
     return 'text/html';
-  return start.includes('\0') ? 'application/octet-stream' : 'text/plain';
+  if (start.includes('\0')) return 'application/octet-stream';
+  return isCsv(start) ? 'text/csv' : 'text/plain';
+}
+
+/** Every whole line has as many commas as the first. One in quotes belongs to its cell. */
+function isCsv(start: string): boolean {
+  const lines = start.split('\n').slice(0, -1);
+  const [first = 0, ...others] = lines.map(
+    (line) => line.replace(/"[^"]*"/g, '').split(',').length,
+  );
+  return first > 1 && others.length > 0 && others.every((cells) => cells === first);
 }
 
 /** Reads a file and refuses one that is empty, cut off or a web page under another name. */

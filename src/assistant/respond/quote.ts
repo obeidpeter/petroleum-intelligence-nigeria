@@ -139,6 +139,9 @@ export function answerFrom(from: string, frame: Frame, ctx: Context): Draft | nu
 
 type Found = (Pick<Quote, 'label' | 'text' | 'cites'> & { apply?: string | undefined }) | undefined;
 
+/** "2024", "January 2016 to May 2026", but not "2026 licensing round" or "Boundaries of 2022". */
+const years = /^(?:[A-Z][a-z]+ )?(?:to [A-Z][a-z]+ )?\d{4}(?: to (?:[A-Z][a-z]+ )?\d{4})?(?:,|$)/;
+
 const readers = {
   guide(id: string, part: string | undefined, { data }: Context): Found {
     const section = byId(data.guide, id);
@@ -175,8 +178,7 @@ const readers = {
     return (
       source && {
         label: 'Document',
-        // The period of a page that is not about certain years is "Current official directory".
-        text: `${source.title}.${/\d{4}/.test(source.period ?? '') ? ` It covers ${source.period}.` : ''}`,
+        text: `${source.title}.${years.test(source.period ?? '') ? ` It covers ${source.period}.` : ''}`,
         cites: [{ source: id }],
       }
     );

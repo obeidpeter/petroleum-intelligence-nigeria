@@ -1,0 +1,45 @@
+/* The kind and the status stand between the name and what the facility is. */
+.assets-kind {
+  font-weight: 600;
+}
+.assets-more {
+  display: block;
+  color: var(--ink-2);
+}
+.assets-side-more {
+  margin-top: var(--s2);
+}
+.assets-block {
+  margin-bottom: var(--s2);
+}
+.assets-all {
+  margin-top: var(--s2);
+}
+.assets-all a,
+.assets-side-more a {
+  display: inline-block;
+  padding-block: 4px;
+}
+.assets-more a {
+  padding-block: 4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .assets-alone a {
+    padding-block: 14px;
+  }
+  .assets-all a,
+  .assets-side-more a {
+    padding-block: 12px;
+  }
+}
+/* The link to the page of the source stands below the one to the document. */
+@media (pointer: coarse) {
+  .assets-evidence .table-below a {
+    padding-block: 4px 14px;
+  }
+}
+@media (max-width: 44.999em) {
+  .assets-evidence .table-below a {
+    padding-block: 4px 22px;
+  }
+}

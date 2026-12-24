@@ -50,6 +50,9 @@ export const freePhrases: readonly string[] = [
   // "How much cooking gas came from domestic plants", "according to the Central Bank"
   '(used) came|comes|come from (used)',
   '(used) deliver|delivered|provide|provided',
+  '(used) alone|itself|themselves',
+  '(used) by itself|themselves',
+  '(used) on its|their own',
   // "Percentage points"
   '(used) points',
   '(used) in|on the|our record|records',
@@ -83,6 +86,7 @@ export const freePhrases: readonly string[] = [
   '(used) total (used)',
   '(figure) that|which? you hold|have|show|publish|keep',
   '(figure) that|which? you have got|gotten? (end)',
+  'if you have|got|hold them|it|any|one (end)',
   '(figure) that|which? the|this site has|holds|shows|publishes',
   'on|from|in this|your|the site|website|page|database|dataset|data|records',
 
@@ -126,7 +130,7 @@ export const openingPhrases: readonly string[] = [
   'look at|up',
   'export|download|print|draft|write|prepare|create|make|generate|compile me|us? a|an|the',
   'summarise|summarize (word)',
-  'one? short|quick|brief|simple|line? briefing|brief|note|summary|sentence|paragraph|report on|about|of|for',
+  'one|a|an|the? short|quick|brief|simple|line? briefing|brief|note|summary|overview|sentence|paragraph|report on|about|of|for',
   'just? a|one? quick|small|simple|short one|question|favour|favor|check|request',
   'one|a question|favour|favor (end)',
   'my question is',

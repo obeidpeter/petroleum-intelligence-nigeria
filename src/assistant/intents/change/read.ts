@@ -56,6 +56,16 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
   const read = periods.map((span) => timeOf(q, span, base));
   const times = [...new Map(read.map((time) => [time.months.join(), time])).values()];
   const [first, second, third] = times;
+  // "Down since 2021, and in 2025": all the months since then are no side to set 2025 against.
+  const isInside = times.some(
+    ({ opening, months, isMonth }) =>
+      opening === 'since' &&
+      !isMonth &&
+      times.some(
+        (time) => time.months !== months && time.months.every((it) => months.includes(it)),
+      ),
+  );
+  if (isInside) return undefined;
 
   const difference = find('difference')?.value;
   const mean = find('mean');

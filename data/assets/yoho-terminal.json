@@ -4,7 +4,7 @@
   "aliases": ["Yoho FSO", "Yoho oil terminal", "Yoho export terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Eastern Niger Delta, offshore, off Akwa Ibom",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "locality",

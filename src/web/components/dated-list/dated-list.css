@@ -1,0 +1,131 @@
+.dated-list {
+  border-top: 1px solid var(--ink);
+}
+.dated-list > li {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  gap: 0 var(--s4);
+  padding-block: 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.dated-list > li:last-child {
+  border-bottom-color: var(--ink);
+}
+.dated-list-when {
+  font-variant-numeric: tabular-nums;
+}
+/* a narrow column breaks the line between two dates, and inside one only when it has no room */
+.dated-list-date {
+  display: inline-block;
+}
+.dated-list-time {
+  display: block;
+}
+.dated-list-entry {
+  max-width: var(--measure);
+}
+/* where a text follows, the title has to stand out from it */
+.dated-list-name {
+  font-weight: 600;
+}
+.dated-list-away,
+.dated-list-who,
+.dated-list-rule,
+.dated-list-about,
+.dated-list-links {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+.dated-list-rule,
+.dated-list-about {
+  color: var(--ink-2);
+}
+.dated-list-late {
+  font-weight: 600;
+}
+.dated-list-note {
+  padding-block: 2px 4px;
+}
+/* The rule above belongs to the entry before, so this one lies over it. */
+.dated-list > .dated-list-important {
+  position: relative;
+  margin-top: -1px;
+  border-block: 2px solid var(--ink);
+}
+.dated-list-important .dated-list-when,
+.dated-list-important .dated-list-title {
+  font-weight: 600;
+}
+.dated-list-title > a,
+.dated-list-about a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.dated-list-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+}
+.dated-list-links a {
+  display: inline-block;
+  padding-block: 3px;
+}
+
+/* in the margin the date stands above the entry */
+.side .dated-list {
+  margin-top: var(--s2);
+  border-top: 0;
+}
+/* the letters are smaller there, so a line needs more room for a finger */
+@media (max-width: 44.999em), (pointer: coarse) {
+  .side .dated-list-title > a {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
+.side .dated-list > li {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 8px;
+}
+.side .dated-list-when {
+  font-weight: 600;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .dated-list-title > a,
+  .dated-list-about a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .dated-list-links {
+    margin-block: -7px;
+  }
+  .dated-list-links a {
+    padding-block: 13px;
+  }
+}
+@media (max-width: 44.999em) {
+  .dated-list > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dated-list-when {
+    font-weight: 600;
+  }
+  .dated-list-time {
+    display: inline;
+  }
+  .dated-list-time::before {
+    content: ', ';
+  }
+}
+@media print {
+  .dated-list-about a {
+    display: inline;
+  }
+  .dated-list-file {
+    display: none;
+  }
+  .dated-list > li {
+    break-inside: avoid;
+  }
+}

@@ -4,7 +4,7 @@
   "aliases": ["Bonga terminal", "Bonga floating production vessel", "Bonga oil terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -16,7 +16,7 @@
   "operator": "Shell Nigeria Exploration and Production Company",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "The floating production, storage and offloading vessel at the Bonga field in OML 118, operated by Shell Nigeria Exploration and Production Company. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "description": "The Bonga field’s floating production, storage and offloading vessel in OML 118, operated by Shell Nigeria Exploration and Production Company. NUPRC’s monthly output table shows output for every month from January to November 2026.",
   "evidence": [
     {
       "source": "oil",

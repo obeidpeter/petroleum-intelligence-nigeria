@@ -4,7 +4,7 @@
   "aliases": ["Omotosho II", "Omotosho 2", "Omotosho NIPP", "Omotosho Generation Company"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Omotosho, Ondo",
+  "geography": "Omotosho, Ondo State",
   "states": ["ondo"],
   "offshore": false,
   "precision": "locality",

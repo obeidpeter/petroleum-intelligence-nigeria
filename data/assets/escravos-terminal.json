@@ -4,7 +4,7 @@
   "aliases": ["Escravos terminal", "Escravos export terminal", "Escravos crude oil terminal"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Escravos area, Delta",
+  "geography": "Escravos area, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

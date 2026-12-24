@@ -316,6 +316,7 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'how many times did we pass opec quota this year',
       'What was the production ceiling in August?',
       'how many times did we exceed the quota',
+      'Are we meeting the OPEC quota now?',
     ],
   },
   'flaring-detail': {
@@ -739,6 +740,9 @@ export const covered: Readonly<Record<string, readonly string[]>> = {
     'What is crude oil theft?',
     'What is an OPEC quota?',
     'What is OPEC quota for Nigeria?',
+    "What is Nigeria's current OPEC quota?",
+    "what is Nigeria's OPEC quota now",
+    'latest opec quota for nigeria',
     'Does the OPEC quota include condensate?',
     'What are proven reserves?',
     'diffrence between reserves and contingent resources',

@@ -291,7 +291,7 @@ export const fees = [
   ask('How much is the lubricant import licence processing fee?', lube, ['US$1,000'], {
     amounts: nmdpra('second-6-6-processing'),
   }),
-  ask('how much be decommissioning plan for filling station', station, ['as required'], {
+  ask('how much be decommissioning plan for filling station', station, ['as per requirement'], {
     amounts: nmdpra('fourth-4-5-downstream'),
   }),
   // 100,000 + 3 x 50,000.
@@ -341,13 +341,17 @@ export const renewals = [
     'One or two years',
   ]),
   ask('How long is an NMDPRA service permit valid?', '', ['one year', '30 days']),
+  ask('how long is a service permit valid', '', ['OGISP', 'MDOGISP', 'one year']),
   ask('Do I renew my OGISP every year?', '', ['one year']),
   ask('how long does ogisp last', '', ['one year']),
   ask('validity of MDOGISP', '', ['one year']),
   ask('How long is the MISTDO certificate valid?', '', ['two years']),
   ask('When should I apply to renew my filling station licence?', station, ['30 days']),
   ask('what happens if i renew my station licence late', station, ['31 March']),
-  ask('How long does the NCEC certificate last?', '', ['One or two years']),
+  ask('How long does the NCEC certificate last?', '', [
+    'Two years for manufacturing',
+    'One year for',
+  ]),
   ask('Is the lubricant licence paid every year?', lube, ['31 December']),
   ask('Yearly costs of a lubricants distribution licence', lube, ['31 December']),
   ask('Do I have to register with the data protection commission every year?', '', [
@@ -563,7 +567,7 @@ export const conditions = [
   ask('distance between two filling stations', station, ['no distance']),
   ask('Do I need insurance for a tanker business', haulage, ['insurance broker']),
   ask('is the licence for a gas plant different from the one for a gas shop', shop, [
-    'separate approval pathway',
+    'separate approvals',
   ]),
 ];
 
@@ -606,7 +610,7 @@ export const steps = [
   ask('Who should I sell calibration services to?', testing, ['Filling stations']),
   ask('What equipment for petrol tanker business', haulage, ['spill kit']),
   ask('How do I make sure a gas shop is safe?', shop, ['fire']),
-  ask('what must be ready before I launch a gas shop', shop, ['written']),
+  ask('what must be ready before I launch a gas shop', shop, ['in writing']),
   ask('is lpg distribution risky', shop, ['Do not start']),
 ];
 

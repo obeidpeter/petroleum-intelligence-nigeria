@@ -2,9 +2,7 @@
 
 `answer(data, question, { now, role, onError })` in `src/assistant/index.ts` answers one question from the records in `data/`. It calls no service, reads no clock and changes nothing, so the same input always gives the same answer. A mistake in the code is thrown, unless `onError` is given: then it is reported there and the visitor gets a refusal.
 
-The site still uses the first assistant, in `src/assistant/legacy/`. This page is about the one that replaces it.
-
-**The one rule.** Never show a figure for another question than the one asked. A refusal or a question back is always better.
+**The one rule.** Never show a figure for another question than the one asked. A refusal or a question back is always better. When the only words left over are ordinary ones that cannot change what is meant, the reply is given and says first which words were not understood, see [Word accounting](#word-accounting).
 
 ## From a question to an answer
 
@@ -49,7 +47,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                             |
 | `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                   |
 | `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                           |
-| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                         |
+| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot. Also the glossary's rounded factors    |
 | `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both         |
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                        |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                               |
@@ -63,7 +61,8 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `src/shared/asset-words.ts`                            | How the status and the capacity of a map record are written                                             |
 | `intents/own-days.ts`, `time-range.ts`                 | What a day of the visitor means for a deadline, and a stretch of days such as "next week"               |
 | `intents/asides.ts`                                    | Remarks beside a question, such as "asking for a friend", see [Remarks](#remarks-beside-a-question)     |
-| `intents/left-over.ts`                                 | For `known/` and `worked/`: whether a word is left that would make it another question                  |
+| `intents/left-over.ts`                                 | For the tables and `worked/`: whether a word is left that would make it another question                |
+| `intents/rows.ts`                                      | How a row of `known/` or `about/` finds its question and its sentence                                   |
 | `intents/phrases.ts`                                   | Phrases that no tagger takes, such as "who runs" or "on land"                                           |
 | `intents/business.ts`                                  | Which business route a question means, and what its other words have in common with the records         |
 
@@ -76,6 +75,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Official figures that differ                                        | `intents/reconciliation/`                                     | 90       |
 | Several measures in one reply                                       | `intents/several/`                                            | 75       |
 | Shares, derived measures and other units                            | `intents/share/`                                              | 70       |
+| When a figure first or last did something                           | `intents/occasions/`                                          | 68       |
 | Comparison of months, change and trend                              | `intents/change/`                                             | 67       |
 | Several months of one measure: list, highest, ranks, average, total | `intents/calculation/`                                        | 65       |
 | Fees worked out for the size or the sum in the question             | `intents/worked/`                                             | 61       |
@@ -88,11 +88,13 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Business routes: penalties, conditions, "can I"                     | `intents/rules/`                                              | 43       |
 | Business routes: how to start, permits, how long they last, steps   | `intents/routes/`                                             | 42       |
 | Business routes: official fees, cost to start, quotes               | `intents/fees/`                                               | 41       |
+| Questions about the site that one sentence of it answers            | `intents/about/`                                              | 40       |
 | The calendar and the state of the licensing round                   | `intents/calendar/`                                           | 36       |
 | Guide, blocks and tables, and events by the words of their text     | `intents/content/`                                            | 35       |
 | Glossary                                                            | `intents/glossary/`                                           | 30       |
 | Business routes: any other sentence that has the words              | `intents/wording/`                                            | 25       |
 | Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |
+| Questions in everyday words, only when nobody else has an answer    | `intents/checks/`                                             | 1        |
 | Every form of time: quarters, years, spans, "last three months"     | `taggers/periods/`                                            |          |
 | Words that ask for a calculation, other units, greetings            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
@@ -115,6 +117,8 @@ Four rules settle the cases where two modules want the same question. A new inte
 - **A word that was only found in a record comes after one that was understood.** A list of the map with a condition such as "whose record names LPG" is `likely`. Without a kind of facility there is no list: "how many blocks are in Bayelsa" does not ask for a power station near some block.
 - **"This site does not have that" comes last.** A subject is missing only when no intent has an answer for all of the question. "How much is a fuel tanker" has the words of a fuel price, and it is a cost of a business route. This is safe because an answer that leaves a word out is stopped, and the refusal comes next.
 - **Common words name nothing.** "Oil", "gas" and "licence" stand in every text, so they do not tell which one is meant. `telling` in `intents/passages.ts` is the limit.
+
+**One that waits.** `intents/checks/` has the same kind of table as `known/`, and `speaksLast`. `arbitrate()` asks it only when no other intent has an answer, so a new row there takes nothing away from the others. When it has nothing either, the refusal of the others stands.
 
 ### Agreed between modules
 
@@ -306,6 +310,7 @@ The site has figures for months. Everything that `taggers/periods/` reads is one
 | "June"                                                        | The most recent June that is over. Several months without a year lie in one year, if they can                         |
 | "last month", "last quarter", "last year"                     | The one before the one that is running today, whether published or not                                                |
 | "latest", "now"                                               | The latest published month                                                                                            |
+| "the latest month for which both are available"               | The latest month in which every figure of the question is published                                                   |
 | "the month before", "a year earlier"                          | Counted from the other time in the question, or from the latest month in "up from a year earlier". Otherwise `unread` |
 | "the last three months", "the past year"                      | The last three or twelve published months                                                                             |
 | "so far this year"                                            | January to the last month that is over                                                                                |
@@ -319,6 +324,12 @@ The site has figures for months. Everything that `taggers/periods/` reads is one
 The folder reads in three steps. `line.ts` writes the question as a line of items, such as `last N3 month`. `rules.ts` has the patterns that turn items into times. `years.ts` finds the year of each month that has none. Months are numbers in there, and become `PeriodValue` at the end.
 
 What no rule reads is left to the word accounting, which stops every figure at an unused word of time. So a phrase that is missing leads to a refusal and not to a wrong month. "By June" is left to it on purpose: it can mean until June or in June.
+
+### Crude oil before 2024
+
+NUPRC's own monthly figures begin in January 2024 here, and those of the Central Bank in January 2021. `taggers/older.ts` puts the older series in place of the newer one when a question about crude oil asks for a time before 2024, or for the lowest or highest month of all and that month is in the older series. The line on how the question was read says so. It is not done when the question names the publisher, asks for condensate as well, or counts months beyond a limit: the two series do not measure exactly the same.
+
+`respond/earlier.ts` adds "Not counted" as the first block of an answer whose question starts before the figures do: "lowest gas production since 2015" is answered from 2021 on, and the reply says which months it knows nothing about.
 
 ## Word accounting
 
@@ -337,7 +348,24 @@ Every other word stops the reply. Few words are free anywhere, such as "the" and
 - on a reply with figures: a measure in the query, a result, a `stat` or `calc` block, or a table with a column of numbers,
 - after another intent was stopped by a word.
 
+**An ordinary word left over.** "Condensate alone, September 2026" is clear, although nobody knows what "alone" does there. `account/doubt.ts` lets a reply with the score `certain` through when only words marked `free` in `lexicon/common-words.txt` are left. The first block then says "Not understood", with these words. A time, a calculation, a name, a number, "not", "why", a word of the trade and a word that nobody knows go on stopping the reply. Before you mark a word as free, think of the question in which it changes the answer.
+
 **Time words that are not about time.** "Start", "first" and "months" count as time only beside a date or a measure. In other places no tagger takes them, and an intent that is not about figures claims the ones it understands in `Score.words`: "start" in "how do I start an LPG business", "days" in "how many days does a permit take". Never claim a word that belongs to a date. For a reply about a measure, claiming an `unread` period is thrown as a mistake.
+
+### What the site has about a name
+
+A refusal can still help. When a question names one or two places, businesses, terms or dates of the calendar, `account/on-record.ts` puts what the site has about them below the refusal: "No exact answer was found, but the site has this about Kano". The kind stays `not_covered`, and `query` stays empty. A term is left out when the question is about a figure, because its definition would say nothing about it.
+
+### Pages with the words of the question
+
+`nearby()` in `account/nearby.ts` ends a refusal with up to three pages under "Pages here with words of your question". It compares the words of the question with the names and texts of the glossary, the guides, the calendar, the business routes, the map records and the tables. A rare word weighs more than a common one, and a name more than a word in the middle of a text. The best sentence stands beside the name of the page.
+
+- **It is no answer**, and the heading says so. The kind stays `not_covered`, and `query` stays empty.
+- **Beside a question for a figure, a sentence with a number is left out**, because the visitor would take that number for the answer. The name of the page and its link stay.
+- **Nothing is shown for another country, for goods on sale, or when only a small part of the question is found.**
+- The texts are prepared at the first refusal and not at the start of the worker.
+
+`nearby.test.ts` has examples. Of 73 refused practice questions whose answer is on the site and that got such a list, 43 had the right page in it.
 
 ### The closest texts
 
@@ -395,7 +423,7 @@ In a phrase, `|` stands between two forms, `~` is any ending of a word, and brac
 
 `intents/places/` reads a question in one of two ways.
 
-- **With the name of a record**, `request.ts` finds what is asked: place, status, operator, capacity or a date. Any other word has to stand in the record itself, and the sentence of the record with most of these words goes into the title. A word that stands nowhere gives the refusal "the record does not say", with the word in it. Every reply has the whole description of the record and all its sources.
+- **With the name of a record**, `request.ts` finds what is asked: place, status, operator, capacity or a date. Any other word has to stand in the record itself, and the sentence of the record with most of these words goes into the title. A word that stands nowhere gives a refusal with the title "what the record says", which names the word and shows the record. Every reply has the whole description of the record and all its sources.
 - **Without one**, `selection.ts` makes conditions of the words: a kind of facility, places, a status, a company, land or sea, and words that stand in the records, such as "LPG" or "OML 67". A word that no record has gives no list at all. Neither does a "not" or "except" that belongs to anything but a place or a status, because the list would then show the opposite.
 
 These rules keep a reply from saying more than the sources:
@@ -565,17 +593,20 @@ When an answer is wrong, look for the rule that is missing, not for the question
 
 ## Everyday sentences
 
-Many people ask in words that no record has: "how much petrol do we burn every day", "the regulator is silent about my application". There are four places for them. Take the first one that fits.
+Many people ask in words that no record has: "how much petrol do we burn every day", "the regulator is silent about my application". These are the places for them. Take the first one that fits.
 
 | Place                     | For                                                                               | Example                                              |
 | ------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
 | `lexicon/synonyms.ts`     | Words that mean the same in every question                                        | "wetin" for "what"                                   |
 | `lexicon/rewordings.ts`   | A sentence that asks for exactly the same as another one                          | "gas that left the country" becomes "gas exports"    |
 | `intents/known/table.ts`  | A question that one sentence of the site answers, though it has none of its words | "Can I start to build while I wait for the licence?" |
+| `intents/known/duties.ts` | The same for what the law asks of a company, a station or a community             | "Can my son, who is 16, help out at the forecourt?"  |
+| `intents/checks/table.ts` | The same for what people check before they act. It is asked after all others      | "Is bunkering a crime?"                              |
+| `intents/about/table.ts`  | The same for the site itself                                                      | "How should I reference your oil production table?"  |
 | `intents/worked/rates.ts` | A fee that follows from a size, a sum or a number of years in the question        | "Renewal for a station with 100,000 litres"          |
 
 - **A rewording changes what is asked for no one.** It may put words in another order or take away words that say nothing. "Is it true that production fell" stays a claim, so the reply says yes or no. The groups of a pattern keep their tokens, so a refusal still quotes the visitor.
-- **A row of `known/` says what is asked, and never what the answer is.** `says` is a part of the sentence in `data/`, and a test fails when the record has it no more. Each row has the words that must be there in `ask`, and in `not` those that make it another question. What is left over is checked by `left-over.ts`: a place, a body or a figure that the sentence does not speak of stops the reply.
+- **A row of a table says what is asked, and never what the answer is.** `says` is a part of the sentence in `data/`, and a test fails when the record has it no more. Each row has the words that must be there in `ask`, and in `not` those that make it another question. What is left over is checked by `left-over.ts`: a place, a body or a figure that the sentence does not speak of stops the reply, and the next row that fits is tried. `also` has words that may be there too, such as "my father has". `patterns.ts` has the lists that several rows share.
 - **A rate is read from the fee tables or from the sentence that states it.** No amount is written in the code. When a size is outside of the table, `work()` returns nothing. Above the highest step, the reply is the rule and no amount.
 - **The sentence must be an answer to this kind of question.** `demandOf()` in `intents/passages.ts` says what "how long", "how often", "how many people" or "when" needs in a sentence: a time, a count, a day. Without it a text with the same words is no answer. `lastsLong()` in `intents/rules/` does the same for how long a licence is valid.
 - **Try a new row with questions that only share its words**, and add these to `known.test.ts` or `everyday.test.ts` with what they must not say.
@@ -607,13 +638,26 @@ A message about danger goes before everything else. `data/topics/emergency.json`
 
 A new record of a known kind needs no code. [data.md](data.md#add-a-kind-of-record) has the steps for a new kind. The assistant finds its names and links its records from the entry in `src/shared/kinds.ts`. If people may mean another record by the same name, add the kind to the order in `intents/named.ts`. Then an intent has to use it: `intents/content/` for kinds that only have a text and a page.
 
+## How well it does with new questions
+
+On 24 December 2026 it got 120 questions that it had never seen. Their writers saw `data/` and nothing of the assistant. The rules were fixed before the first question was written, and two readers judged each answer.
+
+| Questions                         | Number | Right | Partly right | Refused | Wrong but looks right |
+| --------------------------------- | ------ | ----- | ------------ | ------- | --------------------- |
+| The site has the answer           | 91     | 23    | 15           | 53      | 0                     |
+| The site does not have the answer | 29     | 27    | 1            |         | 1                     |
+
+So it seldom misleads, and it refuses more than half of what the site could answer. A refusal lists the pages with the words of the question. 7 of the 27 right refusals said only that no answer was found, and not that the site does not have it.
+
+An earlier round with 130 other questions had 7 wrong answers and did not pass. Their causes were repaired before this one. The wrong answer of this round, and three replies about something else, were repaired after it. The other 116 replies have kept their titles, but the version in this repository has not been measured with new questions again. The questions of both rounds have been read since. They can help with repairs and cannot measure any more.
+
 ## Check a change
 
 ```
-npm run test:golden:new                                        # all questions, new assistant
-GOLDEN_INTENT=glossary npm run test:golden:new                 # those that belong to one intent
-GOLDEN_ONLY=points,derived npm run test:golden:new             # those in some files
-GOLDEN_ONLY=points GOLDEN_SHOW=all npm run test:golden:new     # with every wrong answer
+npm run test:golden                                        # all questions
+GOLDEN_INTENT=glossary npm run test:golden                 # those that belong to one intent
+GOLDEN_ONLY=points,derived npm run test:golden             # those in some files
+GOLDEN_ONLY=points GOLDEN_SHOW=all npm run test:golden     # with every wrong answer
 ```
 
 A module is finished when the questions that belong to its intent are 95% right, without a silent wrong answer. [tests/golden/README.md](../tests/golden/README.md) says which questions belong to which intent, and who changes the thresholds.
@@ -637,17 +681,17 @@ Measured with Node 22 on the build machine while other programs kept it busy, fo
 
 | Data                  | Preparing   | Golden questions, median | Slowest 5% from | Slowest | Hostile, median | Hostile, slowest |
 | --------------------- | ----------- | ------------------------ | --------------- | ------- | --------------- | ---------------- |
-| Today's records       | 19 to 44 ms | 2.0 ms                   | 4 ms            | 14 ms   | 9 ms            | 39 ms            |
+| Today's records       | 21 to 37 ms | 2.1 ms                   | 4.4 ms          | 14 ms   | 9 ms            | 13 ms            |
 | The large made-up set | 9 to 20 ms  | 1.4 ms                   | 2.7 ms          | 12 ms   | 5 ms            | 41 ms            |
 
-The aim is 5 ms for every question after the first. 11 to 18 of the 894 take longer. Some get a question back, and every option it offers is asked before it is shown. Others have two questions in one, and each is read on its own. The rest search the texts. At most six more questions and three ways to cut a message in two are tried, so that a long message cannot take long. Every intent gives its score for every question, so a new one costs a little everywhere.
+The aim is 5 ms for every question after the first. 25 of the 894 take longer. Some get a question back, and every option it offers is asked before it is shown. Others have two questions in one, and each is read on its own. The rest search the texts. At most six more questions and three ways to cut a message in two are tried, so that a long message cannot take long. Every intent gives its score for every question, so a new one costs a little everywhere.
 
-In a new process, preparing today's records takes 28 to 40 ms on the clock, and the aim is 40 ms. It happens once, with the first question after a start. That question then takes 70 to 80 ms more, the next ones 5 to 20 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern. The first question that needs a written text takes about 70 ms, because every text is read then. A question about a figure does not need one.
+In a new process, preparing today's records takes 28 to 40 ms on the clock, and the aim is 40 ms. It happens once, when the worker starts, so no page and no question waits for it. The first question then takes 70 to 80 ms, the next ones 5 to 20 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. So `mayMatch()` in `lexicon/anchors.ts` looks first for the words that a pattern cannot do without, and only about half of the patterns are compiled for one question. Put a cheap test before a large pattern. The first question that needs a written text takes about 70 ms, because every text is read then. A question about a figure does not need one. The first refusal prepares the texts for [its list of pages](#pages-with-the-words-of-the-question) and takes about 60 ms, once.
 
-Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
+The tests in `tests/limits/` stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
 
-**The code is much larger than it was meant to be.** The aim was 300 KB. It has 592 KB in the form of the worker, and 238 KB when compressed. The 32 folders of the modules have 2 to 25 KB each, 373 KB together, and what they share has 218 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
+**The code is much larger than it was meant to be.** The aim was 300 KB. It has 675 KB in the form of the worker, and 274 KB when compressed. The 35 folders of the modules have 2 to 42 KB each, 420 KB together, and what they share has 255 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
-The worker now shortens the names inside of functions (`minify` with `keepNames` in `scripts/lib/bundle.ts`). The names of the functions themselves stay in the error logs. Without this the assistant would have 725 KB. So a figure from before this change, such as the former limit of 610 KB, cannot be compared with one from today: in the same form, the assistant grew from 610 to 725 KB with the everyday sentences, the deadlines and the fees that are worked out.
+The worker shortens the names inside of functions (`minify` with `keepNames` in `scripts/lib/bundle.ts`). The names of the functions themselves stay in the error logs. Without this the assistant would have 831 KB.
 
-`size.test.ts` stops a little above what is reached: 600 KB for the whole, 21 KB for the folder of a module, and 25.5 KB for `intents/known/`, which is a table and grows by about 300 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `intents/known/table.ts` and `intents/business.ts` are the largest single files, with 23 and 17 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.
+`size.test.ts` stops a little above what is reached: 680 KB for the whole, 21 KB for the folder of a module, and 43 KB for `intents/known/`, which has the tables of questions and grows by about 350 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `lexicon/rewordings.ts` and `intents/known/table.ts` are the largest single files, with 26 and 23 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.

@@ -4,11 +4,11 @@
   "aliases": ["Sea Eagle", "Sea Eagle terminal", "EA FPSO", "Sea Eagle (EA)"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Western Niger Delta, offshore",
+  "geography": "Offshore, off Bayelsa State",
   "states": [],
   "offshore": true,
   "precision": "locality",
-  "precisionNote": "Placed at the vessel named EA in open data from 2014. A second open source puts the terminal about 4 km away.",
+  "precisionNote": "Placed at the vessel named EA in open data from 2014. The nearest coast is that of Bayelsa. A second open source puts the terminal about 4 km away.",
   "location": {
     "source": "nowri-ogim-subset",
     "method": "open-data-point"
@@ -26,8 +26,8 @@
       "locator": "Page 2, row SEA EAGLE (EA)"
     },
     {
-      "source": "renaissance-production",
-      "supports": "Renaissance lists one floating production, storage and offloading vessel, without naming it"
+      "source": "renaissance-about",
+      "supports": "The Sea Eagle vessel among the facilities that Renaissance manages"
     },
     {
       "source": "nuprc-supply-forecast-2025-h1",

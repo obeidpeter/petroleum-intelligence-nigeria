@@ -1,16 +1,10 @@
 {
   "id": "akk",
   "name": "Ajaokuta–Kaduna–Kano pipeline",
-  "aliases": [
-    "AKK",
-    "AKK pipeline",
-    "AKK gas pipeline",
-    "Ajaokuta-Kaduna-Kano pipeline",
-    "Ajaokuta-Kaduna-Kano"
-  ],
+  "aliases": ["AKK", "AKK pipeline", "AKK gas pipeline", "Ajaokuta-Kaduna-Kano"],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Kogi to Kano, through the FCT area and Kaduna",
+  "geography": "Kogi State to Kano State, through the Federal Capital Territory (FCT) and Kaduna State",
   "states": ["kogi", "fct", "kaduna", "kano"],
   "offshore": false,
   "precision": "corridor",
@@ -20,11 +14,11 @@
   },
   "point": [7.2, 9],
   "status": "not-stated",
-  "description": "A gas pipeline from Ajaokuta towards Kano. NNPC says that first gas reached Abuja on 14 December 2026 and expects deliveries to Kaduna and Kano in 2027, while NMDPRA’s fact sheet for November 2026 still counts the project as incomplete. No single status is given because the sections are at different stages.",
+  "description": "A gas pipeline from Ajaokuta to Kano whose sections are at different stages: NNPC says that first gas reached Abuja on 14 December 2026 and expects deliveries to Kaduna and Kano in 2027. For that reason this record gives no single status. NNPC also says that the main line to Kano has been completed, but the same release expects the whole pipeline to be completed in 2027. NMDPRA’s fact sheet for November 2026 counts the project as incomplete.",
   "evidence": [
     {
       "source": "nnpc-akk-first-gas",
-      "supports": "First gas in Abuja on 14 December 2026, and deliveries to Kaduna and Kano expected in 2027"
+      "supports": "First gas in Abuja on 14 December 2026, the completed main line, and the whole pipeline and deliveries to Kaduna and Kano expected in 2027"
     },
     {
       "source": "nmdpra-monthly-factsheet",

@@ -1,0 +1,111 @@
+.layer-shape {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+}
+.layer-shape > span {
+  min-width: 0;
+}
+.layer-shape-drawing {
+  flex: none;
+  align-self: flex-start;
+  width: 16px;
+  height: 16px;
+  margin-top: 0.2em;
+  margin-right: 7px;
+}
+/* the ring stands round the mark, which keeps its size */
+.layer-shape-large {
+  width: 24px;
+  height: 24px;
+  margin: calc(0.2em - 4px) 3px -4px -4px;
+}
+.layer-shape-sheet {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.layer-shape-full {
+  fill: currentColor;
+}
+.layer-shape-open {
+  fill: var(--paper);
+  stroke: currentColor;
+  stroke-linejoin: round;
+}
+.layer-shape-ring {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+}
+.layer-shape-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-dasharray: 4 2.4;
+}
+.layer-shape-production {
+  color: var(--production);
+}
+.layer-shape-gas {
+  color: var(--gas);
+}
+.layer-shape-pipelines {
+  color: var(--pipelines);
+}
+.layer-shape-fuels {
+  color: var(--fuels);
+}
+.layer-shape-power {
+  color: var(--power);
+}
+
+.layer-shape-count {
+  flex: none;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.layer-shape-legend li,
+.layer-shape-counts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.layer-shape-legend {
+  margin-top: var(--s3);
+  font-size: var(--t-note);
+  line-height: 1.35;
+}
+.layer-shape-legend li {
+  padding-block: 4px;
+}
+.layer-shape-legend .layer-shape-drawing {
+  margin-top: 1px;
+}
+.layer-shape-counts li {
+  padding-block: 5px;
+  border-bottom: 1px solid var(--rule);
+}
+.layer-shape-counts li:first-child {
+  border-top: 1px solid var(--rule);
+}
+.layer-shape-counts a {
+  display: inline-block;
+  padding-block: 5px;
+  margin-block: -5px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .layer-shape-counts li {
+    padding-block: 13px;
+  }
+  .layer-shape-counts a {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+}
+@media print {
+  .layer-shape-legend li,
+  .layer-shape-counts li {
+    break-inside: avoid;
+  }
+}

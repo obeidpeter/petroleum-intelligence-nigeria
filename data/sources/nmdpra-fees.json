@@ -6,9 +6,9 @@
   "publisherId": "nmdpra",
   "kind": "fees",
   "url": "https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule",
-  "published": "Live schedule checked 23 Dec 2026",
-  "gaps": "Use the official invoice for the specific classification. Excludes facility licensing and application preparation.",
-  "coverage": "General, major and specialised midstream and downstream service permit categories",
+  "published": "23 December 2026 (web page, as read)",
+  "gaps": "Fees of licences for facilities are not in it, nor the cost of preparing an application. The invoice of NMDPRA decides what a permit costs.",
+  "coverage": "Fees of service permits for midstream and downstream work, by category",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "aggregates",
@@ -17,5 +17,8 @@
     "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

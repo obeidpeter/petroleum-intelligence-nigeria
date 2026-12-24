@@ -173,7 +173,7 @@
       "kind": "answer",
       "intent": "asset",
       "entities": ["egbema-power-station-nipp"],
-      "mentions": ["conflict", "2024"]
+      "mentions": ["disagree", "2024"]
     },
     "note": "The company page and a later report disagree. Both must be shown."
   },

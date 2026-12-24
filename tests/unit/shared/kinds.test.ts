@@ -31,10 +31,10 @@ test('every record has a name, and a link that has an address', () => {
     for (const { id, names } of records) assert.ok(names[0]?.trim(), `${kind} ${id}`);
     const link = linkTo(kind, records[0]?.id ?? '');
     assert.equal(link === undefined, page === undefined);
-    if (link) assert.match(linkAddress(link), /^#/);
+    if (link) assert.match(linkAddress(link), /^\//);
   }
   assert.equal(linkTo('term', 'royalty'), 'glossary/royalty');
-  assert.equal(linkTo('event', 'filing-day'), 'calendar');
+  assert.equal(linkTo('event', 'filing-day'), 'calendar/filing-day');
   assert.equal(linkTo('topic', 'prices'), undefined);
   assert.equal(namedKinds.asset.isCommon, false);
 });

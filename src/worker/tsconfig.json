@@ -1,5 +1,6 @@
 {
-  // The worker, the assistant and shared code: no page and no Node globals.
+  // The worker, the assistant and shared code: no page and no Node globals. index.ts joins the worker
+  // with the pages, so only the tsconfig.json of the project checks it.
   "extends": "../../tsconfig.json",
   // The JSX settings are off because they would load Preact's types, and the page's with them.
   "compilerOptions": {
@@ -8,5 +9,6 @@
     "jsx": null,
     "jsxImportSource": null
   },
-  "include": [".", "../assistant", "../shared"]
+  "include": [".", "../assistant", "../shared"],
+  "exclude": ["index.ts"]
 }

@@ -4,7 +4,7 @@
   "aliases": ["not published", "unpublished"],
   "category": "data",
   "definition": "The publisher has not released a figure for that month. The month is left empty. It does not mean zero, and this site does not fill it with an estimate. A month is called missing instead when the publisher’s file covers it but gives no figure that can be used.",
-  "example": "The gas file of August 2026 has no figures for later months. In the rig statistics, November and December 2025 are printed as zeros, and the matching lists are empty, so this site treats them as not published.",
+  "example": "The gas file of August 2026 has no figures for later months. The rig statistics are another case: November and December 2025 are printed as zeros and later months have counts, so this site calls these two missing.",
   "related": ["reported-figure", "provisional-figure"],
   "cites": [
     {

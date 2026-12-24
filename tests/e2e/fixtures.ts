@@ -1,7 +1,21 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { exampleAddresses, type PageKind } from '../../scripts/lib/page-kinds.ts';
+import { today } from './site-data.ts';
 
-/** Every test fails if the page logs an error or throws, whatever else it checks. */
-export const test = base.extend<{ pageErrors: string[] }>({
+interface Fixtures {
+  /**
+   * Every test fails if the page logs an error or throws, whatever else it checks. A test that
+   * expects errors takes them out of this list.
+   */
+  pageErrors: string[];
+}
+
+export const test = base.extend<Fixtures>({
+  page: async ({ page }, use) => {
+    // Timers run as usual. The clock shows the day for which the worker writes the pages.
+    await page.clock.setFixedTime(new Date(`${today}T11:00:00Z`));
+    await use(page);
+  },
   pageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
@@ -16,7 +30,7 @@ export const test = base.extend<{ pageErrors: string[] }>({
   ],
 });
 
-export async function expectNoHorizontalOverflow(page: Page) {
+export async function expectNoSidewaysScrolling(page: Page) {
   const viewport = page.viewportSize();
   expect(viewport).not.toBeNull();
   // Compare with the configured width: a phone browser widens its own viewport to fit overflow.
@@ -26,15 +40,25 @@ export async function expectNoHorizontalOverflow(page: Page) {
   expect(width, 'page width').toBeLessThanOrEqual(viewport?.width ?? 0);
 }
 
-/** Matches text that starts with exactly these words. One name can be a part of another. */
-export const textStart = (words: string): RegExp =>
-  new RegExp(`^${words.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')}`);
+/** Resolves when every island near the screen has started, or has failed. */
+export const islandsAreReady = (page: Page) =>
+  expect(
+    page.locator('[data-island][data-when="now"]:not([data-ready]):not([data-failed])'),
+  ).toHaveCount(0);
 
-/** The button of one asset in the list next to the map. */
-export const directoryEntry = (page: Page, name: string) =>
-  page
-    .getByRole('region', { name: 'Asset directory' })
-    .getByRole('button')
-    .filter({ has: page.getByText(name, { exact: true }) });
+export interface PageType {
+  id: string;
+  /** One address for each pattern of the page that has any. */
+  examples: string[];
+}
+
+/** Every type of page. The ones for tests of the frame are among them, except the broken one. */
+export async function pageTypes(request: APIRequestContext): Promise<PageType[]> {
+  const response = await request.get('/__qa/pages');
+  const pages = (await response.json()) as PageKind[];
+  return pages
+    .filter(({ id }) => id !== 'faulty')
+    .map((page) => ({ id: page.id, examples: exampleAddresses(page) }));
+}
 
 export { expect };

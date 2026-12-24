@@ -65,7 +65,7 @@ test('every answer names a source and a page, and stands in one of the two inten
     if (kind !== 'answer') continue;
     assert.ok(citations.length, q);
     assert.ok(
-      links.some(({ href }) => href.startsWith('#')),
+      links.some(({ href }) => href.startsWith('/')),
       q,
     );
     assert.match(query.intent, /^(glossary|content)$/, q);

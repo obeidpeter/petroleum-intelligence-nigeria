@@ -4,7 +4,7 @@
   "aliases": ["Rainoil Oghara", "Rainoil Oghareki depot", "Rainoil Delta depot"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Oghareki, near Oghara, Delta",
+  "geography": "Oghareki, near Oghara, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",
@@ -16,7 +16,7 @@
   "point": [5.6481, 5.94928],
   "operator": "Rainoil",
   "status": "not-stated",
-  "description": "A Rainoil depot at Oghareki, near Oghara, for several petroleum products. It is one of three depots named on the company’s website. The page is undated, so it does not show how the depot is running today.",
+  "description": "A Rainoil depot at Oghareki, near Oghara, for several petroleum products. The company names it on its page about depots, which has no date and does not show how the depot is running today.",
   "evidence": [
     {
       "source": "rainoil-depots",

@@ -4,7 +4,7 @@
   "aliases": ["Forcados terminal", "Forcados export terminal", "Forcados"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Forcados area, Delta",
+  "geography": "Forcados area, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

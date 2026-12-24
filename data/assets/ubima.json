@@ -4,7 +4,7 @@
   "aliases": ["Ubima", "Ubima marginal field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Ubima, Ikwerre, Rivers",
+  "geography": "Ubima, Ikwerre, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

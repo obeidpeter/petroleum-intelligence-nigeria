@@ -6,14 +6,41 @@ import { listOf, recordHeadline, sentencesOf } from '../../respond/words.ts';
 import { nextDates } from '../../../shared/calendar.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
+import { unique } from '../../../shared/unique.ts';
 import { certain } from '../confidence.ts';
 import { prose } from '../../respond/blocks.ts';
 import { contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 import { type Passage } from '../passages.ts';
+import { numberIn } from '../../taggers/numbers.ts';
 import { askedTime, dayInText, timesNamed } from '../dates.ts';
 import { ownDay, saysOwnDay } from '../own-days.ts';
 import { asksPenalty, ownDeadline, saysEvent, saysPenalty } from '../deadlines.ts';
 import { firstLine, sayDay } from './event-days.ts';
+
+/**
+ * A task of a licensing round has a day on which it opens and a day on which it closes. "When does
+ * registration open?" asks for the first one, and "is registration still open?" for the last one.
+ * The end of a licence and the application to renew it are two events as well.
+ */
+function stepAskedFor(event: Entity.Event, words: string, { data }: Context): Entity.Event {
+  const { round, task, title, guide = [] } = event;
+  if (task === 'renew' && /\brenew/.test(words) && !/\brenew/.test(title))
+    return (
+      data.calendar.find(
+        (it) =>
+          it.task === task &&
+          /\brenew/.test(it.title) &&
+          it.guide?.some((section) => guide.includes(section)),
+      ) ?? event
+    );
+  const wantsFirst = /^when\b.*\b(opens?|starts?|begins?)\b/.test(words);
+  const wantsLast = /\b(still|closed|over)\b|\bopen$/.test(words);
+  if (!round || !task || !(wantsFirst || wantsLast)) return event;
+  const steps = data.calendar
+    .filter((it) => it.round === round && it.task === task)
+    .sort((a, b) => ((a.date ?? '') < (b.date ?? '') ? -1 : 1));
+  return steps.at(wantsFirst ? 0 : -1) ?? event;
+}
 
 /** Every event with the name that the question uses, the next one first. */
 export function eventReply(
@@ -27,8 +54,9 @@ export function eventReply(
   const score = passage ? stepFor(passage, q) : certain;
   const isNamed = !passage || !!sharedNames(q, passage);
   const ids = (passage && sharedNames(q, passage)) ?? spokenIds;
-  const named = data.calendar.filter(({ id }) => ids.includes(id));
-  const events = named
+  const words = wordsOf(q);
+  const found = data.calendar.filter(({ id }) => ids.includes(id));
+  const events = unique(found.map((event) => stepAskedFor(event, words, ctx)))
     .map((event) => ({ event, day: nextDates(event, now)[0]?.lastSafeDay ?? '9999' }))
     .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
     .map(({ event }) => event);
@@ -44,7 +72,6 @@ export function eventReply(
       /^20\d\d$/.test(text) && text !== year && passage?.titled.includes(index + 1),
   );
   // What lies behind is not in the calendar.
-  const words = wordsOf(q);
   const wantsLast =
     /\b(was|were)\b.*\b(last|previous|most recent)\b|\blast (one )?due\b|\b(last|previous) (one|deadline)\b/.test(
       words,
@@ -73,7 +100,11 @@ export function eventReply(
   );
   const isPenalty = asksPenalty.test(words);
   /** "When must I renew, and is there a penalty": the day first. */
-  const isBoth = isPenalty && /\b(when|what (date|day)|deadline)\b/.test(words);
+  const daysLate = isPenalty
+    ? /\b(\w+) days? (late|after|behind|past|overdue)\b/.exec(words)
+    : null;
+  const late = daysLate && (Number(daysLate[1]) || numberIn({ text: daysLate[1]! }) || 0);
+  const isBoth = isPenalty && !late && /\b(when|what (date|day)|deadline)\b/.test(words);
   const penaltyIn = ({ text }: Entity.Event) =>
     sentencesOf(text).find((sentence) => saysPenalty.test(sentence));
   if (isPenalty && !events.every(penaltyIn)) return undefined;
@@ -91,7 +122,14 @@ export function eventReply(
     const { text: when, isPlain } = said.get(event.id)!;
     const who = `${event.appliesTo}.`.replace(/\.\.$/, '.');
     const [label, ...lines] = [
-      ...(isPenalty && !isBoth ? [['', penaltyIn(event)!] as const] : []),
+      ...(isPenalty && !isBoth
+        ? [
+            [
+              '',
+              [late && sumFor(penaltyIn(event)!, late), penaltyIn(event)].filter(Boolean).join(' '),
+            ] as const,
+          ]
+        : []),
       ...(events.length < 2 && spoken && isPlain ? [['', spoken] as const] : []),
       ...(wantsWho
         ? [['Who it applies to', who] as const, ['When', when] as const]
@@ -124,6 +162,15 @@ export function eventReply(
       ...dayWords,
       ...yearWords,
       ...indexesOf(tokens.filter(({ text }) => isOwn && saysOwnDay(text))),
+      // "10 days late", and the penalty itself.
+      ...indexesOf(
+        tokens.filter(
+          ({ text }) =>
+            late &&
+            (text === daysLate?.[1] ||
+              /^(days?|late|behind|past|overdue|penalt(y|ies)|fines?)$/.test(text)),
+        ),
+      ),
       ...indexesOf(
         tokens.filter(({ text }) => timing.test(text) || ((!passage || asked) && saysEvent(text))),
       ),
@@ -141,11 +188,22 @@ export function eventReply(
   };
 }
 
+/** "₦10,000,000 on the first day and ₦2,000,000 for each further day", for five days. */
+function sumFor(penalty: string, days: number): string | undefined {
+  const [, sign = '', first = '', own, each = ''] =
+    /(₦|US\$)([\d,]+) on the first day and (₦|US\$)([\d,]+) for each further day/.exec(penalty) ??
+    [];
+  if (days < 1 || !sign || sign !== own) return undefined;
+  const amount = (text: string) => Number(text.replaceAll(',', ''));
+  const sum = amount(first) + (days - 1) * amount(each);
+  return `${days} ${days === 1 ? 'day' : 'days'} late: ${sign}${sum.toLocaleString('en-GB')}.`;
+}
+
 const isWhat = (token?: Token) => /^(what|which)$/.test(token?.text ?? '');
 
 /** Words that ask about a date. */
 const timing =
-  /^(when|long|deadline|deadlines|due|date|day|days|next|last|latest|still|open|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
+  /^(when|long|deadline|deadlines|due|date|day|days|next|last|latest|still|open|closed|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
 
 /** "Royalty return" is monthly and yearly. Both are shown, unless a word of the question decides. */
 function sharedNames(q: TaggedQuestion, { record }: Passage): readonly string[] | undefined {

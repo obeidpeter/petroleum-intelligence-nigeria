@@ -2,12 +2,13 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, sep } from 'node:path';
 
-const contentTypes: Record<string, string> = {
+export const contentTypes: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=UTF-8',
   '.csv': 'text/csv; charset=UTF-8',
   '.geojson': 'application/geo+json; charset=UTF-8',
   '.html': 'text/html; charset=UTF-8',
   '.ico': 'image/x-icon',
+  '.ics': 'text/calendar; charset=UTF-8',
   '.jpg': 'image/jpeg',
   '.js': 'text/javascript; charset=UTF-8',
   '.json': 'application/json; charset=UTF-8',
@@ -63,7 +64,7 @@ export class FileCollection {
         ? JSON.stringify(content.toString('utf8'))
         : `bytes("${content.toString('base64')}")`;
       const flag = hashedPath ? ', hashedPath: true' : '';
-      return `${JSON.stringify(path)}: { type: ${JSON.stringify(type)}, hash: "${hash}", body: ${body}${flag} }`;
+      return `${JSON.stringify(path)}: { type: ${JSON.stringify(type)}, hash: "${hash}", size: ${content.length}, body: ${body}${flag} }`;
     });
     return [
       'const bytes = (base64) => Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));',

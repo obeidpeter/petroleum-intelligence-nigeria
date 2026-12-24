@@ -6,7 +6,7 @@
   "publisherId": "ncdmb",
   "kind": "fees",
   "url": "https://ncdmb.gov.ng/resources",
-  "published": "The document has no date. The PDF was created on 7 November 2026.",
+  "published": "7 November 2026 (PDF created)",
   "geography": "Nigeria",
   "units": "Naira",
   "gaps": "One item prints an amount with no currency and another has no amount. The link opens the resources page, because the file links expire.",
@@ -18,5 +18,5 @@
     "attribution": "Nigerian Content Development and Monitoring Board",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
 }

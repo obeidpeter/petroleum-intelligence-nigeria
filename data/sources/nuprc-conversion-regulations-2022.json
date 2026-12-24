@@ -6,7 +6,7 @@
   "publisherId": "nuprc",
   "kind": "legal",
   "url": "https://www.nuprc.gov.ng/upload/nuprc_laws/Conversion_and_Renewal_Licences_and_Leases__2022_dd949308202798260b1f24b1.pdf",
-  "published": "Gazette No. 190, dated 26 October 2022. In force from 26 October 2022.",
+  "published": "26 October 2022 (Gazette No. 190), in force from 26 October 2022",
   "publishedOn": "2022-10-26",
   "geography": "Nigeria",
   "gaps": "They cite royalty paragraphs of the Petroleum Industry Act that the Nigeria Tax Act has since deleted. The text is linked, not reproduced. This site describes it in its own words, which is not legal advice.",
@@ -20,7 +20,7 @@
     "decidedOn": "2026-12-23"
   },
   "link": {
-    "status": "ok",
+    "status": "by-hand",
     "checkedOn": "2026-12-23"
   }
 }

@@ -37,7 +37,7 @@ Every published figure comes from a file of a publisher, read by a script in `sc
    - Read every field of `data/sources/<id>.json` and correct what the new file changes: `title`, `url`, `published`, `publishedOn`, `period`, `method`, `gaps`, `checkedOn` and `link`. A title and an address without a month need no change, see [Add a dataset](#add-a-dataset). The release record has those of the file.
    - When the new file has a source of its own, as the annual report of each year has, add `"ended": true` to the source of the one before. Otherwise `npm run due` goes on asking for its next issue.
    - Add `data/changes/<date>-<a few words>.json`, so that readers see what is new.
-   - Run `npm run check` and look at the diff before you commit. New months do not move the score of the first assistant in the golden questions. When a score moves all the same, [tests/golden/README.md](../tests/golden/README.md#after-a-data-refresh) says what to do.
+   - Run `npm run check` and look at the diff before you commit. A new month changes what a few of the golden questions expect. When their score moves, [tests/golden/README.md](../tests/golden/README.md#after-a-data-refresh) says what to do.
 
 Do not commit the file of the publisher. The release record has its address and its checksum, so anyone can check that a copy is the same file.
 
@@ -58,7 +58,7 @@ Load the oil production of NUPRC first, then the file of the Central Bank, then 
 ## Rules for figures
 
 - Values are stored as published. Do not round them, and do not add digits.
-- A month that the publisher shows as a dash or as zeros because it is still to come has no figure and the status `not_yet_published`. A month that was skipped is `missing`. Zero is a figure.
+- A month that the publisher shows as a dash or as zeros because it is still to come has no figure and the status `not_yet_published`. A month that was skipped is `missing`. When a later month gets a figure, the command sets the months before it that are still to come to `missing` by itself, so read their notes. Zero is a figure.
 - The terms of a source decide what may be loaded; see [data.md](data.md#sources-and-terms). A single company, terminal, state, licence or incident from a source with the policy `aggregates` never enters `data/`, not even in a note.
 - Shares and differences that can be worked out from other series are not stored.
 - The checks find the names of states, map records, blocks and licences in the names of series and in tables. They know a company only when the name ends in Ltd, Plc or Limited, or when a map record has it. Look for other companies yourself.

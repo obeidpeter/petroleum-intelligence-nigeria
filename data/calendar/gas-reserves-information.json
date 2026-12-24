@@ -6,6 +6,7 @@
   "yearly": "02-01",
   "deadline": "before",
   "appliesTo": "Lessees",
+  "guide": ["pia-domestic-gas-delivery"],
   "certainty": "confirmed",
   "text": "Lessees report their natural gas reserves and resources as at 31 December of the year before. They also provide a supply curve for domestic gas. The regulation says “prior to” 1 February, so the last safe day is 31 January.",
   "cites": [

@@ -3,12 +3,12 @@
   "name": "Pennington Oil Terminal",
   "aliases": ["Pennington terminal", "Pennington"],
   "layer": "terminal",
-  "sector": "Upstream",
-  "geography": "Western Niger Delta, offshore, off Bayelsa",
+  "sector": "Midstream",
+  "geography": "Offshore, in shallow water off Bayelsa State",
   "states": [],
   "offshore": true,
   "precision": "locality",
-  "precisionNote": "Placed at the Pennington terminal in open data, a point rounded to about 2 km. The terminal itself is not surveyed.",
+  "precisionNote": "Placed at the Pennington terminal in open data, a point rounded to about 2 km. The nearest coast is that of Bayelsa. The terminal itself is not surveyed.",
   "location": {
     "source": "wikidata",
     "method": "open-data-point"
@@ -16,7 +16,7 @@
   "point": [5.61667, 4.25],
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "An offshore crude oil export terminal. NUPRC’s monthly output table shows output from January to July 2026, none from August to October, and output again in November. None of the listed sources names the present operator.",
+  "description": "An offshore crude oil export terminal. NUPRC’s monthly output table shows output from January to July 2026, none from August to October, and output again in November. None of the listed sources names the present operator, or says how the oil is stored there. The record says midstream, where the Petroleum Industry Act puts export terminals.",
   "evidence": [
     {
       "source": "oil",
@@ -29,6 +29,15 @@
       "supports": "Continental Oil and Gas fields listed against the Pennington stream",
       "date": "2024-12-29",
       "locator": "Production forecast table, item 50"
+    },
+    {
+      "source": "woodmac-oml-88",
+      "supports": "A Pennington offshore loading facility in a report on OML 88, a shallow-water block in the central Niger Delta"
+    },
+    {
+      "source": "pia-2021",
+      "supports": "Export terminals for petroleum liquids listed among the midstream operations",
+      "locator": "Section 318, midstream petroleum liquids operations"
     },
     {
       "source": "wikidata",

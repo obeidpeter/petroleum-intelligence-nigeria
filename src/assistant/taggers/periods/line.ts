@@ -10,6 +10,7 @@
 // sentence, "-" and "/".
 import { monthNames } from '../../../shared/periods.ts';
 import type { Context, PeriodValue, Question, Token } from '../../contract.ts';
+import { mayMatch } from '../../lexicon/anchors.ts';
 import { measureWords } from '../../lexicon/names.ts';
 import { attachedUnits } from '../../lexicon/synonyms.ts';
 import { numberIn, placeIn } from '../numbers.ts';
@@ -77,12 +78,8 @@ export function rewrite(
   [pattern, make]: Rule,
   today: Today,
 ): readonly Item[] {
-  const matches = [
-    ...items
-      .map(({ gap, text }) => gap + text)
-      .join('')
-      .matchAll(pattern),
-  ];
+  const line = items.map(({ gap, text }) => gap + text).join('');
+  const matches = mayMatch(pattern, line) ? [...line.matchAll(pattern)] : [];
   if (!matches.length) return items;
   let length = 0;
   const edges = new Map<number, number>();
@@ -150,8 +147,11 @@ function textOf(tokens: readonly Token[], at: number): string {
   const month = monthOf(text);
   if (month) return month;
   if (/^(19|20)\d\d$/.test(text)) {
+    const isYear = isYearAt(tokens, at);
+    // "Oil above 2000" is most likely an amount, and no figure here is as old as that year.
+    if (text === '2000' && !isYear) return isUnit(after) ? text : 'Y1900';
     const isOther = surface.includes(',') || beforeAmounts.test(before);
-    return isOther || (isUnit(after) && !isYearAt(tokens, at)) ? text : `Y${text}`;
+    return isOther || (isUnit(after) && !isYear) ? text : `Y${text}`;
   }
   if (/^\d\d$/.test(text) && sign.endsWith("'")) return `Y20${text}`;
   const isCount = /^\d{1,3}$/.test(text) && !isUnit(after);

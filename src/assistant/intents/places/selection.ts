@@ -34,7 +34,7 @@ const anyFacility =
   '((petroleum|oil and gas|oil|gas|energy) )?(facilit~|infrastructure|assets?|records|projects?)|everything|anything';
 /** Words of a request for a list. They add no condition, or one that was read already. */
 const forList =
-  'get|got|exist~|cover~|includ~|belong~|part of|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|kinds?|types?|layers?|(right )?now|today|current~|present~|moment|still|most';
+  'get|got|exist~|cover~|includ~|belong~|part of|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|(kind|type|sort)s?|(place|site|layer)s?|look( up)?|(right )?now|today|current~|present~|moment|still|most';
 
 export type Selection = NonNullable<ReturnType<typeof readSelection>>;
 
@@ -55,7 +55,11 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
 
   const kinds = new Set(names.L.flatMap(({ value }) => value.ids));
   if (has('fpsos?|fsos?')) kinds.add('terminal');
-  if (has('modular')) kinds.add('refinery');
+  if (has('modular')) {
+    kinds.add('refinery');
+    // Every modular refinery is a small one, and only some records say so.
+    take('small|smaller|mini|little');
+  }
   const isAnyKind = take(anyFacility);
   const isMap = take('map~');
 
@@ -65,16 +69,20 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
   const states = areas.flatMap((area) => area.states);
   const isOutside = take('(outside|except|excluding|not)( (those|the|in|located))* P');
   if (areas[0]) {
-    // The Niger Delta goes on at sea, where a record has no state.
-    const isIn = (asset: Asset) =>
-      asset.states.some((id) => states.includes(id)) ||
-      (areas.some(({ id }) => id === 'niger-delta') && asset.geography.includes('Niger Delta'));
+    // The Niger Delta goes on at sea, where a record has no state. It names the Niger Delta or the
+    // state off whose coast it lies.
+    const coast = areas.some(({ id }) => id === 'niger-delta')
+      ? ['Niger Delta', ...states.map((id) => `${placesOf([id], ctx)} State`)]
+      : [];
+    const isIn = ({ states: own, offshore, geography }: Asset) =>
+      own.some((id) => states.includes(id)) ||
+      (offshore && coast.some((name) => geography.includes(name)));
     tests.push((asset) => isIn(asset) !== isOutside);
     const own = areas.map(({ id, kind }) => (kind === 'state' ? '' : 'the ') + placesOf([id], ctx));
     said.push(`${isOutside ? 'outside' : 'in'} ${listOf(own, 'or')}`);
   }
   const towns = places.filter(isTown).map(({ id }) => placesOf([id], ctx));
-  if (towns[0]) tests.push(inTowns([...new Set(towns)]));
+  const isInTown = towns[0] ? inTowns([...new Set(towns)]) : undefined;
   const isSea = take('offshore|at sea');
   if (isSea !== take('onshore|on land')) {
     tests.push(({ offshore }) => offshore === isSea);
@@ -124,10 +132,13 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
       }
     reader.add(indexesOf(tokens));
   }
-  const named = [...towns, ...(loose[0] ? [`“${loose.join(' ')}”`] : [])];
+  const wide = base.filter((asset) => tests.every((test) => test(asset)));
+  const close = isInTown ? wide.filter(isInTown) : wide;
+  // "What is in Kogi? I am from Lokoja": without a record that names the town, those of the state.
+  const isWide = !close[0] && areas.length > 0 && !loose[0];
+  const scope = isWide ? wide : close;
+  const named = [...(isWide ? [] : towns), ...(loose[0] ? [`“${loose.join(' ')}”`] : [])];
   if (named[0]) said.push(`whose record names ${listOf(named)}`);
-
-  const scope = base.filter((asset) => tests.every((test) => test(asset)));
   // Without a facility, a word that stands in a record is chance: "how many blocks are in Bayelsa".
   // And "what does NNPC do" does not ask what NNPC runs.
   const isFacility = kinds.size || isAnyKind || has('o[mp]l \\d+');

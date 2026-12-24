@@ -1,5 +1,11 @@
 // What the publications share. A publication is a folder here with an index.ts whose default export
 // makes files that the site serves under /data/v1/.
+import {
+  originOf as readOrigin,
+  originOfDerived as readOriginOfDerived,
+  originOfTable as readOriginOfTable,
+  type Origin,
+} from '../../shared/origins.ts';
 import { isPeriod } from '../../shared/periods.ts';
 import type { Entity, SiteData } from '../../shared/types.ts';
 
@@ -8,7 +14,8 @@ export const publishedAt = '/data/v1/';
 
 /**
  * Makes files by their path under /data/v1/, such as "series/gas.csv". The path sets the type: a
- * text for .csv and .xml, and for .json an object with the credit and the rule of its figures.
+ * text for .csv, .ics and .xml, and for .json and .geojson an object with the credit and the rule of
+ * its figures.
  */
 export type Publication = (data: SiteData) => Record<string, string | JsonFile>;
 
@@ -64,51 +71,27 @@ export function creditFor(
 }
 
 /** The sources and the files that a series or a table is from. */
-export function originOf(
-  data: Pick<SiteData, 'releases'>,
-  source: string,
-  releaseIds: Iterable<string | undefined>,
-) {
-  const ids = new Set(releaseIds);
-  const releases = data.releases.filter(({ id }) => ids.has(id));
-  return {
-    sources: [source, ...releases.map((release) => release.source)],
-    releases: releases.map(
-      ({ id, source: from, title, fileUrl, sha256, retrievedOn, publisherDate, covers }) => ({
-        id,
-        source: from,
-        title,
-        fileUrl,
-        sha256,
-        retrievedOn,
-        ...(publisherDate === undefined ? {} : { publisherDate }),
-        covers,
-      }),
-    ),
-  };
-}
+export const originOf = (...asked: Parameters<typeof readOrigin>) =>
+  toPublished(readOrigin(...asked));
 
 /** The same for a table, with those of the series that it repeats. */
-export function originOfTable(data: Pick<SiteData, 'releases' | 'series'>, table: Entity.Table) {
-  const months = new Set(table.rows.map(([name]) => name));
-  const beside = table.columns.flatMap(({ series: id }) => {
-    const series = data.series.find((item) => item.id === id);
-    if (!series) return [];
-    const shown = series.observations.filter(({ period }) => months.has(period));
-    return originOf(
-      data,
-      series.source,
-      shown.map(({ release }) => release),
-    );
-  });
-  const own = originOf(data, table.source, [table.release, ...(table.rowReleases ?? [])]);
-  const all = [...beside, own];
-  const releases = all.flatMap((origin) => origin.releases);
-  return {
-    sources: all.flatMap((origin) => origin.sources),
-    releases: [...new Map(releases.map((release) => [release.id, release])).values()],
-  };
-}
+export const originOfTable = (...asked: Parameters<typeof readOriginOfTable>) =>
+  toPublished(readOriginOfTable(...asked));
+
+/** The same for a measure that the site works out. */
+export const originOfDerived = (...asked: Parameters<typeof readOriginOfDerived>) =>
+  toPublished(readOriginOfDerived(...asked));
+
+const toPublished = ({ sources, releases }: Origin) => ({
+  sources,
+  releases: releases.map(
+    ({ id, source, title, fileUrl, sha256, retrievedOn, publisherDate, covers }) => ({
+      ...{ id, source, title, fileUrl, sha256, retrievedOn },
+      ...(publisherDate === undefined ? {} : { publisherDate }),
+      covers,
+    }),
+  ),
+});
 
 /** The last columns of every CSV file: where a figure is from and when that was checked. */
 export const originColumns = ['source', 'source_url', 'checked_on'];
@@ -126,22 +109,28 @@ export function originCells(data: SiteData, sourceId: string, releaseId?: string
 }
 
 /**
- * The same cells for one row of a table. A row with figures of several publishers names each of
- * them, in the order of the columns, and the earliest day of a check.
+ * The same cells for one row of a table. A row with figures of several publishers or files names
+ * each of them, in the order of the columns, and the earliest day of a check.
  */
 export function originCellsOfRow(data: SiteData, table: Entity.Table, index: number): string[] {
   const { columns, rows, source, release, rowReleases } = table;
   const own = originCells(data, source, rowReleases?.[index] ?? release);
   const row = rows[index] ?? [];
-  const cells = columns.flatMap(({ series: id }, column) => {
+  const cells = columns.flatMap(({ series: id, releases }, column) => {
     if (column === 0 || row[column] == null) return [];
+    if (releases) return releases.map((file) => originCells(data, source, file));
     const series = data.series.find((item) => item.id === id);
     if (!series) return [own];
     const month = series.observations.find(({ period }) => period === row[0]);
     return [originCells(data, series.source, month?.release)];
   });
-  const different = [...new Map((cells.length ? cells : [own]).map((item) => [item.join(), item]))];
-  const joined = (at: number) => different.map(([, item]) => item[at] ?? '');
+  return joinCells(cells.length ? cells : [own]);
+}
+
+/** The same cells for a figure with several origins: each is named once, and the earliest day. */
+export function joinCells(all: readonly string[][]): string[] {
+  const different = [...new Map(all.map((item) => [item.join(), item])).values()];
+  const joined = (at: number) => different.map((item) => item[at] ?? '');
   return [joined(0).join('; '), joined(1).join('; '), joined(2).toSorted()[0] ?? ''];
 }
 
@@ -155,8 +144,8 @@ export function monthsOfRow(data: SiteData, table: Entity.Table, index: number):
   return covers ? `${covers.from} to ${covers.to}` : (table.asOf ?? '');
 }
 
-/** The addresses of the files of a series or a table. */
-export const fileLinks = (folder: 'series' | 'tables', id: string) => ({
+/** The addresses of the files of a series, of a measure that the site works out, or of a table. */
+export const fileLinks = (folder: 'series' | 'derived' | 'tables', id: string) => ({
   json: `${publishedAt}${folder}/${id}.json`,
   csv: `${publishedAt}${folder}/${id}.csv`,
 });

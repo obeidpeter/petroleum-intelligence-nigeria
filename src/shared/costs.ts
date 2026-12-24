@@ -1,6 +1,8 @@
-import type { Entity } from './types.ts';
+import type { DeepReadonly, Entity } from './types.ts';
 
-type Cost = Entity.Route['costs'][number];
+type Route = DeepReadonly<Entity.Route>;
+type FeeTable = DeepReadonly<Entity.FeeTable>;
+type Cost = Route['costs'][number];
 export type Currency = Entity.FeeRow['currency'];
 export interface NairaRange {
   low: number;
@@ -19,16 +21,33 @@ export const sameFee = (a: FeeName, b: FeeName): boolean => a.table === b.table 
 
 /** The row of a fee table that a record names, or undefined when it does not exist. */
 export const findFee = (
-  fees: readonly Entity.FeeTable[],
+  fees: readonly FeeTable[],
   { table, row }: FeeName,
-): Entity.FeeRow | undefined =>
+): FeeTable['rows'][number] | undefined =>
   fees.find((item) => item.id === table)?.rows.find((item) => item.id === row);
+
+/** The rows of a fee table that are paid together: how the id of the fee and of its charge end. */
+const endings = [
+  ['', '-processing'],
+  ['-fee', '-service-charge'],
+] as const;
+
+/** The processing or service charge that is paid with a fee, or the fee that goes with a charge. */
+export function partnerOf({ table, row }: FeeName, fees: readonly FeeTable[]): FeeName | undefined {
+  return endings
+    .flatMap(([fee, charge]) => {
+      if (row.endsWith(charge)) return row.slice(0, -charge.length) + fee;
+      return row.endsWith(fee) ? row.slice(0, row.length - fee.length) + charge : [];
+    })
+    .map((name) => ({ table, row: name }))
+    .find((name) => findFee(fees, name));
+}
 
 /**
  * What one cost of a business route comes to. Returns undefined when there is no amount: a quote, or
  * a fee whose amount depends on a condition.
  */
-export function costAmount(cost: Cost, fees: readonly Entity.FeeTable[]): Amount | undefined {
+export function costAmount(cost: Cost, fees: readonly FeeTable[]): Amount | undefined {
   if (cost.fee) {
     const row = findFee(fees, cost.fee);
     if (!row || row.amount === null) return undefined;
@@ -40,10 +59,13 @@ export function costAmount(cost: Cost, fees: readonly Entity.FeeTable[]): Amount
 }
 
 /** What one cost comes to in naira. Returns undefined for a fee in dollars as well. */
-export function costRange(cost: Cost, fees: readonly Entity.FeeTable[]): NairaRange | undefined {
+export function costRange(cost: Cost, fees: readonly FeeTable[]): NairaRange | undefined {
   const amount = costAmount(cost, fees);
   return amount?.currency === 'NGN' ? { low: amount.low, high: amount.high } : undefined;
 }
+
+/** True for a cost that `startup` counts: an allowance or a price, and no fee set by law. */
+export const isInTotal = ({ basis, optional }: Cost): boolean => basis !== 'statutory' && !optional;
 
 // ---------- A whole route ----------
 
@@ -68,11 +90,11 @@ export interface RouteCosts {
 }
 
 /** The options that a route begins with. */
-export const startOptions = ({ choices = [] }: Entity.Route): Picked =>
+export const startOptions = ({ choices = [] }: Route): Picked =>
   Object.fromEntries(choices.map(({ id, start }) => [id, start]));
 
 /** One total for each currency in the lines, naira first. A line without an amount adds nothing. */
-export function addUp(lines: readonly CostLine[]): Amount[] {
+export function addUp(lines: readonly Pick<CostLine, 'amount'>[]): Amount[] {
   const totals: Record<Currency, Amount | undefined> = { NGN: undefined, USD: undefined };
   for (const { amount } of lines) {
     if (!amount) continue;
@@ -88,8 +110,8 @@ export function addUp(lines: readonly CostLine[]): Amount[] {
  * begins with.
  */
 export function routeCosts(
-  route: Entity.Route,
-  fees: readonly Entity.FeeTable[],
+  route: Route,
+  fees: readonly FeeTable[],
   picked: Picked = {},
 ): RouteCosts {
   const options = { ...startOptions(route), ...picked };

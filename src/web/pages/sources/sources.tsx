@@ -1,103 +1,202 @@
-import type { Source } from '../../../shared/types.ts';
-import type { PageProps } from '../../app/page.ts';
-import { ExternalLink } from '../../components/external-link/external-link.tsx';
-import { PageHeader } from '../../components/page-header/page-header.tsx';
-import { DataTable } from '../../components/table/data-table.tsx';
-import './sources.css';
+import { formatDate } from '../../../shared/format.ts';
+import { linkAddress } from '../../../shared/links.ts';
+import { LinkButton } from '../../components/button/button.tsx';
+import { Facts } from '../../components/facts/facts.tsx';
+import { SelectField, TextField } from '../../components/field/field.tsx';
+import { FilterItem } from '../../components/filter-bar/filter-bar.tsx';
+import { SiteLink } from '../../components/link/site-link.tsx';
+import { NextSteps } from '../../components/link-list/link-list.tsx';
+import { LiveForm } from '../../components/live-form/live-form.tsx';
+import { Empty } from '../../components/message/message.tsx';
+import { AddressNotice } from '../../components/notice/notice.tsx';
+import { PageTop } from '../../components/page-top/page-top.tsx';
+import { Pager } from '../../components/pager/pager.tsx';
+import { Section } from '../../components/section/section.tsx';
+import { Table } from '../../components/table/table.tsx';
+import { sourceKinds, sourceUses } from '../../lib/labels.ts';
+import { quote } from '../../lib/query.ts';
+import type { ListProps } from './list.ts';
+import { filters } from './parameters.ts';
 
-export function Sources({ dataset }: PageProps) {
+const countOf = (count: number) => `${count} ${count === 1 ? 'source' : 'sources'}`;
+
+export function SourcesPage(props: ListProps) {
+  const { q, kind, notices, found, total, checkedOn } = props;
   return (
     <>
-      <PageHeader
-        label="Provenance and coverage"
-        title="Sources & methods"
-        summary="Find publication dates, reporting periods, definitions and gaps behind the dashboard and atlas."
-      />
-      <div class="sources-grid">
-        {Object.entries(dataset.sources).map(([id, source]) => (
-          <SourceCard key={id} source={source} />
-        ))}
-      </div>
-      <section class="card pad section">
-        <h2>Data dictionary</h2>
-        <DataTable columns={['Field', 'Definition']}>
-          {Object.entries(dataset.metrics).map(([id, metric]) => (
-            <tr key={id}>
-              <td>
-                {id} · {metric.name}
-              </td>
-              <td>
-                {metric.description} Unit: {metric.unit}.
-              </td>
-            </tr>
-          ))}
-          <tr>
-            <td>period, geography</td>
-            <td>Calendar month (YYYY-MM) and national geography for production or sales.</td>
-          </tr>
-          <tr>
-            <td>value, status</td>
-            <td>
-              Reported value or null. Status may be reported, provisional, revised or missing. Zero
-              is a recorded value. Revised is reserved for documented replacements.
-            </td>
-          </tr>
-          <tr>
-            <td>point, route, precision</td>
-            <td>
-              Approximate WGS84 anchor or schematic corridor, with the precision stated in each
-              asset profile.
-            </td>
-          </tr>
-          <tr>
-            <td>source and method</td>
-            <td>
-              Publisher, direct URL, publication date, covered period, geography, unit, caveats,
-              reuse and update cadence.
-            </td>
-          </tr>
-        </DataTable>
-      </section>
-      <section class="card pad section">
-        <h2>Reconciliation and coverage</h2>
-        <p class="subheading">{dataset.reconciliation}</p>
-        <p class="subheading">
-          Oil and gas cover different periods. National production data cannot be allocated to
-          states from terminal or stream names. The atlas contains selected public examples and does
-          not measure site status or market share.
-        </p>
-        <div class="actions">
-          <a class="button" href="/data/public.json" download="petroleum-public-data.json">
-            Download public dataset and metadata
-          </a>
-          <a class="button" href="/data/nigeria-adm1.geojson" download="nigeria-adm1-pilot.geojson">
-            Download boundary GeoJSON
-          </a>
+      <PageTop
+        title="Data and sources"
+        lede={`${total} documents and web pages support this site. Each has a page that says what relies on it, what its terms allow and when it was read.`}
+        side={{
+          label: 'About the sources',
+          content: (
+            <Facts
+              facts={[
+                { term: 'Sources checked', value: formatDate(checkedOn) },
+                {
+                  term: 'Looking for the figures?',
+                  value: <SiteLink to="catalogue">Data catalogue</SiteLink>,
+                },
+              ]}
+            />
+          ),
+        }}
+      >
+        <AddressNotice notices={notices} />
+      </PageTop>
+      <Section
+        id="list"
+        title="Every source"
+        side={
+          <Facts
+            facts={[
+              ...Object.values(sourceUses).map(({ label, means }) => ({
+                term: label,
+                value: means,
+              })),
+              {
+                term: 'Supports',
+                value: 'How many series, tables, pages and records of this site rely on it.',
+              },
+            ]}
+          />
+        }
+        sideLabel="What the columns mean"
+      >
+        <LiveForm
+          results="sources"
+          action={linkAddress('sources')}
+          label="Filter the sources"
+          count={q || kind ? `${found} of ${countOf(total)}` : countOf(total)}
+          chosen={[q && quote(q), kind && sourceKinds[kind]]}
+        >
+          <FilterItem size="wide">
+            <TextField
+              id="sources-words"
+              name="q"
+              type="search"
+              label="Title or publisher"
+              value={q}
+              longest={filters.q.longest}
+            />
+          </FilterItem>
+          <FilterItem size="fit">
+            <SelectField
+              id="sources-kind"
+              name="kind"
+              label="Kind"
+              value={kind}
+              options={[
+                { value: '', label: 'All kinds' },
+                ...Object.entries(sourceKinds).map(([value, label]) => ({ value, label })),
+              ]}
+            />
+          </FilterItem>
+        </LiveForm>
+        <div id="sources">
+          <Documents {...props} />
         </div>
-      </section>
+      </Section>
+      <Section id="next" title="Where to go from here">
+        <NextSteps
+          steps={[
+            {
+              to: 'guide/about-checking',
+              label: 'How figures are checked',
+              note: 'From the file of the publisher to the page.',
+            },
+            {
+              to: 'guide/methods-left-out',
+              label: 'What the site leaves out, and why',
+            },
+            {
+              to: 'guide/about-corrections',
+              label: 'If you find a mistake',
+            },
+          ]}
+        />
+      </Section>
     </>
   );
 }
 
-const SourceCard = ({ source }: { source: Source }) => (
-  <article class="card source-item">
-    <span class="tag">{source.geography}</span>
-    <h3>
-      <ExternalLink href={source.url}>{source.title}</ExternalLink>
-    </h3>
-    <p>{source.method}</p>
-    <p class="meta">
-      {source.published} · {source.period}
+/** What the filters change. */
+function Documents(props: ListProps) {
+  const { q, documents, readAs, found, from, before, next, part, parts } = props;
+  if (!documents.length) return <NothingFound {...props} />;
+  return (
+    <>
+      {readAs && (
+        <p class="sources-hint">
+          No source has “{q}”. These are for “{readAs}”.
+        </p>
+      )}
+      <Table
+        caption={
+          q
+            ? 'The sources that fit best come first'
+            : 'The sources that support most of this site come first'
+        }
+        showCaption
+        phones="brief"
+        rows={documents}
+        rowId={({ id }) => id}
+        columns={[
+          {
+            head: 'Document',
+            plain: true,
+            cell: ({ id, title }) => <SiteLink to={`sources/${id}`}>{title}</SiteLink>,
+            below: ({ publisher }) => publisher,
+          },
+          { head: 'Kind', small: true, cell: ({ kind }) => kind },
+          { head: 'Use here', small: true, oneLine: true, cell: ({ use }) => use },
+          {
+            head: 'Supports',
+            small: true,
+            oneLine: true,
+            cell: ({ supports }) => describeSupport(supports),
+          },
+        ]}
+      />
+      {parts > 1 && (
+        <div class="sources-parts">
+          <p class="note quiet">
+            Sources {from} to {from + documents.length - 1} of {found}. This is page {part} of{' '}
+            {parts}.
+          </p>
+          <Pager label="Pages of the list" before={before} next={next} />
+        </div>
+      )}
+    </>
+  );
+}
+
+const describeSupport = (count: number) =>
+  count ? `${count} ${count === 1 ? 'entry' : 'entries'}` : 'Further reading';
+
+const NothingFound = ({ q, kind, elsewhere }: ListProps) => (
+  <Empty
+    title={
+      kind
+        ? `No source of the kind “${sourceKinds[kind]}” matches “${q}”`
+        : `No source matches “${q}”`
+    }
+    action={
+      elsewhere ? (
+        <LinkButton to="sources" query={{ q }}>
+          Look in all kinds
+        </LinkButton>
+      ) : (
+        <LinkButton to="search" query={{ q }}>
+          Search the whole site
+        </LinkButton>
+      )
+    }
+  >
+    <p>
+      {elsewhere
+        ? `${countOf(elsewhere)} of other kinds ${elsewhere === 1 ? 'does' : 'do'}.`
+        : 'Try one word of the title, or the name of the publisher, such as NUPRC.'}
     </p>
-    <p class="meta">
-      {source.units} · {source.frequency}
-    </p>
-    <p>{source.gaps}</p>
-    <p class="meta">{source.reuse}</p>
-    {source.catalogue && (
-      <p>
-        <ExternalLink href={source.catalogue}>Report catalogue</ExternalLink>
-      </p>
-    )}
-  </article>
+  </Empty>
 );

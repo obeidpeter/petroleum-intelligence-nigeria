@@ -1,0 +1,35 @@
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding-top: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+.pager-step {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.pager-step small {
+  display: block;
+  color: var(--ink-2);
+}
+.pager-label {
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.pager-step:hover .pager-label {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.pager-next {
+  margin-left: auto;
+  text-align: right;
+}
+@media print {
+  .pager {
+    display: none;
+  }
+}

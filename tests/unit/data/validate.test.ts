@@ -42,6 +42,12 @@ const march: Entity.Release = {
 };
 const withRelease = (edit: Partial<Entity.Release>) => (files: DataFiles) =>
   (files['releases/oil-2025.json'] = { ...release, ...edit });
+/** The figure of a report for a whole year. */
+const inReport = (
+  year: number,
+  value: number,
+  edit: Partial<Entity.AnnualFigure> = {},
+): Entity.AnnualFigure => ({ year, value, source: 'oil', locator: 'Table 1', ...edit });
 const feeTable: Entity.FeeTable = {
   id: 'registry-fees',
   title: 'Fees',
@@ -135,6 +141,20 @@ const withTable =
     files['releases/oil-2025.json'] ??= release;
     withRecord('tables', table)(edit)(files);
   };
+/** The table with one column of numbers, the last of them marked. */
+const withLastRow = (lastRow: NonNullable<Entity.Table['lastRow']>, counts: number[]) =>
+  withTable({
+    lastRow,
+    columns: [table.columns[0]!, { id: 'count', label: 'Number', type: 'number' }],
+    rows: counts.map((count, index) => [`Type ${index}`, count]),
+  });
+/** Gives a table with a file for each row a file for a column in its place. */
+const withoutRowReleases = (files: Parameters<typeof change>[0]) =>
+  change<Entity.Table>(files, `tables/${table.id}.json`, (item) => {
+    delete item.rowReleases;
+    item.covers = { from: '2025-01', to: '2025-01' };
+    item.columns[1]!.releases = ['oil-2024'];
+  });
 /** Makes a table by month, with the figures of a series, from two releases. */
 function byMonth(item: Entity.Table) {
   delete item.asOf;
@@ -175,23 +195,17 @@ const withFees =
   (files: DataFiles) => {
     withRecord('fees', feeTable)(edit)(files);
     registry((source) => (source.terms.policy = 'aggregates'))(files);
-    shop((route) => (route.permits[0]!.fee = { table: 'registry-fees', row: 'basic' }))(files);
+    shop((route) => {
+      const fee = { table: 'registry-fees', row: 'basic' };
+      route.permits[0]!.fee = fee;
+      route.costs.push({ id: 'registration', label: 'Registration', basis: 'statutory', fee });
+    })(files);
   };
-/** The first cost becomes a fee, and the totals are corrected. */
 const withStatutoryCost =
   (edit: (cost: Entity.Route['costs'][number]) => unknown = () => {}) =>
   (files: DataFiles) => {
     withFees()(files);
-    shop((route) => {
-      route.costs[0] = {
-        id: 'rent',
-        label: 'Registration',
-        basis: 'statutory',
-        fee: { table: 'registry-fees', row: 'basic', quantity: 2 },
-      };
-      route.startup = { low: 620_000, high: 1_520_000 };
-      edit(route.costs[0]);
-    })(files);
+    shop((route) => edit(route.costs.at(-1)!))(files);
   };
 const evidence = (asset: Entity.Asset) => asset.evidence[0]!;
 const capacity = { value: 5, unit: 'kb/d', basis: 'Design', asOf: '2025-01-01', source: 'oil' };
@@ -286,14 +300,40 @@ const faults: Fault[] = [
   // References
   ['the source of a series', crude((series) => (series.source = 'nope')), /unknown source "nope"/],
   ['a prototype name', crude((s) => (s.source = 'constructor')), /unknown source "constructor"/],
+  [
+    'the report behind the figure of a whole year',
+    crude((series) => (series.annual = [inReport(2025, 1100, { source: 'nope' })])),
+    /annual\[0\]\.source: unknown source "nope"/,
+  ],
   ['the whole of a part', crude((series) => (series.partOf = 'nope')), /unknown series "nope"/],
   ['a release', crude((series) => (row(series).release = 'nope')), /2025-01, release: unknown rel/],
   ['a layer', alpha((asset) => (asset.layer = 'nope')), /layer: unknown layer "nope"/],
   ['the target on the map', shop((r) => (r.atlasTarget = 'nope')), /atlasTarget: "nope" is not an/],
   [
+    'one of several targets on the map',
+    shop((r) => (r.atlasTarget = ['alpha', 'nope'])),
+    /atlasTarget\[1\]: "nope" is not an/,
+  ],
+  [
+    'a target on the map that is named twice',
+    shop((r) => (r.atlasTarget = ['alpha', 'alpha'])),
+    /atlasTarget\[1\]: "alpha" is named twice/,
+  ],
+  [
+    'a target on the map that stands in a layer of the list',
+    shop((r) => (r.atlasTarget = ['alpha', 'terminal'])),
+    /atlasTarget\[0\]: "alpha" is in the layer "terminal", which the list holds already/,
+  ],
+  [
     'the source of a permit',
     shop((r) => (r.permits[0]!.cites[0]!.source = 'nope')),
     /permits\[0\]\.cites\[0\]\.source: unknown source/,
+  ],
+  ['a date of a route', shop((r) => (r.dates = ['nope'])), /dates\[0\]: unknown event "nope"/],
+  [
+    'a date of a permit',
+    shop((r) => (r.permits[0]!.dates = ['nope'])),
+    /permits\[0\]\.dates\[0\]: unknown event "nope"/,
   ],
   [
     'a fee table',
@@ -365,7 +405,7 @@ const faults: Fault[] = [
   ],
   [
     'an id on a page that shows no records',
-    withSection({ related: ['licensing/alpha'] }),
+    withSection({ related: ['changes/alpha'] }),
     /related\[0\]: is not a page of this site/,
   ],
 
@@ -414,6 +454,16 @@ const faults: Fault[] = [
     'one address under two ids',
     registry((source) => (source.url = 'https://www.publisher.example/oil/#page=2')),
     /sources\/registry\.json, url: is also the address of "oil"/,
+  ],
+  [
+    'a source with two dates',
+    registry((source) => (source.publishedOn = '2025-04-02')),
+    /sources\/registry\.json, published: starts with another day than publishedOn, 2 April 2025/,
+  ],
+  [
+    'a source with a day in words only',
+    registry((source) => (source.published = '2 April 2025')),
+    /sources\/registry\.json, published: is a day; add publishedOn/,
   ],
 
   // Terms
@@ -681,17 +731,12 @@ const faults: Fault[] = [
   [
     'a statutory cost with an amount of its own',
     withStatutoryCost((item) => Object.assign(item, { low: 1, high: 1 })),
-    /costs\[0\]: a statutory cost takes its amount from the fee table/,
+    /costs\[2\]: a statutory cost takes its amount from the fee table/,
   ],
   [
     'a rate without a quantity',
-    (files) => {
-      withStatutoryCost((item) => delete item.fee!.quantity)(files);
-      change<Entity.FeeTable>(files, 'fees/registry-fees.json', (fees) => {
-        fees.rows[0]!.per = 'year';
-      });
-    },
-    /costs\[0\]\.fee\.quantity: the fee is charged per year/,
+    withFees((fees) => (fees.rows[0]!.per = 'year')),
+    /costs\[2\]\.fee\.quantity: the fee is charged per year/,
   ],
   [
     'a fee beside an assumption',
@@ -724,17 +769,7 @@ const faults: Fault[] = [
   [
     'a total with an unknown cost',
     shop((r) => (r.costs[0] = { id: 'rent', label: 'Rent', basis: 'quote', note: 'Ask owners.' })),
-    /startup: costs\[0\] has no amount in naira/,
-  ],
-  [
-    'a total with a fee in dollars',
-    (files) => {
-      withStatutoryCost()(files);
-      change<Entity.FeeTable>(files, 'fees/registry-fees.json', (fees) => {
-        fees.rows[0]!.currency = 'USD';
-      });
-    },
-    /startup: costs\[0\] has no amount in naira/,
+    /startup: "rent" has no amount, so the route can have no total/,
   ],
   [
     'working capital without a total',
@@ -749,6 +784,24 @@ const faults: Fault[] = [
       shop((r) => (r.permits[0]!.fees = [fee, fee]))(files);
     },
     /permits\[0\]\.fees: takes the place of "fee"/,
+  ],
+  [
+    'a step with a fee that is no cost',
+    (files) => {
+      withFees()(files);
+      shop((r) => r.costs.pop())(files);
+    },
+    /permits\[0\]: no cost has the fee "basic" of "registration"/,
+  ],
+  [
+    'a step that points nowhere',
+    shop((r) => (r.permits[0]!.link = 'business/nope')),
+    /permits\[0\]\.link: "business\/nope" leads nowhere/,
+  ],
+  [
+    'a route without a main permit',
+    shop((r) => delete r.permits[0]!.main),
+    /permits: none is marked as "main"/,
   ],
   [
     'two permits in one place',
@@ -772,6 +825,34 @@ const faults: Fault[] = [
     'two fee rows with one id',
     withFees((fees) => fees.rows.push(fees.rows[0]!)),
     /registry-fees\.json, rows\[1\]\.id: "basic" is used twice/,
+  ],
+  [
+    'an unknown fee for later years',
+    withFees((fees) => (fees.rows[0]!.everyYear = { table: 'registry-fees', row: 'renewal' })),
+    /rows\[0\]\.everyYear\.row: registry-fees has no row "renewal"/,
+  ],
+  [
+    'a fee for later years that is not paid every year',
+    withFees((fees) => {
+      fees.rows[0]!.everyYear = { table: 'registry-fees', row: 'renewal' };
+      fees.rows.push({ ...feeTable.rows[0]!, id: 'renewal' });
+    }),
+    /rows\[0\]\.everyYear: "renewal" does not say that it is paid every year itself/,
+  ],
+  [
+    'a rate for later years after a fixed fee',
+    withFees((fees) => {
+      fees.rows[0]!.everyYear = { table: 'registry-fees', row: 'renewal' };
+      fees.rows.push({ ...feeTable.rows[0]!, id: 'renewal', per: 'litre', everyYear: 'same-fee' });
+    }),
+    /rows\[0\]\.everyYear: "renewal" is charged per litre, and this row is not/,
+  ],
+  [
+    'words on paying again beside a yearly fee',
+    withFees((fees) =>
+      Object.assign(fees.rows[0]!, { everyYear: 'same-fee', again: 'After a change.' }),
+    ),
+    /rows\[0\]\.again: is for a fee that is not paid every year/,
   ],
   [
     'a table without a day or months',
@@ -902,6 +983,40 @@ const faults: Fault[] = [
     withTable((item) => (item.columns[1]!.series = 'crude')),
     /columns\[1\]\.series: needs rows that are named by months/,
   ],
+  [
+    'a column from an unknown file',
+    withTable((item) => (item.columns[1]!.releases = ['nothing'])),
+    /columns\[1\]\.releases\[0\]: unknown release "nothing"/,
+  ],
+  [
+    'a column from the file of the table',
+    withTable((item) => (item.columns[1]!.releases = [release.id])),
+    /columns\[1\]\.releases: names only the release of the table/,
+  ],
+  [
+    'a file for the names of the rows',
+    withTable((item) => (item.columns[0]!.releases = ['oil-2024', release.id])),
+    /columns\[0\]\.releases: belongs to a column with figures/,
+  ],
+  [
+    'a column with a file of other months',
+    (files) => {
+      withRowReleases(['oil-2024', release.id])(files);
+      withoutRowReleases(files);
+    },
+    /columns\[1\]\.releases\[0\]: "oil-2024" covers 2024-01 to 2024-12 only/,
+  ],
+  [
+    'a total that does not add up',
+    withLastRow('total', [10, 20, 31]),
+    /lastRow: the rows of "count" add up to 30, and the last one says 31/,
+  ],
+  [
+    'a year that is above every month',
+    withLastRow('year', [10, 20, 21]),
+    /lastRow: the figure 21 of "count" for the year is not between the rows above it/,
+  ],
+  ['a total of one row', withLastRow('total', [10, 10]), /lastRow: needs two rows above the total/],
 
   // Releases
   [
@@ -943,18 +1058,76 @@ const faults: Fault[] = [
   [
     'an event without a day',
     withEvent((item) => delete item.yearly),
-    /annual-return\.json, date: needs a date, a day of the year or the month, or a rule/,
+    /annual-return\.json, date: needs a date, a day of the year, the quarter or the month, or a rule/,
   ],
   ['a day that no year has', withEvent({ yearly: '02-30' }), /yearly: is not a day of the year/],
   [
     'an event on two days',
     withEvent({ date: '2025-01-31' }),
-    /date: takes the place of "yearly" and "monthly"/,
+    /date: takes the place of "yearly", "quarterly" and "monthly"/,
   ],
   [
     'an event of every month and every year',
     withEvent({ monthly: { day: 31 } }),
-    /date: takes the place of "yearly" and "monthly"/,
+    /date: takes the place of "yearly", "quarterly" and "monthly"/,
+  ],
+  [
+    'an event about a topic that does not exist',
+    withEvent({ guide: ['act-aims'] }),
+    /annual-return\.json, guide\[0\]: unknown guide section "act-aims"/,
+  ],
+  [
+    'an event about a topic that is no law',
+    (files) => {
+      withSection({ guide: 'methods' })(files);
+      withEvent({ guide: ['act-overview'] })(files);
+    },
+    /annual-return\.json, guide\[0\]: "act-overview" is not about a law or a round/,
+  ],
+  [
+    'an event with a topic twice',
+    (files) => {
+      withSection()(files);
+      withEvent({ guide: ['act-overview', 'act-overview'] })(files);
+    },
+    /annual-return\.json, guide\[1\]: "act-overview" is listed twice/,
+  ],
+  [
+    'an event of a round that has no blocks',
+    withEvent({ round: '2031' }),
+    /annual-return\.json, round: no block on record is in the round "2031"/,
+  ],
+  [
+    'a task that belongs to no round',
+    withEvent({ task: 'bid' }),
+    /annual-return\.json, task: needs the round that it belongs to/,
+  ],
+  [
+    'a renewal in a round',
+    withEvent({ task: 'renew', round: '2031' }),
+    /annual-return\.json, task: .+"renew" belongs to none/,
+  ],
+  [
+    'a date of the business that comes with a permit',
+    (files) => {
+      withEvent({ task: 'renew' })(files);
+      shop((r) => (r.dates = r.permits[0]!.dates = ['annual-return']))(files);
+    },
+    /shop\.json, dates: "annual-return" comes with a permit already/,
+  ],
+  [
+    'an event of every quarter and every year',
+    withEvent({ quarterly: { day: 30 } }),
+    /date: takes the place of "yearly", "quarterly" and "monthly"/,
+  ],
+  ['a number that no day of a year has', withEvent({ yearly: { day: 366 } }), /yearly\.day: /],
+  [
+    'a day before the first of a quarter',
+    withEvent((item) => {
+      delete item.yearly;
+      item.quarterly = { day: 0 };
+    }),
+    /quarterly\.day: counts from 1, or back from -1/,
   ],
   [
     'a day that no month has',
@@ -1059,6 +1232,27 @@ const faults: Fault[] = [
     /1001 is larger than combined \(1000/,
   ],
   [
+    'a figure for a whole year of which no month is known',
+    crude((series) => (series.annual = [inReport(2024, 900)])),
+    /crude\.json, annual\[0\]\.year: no month of 2024 has a figure to compare it with/,
+  ],
+  [
+    'a figure for a whole year in another unit',
+    // 210 in the middle of three months are 2,520 in twelve.
+    gas((series) => (series.annual = [inReport(2025, 2.5, { source: 'gas' })])),
+    /gas\.json, annual\[0\]\.value: 2\.5 is far from what the months give \(2520\)/,
+  ],
+  [
+    'two figures for one year',
+    crude((series) => (series.annual = [inReport(2025, 900), inReport(2025, 910)])),
+    /annual\[1\]\.year: the years are not in order, or one is there twice/,
+  ],
+  [
+    'a figure for a whole year from a report that is only linked',
+    crude((series) => (series.annual = [inReport(2025, 900, { source: 'operator' })])),
+    /annual\[0\]\.source: the terms policy of "operator" is "link", which does not allow figures/,
+  ],
+  [
     'a sudden change',
     gas((series) => (row(series, 1).value = 281)),
     /281 differs by more than 40%/,
@@ -1124,7 +1318,7 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
   change<Entity.Site>(files, 'site.json', (site) => (site.checkedOn = '2026-04-02'));
   gas((series) =>
     series.observations.push(
-      { period: '2025-04', value: null, status: 'not_yet_published' },
+      { period: '2025-04', value: null, status: 'missing' },
       { period: '2025-05', value: 230, status: 'reported' },
     ),
   )(files);
@@ -1132,6 +1326,16 @@ test('a mistyped year in checkedOn does not let in a figure for a month to come'
     'site.json, checkedOn: 2026-04-02 is in the future',
   ]);
   assert.deepEqual(problemsOf(files, '2026-04-02'), []);
+});
+
+test('a month before the newest figure was skipped and is not still to come', () => {
+  const files = makeFiles();
+  gas((series) => Object.assign(row(series, 1), { value: null, status: 'not_yet_published' }))(
+    files,
+  );
+  const problem =
+    'series/gas.json, 2025-02: is still to come, but 2025-03 has a figure; a month that was skipped is "missing"';
+  assert.ok(problemsOf(files).includes(problem), problemsOf(files).join('\n'));
 });
 
 test('dates that lie ahead are not limited', () => {

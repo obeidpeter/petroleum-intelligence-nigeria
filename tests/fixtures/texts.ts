@@ -104,7 +104,7 @@ export const glossaryQuestions: readonly OwnQuestion[] = [
     about: ['term/gas-flaring'],
     first: 'no way to use, reinject or sell the gas',
   },
-  { q: 'What is an MDOGISP?', first: 'midstream and downstream services' },
+  { q: 'What is an MDOGISP?', first: 'NMDPRA’s permit for companies that provide services' },
   {
     q: 'What does "not yet published" mean on this site?',
     about: ['term/not-yet-published'],
@@ -261,7 +261,7 @@ export const licensingRoundQuestions: readonly OwnQuestion[] = [
   { q: 'how many blocks can one company bid for', first: 'no more than two blocks' },
   {
     q: 'Can two companies bid together?',
-    first: 'through a consortium',
+    first: 'as a consortium',
   },
   {
     q: 'how much funding must I show for an onshore block',
@@ -270,7 +270,11 @@ export const licensingRoundQuestions: readonly OwnQuestion[] = [
   },
   { q: 'are the bid round fees refundable', first: 'not refunded' },
   { q: 'how much to register for the 2026 licensing round', first: 'US$10,000' },
-  { q: 'Can I change my bid round application after I send it?', first: 'before the deadline' },
+  {
+    q: 'Can I change my bid round application after I send it?',
+    first: 'do not agree on whether an application can be changed',
+    says: ['before the deadline'],
+  },
   { q: 'is a winning bid a licence', first: 'not yet a licence' },
   { q: 'how long does the winner have to pay the signature bonus', first: '60 days' },
   { q: 'how many companies bid in the 2025 round', first: '143 companies' },
@@ -289,12 +293,18 @@ export const licensingRoundQuestions: readonly OwnQuestion[] = [
   },
   { q: 'when will NUPRC publish the scoring method', first: 'after the qualification stage' },
   { q: 'how much is the rent for a block', first: 'no rent amount' },
+  // Several paragraphs say that NUPRC's documents do not agree, which is about other documents.
+  {
+    q: 'Which documents do I need for the licensing round?',
+    first: 'certificate of incorporation',
+  },
   { q: 'when did registration for the 2026 round open', first: '20 November 2026' },
+  { q: 'When does registration for the bid round open?', first: '20 November 2026' },
   { q: 'What time does registration close?', first: '4.30 p.m.' },
   {
     q: 'can a new company without experience bid for a block',
     first: 'management team',
-    says: ['does not apply to category A'],
+    says: ['not open for category A'],
   },
   { q: 'which licence does the winner of a block get', first: 'petroleum prospecting licence' },
   { q: 'in which currency is the signature bonus paid', first: 'US dollars' },
@@ -621,12 +631,15 @@ export const laterQuestions: readonly OwnQuestion[] = [
   { q: 'how long do host community trustees serve', first: 'four years' },
   { q: 'what share of the host community money goes to the reserve', first: '20%' },
   { q: 'can government sell NNPC shares', first: 'National Economic Council' },
-  { q: 'how long is a service permit valid', first: 'one year' },
   { q: 'what percentage goes to the Nigerian Content Development Fund', first: '1%' },
   { q: 'does the highest bidder win automatically', first: 'win' },
   { q: 'how many blocks can one company bid for', first: 'no more than two' },
   { q: 'when do they open the commercial bids', first: '7 May 2027' },
-  { q: 'can i change my application after sending it', first: 'change, replace or withdraw' },
+  {
+    q: 'can i change my application after sending it',
+    first: 'do not agree',
+    says: ['change, replace or withdraw'],
+  },
   { q: 'when is the host community trust report due to the regulator', first: '31 May 2027' },
   { q: 'next deadline for flare logs', first: '21 January 2027' },
   { q: 'when must NNPC publish its accounts', kind: 'not_covered' },

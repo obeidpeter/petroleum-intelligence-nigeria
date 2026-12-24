@@ -14,6 +14,7 @@
       "amount": 1500,
       "currency": "USD",
       "printed": "USD 1,500 or its NGN equivalent",
+      "again": "The table has no fee for renewing it.",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -23,6 +24,7 @@
       "amount": 2500,
       "currency": "USD",
       "printed": "USD 2,500 or its NGN equivalent",
+      "again": "A revalidation costs US$1,000 (Table 2, item 6). The table does not say when one is needed.",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -33,6 +35,7 @@
       "currency": "USD",
       "printed": "USD 1 or its NGN equivalent per 2,500 litres or part thereof of annual production capacity.",
       "per": "2,500 litres or part thereof of annual production capacity",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -42,6 +45,7 @@
       "amount": 250000,
       "currency": "NGN",
       "printed": "NGN 250,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -52,6 +56,7 @@
       "currency": "NGN",
       "printed": "NGN 1 per litre for volumes 500,000 litres or less",
       "per": "litre for volumes 500,000 litres or less",
+      "again": "It is charged for each litre, so a further volume is charged again. The table does not say how long an approval holds.",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -61,6 +66,7 @@
       "amount": 250000,
       "currency": "NGN",
       "printed": "NGN 250,000",
+      "again": "The table does not say how long an approval holds.",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -70,6 +76,7 @@
       "amount": 200000,
       "currency": "NGN",
       "printed": "NGN 200,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -79,6 +86,7 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -88,6 +96,7 @@
       "amount": 150000,
       "currency": "NGN",
       "printed": "NGN 150,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -97,6 +106,7 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -106,6 +116,7 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -115,6 +126,7 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -124,6 +136,7 @@
       "amount": 75000,
       "currency": "NGN",
       "printed": "NGN 75,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -133,6 +146,7 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -142,6 +156,7 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -151,6 +166,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "NGN 10,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -160,6 +176,7 @@
       "amount": 25000,
       "currency": "NGN",
       "printed": "NGN 25,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -169,6 +186,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "NGN 10,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -178,6 +196,7 @@
       "amount": 15000,
       "currency": "NGN",
       "printed": "NGN 15,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -187,6 +206,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "NGN 10,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -196,6 +216,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "NGN 10,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -205,6 +226,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "NGN 10,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 2, page B867"
     },
     {
@@ -214,6 +236,7 @@
       "amount": 1000,
       "currency": "USD",
       "printed": "USD 1000 or its NGN equivalent",
+      "again": "A licence ends on 31 December of the year of issue, unless it says otherwise (Operations Regulations 2025, Regulation 3(2), page B2112). The table gives no period for this one.",
       "locator": "Second Schedule, Table 6, page B871"
     },
     {
@@ -223,6 +246,7 @@
       "amount": 150000,
       "currency": "NGN",
       "printed": "NGN 150,000",
+      "again": "A licence ends on 31 December of the year of issue, unless it says otherwise (Operations Regulations 2025, Regulation 3(2), page B2112). The table gives no period for this one.",
       "locator": "Second Schedule, Table 6, page B871"
     },
     {
@@ -232,6 +256,7 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
+      "again": "The table has no fee for renewing it. The revalidation of a licence or authorisation costs ₦25,000 (Table 13, item 11), and the table does not say when one is needed.",
       "locator": "Second Schedule, Table 13, page B875"
     },
     {
@@ -241,6 +266,7 @@
       "amount": 200000,
       "currency": "NGN",
       "printed": "NGN 200,000",
+      "again": "The table has no fee for renewing it. The revalidation of a licence or authorisation costs ₦25,000 (Table 13, item 11), and the table does not say when one is needed.",
       "locator": "Second Schedule, Table 13, page B875"
     },
     {
@@ -250,6 +276,10 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000 for the first 20,000 liters",
+      "everyYear": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-3b-t1"
+      },
       "locator": "Second Schedule, Table 13, page B875"
     },
     {
@@ -260,7 +290,33 @@
       "currency": "NGN",
       "printed": "subsequently each additional 20,000 liters or part thereof attract NGN 50,000",
       "per": "additional 20,000 litres or part thereof",
+      "everyYear": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-13-3b-t2"
+      },
       "locator": "Second Schedule, Table 13, page B875"
+    },
+    {
+      "id": "second-13-3b-t1",
+      "group": "Second Schedule, Table 13: Petroleum product retailing operations and infrastructure",
+      "item": "Licence to Operate – Renewal, first 20,000 litres of storage",
+      "amount": 100000,
+      "currency": "NGN",
+      "printed": "NGN 100,000 for the first 20,000 liters",
+      "everyYear": "same-fee",
+      "locator": "Second Schedule, Table 13, page B875"
+    },
+    {
+      "id": "second-13-3b-t2",
+      "group": "Second Schedule, Table 13: Petroleum product retailing operations and infrastructure",
+      "item": "Licence to Operate – Renewal, further storage",
+      "amount": 5000,
+      "currency": "NGN",
+      "printed": "subsequently each additional 20,000 liters or part thereof attract NGN 5,000",
+      "per": "additional 20,000 litres or part thereof",
+      "everyYear": "same-fee",
+      "locator": "Second Schedule, Table 13, page B875",
+      "note": "₦5,000 for each further 20,000 litres of storage, or part of it."
     },
     {
       "id": "second-13-7",
@@ -270,6 +326,7 @@
       "currency": "NGN",
       "printed": "NGN 10,000 per tank",
       "per": "tank",
+      "again": "NMDPRA sets how often calibration is due (Operations Regulations 2025, Regulation 34(1), page B2125). The tank has to show when the next one is due (Schedule, item 84, page B2180).",
       "locator": "Second Schedule, Table 13, page B875"
     },
     {
@@ -279,6 +336,7 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
+      "again": "It is for the start of operations. The Safety Regulations 2023 ask for a safety audit and an approval before commissioning or start-up (Regulation 4(1)(e), page B776).",
       "locator": "Second Schedule, Table 13, page B875"
     },
     {
@@ -288,6 +346,7 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -297,6 +356,7 @@
       "amount": 200000,
       "currency": "NGN",
       "printed": "NGN 200,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -306,6 +366,7 @@
       "amount": 300000,
       "currency": "NGN",
       "printed": "NGN 300,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -315,6 +376,7 @@
       "amount": 500000,
       "currency": "NGN",
       "printed": "NGN 500,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -324,6 +386,7 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -333,6 +396,7 @@
       "amount": 200000,
       "currency": "NGN",
       "printed": "NGN 200,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -342,6 +406,7 @@
       "amount": 300000,
       "currency": "NGN",
       "printed": "NGN 300,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -351,6 +416,7 @@
       "amount": 500000,
       "currency": "NGN",
       "printed": "NGN 500,000",
+      "again": "Table 16 prices a renewal only for the licence to operate (item 4).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -360,6 +426,7 @@
       "amount": 150000,
       "currency": "NGN",
       "printed": "NGN 150,000",
+      "again": "Pressure tests are at most 24 months apart (Safety Regulations 2023, Regulation 11(j), page B780). The table does not say whether each one needs a new authorisation.",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -370,6 +437,7 @@
       "currency": "NGN",
       "printed": "NGN 100,000 p.a",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -380,6 +448,7 @@
       "currency": "NGN",
       "printed": "NGN 200,000 p.a",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -390,6 +459,7 @@
       "currency": "NGN",
       "printed": "5 – 100MT = NGN50,000 p.a",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -400,6 +470,7 @@
       "currency": "NGN",
       "printed": "NGN 300,000 p.a",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -410,6 +481,7 @@
       "currency": "NGN",
       "printed": "5 – 100MT = NGN50,000 p.a",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -420,6 +492,7 @@
       "currency": "NGN",
       "printed": "NGN 500,000 p.a",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -430,6 +503,7 @@
       "currency": "NGN",
       "printed": "5 – 100MT = NGN50,000 p.a and Additional 10MT or part thereof (Above 100MT) = NGN5,000 (p.a)",
       "per": "year",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 16, page B877",
       "note": "The amount is for a plant up to 100MT. Above that, add NGN 5,000 a year for each further 10MT or part of it."
     },
@@ -440,6 +514,7 @@
       "amount": 150000,
       "currency": "NGN",
       "printed": "NGN 150,000",
+      "again": "It is for the burial of a tank. The table gives no period for it.",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -449,6 +524,7 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
+      "again": "NMDPRA sets how often calibration is due (Operations Regulations 2025, Regulation 34(1), page B2125).",
       "locator": "Second Schedule, Table 16, page B877"
     },
     {
@@ -476,7 +552,9 @@
       "amount": 2000000,
       "currency": "NGN",
       "printed": "NGN 2,000,000",
-      "locator": "Second Schedule, Table 17A, page B877"
+      "everyYear": "same-fee",
+      "locator": "Second Schedule, Table 17A, page B877",
+      "note": "A licence ends on 31 December of the year of issue, unless it says otherwise, and the application to renew is due at least 30 days before (Operations Regulations 2025, Regulation 3(2) and (4), page B2112). A renewal needs the prescribed fee too (Regulation 3(2), page B859). The table prints only one and does not say what a renewal costs, so count on the same fee every year and ask NMDPRA. A CNG facility licence renewed after 31 March brings a penalty (Operations Regulations 2025, Schedule, item 131, page B2182)."
     },
     {
       "id": "second-17b-1",
@@ -505,26 +583,30 @@
       "currency": "USD",
       "printed": "USD 1,000 or its NGN equivalent per MMSCFD",
       "per": "MMSCFD",
-      "locator": "Second Schedule, Table 17B, page B878"
+      "everyYear": "same-fee",
+      "locator": "Second Schedule, Table 17B, page B878",
+      "note": "A licence ends on 31 December of the year of issue, unless it says otherwise, and the application to renew is due at least 30 days before (Operations Regulations 2025, Regulation 3(2) and (4), page B2112). A renewal needs the prescribed fee too (Regulation 3(2), page B859). The table prints only one and does not say what a renewal costs, so count on the same fee every year and ask NMDPRA. A CNG facility licence renewed after 31 March brings a penalty (Operations Regulations 2025, Schedule, item 131, page B2182)."
     },
     {
       "id": "second-21-1-t1",
       "group": "Second Schedule, Table 21: Petroleum product distribution (liquid and gas)",
-      "item": "Petroleum Product Distribution Licence",
+      "item": "Petroleum Product Distribution Licence, per litre or barrel equivalent",
       "amount": 0.5,
       "currency": "NGN",
       "printed": "NGN 0.50 per litre or barrel equivalent",
       "per": "litre or barrel equivalent",
+      "again": "It is charged for each litre. A licence ends on 31 December of the year of issue, unless it says otherwise (Operations Regulations 2025, Regulation 3(2), page B2112).",
       "locator": "Second Schedule, Table 21, page B879"
     },
     {
       "id": "second-21-1-t2",
       "group": "Second Schedule, Table 21: Petroleum product distribution (liquid and gas)",
-      "item": "Petroleum Product Distribution Licence",
+      "item": "Petroleum Product Distribution Licence, per kg of gas products",
       "amount": 0.25,
       "currency": "NGN",
       "printed": "NGN 0.25 per kg (gas products)",
       "per": "kg (gas products)",
+      "again": "It is charged for each kilogram. A licence ends on 31 December of the year of issue, unless it says otherwise (Operations Regulations 2025, Regulation 3(2), page B2112).",
       "locator": "Second Schedule, Table 21, page B879"
     },
     {
@@ -535,6 +617,7 @@
       "currency": "NGN",
       "printed": "NGN 10,000 per annum (NGN 20,000 for 2 years)",
       "per": "annum",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 21, page B879",
       "note": "The source adds “(NGN 20,000 for 2 years)”."
     },
@@ -545,6 +628,7 @@
       "amount": 20000,
       "currency": "NGN",
       "printed": "NGN 20,000",
+      "everyYear": "same-fee",
       "locator": "Second Schedule, Table 21, page B879"
     },
     {
@@ -555,7 +639,19 @@
       "currency": "NGN",
       "printed": "NGN 10,000 per truck",
       "per": "truck",
+      "again": "NMDPRA sets how often calibration is due (Operations Regulations 2025, Regulation 34(1), page B2125).",
       "locator": "Third Schedule, page B880"
+    },
+    {
+      "id": "fourth-1-1",
+      "group": "Fourth Schedule, Table 1: Environmental, midstream facilities",
+      "item": "Environmental Management Plan (midstream facilities)",
+      "amount": 900,
+      "currency": "USD",
+      "printed": "USD 900",
+      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan is revised before a new operation or a significant change that it does not cover, and after a significant effect on the environment that it does not cover (Environmental Regulations 2023, Regulation 16(2), page B807).",
+      "locator": "Fourth Schedule, Table 1, page B881",
+      "note": "The column is headed “Payable in USD or NGN equivalent”."
     },
     {
       "id": "fourth-2-6",
@@ -564,8 +660,8 @@
       "amount": 80000,
       "currency": "NGN",
       "printed": "NGN 80,000",
-      "locator": "Fourth Schedule, Table 2, page B882",
-      "note": "Frequency as printed: as per requirement."
+      "again": "The schedule prints “As per requirement” for how often it is due.",
+      "locator": "Fourth Schedule, Table 2, page B882"
     },
     {
       "id": "fourth-2-8",
@@ -574,8 +670,86 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
-      "locator": "Fourth Schedule, Table 2, page B882",
-      "note": "Frequency as printed: as per requirement."
+      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan is revised before a new operation or a significant change that it does not cover, and after a significant effect on the environment that it does not cover (Environmental Regulations 2023, Regulation 16(2), page B807).",
+      "locator": "Fourth Schedule, Table 2, page B882"
+    },
+    {
+      "id": "fourth-3-1",
+      "group": "Fourth Schedule, Table 3: Environmental, other facilities",
+      "item": "Third party laboratory accreditation (new application)",
+      "amount": 500000,
+      "currency": "NGN",
+      "printed": "NGN 500,000",
+      "everyYear": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-3-2"
+      },
+      "locator": "Fourth Schedule, Table 3, page B883"
+    },
+    {
+      "id": "fourth-3-2",
+      "group": "Fourth Schedule, Table 3: Environmental, other facilities",
+      "item": "Third party laboratory accreditation (renewal)",
+      "amount": 250000,
+      "currency": "NGN",
+      "printed": "NGN 250,000",
+      "everyYear": "same-fee",
+      "locator": "Fourth Schedule, Table 3, page B883",
+      "note": "Frequency as printed: annually."
+    },
+    {
+      "id": "fourth-4-2-midstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Spill Release Contingency Plan and Authorisation or Journey Management Plan Authorisation for alternative product evacuation (midstream facilities)",
+      "amount": 250,
+      "currency": "USD",
+      "printed": "USD 250",
+      "again": "Licence and permit holders send in their current plan for review in the last quarter of every year (Environmental Regulations 2023, Regulation 26(1), page B809). The schedule prints “As per requirement” for how often the fee is due, so it does not say whether each review is charged.",
+      "locator": "Fourth Schedule, Table 4, page B884"
+    },
+    {
+      "id": "fourth-4-2-downstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Spill Release Contingency Plan and Authorisation or Journey Management Plan Authorisation for alternative product evacuation (downstream facilities)",
+      "amount": 100000,
+      "currency": "NGN",
+      "printed": "NGN 100,000",
+      "again": "Licence and permit holders send in their current plan for review in the last quarter of every year (Environmental Regulations 2023, Regulation 26(1), page B809). The schedule prints “As per requirement” for how often the fee is due, so it does not say whether each review is charged.",
+      "locator": "Fourth Schedule, Table 4, page B884"
+    },
+    {
+      "id": "fourth-4-3-midstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Environmental Compliance monitoring/Green House Gas (GHG) monitoring (midstream facilities)",
+      "amount": 200,
+      "currency": "USD",
+      "printed": "USD 200",
+      "per": "quarter",
+      "everyYear": "same-fee",
+      "locator": "Fourth Schedule, Table 4, page B884",
+      "note": "Frequency as printed: quarterly, so four times every year. For facilities “with recipient water body” item 4 of the table has US$500."
+    },
+    {
+      "id": "fourth-4-3-downstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Environmental Compliance monitoring/Green House Gas (GHG) monitoring (downstream facilities)",
+      "amount": 125000,
+      "currency": "NGN",
+      "printed": "NGN 125,000",
+      "per": "quarter",
+      "everyYear": "same-fee",
+      "locator": "Fourth Schedule, Table 4, page B884",
+      "note": "Frequency as printed: quarterly, so four times every year. For facilities “with recipient water body” item 4 of the table has ₦175,000."
+    },
+    {
+      "id": "fourth-4-5-midstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Decommissioning and Abandonment Plan (midstream facilities)",
+      "amount": 300,
+      "currency": "USD",
+      "printed": "USD 300",
+      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan applies to the later closing, and the licensee may send in an update (Decommissioning Regulations 2023, Regulations 10(3) and 11, page B832).",
+      "locator": "Fourth Schedule, Table 4, page B884"
     },
     {
       "id": "fourth-4-5-downstream",
@@ -584,8 +758,8 @@
       "amount": 200000,
       "currency": "NGN",
       "printed": "NGN 200,000",
-      "locator": "Fourth Schedule, Table 4, page B884",
-      "note": "Frequency as printed: as per requirement."
+      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan applies to the later closing, and the licensee may send in an update (Decommissioning Regulations 2023, Regulations 10(3) and 11, page B832).",
+      "locator": "Fourth Schedule, Table 4, page B884"
     },
     {
       "id": "fourth-4-8-downstream",
@@ -594,8 +768,8 @@
       "amount": 50000,
       "currency": "NGN",
       "printed": "NGN 50,000",
-      "locator": "Fourth Schedule, Table 4, page B884",
-      "note": "Frequency as printed: as per requirement."
+      "again": "The schedule prints “As per requirement” for how often it is due.",
+      "locator": "Fourth Schedule, Table 4, page B884"
     },
     {
       "id": "fourth-4-10-downstream",
@@ -605,8 +779,8 @@
       "currency": "NGN",
       "printed": "NGN 250,000 per facility",
       "per": "facility",
-      "locator": "Fourth Schedule, Table 4, page B884",
-      "note": "Frequency as printed: as per requirement."
+      "again": "The schedule prints “As per requirement” for how often it is due.",
+      "locator": "Fourth Schedule, Table 4, page B884"
     }
   ]
 }

@@ -13,7 +13,7 @@
   "tier": "Cost depends on the service",
   "promise": "Supply one defined product or service to oil and gas operators, with the permit that matches it.",
   "sector": "Upstream",
-  "atlasTarget": "field",
+  "atlasTarget": ["field", "terminal", "processing", "lng", "refinery"],
   "choices": [
     {
       "id": "upstream-permit",
@@ -66,7 +66,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -168,7 +169,7 @@
         "table": "nmdpra-service-permits",
         "row": "general-category-fee"
       },
-      "note": "With the service charge the total is ₦5,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦8,625.",
+      "note": "With the service charge the total is ₦5,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦8,625. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "downstream-permit",
         "option": "general"
@@ -195,7 +196,7 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦36,250. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "downstream-permit",
         "option": "major"
@@ -222,7 +223,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "downstream-permit",
         "option": "specialised"
@@ -262,10 +263,50 @@
       "note": "The service charter says “No Fees”. The certificate itself needs proof that the company owns its equipment."
     },
     {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
       "id": "professional-registration",
       "label": "Professional registration and certificates",
       "basis": "quote",
       "note": "Ask the body that the permit guide names for your service, such as COREN for engineering or ISPON for safety."
+    },
+    {
+      "id": "safety-training",
+      "label": "Minimum industry safety training (MISTDO)",
+      "basis": "quote",
+      "optional": true,
+      "note": "Only for people who work at midstream or downstream sites, such as depots, filling stations and gas plants. The training centre sets the fee, so ask two centres that NMDPRA has approved."
     },
     {
       "id": "insurance",
@@ -334,12 +375,20 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. In the Major category both guides accept a business name only for some services, such as legal work, architecture, accounting and QA/QC, and a note in the NUPRC guide asks for a company for all of them.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. In the Major category both guides accept a business name only for some services, such as legal work, architecture, accounting and QA/QC, and a note in the NUPRC guide asks for a company for all of them.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
       "cites": [
         {
           "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
         },
         {
           "source": "nuprc-service",
@@ -355,9 +404,25 @@
       "id": "upstream-service-permit",
       "title": "Oil and Gas Industry Service Permit (OGISP)",
       "authority": "NUPRC",
-      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. The fees shown are for the three categories, before the service charge. The guide prints lower totals than the portal, so confirm the invoice.",
+      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. With the service charge, the portal asks ₦6,750 for a General permit, ₦33,750 for a Major one and ₦320,000 for a Specialised one, each for one year. The guide prints lower totals, so confirm the invoice.",
       "order": 2,
+      "main": true,
+      "when": [
+        {
+          "choice": "upstream-permit",
+          "option": "general"
+        },
+        {
+          "choice": "upstream-permit",
+          "option": "major"
+        },
+        {
+          "choice": "upstream-permit",
+          "option": "specialised"
+        }
+      ],
       "validity": "One year. The permit expires on the anniversary of its issue date.",
+      "dates": ["nuprc-service-permit-renewal"],
       "apply": "https://ogisp.nuprc.gov.ng/",
       "fees": [
         {
@@ -388,9 +453,25 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. The fees shown are for the three categories, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones.",
+      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. With the service charge, a General permit costs ₦5,500 for one year, a Major one ₦27,500 and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide prints higher ones.",
       "order": 3,
+      "main": true,
+      "when": [
+        {
+          "choice": "downstream-permit",
+          "option": "general"
+        },
+        {
+          "choice": "downstream-permit",
+          "option": "major"
+        },
+        {
+          "choice": "downstream-permit",
+          "option": "specialised"
+        }
+      ],
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
+      "dates": ["nmdpra-service-permit-renewal"],
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
         {
@@ -461,9 +542,10 @@
       "id": "equipment-certificate",
       "title": "Nigerian Content Equipment Certificate (NCEC)",
       "authority": "NCDMB",
-      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. There are eight categories, among them services and support, procurement and supplies, and consultancy. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Renewal can start 30 days before the certificate ends. Legal advice, public relations and event management are exempt. A company with less than 51% Nigerian shareholding can get a certificate for offshore work only, and joins land and swamp work only as technical partner to a Nigerian company with a similar certificate.",
+      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. There are eight categories, among them services and support, procurement and supplies, and consultancy. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and more time when NCDMB inspects. The service charter gives 30. Renewal can start 30 days before the certificate ends. Legal advice, public relations and event management are exempt. A company with less than 51% Nigerian shareholding can get a certificate for offshore work only, and joins land and swamp work only as technical partner to a Nigerian company with a similar certificate.",
       "order": 5,
-      "validity": "One or two years, by category",
+      "validity": "Two years for manufacturing, for fabrication and construction, and for construction with moveable equipment. One year for the other categories, such as services and support, procurement and supplies, and consultancy.",
+      "dates": ["nigerian-content-equipment-certificate-renewal"],
       "apply": "https://nogicjqs.gov.ng/",
       "fee": {
         "table": "ncdmb-sla-2026",
@@ -484,8 +566,9 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 6,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -524,12 +607,14 @@
     "You cannot pay staff and suppliers until the client pays.",
     "You have only a business name, and the work is Specialised or is Major work that the guides do not open to business names."
   ],
+  "dates": ["data-protection-audit-return", "data-protection-registration-renewal"],
   "sources": [
     "cac",
     "cac-fees",
     "nuprc-service",
     "nuprc-fees",
     "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
     "nmdpra-service-guidelines-2023",
     "nmdpra-fees",
     "nmdpra-operations-regulations-2025",

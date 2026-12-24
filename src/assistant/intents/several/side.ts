@@ -42,7 +42,12 @@ export function sideBySide(
   const time = commonTime(parts);
   const names = namesOf(parts);
   const reading = isLatest
-    ? headline(names, 'the latest published month of each')
+    ? headline(
+        names,
+        parts.some(({ periods }) => periods.some(({ value }) => 'shared' in value))
+          ? 'the latest month in which all of them have a figure'
+          : 'the latest published month of each',
+      )
     : time
       ? headline(names, time)
       : parts.map((part) => `${nameOf(part)}, ${timeOf(part)}`).join('; ');

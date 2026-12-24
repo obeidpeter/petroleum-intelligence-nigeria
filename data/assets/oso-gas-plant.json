@@ -4,7 +4,7 @@
   "aliases": ["Oso", "Oso gas plant", "Oso NGL plant", "Oso platform"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Offshore, south of Akwa Ibom",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "locality",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 600,
     "unit": "million standard cubic feet per day",
-    "basis": "Capacity on an undated company page, read on this date",
+    "basis": "Capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "seplat-oso-gas-plant"
   },

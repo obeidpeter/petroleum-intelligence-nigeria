@@ -31,6 +31,7 @@ import {
   placeText,
   textOf,
 } from '../../respond/words.ts';
+import { verdictOn } from '../claims.ts';
 import { certain, weak } from '../confidence.ts';
 import { askWhen, askWhichMeasure } from './ask.ts';
 import { acrossPart, groupedPart, groupsOf } from './groups.ts';
@@ -102,7 +103,7 @@ function verdictOf({ wants }: Request, { results }: Part): string {
 
 /** The months as they are, with what they come to. */
 function allOf(request: Request, view: SeriesView, ctx: Context): Part {
-  const { times, months, isMonthly } = request;
+  const { times, months, isMonthly, status } = request;
   const { measure } = view;
   const isShare = measure.quantity === 'share';
   // "Gas flared each month" is not about the total.
@@ -118,9 +119,11 @@ function allOf(request: Request, view: SeriesView, ctx: Context): Part {
   return {
     operation: points.length === 1 ? 'point' : isShare ? 'share' : 'range',
     isDated,
-    text: isDated
-      ? listOf(points.map((item) => monthText(measure, item)))
-      : `${base.text} ${isTotal ? 'in total' : isShare ? '' : 'on average'}`.trim(),
+    text: `${verdictOn(status, points)}${
+      isDated
+        ? listOf(points.map((item) => monthText(measure, item)))
+        : `${base.text} ${isTotal ? 'in total' : isShare ? '' : 'on average'}`.trim()
+    }`,
     blocks: isDated
       ? [table]
       : [

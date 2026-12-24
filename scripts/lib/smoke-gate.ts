@@ -17,9 +17,9 @@ interface FirstLook {
   detail: string;
 }
 
-export const siteTitle = 'Petroleum Intelligence Nigeria';
-export const hasSiteTitle = ({ body }: Reply): boolean =>
-  new RegExp(`<title>\\s*${siteTitle}`).test(body);
+/** Every page names the site in its head. A sign-in page may have that name in its title. */
+export const namesSite = ({ body }: Reply): boolean =>
+  /<meta\b[^>]*\bname="application-name"[^>]*\bcontent="Petroleum Intelligence Nigeria"/.test(body);
 
 const signInText = /\b(?:sign|log)[ -]?[io]n\b|\bcontinue with\b/i;
 const signInAddress =
@@ -43,12 +43,12 @@ export function firstLook(page: Reply, address: URL): FirstLook {
     };
   if (isRedirect(status)) return judgeRedirect(status, headers.get('location'), address);
 
-  const titled = hasSiteTitle(page);
+  const named = namesSite(page);
   const hasAssets = assetPaths(body).some((path) => path.startsWith('/assets/'));
-  if (titled && hasAssets) return { kind: 'site', detail: '' };
+  if (named && hasAssets) return { kind: 'site', detail: '' };
   if (status === 200 && type === 'text/html' && signInText.test(body))
     return { kind: 'sign-in', detail: 'The site answered with a sign-in page.' };
-  if (titled || hasAssets) return { kind: 'site', detail: '' };
+  if (named || hasAssets) return { kind: 'site', detail: '' };
   if (status === 429)
     return {
       kind: 'another page',
@@ -58,7 +58,7 @@ export function firstLook(page: Reply, address: URL): FirstLook {
     kind: 'another page',
     detail:
       status === 200
-        ? 'This is not a page of the site: it has another title and names no file in /assets/.'
+        ? 'This is not a page of the site: it does not name the site and has no file in /assets/.'
         : `/ gives HTTP ${status} and not 200.`,
   };
 }

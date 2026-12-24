@@ -4,7 +4,7 @@
   "aliases": ["Omoku I", "Omoku 1", "FIPL Omoku", "First Independent Power Omoku"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Omoku, Rivers",
+  "geography": "Omoku, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

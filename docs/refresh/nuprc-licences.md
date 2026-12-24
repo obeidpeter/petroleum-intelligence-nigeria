@@ -48,4 +48,4 @@ The bands are seen from the day of the register, because that is the day the tab
 
 ## After loading
 
-Correct what names the edition: `period` and `gaps` in `data/sources/nuprc-concession-situation-report.json`, the notes of the three tables in `data/tables/`, and `data/guide/methods-licences.json`. Two notes in `licences-by-expiry` belong to the edition of November 2026: that all nine licences past their date are being processed for an extension, and that there were 16 by 23 December 2026. For another edition, count the asterisks among the licences past their date.
+Correct what names the edition: `period` and `gaps` in `data/sources/nuprc-concession-situation-report.json`, the notes of the three tables in `data/tables/`, and `data/guide/methods-licences.json`. Two notes in `licences-by-expiry` belong to the edition of November 2026: that every licence past its date is being processed for an extension, and that there were 16 by 23 December 2026. For another edition, count the asterisks among the licences past their date.

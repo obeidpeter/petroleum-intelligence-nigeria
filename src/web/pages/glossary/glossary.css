@@ -1,0 +1,114 @@
+.glossary-to-converter a {
+  display: inline-block;
+  padding-block: 4px;
+}
+/* There the converter stands beside the list, but the keyboard passes every term on its way to it. */
+@media (min-width: 62.5em) {
+  .glossary-to-converter:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+.glossary-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.glossary-letters a {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  min-height: 2em;
+}
+.glossary-letter {
+  padding-block: var(--s4) var(--s1);
+  color: var(--ink-2);
+}
+.glossary-terms > div {
+  padding-block: 9px;
+  border-top: 1px solid var(--rule);
+}
+.glossary-terms dt {
+  font-weight: 600;
+}
+.glossary-terms dt a {
+  display: inline-block;
+  padding-block: 2px;
+  margin-block: -2px;
+}
+.glossary-terms dd {
+  max-width: var(--measure);
+}
+.glossary-hint {
+  padding-bottom: var(--s3);
+}
+@media (min-width: 45em) {
+  .glossary-terms > div {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--s5);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .glossary-letters a {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  .glossary-terms dt a,
+  .glossary-to-converter a {
+    padding-block: 11px;
+    margin-block: -9px;
+  }
+}
+
+.glossary-converter-title {
+  margin-bottom: var(--s3);
+  font-size: var(--t-h2);
+}
+.glossary-converter {
+  display: grid;
+  gap: var(--s3);
+  max-width: 26rem;
+}
+.glossary-results {
+  border-bottom: 1px solid var(--rule);
+}
+.glossary-results > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  padding-block: 7px;
+  border-top: 1px solid var(--rule);
+}
+.glossary-results dd {
+  margin-left: auto;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.glossary-uses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--s5);
+}
+.glossary-uses h3 {
+  margin-bottom: var(--s1);
+}
+@media print {
+  .glossary-converted {
+    break-inside: avoid;
+  }
+  .glossary-letters,
+  .glossary-to-converter {
+    display: none;
+  }
+  .glossary-terms > div {
+    break-inside: avoid;
+  }
+}

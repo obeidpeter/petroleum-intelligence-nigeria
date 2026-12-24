@@ -2,10 +2,11 @@
 // and the calendar. A question is seldom put in the words of a title, so what counts is how much of
 // it a sentence, its paragraph and its record speak of. A rare word counts for more than a common
 // one, and a word that nothing speaks of counts against the answer.
+import { byId } from '../../shared/by-id.ts';
 import { oncePer } from '../../shared/once.ts';
 import type { Context, EntityValue, TaggedQuestion, Token } from '../contract.ts';
 import { spansOf, wordsOf, indexesOf, tokensOf, hasWord } from '../taggers/span.ts';
-import { anyMonth, askedTime, dayInText } from './dates.ts';
+import { anyMonth, askedTime, dayInText, yearOfReturn } from './dates.ts';
 import { namedRecords } from './named.ts';
 import { library, union, type Indexed, type Part, type TextRecord } from './texts.ts';
 import { denying, otherStems, saysSomething, splitWords, stemOf, stemsOf } from './text-words.ts';
@@ -58,7 +59,7 @@ const isRepeated =
 /** "Which business needs no licence" */
 const withoutLicence = /\b(needs?|requires?|with) no (licen[cs]e|permit|approval)\b/;
 const asksWhen = new RegExp(
-  `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
+  `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until(?! (they|it|this)))\\b`,
 );
 const allows =
   /\b(may|can|cannot|must|[Oo]nly|([Dd]o|does|is|are) not|[Nn]obody|need|right|offence|grounds|qualif(y|ies)|at most|no more than)\b/;
@@ -67,7 +68,7 @@ const rules = /\b(may|can|cannot|must|[Oo]nly|[Dd]o not|[Nn]obody|allowed|let|ri
 /** Only a date of the calendar lies ahead for sure, and no text does. */
 const isAhead = /(?!)/;
 const inPercent = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;
-const isSize = /\d (square|metres|kilomet|days)|\bmetres\b/;
+const isSize = /\d (square|metres|kilomet|days of)|\bmetres\b/;
 const somebody =
   /\b(minister|president|commission|authority|government|nuprc|nmdpra|ncdmb|nnpc|incorporated|compan(y|ies)|communit(y|ies)|holders?|trustees|council|board|settlor|operators?|suppliers|sellers|marketers|federation account)\b/i;
 /** "How long does NUPRC have to decide": the days that the law gives a regulator. */
@@ -123,7 +124,10 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   ],
   [/\bpenalt|\bpunish/, /%|\b(prison|penalt|punish|fine|offence|revoke|lose|loss|void)/],
   [/\bmean(s|ing)?\b|\bstands? for\b/, /\b(means?|is (a|an|the)|short for|called)\b/],
-  [/\bwhat\b.*\b(need|require|requirements?)\b/, /\b(must|needs?|includes?|requires?|at least)\b/],
+  [
+    /\b(what|which)\b.*\b(need|require|requirements?)\b/,
+    /\b(must|needs?|includes?|requires?|at least)\b/,
+  ],
   [/^must\b|\bhave to\b/, /\b(must|requires?|required)\b/],
   [/\bwho (can|may) (hold|have|own|get)\b.*\b(licen[cs]e|lease|block)\b/, /\bincorporated\b/],
   [/\bwho (can|may)\b/, /\b(qualif(y|ies)|compan(y|ies)|applicants?|holders?|anyone)\b/i],
@@ -138,9 +142,17 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
     /^(which|what) (oil |gas |nigerian |foreign )*(companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/,
     /\b(\d+|NNPC|Limited|largest) (\w+ )?(companies|company|operators|sellers|suppliers)\b|\bLimited\b/,
   ],
+  // "How are the oil figures checked?" is about reports, and not about the skills of a contractor.
+  [
+    /\b(figures|statistics)\b/,
+    /\b(figures?|numbers?|statistics|data|reports?|publish\w*|measure\w*)\b/i,
+  ],
 ];
-const asksNow = /\b(now|currently|today|still)\b/;
-const tellsNow = /\b(now|since|from [\w ]*20\d\d|no longer|not yet)\b/i;
+const asksNow = /\b(now|current(ly)?|today|still|(latest|newest)(?! (date|day|i|we|you)\b))\b/;
+const tellsNow = new RegExp(
+  `\\b(now|since|from [\\w ]*20\\d\\d|for (${anyMonth}) 20\\d\\d|no longer|not yet)\\b`,
+  'i',
+);
 /** "This guide does not give a rate" answers a question about the rate better than another figure. */
 const isHonest = (sentence: string) =>
   /\b(this (site|guide)|it|they|guidelines|documents) (do(es)? not (give|state|show|repeat)|shows? no|gives? no|ha(s|ve) no)\b/i.test(
@@ -411,6 +423,11 @@ export function search(
     });
   /** "On 22 January" is compared with the date of an event, which is not in its text. */
   const dates = askedTime(q, ctx.now)?.words ?? [];
+  // "The report on 2027" is one that comes every year, and its text names no year.
+  const year = yearOfReturn(spoken);
+  const years = indexesOf(tokens.filter(({ text }) => year !== undefined && text === year));
+  const isYearly = ({ kind, id }: TextRecord) =>
+    kind === 'event' && byId(ctx.data.calendar, id)?.yearly !== undefined;
   const sumOf = (parts: readonly number[]) =>
     parts.reduce((sum, value, index) => sum + value * (words[index]?.weight ?? 0), 0) / total;
 
@@ -421,6 +438,7 @@ export function search(
       const isGiven =
         // The date of an event is a field of its own.
         (record.kind === 'event' && dates.includes(index)) ||
+        (years.includes(index) && isYearly(record)) ||
         // The section about NNPC is about NNPC all the time.
         (inBody.has(index) && inTitle[at]);
       return isGiven ? 1 : value;
@@ -528,9 +546,10 @@ export function search(
     const hasPair = (list: readonly string[], [a, b]: readonly [string, string]) =>
       list.some((stem, index) => stem === a && list[index + 1] === b);
     const apart = pairs.filter((pair) => !hasPair(inOrder, pair) && !hasPair(record.title, pair));
+    const given = isYearly(record) ? years : [];
     const missing = indexesOf(
       words.filter(({ ways }) => !ways.some((way) => way.every((stem) => record.all.has(stem)))),
-    );
+    ).filter((index) => !given.includes(index));
     const inTitle = values(record.names);
     const isTitle = item.role === 'summary' && inTitle.every(Boolean);
     const inScope = scopeOf(record, inTitle);
@@ -609,7 +628,11 @@ export function search(
       rest: [...item.sentences.slice(0, from), ...item.sentences.slice(at + 1)].join(' '),
       score: final,
       said: those(said),
-      near: [...those(nearby), ...tokens.flatMap(({ index }) => (isClaimed(index) ? [index] : []))],
+      near: [
+        ...those(nearby),
+        ...given,
+        ...tokens.flatMap(({ index }) => (isClaimed(index) ? [index] : [])),
+      ],
       titled: those(inTitle),
       missing,
       isOpen:

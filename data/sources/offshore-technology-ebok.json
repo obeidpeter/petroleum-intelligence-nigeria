@@ -1,0 +1,26 @@
+{
+  "id": "offshore-technology-ebok",
+  "title": "Ebok Oilfield, OML 67, Nigeria",
+  "shortLabel": "Offshore Technology on Ebok",
+  "publisher": "GlobalData",
+  "publisherId": "globaldata",
+  "kind": "news",
+  "url": "https://www.offshore-technology.com/projects/ebokfield/",
+  "published": "25 August 2010, with later changes",
+  "publishedOn": "2010-08-25",
+  "geography": "Offshore Nigeria",
+  "gaps": "An old project profile. It covers events up to January 2012 and does not show which vessel is in use today.",
+  "checkedOn": "2026-12-24",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "Reproduction of part or all of the contents of any of these pages is prohibited except to the extent permitted below.",
+    "termsUrl": "https://www.globaldata.com/terms-conditions/",
+    "attribution": "GlobalData",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-24"
+  }
+}

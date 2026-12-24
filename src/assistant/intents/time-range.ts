@@ -1,6 +1,6 @@
 // A stretch of days that a question about deadlines names: "today", "next week", "between January
 // and March", "before the end of the year", "in the next 14 days". A week starts on Monday.
-import { addDays } from '../../shared/calendar.ts';
+import { addDays } from '../../shared/freshness.ts';
 import { formatDate } from '../../shared/format.ts';
 import { addMonths, daysInMonth, formatPeriod } from '../../shared/periods.ts';
 import type { TaggedQuestion } from '../contract.ts';

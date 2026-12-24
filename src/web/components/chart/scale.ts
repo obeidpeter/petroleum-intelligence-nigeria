@@ -1,78 +1,62 @@
-// The geometry of the monthly line chart. No page elements, so it can be tested by itself.
-import { formatPeriod, monthsBetween } from '../../../shared/periods.ts';
-import type { PublishedObservation } from '../../../shared/types.ts';
+// The numbers on the upright axis of a chart.
+import { formatNumber } from '../../../shared/format.ts';
+import { withoutNoise } from '../../../shared/measures.ts';
 
-/** The drawing area, in the units of the SVG view box. */
-export const frame = { width: 620, height: 240, left: 60, right: 606, top: 16, bottom: 200 };
-
-/** At least one row, in order of month. */
-type Rows = readonly [PublishedObservation, ...PublishedObservation[]];
-
-export const hasRows = (rows: readonly PublishedObservation[]): rows is Rows => rows.length > 0;
-
-export interface ChartScale {
-  x: (period: string) => number;
-  y: (value: number) => number;
-  /** The values with a grid line, from the bottom up. */
-  ticks: number[];
+export interface Scale {
+  low: number;
+  high: number;
+  ticks: readonly { value: number; label: string }[];
 }
 
-/** Spaces the months evenly and rounds the value axis to whole steps around the figures. */
-export function chartScale(rows: Rows): ChartScale {
-  const first = rows[0].period;
-  const span = Math.max(1, monthsBetween(first, (rows.at(-1) ?? rows[0]).period));
-  const values = rows.map((row) => row.value);
-  const low = Math.min(...values);
-  const high = Math.max(...values);
+interface Options {
+  /** The last digit of the figures: 1 for counts, 0.01 for two decimal places. No step is smaller. */
+  finest?: number;
+  /** About how many steps the axis should have. */
+  steps: number;
+  /** True for an axis that has to show zero. */
+  zero?: boolean;
+  /** Stands after each number: "%". */
+  suffix?: string;
+}
 
-  const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, (high - low) / 3)));
-  const step = magnitude * Math.ceil(Math.max(1, (high - low) / 4) / magnitude);
-  const floor = Math.floor(low / step) * step;
-  const ceiling = Math.ceil(high / step) * step + step / 5;
-  const ticks = [];
-  for (let value = floor; value < ceiling; value += step) ticks.push(value);
-
+/** An axis with round numbers round these values. */
+export function makeScale(
+  values: readonly number[],
+  { steps, finest = 0, zero = false, suffix = '' }: Options,
+): Scale {
+  let least = zero ? 0 : Infinity;
+  let most = zero ? 0 : -Infinity;
+  for (const value of values) {
+    if (value < least) least = value;
+    if (value > most) most = value;
+  }
+  if (least > most) throw new RangeError('An axis needs at least one value');
+  const step = roundStep(Math.max(finest, (most - least || Math.abs(most) || 1) / steps));
+  // A little less than a whole step counts as one, because fractions are not exact.
+  const first = Math.floor(least / step + 1e-9);
+  const last = Math.max(first + 1, Math.ceil(most / step - 1e-9));
+  const digits = decimalsOf(step);
   return {
-    x: (period) => frame.left + (monthsBetween(first, period) * (frame.right - frame.left)) / span,
-    y: (value) => frame.top + ((ceiling - value) * (frame.bottom - frame.top)) / (ceiling - floor),
-    ticks,
+    low: withoutNoise(first * step),
+    high: withoutNoise(last * step),
+    ticks: Array.from({ length: last - first + 1 }, (_, index) => {
+      const value = withoutNoise((first + index) * step);
+      return { value, label: formatNumber(value, digits) + suffix };
+    }),
   };
 }
 
-/** Splits the rows where a month is missing, so that the line shows a gap there. */
-export function unbrokenRuns(rows: readonly PublishedObservation[]): Rows[] {
-  const runs: [PublishedObservation, ...PublishedObservation[]][] = [];
-  for (const row of rows) {
-    const run = runs.at(-1);
-    const previous = run?.at(-1);
-    if (run && previous && monthsBetween(previous.period, row.period) <= 1) run.push(row);
-    else runs.push([row]);
-  }
-  return runs;
+/** The next larger number of 1, 2, 2.5, 5 or 10 times a power of ten. */
+function roundStep(least: number): number {
+  const power = 10 ** Math.floor(Math.log10(least));
+  const factor = [1, 2, 2.5, 5].find((item) => item * power >= least * (1 - 1e-9)) ?? 10;
+  return withoutNoise(factor * power);
 }
 
-export const linePath = (run: Rows, { x, y }: ChartScale): string =>
-  run
-    .map((row, index) => {
-      const point = `${x(row.period).toFixed(1)} ${y(row.value).toFixed(1)}`;
-      return (index === 0 ? 'M' : 'L') + point;
-    })
-    .join(' ');
-
-/** The line, closed down to the bottom of the chart. */
-export const areaPath = (run: Rows, scale: ChartScale): string => {
-  const last = run.at(-1) ?? run[0];
-  const corner = (row: PublishedObservation) => `L ${scale.x(row.period)} ${frame.bottom}`;
-  return `${linePath(run, scale)} ${corner(last)} ${corner(run[0])} Z`;
-};
-
-/** The text under each row, or undefined where a label would crowd the next one. */
-export function monthLabels(rows: Rows): (string | undefined)[] {
-  const last = rows.at(-1) ?? rows[0];
-  if (rows[0].period.slice(0, 4) === last.period.slice(0, 4))
-    return rows.map((row) => formatPeriod(row.period, 'short').slice(0, 3));
-  const interval = Math.ceil(rows.length / 11);
-  return rows.map((row, index) =>
-    index % interval === 0 ? formatPeriod(row.period, 'short').replace(' 20', ' ’') : undefined,
-  );
+/** The decimal places that a step needs: none for 25, one for 2.5. */
+function decimalsOf(step: number): number {
+  let digits = 0;
+  while (digits < 6 && Math.abs(step * 10 ** digits - Math.round(step * 10 ** digits)) > 1e-6)
+    digits++;
+  return digits;
 }

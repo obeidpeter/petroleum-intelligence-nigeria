@@ -15,11 +15,15 @@
       ]
     },
     {
-      "text": "The question page on the portal gives 30 days instead of 14 for material changes. It also says that the guidelines prevail where the two differ.",
+      "text": "NUPRC’s documents do not agree on how long before a deadline the guidelines can still change. The guidelines give 14 days for material changes. The questions and answers on the portal, a file of 20 November 2026, give 30 days. They also say that the guidelines prevail where the two differ.",
       "cites": [
         {
-          "source": "nuprc-licensing-round-2026",
-          "locator": "Frequently asked questions, introduction and question 6"
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 8.1"
+        },
+        {
+          "source": "nuprc-round-questions-2026",
+          "locator": "Introduction and question 6"
         }
       ]
     },

@@ -1,4 +1,4 @@
-// Asks the new assistant every golden question and then everything it offers to ask instead.
+// Asks the assistant every golden question and then everything it offers to ask instead.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';

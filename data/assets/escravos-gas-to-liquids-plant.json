@@ -4,7 +4,7 @@
   "aliases": ["EGTL", "Escravos GTL", "Escravos Gas to Liquid", "Escravos Gas to Liquids"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Escravos, Delta",
+  "geography": "Escravos, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

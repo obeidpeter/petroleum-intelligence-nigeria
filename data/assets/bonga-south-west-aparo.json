@@ -2,15 +2,15 @@
   "id": "bonga-south-west-aparo",
   "name": "Bonga South West-Aparo",
   "aliases": [
-    "Bonga Southwest",
     "Bonga South West",
+    "Bonga Southwest",
     "BSWA",
     "Aparo",
     "Bonga Southwest Aparo project"
   ],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",

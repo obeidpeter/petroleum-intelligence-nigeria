@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nuprc-gas-production-status",
   "description": "Gas sold for export in the month, as a volume of gas.",
-  "method": "NUPRC publishes a table for each year. The table does not say who bought the gas, where it went, or how much left as liquefied gas or by pipeline. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. The table does not say who bought the gas, where it went, or how much left as liquefied gas or by pipeline. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas-utilised",
   "display": {
     "unit": "Bscf/d",
@@ -21,7 +21,27 @@
     "order": 26,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 846471.85,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 15, Table 1.8"
+    },
+    {
+      "year": 2024,
+      "value": 916167.29,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 16, Table 1.8"
+    },
+    {
+      "year": 2025,
+      "value": 915996.11,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 34, Table 22"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 107380.74, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 96108.68, "status": "reported", "release": "nuprc-gas-2021" },
@@ -95,7 +115,7 @@
       "value": 88735.33,
       "status": "provisional",
       "release": "nuprc-gas-2025",
-      "note": "Almost twice the volume of September 2025, which was the lowest since January 2021. The table gives no reason."
+      "note": "Almost twice the volume of September 2025, which was the lowest since January 2021, and the table does not say why."
     },
     {
       "period": "2025-11",

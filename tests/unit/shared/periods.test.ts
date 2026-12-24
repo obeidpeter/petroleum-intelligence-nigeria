@@ -6,6 +6,7 @@ import {
   daysInMonth,
   formatPeriod,
   formatPeriods,
+  formatPeriodSpan,
   isPeriod,
   monthNames,
   monthsBetween,
@@ -25,7 +26,7 @@ const notPeriods = [
   '2026-13',
   '2026-1',
   '2026-001',
-  '1999-12',
+  '1949-12',
   '2100-01',
   '2026-08-01',
   ' 2026-08',
@@ -34,8 +35,9 @@ const notPeriods = [
   'August 2026',
 ];
 
-test('a period is a month from 2000 to 2099', () => {
-  for (const period of ['2000-01', '2026-08', '2099-12']) assert.equal(isPeriod(period), true);
+test('a period is a month from 1950 to 2099', () => {
+  for (const period of ['1950-01', '2000-01', '2026-08', '2099-12'])
+    assert.equal(isPeriod(period), true);
   for (const text of notPeriods) assert.equal(isPeriod(text), false, JSON.stringify(text));
 });
 
@@ -81,7 +83,7 @@ test('months are added across years in both directions', () => {
   assert.equal(addMonths('2026-01', -1), '2025-12');
   assert.equal(addMonths('2026-08', -20), '2024-12');
   assert.equal(addMonths('2024-02', 24), '2026-02');
-  assert.throws(() => addMonths('2000-01', -1), RangeError);
+  assert.throws(() => addMonths('1950-01', -1), RangeError);
   assert.throws(() => addMonths('2099-12', 1), RangeError);
 });
 
@@ -132,8 +134,28 @@ test('several months become one phrase', () => {
       'January, March to May and August 2026',
     ],
     [['2025-06', '2026-06'], 'June 2025 and June 2026'],
+    // A run that ends in another year than it began always names that year.
+    [
+      [...periodRange('2024-08', '2025-09'), ...periodRange('2025-11', '2025-12')],
+      'August 2024 to September 2025, November and December 2025',
+    ],
   ];
   for (const [months, expected] of phrases) assert.equal(formatPeriods(months), expected);
+});
+
+test('the short style and the span name months in the same way', () => {
+  assert.equal(formatPeriods(['2026-01', '2026-02', '2026-03'], 'short'), 'Jan to Mar 2026');
+  assert.equal(formatPeriods(['2026-07', '2026-08'], 'short'), 'Jul and Aug 2026');
+  assert.equal(formatPeriodSpan('2024-01', '2026-11'), 'January 2024 to November 2026');
+  assert.equal(formatPeriodSpan('2026-11', '2026-11'), 'November 2026');
+  assert.throws(() => formatPeriodSpan('2026-11', '2026-10'), RangeError);
+  // It says the same as the list of all these months, for a long span too.
+  for (const to of ['2006-01', '2006-02', '2006-12', '2007-01', '2026-11'])
+    for (const style of ['long', 'short'] as const)
+      assert.equal(
+        formatPeriodSpan('2006-01', to, style),
+        formatPeriods(periodRange('2006-01', to), style),
+      );
 });
 
 test('whole years, halves and quarters have a name of their own', () => {

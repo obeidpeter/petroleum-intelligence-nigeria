@@ -13,6 +13,10 @@
       "amount": 250000,
       "currency": "NGN",
       "printed": "N250,000",
+      "everyYear": {
+        "table": "ndpc-audit-returns-2025",
+        "row": "ultra-high-level-c"
+      },
       "locator": "Paragraph 3(1)(a), page 3",
       "note": "Names oil and gas companies among others. Also for organisations that process the personal data of more than 5,000 people in six months."
     },
@@ -23,6 +27,10 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "N100,000",
+      "everyYear": {
+        "table": "ndpc-audit-returns-2025",
+        "row": "extra-high-level-c"
+      },
       "locator": "Paragraph 3(1)(c), page 4",
       "note": "Among others, for organisations that process the personal data of more than 1,000 but fewer than 5,000 people in six months."
     },
@@ -33,6 +41,7 @@
       "amount": 10000,
       "currency": "NGN",
       "printed": "N10,000",
+      "everyYear": "same-fee",
       "locator": "Paragraph 3(1)(e), page 4",
       "note": "Among others, for organisations that process the personal data of more than 200 but fewer than 1,000 people in six months. This level is renewed every year."
     }

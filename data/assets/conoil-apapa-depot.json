@@ -9,7 +9,7 @@
   ],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Apapa, Lagos",
+  "geography": "Apapa, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

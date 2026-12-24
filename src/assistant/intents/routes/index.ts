@@ -11,6 +11,7 @@ import {
   intentFrom,
   permitsFrom,
   scoreFor,
+  tellingIn,
   wordsLike,
   yearly,
   type Business,
@@ -46,15 +47,24 @@ const buyers = 'customers?|clients?|buyers?|orders?|contracts?|jobs?';
  * go with it, and the step with the answer. The first that fits is taken.
  */
 const askedParts: readonly (readonly [asked: string, words: string, step: string])[] = [
-  [`(?:first|1st) (?:\\w+ )?(?:${buyers})`, 'find|win', 'first-customer'],
-  ['demand|(the )?market|validate', 'check|test|know|enough|before|area|there', 'validation'],
+  [
+    `(first|1st) (paid )?(\\w+ )?(${buyers}|trial|pilot)`,
+    'find|win|gives?|with|gas|distributor',
+    'first-customer',
+  ],
+  ['capab\\w+|cvs?', 'show|contractor|team', 'launch'],
+  [
+    'demand|(the )?market|validate|enough \\w+( will)? buy',
+    'check|test|know|enough|before|area|there|people|find|out|will|from|sign|lease',
+    'validation',
+  ],
   [
     '(check|confirm|do|verify|know|ask)( \\w+){0,8} (before|first)|before( \\w+){0,4} (rent|lease|buy|sign|land|plot)|prepare|ready',
     'rent|lease|pay|sign|plot|land|store|site|truck|launch|before',
     'launch',
   ],
   [
-    `${buyers}|patroni[sz]es?|who (?:\\w+ ){0,3}(?:buys?|buying)|who (?:should|can|do|will) (?:i|we) sell`,
+    `${buyers}|patroni[sz]es?|who (\\w+ ){0,3}(buys?|buying)|who (should|can|do|will) (i|we) sell`,
     'sell|main|likely',
     'customers',
   ],
@@ -79,8 +89,8 @@ const askedParts: readonly (readonly [asked: string, words: string, step: string
 ];
 
 const permitWords =
-  'how many(?= (licen[cs]es|permits|approvals))|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers?|documents?|owners?|register(ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(ly)?|law|gives?|issues?|(in )?order|follow|(comes? )?(first|after|next)|covers?|steps|before|list|main';
-const renewal = `how (?:long|often)|valid|validity|expire[sd]?|expiry|renew(?:al|ed|ing)?|lasts?|runs? out|finish(?:es)?|${yearly}`;
+  'how many(?= (licen[cs]es|permits|approvals))|(from )?whom|asks?|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers?|documents?|owners?|register(ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(ly)?|law|gives?|issues?|(in )?order|follow|(comes? )?(first|after|next)|covers?|steps|before|list|main';
+const renewal = `how (long|often)|valid|validity|expire[sd]?|expiry|renew(al|ed|ing)?|lasts?|runs? out|finish(es)?|${yearly}`;
 const renewWords = `${renewal}|\\w+(?= years?)|ends?|paid|pay|when|again|years?|take|before|late|early|soon|how much|costs?|fees?|price|charges?|amount|official`;
 /** "Who gives the licence" is a question about the body. */
 const givers = 'who (is |will |go |to )?(gives?|issues?|grants?|approves?|signs?)';
@@ -100,7 +110,8 @@ function routePlan(biz: Business): Plan | undefined {
     more: readonly number[] = [],
   ): Option => {
     const claimed = [...wordsLike(open, `${claims}|${asking}`), ...more];
-    const left = biz.rest(claimed).size;
+    const rest = biz.rest(claimed);
+    const left = tellingIn(rest, q).length && rest.size;
     const score = left ? possible : certain;
     return { left, score: scoreFor(biz, score, reason, [...words, ...claimed], true), draft };
   };
@@ -198,7 +209,7 @@ function routePlan(biz: Business): Plan | undefined {
 
 /** "Licence to operate", "certificate of registration". */
 const permitNames = ({ tokens }: Pick<Business['open'], 'tokens'>): string[] =>
-  wordsOf({ tokens }).match(/\w+ (?:of|to) \w{5,}/g) ?? [];
+  wordsOf({ tokens }).match(/\w+ (of|to) \w{5,}/g) ?? [];
 
 /** The permits that the question names by a part of their titles, "the licence to operate", or all. */
 function namedBy({ tokens }: Business['open'], permits: Permits): Permits {

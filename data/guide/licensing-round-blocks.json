@@ -41,23 +41,15 @@
       ]
     },
     {
-      "text": "NUPRC’s documents do not fully agree. The question page on the portal says that no frontier blocks are offered, while Schedule B lists four. The question page also says that the guidelines prevail where the two differ, so this site follows Schedule B. NUPRC’s explanatory notes also differ from the guidelines on the funding needed for categories B and C, on the liability of consortium members, and on how many applicants a technical partner may support.",
+      "text": "NUPRC’s documents do not agree on whether frontier blocks are offered. The questions and answers on the portal, a file of 20 November 2026, say that there are none, while Schedule B lists four. They also say that the guidelines prevail where the two differ, so this site follows Schedule B.",
       "cites": [
         {
-          "source": "nuprc-licensing-round-2026",
-          "locator": "Frequently asked questions, introduction and question 10"
+          "source": "nuprc-round-questions-2026",
+          "locator": "Introduction and question 10"
         },
         {
           "source": "nuprc-licensing-guidelines-2026",
           "locator": "Schedule B"
-        },
-        {
-          "source": "nuprc-round-explanatory-notes-2026",
-          "locator": "Items 1, 3 and 5"
-        },
-        {
-          "source": "nuprc-licensing-guidelines-2026",
-          "locator": "Paragraphs 6.3(i), 12.2(i), 12.3(d) and 25.2"
         }
       ]
     }

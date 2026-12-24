@@ -4,7 +4,7 @@
   "aliases": ["NIPCO depot", "NIPCO Apapa depot", "NIPCO tank farm", "NIPCO white oil terminal"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Dockyard Road, Apapa, Lagos",
+  "geography": "Dockyard Road, Apapa, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 76,
     "unit": "million litres",
-    "basis": "Nameplate storage in the text of the operator page, which also shows 85 million litres",
+    "basis": "Nameplate storage on the company’s undated page, as last read. The page also shows 85 million litres",
     "asOf": "2026-12-23",
     "source": "nipco-depot"
   },

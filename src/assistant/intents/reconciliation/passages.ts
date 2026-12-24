@@ -11,7 +11,7 @@ export interface Explained {
   /** The section of the guide, and words that only the right paragraph of it has. */
   section: string;
   has: string;
-  /** For the list of all cases: what differs, and the start of the sentence that says how. */
+  /** For the list of all cases: what differs, and words of the sentence that says how. */
   name?: string;
   says?: string;
   /** The measures that it is about. */
@@ -98,8 +98,8 @@ export const explained: readonly Explained[] = [
   {
     section: 'methods-crude-price',
     has: 'look doubtful',
-    name: 'Bonny Light price in eleven months',
-    says: 'The monthly price differs',
+    name: 'Bonny Light price',
+    says: 'the monthly price differs',
     measures: ['price-crude'],
   },
 ];
@@ -130,7 +130,7 @@ export const paragraphOf = ({ section, has }: Explained, { data }: Context) =>
 /** The sentence of the paragraph that says how the figures differ, without its full stop. */
 export const saidIn = (item: Explained, ctx: Context): string =>
   sentencesOf(paragraphOf(item, ctx)?.text ?? '')
-    .find((sentence) => sentence.startsWith(item.says ?? ''))
+    .find((sentence) => sentence.includes(item.says ?? ''))
     ?.replace(/\.$/, '') ?? '';
 
 /** What the guide says about this measure, for a time such as "2026-10", "2025" or "". */

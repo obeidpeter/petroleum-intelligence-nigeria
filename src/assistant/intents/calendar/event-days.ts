@@ -1,7 +1,9 @@
 // What the reply about an event of the calendar says of its day: when it is next due, whether that
 // day has passed, and whether something is late.
 import { capital, listOf } from '../../respond/words.ts';
-import { addDays, daysBetween, nextDates, type EventDate } from '../../../shared/calendar.ts';
+import { nextDates, type EventDate } from '../../../shared/calendar.ts';
+import { addDays } from '../../../shared/freshness.ts';
+import { daysBetween } from '../../../shared/format.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { dayText, inDays, sayIfInTime, whenText } from '../deadlines.ts';
@@ -115,9 +117,10 @@ export function sayDay(
   { now, words, asked, wantsNext, wantsEnd, wantsLast }: DayAsked,
 ): Day {
   const { rule = '' } = event;
-  const notes = eventNotes(event).join(' ');
+  const notes = eventNotes(event);
   const say = (text: string, line?: string, lead = ''): Day => ({
-    text: `${lead}${text} ${notes}`.trim(),
+    // Without a day the rule is the answer, and is not said again as a note.
+    text: `${lead}${text} ${notes.filter((note) => !text.startsWith(note)).join(' ')}`.trim(),
     line,
     lead,
   });
@@ -133,7 +136,7 @@ export function sayDay(
       `by ${formatDate(ruled.day)}`,
     );
   // The rule counts from a day that the question does not give.
-  if (ruled && /accounting|licence|sale/.test(rule)) return { text: notes };
+  if (ruled && /accounting|licence|sale/.test(rule)) return { text: notes.join(' ') };
   if (!ruled && asked?.isDay) {
     const text = sayIfInTime(event, asked.from);
     const [first = ''] = text?.split(/\. /) ?? [];

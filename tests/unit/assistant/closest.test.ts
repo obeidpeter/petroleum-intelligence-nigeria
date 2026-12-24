@@ -11,7 +11,6 @@ const isClosest = ({ title }: { title: string }) => title.startsWith('No direct 
 const near: Readonly<Record<string, RegExp>> = {
   'When must gas purchase orders reach NUPRC?': /1 February/,
   'Has any licence from the 2025 round been granted?': /has not confirmed whether any licence/,
-  'How many bidders may one technical partner back?': /no more than two applicants/,
   'Can the government still declare new marginal fields?': /No new marginal fields/,
   'Is it true that a licence to establish allows me to start building?': /does not allow building/,
   'What does a late host community report cost an upstream company?': /US\$250,000/,

@@ -7,7 +7,6 @@
   "kind": "reference",
   "url": "https://refinery.dangote.com/about-us/",
   "published": "No date shown on the page",
-  "period": "Operator profile checked December 2026",
   "geography": "Nigeria",
   "gaps": "The page shows no date. The company states a different capacity from the regulator.",
   "checkedOn": "2026-12-23",
@@ -18,5 +17,8 @@
     "attribution": "Dangote Petroleum Refinery",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

@@ -1,6 +1,8 @@
 // The day of a deadline, and whether another day is in time for it. Some rules run from a date of the
 // visitor: "at least 30 days before the licence ends", "by the 21st of the month after the sale".
-import { addDays, daysBetween, nextDates, type EventDate } from '../../shared/calendar.ts';
+import { nextDates, type EventDate } from '../../shared/calendar.ts';
+import { addDays } from '../../shared/freshness.ts';
+import { daysBetween } from '../../shared/format.ts';
 import { formatDate } from '../../shared/format.ts';
 import type { Entity } from '../../shared/types.ts';
 import { spansOf, wordsOf } from '../taggers/span.ts';

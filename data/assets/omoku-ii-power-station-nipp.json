@@ -4,7 +4,7 @@
   "aliases": ["Omoku II", "Omoku 2", "Omoku NIPP", "Omoku Generation Company"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Omoku, Rivers",
+  "geography": "Omoku, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",
@@ -18,12 +18,12 @@
   "capacity": {
     "value": 264.7,
     "unit": "MW",
-    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 225 MW net. No source shows that the plant is running",
+    "basis": "ISO rating on the company’s undated page, as last read. The page also gives 225 MW net",
     "asOf": "2026-12-23",
     "source": "ndphc-omoku"
   },
   "status": "not-stated",
-  "description": "A gas power plant with two turbines, a project of the Niger Delta Power Holding Company (NDPHC). It is not among the 28 plants that the electricity regulator, NERC, lists on the national grid for the second quarter of 2026, and no dated source for its state was found.",
+  "description": "A gas power plant with two turbines, a project of the Niger Delta Power Holding Company (NDPHC). It is not among the plants that the electricity regulator, NERC, lists on the national grid for the second quarter of 2026, and no dated source for its state was found.",
   "evidence": [
     {
       "source": "ndphc-omoku",

@@ -12,6 +12,8 @@
   "deadline": "by",
   "rule": "At least 30 days before the licence ends",
   "appliesTo": "Holders of NMDPRA licences that end on 31 December",
+  "guide": ["pia-midstream-downstream-licences", "pia-service-permits"],
+  "task": "renew",
   "certainty": "confirmed",
   "text": "A licence ends on 31 December of the year of issue, unless the licence says otherwise. The application to renew is due at least 30 days before. This site worked out the date shown for a licence that ends on 31 December. NMDPRA may ask for it earlier. For some licences, such as those of filling stations, CNG facilities, depots, refineries and blending plants, a renewal after 31 March brings a penalty.",
   "cites": [

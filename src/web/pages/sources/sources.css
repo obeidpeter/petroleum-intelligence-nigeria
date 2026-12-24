@@ -1,28 +1,23 @@
-.sources-grid {
+.sources-hint {
+  padding-bottom: var(--s3);
+}
+.sources-parts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: var(--s2);
+  padding-top: var(--s3);
 }
-.source-item {
-  padding: 1rem;
+.sources-host {
+  margin-left: var(--s2);
+  overflow-wrap: anywhere;
 }
-.source-item h3 {
-  margin: 0.35rem 0;
+.sources-supports {
+  display: grid;
+  gap: var(--s5);
 }
-.source-item p {
-  margin: 0.3rem 0;
-  font-size: 0.87rem;
-  color: var(--text);
+.sources-supports h3 {
+  margin-bottom: var(--s1);
 }
-.source-item a {
-  text-decoration: underline;
-}
-.source-item .meta {
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-@media (max-width: 520px) {
-  .sources-grid {
-    grid-template-columns: 1fr;
-  }
+/* Closed lists stand close to each other. */
+.sources-supports details + details {
+  margin-top: calc(-1 * var(--s4));
 }
