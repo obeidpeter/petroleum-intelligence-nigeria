@@ -7,7 +7,7 @@
   "kind": "statistics",
   "url": "https://nosdra.oilspillmonitor.ng/data.html",
   "published": "No date: updated continuously",
-  "period": "Records since 2006, updated continuously",
+  "period": "Records since 2006",
   "geography": "Nigeria, national",
   "units": "Incidents and barrels",
   "gaps": "The website offers the file with all records to the agency’s own staff only, so this site links to the map and shows no counts from it until the agency agrees. The agency holds many recent records back for some months and takes contested ones down while it checks them. Volumes come from the oil companies, and some records give none.",
