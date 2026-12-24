@@ -18,11 +18,14 @@ export function listOf(items: readonly string[], joint = 'and'): string {
  * for measures. The names of places, companies and terms keep their capital: "Bonga field".
  */
 export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
-  /^\p{Lu}(?=[\p{Ll}-]*(?: \P{Lu}| ?$))/u.test(shortName)
+  /^\p{Lu}(?=[\p{Ll}-]*(?: \P{Lu}| \p{Lu}{2}| ?$))/u.test(shortName)
     ? shortName[0]?.toLowerCase() + shortName.slice(1)
     : shortName;
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
+
+/** "Is" or "are" after the name of a measure: "petrol imports are", "gas is". */
+export const isOrAre = (name: string): string => (/(port|rig|sale)s$/.test(name) ? 'are' : 'is');
 
 /** "1,687.71 kb/d", "38.2%", "17 rigs", "1 rig", "US$87.93 a barrel". */
 export function figure(value: number, unit: string, digits: number): string {
