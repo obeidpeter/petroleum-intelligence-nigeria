@@ -1,6 +1,6 @@
 // What the records say about single figures: whether an amount is right, whether a figure was
 // revised, and whether the parts of a total add up to it.
-import { convert } from '../../../shared/conversion.ts';
+import { convert, digitsFor } from '../../../shared/conversion.ts';
 import type { Measure } from '../../../shared/measures.ts';
 import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import { isWithin } from '../../../shared/tolerance.ts';
@@ -24,6 +24,13 @@ function unitMeant({ value, unit }: WrittenAmount, { unit: own, quantity }: Meas
   return own.startsWith(`${unit}/`) || convert(1, daily, own) === 1 ? own : daily;
 }
 
+/** People round to what they can remember, but nobody calls 1.72 million "2 million". */
+function verdictOn({ value, decimals }: WrittenAmount, right: number): string {
+  const share = Math.abs(value / right - 1);
+  if (share < 1e-6) return 'Yes';
+  return share < 0.04 && Number(right.toFixed(decimals)) === value ? 'Yes, rounded' : 'No';
+}
+
 /** "Did Nigeria produce 1.8 million barrels a day in June?" */
 export function claim(
   view: SeriesView,
@@ -39,18 +46,13 @@ export function claim(
   const value = asked?.points.get(month)?.value;
   if (!asked || value === undefined) return null;
 
-  const { value: written, decimals } = amount;
-  const isExact = isWithin(written, value, 1e-6 * Math.abs(value));
-  // People round to what they can remember, but 1.72 million is not "2 million".
-  const isRight =
-    isExact ||
-    (Number(value.toFixed(decimals)) === written && isWithin(written, value, 0.04 * value));
-  const said = figure(written, unit, decimals);
+  const verdict = verdictOn(amount, value);
+  const said = figure(amount.value, unit, amount.decimals);
   const published = resultText(point(view, month));
   const answer = resultText(point(asked, month));
   return reply(
     {
-      title: `${isExact ? 'Yes' : isRight ? 'Yes, rounded' : 'No'}. ${upperFirst(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
+      title: `${verdict}. ${upperFirst(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
       reading: `Whether ${subjectOf(view, month)}${month === view.latest ? ', the latest published month,' : ''} was ${said}.`,
       views: [view],
       months: [month],
@@ -63,12 +65,12 @@ export function claim(
           ? [
               textOf(
                 'How the amount was read',
-                `The published figure is an average for each day, so ${figure(written, amount.unit, decimals)} is read as an amount a day.`,
+                `The published figure is an average for each day, so ${figure(amount.value, amount.unit, amount.decimals)} is read as an amount a day.`,
               ),
             ]
           : []),
       ],
-      passages: isRight ? [] : passagesOn(measure.id, 'news', month),
+      passages: verdict === 'No' ? passagesOn(measure.id, 'news', month) : [],
     },
     context,
   );
@@ -87,16 +89,13 @@ export function equal(
     links?.some(({ to: page }) => page === `glossary/${id}`),
   );
   if (value === undefined || !terms.length) return null;
-  const isEqual =
-    Number(value.toFixed(second.decimals)) === second.value ||
-    Number(convert(second.value, to, from)?.toFixed(first.decimals)) === first.value;
-  // Only the decimals that the figure needs: 1.5 and not 1.500.
-  const decimals = isEqual ? second.decimals : (/\.(\d+)/.exec(String(value))?.[1]?.length ?? 0);
+  const back = verdictOn(first, convert(second.value, to, from) ?? 0);
+  const verdict = back === 'No' ? verdictOn(second, value) : back;
   const written = figure(first.value, from, first.decimals);
-  const answer = figure(value, to, Math.min(decimals, 3));
+  const answer = figure(value, to, verdict === 'Yes' ? second.decimals : digitsFor(value));
   return reply(
     {
-      title: `${isEqual ? 'Yes' : 'No'}. ${written} is ${answer}`,
+      title: `${verdict}. ${written} is ${answer}`,
       reading: `Whether ${written} and ${figure(second.value, to, second.decimals)} are the same.`,
       blocks: [textOf('The same amount', `${written} = ${answer}`)],
       cites: terms.flatMap(({ cites }) => cites.slice(0, 2)),

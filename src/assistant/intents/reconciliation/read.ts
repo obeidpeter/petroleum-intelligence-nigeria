@@ -1,11 +1,12 @@
 // Which question about the figures themselves was asked: whether two of them agree, whether one was
 // changed, or whether an amount is right. Every word has to fit.
 import { readUnit } from '../../../shared/conversion.ts';
+import { formatNumber } from '../../../shared/format.ts';
 import { account } from '../../account/index.ts';
 import type { Context, Draft, Score, TaggedQuestion } from '../../contract.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { linksToNamed } from '../../respond/links.ts';
-import { range, spansOf } from '../../taggers/span.ts';
+import { spansOf } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { confidence } from '../confidence.ts';
 import { differ, isBank, overview, pair } from './differ.ts';
@@ -28,25 +29,19 @@ const revised =
 const provisional = 'provisional|preliminary';
 const named: readonly [Publication, string][] = [
   ['report', 'annual reports?|(un)?reconciled'],
-  ['banks', 'jodi\\b.*\\b(cbn|central bank)|(cbn|central bank)\\b.*\\bjodi'],
   ['jodi', 'jodi'],
   ['cbn', 'cbn|central bank'],
   ['satellite', 'satellites?|world bank'],
   ['news', 'news|statements?|press release'],
 ];
 /** Words that say nothing more once the question is about the figures themselves. */
-const around = new Set([
-  ...smallWords,
-  ...(
-    'official source sources file files table tables statement statements news item press ' +
-    'release published say says said talk give gives gave show shows look looks ' +
-    'two same equal equals equivalent as than by versus against between other another ever ' +
-    'sometimes always monthly total totals year how far count counts value more less why not no e ' +
-    'like be up add adds sum plus make makes missing blank empty absent zero yet still according ' +
-    'difference differences compare compared comparison higher lower change annual internal jodi ' +
-    'cbn central bank satellite satellites seen estimate world nuprc nmdpra'
-  ).split(' '),
-]);
+const around =
+  'official|sources?|files?|tables?|statements?|news|item|press|release|published|says?|said|' +
+  'talk|gives?|gave|shows?|looks?|two|same|equals?|equivalent|than|by|versus|against|between|' +
+  'other|another|ever|sometimes|always|monthly|totals?|year|how|far|counts?|value|more|less|why|' +
+  'not|no|e|like|up|adds?|sum|plus|makes?|missing|blank|empty|absent|zero|yet|still|according|' +
+  'differences?|compared?|comparison|higher|lower|change|annual|internal|jodi|cbn|central|bank|' +
+  'satellites?|seen|estimate|world|nuprc|nmdpra';
 
 /** Undefined when the question is not about the figures themselves, or was not understood. */
 export function readRequest(
@@ -54,18 +49,22 @@ export function readRequest(
   context: Context,
 ): (Score & { run: Answer }) | undefined {
   const { spans, tokens } = question;
-  const periods = spansOf(question, 'period').map(({ value }) => value);
-  const [period] = periods;
+  const periods = spansOf(question, 'period');
+  const period = periods[0]?.value;
   const month = period?.form === 'month' ? period.month : undefined;
   const year = period?.form === 'span' ? /^20\d\d$/.exec(period.label ?? '')?.[0] : undefined;
   // Nothing here is about a state, a company or a subject that the site does not have, and
   // "report a wrong figure" is about the page on corrections.
-  const isElsewhere = spans.some(
-    ({ type, value }) =>
-      (type === 'topic' && value.ids[0] !== 'causes') ||
-      (type === 'entity' && value.ids.includes('about-corrections')),
-  );
-  if (isElsewhere || periods.length > 1 || (period && !month && !year)) return undefined;
+  if (
+    periods.length > 1 ||
+    (period && !month && !year) ||
+    spans.some(
+      ({ type, value }) =>
+        (type === 'topic' && value.ids[0] !== 'causes') ||
+        (type === 'entity' && value.ids.includes('about-corrections')),
+    )
+  )
+    return undefined;
 
   const time = month ?? year ?? '';
 
@@ -74,8 +73,10 @@ export function readRequest(
   const isYesNo = /^(is|are|was|were|do|does|did|has|have) /.test(text);
   const allows = (names: string) =>
     spansOf(question, 'operation').every(({ value }) => says(names, value.name));
-  const years = spansOf(question, 'period').flatMap((span) => span.tokens);
-  const amounts = amountsIn(question, years);
+  const amounts = amountsIn(
+    question,
+    periods.flatMap((span) => span.tokens),
+  );
   const [amount, another, ...more] = amounts;
   const measures = spansOf(question, 'measure');
   const ids = [...new Set(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)))];
@@ -83,21 +84,24 @@ export function readRequest(
   const isBarrels = readUnit(amount?.unit ?? '')?.substance === 'liquid';
   const [id, ...others] = ids.length || !isBarrels ? ids : ['combined'];
   const view = others.length ? undefined : context.measures.get(id ?? '');
-  const from = named.find(([, words]) => has(words))?.[0];
+  const from =
+    has('jodi') && has('cbn|central bank') ? 'banks' : named.find(([, words]) => has(words))?.[0];
+  // The tables of this site say nothing about what JODI or the annual report has revised. Only
+  // these two series are the Central Bank's own.
+  const isOurs = !from || (from === 'cbn' && /^(crude-cbn|price-crude)$/.test(id ?? ''));
   const isBanks = isBank(from);
 
   let score: number = confidence.certain;
   const run = find();
   if (!run) return undefined;
-  const taken = new Set(amounts.flatMap(({ start, end }) => range(start, end)));
   const words = tokens
     .filter(
       ({ index, text: word }) =>
-        taken.has(index) ||
-        around.has(word) ||
+        amounts.some(({ start, end }) => index >= start && index < end) ||
+        smallWords.has(word) ||
         // "Which months are provisional?" gets a list of months.
         (/^months?$/.test(word) && !month && has(`${revised}|${provisional}|${doubted}`)) ||
-        says(word, [differing, doubted, chosen, revised, provisional].join('|')),
+        says(word, [around, differing, doubted, chosen, revised, provisional].join('|')),
     )
     .map(({ index }) => index);
   const uses = spans.filter(
@@ -115,7 +119,7 @@ export function readRequest(
     score = confidence.possible;
   return account(question, { uses, words }).blocking.length
     ? undefined
-    : { run, uses, words, score, reason: 'about the figures themselves' };
+    : { run, uses, words, score, reason: 'the figures themselves' };
 
   function find(): Answer | undefined {
     if (amount?.unit && another?.unit && !more.length && !ids.length && !period)
@@ -130,32 +134,54 @@ export function readRequest(
         ids.includes(total),
     );
     if (sum)
-      return has('add(s|ed)? up|equals?|sum|match') && allows('sum compare') && !year
+      return isOurs && !year && has('add(s|ed)? up|equals?|sum|match') && allows('sum compare')
         ? () => balance(sum, month, context)
         : undefined;
 
     const { gasSupply } = also;
     if (ids.length === 2 && ids.every((it) => gasSupply.measures.includes(it)))
-      return !period && allows('compare difference') ? () => pair(gasSupply, context) : undefined;
+      return isOurs && !period && allows('compare difference')
+        ? () => pair(gasSupply, context)
+        : undefined;
 
     if (view) {
       const isRevised =
         has(revised) &&
         (!has('changed') || has('been|figures?|numbers?|reconciliation')) &&
         (isYesNo || has('why|which|list'));
-      const isProvisional = has(provisional) && has('why|which|list');
-      if ((isRevised || isProvisional) && allows('list difference'))
-        return () => status(view, isRevised ? 'revised' : 'provisional', time, context);
+      // "Is it provisional?" is for the reply with the figure, which says so.
+      if (isRevised || has(provisional))
+        return isOurs && allows('list difference') && (isRevised || has('why|which|list'))
+          ? () => status(view, isRevised ? 'revised' : 'provisional', time, context)
+          : undefined;
 
       const isClaim = isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really');
       // "Is it true that Nigeria produces 2 million barrels a day?" is about now.
       const isNow = !period && amount?.unit && !has('did|was|were|had|ever');
       const about = month ?? (isNow ? view.latest : undefined);
-      if (about && amount && !another && isClaim && allows(''))
-        return () => claim(view, about, amount, context);
+      if (about && amount && !another && isClaim && allows('')) {
+        const { note = '', revisionNote = '' } = view.points.get(about) ?? {};
+        const written = formatNumber(amount.value, amount.decimals);
+        // "Were 42 rigs active in August 2025?" One file has 41, and another one has 42.
+        if (says(note, written))
+          return () => differ({ view, time: about, from, isChoice: false }, context);
+        // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
+        if (!isOurs) return undefined;
+        return says(revisionNote, written)
+          ? () => status(view, 'revised', about, context)
+          : () => claim(view, about, amount, context);
+      }
     }
 
-    if (!allows('compare difference sum list') || others.length) return undefined;
+    // One amount would be left out here without a word, but "two files" has none.
+    const isLeftOut = amount && !another && (amount.unit || amount.value !== 2);
+    if (
+      !allows('compare difference sum list') ||
+      others.length ||
+      isLeftOut ||
+      (!isOurs && has(provisional))
+    )
+      return undefined;
     const isChoice = has(chosen) && (isYesNo || has('which'));
     const isPlain =
       isChoice ||
@@ -170,9 +196,7 @@ export function readRequest(
     // The banks are compared for crude oil. "NUPRC's October news": the guide has one such item.
     if (isBanks && id && !/^(combined|crude(-cbn)?)$/.test(id)) return undefined;
     const isNews = from === 'news' && passagesOn('combined', from, time).length;
-    const about = isBanks
-      ? context.measures.get('crude')
-      : (view ?? (isNews ? context.measures.get('combined') : undefined));
+    const about = view ?? (isBanks || isNews ? context.measures.get('combined') : undefined);
     if (about) return () => differ({ view: about, time, from, isChoice }, context);
     return !id &&
       !period &&
