@@ -224,6 +224,13 @@ test('words that an intent claims are used', () => {
   assert.deepEqual(left('crude oil production in June, onshore', { words: [5] }), nothing);
 });
 
+test('"they" is nobody in front of what is done, and somebody elsewhere', () => {
+  assert.deepEqual(left('crude oil wey dem produce for June'), nothing);
+  assert.deepEqual(left('the crude oil they produced in June'), nothing);
+  assert.notDeepEqual(left('crude oil production in June for them').blocking, []);
+  assert.deepEqual(left('provide crude oil production in June'), nothing);
+});
+
 test('capitals mean nothing in a question written in capitals', () => {
   assert.deepEqual(left('WHAT WAS CRUDE OIL PRODUCTION IN JUNE'), nothing);
   assert.deepEqual(left('Crude Oil Production In Rivers In June').blocking, ['Rivers: dimension']);
