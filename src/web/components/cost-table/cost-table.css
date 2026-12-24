@@ -31,6 +31,14 @@
   padding-top: var(--s4);
   border-bottom-color: var(--ink);
 }
+/* the row that a link leads to */
+.cost-table tr:target {
+  background: var(--here-wash);
+  box-shadow: inset 4px 0 0 var(--here);
+}
+.cost-table tr:target > :first-child {
+  padding-left: 14px;
+}
 .cost-table-source,
 .cost-table-says {
   font-size: var(--t-note);
@@ -68,6 +76,9 @@
     width: auto;
     padding: 0;
     border: 0;
+  }
+  .cost-table tr:target {
+    padding-left: 14px;
   }
   /* The note of a cost gets the whole width, so its cell hands its parts to the row. */
   .cost-table tbody tr > th[scope='row'] {
@@ -111,5 +122,11 @@
 @media print {
   .cost-table tr {
     break-inside: avoid;
+  }
+}
+@media (forced-colors: active) {
+  .cost-table tr:target {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

@@ -1,5 +1,6 @@
 import type { GalleryEntry } from '../../gallery/entry.ts';
 import { TextField } from '../field/field.tsx';
+import { JumpLink } from '../link/site-link.tsx';
 import { CostTable } from './cost-table.tsx';
 
 const naira = (low: number, high = low) => ({ currency: 'NGN' as const, low, high });
@@ -74,6 +75,42 @@ export default {
                 totals: [],
                 says: 'So far. Not a full cost: 2 of 2 quotes are missing.',
               },
+            },
+          ]}
+        />
+      ),
+    },
+    {
+      name: 'Rows that links can lead to. Press a name to see how the row is marked',
+      content: (
+        <CostTable
+          caption="An example of fees that links lead to"
+          heads={['Fee', 'Amount', 'For']}
+          linked
+          groups={[
+            {
+              id: 'schedule',
+              title: (
+                <>
+                  Third Schedule: Measurement
+                  <small>Page B880</small>
+                </>
+              ),
+              rows: [
+                {
+                  id: 'cost-table-truck',
+                  label: <JumpLink to="cost-table-truck">Calibration of a truck</JumpLink>,
+                  amount: naira(10_000),
+                  per: 'NGN 10,000 per truck',
+                  source: 'Petroleum product haulage',
+                },
+                {
+                  id: 'cost-table-tank',
+                  label: <JumpLink to="cost-table-tank">Calibration of a tank</JumpLink>,
+                  amount: naira(10_000),
+                  source: 'Filling station',
+                },
+              ],
             },
           ]}
         />

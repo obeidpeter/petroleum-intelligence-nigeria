@@ -27,7 +27,7 @@ export interface CostSum {
 export interface CostGroup {
   id: string;
   /** Left out when the heading above the table says it. */
-  title?: string;
+  title?: ComponentChildren;
   rows: readonly CostRow[];
   sum?: CostSum;
 }
@@ -38,6 +38,8 @@ interface Props {
   /** The heads of the three columns. */
   heads?: readonly [cost: string, amount: string, source: string];
   groups: readonly CostGroup[];
+  /** Links can lead to a row. The id of each one is then its id on the page, so no other part has it. */
+  linked?: boolean;
 }
 
 const isMoney = (amount: object | string): amount is Money =>
@@ -51,6 +53,7 @@ export const CostTable = ({
   caption,
   heads = ['Cost', 'Amount', 'Where it comes from'],
   groups,
+  linked = false,
 }: Props) => (
   // On a phone the rows become blocks. A block has no role of a table row, so they are written out.
   <table class="cost-table" role="table">
@@ -74,7 +77,7 @@ export const CostTable = ({
           </tr>
         )}
         {rows.map((row) => (
-          <tr role="row" key={row.id}>
+          <tr role="row" id={linked ? row.id : undefined} key={row.id}>
             <th scope="row" role="rowheader">
               <span class="cost-table-label">{row.label}</span>
               {row.note && <small>{row.note}</small>}
