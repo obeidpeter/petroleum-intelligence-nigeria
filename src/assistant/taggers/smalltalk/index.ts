@@ -17,7 +17,7 @@ const talk = phraseList<Talk>(
   Object.entries({
     greeting:
       'morning|afternoon|evening|greetings|howdy|yo, how far, ' +
-      'how body|market|family|work|things|now, how you|your is|are|do|doing? today?, ' +
+      'how your|you side|end|people|family|area, how body|market|family|work|things|now, how you|your is|are|do|doing? today?, ' +
       'how are you|your|things doing? today?, how is it going, ' +
       'how is everything|work|life|your day, how do you do, ' +
       'what is up|sup|happen|happening, whats up|sup, sup|wassup, nice to meet you ! ' +
@@ -51,6 +51,7 @@ const talk = phraseList<Talk>(
       'can|let we|us chat|talk|gist, i am bored|confused|tired',
     followup:
       'more|again|next|continue|both|explain|why|how|when|where|others, go on, ' +
+      'the? next month|week|year, ' +
       'tell|show|give me? some? more, what|anything else, all of? them|it|those, ' +
       'the? first|second|third|last|other|next|same one|thing?, option|number 1|2|3|4, ' +
       'explain it? again|better|more|further, say it|that? again, how long|many|come, ' +

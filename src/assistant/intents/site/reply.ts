@@ -13,12 +13,15 @@ export interface SiteReply extends Omit<Frame, 'query'> {
   /** Addresses for respond/quote.ts. */
   from?: string;
   query?: Partial<ParsedQuery>;
+  /** The pages say nothing of what is asked. The texts are the nearest that they have. */
+  isUnsaid?: boolean;
 }
 
 export function draftOf(reply: SiteReply, ctx: Context): Draft | null {
   const { from = '', title, reading, query, before, after, cites, links, results } = reply;
   const frame = { title, reading, before, after, cites, links, results };
-  return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, ctx);
+  const draft = answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, ctx);
+  return draft && reply.isUnsaid ? { ...draft, kind: 'not_covered' } : draft;
 }
 
 export const siteBlock = (label: string, text: string): DraftBlock => prose(label, text);

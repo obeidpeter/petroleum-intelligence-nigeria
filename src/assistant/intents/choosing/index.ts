@@ -20,6 +20,7 @@ import {
   type Route,
 } from '../business.ts';
 import { certain, likely } from '../confidence.ts';
+import { phoneNumber } from '../help/remarks.ts';
 import { compareRoutes, listRoutes, rankRoutes, withinBudget } from './replies.ts';
 
 export default intentFrom(44, [], (biz) => choosing(biz) ?? costBasis(biz));
@@ -41,9 +42,10 @@ const extremes = {
 function choosing(biz: Business): Plan | undefined {
   const { q, ctx, named, words } = biz;
   const all = ctx.data.routes;
-  const budget = /share capital/.test(q.original)
-    ? undefined
-    : quantitiesIn(q).find(({ value, unit }) => /^(naira)?$/.test(unit) && value >= 50_000);
+  const budget =
+    /share capital/.test(q.original) || phoneNumber.test(q.original)
+      ? undefined
+      : quantitiesIn(q).find(({ value, unit }) => /^(naira)?$/.test(unit) && value >= 50_000);
   const operations = spansOf(q, 'operation').map(({ value }) => value);
   const pick = (names: RegExp) => operations.find(({ name }) => names.test(name));
   const plan = (reason: string, draft: Reply): Plan => ({

@@ -1,10 +1,10 @@
 // The guides, the blocks of the licensing round and the tables, and events by the words of their text.
 import type { TaggedQuestion } from '../../contract.ts';
 import { passagesFor, type Passage } from '../passages.ts';
-import { isAboutGoods } from '../business.ts';
+import { hasWord } from '../../taggers/span.ts';
+import { inText, isAboutGoods } from '../business.ts';
 import { possible } from '../confidence.ts';
 import { noQuery } from '../../respond/blocks.ts';
-import { lowerFirst } from '../../respond/words.ts';
 import { asksForFigure, isForOthers, replyingWith, wholeQuestion, type Reply } from '../reply.ts';
 import { blocksReply } from './blocks.ts';
 import { eventReply } from '../calendar/event.ts';
@@ -39,10 +39,14 @@ export default replyingWith(35, (q, ctx) => {
 /** One word is in several texts: which one? */
 function askWhichText(q: TaggedQuestion, passages: readonly Passage[]): Reply | undefined {
   if (q.spans.some(({ type, optional }) => !optional && type !== 'question')) return undefined;
-  const options = passages.flatMap(({ record: { kind, name } }) =>
+  // "Is it free", "who pays you", "test": the subject is none of what the texts are about.
+  if (hasWord(q.tokens, /^(it|this|that|you|your|my|free|good|bad|tests?|testing|safe|apps?)$/))
+    return undefined;
+  const named = passages.toSorted((a, b) => b.titled.length - a.titled.length);
+  const options = named.flatMap(({ record: { kind, name } }) =>
     kind === 'event'
       ? []
-      : { label: name, question: kind === 'term' ? `What is ${lowerFirst(name)}?` : name },
+      : { label: name, question: kind === 'term' ? `What is ${inText(name)}?` : name },
   );
   return {
     score: possible,

@@ -71,6 +71,7 @@ export const subjects: readonly Subject[] = [
       `tanker|truck & accident|crash|overturn|fall _2 road|fell _2 road & fuel|petrol|diesel|road|everywhere|now|help|who _3 (call|tell)`,
       '(bush|gas|tanker|fuel|petrol|big) _1 fire|fire _1 (near|at|for|from|around) & what (to|do|can|should) _1 (i|we|do)|who (do|to|can) _1 (i|we|call|tell)|near _1 (pipeline|<pipeline>|depot|station|tank)',
       `swallow|drank|drink|drunk|inhale|breath* in & ${motorFuel}|gas`,
+      '(burnt|injured|wounded|bleeding|unconscious) & (who|what) (to|do|can|should|must) _1 (i|we|do|call|tell)|help|hospital|ambulance',
       'spill|spillage & who _3 (call|tell|contact)|help|(in|on|into) (our|my) _1 (river|water|farm|land|village|creek|stream|well)',
     ],
     not: `${law}|penalty|must|hour|test|methane|${aPermit}|how many|how much|insur*|statistics|safety|service|extinguisher|(?<!oil )(?<!the )company|compensat*|claim|pay|paid|liable|responsible`,
@@ -80,7 +81,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'local-supply',
     ways: [
-      `(no|not|never|without|lack of) _2 (${motorFuel}|gas|lpg)|(${motorFuel}|gas|lpg) _2 (no|not|never|finish|scarce|scarcity|unavailable|hard to (get|find|buy)) & (my|our|this) _1 (area|street|town|village|city|house|estate|community|side|place|state)|here|everywhere|<area>`,
+      `(no|not|never|without|lack of) _2 (${motorFuel}|gas|lpg)|(${motorFuel}|gas|lpg) _2 (no|not|never|finish|scarce|scarcity|unavailable|hard to (get|find|buy)) & (my|our|this) _1 (area|street|town|village|city|house|estate|community|side|place|state|depot|station)|here|everywhere|<area>|(the|which|that) _1 (depot|station)`,
       `queue|queueing|queuing & ${motorFuel}|station|everywhere`,
       `scarce|scarcity & ${motorFuel}|gas|lpg & here|area|town|city|village|<area>|why`,
     ],

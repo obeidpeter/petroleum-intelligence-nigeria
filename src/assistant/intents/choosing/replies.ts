@@ -162,7 +162,13 @@ export function withinBudget(routes: Routes, budget: number, biz: Business): Dra
             costed.flatMap((route) =>
               amounts
                 .slice(routes.length > 1 && !fitting.includes(route) ? 2 : 0)
-                .map((amount) => [`${route.name}, ${amount}`, rangeOf(route, amount)] as const),
+                .map(
+                  (amount) =>
+                    [
+                      `${route.name}, ${amount.replace('of ', '')}`,
+                      rangeOf(route, amount),
+                    ] as const,
+                ),
             ),
           ),
           ...textOn(
@@ -218,7 +224,10 @@ export function compareRoutes(
           costed.flatMap((route) =>
             amounts
               .slice(0, 2)
-              .map((amount) => [`${route.name}, ${amount}`, rangeOf(route, amount)] as const),
+              .map(
+                (amount) =>
+                  [`${route.name}, ${amount.replace('of ', '')}`, rangeOf(route, amount)] as const,
+              ),
           ),
         ),
         ...gaps.map(({ end, value, text }) => ({

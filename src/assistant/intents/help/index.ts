@@ -8,6 +8,8 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { questionFor } from '../../respond/words.ts';
+import { wholeQuestion } from '../reply.ts';
+import { remarkIn } from './remarks.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { isUnderstood } from '../subject-words.ts';
 import { certain, possible } from '../confidence.ts';
@@ -37,8 +39,12 @@ const actsIn = (q: TaggedQuestion) => spansOf(q, 'smalltalk').map((span) => span
 
 const help: IntentModule = {
   priority: 92,
+  words: ['gode', 'weldone'],
 
   score(q) {
+    const remark = remarkIn(q);
+    if (remark)
+      return { score: certain, reason: 'a message that asks nothing', ...wholeQuestion(q) };
     const uses = spansOf(q, 'smalltalk');
     if (!uses.length || !isUnderstood(q, { uses })) return null;
     // "Are you a robot" has an answer in the intent for the site.
@@ -49,11 +55,12 @@ const help: IntentModule = {
   run(q, ctx): Draft | null {
     const acts = actsIn(q);
     const [, title, reading] = helpFor.find(([act]) => acts.includes(act)) ?? [];
-    if (!title || !reading) return null;
+    const said = remarkIn(q) ?? (title && reading ? { title, reading } : undefined);
+    if (!said) return null;
     return {
       kind: 'help',
-      title,
-      reading,
+      title: said.title,
+      reading: said.reading,
       query: { ...noQuery, intent: 'meta' },
       blocks: [
         prose(
