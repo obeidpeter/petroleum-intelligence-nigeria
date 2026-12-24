@@ -4,7 +4,35 @@
 
 **The one rule.** Never show a figure for another question than the one asked. A refusal or a question back is always better. When the only words left over are ordinary ones that cannot change what is meant, the reply is given and says first which words were not understood, see [Word accounting](#word-accounting).
 
-## Interpreting requests
+## Interpreting requests in the private Site
+
+Both the form and the JSON endpoint call `src/worker/understanding/index.ts`. The normal calculator runs first, including its existing bigram request classifier. A local Transformer can then propose a more specific reading of an unresolved question. It can also recover an explicit chart, export or briefing when the first response supplied a figure for the same series, or add the issuing regulator to a service permit answer. No hosted model, API credentials, question logs, browser downloads or external inference calls are required.
+
+The encoder is a specialist English language model for understanding questions. It has two self-attention blocks, four heads, width 48 and 67,228 inference parameters. Training predicts masked tokens and classifies requests into 27 tasks including abstention. The worker ships only the quantised encoder and classification head. The output is a task label. The model cannot compose text, estimate amounts, change permissions, browse documents or make new queries.
+
+1. The exact answer path handles access control. Denials, restricted records, help, clarifications and existing explanations for missing observations stay with it.
+2. Named records, supported dates and units are resolved from the snapshot. The encoder sees words and placeholders. Repeated records, nonunique aliases and unknown qualifiers disqualify a proposed rephrasing. At most 31 words plus a start marker reach the encoder.
+3. The top label needs a score of at least 0.80 and a lead of 0.55 over the next label. These scores rank wording only. They cannot measure factual accuracy. The proposed operation must satisfy its own checks on vocabulary, dates, scope and units.
+4. A canonical question goes to the existing engine with the same day and role. A numerical result needs the exact requested measure and months. The router checks the operation, requested units or output format and citations. Definitions, infrastructure descriptions, map precision and permit issuers use the corresponding public record and the existing response validator. Missing observations retain their source notes.
+5. An inference error in production leaves the original response available. Removing the worker wrapper and reverting the matching test subject restores the previous path. The calculator, data files, frontend and access settings are separate.
+
+### Reproducing the language model
+
+The Node build uses the checked-in weights. Retraining is optional. Use an isolated Python environment with CPU PyTorch 2.8.0 and NumPy 2.3.5. From the repository root, run the following commands.
+
+```sh
+python3 scripts/understanding/train.py
+node --test tests/unit/worker/understanding.test.ts
+npm run typecheck
+npm run build
+npm run test:golden
+```
+
+`scripts/understanding/corpus.txt` has 481 delexicalised forms augmented into 7,215 training rows with seed 7421. Exclude evaluation prompts and real question logs. The generator writes `src/worker/understanding/weights.ts` with a corpus checksum and the learned vocabulary for each task. When retraining, compare the printed PyTorch label and score samples to the TypeScript checks and investigate drift before accepting any new weights. The test subject uses the same wrapper as the live worker. The calculator tests exercise the underlying engine separately.
+
+Measure generalisation by freezing the worker and training files, preparing new questions and source expectations before inspecting answers, and running identical inputs against both versions. Report unfamiliar questions separately from training examples and regression checks. Include colloquial requests, hard negatives, real missing rows, permission checks and requests for multiple entities. A cautious fallback on an answerable question counts as a miss. Exact wording can still defeat this model. Scores on development examples do not establish how it will perform on ministry traffic.
+
+## Existing calculation and interpretation path
 
 The public entry point runs the existing trace first. Denied requests are final. For the remaining requests a small local bigram language model in `language.ts` scores competing request types from curated phrase examples. This model uses only the remaining words after the parser identifies the measures and dates. It has no external service, user history, access to the source records or ability to generate figures. Its score margin is an abstention rule, not a probability of factual correctness.
 
