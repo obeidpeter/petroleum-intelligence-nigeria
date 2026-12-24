@@ -184,3 +184,10 @@ test('what the country spends is refused, and no text about a levy stands in for
     how much do i spend on a haulage permit => answer|not_covered: !revenue
   `);
 });
+
+test('a sentence about another regulator or without the limiting word is no answer', () => {
+  checkReplies(`
+    how long does a NUPRC payment for a permit stay valid => answer: 12 months
+    can one firm hold both an upstream and a downstream licence => not_covered|answer: !MDOGISP
+  `);
+});

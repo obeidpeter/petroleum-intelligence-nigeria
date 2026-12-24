@@ -44,6 +44,29 @@ test('the permits stand in the order of the route, with who gives them', () => {
   );
 });
 
+test('a licence that several businesses have is told for each, and the order is that of the route', () => {
+  for (const question of [
+    'licence to construct',
+    'licence to operate',
+    'Do I get the licence to construct before the licence to establish?',
+  ])
+    assert.equal(ask(question).title, 'For which business?', question);
+  const order = 'Licence to establish (LTE), licence to construct or install (LTC)';
+  for (const question of [
+    'For an LPG plant, what is first, the licence to construct or the licence to establish?',
+    'In which order do the licences for an LPG refilling plant come?',
+  ])
+    assert.ok(ask(question).title.includes(order), question);
+});
+
+test('which permit is needed is answered with permits, whoever the customer is', () => {
+  const { title, query } = ask(
+    'Which permit do I need to maintain pumps for an upstream operator?',
+  );
+  assert.deepEqual(query.entities, ['route/oilfield-equipment-maintenance']);
+  assert.match(title, /permit/i);
+});
+
 test('a workshop has other permits than a station', () => {
   const titles = (question: string) => listIn(ask(question), 'Permits, in order').join();
   const workshop = titles('What permits does a CNG conversion workshop need?');

@@ -148,6 +148,7 @@ function penalties(biz: Business): (Plan & { isExact: boolean }) | undefined {
 function rulePlan(biz: Business): Plan | undefined {
   const { q, open, ctx, named, route, words, isNamed, authorities } = biz;
   const isAmount = asksForAmount(biz);
+  const asksWhich = has(q, '(what|which) (permits?|licen[cs]es?|certificates?)');
   // A word such as "cylinder" names a route when nothing else does, but the answer is about it.
   const isWeak = named.length > 0 && named.every(({ weight }) => weight < 2);
   // A count of something is a figure, and none of these texts has one.
@@ -192,8 +193,11 @@ function rulePlan(biz: Business): Plan | undefined {
       // "will the fire service accept my site" asks for.
       (!isCondition || !has(q, asksForFact)) &&
       (!isAmount || /[₦%]|US\$|refund|Central Bank/i.test(text)) &&
+      (!asksWhich || /permit|licen|certif|approv/i.test(text)) &&
       // A permit of another regulator than the one in the question.
-      (!authority || !authorities.length || authorities.some((name) => authority.includes(name))),
+      (!authorities.length ||
+        !(authority ?? /NUPRC|NMDPRA/.test(text)) ||
+        authorities.some((name) => (authority ?? text).includes(name))),
   );
   const [best] = all;
   if (

@@ -16,7 +16,7 @@ import type {
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline, capital } from '../respond/words.ts';
-import { weak } from './confidence.ts';
+import { likely } from './confidence.ts';
 import { spansOf, namesOfKind, indexesOf, tokensOf } from '../taggers/span.ts';
 import { unique } from '../../shared/unique.ts';
 import { readAmount } from '../taggers/units/read.ts';
@@ -311,7 +311,7 @@ export const plainWords = [
   'e(?= (fit|go|is|be|get|take) )|(some|any|every)(body|one)|persons?|people|brother|sister|friends?|partner|small|new|own',
   'want(s|ing)?|wan|wish|like|plan(ning)?|hope|intend|interested|need(s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(in|around|for) (my|our|this|the) (area|town|village|city|street)|(on|for) (the )?road|(in|for|on) (my|a|the) (cars?|vehicles?|bus|buses|taxis?|keke)',
   'start(s|ed|ing)?|begin(s|ning)?|open(s|ing)?|set(ting)?|setup|up|run(ning)?|launch|becom(e|ing)|enter(ing)?|establish|build(ing)?|create|owning|operat(e|ing)|buy|sell(ing)?|retail(ing)?|apply(ing)?',
-  'business(es)?|shops?|outlets?|compan(y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|upstream|small scale',
+  'business(es)?|shops?|outlets?|compan(y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|(for (an? )?)?upstream( operators?)?|small scale',
 ].join('|');
 /** Small words that are free in most questions, but say something about a licence or a fee. */
 const loaded = /^(what|much|many|each|all|both|such|about|as|data|records?|levels?|reports?)$/;
@@ -802,7 +802,7 @@ export const askWhichBusiness = (
   claimed: readonly number[],
   what: string,
 ): Plan => ({
-  score: scoreFor(biz, weak, 'a licence of what', [...biz.words, ...claimed]),
+  score: scoreFor(biz, likely, 'a licence of what', [...biz.words, ...claimed]),
   draft: () => ({
     kind: 'clarify',
     title: 'For which business?',
