@@ -963,15 +963,42 @@ const faults: Fault[] = [
     /date: takes the place of "yearly", "quarterly" and "monthly"/,
   ],
   [
+    'an event about a topic that does not exist',
+    withEvent({ guide: ['act-aims'] }),
+    /annual-return\.json, guide\[0\]: unknown guide section "act-aims"/,
+  ],
+  [
+    'an event about a topic that is no law',
+    (files) => {
+      withSection({ guide: 'methods' })(files);
+      withEvent({ guide: ['act-overview'] })(files);
+    },
+    /annual-return\.json, guide\[0\]: "act-overview" is not about a law or a round/,
+  ],
+  [
+    'an event with a topic twice',
+    (files) => {
+      withSection()(files);
+      withEvent({ guide: ['act-overview', 'act-overview'] })(files);
+    },
+    /annual-return\.json, guide\[1\]: "act-overview" is listed twice/,
+  ],
+  [
+    'an event of a round that has no blocks',
+    withEvent({ round: '2031' }),
+    /annual-return\.json, round: no block on record is in the round "2031"/,
+  ],
+  [
+    'a task that belongs to no round',
+    withEvent({ task: 'bid' }),
+    /annual-return\.json, task: needs the round that it belongs to/,
+  ],
+  [
     'an event of every quarter and every year',
     withEvent({ quarterly: { day: 30 } }),
     /date: takes the place of "yearly", "quarterly" and "monthly"/,
   ],
-  [
-    'a number that no day of a year has',
-    withEvent({ yearly: { day: 366 } }),
-    /yearly\.day: /,
-  ],
+  ['a number that no day of a year has', withEvent({ yearly: { day: 366 } }), /yearly\.day: /],
   [
     'a day before the first of a quarter',
     withEvent((item) => {

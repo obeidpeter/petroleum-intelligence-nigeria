@@ -12,12 +12,8 @@ export interface RoundDate extends EventDate {
   name: string;
 }
 
-/** The two dates that bidders act by. The calendar has no field for that, so the ids say it. */
-export type Task = 'apply' | 'bid';
-const endings: Readonly<Record<Task, string>> = {
-  apply: 'registration-closes',
-  bid: 'bid-submission',
-};
+/** What bidders do in a round. */
+export type Task = NonNullable<Event['task']>;
 
 export interface Round {
   /** "2026" */
@@ -29,7 +25,7 @@ export interface Round {
   now: readonly RoundDate[];
   /** What comes after today and has not begun. */
   ahead: readonly RoundDate[];
-  /** The date that each task of a bidder ends on, and whether it is over. */
+  /** The last date of each task of a bidder, and whether it is over. */
   tasks: Readonly<Partial<Record<Task, RoundDate & { isOver: boolean }>>>;
 }
 
@@ -38,9 +34,8 @@ export const roundsOf = (site: Site): string[] =>
   [...new Set(site.blocks.map(({ round }) => round))].sort().reverse();
 
 export function roundOn(site: Site, name: string, today: string): Round {
-  const start = `licensing-round-${name}-`;
   const dates = site.calendar
-    .filter(({ id }) => id.startsWith(start))
+    .filter(({ round }) => round === name)
     .flatMap((event) => {
       // From its own day on, so that a date that has passed is there as well.
       const [when] = nextDates(event, event.date ?? today, 1);
@@ -54,12 +49,16 @@ export function roundOn(site: Site, name: string, today: string): Round {
     );
   const over = dates.filter(({ lastSafeDay }) => lastSafeDay < today);
   const left = dates.filter((date) => !over.includes(date));
-  // Before a deadline the thing can be done, unless something else has to happen first.
+  // Before a deadline the thing can be done, unless an earlier date of the same task is still to
+  // come, such as the start of the registration.
   const isOpen = ({ event, date }: RoundDate) =>
-    event.deadline !== 'on' && !left.some((other) => other.date > today && other.date < date);
+    event.deadline !== 'on' &&
+    !left.some(
+      (other) => other.event.task === event.task && other.date > today && other.date < date,
+    );
   const now = left.filter((date) => date.date <= today || isOpen(date));
   const taskOf = (task: Task) => {
-    const found = dates.find(({ event }) => event.id === start + endings[task]);
+    const found = dates.filter(({ event }) => event.task === task).at(-1);
     return found && { [task]: { ...found, isOver: over.includes(found) } };
   };
   return {

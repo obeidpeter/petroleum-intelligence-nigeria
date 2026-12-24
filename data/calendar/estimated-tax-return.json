@@ -6,6 +6,7 @@
   "deadline": "by",
   "rule": "Within two months of the start of the accounting period",
   "appliesTo": "Companies in petroleum operations, and midstream companies in liquefied natural gas (LNG)",
+  "guide": ["pia-taxes-and-royalties"],
   "certainty": "confirmed",
   "text": "The company sends the Nigeria Revenue Service an estimate of its profit or loss for the accounting period that has just begun. For upstream companies this period is the calendar year, so the two months end on the last day of February. A period that starts on another day, such as the day of a company’s first sale of oil, has another deadline. The tax is paid in monthly instalments: the first by the end of the third month, the others by the last day of each month, and the final one by the date of the yearly return. If prices, costs or volumes change, a company in petroleum operations sends revised estimates every month. A midstream LNG company sends a revised return after a material change. A late return costs ₦10,000,000 on the first day and ₦2,000,000 for each further day, unless an order sets another sum.",
   "cites": [

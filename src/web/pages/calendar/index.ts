@@ -8,7 +8,6 @@ import { readQuery } from '../../lib/query.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 import { linkTerms } from '../../lib/term-links.ts';
 import { toTitle } from '../../lib/text.ts';
-import { topicDates } from '../../lib/topic-dates.ts';
 import { CalendarPage, type CalendarProps, type Entry, type Month } from './calendar.tsx';
 import { filters, kinds } from './parameters.ts';
 
@@ -40,7 +39,7 @@ function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
     .filter((event) => hasDate(event) && !isAhead(event))
     .sort((a, b) => compare(b.date ?? '', a.date ?? ''));
 
-  const toEntry = entryMaker(site, [
+  const toEntry = entryMaker(site, today, [
     ...first.map(({ event }) => event),
     ...[later, rules, passed].flat(),
   ]);
@@ -105,14 +104,14 @@ const dayOf = ({ date, endDate, lastSafeDay }: EventDate, today: string) =>
  * Entries with what only this page shows: links in the text, the rule in the guide, the file. The
  * events stand in the order of the page, because a term has its link where it is used first.
  */
-function entryMaker(site: Site, inOrder: readonly Event[]) {
+function entryMaker(site: Site, today: string, inOrder: readonly Event[]) {
   const texts = linkTerms(
     site,
     inOrder.map(({ text }) => text),
   );
   const textOf = new Map(inOrder.map(({ id }, index) => [id, texts[index]]));
   return (event: Event, when?: EventDate): Entry => {
-    const topics = topicDates(site).topics.get(event.id) ?? [];
+    const topics = (event.guide ?? []).map((id) => site.get('guide', id));
     const tables = new Set((event.fees ?? []).map(({ table }) => `fees/${table}`));
     return {
       ...datedItem(site, event, when),
@@ -123,7 +122,7 @@ function entryMaker(site: Site, inOrder: readonly Event[]) {
         ...topics.map(({ id, title }) => ({ to: `guide/${id}`, label: `Guide: ${title}` })),
         ...[...tables].map((to) => ({ to, label: linkLabel(site, to) })),
       ],
-      ...(when
+      ...(when && when.lastSafeDay >= today
         ? { file: { href: calendarFiles.ofEvent(event.id), label: 'Add to your calendar' } }
         : {}),
     };

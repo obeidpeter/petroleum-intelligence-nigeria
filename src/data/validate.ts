@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { checkBalances } from './checks/balances.ts';
 import { checkChoices } from './checks/choices.ts';
 import { checkDates } from './checks/dates.ts';
+import { checkEvents } from './checks/events.ts';
 import { checkGuides } from './checks/guides.ts';
 import { checkAssets, checkLayers, checkStates } from './checks/map.ts';
 import { checkNames } from './checks/names.ts';
@@ -85,6 +86,7 @@ export function check(files: DataFiles, today = latestDay()): Checked {
   checkReleases(data, report);
   checkTables(data, report);
   checkGuides(data, report);
+  checkEvents(data, report);
   checkSeries(data, ids, report);
   checkDates(data, today, report);
   checkBalances(data, report);

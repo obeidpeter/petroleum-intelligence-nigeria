@@ -1,10 +1,11 @@
 {
   "id": "domestic-gas-delivery-obligation",
-  "title": "Domestic gas delivery obligation allocated",
+  "title": "Allocation of the domestic gas delivery obligation",
   "kind": "publication",
   "yearly": "03-01",
   "deadline": "before",
   "appliesTo": "NUPRC",
+  "guide": ["pia-domestic-gas-delivery"],
   "certainty": "expected",
   "text": "NUPRC divides the domestic gas delivery obligation among the lessees, based on the demand that NMDPRA has determined. This is the legal deadline. This site has not checked on what day it is met in practice.",
   "cites": [

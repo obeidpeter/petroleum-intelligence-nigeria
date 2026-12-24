@@ -585,6 +585,15 @@ export const eventSchema = z
     rule: optional(text),
     /** Who has to act. */
     appliesTo: optional(text),
+    /** The sections of the guide that explain the rule, the closest one first. */
+    guide: optional(z.array(id).min(1)),
+    /** The licensing round that the date belongs to, as its blocks name it. */
+    round: optional(text),
+    /**
+     * What a company does on this date or by it. When several dates of a round have the same task,
+     * it begins on the first of them and ends on the last.
+     */
+    task: optional(z.enum(['apply', 'bid'])),
     certainty: z.enum(['confirmed', 'expected']),
     text,
     /** Rows of fee tables that the event speaks of. */
@@ -610,6 +619,10 @@ export const eventSchema = z
   .refine(({ date, endDate }) => endDate === undefined || (date !== undefined && date <= endDate), {
     path: ['endDate'],
     error: 'needs a date, and is not before it',
+  })
+  .refine(({ task, round }) => task === undefined || round !== undefined, {
+    path: ['task'],
+    error: 'needs the round that it belongs to',
   });
 
 export const blockSchema = z.strictObject({

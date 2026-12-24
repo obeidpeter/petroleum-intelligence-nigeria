@@ -12,8 +12,9 @@ interface Block {
   terrain: string;
 }
 interface Event {
-  id: string;
   date?: string;
+  round?: string;
+  task?: string;
 }
 interface Section {
   id: string;
@@ -30,10 +31,13 @@ const [block] = blocks;
 if (!block) throw new Error('No blocks on record');
 const sameTerrain = blocks.filter(({ terrain }) => terrain === block.terrain);
 
+/** The last day to apply. */
 const deadline =
-  readAll<Event>('calendar').find(
-    ({ id }) => id === `licensing-round-${newest}-registration-closes`,
-  )?.date ?? '';
+  readAll<Event>('calendar')
+    .filter(({ round, task }) => round === newest && task === 'apply')
+    .map(({ date = '' }) => date)
+    .sort()
+    .at(-1) ?? '';
 /** What the documents of the round say about the funding that an applicant shows. */
 const funding = readAll<Section>('guide')
   .find(({ id }) => id === 'licensing-round-eligibility')

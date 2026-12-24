@@ -91,6 +91,16 @@ test('an entry says whom it concerns, how the day is set, how sure it is, and it
   }
 });
 
+test('an entry leads to the topics of the guide that explain its rule', () => {
+  assert.ok(events.some(({ guide = [] }) => guide.length > 1));
+  for (const { id, guide = [] } of events)
+    assert.deepEqual(
+      page.all('a[href^="/guide/"]', entry(page, id)).map(({ attribs }) => attribs['href']),
+      guide.map((topic) => `/guide/${topic}`),
+      id,
+    );
+});
+
 test('a rule that says "before" names the last day in time', () => {
   const before = events.filter((event) => event.deadline === 'before' && hasDate(event));
   assert.ok(before.length > 0);

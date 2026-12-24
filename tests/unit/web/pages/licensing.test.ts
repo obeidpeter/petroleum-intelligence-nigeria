@@ -17,9 +17,8 @@ const newest =
     .sort()
     .at(-1) ?? '';
 const inRound = blocks.filter(({ round }) => round === newest);
-const start = `licensing-round-${newest}-`;
 const events = calendar
-  .filter(({ id }) => id.startsWith(start))
+  .filter(({ round }) => round === newest)
   .sort((a, b) => (day(a) < day(b) ? -1 : 1));
 const sections = guide.filter((section) => section.guide === 'licensing-round');
 
@@ -28,16 +27,17 @@ function day({ date }: Event): string {
   return date;
 }
 const lastDay = (event: Event) => event.endDate ?? day(event);
-const eventOf = (ending: string): Event => {
-  const event = events.find(({ id }) => id === start + ending);
-  assert.ok(event, `the calendar has no ${start}${ending}`);
+/** The date that a task of the bidders ends on. */
+const endOf = (task: Event['task']): Event => {
+  const event = events.findLast((item) => item.task === task);
+  assert.ok(event, `the calendar has no date to ${task} by`);
   return event;
 };
 /** "registration closes" */
 const nameOf = ({ title }: Event) => title.slice(title.indexOf(': ') + 2);
 
-const registration = eventOf('registration-closes');
-const submission = eventOf('bid-submission');
+const registration = endOf('apply');
+const submission = endOf('bid');
 const before = addDays(day(registration), -20);
 const end = events.map(lastDay).sort().at(-1) ?? '';
 
@@ -95,6 +95,19 @@ test('on every day the top names what goes on, and nothing that is over', async 
     if (today > end)
       assert.ok(text.startsWith(`The last date of this round was ${formatDate(end)}`));
   }
+});
+
+test('registration is open from its first day, and what else happens then does not close it', async () => {
+  const [opening] = events.filter(({ task }) => task === 'apply');
+  assert.ok(opening && opening !== registration);
+  const closes = `Registration closes on ${formatDate(day(registration))}`;
+  const early = status(await openOn(addDays(day(opening), -10)));
+  assert.match(early, /^Nothing is open to companies today/);
+  assert.ok(early.includes(`${formatDate(day(opening))}, in 10 days: ${nameOf(opening)}`));
+  assert.ok(!early.includes(closes));
+  for (const event of events)
+    if (day(event) >= day(opening) && day(event) < day(registration))
+      assert.ok(status(await openOn(day(event))).includes(closes), event.id);
 });
 
 test('a period under way says its last day, also on that day', async () => {
@@ -168,10 +181,12 @@ const paragraphAbout = (id: string, about: RegExp) => {
 
 test('while registration is open the top links to what the documents disagree about', async () => {
   const funding = paragraphAbout('eligibility', /do not agree on the committed funding/);
-  const change = paragraphAbout('timetable', /can change, replace or withdraw/);
+  const change = paragraphAbout('timetable', /can be changed after it is sent/);
   for (const today of [before, day(registration)]) {
     const page = await openOn(today);
     const links = page.all('.licensing-status .notice a');
+    // The link is the first sentence of its paragraph, so that sentence has to say it.
+    for (const link of links) assert.match(page.text(link), /\b(?:differ|not agree) on\b/);
     for (const { text } of [...funding, ...change]) {
       const link = links.find((item) => text.startsWith(page.text(item)));
       assert.ok(link, `${today}: no link for "${text.slice(0, 60)}"`);
@@ -220,7 +235,7 @@ test('every section of the guide is there in full, with its sources and a link',
 
 test('the rules that belong to no round keep their dates until they have passed', async () => {
   const others = calendar.filter(
-    ({ id, kind, date }) => kind === 'licensing' && date && !id.startsWith(start),
+    ({ kind, date, round }) => kind === 'licensing' && date && round !== newest,
   );
   for (const event of others) {
     const shown = (page: Page) => page.text('#changes').includes(event.title);

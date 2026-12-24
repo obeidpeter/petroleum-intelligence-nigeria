@@ -1,0 +1,24 @@
+{
+  "id": "licensing-round-2026-bidders-conference",
+  "title": "2026 licensing round: pre-bid conference",
+  "kind": "licensing",
+  "date": "2026-12-16",
+  "deadline": "on",
+  "appliesTo": "Applicants",
+  "guide": [
+    "licensing-round-timetable"
+  ],
+  "round": "2026",
+  "certainty": "confirmed",
+  "text": "NUPRC presents the guidelines and the timetable of the round at this conference in Lagos. The guidelines say that applicants can ask questions there, and that NUPRC publishes its clarifications on its website.",
+  "cites": [
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Schedule A, item 2.2; paragraphs 5.1 and 5.4"
+    },
+    {
+      "source": "nuprc-news-2026-round-timetable"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

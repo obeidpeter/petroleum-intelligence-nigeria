@@ -12,7 +12,6 @@ import { NotFound, Redirect, type PageModule } from '../../lib/page.ts';
 import type { Site } from '../../lib/site.ts';
 import { linkTerms } from '../../lib/term-links.ts';
 import { firstSentence, toDescription, toTitle } from '../../lib/text.ts';
-import { topicDates } from '../../lib/topic-dates.ts';
 import { GuidePage, type GuideProps } from './guide.tsx';
 import { sectionsOfTheAct } from './sections.ts';
 import { TopicPage, type FeeTable, type TopicFigure, type TopicProps } from './topic.tsx';
@@ -106,7 +105,8 @@ function feesOf(site: Site, { fees = [] }: Topic): FeeTable[] {
 
 /** The next time of each event, then those that only a rule sets. One that is over is left out. */
 function datesOf(site: Site, { id }: Topic, today: string): DatedItem[] {
-  return (topicDates(site).events.get(id) ?? [])
+  return site.calendar
+    .filter((event) => event.guide?.includes(id))
     .flatMap((event) => {
       const [when] = nextDates(event, today);
       if (!when && hasDate(event)) return [];

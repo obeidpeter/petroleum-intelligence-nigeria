@@ -346,9 +346,13 @@ function addMonthsToDay(date: string, count: number): string {
 function findDates(data: Data, today: string): DueDate[] {
   const urls = new Map(data.sources.map(({ id, url }) => [id, url]));
   const horizon = addDays(today, confirmDays);
+  /** The licensing rounds that still have a date ahead. */
+  const rounds = new Set(
+    data.calendar.filter((event) => nextDates(event, today).length).map(({ round }) => round),
+  );
   return data.calendar
     .flatMap((event): DueDate[] => {
-      const { id, title, date, endDate, yearly, certainty, cites, reviewedOn } = event;
+      const { id, title, date, endDate, yearly, round, certainty, cites, reviewedOn } = event;
       const own = {
         id,
         title,
@@ -356,7 +360,9 @@ function findDates(data: Data, today: string): DueDate[] {
         url: urls.get(cites[0]?.source ?? '') ?? '',
       };
       const [next] = nextDates(event, today);
-      if (!next) return date ? [{ ...own, state: 'passed', date: endDate ?? date }] : [];
+      // The timetable of a round is whole until the round is over, and then all of it is due.
+      const isKept = round !== undefined && rounds.has(round);
+      if (!next) return date && !isKept ? [{ ...own, state: 'passed', date: endDate ?? date }] : [];
       // Once an event of several days has begun, its last day is the one to confirm.
       const day = next.date < today ? (next.endDate ?? next.date) : next.date;
       const isNear = certainty === 'expected' && day <= horizon;

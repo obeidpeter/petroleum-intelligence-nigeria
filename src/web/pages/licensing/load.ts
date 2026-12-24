@@ -62,7 +62,7 @@ export interface LicensingProps {
   warnings: readonly { place: string; text: string }[];
   ahead: readonly DatedItem[];
   over: readonly DatedItem[];
-  /** Dates of the licensing rules that belong to no round. */
+  /** Other dates about licensing, which do not belong to this round. */
   otherDates: readonly DatedItem[];
   parts: readonly Part[];
   blocks: {
@@ -91,7 +91,7 @@ export type PartId = string;
 
 /** What a reader can do as long as it is not too late, and the parts that matter for it. */
 const partsFor: Readonly<Record<Task, readonly PartId[]>> = {
-  apply: ['timetable', 'eligibility'],
+  apply: ['timetable', 'eligibility', 'blocks'],
   bid: ['bids', 'fees'],
 };
 
@@ -144,9 +144,7 @@ export function load({ site, query, today }: PageRequest): LicensingProps {
     over: round.over.map(toItem),
     otherDates: datedItems(
       site,
-      site.calendar.filter(
-        ({ id, kind }) => kind === 'licensing' && !/^licensing-round-\d{4}-/.test(id),
-      ),
+      site.calendar.filter((event) => event.kind === 'licensing' && event.round !== newest),
       { from: today },
     ),
     parts,
