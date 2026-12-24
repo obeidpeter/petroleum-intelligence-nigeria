@@ -620,7 +620,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it. Ask NMDPRA whether a business name is enough for a small retailer, because its pages listed here do not say.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Ask NMDPRA whether a business name is enough for a small retailer, because its pages listed here do not say.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "fee": {
@@ -641,7 +641,7 @@
       "id": "storage-and-sales-licence",
       "title": "Lubricant Storage and Sales Licence",
       "authority": "NMDPRA",
-      "text": "Needed before you distribute or retail lubricants. Without it the penalty is ₦200,000 for each year for a distributor and ₦100,000 for a retailer. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. The fees shown are the application fees, from E-D1 to E-D4 and then from E-R1 to E-R4. The processing fee is extra: ₦50,000 for a distributor and ₦10,000 for a retailer. A licence holder appoints a manager and a compliance officer in writing and tells NMDPRA within five working days of each appointment. Staff need the minimum industry training that NMDPRA sets.",
+      "text": "Needed before you distribute or retail lubricants. Without it the penalty is ₦200,000 for each year for a distributor and ₦100,000 for a retailer. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. Each class has an application fee and a processing fee, which is ₦50,000 for a distributor and ₦10,000 for a retailer. A licence holder appoints a manager and a compliance officer in writing and tells NMDPRA within five working days of each appointment. Staff need the minimum industry training that NMDPRA sets.",
       "order": 2,
       "main": true,
       "validity": "Until 31 December of the year of issue, unless the licence says otherwise. Apply to renew at least 30 days before it ends.",
@@ -725,7 +725,7 @@
       "id": "import-licence",
       "title": "Lubricant import licence and SONCAP, only if you import",
       "authority": "NMDPRA and SON",
-      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Importing without a licence carries a penalty of US$50,000 for each import. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
+      "text": "The fee schedule has an import licence for synthetic and other lubricants. It costs US$1,000, with a processing fee of ₦150,000. Importing without a licence carries a penalty of US$50,000 for each import. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
       "order": 4,
       "main": true,
       "when": [
@@ -788,7 +788,7 @@
       "id": "blending-plant",
       "title": "Licences to establish, construct and operate a blending plant, only if you build one",
       "authority": "NMDPRA",
-      "text": "The Act bars building or running a lubricant production facility without a licence. The three licences come in that order. The fee shown is for the licence to establish. The licence to operate is priced by annual capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training. The Act also asks for a decommissioning and abandonment plan, for closing the plant and clearing the site, with the application. NMDPRA may leave some licence holders out of that rule.",
+      "text": "The Act bars building or running a lubricant production facility without a licence. The licence to establish costs US$1,500 and the licence to construct US$2,500. The licence to operate comes last and costs US$1 for each 2,500 litres of yearly capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training. The Act also asks for a decommissioning and abandonment plan, for closing the plant and clearing the site, with the application. NMDPRA may leave some licence holders out of that rule. The Environmental Regulations ask a lube blending plant for an environmental management plan within six months after the licence. The Act lists lubricant production among midstream operations, so the fees for the two plans are those for midstream facilities. A midstream facility also has to set up a fund for closing it, within 120 days after operations begin.",
       "order": 6,
       "main": true,
       "when": [

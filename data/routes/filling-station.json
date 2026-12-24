@@ -264,7 +264,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it.",
       "order": 1,
       "apply": "https://cac.gov.ng/services/company-registration",
       "fee": {
@@ -425,7 +425,7 @@
       "id": "safety-clearance",
       "title": "Pre-start-up audit, safety clearance and commissioning",
       "authority": "NMDPRA",
-      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee shown is for authorisation to pre-commission and commission.",
+      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee of ₦50,000 is for the authorisation to pre-commission and commission. The schedule has a separate fee for certifying safety equipment, charged as required.",
       "order": 8,
       "fee": {
         "table": "nmdpra-fees-2024",

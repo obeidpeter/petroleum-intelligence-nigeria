@@ -375,7 +375,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. In the Major category both guides accept a business name only for some services, such as legal work, architecture, accounting and QA/QC, and a note in the NUPRC guide asks for a company for all of them.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. In the Major category both guides accept a business name only for some services, such as legal work, architecture, accounting and QA/QC, and a note in the NUPRC guide asks for a company for all of them.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "fee": {
@@ -404,7 +404,7 @@
       "id": "upstream-service-permit",
       "title": "Oil and Gas Industry Service Permit (OGISP)",
       "authority": "NUPRC",
-      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. The fees shown are for the three categories, before the service charge. The guide prints lower totals than the portal, so confirm the invoice.",
+      "text": "For services to upstream licence and lease holders. Choose the category that lists your service: General, Major or Specialised. The guide gives three working days, and up to two weeks for Major and Specialised. With the service charge, the portal asks ₦6,750 for a General permit, ₦33,750 for a Major one and ₦320,000 for a Specialised one, each for one year. The guide prints lower totals, so confirm the invoice.",
       "order": 2,
       "main": true,
       "when": [
@@ -452,7 +452,7 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. The fees shown are for the three categories, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones.",
+      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. With the service charge, a General permit costs ₦5,500 for one year, a Major one ₦27,500 and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide of 2023 prints higher ones.",
       "order": 3,
       "main": true,
       "when": [
@@ -542,7 +542,7 @@
       "authority": "NCDMB",
       "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. There are eight categories, among them services and support, procurement and supplies, and consultancy. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Renewal can start 30 days before the certificate ends. Legal advice, public relations and event management are exempt. A company with less than 51% Nigerian shareholding can get a certificate for offshore work only, and joins land and swamp work only as technical partner to a Nigerian company with a similar certificate.",
       "order": 5,
-      "validity": "One or two years, by category",
+      "validity": "Two years for manufacturing, for fabrication and construction, and for construction with moveable equipment. One year for the other categories, such as services and support, procurement and supplies, and consultancy.",
       "apply": "https://nogicjqs.gov.ng/",
       "fee": {
         "table": "ncdmb-sla-2026",

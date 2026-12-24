@@ -130,7 +130,7 @@
       "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
-  "costNote": "The ranges are illustrative allowances. NMDPRA and CAC fees are shown with each permit and are part of the permitting allowance, not extra to it. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. If you have heard nothing, ask NMDPRA in writing for that notice, whether your licence pays, and how much.",
+  "costNote": "The ranges are illustrative allowances. The CAC and NMDPRA fees on this page are part of the permitting allowance, not extra to it. Data protection registration, if you need it, is not in that allowance. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. If you have heard nothing, ask NMDPRA in writing for that notice, whether your licence pays, and how much.",
   "steps": [
     {
       "id": "customers",
@@ -178,7 +178,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it.",
       "order": 1,
       "apply": "https://cac.gov.ng/services/company-registration",
       "fee": {
@@ -211,7 +211,7 @@
       "id": "lpg-registration",
       "title": "Certificate of registration, Category D and micro distribution centres",
       "authority": "NMDPRA",
-      "text": "The fee schedule prices this certificate per year, with ₦20,000 for two years. It lists it apart from the Category D licence and does not say whether one applicant pays both. Confirm on the invoice.",
+      "text": "The fee schedule prices this certificate per year, with ₦20,000 for two years. It lists it apart from the Category D licence and does not say whether one applicant pays both. So this page leaves the certificate out of its sum. Ask NMDPRA, and check the invoice.",
       "order": 3,
       "optional": true,
       "validity": "One or two years, by the fee paid",
@@ -288,7 +288,7 @@
       "id": "lpg-filling-plant",
       "title": "LPG filling plant approval, only if you fill cylinders",
       "authority": "NMDPRA",
-      "text": "An LPG filling plant has a separate approval pathway, with licences to establish, construct and operate. See the LPG refilling plant route.",
+      "text": "An LPG filling plant has a separate approval pathway, with licences to establish, construct and operate.",
       "order": 6,
       "optional": true,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
