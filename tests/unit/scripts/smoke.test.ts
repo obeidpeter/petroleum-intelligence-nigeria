@@ -57,6 +57,26 @@ const answer: Answer = {
   periods: ['2025-02'],
 };
 
+/** A page of another kind, with a stylesheet of its own. */
+const stateAddress = '/states/somewhere';
+const statePage = html(
+  `<title>Somewhere</title>${siteName}<link rel="stylesheet" href="/assets/state-1.css"/><h1>Somewhere</h1>`,
+);
+const newest = (id: string) =>
+  dataset.metrics[id]?.rows.findLast(({ value }) => value !== null)?.period;
+const filesOf = (path: string) => ({
+  json: `/data/v1/${path}.json`,
+  csv: `/data/v1/${path}.csv`,
+});
+const fileIndex = {
+  derived: [{ id: 'share', files: filesOf('derived/share') }],
+  tables: [{ id: 'mix', files: filesOf('tables/mix') }],
+  series: Object.keys(dataset.metrics).map((id) => ({
+    id,
+    files: filesOf(`series/${id}`),
+  })),
+};
+
 /** What a site that works answers. */
 const pages: Record<string, Reply> = {
   'GET /': html(page),
@@ -68,7 +88,19 @@ const pages: Record<string, Reply> = {
     ...forever,
     'content-encoding': 'identity',
   }),
+  [`GET ${stateAddress}`]: statePage,
+  'GET /assets/state-1.css': reply('text/css', 'h1{}', forever),
   'GET /data/public.json': json(dataset),
+  'GET /data/v1/index.json': json(fileIndex),
+  ...Object.fromEntries(
+    fileIndex.series.flatMap(({ id, files }) => [
+      [`GET ${files.json}`, json({ rows: [{ period: newest(id) }] })],
+      [`GET ${files.csv}`, reply('text/csv; charset=utf-8', `Month\n${newest(id)}\n`)],
+    ]),
+  ),
+  'GET /data/v1/derived/share.csv': reply('text/csv', 'Month'),
+  'GET /data/v1/tables/mix.csv': reply('text/csv', 'State'),
+  'GET /api/find?q=Oil%20and%20condensate': json({ results: [{ name: 'Oil and condensate' }] }),
   'POST /data/public.json': json({}, { status: 405, allow: 'GET, HEAD' }),
   'GET /api/permissions': json({ role: 'public-data viewer' }),
   'GET /api/restricted-check': json({ error: 'No' }, { status: 403 }),
@@ -89,7 +121,14 @@ async function serve(t: TestContext, site: Site, seen: IncomingMessage[] = []): 
   return new URL(`http://127.0.0.1:${await listenHttp(t, listener)}`);
 }
 const run = async (address: URL, options: Partial<SmokeOptions> = {}): Promise<SmokeReport> =>
-  smoke({ address, expected: dataset.metrics, securityHeaders, pauseMs: 0, ...options });
+  smoke({
+    address,
+    expected: dataset.metrics,
+    pages: ['/', '/about', stateAddress],
+    securityHeaders,
+    pauseMs: 0,
+    ...options,
+  });
 const failures = ({ checks }: SmokeReport) => checks.filter((check) => check.verdict === 'fail');
 
 test('a site that works passes every check', async (t) => {
@@ -260,6 +299,62 @@ const faults: [fault: string, path: string, reply: Reply, check: string, detail:
     reply('text/css', 'p{}', { cache: 'public, max-age=60' }),
     'Assets are cacheable',
     /max-age=60/,
+  ],
+  [
+    'a kind of page that is missing',
+    `GET ${stateAddress}`,
+    html(`${siteName}Not found`, { status: 404 }),
+    'Every kind of page opens',
+    /\/states\/somewhere gives HTTP 404/,
+  ],
+  [
+    'one page at two addresses',
+    `GET ${stateAddress}`,
+    html(page.replace('</title>', '</title><h1>Start</h1>')),
+    'Every kind of page opens',
+    /\/states\/somewhere gives the same page as \//,
+  ],
+  [
+    'a kind of page without its stylesheet',
+    'GET /assets/state-1.css',
+    html(page, { status: 404 }),
+    'Every kind of page opens',
+    /state-1\.css gives HTTP 404/,
+  ],
+  [
+    'a series without its files',
+    'GET /data/v1/index.json',
+    json({ ...fileIndex, series: fileIndex.series.slice(1) }),
+    'Files to download',
+    /does not name the files of "/,
+  ],
+  [
+    'an old file to download',
+    'GET /data/v1/series/combined.csv',
+    reply('text/csv', 'Month\n2024-12\n'),
+    'Files to download',
+    /combined\.csv has no figure for 2025-/,
+  ],
+  [
+    'a file to download that is a page',
+    'GET /data/v1/series/combined.json',
+    html(page),
+    'Files to download',
+    /combined\.json has the type "text\/html"/,
+  ],
+  [
+    'a table that is missing',
+    'GET /data/v1/tables/mix.csv',
+    json({}, { status: 404 }),
+    'Files to download',
+    /mix\.csv gives HTTP 404/,
+  ],
+  [
+    'a search that finds nothing',
+    'GET /api/find?q=Oil%20and%20condensate',
+    json({ results: [] }),
+    'The search finds a series',
+    /does not find "Oil and condensate"/,
   ],
   [
     'an old page from a cache on the way',

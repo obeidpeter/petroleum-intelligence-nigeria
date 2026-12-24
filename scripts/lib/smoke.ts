@@ -21,6 +21,8 @@ export interface SmokeOptions {
   address: URL;
   /** The series that the site should publish, by id. */
   expected: Dataset['metrics'];
+  /** An address for each kind of page. */
+  pages: readonly string[];
   /** The headers that every response should carry. */
   securityHeaders: Record<string, string>;
   /** The version that /healthz should name. */
@@ -147,7 +149,7 @@ interface Step {
 
 function makeSteps(
   { page, send, replies }: Site,
-  { address, expected, securityHeaders, expectVersion }: SmokeOptions,
+  { address, expected, pages, securityHeaders, expectVersion, pauseMs = 100 }: SmokeOptions,
 ): Step[] {
   const assets = assetPaths(page.body);
   // Loaded once for all the checks that need them.
@@ -156,6 +158,11 @@ function makeSteps(
     const reply = loaded.get(path) ?? send(path);
     loaded.set(path, reply);
     return reply;
+  };
+  const loadAsset = async (path: string) => {
+    const reply = await load(path);
+    expectReply(reply, path, 200, assetTypes[path.split('.').at(-1) ?? '']);
+    expect(reply.body, `${path} is empty.`);
   };
   const published = async () => readDataset(await load('/data/public.json'));
 
@@ -174,8 +181,7 @@ function makeSteps(
         const about = await send('/about', { headers: wantsPage });
         expectReply(about, '/about', 200, 'text/html');
         expect(namesSite(about) && /<h1\b/.test(about.body), '/about is not a page of the site.');
-        const title = ({ body }: Reply) => /<title>([^<]*)/.exec(body)?.[1];
-        expect(title(about) !== title(page), '/about gives the same page as /.');
+        expect(titleOf(about) !== titleOf(page), '/about gives the same page as /.');
         // One address has one spelling. The answer must not name another site.
         const { status, headers } = await send('/About/', { headers: wantsPage });
         const target = headers.get('location') ?? '';
@@ -195,12 +201,33 @@ function makeSteps(
             assets.some((path) => path.endsWith(kind)),
             `The page names no ${kind} file of its own.`,
           );
-        for (const path of assets) {
-          const reply = await load(path);
-          expectReply(reply, path, 200, assetTypes[path.split('.').at(-1) ?? '']);
-          expect(reply.body, `${path} is empty.`);
-        }
+        for (const path of assets) await loadAsset(path);
         return `${assets.join(', ')}.`;
+      },
+    },
+    {
+      name: 'Every kind of page opens',
+      async run() {
+        const titles = new Map([[titleOf(page), '/']]);
+        const files = new Set<string>();
+        // The checks above have opened these two.
+        const others = pages.filter((path) => path !== '/' && path !== '/about');
+        for (const path of others) {
+          const reply = await send(path, { headers: wantsPage });
+          expectReply(reply, path, 200, 'text/html');
+          expect(
+            namesSite(reply) && /<h1\b/.test(reply.body),
+            `${path} is not a page of the site.`,
+          );
+          const same = titles.get(titleOf(reply));
+          expect(same === undefined, `${path} gives the same page as ${same}.`);
+          titles.set(titleOf(reply), path);
+          for (const file of assetPaths(reply.body)) if (!assets.includes(file)) files.add(file);
+          await sleep(pauseMs);
+        }
+        // Most kinds of page have a stylesheet of their own.
+        for (const file of files) await loadAsset(file);
+        return `${others.length} pages and ${files.size} more files of theirs load.`;
       },
     },
     {
@@ -262,6 +289,48 @@ function makeSteps(
         months.sort();
         const { length } = Object.keys(expected);
         return `${length} series, ${months[0]} to ${months.at(-1)}, with the figures in data/.`;
+      },
+    },
+    {
+      name: 'Files to download',
+      async run() {
+        const index = '/data/v1/index.json';
+        const reply = await send(index);
+        expectReply(reply, index, 200, 'application/json');
+        const { series, derived, tables } = parseJson(reply, index) as FileIndex;
+        for (const [id, { rows }] of Object.entries(expected)) {
+          const files = series.find((item) => item.id === id)?.files;
+          expect(files, `${index} does not name the files of "${id}".`);
+          const month = rows.findLast(isPublished)?.period ?? '';
+          for (const [path, type] of [
+            [files.csv, 'text/csv'],
+            [files.json, 'application/json'],
+          ] as const) {
+            const file = await send(path);
+            expectReply(file, path, 200, type);
+            expect(file.body.includes(month), `${path} has no figure for ${month}.`);
+          }
+          await sleep(pauseMs);
+        }
+        // One table and one measure that the site works out stand for the others.
+        for (const { files } of [...derived.slice(0, 1), ...tables.slice(0, 1)])
+          expectReply(await send(files.csv), files.csv, 200, 'text/csv');
+        return `${Object.keys(expected).length} series load as CSV and JSON, up to their newest month, and so does a table.`;
+      },
+    },
+    {
+      name: 'The search finds a series',
+      async run() {
+        const [name = ''] = Object.values(expected).map((series) => series.name);
+        const path = `/api/find?q=${encodeURIComponent(name)}`;
+        const reply = await send(path);
+        expectReply(reply, path, 200, 'application/json');
+        const { results } = parseJson(reply, path) as { results: { name: string }[] };
+        expect(
+          results.some((result) => result.name === name),
+          `${path} does not find "${name}".`,
+        );
+        return `"${name}" is among the ${results.length} results for these words.`;
       },
     },
     {
@@ -372,6 +441,14 @@ function makeSteps(
     },
   ];
 }
+
+/** The part of /data/v1/index.json that is checked. */
+type FileIndex = Record<
+  'series' | 'derived' | 'tables',
+  { id: string; files: { csv: string; json: string } }[]
+>;
+
+const titleOf = ({ body }: Reply): string => /<title>([^<]*)/.exec(body)?.[1] ?? '';
 
 /** Returns the first difference between a published series and the one in data/. */
 function compareSeries(

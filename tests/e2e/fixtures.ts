@@ -1,4 +1,5 @@
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { exampleAddresses, type PageKind } from '../../scripts/lib/page-kinds.ts';
 import { today } from './site-data.ts';
 
 interface Fixtures {
@@ -54,18 +55,10 @@ export interface PageType {
 /** Every type of page. The ones for tests of the frame are among them, except the broken one. */
 export async function pageTypes(request: APIRequestContext): Promise<PageType[]> {
   const response = await request.get('/__qa/pages');
-  const pages = (await response.json()) as { id: string; paths: string[]; addresses: string[] }[];
+  const pages = (await response.json()) as PageKind[];
   return pages
     .filter(({ id }) => id !== 'faulty')
-    .map(({ id, paths, addresses }) => ({
-      id,
-      examples: paths.flatMap((path) => {
-        const shape = new RegExp(`^${path.replace(/:[a-z]+/g, '[^/]+')}$`);
-        const fitting = addresses.filter((address) => shape.test(address));
-        // The one in the middle, because the first is often a short or a special one.
-        return fitting.slice(fitting.length >> 1).slice(0, 1);
-      }),
-    }));
+    .map((page) => ({ id: page.id, examples: exampleAddresses(page) }));
 }
 
 export { expect };
