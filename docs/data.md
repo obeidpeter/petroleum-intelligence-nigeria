@@ -77,7 +77,7 @@ When the rows of a table are from several files of one publisher, such as one fo
 `cadence` of a series says how long after the end of a month its figure comes. No publisher here promises a day, so the pages say "expected", and "later than usual" two weeks after that:
 
 - `{ "lagDays": 13 }` when several issues show about the same delay. It is the number of days within which nearly all of them were there, counted from the day on which the file could be downloaded and not from a date printed in it.
-- `{ "lookAfterDays": 90 }` when the files come irregularly, or when too few of them have a known day. The pages then say that the month is not out yet and that the publisher gives no fixed day, and they never call it late. The number is for `npm run due` only, which asks for a look from that day on.
+- `{ "lookAfterDays": 90 }` when the files come irregularly, or when too few of them have a known day. The pages then say that the month was not out on the day in `checkedOn` of the source and that no usual day for it is known, and they never call it late. The number is for `npm run due` only, which asks for a look from that day on.
 
 `smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
 
@@ -147,7 +147,7 @@ Each cost of a business route has a basis:
 
 A row of a fee table keeps the amount and the text as the schedule prints it. An amount of `null` means that there is no single amount and the printed text says what applies. It never means zero. A table has the status `in-force` and the day it took effect in `effectiveOn`, or the status `start-date-unconfirmed`.
 
-`everyYear` says what a later year costs: `same-fee` when this fee is paid again, or the row that is paid in its place, such as `{ "table": "registry-fees", "row": "renewal" }`. That row has `everyYear: same-fee` itself. `again` holds what the documents say about a fee that comes back in another way, such as after a change, with the document and the place. Leave both out when no document says anything. The page then tells the reader to ask.
+`everyYear` says what a later year costs: `same-fee` when this fee is paid again, or the row that is paid in its place, such as `{ "table": "registry-fees", "row": "renewal" }`. That row has `everyYear: same-fee` itself. A licence that ends each year, whose renewal needs the prescribed fee, and for which the schedule prints only one, also has `same-fee`. Its `note` then says that the schedule gives no fee for a renewal. `again` holds what the documents say about a fee that comes back in another way, such as after a change, with the document and the place. Leave both out when no document says anything. The page then tells the reader to ask.
 
 ### Costs that do not apply to everyone
 

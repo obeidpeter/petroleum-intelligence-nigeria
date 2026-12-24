@@ -554,7 +554,7 @@
       "printed": "NGN 2,000,000",
       "everyYear": "same-fee",
       "locator": "Second Schedule, Table 17A, page B877",
-      "note": "A CNG facility licence is renewed by 31 March of every year (Operations Regulations 2025, Schedule, item 131, page B2182). The table prints one fee, and none apart for a renewal."
+      "note": "A licence ends on 31 December of the year of issue, unless it says otherwise, and the application to renew is due at least 30 days before (Operations Regulations 2025, Regulation 3(2) and (4), page B2112). A renewal needs the prescribed fee too (Regulation 3(2), page B859). The table prints only one and does not say what a renewal costs, so count on the same fee every year and ask NMDPRA. A CNG facility licence renewed after 31 March brings a penalty (Operations Regulations 2025, Schedule, item 131, page B2182)."
     },
     {
       "id": "second-17b-1",
@@ -585,7 +585,7 @@
       "per": "MMSCFD",
       "everyYear": "same-fee",
       "locator": "Second Schedule, Table 17B, page B878",
-      "note": "A CNG facility licence is renewed by 31 March of every year (Operations Regulations 2025, Schedule, item 131, page B2182). The table prints one fee, and none apart for a renewal."
+      "note": "A licence ends on 31 December of the year of issue, unless it says otherwise, and the application to renew is due at least 30 days before (Operations Regulations 2025, Regulation 3(2) and (4), page B2112). A renewal needs the prescribed fee too (Regulation 3(2), page B859). The table prints only one and does not say what a renewal costs, so count on the same fee every year and ask NMDPRA. A CNG facility licence renewed after 31 March brings a penalty (Operations Regulations 2025, Schedule, item 131, page B2182)."
     },
     {
       "id": "second-21-1-t1",
@@ -649,7 +649,7 @@
       "amount": 900,
       "currency": "USD",
       "printed": "USD 900",
-      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan is revised before a significant change in the operations, and after a significant new effect on the environment (Environmental Regulations 2023, Regulation 16, page B807).",
+      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan is revised before a new operation or a significant change that it does not cover, and after a significant effect on the environment that it does not cover (Environmental Regulations 2023, Regulation 16(2), page B807).",
       "locator": "Fourth Schedule, Table 1, page B881",
       "note": "The column is headed “Payable in USD or NGN equivalent”."
     },
@@ -670,7 +670,7 @@
       "amount": 100000,
       "currency": "NGN",
       "printed": "NGN 100,000",
-      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan is revised before a significant change in the operations, and after a significant new effect on the environment (Environmental Regulations 2023, Regulation 16, page B807).",
+      "again": "The schedule prints “As per requirement” for how often it is due. An approved plan is revised before a new operation or a significant change that it does not cover, and after a significant effect on the environment that it does not cover (Environmental Regulations 2023, Regulation 16(2), page B807).",
       "locator": "Fourth Schedule, Table 2, page B882"
     },
     {

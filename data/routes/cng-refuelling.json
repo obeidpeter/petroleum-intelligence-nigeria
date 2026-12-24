@@ -97,7 +97,7 @@
         "row": "second-17b-3",
         "quantity": 1
       },
-      "note": "Multiply by the design capacity. A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay the fee each year.",
+      "note": "Multiply by the design capacity. The schedule prints one fee and does not say what a renewal costs. A licence ends on 31 December of the year of issue, unless it says otherwise, so count on the same fee each year and ask NMDPRA.",
       "when": {
         "choice": "business",
         "option": "retail-station"
@@ -161,7 +161,7 @@
         "option": "retail-station"
       },
       "optional": true,
-      "note": "The Environmental Regulations ask for this plan from gas compression and storage facilities, within six months after the licence. The schedule lists this fee for petroleum products retail facilities and does not name a CNG station, so ask NMDPRA which fee applies.",
+      "note": "The Environmental Regulations ask for this plan from gas compression and storage facilities, and from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence. They do not say which one a CNG station is. The schedule lists this fee for petroleum products retail facilities and does not name a CNG station. Ask NMDPRA whether you need the plan and which fee applies.",
       "step": "station-site-approval"
     },
     {
@@ -220,7 +220,7 @@
         "choice": "business",
         "option": "mother-station"
       },
-      "note": "A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay the fee each year."
+      "note": "The schedule prints one fee and does not say what a renewal costs. A licence ends on 31 December of the year of issue, unless it says otherwise, so count on the same fee each year and ask NMDPRA."
     },
     {
       "id": "mother-gas-supply",
@@ -308,7 +308,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500 for one year. The portal and the 2024 Fees Regulations agree on it. The 2023 NMDPRA PDF guide prints ₦320,000. Confirm the invoice before paying.",
+      "note": "With the service charge the total is ₦257,500 for one year. The portal and the 2024 Fees Regulations agree on it. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force. Confirm the invoice before paying.",
       "when": {
         "choice": "business",
         "option": "workshop"
@@ -488,7 +488,7 @@
       "id": "station-site-approval",
       "title": "Station: site, planning, fire and environmental requirements",
       "authority": "NMDPRA, state planning authority and fire service",
-      "text": "The Environmental Regulations ask for an environmental management plan for gas compression and storage facilities, within six months after the licence is granted. They also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. A person accredited by NMDPRA has to prepare each study. Building before a required study is approved carries a penalty of ₦5,000,000 for a downstream facility and US$100,000 for a midstream one. A station that refuels vehicles is a downstream facility. The Act and the fee schedule mostly point to downstream for a mother station too, but they do not settle it, so ask NMDPRA for its class in writing. Ask also which studies apply to your site. Ask the state planning authority and the fire service for their own approvals. Local rules differ by state and are not covered here.",
+      "text": "The Environmental Regulations ask for an environmental management plan from gas compression and storage facilities, and from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence is granted. They do not say which one a station that only refuels vehicles is. They also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. A person accredited by NMDPRA has to prepare each study. Building before a required study is approved carries a penalty of ₦5,000,000 for a downstream facility and US$100,000 for a midstream one. A station that refuels vehicles is a downstream facility. The Act and the fee schedule mostly point to downstream for a mother station too, but they do not settle it, so ask NMDPRA for its class in writing. Ask also which studies apply to your site. Ask the state planning authority and the fire service for their own approvals. Local rules differ by state and are not covered here.",
       "order": 2,
       "when": [
         {
@@ -806,7 +806,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a station or a workshop counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a station or a workshop counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 11,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
@@ -866,6 +866,7 @@
     "lpg-safety",
     "nmdpra-mistdo",
     "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
     "nmdpra-fees",
     "naddc-cng-ev-portal",
     "pi-cng-faq",

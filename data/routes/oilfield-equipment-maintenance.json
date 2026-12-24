@@ -167,7 +167,7 @@
         "choice": "downstream-permit",
         "option": "major"
       },
-      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250."
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦36,250. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force."
     },
     {
       "id": "nm-major-charge",
@@ -194,7 +194,7 @@
         "choice": "downstream-permit",
         "option": "specialised"
       },
-      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000."
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force."
     },
     {
       "id": "nm-specialized-charge",
@@ -380,7 +380,7 @@
       "id": "downstream-service-permit",
       "title": "MDOGISP service permit, midstream and downstream",
       "authority": "NMDPRA",
-      "text": "Mechanical and electrical installation and maintenance is in the Major category. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. With the service charge, a Major permit costs ₦27,500 for one year and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
+      "text": "Mechanical and electrical installation and maintenance is in the Major category. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. With the service charge, a Major permit costs ₦27,500 for one year and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 3,
       "main": true,
       "when": [
@@ -483,7 +483,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 6,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
@@ -523,6 +523,7 @@
     "cac",
     "nuprc-service",
     "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
     "nmdpra-service-guidelines-2023",
     "ncdmb-jqs",
     "cac-fees",

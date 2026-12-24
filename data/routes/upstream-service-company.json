@@ -169,7 +169,7 @@
         "table": "nmdpra-service-permits",
         "row": "general-category-fee"
       },
-      "note": "With the service charge the total is ₦5,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦8,625.",
+      "note": "With the service charge the total is ₦5,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦8,625. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "downstream-permit",
         "option": "general"
@@ -196,7 +196,7 @@
         "table": "nmdpra-service-permits",
         "row": "major-category-fee"
       },
-      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250.",
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦36,250. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "downstream-permit",
         "option": "major"
@@ -223,7 +223,7 @@
         "table": "nmdpra-service-permits",
         "row": "specialized-category-fee"
       },
-      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000.",
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
       "when": {
         "choice": "downstream-permit",
         "option": "specialised"
@@ -306,7 +306,7 @@
       "label": "Minimum industry safety training (MISTDO)",
       "basis": "quote",
       "optional": true,
-      "note": "Only for people who work at downstream sites, such as depots, filling stations and gas plants. The training centre sets the fee, so ask two centres that NMDPRA has approved."
+      "note": "Only for people who work at midstream or downstream sites, such as depots, filling stations and gas plants. The training centre sets the fee, so ask two centres that NMDPRA has approved."
     },
     {
       "id": "insurance",
@@ -452,7 +452,7 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. With the service charge, a General permit costs ₦5,500 for one year, a Major one ₦27,500 and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide of 2023 prints higher ones.",
+      "text": "The 2025 Operations Regulations bar a company from providing services in the midstream and downstream sector without this permit, and bar licence holders from hiring a company that lacks it. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. General covers artisan work and supplies up to ₦500,000 at a time. The PDF guide puts information technology in Specialised, and the Word edition puts it in Major. The Word edition also limits most permits to one or two services. With the service charge, a General permit costs ₦5,500 for one year, a Major one ₦27,500 and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide prints higher ones.",
       "order": 3,
       "main": true,
       "when": [
@@ -563,7 +563,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 6,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
@@ -611,6 +611,7 @@
     "nuprc-service",
     "nuprc-fees",
     "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
     "nmdpra-service-guidelines-2023",
     "nmdpra-fees",
     "nmdpra-operations-regulations-2025",

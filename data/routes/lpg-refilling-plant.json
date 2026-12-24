@@ -63,34 +63,15 @@
       "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
     },
     {
-      "id": "site-assessment-t1",
-      "label": "Environmental site assessment, plant of 0.1 to 5 tonnes",
+      "id": "site-assessment",
+      "label": "Environmental site assessment",
       "basis": "statutory",
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "fourth-2-6"
       },
-      "when": {
-        "choice": "plant-size",
-        "option": "up-to-5-tonnes"
-      },
       "optional": true,
-      "note": "The schedule lists it for petroleum products retail facilities and does not name LPG plants. Ask NMDPRA whether your plant needs it. The consultant’s fee is separate."
-    },
-    {
-      "id": "site-assessment-t2",
-      "label": "Environmental site assessment, plant of 5.1 to 10 tonnes",
-      "basis": "statutory",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "fourth-2-6"
-      },
-      "when": {
-        "choice": "plant-size",
-        "option": "up-to-10-tonnes"
-      },
-      "optional": true,
-      "note": "The schedule lists it for petroleum products retail facilities and does not name LPG plants. Ask NMDPRA whether your plant needs it. The consultant’s fee is separate."
+      "note": "The Environmental Regulations name it for retail outlets with less than 270,000 litres of storage in all. The schedule lists the fee for petroleum products retail facilities and does not name LPG plants. Ask NMDPRA whether your plant needs it. The consultant’s fee is separate."
     },
     {
       "id": "decommissioning-plan",
@@ -557,7 +538,7 @@
       "id": "site-approval",
       "title": "Site, planning, fire and environmental requirements",
       "authority": "NMDPRA, state planning authority and fire service",
-      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The Environmental Regulations ask for an environmental management plan from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence is granted. They do not define a retail outlet, but the fee schedule lists LPG refilling plants under gas retailing, so a plant of that size should plan for it. The fee listed for retail facilities is ₦100,000. The regulations also name a concept screening report before the licence to establish and a preliminary risk assessment before the licence to construct, where they apply. For smaller plants, the fee schedule lists an environmental site assessment for petroleum products retail facilities, but that row does not name LPG plants. Ask NMDPRA which studies your plant needs, and when. A person accredited by NMDPRA has to prepare each study. Not doing a required study, or building before it is approved, carries a penalty of ₦5,000,000. The local rules differ by state and are not covered here.",
+      "text": "Ask NMDPRA what it needs for site suitability, and ask the state planning authority and the fire service for their own approvals. The Environmental Regulations ask for an environmental management plan from a gas retail outlet with more than 10 tonnes of storage, within six months after the licence is granted. They do not define a retail outlet, but the fee schedule lists LPG refilling plants under gas retailing, so a plant of that size should plan for it. The fee listed for retail facilities is ₦100,000. The regulations also name, where they apply, a site assessment for retail outlets with less than 270,000 litres of storage in all, a concept screening report before the licence to establish, and a preliminary risk assessment before the licence to construct. The fee listed for the site assessment is ₦80,000, in a row for petroleum products retail facilities that does not name LPG plants. Ask NMDPRA which studies your plant needs, and when. A person accredited by NMDPRA has to prepare each study. Not doing a required study, or building before it is approved, carries a penalty of ₦5,000,000. The local rules differ by state and are not covered here.",
       "order": 2,
       "fees": [
         {
@@ -814,7 +795,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether an LPG plant counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether an LPG plant counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 10,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",

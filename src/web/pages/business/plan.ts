@@ -167,8 +167,9 @@ function yearlyLine(line: Line, fees: Fees): Line | undefined {
   if (!/^(year|annum)$/.test(row.per ?? '') || (line.fee.quantity ?? 1) === 1) return line;
   const { table, row: id } = line.fee;
   const amount = amountOf({ table, row: id }, fees);
+  const paid = line.fee.quantity ?? 1;
   const note = [
-    'The amount here is for one year.',
+    `The amount here is for one year. The first payment covers ${paid} years, so this begins in year ${paid + 1}.`,
     line.note && `When you first pay: ${line.note}`,
   ];
   return { ...line, ...(amount ? { amount } : {}), note: note.filter(Boolean).join(' ') };

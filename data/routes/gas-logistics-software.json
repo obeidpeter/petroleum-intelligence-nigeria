@@ -19,7 +19,7 @@
     {
       "id": "permit-category",
       "label": "Category of the NMDPRA service permit",
-      "help": "Two NMDPRA guidelines of 2023 disagree on software. The PDF guide lists it as Specialised, and the Word edition lists it as Major. The page begins with Major because its fee is the lower one, not because it fits you. Ask NMDPRA in writing which one applies before you pay.",
+      "help": "Two NMDPRA guidelines of 2023 disagree on software. The PDF guide lists it as Specialised, and the Word edition lists it as Major. Both are dated 2023, but the file of the PDF guide was made in February 2026. The page begins with Major because its fee is the lower one, not because it fits you. Ask NMDPRA in writing which one applies before you pay.",
       "pick": "one",
       "options": [
         {
@@ -89,7 +89,7 @@
         "choice": "permit-category",
         "option": "major"
       },
-      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250."
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦36,250. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force."
     },
     {
       "id": "service-permit-major-charge",
@@ -116,7 +116,7 @@
         "choice": "permit-category",
         "option": "specialised"
       },
-      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000."
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force."
     },
     {
       "id": "service-permit-specialised-charge",
@@ -386,6 +386,7 @@
     "cac",
     "cac-fees",
     "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
     "nmdpra-service-guidelines-2023",
     "nmdpra-fees",
     "nmdpra-operations-regulations-2025",
