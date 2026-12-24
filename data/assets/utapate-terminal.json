@@ -38,6 +38,11 @@
       "supports": "NNPC Exploration and Production applied for the Utapate FSO terminal establishment order",
       "date": "2025-12-31",
       "locator": "Section 2.5.5"
+    },
+    {
+      "source": "pia-2021",
+      "supports": "Export terminals for petroleum liquids listed among the midstream operations",
+      "locator": "Section 318, midstream petroleum liquids operations"
     }
   ],
   "related": ["utapate"],

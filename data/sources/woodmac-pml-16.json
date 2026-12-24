@@ -1,0 +1,26 @@
+{
+  "id": "woodmac-pml-16",
+  "title": "PML 16 (Ebok) asset report: public summary",
+  "shortLabel": "Wood Mackenzie on PML 16",
+  "publisher": "Wood Mackenzie",
+  "publisherId": "wood-mackenzie",
+  "kind": "reference",
+  "url": "https://www.woodmac.com/reports/upstream-oil-and-gas-pml-16-ebok-8405376/",
+  "published": "11 September 2026",
+  "publishedOn": "2026-09-11",
+  "geography": "Offshore, south-eastern Niger Delta",
+  "gaps": "Only the short public summary and the table of contents were read, not the paid report. They name the replacement of the storage vessel as a subject and do not say whether it has taken place.",
+  "checkedOn": "2026-12-24",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "the Materials on the Site may not be stored, copied, reproduced, transmitted or otherwise made available on any network or in any other medium, in whole or in part, without the prior written consent of Wood Mackenzie",
+    "termsUrl": "https://www.woodmac.com/conditions-of-use/",
+    "attribution": "Wood Mackenzie",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-24"
+  }
+}

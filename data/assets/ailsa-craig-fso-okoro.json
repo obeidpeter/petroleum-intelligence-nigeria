@@ -8,7 +8,7 @@
   "states": [],
   "offshore": true,
   "precision": "region",
-  "precisionNote": "The mark stands at the Okoro field, on the point of a vessel named Okoro Setu in open data from 2014. None of the listed sources gives the position of the Ailsa Craig.",
+  "precisionNote": "The mark stands at the Okoro field, on the point of a vessel named Okoro Setu in open data from 2014. None of the listed sources gives the position of the Ailsa Craig. Amni describes the Ima field, whose terminal it is, as offshore Port Harcourt.",
   "location": {
     "source": "nowri-ogim-subset",
     "method": "open-data-point"
@@ -41,7 +41,7 @@
     },
     {
       "source": "amni-ima",
-      "supports": "An offshore terminal with a storage vessel, the Ima Terminal, at the Ima field in OML 112 and OML 117"
+      "supports": "An offshore terminal with a storage vessel, the Ima Terminal, at the Ima field in OML 112 and OML 117, and the place of the field, offshore Port Harcourt"
     },
     {
       "source": "nowri-ogim-subset",

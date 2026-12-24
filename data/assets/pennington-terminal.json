@@ -35,6 +35,11 @@
       "supports": "A Pennington offshore loading facility in a report on OML 88, a shallow-water block in the central Niger Delta"
     },
     {
+      "source": "pia-2021",
+      "supports": "Export terminals for petroleum liquids listed among the midstream operations",
+      "locator": "Section 318, midstream petroleum liquids operations"
+    },
+    {
       "source": "wikidata",
       "supports": "Position of the Pennington terminal",
       "locator": "Item Q111387552"

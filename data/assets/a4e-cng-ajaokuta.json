@@ -24,6 +24,11 @@
       "supports": "The two agreements of October 2024, the city gate, and the CNG plant and stations that would get gas"
     },
     {
+      "source": "pia-2021",
+      "supports": "City gate reception terminals for natural gas listed among the downstream operations",
+      "locator": "Section 318, downstream gas operations"
+    },
+    {
       "source": "geonames-ng",
       "supports": "Position of Ajaokuta local government area",
       "locator": "Entry 8637964"

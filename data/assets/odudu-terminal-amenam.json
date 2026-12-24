@@ -22,7 +22,7 @@
   "operator": "TotalEnergies EP Nigeria",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "An offshore export terminal run by TotalEnergies EP Nigeria for the Amenam Blend crude, with a floating storage vessel named Unity. NUPRC’s monthly output table shows output for every month from January to November 2026. It takes crude from fields in OML 99, OML 100 and OML 102, and none of the listed sources says whether the vessel lies inside one of these leases. The record says midstream, where the Petroleum Industry Act puts export terminals.",
+  "description": "An offshore export terminal run by TotalEnergies EP Nigeria for the Amenam Blend crude, with a floating storage vessel named Unity. In May 2026 TotalEnergies said that a new vessel, then due for conversion in China, will replace Unity. NUPRC’s monthly output table shows output for every month from January to November 2026. The crude comes from fields in OML 99, OML 70, OML 100 and OML 102. An older project profile puts the vessel at the Amenam-Kpono field, but at the end of a long pipeline, so its lease is not settled. The record says midstream, where the Petroleum Industry Act puts export terminals.",
   "evidence": [
     {
       "source": "oil",
@@ -46,7 +46,21 @@
     },
     {
       "source": "woodmac-oml-99-70",
-      "supports": "Oil from the Amenam-Kpono field exported to the floating storage vessel Unity of TotalEnergies"
+      "supports": "Oil from the Amenam-Kpono field, across OML 99 and OML 70, exported to the floating storage vessel Unity of TotalEnergies"
+    },
+    {
+      "source": "offshore-technology-amenam-kpono",
+      "supports": "The storage vessel Unity at the Amenam-Kpono field, and the pipeline that links the field to it"
+    },
+    {
+      "source": "totalenergies-unity-replacement-2026",
+      "supports": "A new storage vessel, due for conversion in China, as the replacement for Unity",
+      "date": "2026-05-12"
+    },
+    {
+      "source": "pia-2021",
+      "supports": "Export terminals for petroleum liquids listed among the midstream operations",
+      "locator": "Section 318, midstream petroleum liquids operations"
     },
     {
       "source": "wikidata",
