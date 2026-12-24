@@ -7,7 +7,6 @@ import type {
   Context,
   Operation,
   OperationValue,
-  Point,
   SeriesView,
 } from '../../contract.ts';
 import { mean, nth, range, rank, sumVolume, totalIn } from '../../engine/index.ts';
@@ -15,10 +14,11 @@ import {
   calcOf,
   dailyLine,
   placesTable,
-  statOf,
+  statsOf,
   textBlock,
   workingOf,
 } from '../../respond/blocks.ts';
+import { limitFor } from '../../respond/limits.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
 import {
   averageText,
@@ -29,6 +29,7 @@ import {
   resultText,
   sayResult,
 } from '../../respond/words.ts';
+import { thresholdPart } from './threshold.ts';
 
 export interface Part {
   operation: Operation;
@@ -53,7 +54,11 @@ export function partFor(
   months: readonly string[],
   context: Context,
   unit?: string,
-): Part {
+): Part | undefined {
+  if (task.name === 'threshold') {
+    const limit = limitFor(view, task.limit, months);
+    return limit && thresholdPart(task, limit, months);
+  }
   if (task.name === 'mean') return average(view, months);
   if (task.name === 'sum') return total(view, months, unit);
   if (task.name === 'range') return gap(view, months);
@@ -61,12 +66,6 @@ export function partFor(
     ? ranking(view, months, task)
     : extreme(view, months, task, context);
 }
-
-/** The figures of some months under their names: "The highest month". */
-export const statsOf = (view: SeriesView, months: Record<string, string | undefined>): Block[] =>
-  Object.entries(months).map(([name, month = '']) =>
-    statOf(view.measure, view.points.get(month) as Point, `The ${name} month`),
-  );
 
 /** `pooled` is for a share, which is worked out from the totals. */
 export function average(view: SeriesView, months: readonly string[], pooled?: Calculation): Part {
@@ -89,7 +88,7 @@ export function average(view: SeriesView, months: readonly string[], pooled?: Ca
 export function total(view: SeriesView, months: readonly string[], unit?: string): Part {
   const { quantity, display } = view.measure;
   const sum = sumVolume(view, months);
-  const result = unit ? totalIn(sum, unit) : sum;
+  const result = totalIn(sum, unit ?? sum.unit);
   const larger = display?.unit.endsWith('/d') ? totalIn(sum, display.unit.slice(0, -2)) : result;
   const rate = quantity === 'rate' ? [mean(view, months)] : [];
   const daily = dailyLine(view, months);

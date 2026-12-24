@@ -10,8 +10,14 @@ import { formatCount } from '../../../shared/format.ts';
 import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft, IntentModule, ParsedQuery, SeriesView } from '../../contract.ts';
 import { collect, overall, range, rank } from '../../engine/index.ts';
-import { latestMonth, noSingleDays, statOf, textBlock, viewTable } from '../../respond/blocks.ts';
-import { limitFor } from '../../respond/limits.ts';
+import {
+  latestMonth,
+  noSingleDays,
+  statOf,
+  statsOf,
+  textBlock,
+  viewTable,
+} from '../../respond/blocks.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
 import {
   groupText,
@@ -27,9 +33,8 @@ import {
 import { confidence } from '../confidence.ts';
 import { askWhen, askWhichMeasure } from './ask.ts';
 import { groupedPart, groupsOf } from './groups.ts';
-import { average, longestTable, partFor, statsOf, total, type Part } from './parts.ts';
+import { average, longestTable, partFor, total, type Part } from './parts.ts';
 import { read, type Request } from './read.ts';
-import { thresholdPart } from './threshold.ts';
 
 const calculation: IntentModule = {
   priority: 65,
@@ -40,7 +45,7 @@ const calculation: IntentModule = {
     const { view, uses, words } = request;
     return {
       score: view ? confidence.certain : confidence.weak,
-      reason: view ? 'one measure over several months' : 'several months, but of which measure?',
+      reason: 'several months of one measure',
       uses,
       words,
     };
@@ -69,18 +74,12 @@ function partsFor(request: Request, view: SeriesView, context: Context): Part[] 
     const part = groupedPart(request, view, context);
     return part && [part];
   }
-  const [task] = tasks;
-  if (!task) return [allOf(request, view, context)];
-  if (task.name === 'threshold') {
-    const limit = limitFor(view, task.limit, months);
-    return limit && [thresholdPart(task, limit, months)];
-  }
-  return (
-    tasks
-      // "The highest average month" is the highest month, because the figures are averages already.
-      .filter(({ name }) => !isJoint || name !== 'mean')
-      .map((item) => partFor(item, view, months, context, totalIn))
-  );
+  if (!tasks.length) return [allOf(request, view, context)];
+  const parts = tasks
+    // "The highest average month" is the highest month, because the figures are averages already.
+    .filter(({ name }) => !isJoint || name !== 'mean')
+    .map((task) => partFor(task, view, months, context, totalIn));
+  return parts.every((part) => !!part) ? parts : undefined;
 }
 
 /** The months as they are, with what they come to. */
@@ -94,6 +93,7 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
     ? total(view, months)
     : average(view, months, isShare ? overall(view, months, context) : undefined);
   const { points } = collect(view, months);
+  const isLong = points.length > longestTable;
   const isDated = points.length === 1 || (times.length < 5 && isList(request));
   const { lowest, highest } = range(view, months);
   const table = viewTable('By month', view, months);
@@ -105,25 +105,26 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
       : `${base.text} ${isTotal ? 'in total' : isShare ? '' : 'on average'}`.trim(),
     blocks: isDated
       ? [table]
-      : points.length > longestTable
-        ? [
-            ...base.blocks,
-            ...statsOf(view, {
-              highest: highest[0],
-              lowest: lowest[0],
-              last: points.at(-1)?.month,
-            }),
-            ...(groupedPart({ ...request, by: 'year' }, view, context)?.blocks ?? []),
-            textBlock('Every month', 'Ask for one year to see its months.'),
-          ]
-        : [
-            ...base.blocks,
-            textBlock(
-              'Lowest and highest',
-              `From ${placedText(view, lowest)} to ${placedText(view, highest)}.`,
-            ),
-            table,
-          ],
+      : [
+          ...base.blocks,
+          ...(isLong
+            ? [
+                ...statsOf(view, {
+                  highest: highest[0],
+                  lowest: lowest[0],
+                  last: points.at(-1)?.month,
+                }),
+                ...(groupedPart({ ...request, by: 'year' }, view, context)?.blocks ?? []),
+                textBlock('Every month', 'Ask for one year to see its months.'),
+              ]
+            : [
+                textBlock(
+                  'Lowest and highest',
+                  `From ${placedText(view, lowest)} to ${placedText(view, highest)}.`,
+                ),
+                table,
+              ]),
+        ],
     results: base.results,
   };
 }
@@ -212,7 +213,9 @@ function draftOf(parts: readonly Part[], request: Request, view: SeriesView): Dr
       results: [...results, ...average(view, months).results],
     };
   }
-  const text = isMany ? listOf(parts.map((part) => `${part.name ?? ''} ${part.text}`)) : first.text;
+  const text = isMany
+    ? listOf(parts.map((part) => `${part.name ?? ''} ${part.text}`.trim()))
+    : first.text;
   return {
     ...base,
     kind: 'answer',
@@ -235,5 +238,11 @@ const nothingFor = (request: Request, view: SeriesView, months: readonly string[
   kind: 'not_covered',
   title: `${view.measure.name}: no figures for ${whenText(request, view, months)}`,
   blocks: [latestMonth(view)],
-  results: [{ ...collect(view, months), value: null }],
+  results: [
+    {
+      // "Was December the best month in 2026?" is about the other months as well.
+      ...collect(view, request.times[0]?.value ? request.months : months),
+      value: null,
+    },
+  ],
 });

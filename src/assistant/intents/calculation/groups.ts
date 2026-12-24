@@ -3,7 +3,16 @@
 import { formatCount } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Block, Calculation, Cell, Context, SeriesView } from '../../contract.ts';
-import { groupOf, groupsBy, nth, overall, sumVolume, type Group } from '../../engine/index.ts';
+import {
+  bySize,
+  collect,
+  groupOf,
+  groupsBy,
+  nth,
+  overallFor,
+  sumVolume,
+  type Group,
+} from '../../engine/index.ts';
 import { calcOf, columnOf, textBlock } from '../../respond/blocks.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
 import {
@@ -25,16 +34,13 @@ export const groupsOf = ({
 }: Pick<Request, 'by' | 'times' | 'months'>): Group[] =>
   by ? groupsBy(by, months) : times.map((time) => groupOf(time.value, time.months));
 
-const bySize = (order: string) => (a: { value: number }, b: { value: number }) =>
-  order === 'highest' ? b.value - a.value : a.value - b.value;
-
 /** Undefined for a calculation that is not offered for quarters and years. */
 export function groupedPart(
   request: Request,
   view: SeriesView,
   context: Context,
 ): Part | undefined {
-  const { by, tasks, months } = request;
+  const { by, tasks, months, totalIn } = request;
   const how = tasks.find(({ name }) => /^(mean|sum)$/.test(name))?.name as
     'mean' | 'sum' | undefined;
   const pick = tasks.find(({ name }) => /^(max|min|rank)$/.test(name));
@@ -44,15 +50,15 @@ export function groupedPart(
   const order = orderOf(pick);
   // "The highest month of each year."
   const isMonths = !!pick && !!by && request.isMonthOf;
-  // "Is 2025 the best year?" is about the other years as well.
-  if (isMonths ? how || pick.name === 'rank' : pick && groups.length < 2) return undefined;
+  // "Is 2025 the best year?" is about the other years as well, and one with no figure may be better.
+  if (isMonths ? how || pick.name === 'rank' : pick && groups.filter(isKnown).length < 2)
+    return undefined;
 
+  const figureOf = overallFor(view, months, context, how, totalIn);
   const isSum = how === 'sum' || (!how && view.measure.quantity === 'volume');
   const kind = isSum ? 'total' : 'average';
   const all = groups.filter(isKnown).map((group) => {
-    const result = isMonths
-      ? nth(view, group.months, 1, order)
-      : overall(view, group.months, context, how);
+    const result = isMonths ? nth(view, group.months, 1, order) : figureOf(group.months);
     const amount =
       result.value === null ? '' : how === 'mean' ? averageText(result, view) : resultText(result);
     const name = groupText(group, view);
@@ -86,7 +92,9 @@ export function groupedPart(
       ...(totals[index] ? [totals[index].value] : []),
     ]),
   };
-  const results = [...all.map(({ result }) => result), ...totals];
+  // The times without a figure are part of the question too.
+  const asked = { ...collect(view, months), value: null };
+  const results = [...all.map(({ result }) => result), ...totals, asked];
 
   if (pick && !isMonths) {
     const whole = all.some(isWhole) ? all.filter(isWhole) : all;
@@ -126,7 +134,7 @@ export function groupedPart(
   const ordered = (isMonths ? all : all.filter(isWhole)).toSorted(bySize(order));
   const [first] = ordered;
   const last = ordered.at(-1);
-  const together = by || all.length < 2 ? [] : [overall(view, months, context, how)];
+  const together = by || all.length < 2 ? [] : [figureOf(months)];
   return {
     operation: isMonths ? extremeOf(order) : (how ?? (isSum ? 'sum' : by ? 'mean' : 'range')),
     head: isMonths ? `${order} month of each ${by} for` : how ? kind : '',

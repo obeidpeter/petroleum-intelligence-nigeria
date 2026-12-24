@@ -497,10 +497,6 @@ test('a figure in the question is compared in the unit of the measure', () => {
   assert.match(never.title, /none of the 34 months was above 9,000 kb\/d$/);
   assert.match(textUnder(never, 'Months'), /^The highest was /);
   // The figures cannot be compared with money, or with a number that has no sense for them.
-  assert.notEqual(
-    reply('crude oil at least 1.4 and at most 1.5 million barrels a day in 2025').kind,
-    'answer',
-  );
   for (const limit of ['5 billion naira', '3 tonnes', '5'])
     assert.notEqual(reply(`how many months was crude oil above ${limit}`).kind, 'answer', limit);
 });
@@ -519,6 +515,52 @@ test('a total and an average in another unit', () => {
   ]);
   assert.match(monthly.title, / million barrels a month$/);
   assert.ok(isSame(figuresIn(monthly.title)[0] ?? '', sum('crude', year) / 12), monthly.title);
+});
+
+test('several totals are in the unit that was asked for, with one scale', () => {
+  const both = reply('crude oil production in 2025 and January 2026 in litres', realContext);
+  assert.match(
+    both.title,
+    /: [\d.]+ billion litres in 2025 and [\d.]+ billion litres in January 2026$/,
+  );
+  const year = resolvePeriods({ year: 2025 }, 'crude', facts).map((month): Row => [
+    month,
+    measureOf('crude').values.get(month) as number,
+  ]);
+  // One barrel is 158.987 litres, and the volumes are in million barrels.
+  const [first = ''] = figuresIn(both.title);
+  assert.ok(isSame(first, sum('crude', year) * 0.158987295), both.title);
+});
+
+test('"a day" and "in barrels a day" ask for the average day, also of a year', () => {
+  for (const question of [
+    'annual crude oil production in 2025 in barrels per day',
+    'how much crude oil was produced per day in 2025',
+  ])
+    assert.match(reply(question).title, /(barrels a day|kb\/d) on average$/, question);
+  assert.match(reply('how much crude oil was produced in 2025').title, /million barrels$/);
+});
+
+test('a limit is about all months, or it is not answered', () => {
+  const both = reply('Did crude oil stay above 1,000 kb/d in 2025? What was the lowest month?');
+  assert.match(both.title, /all 12 months were above 1,000 kb\/d and lowest /);
+  for (const question of [
+    'average crude oil production of the months above 1.4 million barrels a day in 2025',
+    'lowest month above 1.4 million barrels a day for crude oil in 2025',
+    'crude oil at least 1.4 and at most 1.5 million barrels a day in 2025',
+    'at least 3 months of crude oil production in 2025',
+  ])
+    assert.notEqual(reply(question).kind, 'answer', question);
+});
+
+test('nothing is the best of one, and a month without a figure is not judged', () => {
+  const question = 'which of 2019 and 2025 had the highest crude oil production';
+  assert.notEqual(reply(question).kind, 'answer');
+  // The other months of the year are asked about too, but December has no figure.
+  const december = reply('was December 2026 the best month for crude oil in 2026', realContext);
+  assert.match(december.title, /no figures for December 2026$/);
+  const quarters = reply('crude oil production by quarter in June 2023 and July 2026', realContext);
+  assert.match(quarters.title, /no figure for June 2023$/);
 });
 
 test('one month, two measures or a change belong to other intents', () => {

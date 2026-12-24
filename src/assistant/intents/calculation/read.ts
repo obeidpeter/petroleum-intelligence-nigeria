@@ -88,8 +88,11 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const extreme = named(/^(max|min|rank)$/);
   const summary = named(/^(mean|sum)$/);
   const limit = named(/^threshold$/);
-  // "At least 1.4 and at most 1.5" is one condition, and not two counts of months.
-  if (limit && others.length > 1) return undefined;
+  /** What has "which month" in front of it. */
+  const sought = !!(extreme ?? limit);
+  // "At least 1.4 and at most 1.5" is one condition, and not two counts of months. "The average of the
+  // months above 1.6" is not the average of all months.
+  if (others.findLastIndex(({ value }) => value.limit) > 0) return undefined;
   const speaksOfMonths = (span?: Span) =>
     !!span?.tokens.some((index) => /^month/.test(word(index)));
   const isMonthOf = speaksOfMonths(extreme);
@@ -125,13 +128,14 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const own = settledView(measure, context);
   const { quantity = '' } = own?.measure ?? {};
   const isAmount = /^(rate|volume)$/.test(quantity);
-  // "How much oil in 2025" asks for the volume.
+  // "How much oil in 2025" asks for the volume, and "how much a day" does not.
   if (
     !others.length &&
     !lists.length &&
     isAmount &&
-    ((isVolume(unit?.value) && (isSpan || quantity === 'rate')) ||
-      (isSpan && questions.some(({ value }) => /^how-m/.test(value.word))))
+    (unit
+      ? isVolume(unit.value) && (isSpan || quantity === 'rate')
+      : isSpan && questions.some(({ value }) => /^how-m/.test(value.word)))
   )
     tasks.push({ name: 'sum' });
   const isSum = tasks.some(({ name }) => name === 'sum');
@@ -149,8 +153,8 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ({ month } = single.value);
       values = asked.filter((span) => span !== single).map(({ value }) => value);
       // "Was August the best month in 2026?"
-      const at = single.tokens.find((index) => /^20\d\d$/.test(word(index)));
-      if (at !== undefined && !single.tokens.includes(at - 1)) {
+      const at = single.tokens.find((index, place) => place && /^20\d\d$/.test(word(index)));
+      if (at && !values.length && !single.tokens.includes(at - 1)) {
         const label = word(at);
         values = [{ form: 'span', from: `${label}-01`, to: `${label}-12`, label }];
       }
@@ -199,13 +203,15 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
 
   // "The quarterly average" of one quarter, or "annual production in 2025", is one figure.
   const isOneOf = !!by && !!view && !extreme && groupsBy(by, months).length < 2;
-  if (isOneOf && isAmount && !tasks.length) tasks.push({ name: 'sum' });
+  // But "in barrels a day" is about the average day of it.
+  if (isOneOf && isAmount && !tasks.length && (!unit || isVolume(unit.value)))
+    tasks.push({ name: 'sum' });
 
   // ---------- The words of the question
 
   const isClaimed: Record<string, boolean> = {
-    which: !!(extreme ?? limit),
-    when: !!(extreme ?? limit),
+    which: sought,
+    when: sought,
     'how-many': !!(unit ?? limit) || isSum,
     how: !!(summary ?? named(/^range$/)),
     'how-much': true,
@@ -223,7 +229,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const used = new Set(uses.flatMap((span) => span.tokens));
   const words = tokens.flatMap(({ index, text }) =>
     // "Rank the months by production", "months with more than 40 rigs".
-    (/^(by|with)$/.test(text) && !!(extreme ?? limit) && used.has(index + 1)) ||
+    (/^(by|with)$/.test(text) && sought && used.has(index + 1)) ||
     (!!extreme && index === year?.index)
       ? [index]
       : [],

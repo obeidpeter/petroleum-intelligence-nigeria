@@ -305,6 +305,7 @@ export const questions = {
     which of 2024 and 2025 had the highest oil production => best of by mean; combined; 2024 + 2025
     Which of the years 2024 and 2025 had the highest gas production => best of by sum; gas; 2024 + 2025
     is 2025 the best year for oil production => no
+    annual gas production in 2025 => sum; gas; 2025
     best quarter in Q2 2026 for gas => no
     total gas flared for Q1 2026 and Q2 2026 => sum each; gas-flared; 2026-Q1 + 2026-Q2
     average crude oil for the first half of 2025 and the first half of 2026 => mean each; crude; 2025-01..2025-06 + 2026-01..2026-06
