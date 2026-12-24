@@ -46,8 +46,8 @@ test('other measures keep their unit and count their months in their own way', (
     ['rigs', 'count'],
     ['days', 'days'],
     ['US$/barrel', 'price'],
-    // A volume that is not shown for a day.
-    ['MMSCF', 'volume'],
+    // A volume that nobody shows for a day.
+    ['cargoes', 'volume'],
   ] as const) {
     const measure = makeShown({ from: '2025-01', rows: [1, 2], unit, quantity });
     assert.equal(measure.unit, unit);
@@ -58,6 +58,43 @@ test('other measures keep their unit and count their months in their own way', (
       [1, 1],
     );
   }
+});
+
+test('measures of one kind have one unit, whatever their publishers print', () => {
+  const show = (unit: string, value: number, digits: number) =>
+    makeShown({ from: '2026-10', rows: [value], unit, digits });
+  const bank = show('mb/d', 1.51, 2);
+  assert.deepEqual([bank.unit, bank.digits, bank.months[0]?.value], ['kb/d', 0, 1510]);
+  assert.deepEqual(bank.printed, { unit: 'mb/d', digits: 2, factor: 1000 });
+  const gasOfNmdpra = show('billion cubic feet a day', 4.95, 3);
+  assert.deepEqual([gasOfNmdpra.unit, gasOfNmdpra.digits], ['Bscf/d', 2]);
+  assert.equal(gasOfNmdpra.months[0]?.value, 4.95);
+  // Only written in a shorter way, so there is nothing to tell a reader.
+  const petrol = show('million litres a day', 53.4, 1);
+  assert.deepEqual([petrol.unit, petrol.months[0]?.value], ['m litres/d', 53.4]);
+  assert.equal(petrol.printed, undefined);
+  // A volume of gas without a wish of its own is shown like all other gas.
+  const lost = makeShown({ from: '2021-01', rows: [3100], unit: 'MMSCF', quantity: 'volume' });
+  assert.deepEqual(
+    [lost.unit, lost.months[0]?.value, lost.published?.unit],
+    ['Bscf/d', 0.1, 'MMSCF'],
+  );
+});
+
+test('a measure has its short name everywhere, and is still found by the long one', () => {
+  const [oil, rest] = [
+    makeAllShown([
+      { id: 'combined', from: '2025-01', rows: [1700] },
+      {
+        ...{ id: 'crude', shortName: 'Crude oil', from: '2025-01' },
+        rows: [{ value: 1500, note: 'After reconciliation, 1,520 kb/d.' }],
+      },
+    ]),
+  ].flatMap((all) => [all.get('crude'), all.get('condensate')]);
+  assert.equal(oil?.name, 'Crude oil');
+  assert.ok(oil?.aliases.includes('Crude oil in full'));
+  // The note on a figure that is worked out names the measure in the same way.
+  assert.equal(rest?.months[0]?.note, 'Crude oil: After reconciliation, 1,520 kb/d.');
 });
 
 test('a share counts its months by the size of the whole, and comes with the later figure', () => {

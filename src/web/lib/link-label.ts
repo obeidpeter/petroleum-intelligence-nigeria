@@ -11,6 +11,8 @@ export function linkLabel(site: Site, link: string): string {
   for (const kind of kindsOn(page)) {
     const record = site.find(kind, id);
     if (!record) continue;
+    // A measure has one name on every page, and it is the short one.
+    if ('shortName' in record) return record.shortName;
     if ('name' in record) return record.name;
     if ('title' in record) return record.title;
     if ('term' in record) return record.term;

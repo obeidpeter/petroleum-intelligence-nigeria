@@ -32,7 +32,10 @@ test('every record of the site is found, on the page that shows it', () => {
   };
   const titled = (records: readonly { title: string }[]) =>
     records.map(({ title }) => ({ name: title }));
-  has('explore', data.series);
+  has(
+    'explore',
+    data.series.map(({ shortName }) => ({ name: shortName })),
+  );
   has(
     'map',
     data.layers.map(({ label }) => ({ name: label })),

@@ -112,7 +112,7 @@ function listCitations(data: SiteData): Map<string, Citation[]> {
     return source ? { source } : undefined;
   };
 
-  for (const { id, name, source, observations } of data.series)
+  for (const { id, shortName: name, source, observations } of data.series)
     add('series', name, `catalogue/${id}`, [
       { source },
       ...observations.map(({ release }) => ofRelease(release)),

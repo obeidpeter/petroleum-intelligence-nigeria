@@ -165,9 +165,9 @@ test('a citation gives the published volume before the daily average', () => {
   assert.deepEqual(
     [...sold.months.map((month) => stateFigure(sold, month)), stateFigure(rate, rate.months[0]!)],
     [
-      'Gas sold in full, August 2026: 62,000 MMSCF, which is 2.00 Bscf/d, reported',
-      'Gas sold in full, September 2026: no usable figure',
-      'Oil in full, August 2026: 1,716.74 kb/d, reported',
+      'Gas sold, August 2026: 62,000 MMSCF, which is 2.00 Bscf/d, reported',
+      'Gas sold, September 2026: no usable figure',
+      'Oil, August 2026: 1,716.74 kb/d, reported',
     ],
   );
 });

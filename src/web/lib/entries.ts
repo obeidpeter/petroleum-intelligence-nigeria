@@ -113,16 +113,14 @@ const pageEntry = (site: Site, page: PageName): SearchEntry => ({
 const records: Record<PageName, (site: Site) => SearchEntry[]> = {
   home: () => [],
   explore: (site) =>
-    [...shownMeasures(site).values()].map(
-      ({ id, name, shortName, aliases, description, method }) => ({
-        kind: 'Figure',
-        name,
-        aliases: [shortName, ...aliases],
-        to: `explore/${id}`,
-        text: description,
-        ...(method ? { more: [method] } : {}),
-      }),
-    ),
+    [...shownMeasures(site).values()].map(({ id, name, aliases, description, method }) => ({
+      kind: 'Figure',
+      name,
+      aliases,
+      to: `explore/${id}`,
+      text: description,
+      ...(method ? { more: [method] } : {}),
+    })),
   map: (site) =>
     site.layers.map(({ id, label, singular }) => {
       const own = site.assets.filter(({ layer }) => layer === id);

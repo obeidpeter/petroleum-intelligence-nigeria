@@ -17,7 +17,7 @@ const modeWords: Record<Exclude<ChartMode, 'value'>, string> = {
   mom: 'change from the month before',
 };
 
-/** "Oil and condensate, Crude oil only": what a chart shows, for a caption or a file. */
+/** "Oil and condensate, Crude oil": what a chart shows, for a caption or a file. */
 export const namesOf = ({ measures }: Pick<ChartFigures, 'measures'>): string =>
   measures.map(({ name }) => name).join(', ');
 

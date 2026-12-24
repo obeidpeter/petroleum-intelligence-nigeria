@@ -1,6 +1,7 @@
 // Measures as the pages show them. Gas is published as the volume of a month. Months differ in
 // length, so pages show the daily average and keep the published volume beside it. Whatever a page
-// draws, compares or averages starts from these, so a measure has the same unit on every page.
+// draws, compares or averages starts from these, so a measure has the same unit and the same name on
+// every page, and measures of one kind have one unit.
 import {
   inputsOf,
   listMeasures,
@@ -11,7 +12,7 @@ import {
 } from './measures.ts';
 import { oncePer } from './once.ts';
 import { daysInMonth } from './periods.ts';
-import { dailyAverage } from './units.ts';
+import { dailyAverage, dailyUnitOf, pageUnitOf, type PageUnit } from './units.ts';
 
 /** How an average over several months is worked out. Whoever shows one says which kind it is. */
 export type AverageKind =
@@ -35,10 +36,17 @@ export interface ShownMonth extends MeasureMonth {
 export type FigureMonth = ShownMonth & { value: number };
 
 export interface ShownMeasure extends Measure {
+  /** The one name that a reader sees: the short one on record. The long one is among the aliases. */
+  name: string;
   months: readonly ShownMonth[];
   averageKind: AverageKind;
-  /** The unit that the publisher uses, when the pages use another one. */
+  /** The unit of the volumes that the publisher prints, when the pages show daily averages. */
   published?: { unit: string; digits: number };
+  /**
+   * The unit in which the publisher prints this daily rate, when the pages use one that is not the
+   * same. A figure of the pages is that of the publisher times the factor.
+   */
+  printed?: { unit: string; digits: number; factor: number };
   /** How many days after the end of a month its figure usually appears. */
   lagDays: number;
 }
@@ -55,10 +63,27 @@ export const shownMeasures = oncePer((data: MeasureData): ReadonlyMap<string, Sh
   return new Map(
     [...measures].map(([id, measure]) => [
       id,
-      { ...toShown(measure, measures), lagDays: lagOf(id) },
+      { ...withOneName(toShown(measure, measures), measures), lagDays: lagOf(id) },
     ]),
   );
 });
+
+const withOneName = <Named extends Measure>(
+  measure: Named,
+  measures: ReadonlyMap<string, Measure>,
+): Named => {
+  const { name, shortName, aliases, months, formula } = measure;
+  /** A note on a figure that is worked out begins with the measure that it comes from. */
+  const inputs = formula ? inputsOf(formula).flatMap((id) => measures.get(id) ?? []) : [];
+  const rename = (text: string) =>
+    inputs.reduce((all, own) => all.replaceAll(`${own.name}: `, `${own.shortName}: `), text);
+  return {
+    ...measure,
+    name: shortName,
+    aliases: [...new Set([name, ...aliases])],
+    months: months.map((month) => (month.note ? { ...month, note: rename(month.note) } : month)),
+  };
+};
 
 function toShown(
   measure: Measure,
@@ -81,12 +106,13 @@ function toShown(
       months: months.map((month) => ({ ...month, weight: sizes.get(month.period) ?? 0 })),
     };
   }
-  if (quantity === 'volume' && display?.perDay)
+  const daily = quantity === 'volume' && (display?.perDay ? display : dailyUnitOf(unit));
+  if (daily)
     return {
       ...measure,
-      unit: display.unit,
+      unit: daily.unit,
       quantity: 'rate',
-      digits: display.digits,
+      digits: daily.digits,
       averageKind: 'volume-by-days',
       published: { unit, digits },
       months: months.map((month) => ({
@@ -95,16 +121,33 @@ function toShown(
         ...(month.value === null
           ? {}
           : {
-              value: withoutNoise(dailyAverage(month.value, month.period) / display.divisor),
+              value: withoutNoise(dailyAverage(month.value, month.period) / daily.divisor),
               published: month.value,
             }),
       })),
     };
   const isRate = quantity === 'rate';
+  const own = isRate ? pageUnitOf(unit) : undefined;
   return {
     ...measure,
+    ...(own ? inPageUnit(measure, own) : {}),
     averageKind: isRate ? 'by-days' : 'simple',
-    months: months.map((month) => ({ ...month, weight: isRate ? daysInMonth(month.period) : 1 })),
+    months: months.map(({ value, ...month }) => ({
+      ...month,
+      value: value === null || !own ? value : withoutNoise(value * own.factor),
+      weight: isRate ? daysInMonth(month.period) : 1,
+    })),
+  };
+}
+
+function inPageUnit({ unit: from, digits }: Measure, { unit, factor, isShort }: PageUnit) {
+  if (isShort) return { unit };
+  // Thousands of thousands need three decimals less, so nothing looks more exact than it is.
+  const fewer = Math.round(Math.log10(factor));
+  return {
+    unit,
+    digits: Math.max(0, digits - fewer),
+    printed: { unit: from, digits, factor },
   };
 }
 

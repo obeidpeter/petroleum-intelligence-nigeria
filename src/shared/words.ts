@@ -165,6 +165,34 @@ export function explainUnit({
   return `${unit} is ${full}${published ? ': the volume of the month divided by its days' : ''}.`;
 }
 
+/** The same for several measures, each unit once. */
+export const explainUnits = (
+  measures: readonly Pick<ShownMeasure, 'unit' | 'published'>[],
+): string[] =>
+  [...new Set(measures.map(({ unit }) => unit))].flatMap((unit) => {
+    const own = measures.filter((measure) => measure.unit === unit);
+    const [first] = own;
+    // Only true for all of them when each is worked out like this.
+    const isSame = own.every(({ published }) => published);
+    return explainUnit({ unit, ...(isSame && first?.published ? first : {}) }) ?? [];
+  });
+
+/**
+ * How the figures of the pages follow from what the publisher prints, when it uses another unit:
+ * a sentence for the margin. Undefined when the pages show the figures as they are printed.
+ */
+export function explainPrinted({
+  published,
+  printed,
+}: Pick<ShownMeasure, 'published' | 'printed'>): string | undefined {
+  if (published) return 'A daily average is the volume of the month divided by its days.';
+  if (!printed) return undefined;
+  const { unit, factor } = printed;
+  if (factor === 1)
+    return `The publisher writes “${unit}”, without the word “standard”. The pages show it in the unit of the other gas figures.`;
+  return `The publisher prints ${unit}, which is ${spellOutUnit(unit)}. The pages show it in the unit of the other oil figures.`;
+}
+
 // ---------- Changes ----------
 
 /**
