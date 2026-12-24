@@ -340,7 +340,11 @@ export default function Atlas({
               // A press beside the facility is about the state, and no longer about the facility.
               change({ state: id, ...(open?.record.states.includes(id) ? {} : { asset: '' }) })
             }
-            onClear={clear}
+            onClear={() => {
+              // The button goes away with the message that it stands in.
+              controls.current?.focus();
+              clear();
+            }}
             onMove={(at) => change({ at })}
             controls={controls}
           />

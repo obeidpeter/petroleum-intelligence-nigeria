@@ -111,6 +111,7 @@ test('a facility that a layer hides stays open, and the map says why it has no m
   await openTab(page, /^Record/);
   await expect(titleOf(page)).toHaveText(one.name);
   await mapMessage(page).getByRole('button', { name: 'Clear the filters' }).click();
+  await expect(page.getByRole('application')).toBeFocused();
   await expect(page).toHaveURL(new RegExp(`/map\\?asset=${one.id}(&at=[^&]*)?$`));
 });
 
