@@ -143,12 +143,12 @@ export const AssetPage = (props: AssetProps) => {
         title="What the sources say"
         sideLabel="Its place on the map"
         side={
-          <>
+          <div class="assets-map">
             <PlacedMap {...map} />
             <p class="assets-map-link">
               <SiteLink to={`map/${id}`}>Open on the map</SiteLink>
             </p>
-          </>
+          </div>
         }
       >
         <Facts across facts={factsOf(props)} />

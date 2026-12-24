@@ -522,8 +522,11 @@
   .map-place {
     height: auto;
   }
-  .map-place .map-view-picture,
+  /* Without a width of its own the map keeps its shape, so nothing shows beside its frame. */
+  .map-place .map-view-area > .map-view-picture,
   .map-place .map-view-drawing {
+    width: auto;
+    max-width: 100%;
     max-height: 120mm;
   }
   .map-place .map-view-foot {

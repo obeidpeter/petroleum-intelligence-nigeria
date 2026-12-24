@@ -48,3 +48,9 @@
     padding-block: 4px 22px;
   }
 }
+/* The map is drawn for a narrow place. Stretched over the paper, its names would be headlines. */
+@media print {
+  .assets-map {
+    max-width: 95mm;
+  }
+}
