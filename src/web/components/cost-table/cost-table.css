@@ -90,20 +90,24 @@
   background: var(--here-wash);
   box-shadow: inset 4px 0 0 var(--here);
 }
-.cost-table tr:has(:target) {
-  background: var(--here-wash);
-  box-shadow: inset 4px 0 0 var(--here);
-}
-.cost-table tr:has(:target) :target {
-  background: none;
-  box-shadow: none;
+@supports selector(:has(a)) {
+  .cost-table tr:has(:target) {
+    background: var(--here-wash);
+    box-shadow: inset 4px 0 0 var(--here);
+  }
+  .cost-table tr:has(:target) :target {
+    background: none;
+    box-shadow: none;
+  }
 }
 @media (min-width: 45em) {
   .cost-table tr:target > :is(:first-child, .cost-table-note) {
     padding-left: 14px;
   }
-  .cost-table tr:has(:target) > :is(:first-child, .cost-table-note) {
-    padding-left: 14px;
+  @supports selector(:has(a)) {
+    .cost-table tr:has(:target) > :is(:first-child, .cost-table-note) {
+      padding-left: 14px;
+    }
   }
 }
 .cost-table-source,
@@ -140,8 +144,10 @@
   .cost-table tr:target {
     padding-left: 14px;
   }
-  .cost-table tr:has(:target) {
-    padding-left: 14px;
+  @supports selector(:has(a)) {
+    .cost-table tr:has(:target) {
+      padding-left: 14px;
+    }
   }
   .cost-table tbody tr > :not(.cost-table-note) {
     align-self: start;
