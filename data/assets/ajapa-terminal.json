@@ -17,7 +17,7 @@
   "operator": "Brittania-U Nigeria",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "The export point for the Ajapa Blend from the offshore Ajapa field of Brittania-U Nigeria. NUPRC’s monthly output table shows output for every month from January to November 2026. None of the listed sources describes the terminal equipment.",
+  "description": "The export point for the Ajapa Blend from the offshore Ajapa field of Brittania-U Nigeria. A report of November 2026 says that the field came on stream in 2010 with a floating production, storage and offloading vessel. NUPRC’s monthly output table shows output for every month from January to November 2026.",
   "evidence": [
     {
       "source": "oil",
@@ -30,6 +30,10 @@
       "supports": "Brittania-U Nigeria listed against the Ajapa Blend stream",
       "date": "2024-12-29",
       "locator": "Production forecast table, item 30"
+    },
+    {
+      "source": "woodmac-pml-6",
+      "supports": "A field near the mouth of the Forcados River in the west, tied into a floating production, storage and offloading vessel"
     },
     {
       "source": "nuprc-concession-situation-report",

@@ -91,7 +91,15 @@ Every month with a figure for the total and for all parts is checked. An excepti
 
 ## Sector of a map record
 
-`sector` follows the definitions in section 318 of the Petroleum Industry Act. A refinery, a pipeline that carries crude oil to a terminal and an export terminal on land are `Midstream`. A production or storage vessel in a licence area is `Upstream`, and an export vessel outside it is `Midstream`. Depots and filling stations are `Downstream`. The Act has no power sector, so `Power` is this site’s own label.
+`sector` follows the definitions in section 318 of the Petroleum Industry Act. The Act has no power sector, so `Power` is this site’s own label.
+
+| Sector       | What it holds                                                                                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Upstream`   | Fields. At sea also a production vessel, and a storage vessel that a document puts at a field or inside a licence area                                                                                                                     |
+| `Midstream`  | Refineries, gas plants, LNG plants, pipelines, and export terminals on land. At sea a storage vessel outside the licence area, and an export terminal whose place the documents do not settle, because the Act names export terminals here |
+| `Downstream` | Depots, LPG terminals, filling stations, stations that refuel vehicles with gas, and city gates                                                                                                                                            |
+
+For a plant that compresses gas onto trailers, a mother station, the Act and the fee schedule mostly point to `Downstream` without settling it. The records and the business routes use `Downstream`. Where the documents do not settle the sector of a record, its description says so.
 
 ## Changes
 

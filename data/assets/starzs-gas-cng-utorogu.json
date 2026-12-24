@@ -3,7 +3,7 @@
   "name": "Starzs Gas CNG station, Utorogu",
   "aliases": ["Starzs Gas", "Starzs CNG", "Starzs CNG mother station", "Utorogu CNG"],
   "layer": "cng",
-  "sector": "Midstream",
+  "sector": "Downstream",
   "geography": "Iwhrekan, Ughelli South, Delta",
   "states": ["delta"],
   "offshore": false,
@@ -24,11 +24,21 @@
   },
   "status": "under-construction",
   "statusAsOf": "2025-02-15",
-  "description": "A CNG compression station that Starzs Gas is building next to a gas plant at Utorogu. The groundbreaking was in February 2025, and commissioning was planned for the first quarter of 2026. None of the sources listed here says that it has opened.",
+  "description": "A CNG mother station, a plant that compresses gas for other stations, which Starzs Gas is building next to a gas plant at Utorogu. The groundbreaking was in February 2025, and commissioning was planned for the first quarter of 2026. None of the sources listed here says that it has opened. The Petroleum Industry Act and the fee schedule of NMDPRA mostly point to downstream for a mother station, but they do not settle it.",
   "evidence": [
     {
       "source": "ncdmb-starzs-cng",
-      "supports": "The groundbreaking, the site, the planned capacity and the planned opening"
+      "supports": "The groundbreaking for the mother station, the site, the planned capacity and the planned opening"
+    },
+    {
+      "source": "pia-2021",
+      "supports": "Stations that sell gas counted as downstream, and facilities that compress gas listed for midstream and downstream together",
+      "locator": "Sections 125(2), 146(1) and 318"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "supports": "The fees of a mother station under the heading of the retail gas licence",
+      "locator": "Second Schedule, Table 17A, page B877"
     },
     {
       "source": "nowri-ogim-subset",

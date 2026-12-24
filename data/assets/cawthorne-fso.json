@@ -16,7 +16,7 @@
   "operator": "NNPC Eighteen Operating Limited",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "A floating storage and offloading vessel for crude from OML 18. NNPC reported the first export cargo of Cawthorne crude on 5 April 2026. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "description": "A floating storage and offloading vessel offshore Bonny for crude from OML 18. NNPC reported the first export cargo of Cawthorne crude on 5 April 2026. NUPRC’s monthly output table shows output for every month from January to November 2026. The record says midstream because the vessel lies at sea, while NNPC describes a field of OML 18 as lying in the mangrove swamp south of Port Harcourt.",
   "evidence": [
     {
       "source": "oil",
@@ -27,6 +27,10 @@
     {
       "source": "nnpc-cawthorne-crude",
       "supports": "The vessel offshore Bonny, its link to OML 18 and the first cargo on 5 April 2026"
+    },
+    {
+      "source": "nnpc-awoba",
+      "supports": "The Awoba field, across OML 18 and OML 24, in the mangrove swamp south of Port Harcourt"
     },
     {
       "source": "nuprc-supply-forecast-2025-h1",
