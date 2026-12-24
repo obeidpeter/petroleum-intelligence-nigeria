@@ -3,7 +3,7 @@
   "guide": "petroleum-industry-act",
   "order": 13,
   "title": "Gas flaring rules and penalties",
-  "summary": "Flaring or venting gas is an offence unless it is an emergency, has an exemption or is an accepted safety practice. Since February 2026 the penalty money goes to the Federation Account.",
+  "summary": "Flaring or venting gas is an offence unless it is an emergency, has an exemption or is an accepted safety practice. Since February 2026 the penalties that NUPRC imposes go to the Federation Account.",
   "paragraphs": [
     {
       "text": "A licence holder, lease holder or marginal field operator that flares or vents natural gas commits an offence and can be fined. The exceptions are an emergency, an exemption from the Commission, and an accepted safety practice under the regulations. The fine cannot be deducted from tax or recovered as a cost.",
@@ -45,7 +45,7 @@
       ]
     },
     {
-      "text": "Under the Act, penalty money is meant for cleaning up the environment and for relief of the host communities concerned, through the Midstream and Downstream Gas Infrastructure Fund. Executive Order No. 9 of 2026 changed the practice: since 13 February 2026 the Commission must pay it into the Federation Account.",
+      "text": "Under the Act, penalty money is meant for cleaning up the environment and for relief of the host communities concerned, through the Midstream and Downstream Gas Infrastructure Fund. Executive Order No. 9 of 2026 changed the practice for the Commission: since 13 February 2026 it must pay the penalties into the Federation Account.",
       "cites": [
         {
           "source": "pia-2021",
@@ -71,11 +71,11 @@
       ]
     },
     {
-      "text": "Midstream facilities, such as gas processing plants, come under the NMDPRA. Its 2025 regulations allow venting and flaring only with a permit. Licence and permit holders send in their daily flaring logs every month, and licence holders a report every year. Venting without a permit carries a penalty of US$1,000,000. Flaring without one carries a penalty of US$0.50 to US$1.50 for each thousand standard cubic feet above the limit, depending on the volume.",
+      "text": "Midstream facilities, such as gas processing plants, come under NMDPRA. Its 2025 regulations allow venting and flaring only with a permit. Licence and permit holders send in their daily flaring logs every month, and licence holders a report every year. Venting without a permit carries a penalty of US$1,000,000. Flaring without one carries a penalty of US$0.50 to US$1.50 for each thousand standard cubic feet above the limit, depending on the volume. The regulations give this money to the Midstream and Downstream Gas Infrastructure Fund.",
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
-          "locator": "Regulations 64, 70(1), 72(1) and 74(1) and (2)"
+          "locator": "Regulations 64, 70(1), 72(1) and 74"
         }
       ]
     }

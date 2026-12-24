@@ -3,7 +3,7 @@
   "term": "Royalty",
   "aliases": ["royalties", "oil royalty", "royalty rate", "petroleum royalty"],
   "category": "fiscal",
-  "definition": "Royalty is a payment to the Government on the petroleum a company produces. From 1 January 2026 the Nigeria Tax Act 2025 sets the rates: for crude oil 15% onshore, 12.5% in shallow water and 7.5% in deep offshore and frontier basins, with lower rates for small output and an extra royalty linked to the oil price; for gas 5%, or 2.5% if it is used in Nigeria. Titles that were not converted have other rates, and the tax Act is cited from a copy hosted by a broadcaster.",
+  "definition": "Royalty is a payment to the Government on the petroleum a company produces. From 1 January 2026 the Nigeria Tax Act 2025 sets the rates: for crude oil 15% onshore, 12.5% in shallow water and 7.5% in deep offshore and frontier basins, with lower rates for small output and an extra royalty linked to the oil price; for gas 5%, or 2.5% if it is used in Nigeria. Titles that were not converted have other rates.",
   "related": [
     "hydrocarbon-tax",
     "fiscal-oil-price",
