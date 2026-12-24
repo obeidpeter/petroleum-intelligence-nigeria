@@ -10,7 +10,7 @@ import { Terms } from '../../components/terms/terms.tsx';
 import type { DatasetFiles, DatasetText, NamedSources } from './dataset.ts';
 
 /** The sources as links, for a fact or the second line of a cell. */
-export const SourceLinks = ({ sources }: { sources: NamedSources }) => (
+export const SourceLinks = ({ sources }: { sources: readonly NamedSources[number][] }) => (
   <>
     {sources.map(({ id, label }, index) => (
       <Fragment key={id}>

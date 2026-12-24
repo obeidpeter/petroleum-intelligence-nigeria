@@ -29,6 +29,8 @@ interface Related {
 export interface SeriesProps extends DatasetText, DatasetFiles {
   /** Undefined when no month has a figure. */
   newest?: { value: number; unit: string; digits: number; status: MonthStatus; period: string };
+  /** The documents that the newest figure comes from. */
+  newestSources: { id: string; label: string }[];
   freshness?: string;
   /** What the short unit means, and what the publisher prints when the page shows something else. */
   units: string[];
@@ -155,6 +157,10 @@ function figuresOf(
           },
         }
       : {}),
+    newestSources: (newest?.sources ?? []).map((source) => ({
+      id: source,
+      label: site.get('sources', source).shortLabel,
+    })),
     ...(newest && freshness ? { freshness: describeFreshness(newest.period, freshness) } : {}),
     units: describeUnits(measure),
     unit: spellOutUnit(unit),

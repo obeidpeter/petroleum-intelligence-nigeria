@@ -2,6 +2,7 @@
 // definition, the place, the licences, the next date.
 import { nextDates } from '../../../shared/calendar.ts';
 import { formatDateRange, formatDaysAway, formatList } from '../../../shared/format.ts';
+import { hasFigure } from '../../../shared/shown.ts';
 import { labelInText } from '../../../shared/words.ts';
 import type { CitedSource } from '../../components/source/source.tsx';
 import type {
@@ -40,7 +41,8 @@ const answers: Record<Exclude<ResultKind, 'Not on this site'>, Answer> = {
       term: 'Figure',
       sources: cited(
         site,
-        (measure?.sources ?? []).map((source) => ({ source })),
+        // The document of this month, which may be another one than that of the first months.
+        (measure?.months.filter(hasFigure).at(-1)?.sources ?? []).map((source) => ({ source })),
       ),
     };
   },

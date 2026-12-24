@@ -43,7 +43,7 @@ export const SeriesPage = (props: SeriesProps) => {
         }}
       >
         <div class="catalogue-newest">
-          {newest && <Figure {...newest} source={<SourceLinks sources={sources} />} />}
+          {newest && <Figure {...newest} source={<SourceLinks sources={props.newestSources} />} />}
           <div class="catalogue-take">
             <Downloads files={files} />
           </div>
