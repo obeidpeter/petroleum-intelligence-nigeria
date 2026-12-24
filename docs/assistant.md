@@ -100,7 +100,7 @@ The score decides, and it says how much an intent knows. The priority only settl
 | `certain`  | 0.9   | It knows what the words mean: a measure with a month, a named record, a phrase that asks for one thing          |
 | `likely`   | 0.7   | One thing is left open: no month was named, or a text without its name speaks of nearly the whole question      |
 | `possible` | 0.5   | A text shares many words with the question, and names a telling one in its title or is far ahead of every other |
-| `weak`     | 0.3   | It can only ask back, or say that a record does not have the answer                                             |
+| `weak`     | 0.3   | It has only a sentence with the same words, or can say that a record does not have the answer                   |
 
 Four rules settle the cases where two modules want the same question. A new intent keeps to them.
 
@@ -123,6 +123,10 @@ Four intents share the questions about business routes, permits and fees. `inten
 
 - **Which route.** The name in the data comes first, then the everyday names in `everyday`, each with a weight. The work counts more than the place where it is done: "software for LPG distributors" is about software.
 - **Words with the same meaning.** `meanings` lists the words that mean the same in these texts: "licence", "permit" and "approval". Add a word there when a visitor uses one that the texts do not have. It is not for synonyms that hold everywhere, which go into `lexicon/synonyms.ts`.
+- **A licence that several businesses have**, such as the licence to construct, belongs to none of them alone. Without a business in the question the reply asks for it.
+- **A text speaks for its own regulator.** A question that names NUPRC gets no sentence about NMDPRA, and a question about a permit gets a text that has one.
+- **A licence is not the goods.** "How long does petrol last" and "how much is a truck of petrol" are about the goods. `isAboutGoods()` keeps them from the texts about the licence.
+- **A day that the visitor names.** `intents/deadlines.ts` works out the day of a deadline from it, and whether another day is in time.
 - **An amount that depends on a choice** is given for every option, unless the question names one. A size between two bands belongs to none of them.
 - **Three kinds of money.** An official fee, a planning allowance and a cost that needs a quote never stand in one table, and a route with a quote in it has no total.
 - **A penalty** is given only for the act that the question names. Otherwise all penalties of the route are listed with their acts.
@@ -160,7 +164,7 @@ The operations tagger says what is to be worked out. It answers nothing, and the
 - **"Per day"** has a span only in a sentence about a figure. A figure in kb/d already is per day. A monthly volume has to be divided by the days, so there the reply has to use the span.
 - **Millions.** "Mb/d" is a million barrels a day, as in Nigeria. "Mscf", "Mbbl" and "Mboe" are thousands.
 - **"Minus" and "less" before a date** are a difference, as in "July minus June". Only a month after a year is left out: "2026 less January". "Not in June and July" leaves both out, and "why does it not match" leaves out no month.
-- **Small talk** counts only as a complete part of the message: "how far" greets, "how far below the average" does not.
+- **Small talk** counts only as a complete part of the message: "how far" greets, "how far below the average" does not. "Why?" and "and in July?" lean on a message before, and the assistant keeps none. They get a request for the whole question.
 
 ## What the taggers hand over
 
@@ -204,6 +208,8 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 | Helper                                                                                   | What it is for                                                                                |
 | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `spansOf()` in `taggers/span.ts`                                                         | The spans of one type                                                                         |
+| `hasWord()`, `tokensOf()`, `indexesOf()` in `taggers/span.ts`                            | Whether a word stands among tokens, the places of all spans, and the places of tokens         |
+| `byId()`, `unique()` in `src/shared/`                                                    | A record by its id, and a list without repeats                                                |
 | `namedRecords()` in `intents/named.ts`                                                   | The records that a question names, each with the kind that is meant                           |
 | `monthsAskedFor()`, `describeAbsence()` in `engine/`                                     | From a time to months, and why a month has no figure                                          |
 | `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts`            | A figure in another unit, or the reason why not                                               |
@@ -243,6 +249,7 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 - `query.entities` names records as `kind/id`: `asset/bonga`, `term/royalty`, `state/rivers`, `body/nuprc`. The kinds are in `src/shared/kinds.ts`. The id alone is not enough, because records of two kinds can have the same one.
 - A body is a regulator, agency or company. It has the `publisherId` that sources use. A glossary term of the category `institutions` is the same body when its id equals that `publisherId`, or when its name or one of its aliases equals the publisher's name or id. So give such a term the publisher's short name as an alias. A term without a publisher keeps its own id. `context.lexicon.bodies` has the joined list.
 - `query.topic` is an id from `data/topics/`.
+- In code a tagged question is `q`, the context `ctx`, and what `intents/business.ts` reads from a question `biz`. The names of functions stay in the code of the worker, so a short one saves space.
 
 ### Names of records
 
@@ -419,7 +426,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
 | `isOrAre('petrol imports')`                                                   | are                                                                 |
 | `lowerFirst('Oil or gas field')`                                              | oil or gas field. `LNG plant` keeps its capitals                    |
-| `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
+| `textOf(point(...))`                                                          | 1,687.71 kb/d                                                       |
 | `averageText(mean(gas, months), gas)`                                         | 225,501.15 MMSCF a month                                            |
 | `monthText(crude.measure, june)`                                              | 1,555.22 kb/d in June 2026                                          |
 | `placedText(crude, months)`                                                   | 43 rigs in June 2025 (also in July 2025)                            |
@@ -429,9 +436,9 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `changeQuestionFor(crude, '2026-06')`                                         | How did crude oil change in June 2026?                              |
 | `questionFor(crude, '2026-06')`                                               | What is the figure for crude oil in June 2026?                      |
 
-`namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
+`namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `textOf()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `prose()` for a paragraph, `sentencesBlock('What to know', isPlanned && 'It is planned.')` for the sentences that there are, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `prose()` for a paragraph, `covers()` for what a measure is about, `sentencesBlock('What to know', isPlanned && 'It is planned.')` for the sentences that there are, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 A reply about more than one figure ends with `replyOf()` from `intents/figures.ts`. It writes the query from the figures and adds what a reader has to know before setting them against each other: one is a part of the other, or they have different publishers. These rules hold for all of them:
 
@@ -473,7 +480,9 @@ NUPRC and the Central Bank both publish crude oil production. The assistant take
 
 `partsOf(question)` in `intents/parts.ts` splits a message where a new question starts. An intent that answers one part adds `...notAnswered(question, words)` to its blocks, with the words that its reply is about. The reply then names the other question and asks for it on its own.
 
-When every intent was stopped, `pipeline.ts` asks the first question alone and puts the others under "Not answered here". It does so only when each part could stand on its own (`firstOf()`): "in Rivers, what was oil production" is one question. And it does not when another part is about figures too and gets no figure of its own. In "how much was crude, and how much was condensate by Shell", the last two words may be meant for both.
+When every intent was stopped, `pipeline.ts` asks the first question alone and puts the others under "Not answered here". It does so only when each part could stand on its own (`firstOf()`): "in Rivers, what was oil production" is one question. And it does not when another part is about figures too and gets no figure of its own. In "how much was crude, and how much was condensate by Shell", the last two words may be meant for both. A text never stands in for an amount: in "how much is the licence, and how long is it valid" the first question goes before a text that has the words of both.
+
+A message can also begin with a statement: "I am a student. How much gas was flared in 2025?" `afterStatement()` in `intents/parts.ts` finds the question behind it, and the reply says what it left aside. A statement has a verb, and no word that limits the question. "Before tax. What was crude in June?" is stopped.
 
 `amountsIn(question)` in `taggers/units/read.ts` has every amount that was written, with its unit and its decimal places. Pass it the places of the periods, or a year counts as an amount.
 
@@ -518,7 +527,7 @@ When an answer is wrong, look for the rule that is missing, not for the question
 - Two words that mean the same in every question go into `synonyms` in `lexicon/synonyms.ts`. Names in the data go through the same table, so either form can be used there.
 - A name for one record goes into the `aliases` of that record. Give a series every name people use, with and without "production". For a layer, a guide section or an event, it is a few words that people use for the subject: "strategic stocks".
 - Forms of one word, such as "sold" and "sales", go into `wordFamilies`. This only helps to recognise measures.
-- A misspelling needs no entry. Words of 4 to 7 letters may have one mistake and longer ones two, and the first letter has to be right or swapped with the second. Words of up to three letters are never corrected. A word is read as a misspelt month only where a date would stand.
+- A misspelling needs no entry. Words of 4 to 7 letters may have one mistake and longer ones two, and the first letter has to be right or swapped with the second. Words of up to three letters are never corrected. When several words are as close, the one that makes a name with the word beside it is taken: "wari refinery". A word is read as a misspelt month only where a date would stand.
 - When an ordinary word is "corrected" into a name, add it to `common-words.txt`, and run `npm run generate`. A first name goes into `firstNames` in `common-words.ts`.
 - When a name is found in a phrase that means something else, add the phrase to `senses.ts`.
 
@@ -562,6 +571,6 @@ In a new process, preparing today's records takes 28 to 40 ms on the clock, and 
 
 Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
 
-**The code is twice as large as it was meant to be.** It has 609 KB in the form of the worker, which keeps the names of functions, and 206 KB when compressed. The aim was 300 KB. No part stands out: the 28 folders of the modules have 2 to 24 KB each, 397 KB together, and what they share has 212 KB. With shortened names it would be 455 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
+**The code is twice as large as it was meant to be.** It has 610 KB in the form of the worker, which keeps the names of functions, and 213 KB when compressed. The aim was 300 KB. No part stands out: the 29 folders of the modules have 2 to 24 KB each, 385 KB together, and what they share has 225 KB. With shortened names it would be 469 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
-`size.test.ts` stops at what is reached: 610 KB for the whole and 21 KB for the folder of a module, with three exceptions that the test lists. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. To make room, begin with `intents/business.ts` and `intents/fees/`, 17 KB each in one file, and with the list of ordinary words, 11 KB: a word that comes close to no name in the data can go.
+`size.test.ts` stops at what is reached: 610 KB for the whole and 21 KB for the folder of a module, with three exceptions that the test lists. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. There are only a few bytes left, so the next module needs a new limit for the whole as well, or a smaller neighbour. `intents/business.ts` and `intents/fees/` are the largest single files, with 18 and 17 KB. Three things cost space without being seen: a function outside of another one with the name of a local, because the bundler then numbers the local wherever it stands, the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.
