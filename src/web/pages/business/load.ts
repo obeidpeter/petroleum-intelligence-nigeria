@@ -272,6 +272,16 @@ function placesOf(site: Site, target: string): Places {
   };
 }
 
+/**
+ * Draws the map that several routes share, which would take a third of the first page with it. The
+ * others wait for their page, because the start of the worker has a limit as well.
+ */
+export function prepareMap(site: Site): void {
+  const targets = site.routes.map(({ atlasTarget }) => atlasTarget);
+  const shared = targets.filter((target, index) => targets.indexOf(target) !== index);
+  for (const target of new Set(shared)) placesOf(site, target);
+}
+
 const assetsByLayer = oncePer((site: Site) => {
   const ids = new Map<string, string[]>();
   for (const { id, layer } of site.assets) ids.set(layer, [...(ids.get(layer) ?? []), id]);
