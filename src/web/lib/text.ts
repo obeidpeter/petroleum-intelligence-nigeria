@@ -13,22 +13,35 @@ export function firstSentence(text: string): string {
   return text;
 }
 
+/** Beginnings of a sentence that nobody understands without the sentence before it. */
+const pointsBack =
+  /^(?:And|Both|But|Either|He|It|Its|Neither|Nor|Or|Otherwise|She|So|Such|That|Their|Then|These|They|This|Those)\b/;
+
 /**
  * A long text of a record in paragraphs of about `most` characters. Each ends with a sentence, so
- * nothing is lost and nothing changes but the line.
+ * nothing is lost and nothing changes but the line. A sentence that starts with "It" or "This"
+ * keeps the one before it.
  */
 export function paragraphsOf(text: string, most = 380): string[] {
-  const paragraphs: string[] = [];
+  const paragraphs: string[][] = [];
   let rest = text.trim();
   while (rest) {
     const sentence = firstSentence(rest);
-    const last = paragraphs.at(-1);
-    if (last !== undefined && last.length + sentence.length < most)
-      paragraphs.push(`${paragraphs.pop()} ${sentence}`);
-    else paragraphs.push(sentence);
     rest = rest.slice(sentence.length).trim();
+    const last = paragraphs.at(-1);
+    const length = (last ?? []).join(' ').length + sentence.length;
+    if (!last) paragraphs.push([sentence]);
+    else if (length < most) last.push(sentence);
+    else if (!pointsBack.test(sentence)) paragraphs.push([sentence]);
+    else {
+      let start = last.length - 1;
+      while (start > 0 && pointsBack.test(last[start] ?? '')) start -= 1;
+      if (start > 0) paragraphs.push([...last.splice(start), sentence]);
+      else if (length < most * 1.5) last.push(sentence);
+      else paragraphs.push([sentence]);
+    }
   }
-  return paragraphs;
+  return paragraphs.map((sentences) => sentences.join(' '));
 }
 
 /** The first characters of a text. An emoji is one, and the rest of a long text costs no time. */

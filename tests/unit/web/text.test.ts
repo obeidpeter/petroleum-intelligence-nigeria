@@ -37,6 +37,18 @@ test('a long text is parted between its sentences, and loses none', async () => 
     'A sentence that is too long.',
     'Two.',
   ]);
+  // What points back to a sentence stays with it, or takes it along.
+  assert.deepEqual(paragraphsOf('One. Two is next. It is more.', 25), [
+    'One.',
+    'Two is next. It is more.',
+  ]);
+  assert.deepEqual(paragraphsOf('One is first. It is a number.', 25), [
+    'One is first. It is a number.',
+  ]);
+  assert.deepEqual(paragraphsOf('One is the first. It is a number that is small.', 25), [
+    'One is the first.',
+    'It is a number that is small.',
+  ]);
   const { routes } = await loadData(join(root, 'data'));
   for (const { costNote, permits } of routes)
     for (const text of [costNote, ...permits.map((permit) => permit.text)]) {
