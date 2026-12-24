@@ -135,6 +135,14 @@ test('the average of a daily rate is weighted by days, other averages are simple
   assert.equal(mean(oil, ['2025-03']).value, null);
 });
 
+test('an average in single barrels has no hundredths of a barrel', () => {
+  const months = ['2025-01', '2025-02'];
+  const barrels = makeView('rate', 'barrels a day', '2025-01', [1_555_220, 1_716_740]);
+  assert.equal(mean({ ...barrels, measure: { ...barrels.measure, digits: 0 } }, months).digits, 0);
+  const rigs = makeView('count', 'rigs', '2025-01', [31, 22]);
+  assert.equal(mean({ ...rigs, measure: { ...rigs.measure, digits: 0 } }, months).digits, 1);
+});
+
 test('a total is a volume, and refuses what cannot be added up', () => {
   const barrels = sumVolume(oil, ['2025-01', '2025-02']);
   assert.deepEqual([barrels.value, barrels.unit], [8.7, 'million barrels']);

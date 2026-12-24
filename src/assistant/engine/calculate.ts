@@ -92,10 +92,13 @@ export function mean(view: SeriesView, months: readonly string[]): Calculation {
   if (!points.length) return { ...basis, value: null, refusal: nothingPublished };
   const weigh = (month: string) => (view.measure.quantity === 'rate' ? daysInMonth(month) : 1);
   const total = sum(points.map(({ month, value }) => value * weigh(month)));
+  const value = withoutNoise(total / sum(points.map(({ month }) => weigh(month))));
+  // 1,453,172 barrels a day needs no hundredths of a barrel.
+  const isWhole = basis.digits === 0 && Math.abs(value) >= 1000;
   return {
     ...basis,
-    value: withoutNoise(total / sum(points.map(({ month }) => weigh(month)))),
-    digits: Math.max(basis.digits, view.measure.quantity === 'count' ? 1 : 2),
+    value,
+    digits: isWhole ? 0 : Math.max(basis.digits, view.measure.quantity === 'count' ? 1 : 2),
     notes:
       points.length < 2
         ? []
