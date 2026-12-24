@@ -290,10 +290,10 @@ const MonthPart = ({
   title: string;
   children: ComponentChildren;
 }) => (
-  <section class="calendar-month" id={id} aria-labelledby={`${id}-title`}>
-    <h3 id={`${id}-title`}>{title}</h3>
+  <div class="calendar-month" id={id}>
+    <h3>{title}</h3>
     {children}
-  </section>
+  </div>
 );
 
 /** What comes every month, short. The margin has the way back to the entries that explain it. */

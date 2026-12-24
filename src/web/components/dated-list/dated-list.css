@@ -49,6 +49,7 @@
 .dated-list-important .dated-list-title {
   font-weight: 600;
 }
+.dated-list-title > a,
 .dated-list-about a {
   display: inline-block;
   padding-block: 4px;
@@ -77,15 +78,16 @@
   font-weight: 600;
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  .dated-list-title > a,
   .dated-list-about a {
     padding-block: 12px;
     margin-block: -12px;
   }
   .dated-list-links {
-    margin-block: -4px;
+    margin-block: -7px;
   }
   .dated-list-links a {
-    padding-block: 10px;
+    padding-block: 13px;
   }
 }
 @media (max-width: 44.999em) {

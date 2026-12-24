@@ -59,10 +59,10 @@
     padding-block: 10px;
   }
   .guide-sections dd a {
-    padding-block: 10px;
+    padding-block: 13px;
   }
   .guide-sections dt {
-    padding-block: 9px;
+    padding-block: 11px;
   }
 }
 @media print {

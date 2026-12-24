@@ -1,5 +1,6 @@
 import type { GalleryEntry } from '../../gallery/entry.ts';
 import { factsheet, nuprcOil } from '../../gallery/examples.ts';
+import { JumpLink } from '../link/site-link.tsx';
 import { DatedList, type DatedItem } from './dated-list.tsx';
 
 const guidelines = {
@@ -41,7 +42,7 @@ const items: DatedItem[] = [
   {
     id: 'open',
     when: { date: '2026-12-01', endDate: '2027-01-29', lastSafeDay: '2027-01-29' },
-    title: 'An event that has begun',
+    title: <JumpLink to="rule">An event that has begun, with a link to more about it</JumpLink>,
     certainty: 'confirmed',
     sources: [guidelines],
   },

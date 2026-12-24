@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { formatDate } from '../../../shared/format.ts';
 import { SiteLink } from '../link/site-link.tsx';
 
@@ -22,10 +22,10 @@ export const LegalNote = ({ law, decides, reviewedOn }: Props) => (
       <p>
         Who decides:{' '}
         {decides.map(({ label, to }, index) => (
-          <span key={to}>
+          <Fragment key={to}>
             {index > 0 && ', '}
             <SiteLink to={to}>{label}</SiteLink>
-          </span>
+          </Fragment>
         ))}
         .
       </p>

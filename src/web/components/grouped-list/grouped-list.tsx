@@ -29,9 +29,10 @@ interface Props {
 export const GroupedList = ({ groups, brief }: Props) => (
   <div class={brief ? 'grouped-list grouped-list-brief' : 'grouped-list'}>
     {groups.map(({ id, title, items }) => (
-      <section id={id} aria-labelledby={`${id}-title`} key={id}>
+      // No landmark of its own, because a page can have ten of them. The heading names the list.
+      <div class="grouped-list-group" id={id} key={id}>
         <h3 id={`${id}-title`}>{title}</h3>
-        <ul role="list">
+        <ul role="list" aria-labelledby={`${id}-title`}>
           {items.map(({ label, note, current, ...target }) => (
             <li key={target.to}>
               <SiteLink {...target} aria-current={current ? 'page' : undefined}>
@@ -41,7 +42,7 @@ export const GroupedList = ({ groups, brief }: Props) => (
             </li>
           ))}
         </ul>
-      </section>
+      </div>
     ))}
   </div>
 );

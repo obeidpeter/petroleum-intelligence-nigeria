@@ -1,8 +1,8 @@
-.grouped-list > section {
+.grouped-list > .grouped-list-group {
   padding-block: var(--s3);
   border-top: 1px solid var(--ink);
 }
-.grouped-list > section:last-child {
+.grouped-list > .grouped-list-group:last-child {
   border-bottom: 1px solid var(--ink);
 }
 .grouped-list li {
@@ -27,7 +27,7 @@
   color: var(--ink-2);
 }
 @media (min-width: 45em) {
-  .grouped-list:not(.grouped-list-brief) > section {
+  .grouped-list:not(.grouped-list-brief) > .grouped-list-group {
     display: grid;
     grid-template-columns: 11rem minmax(0, 1fr);
     gap: var(--s5);
@@ -40,8 +40,8 @@
     column-gap: var(--s6);
   }
 }
-.grouped-list-brief > section,
-.grouped-list-brief > section:last-child {
+.grouped-list-brief > .grouped-list-group,
+.grouped-list-brief > .grouped-list-group:last-child {
   padding-block: 0 var(--s3);
   border-block: 0;
   break-inside: avoid;

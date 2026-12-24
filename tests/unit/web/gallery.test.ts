@@ -64,10 +64,10 @@ test('the pages before and after say which way they lead, and a missing one leav
 test('a list by group has a title for each group and marks only the open page', () => {
   for (const list of page.all('.grouped-list')) {
     assert.equal(page.all('[aria-current="page"]', list).length, 1);
-    for (const group of page.all('section', list)) {
-      const title = page.one('h3', group);
-      assert.equal(group.attribs['aria-labelledby'], title.attribs['id']);
-      assert.ok(page.all('a', group).length > 0);
+    for (const group of page.all('.grouped-list-group', list)) {
+      const names = page.one('ul', group);
+      assert.equal(names.attribs['aria-labelledby'], page.one('h3', group).attribs['id']);
+      assert.ok(page.all('a', names).length > 0);
     }
   }
 });
