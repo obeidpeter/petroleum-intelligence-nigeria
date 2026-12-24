@@ -4,7 +4,7 @@ import type { Context, Draft, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { listOf, lowerFirst, recordHeadline, upperFirst } from '../../respond/words.ts';
 import { namesOfKind } from '../../taggers/span.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
@@ -66,7 +66,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
     operation: Draft['query']['operation'],
     draft: Pick<Draft, 'title' | 'reading' | 'blocks'>,
   ): Reply => ({
-    score: confidence.certain,
+    score: certain,
     reason: `the question is about the blocks of the ${round} licensing round`,
     ...wholeQuestion(q),
     draft: {

@@ -49,7 +49,7 @@ import {
   placeText,
   questionFor,
   recordHeadline,
-  resultText,
+  textOf,
   sayResult,
   sentencesOf,
   stateText,
@@ -438,7 +438,7 @@ test('words for lists, figures and periods', () => {
       '112th lowest',
     ],
   );
-  assert.throws(() => resultText(point(crude, '1999-12')), RangeError);
+  assert.throws(() => textOf(point(crude, '1999-12')), RangeError);
   assert.equal(
     operationHeadline('mean', [crude.measure, view('gas-flared').measure], 'January to June 2026'),
     'Average crude oil only and gas flared, January to June 2026',

@@ -2,7 +2,7 @@
 // or added up where a balance says that they are parts of one whole. read.ts decides which.
 import type { Context, Draft, IntentModule, Score, TaggedQuestion } from '../../contract.ts';
 import { noFigureFor } from '../../respond/words.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely } from '../confidence.ts';
 import { versus } from './against.ts';
 import { forEach } from './each.ts';
 import { read, type Request, type Task } from './read.ts';
@@ -26,7 +26,7 @@ const several: IntentModule = {
     if (!request) return null;
     const { uses, words, parts, task } = request;
     return {
-      score: parts.some((part) => part.periods.length) ? confidence.certain : confidence.likely,
+      score: parts.some((part) => part.periods.length) ? certain : likely,
       reason: `${parts.length} measures, ${task}`,
       uses,
       words,

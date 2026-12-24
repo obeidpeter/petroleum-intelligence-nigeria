@@ -5,7 +5,7 @@ import { nextDates } from '../../../shared/calendar.ts';
 import { formatCount, formatDate } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
@@ -53,7 +53,7 @@ export function agendaReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   const events = found.map(({ event }) => event);
   const title = `${asked ? 'In the calendar for' : 'Coming up in'} ${timeText(time, now)}`;
   return {
-    score: confidence.certain,
+    score: certain,
     reason: 'the question asks for the dates of the calendar in a time',
     uses: q.spans.filter((span) => !span.optional),
     words: tokens.map(({ index }) => index),

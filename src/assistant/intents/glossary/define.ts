@@ -3,7 +3,7 @@ import type { Context, Token } from '../../contract.ts';
 import { listOf, recordHeadline } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
+import { certain, possible } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
@@ -61,7 +61,7 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
   if (isElsewhere) return undefined;
   const title = listOf(entries.map((entry) => entry.term));
   return {
-    score: isExplicit || isWhatIs || isKind ? confidence.certain : confidence.possible,
+    score: isExplicit || isWhatIs || isKind ? certain : possible,
     reason: `the question asks for the meaning of "${title}"`,
     uses: spans.filter(
       (span) =>

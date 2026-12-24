@@ -27,7 +27,7 @@ import {
   monthText,
   placedText,
   placeText,
-  resultText,
+  textOf,
   sayResult,
 } from '../../respond/words.ts';
 import { thresholdPart } from './threshold.ts';
@@ -130,7 +130,7 @@ function extremePart(
     operation: place > 1 ? 'rank' : extremeOf(order),
     head: `${name} month for`,
     name,
-    text: month ? `${resultText(result)} in ${formatPeriods(result.months)}` : '',
+    text: month ? `${textOf(result)} in ${formatPeriods(result.months)}` : '',
     blocks: month
       ? [
           ...statsNamed(view, { [name]: month }),
@@ -203,7 +203,7 @@ function gapPart(view: SeriesView, months: readonly string[]): Part {
     operation: 'difference',
     head: 'gap between the highest and the lowest month for',
     name: 'range',
-    text: resultText(result),
+    text: textOf(result),
     blocks: [
       calcOf('Highest less lowest', `${high} less ${low}.`, result),
       ...statsNamed(view, { highest: highest[0], lowest: lowest[0] }),

@@ -9,7 +9,7 @@ import { linkingWords } from '../../lexicon/words.ts';
 import type { Maybe } from '../../respond/blocks.ts';
 import { linkToRecord, nameFor } from '../../respond/links.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 
 export type Asset = Entity.Asset;
@@ -99,7 +99,7 @@ export const planOf = (
     entities = [],
     pages = entities,
     kind,
-    sure = 'certain',
+    sure = certain,
     ...rest
   }: Pick<Draft, 'title' | 'reading' | 'cites'> & {
     kind?: Maybe<'not_covered'>;
@@ -109,10 +109,10 @@ export const planOf = (
     /** The records it links to, when they are others. */
     pages?: readonly string[];
     blocks: readonly Maybe<DraftBlock>[];
-    sure?: keyof typeof confidence;
+    sure?: number;
   },
 ): Plan => ({
-  score: { score: confidence[sure], reason: rest.reading, ...reader.understood() },
+  score: { score: sure, reason: rest.reading, ...reader.understood() },
   draft: {
     ...rest,
     kind: kind || 'answer',

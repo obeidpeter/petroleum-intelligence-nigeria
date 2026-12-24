@@ -88,14 +88,14 @@ export function placeText(place: number, order: 'highest' | 'lowest'): string {
 }
 
 /** The result of a calculation as text. Throws for one without a result, see sayResult(). */
-export function resultText({ value, unit, digits }: Calculation): string {
+export function textOf({ value, unit, digits }: Calculation): string {
   if (value === null) throw new RangeError('This calculation has no result');
   return figure(value, unit, digits);
 }
 
 /** An average of monthly volumes says so, because it is no average of days. */
 export const averageText = (result: Calculation, { measure }: SeriesView): string =>
-  `${resultText(result)}${measure.quantity === 'volume' ? ' a month' : ''}`;
+  `${textOf(result)}${measure.quantity === 'volume' ? ' a month' : ''}`;
 
 /** "1,389.81 kb/d in September 2025". With several equal months, it names all of them. */
 export const placedText = ({ measure, points }: SeriesView, months: readonly string[]): string =>
@@ -107,7 +107,7 @@ export const placedText = ({ measure, points }: SeriesView, months: readonly str
  */
 export const sayResult = <Result extends Calculation>(
   result: Result,
-  say: (result: Result) => string = resultText,
+  say: (result: Result) => string = textOf,
 ): string => (result.value === null ? (result.refusal ?? 'There is no result.') : say(result));
 
 /**

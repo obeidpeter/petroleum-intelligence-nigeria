@@ -1,7 +1,7 @@
 // Requests for something that is not public. The assistant has only the public records, so there is
 // nothing it could give away. It says so instead of searching for words such as "fixture".
 import type { Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
 
 const closed =
@@ -30,7 +30,7 @@ const restricted: IntentModule = {
     const words = readRequest(q);
     return words.size
       ? {
-          score: confidence.certain,
+          score: certain,
           reason: 'asks for something that is not public',
           uses: [],
           words: [...words],

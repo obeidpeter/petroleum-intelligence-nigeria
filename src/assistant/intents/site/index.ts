@@ -3,7 +3,7 @@
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { asking, firstUnderstood, oneOf, saidIn, smallWords } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { aboutFigures } from './figures.ts';
 import { draftOf } from './reply.ts';
 import { fromTopics } from './topics.ts';
@@ -29,7 +29,7 @@ function repliesTo(q: TaggedQuestion, ctx: Context) {
     q,
     [...fromTopics(said, ctx), ...aboutFigures(q, ctx)],
     ({ knows, tokens = [] }) => ({
-      score: confidence.certain,
+      score: certain,
       reason: 'a question about the site',
       uses: [],
       words: [

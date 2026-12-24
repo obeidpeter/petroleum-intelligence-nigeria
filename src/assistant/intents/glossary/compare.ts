@@ -3,7 +3,7 @@ import type { Context } from '../../contract.ts';
 import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
@@ -45,7 +45,7 @@ export function compareReply(request: Request, ctx: Context): Reply | undefined 
   const sector = sectorOf(first, others);
   const shown = sector ? [first, ...entriesOf(sector, ctx)] : entries;
   return {
-    score: confidence.certain,
+    score: certain,
     reason: 'the question compares words that the glossary has',
     uses: spans.filter(
       (span) =>

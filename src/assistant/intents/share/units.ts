@@ -18,7 +18,7 @@ import {
   headline,
   nameInText,
   operationHeadline,
-  resultText,
+  textOf,
   upperFirst,
 } from '../../respond/words.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn } from '../asked.ts';
@@ -132,7 +132,7 @@ export function answerUnits(request: UnitRequest): Draft {
       query: asked(ownOperation, published),
       blocks: [
         noSingleDays,
-        ...found.map((result) => textBlock('The average day', `${time}: ${resultText(result)}.`)),
+        ...found.map((result) => textBlock('The average day', `${time}: ${textOf(result)}.`)),
       ],
       results: published,
     };
@@ -169,7 +169,7 @@ export function answerUnits(request: UnitRequest): Draft {
       title:
         result.value === null
           ? `No result for ${name}, ${time}`
-          : `${subject}: ${resultText(result)}${rhythm}${placed ? ` (${placed})` : ''}`,
+          : `${subject}: ${textOf(result)}${rhythm}${placed ? ` (${placed})` : ''}`,
       reading: `${subject}, ${inUnit}.`,
       query: asked(work, [result]),
       blocks: [
@@ -182,13 +182,13 @@ export function answerUnits(request: UnitRequest): Draft {
                 work === 'mean' ? 'Average' : 'Total',
                 result.value === null
                   ? (result.refusal ?? '')
-                  : `${formatPeriods(result.used)}: ${resultText(result)}${rhythm}.`,
+                  : `${formatPeriods(result.used)}: ${textOf(result)}${rhythm}.`,
                 result,
               ),
             ]),
         ...(source.value === null || source.unit === result.unit
           ? []
-          : [calcOf('In the published unit', `This is ${resultText(source)}.`, source)]),
+          : [calcOf('In the published unit', `This is ${textOf(source)}.`, source)]),
         ...(isExtreme && unit.value.unit === undefined ? [noSingleDays] : []),
         ...table('By month'),
       ],
@@ -203,7 +203,7 @@ export function answerUnits(request: UnitRequest): Draft {
   const isRate = (text: string) => readUnit(text)?.per === 'day';
   return {
     kind: 'answer',
-    title: `${plain}: ${resultText(result)}${second ? `, ${isRate(second.unit) ? 'or' : 'which is'} ${resultText(second)}${isRate(second.unit) ? '' : ' in the whole month'}` : ''}`,
+    title: `${plain}: ${textOf(result)}${second ? `, ${isRate(second.unit) ? 'or' : 'which is'} ${textOf(second)}${isRate(second.unit) ? '' : ' in the whole month'}` : ''}`,
     reading,
     query: asked(ownOperation, results),
     blocks: [
@@ -213,8 +213,8 @@ export function answerUnits(request: UnitRequest): Draft {
             calcOf(
               isRate(second.unit) ? 'On an average day' : 'In the whole month',
               isRate(second.unit)
-                ? `Divided by the days of ${formatPeriods([month])}, this is ${resultText(second)}.`
-                : `Over the days of ${formatPeriods([month])}, this is ${resultText(second)}.`,
+                ? `Divided by the days of ${formatPeriods([month])}, this is ${textOf(second)}.`
+                : `Over the days of ${formatPeriods([month])}, this is ${textOf(second)}.`,
               second,
             ),
           ]

@@ -15,7 +15,7 @@ import {
   type Step,
 } from '../engine/index.ts';
 import { calcOf, textBlock } from './blocks.ts';
-import { changeText, figure, fromTo, listOf, resultText } from './words.ts';
+import { changeText, figure, fromTo, listOf, textOf } from './words.ts';
 
 /** A change with its words. That of a percentage is in points, so that nobody takes it for a share. */
 export const changeCalc = (label: string, text: string, change: Change): Block =>
@@ -90,7 +90,7 @@ export function dailyChange(
   const [from, to] = [mean(daily, earlier), mean(daily, later)];
   const change = compare(from, to);
   if (change.value === null) return [];
-  const text = `${formatPeriods(earlier)} has ${a} days and ${formatPeriods(later)} has ${b}. Divided by the days, it went from ${resultText(from)} to ${resultText(to)}: ${changeText(change)}.`;
+  const text = `${formatPeriods(earlier)} has ${a} days and ${formatPeriods(later)} has ${b}. Divided by the days, it went from ${textOf(from)} to ${textOf(to)}: ${changeText(change)}.`;
   return [calcOf('Per day', text, change)];
 }
 
@@ -193,7 +193,7 @@ export const countText = (count: number, rises: number, falls: number): string =
 export const extremes = (view: SeriesView, months: readonly string[]): Block[] =>
   [max(view, months), min(view, months)].map((result, index) => {
     const names = listOf(result.months.map((month) => formatPeriod(month)));
-    return calcOf(index ? 'Lowest' : 'Highest', `${names}: ${resultText(result)}.`, result);
+    return calcOf(index ? 'Lowest' : 'Highest', `${names}: ${textOf(result)}.`, result);
   });
 
 /** The highest and the lowest month, how often the figure rose, the latest step, and a table. */
@@ -217,6 +217,6 @@ export function movement(view: SeriesView, months: readonly string[]): Block[] {
 /** The total next to months that are set against each other, or why there is none. */
 export function totalBlock(view: SeriesView, months: readonly string[]): Block {
   const total = sumVolume(view, months);
-  const text = total.refusal ?? `${formatPeriods(total.used)}: ${resultText(total)}.`;
+  const text = total.refusal ?? `${formatPeriods(total.used)}: ${textOf(total)}.`;
   return calcOf('Total', text, total);
 }

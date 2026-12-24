@@ -26,7 +26,7 @@ import {
   viewOf,
 } from '../../engine/index.ts';
 import { calcOf, statOf, viewsTable } from '../../respond/blocks.ts';
-import { changeText, headline, nameInText, resultText, upperFirst } from '../../respond/words.ts';
+import { changeText, headline, nameInText, textOf, upperFirst } from '../../respond/words.ts';
 import { askedIn, phrasesIn } from '../asked.ts';
 import {
   alike,
@@ -228,7 +228,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
           type: 'text',
           label: 'Latest published month',
           text: last
-            ? `${formatPeriods([last])}: ${resultText(point(monthly, last))}.`
+            ? `${formatPeriods([last])}: ${textOf(point(monthly, last))}.`
             : 'No month has both figures.',
         },
       ],
@@ -259,7 +259,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
     const word = operation === 'max' ? 'Highest' : 'Lowest';
     return draft(
       'answer',
-      `${headline(`${word} ${subject}`, time)}: ${resultText(placed)} (${formatPeriods(placed.months)})`,
+      `${headline(`${word} ${subject}`, time)}: ${textOf(placed)} (${formatPeriods(placed.months)})`,
       headline(`${word} month of ${subject}`, time),
       operation,
       [
@@ -287,7 +287,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
       [
         calcOf(
           'Change',
-          `${resultText(from)} in ${a}, ${resultText(to)} in ${b}: ${changeText(change)}.`,
+          `${textOf(from)} in ${a}, ${textOf(to)} in ${b}: ${changeText(change)}.`,
           change,
         ),
         ...table,
@@ -302,17 +302,17 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
   const say = (one: Part) =>
     `${nameOf(one)} (${
       isSeveral
-        ? `${resultText(sumVolume(one.view, total.used))} in total`
-        : resultText(point(one.view, total.used[0] ?? ''))
+        ? `${textOf(sumVolume(one.view, total.used))} in total`
+        : textOf(point(one.view, total.used[0] ?? ''))
     })`;
   const working = calcOf(
     'How it is worked out',
-    `This site divides ${say(part)} by ${say(whole)}: ${resultText(total)}.`,
+    `This site divides ${say(part)} by ${say(whole)}: ${textOf(total)}.`,
     total,
   );
   return draft(
     'answer',
-    `${headline(subject, time)}: ${resultText(total)}`,
+    `${headline(subject, time)}: ${textOf(total)}`,
     `${headline(subject, time)}${isSeveral ? ', the total of one divided by the total of the other' : ''}`,
     'share',
     [working, ...table, ...notes],

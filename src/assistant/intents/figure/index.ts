@@ -23,11 +23,11 @@ import {
   textBlock,
   workingOf,
 } from '../../respond/blocks.ts';
-import { headline, nameInText, questionFor, resultText } from '../../respond/words.ts';
+import { headline, nameInText, questionFor, textOf } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { countWords, refuted, settledView, unitWords } from '../claims.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely, weak } from '../confidence.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 
 /** The parts of a question that this intent understands. */
@@ -51,7 +51,7 @@ const figureIntent: IntentModule = {
     const view = settledView(measure, ctx);
     if (view && !period && isDefinition(q)) return null;
     return {
-      score: !view ? confidence.weak : period ? confidence.certain : confidence.likely,
+      score: !view ? weak : period ? certain : likely,
       reason: view
         ? `one measure and ${period ? 'one month' : 'no period, so the latest month'}`
         : 'a month or an unclear measure, so it can only ask back',
@@ -180,14 +180,14 @@ function answer(view: SeriesView, { period, total }: Request, ctx: Context): Dra
   const volume = total && measure.quantity === 'rate' ? sumVolume(view, [month]) : undefined;
   return {
     kind: 'answer',
-    title: `${subject}: ${resultText(result)}`,
+    title: `${subject}: ${textOf(result)}`,
     reading: `${subject}${asked ? '' : ', the latest published month'}.`,
     query,
     blocks: [
       statOf(measure, found),
       ...inDisplayUnit(measure, found),
       ...(volume
-        ? [calcOf('In the whole month', `Over the month this is ${resultText(volume)}.`, volume)]
+        ? [calcOf('In the whole month', `Over the month this is ${textOf(volume)}.`, volume)]
         : []),
       ...workingOf(measure, month, ctx),
       { type: 'text', label: 'What it covers', text: measure.description },

@@ -6,7 +6,7 @@ import { listOf, recordHeadline, sentencesOf, upperFirst } from '../../respond/w
 import { addDays, daysBetween, nextDates } from '../../../shared/calendar.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 import { type Passage } from '../passages.ts';
@@ -76,7 +76,7 @@ export function eventReply(
   ctx: Context,
 ): Reply | undefined {
   const { data, now } = ctx;
-  const score = passage ? stepFor(passage, q) : confidence.certain;
+  const score = passage ? stepFor(passage, q) : certain;
   const isNamed = !passage || !!sharedNames(q, passage);
   const ids = (passage && sharedNames(q, passage)) ?? spokenIds;
   const named = data.calendar.filter(({ id }) => ids.includes(id));

@@ -25,7 +25,7 @@ import {
   type Business,
   type Plan,
 } from '../business.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely, possible, weak } from '../confidence.ts';
 import { penaltiesIn, search } from './passages.ts';
 
 export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business) => {
@@ -56,7 +56,7 @@ function unsaid(business: Business): Plan | undefined {
   if (!rest.length || rest.length > 3 || !isAsked) return undefined;
   const subject = rest.map((at) => q.tokens[at]?.surface).join(' ');
   return {
-    score: scoreFor(business, confidence.possible, 'a rule that no text of the route has', [
+    score: scoreFor(business, possible, 'a rule that no text of the route has', [
       ...words,
       ...claimed,
       ...rest,
@@ -122,7 +122,7 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
     isExact,
     score: scoreFor(
       business,
-      isExact || !rest.size ? confidence.certain : confidence.possible,
+      isExact || !rest.size ? certain : possible,
       'penalties',
       [...words, ...claimed, ...covered],
       true,
@@ -224,13 +224,7 @@ function rulePlan(business: Business): Plan | undefined {
     score: scoreFor(
       business,
       // A text of one route is a poor answer to a question that names none.
-      left
-        ? confidence.weak
-        : !named.length
-          ? confidence.possible
-          : isAmount
-            ? confidence.certain
-            : confidence.likely,
+      left ? weak : !named.length ? possible : isAmount ? certain : likely,
       'a rule in the texts of the routes',
       [...words, ...claimed, ...covered, ...(quantity?.tokens ?? [])],
       true,

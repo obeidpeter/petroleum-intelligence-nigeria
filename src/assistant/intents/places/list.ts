@@ -4,6 +4,7 @@ import type { Context, DraftBlock } from '../../contract.ts';
 import { basisText, capacityText, statusText } from '../../../shared/asset-words.ts';
 import { sentencesBlock, type Maybe } from '../../respond/blocks.ts';
 import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
+import { certain, likely } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 import {
   idsOf,
@@ -125,7 +126,7 @@ export function aboutLists(reader: Reader, names: Names, ctx: Context): Plan | n
 
   return planOf(reader, ctx, {
     kind: (!first || (events[0] && !dated)) && 'not_covered',
-    sure: isLoose ? 'likely' : 'certain',
+    sure: isLoose ? likely : certain,
     operation: order ? 'rank' : 'list',
     title,
     reading: `${upperFirst(nouns)}${status && `, ${status}`}.`,

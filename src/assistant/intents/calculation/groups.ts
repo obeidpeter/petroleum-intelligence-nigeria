@@ -20,7 +20,7 @@ import {
   groupText,
   listOf,
   placeText,
-  resultText,
+  textOf,
   upperFirst,
 } from '../../respond/words.ts';
 import { totalPart, type Part } from './parts.ts';
@@ -56,7 +56,7 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
   const all = groups.filter(isKnown).map((group) => {
     const result = isMonths ? nth(view, group.months, 1, order) : figureOf(group.months);
     const amount =
-      result.value === null ? '' : how === 'mean' ? averageText(result, view) : resultText(result);
+      result.value === null ? '' : how === 'mean' ? averageText(result, view) : textOf(result);
     const name = groupText(group, view);
     const month = 'months' in result ? (result.months as string[])[0] : undefined;
     const text = `${amount} in ${month ? formatPeriod(month) : name}`;
@@ -72,7 +72,7 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
     const sum = overallFor(view, months, ctx, 'sum', totalIn)(whole.flatMap((it) => it.months));
     if (sum.value === null) return undefined;
     const result = { ...sum, value: sum.value / whole.length };
-    const text = `${resultText(result)} a ${by}`;
+    const text = `${textOf(result)} a ${by}`;
     return {
       operation: 'mean',
       head: 'average',
@@ -80,7 +80,7 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
       blocks: [
         calcOf(
           'Average',
-          `${resultText(sum)} over ${formatCount(whole.length, `whole ${by}`)} is ${text}.`,
+          `${textOf(sum)} over ${formatCount(whole.length, `whole ${by}`)} is ${text}.`,
           result,
         ),
         ...totalPart(view, months).blocks,
@@ -173,7 +173,7 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
     blocks: [
       table,
       ...together.map((result) =>
-        calcOf('Together', `Over all of these months this is ${resultText(result)}.`, result),
+        calcOf('Together', `Over all of these months this is ${textOf(result)}.`, result),
       ),
     ],
     results: [...results, ...together],

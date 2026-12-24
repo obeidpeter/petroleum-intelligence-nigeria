@@ -17,7 +17,7 @@ import {
   type Plan,
   type Route,
 } from '../business.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely } from '../confidence.ts';
 import { compareRoutes, listRoutes, rankRoutes, withinBudget } from './replies.ts';
 
 export default intentFrom(44, [], (business) => choosing(business) ?? costBasis(business));
@@ -45,7 +45,7 @@ function choosing(business: Business): Plan | undefined {
   const operations = spansOf(q, 'operation').map(({ value }) => value);
   const pick = (names: RegExp) => operations.find(({ name }) => names.test(name));
   const plan = (reason: string, draft: Reply): Plan => ({
-    score: scoreFor(business, confidence.certain, reason, [
+    score: scoreFor(business, certain, reason, [
       ...words,
       ...wordsLike(q, `${costWords}|${allRoutes}`),
       ...(budget?.tokens ?? []),
@@ -116,10 +116,7 @@ function listed(business: Business): Plan {
   // The list has what each route costs. "The most" or "less than" would be lost in it.
   const claimed = `${allRoutes}|${without}|costs?|how much|cover|describe|on|site|page|website|available|list|how many|show|is|different${authorities.length ? '|certificates?|permits?|licences?|registration' : ''}`;
   return {
-    score: scoreFor(business, confidence.certain, 'a list of routes', [
-      ...words,
-      ...wordsLike(q, claimed),
-    ]),
+    score: scoreFor(business, certain, 'a list of routes', [...words, ...wordsLike(q, claimed)]),
     draft: () =>
       listRoutes(
         routes,
@@ -145,7 +142,7 @@ function costBasis(business: Business): Plan | undefined {
     return undefined;
   const claimed = `${about}|${asks}|just|allowances?|where|based on|exact|calculated|get`;
   return {
-    score: scoreFor(business, confidence.likely, 'what the costs are based on', [
+    score: scoreFor(business, likely, 'what the costs are based on', [
       ...words,
       ...wordsLike(q, claimed),
     ]),

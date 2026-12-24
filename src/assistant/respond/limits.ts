@@ -3,7 +3,7 @@
 import { convert, perDay, unitInWords } from '../../shared/conversion.ts';
 import type { OperationValue, SeriesView } from '../contract.ts';
 import { mean, viewIn } from '../engine/index.ts';
-import { amountText, resultText } from './words.ts';
+import { amountText, textOf } from './words.ts';
 
 export interface Limit {
   /** The figures in the unit in which they are compared. */
@@ -26,7 +26,7 @@ export function limitFor(
     const result = mean(view, months);
     return result.value === null
       ? undefined
-      : { view, value: result.value, text: `their average of ${resultText(result)}` };
+      : { view, value: result.value, text: `their average of ${textOf(result)}` };
   }
   if (!limit) return undefined;
   const { value, unit } = limit;

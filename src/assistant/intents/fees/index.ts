@@ -33,7 +33,7 @@ import {
   type Route,
   askWhichBusiness,
 } from '../business.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import {
   distinct,
   extraName,
@@ -150,7 +150,7 @@ function officialFees(business: Business): Plan | undefined {
     if (lines.length > 3) return undefined;
   }
   return {
-    score: scoreFor(business, confidence.certain, 'official fees', [
+    score: scoreFor(business, certain, 'official fees', [
       ...business.words,
       ...claimed,
       ...rest.keys(),
@@ -539,11 +539,7 @@ function wholeOrPart(business: Business, route: Route): Plan | undefined {
   );
   if (isProduct && !isStart) return undefined;
   const planFor = (reason: string, draft: () => Draft): Plan => ({
-    score: scoreFor(business, confidence.certain, reason, [
-      ...business.words,
-      ...claimed,
-      ...rest.keys(),
-    ]),
+    score: scoreFor(business, certain, reason, [...business.words, ...claimed, ...rest.keys()]),
     draft,
   });
   if (!wanted.length) return planFor('what a route costs', () => capital(route, business));

@@ -8,7 +8,7 @@ import { smallWords } from '../../lexicon/words.ts';
 import { linksToNamed } from '../../respond/links.ts';
 import { spansOf, wordsOf } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely, possible } from '../confidence.ts';
 import { differ, isBank, overview, bothIn } from './differ.ts';
 import { balance, claimIn, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
@@ -93,7 +93,7 @@ export function readRequest(
   const isOurs = !from || (from === 'cbn' && /^(crude-cbn|price-crude)$/.test(id ?? ''));
   const isBanks = isBank(from);
 
-  let score: number = confidence.certain;
+  let score: number = certain;
   const run = find();
   if (!run) return undefined;
   const words = tokens
@@ -117,8 +117,7 @@ export function readRequest(
   for (const { value, tokens: own } of measures)
     if (isBanks || (!ids.length && isBarrels && value.partial)) words.push(...own);
   // "What is reconciliation?" next to the question is for the glossary, which explains both.
-  if (has('what (is|are|does|do) (an? |the )?(reconcil\\w+|provisional|revised)'))
-    score = confidence.possible;
+  if (has('what (is|are|does|do) (an? |the )?(reconcil\\w+|provisional|revised)')) score = possible;
   return account(q, { uses, words }).blocking.length
     ? undefined
     : { run, uses, words, score, reason: 'figures themselves' };
@@ -195,7 +194,7 @@ export function readRequest(
       (view && month && another && has('or'));
     // "Oil production in the JODI data": somebody else may have a better answer. "CBN crude" is a
     // series of this site, which is compared when NUPRC is named as well.
-    if (!isPlain) score = confidence.likely;
+    if (!isPlain) score = likely;
     if (!isPlain && !(from && (id !== 'crude-cbn' || has('nuprc')))) return undefined;
     // The banks are compared for crude oil.
     if (isBanks && id && !/^(combined|crude(-cbn)?)$/.test(id)) return undefined;

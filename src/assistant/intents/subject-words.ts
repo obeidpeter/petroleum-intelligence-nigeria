@@ -5,7 +5,7 @@
 import { account } from '../account/index.ts';
 import type { Question, Score, TaggedQuestion } from '../contract.ts';
 import { rootOf } from '../lexicon/roots.ts';
-import { confidence } from './confidence.ts';
+import { weak } from './confidence.ts';
 
 /** Words without their endings. */
 export type Words = ReadonlySet<string>;
@@ -106,7 +106,7 @@ export function firstUnderstood<Candidate>(
   const [first] = all;
   return (
     all.find(({ score }) => isUnderstood(q, score)) ??
-    (first && { ...first, score: { ...first.score, score: confidence.weak } })
+    (first && { ...first, score: { ...first.score, score: weak } })
   );
 }
 

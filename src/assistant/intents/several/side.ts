@@ -3,7 +3,7 @@ import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft, Operation } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
 import { statOf, textBlock } from '../../respond/blocks.ts';
-import { headline, resultText } from '../../respond/words.ts';
+import { headline, textOf } from '../../respond/words.ts';
 import {
   byMonth,
   commonTime,
@@ -65,7 +65,7 @@ export function sideBySide(
     !operations.some(({ name }) => name === 'list');
   const shown = figures.map(({ part, result, by }) => ({
     part,
-    text: `${resultText(result)}${inWords[by]}`,
+    text: `${textOf(result)}${inWords[by]}`,
   }));
   return replyOf(parts, ctx, {
     title: isShort

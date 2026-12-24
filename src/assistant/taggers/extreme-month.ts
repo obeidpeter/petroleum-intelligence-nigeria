@@ -3,7 +3,7 @@
 // with it.
 import type { Context, Question, Span } from '../contract.ts';
 import { max, min, monthsAskedFor } from '../engine/index.ts';
-import { nameInText, resultText } from '../respond/words.ts';
+import { nameInText, textOf } from '../respond/words.ts';
 import { formatPeriod } from '../../shared/periods.ts';
 import { range, spanOf, spansOf, wordsOf } from './span.ts';
 
@@ -45,7 +45,7 @@ export function withNamedMonths(q: Question, spans: Span[], ctx: Context): Span[
           ? {
               form: 'month',
               month,
-              because: `${formatPeriod(month)} had the ${isLowest ? 'lowest' : 'highest'} figure for ${nameInText(view.measure)}${label && ` in ${label}`}, ${resultText(placed)}.`,
+              because: `${formatPeriod(month)} had the ${isLowest ? 'lowest' : 'highest'} figure for ${nameInText(view.measure)}${label && ` in ${label}`}, ${textOf(placed)}.`,
             }
           : { form: 'unread' },
       ),

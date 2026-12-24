@@ -16,7 +16,7 @@ import type {
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline, upperFirst } from '../respond/words.ts';
-import { confidence } from './confidence.ts';
+import { weak } from './confidence.ts';
 import { spansOf, namesOfKind } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
 
@@ -794,7 +794,7 @@ export const askWhichBusiness = (
   claimed: readonly number[],
   what: string,
 ): Plan => ({
-  score: scoreFor(business, confidence.weak, 'a licence of what', [...business.words, ...claimed]),
+  score: scoreFor(business, weak, 'a licence of what', [...business.words, ...claimed]),
   draft: () => ({
     kind: 'clarify',
     title: 'For which business?',

@@ -15,7 +15,7 @@ import type {
 import { namesQuantity } from '../lexicon/roots.ts';
 import { textBlock } from '../respond/blocks.ts';
 import { spansOf, wordsOf, namesOfKind } from '../taggers/span.ts';
-import { confidence } from './confidence.ts';
+import { certain, likely, possible } from './confidence.ts';
 import { asksMeaning, asksWho, type Passage } from './passages.ts';
 import type { TextRecord } from './texts.ts';
 import { saysSomething } from './text-words.ts';
@@ -50,10 +50,10 @@ export const stepFor = (
 ): number | undefined =>
   score >= 0.84
     ? isNameOf(q, record)
-      ? confidence.certain
-      : confidence.likely
+      ? certain
+      : likely
     : score >= 0.62 && (isClear || (score >= 0.74 && !missing.length && said.length > 3))
-      ? confidence.possible
+      ? possible
       : undefined;
 
 const isNameOf = (q: TaggedQuestion, { kind, id }: TextRecord): boolean =>

@@ -33,7 +33,7 @@ import {
   changeText,
   fromTo,
   measureInText,
-  resultText,
+  textOf,
   sentencesOf,
   upperFirst,
 } from '../../respond/words.ts';
@@ -228,7 +228,7 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
   const happened = [
     textBlock(
       'What happened',
-      `From ${resultText(point(view, from))} in ${formatPeriod(from)} to ${resultText(point(view, to))} in ${formatPeriod(to)}: ${changeText(change)}.${extremeNote(asked)}`,
+      `From ${textOf(point(view, from))} in ${formatPeriod(from)} to ${textOf(point(view, to))} in ${formatPeriod(to)}: ${changeText(change)}.${extremeNote(asked)}`,
     ),
     ...perDay(asked, direction),
     ...yearly(asked),
@@ -300,7 +300,7 @@ function explainYears(asked: ChangeAsked, years: readonly [string, string], ctx:
         ? [
             textBlock(
               'What happened',
-              `The average was ${resultText(earlier)} for ${first} and ${resultText(later)} for ${second}: ${changeText(change)}.`,
+              `The average was ${textOf(earlier)} for ${first} and ${textOf(later)} for ${second}: ${changeText(change)}.`,
             ),
           ]
         : []),
@@ -358,7 +358,7 @@ function perDay({ view, from, to }: ChangeAsked, direction: Direction): DraftBlo
   return [
     textBlock(
       'Per day',
-      `${formatPeriod(from)} has ${a} days and ${formatPeriod(to)} has ${b}. Per day, the figure went from ${resultText(daily(from))} to ${resultText(daily(to))}: ${changeText(change)}.${isSame ? '' : ` So the number of days explains why the month as a whole ${verbs[direction]}.`}`,
+      `${formatPeriod(from)} has ${a} days and ${formatPeriod(to)} has ${b}. Per day, the figure went from ${textOf(daily(from))} to ${textOf(daily(to))}: ${changeText(change)}.${isSame ? '' : ` So the number of days explains why the month as a whole ${verbs[direction]}.`}`,
     ),
   ];
 }
@@ -373,7 +373,7 @@ function yearly({ view, year }: ChangeAsked): DraftBlock[] {
   return [
     textBlock(
       'The year before',
-      `The average for ${year} was ${resultText(own)}, against ${resultText(earlier)} for ${Number(year) - 1}: ${changeText(compare(earlier, own))}.`,
+      `The average for ${year} was ${textOf(own)}, against ${textOf(earlier)} for ${Number(year) - 1}: ${changeText(compare(earlier, own))}.`,
     ),
   ];
 }

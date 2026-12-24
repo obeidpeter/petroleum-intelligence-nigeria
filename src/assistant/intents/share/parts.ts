@@ -13,7 +13,7 @@ import type {
 } from '../../contract.ts';
 import { compositionsOf, isPartOf, share, type Composition } from '../../engine/index.ts';
 import { textBlock } from '../../respond/blocks.ts';
-import { headline, listOf, nameInText, resultText, upperFirst } from '../../respond/words.ts';
+import { headline, listOf, nameInText, textOf, upperFirst } from '../../respond/words.ts';
 import { askedIn } from '../asked.ts';
 import {
   figureBlocks,
@@ -161,7 +161,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context
   });
   const said = rowsOf(ways[0] as Way).map(
     ({ id, percent }) =>
-      `${nameInText(viewOf(id).measure)} ${percent.value === null ? 'no figure' : resultText(percent)}`,
+      `${nameInText(viewOf(id).measure)} ${percent.value === null ? 'no figure' : textOf(percent)}`,
   );
   const results: Calculation[] = [total.result, ...[...rows.values()].map(({ result }) => result)];
   return reply({

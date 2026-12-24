@@ -13,7 +13,7 @@ import {
   type Said,
   type Words,
 } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely } from '../confidence.ts';
 import { general, licences, trade, type Duty } from './duties.ts';
 import { bodiesIn, roles, sentenceAbout, shortName } from './roles.ts';
 import { statements, type Statement } from './statements.ts';
@@ -178,8 +178,8 @@ const describe: Reader = ({ said: { text }, bodies: [body, second], duties, isDe
     // What a name means is a matter for the glossary, and the guide has more on the Minister.
     score:
       isDenied || isRegulator || (isDuty.test(text) && !isName && body.id !== 'mpr')
-        ? confidence.certain
-        : confidence.likely,
+        ? certain
+        : likely,
     knows: [asking, describing, oneOf(isDenied ? 'not no' : '')],
     title,
     reading: `What ${name} ${verb}.`,

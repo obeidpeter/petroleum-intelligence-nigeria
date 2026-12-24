@@ -6,7 +6,7 @@ import { recordHeadline, upperFirst } from '../../respond/words.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { inText, textCites, titleFrom, sentencesIn } from '../business.ts';
-import { confidence } from '../confidence.ts';
+import { weak } from '../confidence.ts';
 import { linesOf, sayFee } from '../fee-lines.ts';
 import { partsOf } from '../parts.ts';
 import { search, type Passage } from '../passages.ts';
@@ -82,7 +82,7 @@ export default replyingWith(25, (q, ctx) => {
   const text = alike.map((it) => it.text).join(' ');
   const cites = alike.flatMap(({ part }) => part.cites);
   return {
-    score: confidence.weak,
+    score: weak,
     reason: `a text of a route speaks of ${Math.round(best.score * 100)}% of the question`,
     ...taken,
     loose: true,

@@ -20,7 +20,7 @@ import {
   fromTo,
   listOf,
   monthBeside,
-  resultText,
+  textOf,
   upperFirst,
 } from '../../respond/words.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
@@ -89,7 +89,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
             request,
             { operation, periods, results: whole },
             known.map(({ name, result }) =>
-              textBlock(areMonths ? name : `${name}, ${kind}`, `${resultText(result)}.`),
+              textBlock(areMonths ? name : `${name}, ${kind}`, `${textOf(result)}.`),
             ),
           )
         : undefined,
@@ -101,7 +101,7 @@ function figureOf({ measure }: SeriesView, { name, months, result }: Side, kind:
   const [first] = result.points;
   if (months.length === 1 && first) return statOf(measure, first);
   const label = name.includes(kind) ? upperFirst(name) : `${name}, ${kind}`;
-  return calcOf(label, `${formatPeriods(result.used)}: ${resultText(result)}.`, result);
+  return calcOf(label, `${formatPeriods(result.used)}: ${textOf(result)}.`, result);
 }
 
 export function twoTimes(

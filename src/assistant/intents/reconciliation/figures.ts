@@ -8,7 +8,7 @@ import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
 import { add, point, viewIn } from '../../engine/index.ts';
 import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
-import { figure, listOf, resultText, upperFirst } from '../../respond/words.ts';
+import { figure, listOf, textOf, upperFirst } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
 import { also, passagesOn } from './passages.ts';
 import { monthsOf, replyTo, subjectOf } from './reply.ts';
@@ -48,8 +48,8 @@ export function claimIn(
 
   const verdict = verdictOn(amount, value);
   const said = figure(amount.value, unit, amount.decimals);
-  const published = resultText(point(view, month));
-  const answer = resultText(point(asked, month));
+  const published = textOf(point(view, month));
+  const answer = textOf(point(asked, month));
   return replyTo(
     {
       title: `${verdict}. ${upperFirst(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
@@ -124,7 +124,7 @@ export function statusOf(
   const results = months.map((month) => point(view, month));
   const [only] = results;
   const isRevised = wanted === 'revised';
-  const now = isMonth && only && isSo && isRevised ? `. It is now ${resultText(only)}` : '';
+  const now = isMonth && only && isSo && isRevised ? `. It is now ${textOf(only)}` : '';
   return replyTo(
     {
       title: `${upperFirst(subjectOf(view))}: ${formatPeriods(months)} ${months.length > 1 ? 'are' : 'is'} ${isSo ? '' : 'not marked as '}${wanted}${now}`,
@@ -169,7 +169,7 @@ export function balance(
       blocks: [
         textBlock(
           'The sum',
-          `The parts come to ${resultText(sum)}, and the source gives ${resultText(given)} for ${subjectOf(whole)}.${isEqual ? '' : ` ${note} The publisher does not explain it. This site shows each figure as printed.`}`,
+          `The parts come to ${textOf(sum)}, and the source gives ${textOf(given)} for ${subjectOf(whole)}.${isEqual ? '' : ` ${note} The publisher does not explain it. This site shows each figure as printed.`}`,
         ),
         monthsTable('The figures', [sum, given], ctx),
       ],

@@ -3,7 +3,7 @@ import { monthNames } from '../../../shared/periods.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
 import { latest, mean, point, sumVolume } from '../../engine/index.ts';
 import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
-import { figure, listOf, resultText, upperFirst } from '../../respond/words.ts';
+import { figure, listOf, textOf, upperFirst } from '../../respond/words.ts';
 import {
   also,
   explained,
@@ -112,7 +112,7 @@ export function differ(asked: Differing, ctx: Context): Draft {
               : [
                   textBlock(
                     'Which figure this site uses',
-                    `The monthly table: ${resultText(result)}${found ? '' : time ? `, the ${isVolume ? 'total' : 'average'} for ${time}` : inTime(view.latest ?? '')}.`,
+                    `The monthly table: ${textOf(result)}${found ? '' : time ? `, the ${isVolume ? 'total' : 'average'} for ${time}` : inTime(view.latest ?? '')}.`,
                   ),
                 ]),
           ],

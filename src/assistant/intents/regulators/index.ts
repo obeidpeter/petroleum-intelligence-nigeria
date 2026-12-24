@@ -5,7 +5,7 @@ import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contrac
 import { allPhrases } from '../../taggers/phrases.ts';
 import { range, spansOf } from '../../taggers/span.ts';
 import { firstUnderstood, saidIn, smallWords } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 import { activities } from './duties.ts';
 import { draftOf, repliesTo, type Asked } from './frames.ts';
 import { roles } from './roles.ts';
@@ -42,7 +42,7 @@ function lookUpIn(q: TaggedQuestion, ctx: Context) {
   ];
   // "Who handles the tax on petrol" is not two questions.
   if (asked.duties.length > 1 && !/\b(and|or)\b/.test(said.text)) return undefined;
-  return firstUnderstood(q, repliesTo(asked), ({ score = confidence.certain, knows }) => ({
+  return firstUnderstood(q, repliesTo(asked), ({ score = certain, knows }) => ({
     score,
     reason: 'which body does what',
     uses: [],

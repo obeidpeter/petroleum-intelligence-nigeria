@@ -6,7 +6,7 @@ import { figure, listOf, lowerFirst, recordHeadline } from '../../respond/words.
 import { spansOf, wordsOf } from '../../taggers/span.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
+import { certain } from '../confidence.ts';
 
 import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
@@ -37,7 +37,7 @@ function replyFrom(
   }: { kind?: 'answer' | 'not_covered'; title?: string } = {},
 ): Reply {
   return {
-    score: confidence.certain,
+    score: certain,
     reason: `the table "${table.shortTitle}" has this row and column`,
     ...wholeQuestion(q),
     draft: {

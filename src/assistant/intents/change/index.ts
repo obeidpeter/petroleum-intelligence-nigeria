@@ -6,7 +6,7 @@ import { sumVolume, viewIn } from '../../engine/index.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { nameInText } from '../../respond/words.ts';
 import { fullUnit, whyNotConverted } from '../../../shared/conversion.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely, weak } from '../confidence.ts';
 import { askWhat, askWhen } from './ask.ts';
 import type { Plan, PlanOf, Request } from './plan.ts';
 import { read } from './read.ts';
@@ -37,7 +37,6 @@ const changeIntent: IntentModule = {
     const request = read(q, ctx);
     if (!request) return null;
     const { plan, remark, uses, words } = request;
-    const { weak, likely, certain } = confidence;
     return {
       score: plan.shape === 'ask' ? weak : remark ? likely : certain,
       reason: `one measure over time: ${plan.shape}`,

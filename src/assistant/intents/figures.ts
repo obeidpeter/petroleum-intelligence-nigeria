@@ -14,7 +14,7 @@ import type {
 } from '../contract.ts';
 import { isPartOf, latest, monthsAskedFor, overall, point, viewIn } from '../engine/index.ts';
 import { calcOf, statOf, textBlock, viewsTable } from '../respond/blocks.ts';
-import { isOrAre, listOf, nameInText, resultText, upperFirst } from '../respond/words.ts';
+import { isOrAre, listOf, nameInText, textOf, upperFirst } from '../respond/words.ts';
 
 /** One part of a question: a measure with its months. */
 export interface Part {
@@ -168,7 +168,7 @@ export const summaryWord = { month: '', mean: 'Average', sum: 'Total', share: ''
 export function summaryBlock({ part: { view, months }, result, by }: Summary): Block {
   const [found] = result.points;
   if (by === 'month' && found) return statOf(view.measure, found);
-  const text = result.value === null ? result.refusal : `${resultText(result)}${rhythm(view, by)}`;
+  const text = result.value === null ? result.refusal : `${textOf(result)}${rhythm(view, by)}`;
   const time = formatPeriods(result.used.length ? result.used : months);
   return calcOf(
     upperFirst(`${summaryWord[by]} ${nameInText(view.measure)}`.trim()),
@@ -186,7 +186,7 @@ export function missingBlocks(parts: readonly Part[]): Block[] {
   const lines = parts.map((part) => {
     const { view, months } = part;
     const last = view.latest
-      ? ` The latest month is ${formatPeriods([view.latest])}: ${resultText(latest(view))}.`
+      ? ` The latest month is ${formatPeriods([view.latest])}: ${textOf(latest(view))}.`
       : '';
     return `There is no figure for ${nameOf(part)} in ${formatPeriods(months)}.${last}`;
   });
@@ -283,7 +283,7 @@ export function publishedBlocks(view: SeriesView, month: string, unit: string): 
   const isDaily = (text: string) => readUnit(text)?.per === 'day';
   const days = daysInMonth(month);
   const steps = [
-    `The source gives ${resultText(result)} for ${nameInText(measure)}, ${formatPeriods([month])}.`,
+    `The source gives ${textOf(result)} for ${nameInText(measure)}, ${formatPeriods([month])}.`,
     isDaily(measure.unit) === isDaily(unit)
       ? undefined
       : `It is ${isDaily(unit) ? 'divided' : 'multiplied'} by the ${days} days of the month.`,

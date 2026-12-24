@@ -4,7 +4,7 @@ import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft } from '../../contract.ts';
 import { add, isPartOf, point, wholeOf } from '../../engine/index.ts';
 import { calcOf, textBlock } from '../../respond/blocks.ts';
-import { headline, resultText, upperFirst } from '../../respond/words.ts';
+import { headline, textOf, upperFirst } from '../../respond/words.ts';
 import {
   commonTime,
   figureBlocks,
@@ -67,18 +67,18 @@ export function together(request: Request, ctx: Context): Draft {
     .map(({ note }) => ` ${note}`);
   return replyOf(parts, ctx, {
     ...reply,
-    title: `${headline(`${names} together`, titleTime(parts) ?? '')}: ${resultText(sum)}`,
+    title: `${headline(`${names} together`, titleTime(parts) ?? '')}: ${textOf(sum)}`,
     blocks: [
       calcOf(
         'Together',
-        `${upperFirst(summaries.map(saySum).join(' plus '))} is ${resultText(sum)}.`,
+        `${upperFirst(summaries.map(saySum).join(' plus '))} is ${textOf(sum)}.`,
         sum,
       ),
       ...figures,
       textBlock(
         'What the sum is',
         whole.isComplete
-          ? `These are all the parts of ${wholeName}${isPublished ? `, which the source gives as ${resultText(published)}` : ''}.${notes.join('')}`
+          ? `These are all the parts of ${wholeName}${isPublished ? `, which the source gives as ${textOf(published)}` : ''}.${notes.join('')}`
           : `These are different parts of ${wholeName}, so they can be added up. They are not all of it.`,
       ),
     ],
@@ -86,7 +86,7 @@ export function together(request: Request, ctx: Context): Draft {
   });
 }
 
-const saySum = ({ part, result }: Summary) => `${nameOf(part)} (${resultText(result)})`;
+const saySum = ({ part, result }: Summary) => `${nameOf(part)} (${textOf(result)})`;
 
 function whyNoSum(parts: readonly Part[], ctx: Context): string {
   if (!isAlike(parts)) return `${unitsOf(parts)}. Figures in different units cannot be added up.`;

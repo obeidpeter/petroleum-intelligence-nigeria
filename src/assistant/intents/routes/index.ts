@@ -19,7 +19,7 @@ import {
   type Route,
   askWhichBusiness,
 } from '../business.ts';
-import { confidence } from '../confidence.ts';
+import { certain, possible } from '../confidence.ts';
 import {
   categories,
   conditionalPermits,
@@ -101,7 +101,7 @@ function routePlan(business: Business): Plan | undefined {
   ): Option => {
     const claimed = [...wordsLike(open, `${claims}|${asking}`), ...more];
     const left = business.rest(claimed).size;
-    const score = left ? confidence.possible : confidence.certain;
+    const score = left ? possible : certain;
     return { left, score: scoreFor(business, score, reason, [...words, ...claimed], true), draft };
   };
   const permits = route ? permitsOf(route, business) : [];
@@ -274,7 +274,7 @@ function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan
       return {
         score: scoreFor(
           business,
-          confidence.certain,
+          certain,
           'a permit by its name',
           [...words, ...claimed, ...rest.keys()],
           true,

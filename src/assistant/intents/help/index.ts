@@ -10,7 +10,7 @@ import type {
 import { questionFor } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { isUnderstood } from '../subject-words.ts';
-import { confidence } from '../confidence.ts';
+import { possible } from '../confidence.ts';
 
 type Act = SmalltalkValue['act'];
 
@@ -35,7 +35,7 @@ const help: IntentModule = {
   score(q) {
     const uses = spansOf(q, 'smalltalk');
     if (!uses.length || !isUnderstood(q, { uses })) return null;
-    return { score: confidence.possible, reason: 'nothing but small talk', uses };
+    return { score: possible, reason: 'nothing but small talk', uses };
   },
 
   run(q, ctx): Draft | null {

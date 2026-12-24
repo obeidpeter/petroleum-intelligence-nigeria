@@ -28,9 +28,9 @@ import {
   periodsText,
   placedText,
   placeText,
-  resultText,
+  textOf,
 } from '../../respond/words.ts';
-import { confidence } from '../confidence.ts';
+import { certain, weak } from '../confidence.ts';
 import { askWhen, askWhichMeasure } from './ask.ts';
 import { groupedPart, groupsOf } from './groups.ts';
 import { average, longestTable, partFor, totalPart, type Part } from './parts.ts';
@@ -44,7 +44,7 @@ const calculation: IntentModule = {
     if (!request) return null;
     const { view, uses, words } = request;
     return {
-      score: view ? confidence.certain : confidence.weak,
+      score: view ? certain : weak,
       reason: 'several months of one measure',
       uses,
       words,
@@ -145,7 +145,7 @@ function placeOf(month: string, { tasks, months }: Request, view: SeriesView): P
         ? [
             textBlock(
               place === 1 ? 'With the same figure' : `The ${order}`,
-              `${resultText(result)} in ${formatPeriods(others)}.`,
+              `${textOf(result)} in ${formatPeriods(others)}.`,
             ),
           ]
         : []),

@@ -8,7 +8,7 @@ import {
   smallWords,
   oneOf,
 } from '../../../../src/assistant/intents/subject-words.ts';
-import { confidence } from '../../../../src/assistant/intents/confidence.ts';
+import { certain, weak } from '../../../../src/assistant/intents/confidence.ts';
 import { readAndTag } from '../../../../src/assistant/pipeline.ts';
 import { largeContext } from '../../../fixtures/assistant.ts';
 
@@ -71,7 +71,7 @@ test('an entry fits when a word of every list is there and the order is right', 
 test('the first candidate that leaves nothing out replies', () => {
   const question = read('who regulates the depot');
   const claim = (...indexes: number[]) => ({
-    score: confidence.certain,
+    score: certain,
     reason: 'a test',
     uses: [],
     words: indexes,
@@ -82,14 +82,14 @@ test('the first candidate that leaves nothing out replies', () => {
   const some = [claim(0, 2), claim(0, 1, 2, 3), claim(0, 1, 2, 3)];
   const found = firstUnderstood(question, some, (own) => own);
   assert.equal(found?.candidate, some[1]);
-  assert.equal(found?.score.score, confidence.certain);
+  assert.equal(found?.score.score, certain);
 });
 
 test('a candidate that leaves a word out does not stand in the way of another intent', () => {
   const question = read('who regulates the depot');
-  const claim = { score: confidence.certain, reason: 'a test', uses: [], words: [0] };
+  const claim = { score: certain, reason: 'a test', uses: [], words: [0] };
   const found = firstUnderstood(question, [claim], (own) => own);
-  assert.equal(found?.score.score, confidence.weak);
+  assert.equal(found?.score.score, weak);
   assert.equal(
     firstUnderstood(question, [], () => claim),
     undefined,

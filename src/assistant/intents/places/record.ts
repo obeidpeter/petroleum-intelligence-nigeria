@@ -4,6 +4,7 @@ import type { Context, DraftBlock } from '../../contract.ts';
 import { basisText, capacityText, isAhead, statusText } from '../../../shared/asset-words.ts';
 import { sentencesBlock, type Maybe } from '../../respond/blocks.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
+import { certain, weak } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 import {
   idsOf,
@@ -54,7 +55,7 @@ export function aboutRecords(
     kind:
       (isMissing || replies.every(({ own }) => own[0] && own.every(({ isDenied }) => isDenied))) &&
       'not_covered',
-    sure: isMissing ? 'weak' : 'certain',
+    sure: isMissing ? weak : certain,
     title: isMissing
       ? `${names}: the record does not say`
       : isCompared

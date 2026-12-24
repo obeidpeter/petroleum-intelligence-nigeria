@@ -25,7 +25,7 @@ import {
   changeText,
   headline,
   listOf,
-  resultText,
+  textOf,
   sayResult,
   upperFirst,
 } from '../../respond/words.ts';
@@ -130,7 +130,7 @@ function work(
       ...own,
       word,
       results: [placed],
-      text: placed.value === null ? '' : `${resultText(placed)} (${formatPeriods(placed.months)})`,
+      text: placed.value === null ? '' : `${textOf(placed)} (${formatPeriods(placed.months)})`,
       blocks: placed.points
         .filter(({ month }) => placed.months.includes(month))
         .map((item) => ({ ...statOf(view.measure, item), label: `${word}: ${view.measure.name}` })),
@@ -139,7 +139,7 @@ function work(
   if (name === 'rank') {
     const { ranked, ...result } = rank(view, months, count, order);
     const list = ranked.map(
-      ({ month, value }) => `${resultText({ ...result, value })} (${formatPeriods([month])})`,
+      ({ month, value }) => `${textOf({ ...result, value })} (${formatPeriods([month])})`,
     );
     return {
       ...own,
@@ -156,7 +156,7 @@ function work(
       ...own,
       word: summaryWord[name],
       results: [result],
-      text: result.value === null ? '' : `${resultText(result)}${rhythm(view, by)}`,
+      text: result.value === null ? '' : `${textOf(result)}${rhythm(view, by)}`,
       blocks: [summaryBlock(summary)],
     };
   }
@@ -194,7 +194,7 @@ function movement(
       calcOf(
         `Change in ${nameOf(part)}`,
         text
-          ? `${resultText(from)} in ${a}, ${resultText(to)} in ${b}: ${text}.${course}`
+          ? `${textOf(from)} in ${a}, ${textOf(to)} in ${b}: ${text}.${course}`
           : sayResult(change),
         percentFirst ? { ...change, value: change.percent ?? null, unit: '%', digits: 2 } : change,
       ),

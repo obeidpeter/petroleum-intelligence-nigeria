@@ -10,7 +10,7 @@ import { textBlock } from '../../respond/blocks.ts';
 import { linksToNamed, nameFor } from '../../respond/links.ts';
 import { sentencesOf, stateText, upperFirst } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely, weak } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
 import { passagesFor } from '../passages.ts';
 import { asksForFigure } from '../reply.ts';
@@ -24,7 +24,7 @@ const uncovered: IntentModule = {
     const change = readChange(q, ctx);
     if (change)
       return {
-        score: confidence.certain,
+        score: certain,
         reason: 'asks why a figure changed',
         uses: change.uses,
         words: change.words,
@@ -32,7 +32,7 @@ const uncovered: IntentModule = {
     const missing = readMissing(q, ctx);
     if (missing)
       return {
-        score: confidence.certain,
+        score: certain,
         reason: 'asks why a month has no figure',
         uses: missing.uses,
         words: missing.words,
@@ -52,11 +52,7 @@ const uncovered: IntentModule = {
       partsOf(q).length < 2 &&
       !asksForFigure(q);
     return {
-      score: isAnswered
-        ? confidence.weak
-        : spansOf(q, 'topic').length
-          ? confidence.certain
-          : confidence.likely,
+      score: isAnswered ? weak : spansOf(q, 'topic').length ? certain : likely,
       reason: `not covered: ${topics.map(({ id }) => id).join(', ')}`,
       uses: q.spans.filter(({ tokens }) => tokens.every((token) => words.has(token))),
       words: [...words],

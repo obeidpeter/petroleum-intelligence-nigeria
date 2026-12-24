@@ -1,7 +1,7 @@
 // One figure seen in another way: as a percentage of another figure, in its parts, or in another
 // unit. A question about several figures without one of these is for intents/several/.
 import type { Context, Draft, IntentModule, Score, Span, TaggedQuestion } from '../../contract.ts';
-import { confidence } from '../confidence.ts';
+import { certain, likely } from '../confidence.ts';
 import { answerParts, readParts } from './parts.ts';
 import { answerShare, readShare } from './percent.ts';
 import { answerUnits, readUnits } from './units.ts';
@@ -50,7 +50,7 @@ const shareIntent: IntentModule = {
     const found = read(q, ctx);
     if (!found) return null;
     const { reason, uses, words = [], hasTime } = found;
-    return { score: hasTime ? confidence.certain : confidence.likely, reason, uses, words };
+    return { score: hasTime ? certain : likely, reason, uses, words };
   },
 
   run: (q, ctx) => read(q, ctx)?.reply() ?? null,

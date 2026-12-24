@@ -14,7 +14,7 @@ import type {
   SeriesView,
 } from '../contract.ts';
 import { latest, mean, viewIn } from '../engine/index.ts';
-import { figure, nameInText, resultText } from './words.ts';
+import { figure, nameInText, textOf } from './words.ts';
 
 /** A sentence or block that may be left out: `isPlanned && 'It is planned.'`. */
 export type Maybe<Item> = Item | false | undefined | '';
@@ -74,7 +74,7 @@ export function latestMonth(view: SeriesView): Block {
     ? {
         type: 'text',
         label: 'Latest published month',
-        text: `${formatPeriod(view.latest)}: ${resultText(latest(view))}.`,
+        text: `${formatPeriod(view.latest)}: ${textOf(latest(view))}.`,
       }
     : { type: 'text', label: 'Why', text: 'No month of this measure is published yet.' };
 }
@@ -117,7 +117,7 @@ export function dailyLine(view: SeriesView, months: readonly string[]): Block[] 
   const amount = figure(result.value ?? 0, unitInWords(result.unit), result.digits);
   if (quantity !== 'rate') return [calcOf('A day', `On average this is ${amount}.`, result)];
   const own = mean(view, months);
-  return [calcOf('A day', `${resultText(own)} is ${amount}.`, own)];
+  return [calcOf('A day', `${textOf(own)} is ${amount}.`, own)];
 }
 
 /** The column of a table with the figures of a measure. */

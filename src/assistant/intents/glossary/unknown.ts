@@ -3,7 +3,7 @@
 import type { Context } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { surfaceOf } from '../../taggers/span.ts';
-import { confidence } from '../confidence.ts';
+import { likely, possible } from '../confidence.ts';
 import { passagesFor } from '../passages.ts';
 import { saysSomething } from '../text-words.ts';
 import { stepFor, type Reply } from '../reply.ts';
@@ -29,7 +29,7 @@ export function unknownReply(request: Request, ctx: Context): Reply | undefined 
   if (isElsewhere && !(isExplicit && phrase.length < 3) && !isValue) return undefined;
   const words = surfaceOf(q, isValue ? [...phrase, ...tail] : phrase);
   return {
-    score: isExplicit ? confidence.likely : confidence.possible,
+    score: isExplicit ? likely : possible,
     reason: 'the question asks for the meaning of words that the glossary does not have',
     uses: [],
     draft: {
