@@ -260,6 +260,10 @@ const everyday: readonly (readonly [route: string, weight: 4 | 2 | 1, words: str
   ] as const
 ).toSorted((a, b) => b[1] - a[1]);
 
+/** Whether a text speaks of the business of a route: "separate from Category D shops". */
+export const speaksOf = (text: string, { id }: Route): boolean =>
+  everyday.some(([own, , words]) => own === id && new RegExp(`\\b(?:${words})\\b`, 'i').test(text));
+
 /** Permits that several routes have. Without a route in the question they speak for these firms. */
 const servicePermit =
   'ogisp|mdogisp|service permits?|(general|major|speciali[sz]ed) (category )?permits?|nogic( jqs)?|jqs|ncec|equipment certificate';

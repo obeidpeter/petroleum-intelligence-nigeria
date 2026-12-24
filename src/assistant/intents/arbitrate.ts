@@ -17,8 +17,8 @@ export interface Verdict {
   draft?: Draft;
   /** Words that nobody used and that do not matter enough to stop the answer. */
   notUsed: readonly string[];
-  /** The best intent that was stopped, and by which words. */
-  stopped?: { candidate: Candidate; account: Account };
+  /** The best intent that was stopped, what it would have said, and by which words. */
+  stopped?: { candidate: Candidate; draft: Draft; account: Account };
 }
 
 /** Every intent that wants the question, the best first. Equal scores go by priority, then name. */
@@ -68,7 +68,7 @@ export function arbitrate(
     // because December is. A refusal about nothing but a subject does not.
     const mayHide = draft.kind === 'answer' || draft.kind === 'clarify' || hasFigures;
     if (mayHide && own.blocking.length) {
-      stopped ??= { candidate, account: own };
+      stopped ??= { candidate, draft, account: own };
       continue;
     }
     if (!mayHide && stopped && stopped.candidate.score.score - score.score > reach) continue;

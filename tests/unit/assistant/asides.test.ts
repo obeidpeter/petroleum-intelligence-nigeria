@@ -73,9 +73,30 @@ test('the reply names what it left aside, in the words of the visitor', () => {
   `);
 });
 
+test('a sentence in which nothing is known needs no sign of a remark', () => {
+  checkReplies(`
+    I'm filing in twenty minutes. What was oil production in June 2026? => answer: {combined 2026-06} | ~I'm filing in twenty minutes | ~was not read
+    The generator is off again. How much gas was flared in 2025? => answer: {gas-flared 2025} | ~was not read
+    How much gas was flared in 2025? We are all so tired of the smell. => answer: {gas-flared 2025} | ~was not read
+    What was oil production in June 2026? Is that a surprise? => answer: {combined 2026-06} | ~Not answered here | ~Is that a surprise
+    oil production in June 2026. What was it? => answer: {combined 2026-06} | !Not answered here
+  `);
+});
+
+test('a sentence is not taken apart at its commas, and a question about it is not passed over', () => {
+  checkReplies(`
+    My delivery app keeps customers' names, phone numbers and addresses. Is there a law on that? => answer: personal data
+    NMDPRA refused my application. What can I do? => answer: refused | !Not answered here
+  `);
+});
+
 test('words that say which figure is meant are never left aside', () => {
   checkReplies(`
     I want the stolen part. How much oil was produced in June 2026? => not_covered
+    I want the refined one. How much oil was produced in June 2026? => not_covered
+    It has to be without theft. How much oil was produced in June 2026? => not_covered
+    We buy from Brakatoa. How much oil was produced in June 2026? => not_covered
+    The old wells. How much oil was produced in June 2026? => not_covered
     I need the offshore one. What was oil production in June 2026? => not_covered
     My question is about Rivers State. How much oil was produced in June 2026? => not_covered
     I need it for Bonny. How much oil was produced in June 2026? => not_covered

@@ -27,3 +27,11 @@ function singular(word: string): string {
   if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
   return word.slice(0, /(sh|ch|x|z|ss)es$/.test(word) ? -2 : -1);
 }
+
+/** A word and what is left of it without a common ending: "drilled" and "drill". */
+export function basesOf(word: string): string[] {
+  const stem = /^(.{3,}?)(?:s|es|ed|ing|ly|er|est)$/.exec(word)?.[1];
+  if (!stem) return [word];
+  const single = /(.)\1$/.test(stem) ? [stem.slice(0, -1)] : [];
+  return [word, rootOf(word), stem, `${stem}e`, `${stem}y`, ...single];
+}

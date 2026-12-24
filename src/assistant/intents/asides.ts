@@ -2,10 +2,12 @@
 // rigs were active in March? Asking for a friend." They do not say what is asked, so the question is
 // read without them, and the reply names what it left aside.
 //
-// A remark needs a sign, such as "my editor needs" or "for a report", and every word of it has to be
-// ordinary. A name, a number, a place, a time that has passed or a word of the trade could say which
-// figure is meant. With one of these the words stay in the question and stop the answer.
+// A remark within a sentence needs a sign, such as "my editor needs" or "for a report". A sentence of
+// its own needs none. Every word of both has to be ordinary: a name, a number, a place, a time that
+// has passed or a word of the trade could say which figure is meant. With one of these the words stay
+// in the question and stop the answer.
 import type { Context, Question, TaggedQuestion, Token } from '../contract.ts';
+import { classOf } from '../lexicon/common-words.ts';
 import {
   operationWords,
   politeWords,
@@ -79,7 +81,7 @@ const whole = [
 ];
 /** A greeting says nothing either, but it is no remark on its own. */
 const greeting =
-  /^(good (morning|afternoon|evening|day)|merry christmas|happy new year)( (all|everyone|team))?$/;
+  /^(good (morning|afternoon|evening|day)|merry christmas|happy new year|(many )?thank(s| you)?( (very|so) much)?)( (all|everyone|team|again|in advance))?$/;
 
 const reason = `(because|since|as|cos|coz|cause) (${persons}|my|our) (.* )?(${doing}|${things}|${people}|${feelings})\\b.*`;
 const use =
@@ -134,6 +136,18 @@ const short = new Set(
   ).split('|'),
 );
 
+/** Who or what a sentence is about. "At night" is none, and says more about the question beside it. */
+const subject = new RegExp(`^(${persons}|you|my|our|his|her|their|people|some|there) `);
+const thing = /^(the|an?|this|that|these|those) /;
+/** "I am filing in twenty minutes", "I have two questions". */
+const counted = /^(minutes?|mins?|hours?|questions?)$/;
+/** A sentence that asks something, unless it asks for help. */
+const asks =
+  /^(and |so |but )?(what|which|who|whose|how|when|where|why|is|are|was|were|do|does|did|can|could|should|will|would|any) /;
+const helps = /\b(help|please|tell|explain|answer|find|check)\b/;
+/** "What was it?" asks once more for what the sentence before it names. */
+const again = /^(and |so )?(what|how much|how many) (is|was|are|were) (it|that|this|they|those)$/;
+
 /** The parts of a message between its commas, full stops and dashes. */
 function segmentsOf(tokens: readonly Token[]): Token[][] {
   const segments: Token[][] = [];
@@ -145,13 +159,23 @@ function segmentsOf(tokens: readonly Token[]): Token[][] {
   return segments;
 }
 
-/** Whether none of these words can say which figure, record or rule is meant. */
-function areOrdinary(tokens: readonly Token[], q: TaggedQuestion, { lexicon }: Context): boolean {
+/**
+ * Whether none of these words can say which figure, record or rule is meant. In a sentence without a
+ * sign of a remark, `isStrange`, the list of ordinary words has to say so of each.
+ */
+function areOrdinary(
+  tokens: readonly Token[],
+  q: TaggedQuestion,
+  { lexicon }: Context,
+  isStrange = false,
+): boolean {
   const isListed = (text: string) =>
     new RegExp(`^(${things}|${places}|${people}|${doing}|${feelings}|${hurry})$`).test(text);
-  return tokens.every(({ index, text, number, candidates }) => {
-    if (number !== undefined || candidates || limiting.test(text)) return false;
+  return tokens.every(({ index, text, number, candidates, capitalised }, at) => {
+    if (number !== undefined) return counted.test(tokens[at + 1]?.text ?? '');
+    if (candidates || limiting.test(text)) return false;
     if (parts.test(text) || business.test(text)) return false;
+    if (counted.test(text)) return true;
     if (soon.test(text) || isListed(text)) return true;
     const isTaken = q.spans.some(({ tokens: own, optional }) => !optional && own.includes(index));
     if (
@@ -159,9 +183,9 @@ function areOrdinary(tokens: readonly Token[], q: TaggedQuestion, { lexicon }: C
       [timeWords, operationWords, statusWords, quantityWords].some((it) => it.has(text))
     )
       return false;
-    return smallWords.has(text) || politeWords.has(text) || short.has(text)
-      ? true
-      : text.length > 3 && lexicon.isKnown(text);
+    if (smallWords.has(text) || politeWords.has(text) || short.has(text)) return true;
+    if (isStrange) return /^(free|other)$/.test(classOf(text) ?? '') && !(at && capitalised);
+    return text.length > 3 && lexicon.isKnown(text);
   });
 }
 
@@ -178,16 +202,23 @@ function startOfPurpose(tokens: readonly Token[], areFree: (own: readonly Token[
   return tokens.length;
 }
 
+export interface Asides {
+  question: string;
+  /** The remarks before and after it. */
+  said: string[];
+  /** The remarks that are questions: "Is that a lot?" */
+  asked: string[];
+  /** One of them was cut off within a sentence, where it can be meant otherwise: "a late report". */
+  isInside: boolean;
+  /** What is left asks nothing: "NMDPRA refused my application. What can I do?" */
+  isStatement: boolean;
+}
+
 /**
- * The question without the remarks before and after it, and these. `isInside` says that one of them
- * was cut off within a sentence, where it can be meant otherwise: "a fee for a late report".
- * Undefined when there are no remarks, and when the question speaks of what one says: "My boss has a
- * report. Who wrote it?"
+ * The question without the remarks before and after it, and these. Undefined when there are no
+ * remarks, and when the question speaks of what one says: "My boss has a report. Who wrote it?"
  */
-export function withoutAsides(
-  q: TaggedQuestion,
-  ctx: Context,
-): { question: string; said: string[]; isInside: boolean } | undefined {
+export function withoutAsides(q: TaggedQuestion, ctx: Context): Asides | undefined {
   const segments = segmentsOf(q.tokens);
   // Every pattern looks at every part.
   if (q.tokens.length > 80) return undefined;
@@ -198,7 +229,24 @@ export function withoutAsides(
     areFree(own);
   const isGreeting = (own: readonly Token[]) =>
     greeting.test(wordsIn(own)) || own.every(({ text }) => politeWords.has(text));
-  const isBeside = (own: readonly Token[]) => isGreeting(own) || isRemark(own);
+  const startsAnew = (own: readonly Token[] | undefined) => !own || /[.;?!]/.test(own[0]!.gap);
+  const isQuestion = (own: readonly Token[]) => asks.test(`${wordsIn(own)} `);
+  /** "I keep names, numbers and addresses" goes on after its commas. */
+  const isSentence = (own: readonly Token[]) => {
+    const at = segments.indexOf(own as Token[]);
+    const next = segments[at + 1];
+    const isWhole = (!at || startsAnew(own)) && startsAnew(next);
+    const hasSubject = subject.test(wordsIn(own));
+    return (
+      own.length > 2 &&
+      (isWhole
+        ? hasSubject || thing.test(wordsIn(own)) || isQuestion(own)
+        : hasSubject && (!next || isQuestion(next))) &&
+      !pointing.test(wordsIn(own)) &&
+      areOrdinary(own, q, ctx, true)
+    );
+  };
+  const isBeside = (own: readonly Token[]) => isGreeting(own) || isRemark(own) || isSentence(own);
   let [from, to] = [0, segments.length];
   while (from < to && isBeside(segments[from]!)) from++;
   while (to > from && isBeside(segments[to - 1]!)) to--;
@@ -207,12 +255,22 @@ export function withoutAsides(
   const before = segments.slice(0, from).flat();
   const after = q.tokens.slice(before.length + asked.length);
   const leans = before.length && asked.some(({ text }) => /^(it|its|they|them|their)$/.test(text));
-  const isOnlyGreeting = !segments.some(isRemark) && asked.length === inner.length;
+  const beside = [...segments.slice(0, from), ...segments.slice(to)];
+  const isOnlyGreeting = beside.every(isGreeting) && asked.length === inner.length;
   if (asked.length < 2 || isOnlyGreeting || leans) return undefined;
+  const last = segments.slice(to);
+  const cut = last.findIndex(
+    (own) => isQuestion(own) && !helps.test(wordsIn(own)) && !again.test(wordsIn(own)),
+  );
+  const rest = cut < 0 ? after : after.slice(0, after.indexOf(last[cut]![0]!));
   return {
     question: wholeSurface(q, asked),
-    said: [before, after].filter((own) => own.length).map((own) => surfaceOf(q, own)),
+    said: [before, rest].filter((own) => own.length).map((own) => surfaceOf(q, own)),
+    asked: cut < 0 ? [] : [surfaceOf(q, last.slice(cut).flat())],
     isInside: asked.length < inner.length,
+    isStatement:
+      !beside.every((own) => isGreeting(own) || isRemark(own)) &&
+      !segments.slice(from, to).some((own) => isQuestion(own) || request.test(wordsIn(own))),
   };
 }
 
