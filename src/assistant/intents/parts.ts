@@ -60,7 +60,7 @@ const limiting =
 const verbs =
   /^(is|are|am|was|were|has|have|had|need|want|wan|wants|said|says|heard|read|lost|got|gets?|told|asked|cheated|live|work|works|run|runs|own|owns|study|serve|serving|everywhere|queues?|scarce)$/;
 const scolding = /^(nonsense|rubbish|useless|stupid|fools?|foolish|idiots?|mumu|dumb|yeye)$/;
-const wishing = /^(happy|merry|blessed|prosperous)$/;
+const wishing = /^(happy|merry|blessed|prosperous|sorry|hello|hi|dear)$/;
 /** The state where somebody lives says nothing about what is asked after it. */
 const ofOneself = /^(i|we|my|our)$/;
 /** "My supervisor asked me to find how much …": the question starts without a full stop. */
@@ -83,11 +83,11 @@ function lastQuestion(q: TaggedQuestion): readonly [Token[], Token[]] | undefine
   // "This is useless, how much …", "my brother works offshore, how many …".
   const comma = tokens.findLastIndex(
     ({ text, gap }, index) =>
-      gap.includes(',') &&
+      (gap.includes(',') || tokens[index - 1]?.text === 'but') &&
       /^(how|what|which|when|where|who|is|are|was|were|did|does)$/.test(text) &&
       (hasWord(tokens.slice(0, index), ofOneself) ||
         hasWord(tokens.slice(0, index), scolding) ||
-        hasWord(tokens.slice(0, index), wishing)),
+        wishing.test(tokens[0]!.text)),
   );
   const cut = at > 0 ? at : comma;
   if (cut > 0) return [tokens.slice(0, cut), tokens.slice(cut)];
@@ -122,7 +122,7 @@ export function afterStatement(
   return before.length &&
     last.length &&
     !leans &&
-    [verbs, scolding, wishing].some((words) => hasWord(before, words)) &&
+    (hasWord(before, verbs) || hasWord(before, scolding) || wishing.test(before[0]!.text)) &&
     !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
     !spans.some(
       ({ type, value, optional, tokens }) =>

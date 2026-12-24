@@ -75,13 +75,15 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
   const { measures, periods, operations, units, negations, ruledOut } = asked;
   if (operations.some(({ value }) => notHere.has(value.name))) return undefined;
 
-  // "What is the difference between crude oil and condensate" is about the words. With "production"
-  // or a month it is about the figures.
+  // "What is the difference between crude oil and condensate" and "what is crude oil and what is
+  // condensate" are about the words. With "production" or a month they are about the figures.
   const isAboutWords =
     !periods.length &&
     !units.length &&
-    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(wordsOf(q)) &&
-    !q.tokens.some(({ text }) => namesQuantity(text));
+    /\bwhat (is|are) (the )?(main |key )?differences? between\b|^what (is|are) .* and what (is|are) /.test(
+      wordsOf(q),
+    ) &&
+    !q.tokens.some(({ text }) => namesQuantity(text) && text !== 'flaring');
   if (isAboutWords) return undefined;
 
   const minus = takenAway(asked, ctx);

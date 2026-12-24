@@ -94,12 +94,15 @@ const remarks: readonly Remark[] = [
   {
     title: 'A number alone does not say what you want to know. Please ask the whole question',
     reading: 'A number, and no question.',
-    // Four digits may be a year, and up to nine a sum of money.
-    test: (_, { original }) =>
-      /^[+(]?\d[\d\s,.()+-]*$/.test(original.trim()) &&
-      !/^(?:(?:19|20)\d\d|[1-9]\d{4,8}|[1-9]\d{0,2}(?:,\d{3}){1,2})(?:\.0+)?$/.test(
-        original.trim(),
-      ),
+    // Four digits may be a year, and 50,000 or more a sum of money.
+    test: (_, { original }) => {
+      const text = original.trim();
+      if (!/^[+(]?\d[\d\s,.()+-]*$/.test(text)) return false;
+      const amount = /^\d{1,9}$|^\d{1,3}(,\d{3})+$/.test(text)
+        ? Number(text.replaceAll(',', ''))
+        : 0;
+      return !/^(19|20)\d\d$/.test(text) && (amount < 50_000 || amount >= 1e9);
+    },
   },
   {
     title: 'Sorry that this was no help. Please try other words when you are ready',

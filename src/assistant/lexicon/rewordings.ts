@@ -128,6 +128,10 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     'worst $1 for flaring',
     '(?:which|what) (month|year) (?:was|is) (?:the )?worst (?:for|in|of) (?:gas )?flaring',
   ],
+  [
+    '',
+    '^(?:my|our) (?:\\w+ )?(?:boss|oga|teacher|lecturer|supervisor|professor|manager|director|editor|client|friend|school|office|company) (?:needs?|wants?|asked (?:me )?for|is asking for|is looking for|said i should (?:get|find|check))(?= (?:the|how|what|a|crude|oil|gas|petrol|diesel) )',
+  ],
   // Supply is what was made at home and what was imported, so "most" is more than the other part.
   [
     'is domestic $1 more than $1 imports',

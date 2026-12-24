@@ -412,7 +412,7 @@ export const known: readonly Known[] = [
       'complain(s|t|ts|ing)?|(money|cash|change) back|refund(ed|s)?|cheat(ed|ing|s)?|scam(med)?|(bad|dirty|fake|adulterated|watery) (fuel|petrol|diesel|gas|kerosene)|water (in|inside) (the |my )?(fuel|petrol|diesel)|refused to (give|sell|refund)|(sold|gave) (me|us) (less|bad|short|half|fake|dirty|water\\w*)|short(ed|changed)? (me|us)',
       `${station}|fuel|petrol|diesel|gas|cylinders?|prices?|supplier|sellers?|who|body|where|how|agency|depot|marketer|attendant`,
     ],
-    not: 'community|spill|oil company|deadline|bid|round|application|permits?|licen[cs]e|(nmdpra|nuprc|official) fees?|penalt\\w+|fined?',
+    not: 'flar\\w*|pollut\\w*|noise|neighbou?r|landlord|community|spill|oil company|deadline|bid|round|application|permits?|licen[cs]e|(nmdpra|nuprc|official) fees?|penalt\\w+|fined?',
     title: 'Complain to the supplier first, and then to NMDPRA',
   },
 

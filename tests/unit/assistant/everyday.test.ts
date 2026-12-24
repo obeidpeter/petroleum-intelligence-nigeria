@@ -58,6 +58,9 @@ test('what people say of themselves is left aside, and what limits the question 
     useless bot. how much gas was flared in May 2026 => answer: {gas-flared 2026-05}
     fuel is scarce here today. how many days of petrol stock do we have? => answer: {petrol-stock-days 2026-11}
     hello sir i am a student in Enugu State and my lecturer asked me to find out how much condensate nigeria produced in May 2026 => answer: {condensate 2026-05}
+    foolish question but what is a barrel => answer: Barrel
+    hello sir, how much diesel was imported in May 2026 => answer: {diesel-imports 2026-05}
+    our editor wants the crude figure for May 2026 => answer: {crude 2026-05}
     I live in Delta State. How much oil does it produce? => not_covered
     We are Shell. How much oil did we produce in May 2026? => not_covered
     I live in Ghana. What was oil production in May 2026? => not_covered
@@ -83,5 +86,6 @@ test('a sentence whose halves belong together is not cut', () => {
     in Ogun State, what was gas production in May 2026 => not_covered
     difference between crude exports and crude production in May 2026 => not_covered
     crude oil production in May 2026 for oil and gas contractors => not_covered
+    what is condensate and what is crude oil => answer: Condensate | ~Not answered here
   `);
 });
