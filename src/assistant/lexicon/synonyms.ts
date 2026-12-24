@@ -128,6 +128,10 @@ export const synonyms: Record<string, string> = {
   'sell abroad': 'export',
   'sold abroad': 'exported',
 
+  // "On my own website"
+  'my own': 'my',
+  'our own': 'our',
+
   // Short forms in messages
   wat: 'what',
   wen: 'when',

@@ -472,7 +472,7 @@ NUPRC and the Central Bank both publish crude oil production. The assistant take
 
 `partsOf(question)` in `intents/parts.ts` splits a message where a new question starts. An intent that answers one part adds `...notAnswered(question, words)` to its blocks, with the words that its reply is about. The reply then names the other question and asks for it on its own.
 
-When every intent was stopped, `pipeline.ts` asks the first question alone and puts the others under "Not answered here". It does so only when each part could stand on its own (`firstOf()`): "in Rivers, what was oil production" is one question. And it does not when another part is about figures too and has a word that nobody understood. In "how much was crude, and how much was condensate by Shell", the last two words may be meant for both.
+When every intent was stopped, `pipeline.ts` asks the first question alone and puts the others under "Not answered here". It does so only when each part could stand on its own (`firstOf()`): "in Rivers, what was oil production" is one question. And it does not when another part is about figures too and gets no figure of its own. In "how much was crude, and how much was condensate by Shell", the last two words may be meant for both.
 
 `amountsIn(question)` in `taggers/units/read.ts` has every amount that was written, with its unit and its decimal places. Pass it the places of the periods, or a year counts as an amount.
 
@@ -561,6 +561,6 @@ In a new process, preparing today's records takes 28 to 40 ms on the clock, and 
 
 Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
 
-**The code is twice as large as it was meant to be.** It has 605 KB in the form of the worker, which keeps the names of functions, and 205 KB of that when compressed. The aim was 300 KB. No part stands out: the 28 folders of the modules have 2 to 24 KB each, 395 KB together, and what they share has 210 KB. With shortened names it would be 453 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
+**The code is twice as large as it was meant to be.** It has 609 KB in the form of the worker, which keeps the names of functions, and 206 KB when compressed. The aim was 300 KB. No part stands out: the 28 folders of the modules have 2 to 24 KB each, 397 KB together, and what they share has 212 KB. With shortened names it would be 455 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
 `size.test.ts` stops at what is reached: 610 KB for the whole and 21 KB for the folder of a module, with three exceptions that the test lists. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. To make room, begin with `intents/business.ts` and `intents/fees/`, 17 KB each in one file, and with the list of ordinary words, 11 KB: a word that comes close to no name in the data can go.
