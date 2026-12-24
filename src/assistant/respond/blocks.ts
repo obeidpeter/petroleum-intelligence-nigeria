@@ -14,9 +14,9 @@ import type {
   Point,
   SeriesView,
 } from '../contract.ts';
-import { latest, mean, viewIn } from '../engine/index.ts';
+import { newest, mean, viewIn } from '../engine/index.ts';
 import { figure, nameInText, textOf } from './words.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** For a reply that has no figure and is about no record. */
 export const noQuery: ParsedQuery = {
@@ -82,7 +82,7 @@ export const prose = (label: string, text: string): Block => ({ type: 'text', la
 /** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
 export function latestMonth(view: SeriesView): Block {
   return view.latest
-    ? prose('Latest published month', `${formatPeriod(view.latest)}: ${textOf(latest(view))}.`)
+    ? prose('Latest published month', `${formatPeriod(view.latest)}: ${textOf(newest(view))}.`)
     : prose('Why', 'No month of this measure is published yet.');
 }
 

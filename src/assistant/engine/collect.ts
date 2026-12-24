@@ -1,5 +1,5 @@
 import type { Calculation, Point, PublishedStatus, SeriesView } from '../contract.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 const statusOrder: readonly PublishedStatus[] = ['reported', 'revised', 'provisional'];
 

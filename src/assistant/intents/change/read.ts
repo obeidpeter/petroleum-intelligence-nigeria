@@ -1,6 +1,7 @@
 import type { Context, OperationValue, SeriesView, TaggedQuestion } from '../../contract.ts';
 import { monthsAskedFor } from '../../engine/index.ts';
-import { spansOf, unique } from '../../taggers/span.ts';
+import { spansOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { addMonths, formatPeriod, monthsBetween, wholeSpans } from '../../../shared/periods.ts';
 import { isYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
 import type { Group, Plan, Request } from './plan.ts';

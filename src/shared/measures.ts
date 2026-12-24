@@ -1,6 +1,7 @@
 // Every measure in one list: the series in data/, and the measures worked out from them. All have
 // the same shape, so nothing that shows or compares a measure needs to know which kind it is.
 import type { Entity } from './types.ts';
+import { unique } from './unique.ts';
 
 export type Series = Entity.Series;
 export type Quantity = Series['quantity'];
@@ -241,8 +242,6 @@ function notesOf(
   const [note, revisionNote] = [join('note'), join('revisionNote')];
   return { ...(note ? { note } : {}), ...(revisionNote ? { revisionNote } : {}) };
 }
-
-const unique = (ids: readonly string[]) => [...new Set(ids)];
 
 const absent = (a: MeasureMonth, b: MeasureMonth): MonthStatus =>
   [a.status, b.status].includes('not_yet_published') ? 'not_yet_published' : 'missing';

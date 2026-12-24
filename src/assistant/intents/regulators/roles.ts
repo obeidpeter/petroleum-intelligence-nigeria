@@ -1,7 +1,7 @@
 // The bodies that the site can say something about: what each one does, what it does not do, and how
 // to register with it. The addresses are those of respond/quote.ts, and a test checks them all.
 import type { Body, Context } from '../../contract.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface Role {
   /** Completes a sentence that starts with the name, for a body without a definition. */

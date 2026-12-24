@@ -3,7 +3,7 @@
 // formulas in src/shared/measures.ts say. Petrol imports and gas flared have none.
 import type { Entity } from '../../shared/types.ts';
 import type { Context } from '../contract.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** What something is made up of. */
 export interface Composition {

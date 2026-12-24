@@ -2,7 +2,7 @@
 import type { Context, Question, Span, SpanType, Tagger } from '../contract.ts';
 import { withNamedMonths } from './extreme-month.ts';
 import { judged, isPriced } from './judgement.ts';
-import { unique } from './span.ts';
+import { unique } from '../../shared/unique.ts';
 
 interface Tagged {
   span: Span;

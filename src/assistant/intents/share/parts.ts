@@ -11,7 +11,7 @@ import type {
   Span,
   TaggedQuestion,
 } from '../../contract.ts';
-import { compositionsOf, isPartOf, share, type Composition } from '../../engine/index.ts';
+import { compositionsOf, isPartOf, shareIn, type Composition } from '../../engine/index.ts';
 import { prose } from '../../respond/blocks.ts';
 import { headline, listOf, nameInText, textOf, capital } from '../../respond/words.ts';
 import { askedIn } from '../asked.ts';
@@ -27,7 +27,7 @@ import {
   titleTime,
   type Part,
 } from '../figures.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** One way to divide a figure. */
 interface Way extends Composition {
@@ -119,7 +119,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context
   const rows = new Map(
     ids.map((id) => {
       const { result } = summaryOf(partFor(viewOf(id)), ctx);
-      return [id, { id, result, percent: share(viewOf(id), whole, months) }] as const;
+      return [id, { id, result, percent: shareIn(viewOf(id), whole, months) }] as const;
     }),
   );
   /** The largest first. */

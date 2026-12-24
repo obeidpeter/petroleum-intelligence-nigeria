@@ -3,7 +3,8 @@
 import type { Context, Draft, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { listOf, lowerFirst, recordHeadline, capital } from '../../respond/words.ts';
-import { namesOfKind, tokensOf, hasWord, unique } from '../../taggers/span.ts';
+import { namesOfKind, tokensOf, hasWord } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { certain } from '../confidence.ts';
 import { prose } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';

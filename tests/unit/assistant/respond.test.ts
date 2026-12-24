@@ -9,7 +9,7 @@ import type {
 } from '../../../src/assistant/contract.ts';
 import {
   compare,
-  latest,
+  newest,
   mean,
   point,
   rank,
@@ -542,7 +542,7 @@ test('a change names its direction and its size', () => {
   const gap = compare(point(rate, '2025-02'), point(rate, '2025-09'));
   assert.throws(() => changeText(gap), RangeError);
   assert.equal(sayResult(gap, changeText), gap.refusal);
-  assert.equal(sayResult(latest(rate)), '150 kb/d');
+  assert.equal(sayResult(newest(rate)), '150 kb/d');
   const share = makeView('share', '%', '2025-01', [10, 12]);
   assert.equal(changeText(trend(share, share.months)), 'up 2 percentage points');
 });

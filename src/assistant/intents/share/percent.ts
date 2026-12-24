@@ -21,7 +21,7 @@ import {
   min,
   monthsAskedFor,
   point,
-  share,
+  shareIn,
   sumVolume,
   viewOf,
 } from '../../engine/index.ts';
@@ -39,7 +39,7 @@ import {
   unitsOf,
   type Part,
 } from '../figures.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface ShareRequest {
   /** What is divided, and what it is divided by. */
@@ -216,7 +216,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
   const monthly =
     own ?? viewOf(shareOf(part.view.measure, whole.view.measure, { name, shortName: 'Share' }));
   const results = own ? [{ ...collect(own, months), value: null }] : behind;
-  const total = share(part.view, whole.view, months);
+  const total = shareIn(part.view, whole.view, months);
   if (total.value === null) {
     const last = monthly.latest;
     return draft(

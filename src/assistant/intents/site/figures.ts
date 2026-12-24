@@ -3,11 +3,12 @@
 import { formatDate } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
-import { latest, point } from '../../engine/index.ts';
+import { newest, point } from '../../engine/index.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { quote } from '../../respond/quote.ts';
 import { listOf, nameInText, capital } from '../../respond/words.ts';
-import { spansOf, tokensOf, unique } from '../../taggers/span.ts';
+import { spansOf, tokensOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { oneOf, saidIn, type Said } from '../subject-words.ts';
 import {
   asView,
@@ -32,8 +33,8 @@ const problems: Readonly<Record<string, string>> = {
 };
 
 /** What people call the two main figures. */
-const spoken: Readonly<Record<string, string>> = { combined: 'oil', gas: 'gas' };
-const spokenName = ({ measure }: View): string => spoken[measure.id] ?? nameInText(measure);
+const spokenNames: Readonly<Record<string, string>> = { combined: 'oil', gas: 'gas' };
+const spokenName = ({ measure }: View): string => spokenNames[measure.id] ?? nameInText(measure);
 
 /** "What is oil production" asks for the figure, and "what is the oil data" for what is here. */
 const dataWords = oneOf(
@@ -162,7 +163,7 @@ function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
         periods: asksStart ? [view.first, view.latest] : [view.latest],
       },
       after: [...releases(id, ctx), siteBlock('The next month', 'This site gives no date for it.')],
-      results: [...(asksStart ? [point(view, view.first)] : []), latest(view)],
+      results: [...(asksStart ? [point(view, view.first)] : []), newest(view)],
     });
   if (has(trustWords)) {
     const { status } = view.points.get(view.latest) ?? {};
@@ -263,7 +264,7 @@ function aboutSite({ text, has }: Said, ctx: Context): SiteReply[] {
       cites,
     });
   if (has(recentWords)) {
-    const known = Object.keys(spoken).flatMap((id) => asView(ctx.measures.get(id)) ?? []);
+    const known = Object.keys(spokenNames).flatMap((id) => asView(ctx.measures.get(id)) ?? []);
     const lead = (known.length > 1 ? known : main).slice(0, 2);
     const runs = lead.map(
       (view, at) => `${spokenName(view)}${at ? '' : ' runs'} to ${formatPeriod(view.latest)}`,

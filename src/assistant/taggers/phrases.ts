@@ -2,7 +2,7 @@
 //   'thank you very? much?'   a word with "?" may be missing
 //   'go|goes up'              one of these words
 import type { Question } from '../contract.ts';
-import { unique } from './span.ts';
+import { unique } from '../../shared/unique.ts';
 
 export interface Phrase<Meaning> {
   /** The index after the last word. */

@@ -20,7 +20,7 @@ export function point(view: SeriesView, month: string): Calculation {
 }
 
 /** The latest published figure. */
-export const latest = (view: SeriesView): Calculation =>
+export const newest = (view: SeriesView): Calculation =>
   view.latest
     ? point(view, view.latest)
     : { ...collect(view, []), value: null, refusal: nothingPublished };
@@ -275,7 +275,7 @@ export function difference(first: Calculation, second: Calculation): Calculation
  * The figures of several measures together, for the same months. Only for measures that wholeOf()
  * finds a whole for: petrol imports and diesel imports have no sum.
  */
-export function add(results: readonly Calculation[]): Calculation {
+export function addUp(results: readonly Calculation[]): Calculation {
   const [first, ...others] = results;
   if (!first) throw new RangeError('There is nothing to add up');
   return others.reduce((sum, result): Calculation => {
@@ -304,7 +304,11 @@ export function ratio(
  * What percentage one measure is of another over several months: total by total, not the average of
  * the monthly percentages. Uses the months in which both have a figure.
  */
-export function share(part: SeriesView, whole: SeriesView, months: readonly string[]): Calculation {
+export function shareIn(
+  part: SeriesView,
+  whole: SeriesView,
+  months: readonly string[],
+): Calculation {
   const [a, b] = [collect(part, months), collect(whole, months)];
   const both = a.used.filter((month) => b.used.includes(month));
   const points = [...a.points, ...b.points].filter(({ month }) => both.includes(month));

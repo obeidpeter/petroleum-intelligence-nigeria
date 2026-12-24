@@ -18,7 +18,7 @@ import { storedInputs } from './inputs.ts';
 import { leadsSomewhere, linkToRecord, nameFor } from './links.ts';
 import { methodOf, notesOn } from './notes.ts';
 import { listOf } from './words.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** A draft that breaks a rule. This is a mistake in an intent, never in a question. */
 export class DraftError extends Error {}

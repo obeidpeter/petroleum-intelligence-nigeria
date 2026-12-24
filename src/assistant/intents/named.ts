@@ -9,7 +9,8 @@ import type {
   Span,
   TaggedQuestion,
 } from '../contract.ts';
-import { spansOf, unique } from '../taggers/span.ts';
+import { spansOf } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** What people mostly mean by a name. A kind that is not in the list comes last. */
 const usual: readonly EntityKind[] = [

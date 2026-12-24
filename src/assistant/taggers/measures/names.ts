@@ -5,7 +5,7 @@ import { rootOf } from '../../lexicon/roots.ts';
 import { bareProducts } from '../../lexicon/synonyms.ts';
 import { measureWords } from '../../lexicon/names.ts';
 import { linkingWords, smallWords } from '../../lexicon/words.ts';
-import { unique } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** A name as a set of words, for finding it in another order. */
 export interface LooseName {

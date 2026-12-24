@@ -3,7 +3,7 @@ import type { Calculation, Context, Coverage, SeriesView } from '../contract.ts'
 import { describeAbsence } from '../engine/index.ts';
 import { storedInputs } from './inputs.ts';
 import { listOf, capital } from './words.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /**
  * How many of the figures asked for are published, which ones are not and why, and how final they

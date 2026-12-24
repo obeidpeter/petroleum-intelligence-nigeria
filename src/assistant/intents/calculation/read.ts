@@ -11,7 +11,8 @@ import type {
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
-import { spansOf, tokensOf, hasWord, unique } from '../../taggers/span.ts';
+import { spansOf, tokensOf, hasWord } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { areListed, countWords, monthWords, refuted, settledView, unitWords } from '../claims.ts';
 
 /** One time in the question. */

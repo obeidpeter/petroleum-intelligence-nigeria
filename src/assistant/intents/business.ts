@@ -17,7 +17,8 @@ import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline, capital } from '../respond/words.ts';
 import { weak } from './confidence.ts';
-import { spansOf, namesOfKind, indexesOf, tokensOf, unique } from '../taggers/span.ts';
+import { spansOf, namesOfKind, indexesOf, tokensOf } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 import { readAmount } from '../taggers/units/read.ts';
 import { noQuery, prose } from '../respond/blocks.ts';
 

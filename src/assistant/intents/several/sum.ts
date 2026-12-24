@@ -2,7 +2,7 @@
 // data/balances/ have them. Everything else gets the separate figures and the reason.
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft } from '../../contract.ts';
-import { add, isPartOf, point, wholeOf } from '../../engine/index.ts';
+import { addUp, isPartOf, point, wholeOf } from '../../engine/index.ts';
 import { calcOf, prose } from '../../respond/blocks.ts';
 import { headline, textOf, capital } from '../../respond/words.ts';
 import {
@@ -45,7 +45,7 @@ export function together(request: Request, ctx: Context): Draft {
     operation: 'sum' as const,
   };
   const figures = figureBlocks(summaries);
-  const sum = whole && isAlike(parts) ? add(results) : undefined;
+  const sum = whole && isAlike(parts) ? addUp(results) : undefined;
   if (!whole || !sum || sum.value === null)
     return replyOf(parts, ctx, {
       ...reply,

@@ -151,12 +151,12 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'gas does nigeria flare: gas do we burn, gas does nigeria burn',
 
   // What people call the figures of the fuel market
-  ...['petrol', 'diesel'].flatMap((fuel) => [
-    `${fuel} consumed: ${fuel} used`,
-    `${fuel} does nigeria consume: ${fuel} does nigeria use, ${fuel} do nigerians use, ${fuel} do we use, ${fuel} do people use`,
-    `${fuel} do we have in stock: ${fuel} do we have left, ${fuel} are left, ${fuel} left, ${fuel} remain, ${fuel} is left, ${fuel} remains, ${fuel} stock left`,
-    `days of ${fuel} are in stock: days will ${fuel} last, days will our ${fuel} last, days will the ${fuel} last, days will the ${fuel} stock last`,
-    `how many days of ${fuel} are in stock: how long will ${fuel} last, how long will our ${fuel} last, how long will the ${fuel} last`,
+  ...['petrol', 'diesel'].flatMap((it) => [
+    `${it} consumed: ${it} used`,
+    `${it} does nigeria consume: ${it} does nigeria use, ${it} do nigerians use, ${it} do we use, ${it} do people use`,
+    `${it} do we have in stock: ${it} do we have left, ${it} are left, ${it} left, ${it} remain, ${it} is left, ${it} remains, ${it} stock left`,
+    `days of ${it} are in stock: days will ${it} last, days will our ${it} last, days will the ${it} last, days will the ${it} stock last`,
+    `how many days of ${it} are in stock: how long will ${it} last, how long will our ${it} last, how long will the ${it} last`,
   ]),
   'gas sold locally: gas sold in nigeria',
   'to power plants: do power plants get, do power plants use, do power plants receive',

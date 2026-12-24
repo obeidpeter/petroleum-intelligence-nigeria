@@ -37,7 +37,8 @@ import {
   sentencesOf,
   capital,
 } from '../../respond/words.ts';
-import { spansOf, indexesOf, hasWord, unique } from '../../taggers/span.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** A change that the question names, with every word of the question taken into account. */
 export interface ChangeAsked {

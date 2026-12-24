@@ -27,7 +27,7 @@ import {
 } from '../business.ts';
 import { certain, likely, possible, weak } from '../confidence.ts';
 import { penaltiesIn, search } from './passages.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (biz) => {
   const { open } = biz;

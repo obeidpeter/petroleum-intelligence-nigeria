@@ -1,7 +1,7 @@
 // Replies about a figure over time: everything between two months, the latest movement, and the
 // change of every month or the largest of these.
 import type { Draft, SeriesView } from '../../contract.ts';
-import { compare, latest, point, stepsOf, trend, type Step } from '../../engine/index.ts';
+import { compare, newest, point, stepsOf, trend, type Step } from '../../engine/index.ts';
 import { statsOf } from '../../respond/blocks.ts';
 import {
   changeBlocks,
@@ -16,7 +16,7 @@ import { changeText, fromTo, listOf } from '../../respond/words.ts';
 import { addMonths, formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type { PlanOf, Request } from './plan.ts';
 import { missingText, replyFor } from './say.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** The first and the last month, the highest and the lowest, and how often the figure rose. */
 export function overSpan(view: SeriesView, { months }: PlanOf<'span'>, request: Request): Draft {
@@ -56,7 +56,7 @@ export function present(view: SeriesView, _plan: PlanOf<'now'>, request: Request
   const others = unique([view.months.at(-2) ?? '', yearBefore]);
   const changes = others
     .filter((other) => view.points.has(other))
-    .map((other) => ({ other, change: compare(point(view, other), latest(view)) }));
+    .map((other) => ({ other, change: compare(point(view, other), newest(view)) }));
   const [first, second] = changes;
   if (!first)
     return missingText(view, request, { operation: 'trend', periods: [month], results: [whole] });

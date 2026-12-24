@@ -2,7 +2,8 @@
 // one thing before "biggest" is read as the highest month.
 import type { OperationValue } from '../../contract.ts';
 import type { Sentence } from '../sentence.ts';
-import { range, tokensOf, unique } from '../span.ts';
+import { range, tokensOf } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 import type { Item } from './scan.ts';
 import type { Kind } from './words.ts';
 

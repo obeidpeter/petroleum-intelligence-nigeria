@@ -1,7 +1,8 @@
 // Amounts in the business routes: official fees by size, class or category, the cost of a whole
 // route, and one cost of it. Every amount says what it is: a fee, our allowance, or a quote to ask
 // for. Where it depends on a choice that the question leaves open, all of them are shown.
-import { range, wordsOf, unique } from '../../taggers/span.ts';
+import { range, wordsOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { formatDate, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Cell, Draft } from '../../contract.ts';
 import { listOf, capital } from '../../respond/words.ts';

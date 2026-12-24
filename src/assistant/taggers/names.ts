@@ -1,6 +1,6 @@
 import type { Entry, Match, Question } from '../contract.ts';
 import { isCommonKind } from '../lexicon/index.ts';
-import { unique } from './span.ts';
+import { unique } from '../../shared/unique.ts';
 
 export interface NamedPlace<Kind extends Entry['kind']> {
   kind: Kind;

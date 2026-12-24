@@ -25,7 +25,7 @@ import {
   type Part,
 } from '../figures.ts';
 import { inWantedUnit, type Wanted } from '../wanted.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 type Name = 'mean' | 'sum' | 'max' | 'min';
 

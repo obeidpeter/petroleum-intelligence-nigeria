@@ -12,7 +12,7 @@ import type {
 import {
   collect,
   compare,
-  latest,
+  newest,
   max,
   min,
   monthsAskedFor,
@@ -37,7 +37,7 @@ import {
   type Part,
 } from '../figures.ts';
 import type { Request } from './read.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** What one calculation says about one measure. */
 interface Finding {
@@ -220,7 +220,7 @@ function endsOf(
     ) as [Calculation, Calculation];
   }
   const [first, last = view.latest] = [months[0], months.at(-1)];
-  if (last === undefined) return [latest(view), latest(view)];
+  if (last === undefined) return [newest(view), newest(view)];
   if (first === undefined || first === last)
     return [point(view, addMonths(last, against === 'year-before' ? -12 : -1)), point(view, last)];
   // The ends of "2026" are the first and the last month that are published.

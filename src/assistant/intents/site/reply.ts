@@ -3,7 +3,7 @@ import type { Context, Draft, DraftBlock, ParsedQuery, SeriesView } from '../../
 import { answerFrom, type Frame } from '../../respond/quote.ts';
 import type { Words } from '../subject-words.ts';
 import { prose } from '../../respond/blocks.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface SiteReply extends Omit<Frame, 'query'> {
   /** The words it understands besides those about the site. */

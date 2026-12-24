@@ -16,7 +16,7 @@ import {
 } from '../engine/index.ts';
 import { calcOf, prose } from './blocks.ts';
 import { changeText, figure, fromTo, listOf, textOf } from './words.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** A change with its words. That of a percentage is in points, so that nobody takes it for a share. */
 export const changeCalc = (label: string, text: string, change: Change): Block =>

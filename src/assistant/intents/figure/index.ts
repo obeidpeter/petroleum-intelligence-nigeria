@@ -12,7 +12,7 @@ import type {
   Span,
   TaggedQuestion,
 } from '../../contract.ts';
-import { latest, point, sumVolume } from '../../engine/index.ts';
+import { newest, point, sumVolume } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
 import {
@@ -172,7 +172,7 @@ function answer(view: SeriesView, { period, total }: Request, ctx: Context): Dra
     periods: month ? [month] : [],
     entities: [],
   };
-  const result = month ? point(view, month) : latest(view);
+  const result = month ? point(view, month) : newest(view);
   const [found] = result.points;
   if (!month || !found) return unpublished(view, month, query, result, ctx);
 

@@ -4,7 +4,7 @@ import { formatPeriods } from '../../shared/periods.ts';
 import type { Block, Calculation, Context, SeriesView } from '../contract.ts';
 import { storedInputs } from './inputs.ts';
 import { prose } from './blocks.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** More notes than this are not read by anybody. */
 const mostShown = 4;

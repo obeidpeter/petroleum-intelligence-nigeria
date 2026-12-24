@@ -3,7 +3,8 @@
 // over from which, and what a body does not do.
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { allPhrases } from '../../taggers/phrases.ts';
-import { range, spansOf, tokensOf, unique } from '../../taggers/span.ts';
+import { range, spansOf, tokensOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import { firstUnderstood, saidIn, smallWords } from '../subject-words.ts';
 import { certain } from '../confidence.ts';
 import { activities } from './duties.ts';

@@ -2,7 +2,7 @@
 // text is, and the words that ask for it. The first topic that fits and leaves no word out replies.
 import type { Context } from '../../contract.ts';
 import { fromQuotes, quotes } from '../../respond/quote.ts';
-import { latest } from '../../engine/index.ts';
+import { newest } from '../../engine/index.ts';
 import { listOf, nameInText } from '../../respond/words.ts';
 import { fitsTo, type Cue, type Said } from '../subject-words.ts';
 import { asView, siteBlock, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
@@ -226,7 +226,7 @@ function figureOf(id: string | undefined, { measures }: Context): Partial<SiteRe
   const { measure, latest: month } = view;
   return {
     query: { measures: [measure.id], periods: [month] },
-    results: [latest(view)],
+    results: [newest(view)],
     links: [{ label: `See ${nameInText(measure)}`, to: `explore/${measure.id}` }],
   };
 }

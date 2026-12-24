@@ -11,7 +11,8 @@ import type {
 } from '../contract.ts';
 import { linksToNamed } from '../respond/links.ts';
 import { listOf, nameInText, noFigureFor, questionFor } from '../respond/words.ts';
-import { spansOf, surfaceOf, indexesOf, tokensOf, unique } from '../taggers/span.ts';
+import { spansOf, surfaceOf, indexesOf, tokensOf } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 import { noQuery, prose } from '../respond/blocks.ts';
 

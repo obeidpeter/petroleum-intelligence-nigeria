@@ -9,7 +9,7 @@
 //   X  time that cannot be read                                          J  one or two with a word
 //                                                                           before: "since June"
 //
-// The patterns are regular expressions with short forms, see `read`.
+// The patterns are regular expressions with short forms, see `like`.
 import { partOf, type Item, type Rule, type Today } from './line.ts';
 import { lastOf, nameMonths, unread } from './months.ts';
 
@@ -17,7 +17,7 @@ import { lastOf, nameMonths, unread } from './months.ts';
  * `#` is a number, `{a|b}` a group whose text the rule gets, and `(a|b)` one that it does not get. A
  * space also fits a hyphen and "the", and `_` also a comma and a slash.
  */
-const read = (pattern: string, make: Rule[1]): Rule => {
+const like = (pattern: string, make: Rule[1]): Rule => {
   const source = pattern
     .replace(/\((?!\?)/g, '(?:')
     .replace(/[{}]/g, (sign) => (sign === '{' ? '(' : ')'))
@@ -149,21 +149,21 @@ export const rules: readonly Rule[] = [
   // ----- Words that other rules need
 
   // "Hello June" is a person.
-  read(`(?<=\\b(hello|hi|hey|dear|thanks|m[rs]s?|name is) )${aMonth}`, () => '-'),
+  like(`(?<=\\b(hello|hi|hey|dear|thanks|m[rs]s?|name is) )${aMonth}`, () => '-'),
   // One word for each side of a time.
-  read('(starting|beginning)( from)?', () => 'since'),
-  read('(up )?(until|till)|up to(?! date)|through', () => 'until'),
-  read('prior to', () => 'before'),
-  read('(throughout|over|within|across)(?! N)', () => 'during'),
+  like('(starting|beginning)( from)?', () => 'since'),
+  like('(up )?(until|till)|up to(?! date)|through', () => 'until'),
+  like('prior to', () => 'before'),
+  like('(throughout|over|within|across)(?! N)', () => 'during'),
   // "Oil apart from June" is not about the time from June on.
-  read('(apart|aside) from', () => 'without'),
+  like('(apart|aside) from', () => 'without'),
   // "May" and "march" are months next to a date and after words like "in".
-  read(
+  like(
     `(may|march)(?=_'?[YNO]?\\d|_${closeBy}(in )?(${aDate}|(may|march)_Y#))|(?<=\\b(except|excluding|without|months? but) )(may|march)|(?<=\\b(in|for|of|since|until|by|from|between|during|before|after|last|this|next|early|late|versus|against|with|than) |${aDate}_${closeBy}|(from|between|${aDate})_.* (to|until|and) )(may|march)(?!${isVerb})`,
     monthNamed,
   ),
   // "Oil production in May" without "in": at an end, or right before what is measured.
-  read(
+  like(
     `(?<={\\w*}[\\s-]?)(may|march)(?!${isVerb}|.* (be|have) )(?=([\\s-]{\\w+})?)`,
     (match, { isFigure }) => {
       const [, before = '', after] = match;
@@ -171,39 +171,39 @@ export const rules: readonly Rule[] = [
       return isMonth ? monthNamed(match) : undefined;
     },
   ),
-  read('(Y# )?(year to date|ytd)( Y#)?', ([text], today) =>
+  like('(Y# )?(year to date|ytd)( Y#)?', ([text], today) =>
     yearIn(text, today) === yearIn('', today) ? soFar(today) : lost,
   ),
-  read('(most )?up to date', theLatest),
+  like('(most )?up to date', theLatest),
   // "This year, how much oil so far?" says the same thing in two places.
-  read('so far|this year', ({ input }, today) =>
+  like('so far|this year', ({ input }, today) =>
     /so far/.test(input) && /this year/.test(input) ? soFar(today) : undefined,
   ),
-  read('so far|(to|until) (date|present|now|today)', () => ({ ...allMonths, text: 'F' })),
-  read('(a )?couple( of)?', () => 'N2'),
-  read('start of Y#(?=_(until|till|to|up)_)', ([text], today) => ({
+  like('so far|(to|until) (date|present|now|today)', () => ({ ...allMonths, text: 'F' })),
+  like('(a )?couple( of)?', () => 'N2'),
+  like('start of Y#(?=_(until|till|to|up)_)', ([text], today) => ({
     text: 'D',
     first: yearIn(text, today),
     length: 1,
   })),
   // "Since the start of 2026" and "until the end of June" are exact.
-  read('(since|from) (start|since) of|(until|to) end of', ([text]) => /^\w+/.exec(text)?.[0]),
+  like('(since|from) (start|since) of|(until|to) end of', ([text]) => /^\w+/.exec(text)?.[0]),
 
   // ----- Dates, days and weeks
 
-  read('Y#/Y#', () => lost),
-  read('{N#[-/]}?N#[-/]Y#|Y#[-/]N#{[-/]N#}?', ([text, ...isDay], today) => {
+  like('Y#/Y#', () => lost),
+  like('{N#[-/]}?N#[-/]Y#|Y#[-/]N#{[-/]N#}?', ([text, ...isDay], today) => {
     const index = Number(/N(\d+)/.exec(text)?.[1]) - 1;
     const first = index + yearIn(text, today);
     if (isDay.some(Boolean)) return finer(/^Y/.test(text) ? first : 0);
     return index < 0 || index > 11 ? lost : { text: 'D', first, length: 1 };
   }),
-  read(`{${aMonth}}-N{[23]\\d}`, ([, own, digits]) => `${own} Y20${digits}`),
-  read(
+  like(`{${aMonth}}-N{[23]\\d}`, ([, own, digits]) => `${own} Y20${digits}`),
+  like(
     `((O#|last|final) (N# )?(day|week(end)?|half|part) of|${edge}|(\\w+day_)?[NO]#( of)?) ${aMonth}(_${itsYear})?|${aMonth} [NO]#(?! year)(_Y#)?`,
     dayIn,
   ),
-  read(
+  like(
     `(last|past|previous|next|coming|following) N# (day|week(end)?)|N# (day|week) (ago|back|earlier|later)|((last|this|next|past|every) )?(${weekday}|weekend|week)|today|tomorrow|weekly`,
     () => finer(),
   ),
@@ -211,13 +211,13 @@ export const rules: readonly Rule[] = [
   // ----- Months, quarters and halves
 
   // "The first and third quarter".
-  read(
+  like(
     'O{#}( {quarter|half}( year)?|(?=(_(and |or )?O#)* {quarter|half}))',
     ([, place, own, other]) => partOf(amountIn((own ?? other) as string).size, Number(place)),
   ),
-  read('(quarter|q) N{[1-4]}', ([, place]) => partOf(3, Number(place))),
+  like('(quarter|q) N{[1-4]}', ([, place]) => partOf(3, Number(place))),
   // "The first six months", "the last quarter of 2025", "the first month of the year".
-  read(
+  like(
     `O1 N# (month|quarter)|(O#|last|final) (N# )?(month|quarter|half)(?= ${itsYear})`,
     ([text]) => {
       const { number, size, length } = amountIn(text);
@@ -228,11 +228,11 @@ export const rules: readonly Rule[] = [
         : partOf(size, Number(place ?? 12 / size));
     },
   ),
-  read(
+  like(
     `(${notAsked}month (of )?)?${aPart}( month)?_${itsYear}|${aYear}_((in|for) )?${aPart}(?!_${itsYear})`,
     dated,
   ),
-  read(
+  like(
     `({this|last|past|previous|next} |${notAsked}month (of )?)?${aPart}( month(?! (on|by|during|before|after)))?`,
     ([text, lead], today) => {
       const own = partIn(text);
@@ -247,8 +247,8 @@ export const rules: readonly Rule[] = [
 
   // ----- Times that are counted from another
 
-  read('(?<=\\b(in|during) the )last year', () => lastMonths(12)),
-  read(
+  like('(?<=\\b(in|during) the )last year', () => lastMonths(12)),
+  like(
     `({this|same} time|(same|corresponding|equivalent) (month|period|quarter|half|time)( of| in| from)?) ((last|${prior}) year|(a |N1 )?year (ago|earlier|before|prior)|(year )?{${aYear}})`,
     ([, isNow, own], today) => ({
       text: 'S',
@@ -257,7 +257,7 @@ export const rules: readonly Rule[] = [
       ...(isNow && { alone: calendar(today, 1, -12) }),
     }),
   ),
-  read(
+  like(
     // "Does a licence last 5 years" asks how long.
     `(?<!\\b(licen[cs]e|permit|lease|approval|certificate|it|they)s? )((month|quarter) before last|{last|past|latest|most recent|last last|this|current|next|${prior}|following|recent|coming} ((N#|{few|several|recent}) )?(month|quarter|half|year|decade))`,
     ([text, lead = '', isVague], today) => {
@@ -284,14 +284,14 @@ export const rules: readonly Rule[] = [
       return number || /^(last|past)$/.test(lead) ? calendar(today, 1, -1) : undefined;
     },
   ),
-  read(
+  like(
     `(same|those|these|both)( N#)? ${aUnit}|same (period|time)|(?<=\\bthe )${anAmount}(?! (before|after|prior|earlier|later|ago|back|end|of))`,
     ([text], { hasMeasure }) => {
       const { number, count, size } = amountIn(text.replace('both', 'N2'));
       return hasMeasure ? { text: 'B', size, by: number ? count : 0 } : undefined;
     },
   ),
-  read(
+  like(
     `${notAsked}((N#|an?) ${aUnit} (ago|back)|((N#|an?) )?${aUnit} {before|earlier|prior|previously|after|later|afterwards}(?=[,;]|$| (${joint}|${comparing})\\b| (for|in|of) {\\w+}))`,
     ([text, side, next], today) => {
       // "June and the month before for crude oil", but not "the month before in June".
@@ -304,14 +304,14 @@ export const rules: readonly Rule[] = [
       return { text: 'S', by: /^[al]/.test(side) ? length : -length, size };
     },
   ),
-  read(`${notAsked}${anAmount}`, (_, { hasMeasure }) => (hasMeasure ? lost : undefined)),
+  like(`${notAsked}${anAmount}`, (_, { hasMeasure }) => (hasMeasure ? lost : undefined)),
 
   // ----- Years, and the latest month
 
   // It runs from October to September.
-  read(`gas year( ${aYear})?`, () => lost),
+  like(`gas year( ${aYear})?`, () => lost),
   // "The year with the highest output" is no year yet.
-  read(
+  like(
     `((whole|full|entire|all|calendar|fiscal|financial|fy)( of)?( month)?( of| in)? )?(year )?${aYear}`,
     ([text], today) => ({
       text: 'W',
@@ -322,7 +322,7 @@ export const rules: readonly Rule[] = [
     }),
   ),
   // "2024 for the whole year" says the same year twice. Alone, it is the present one.
-  read(
+  like(
     '(whole|full|entire|all) year|(?<=\\b(in|for|of|since) the )year(?=[,;]|$| F)',
     ([text], today, _, line) => {
       const { first = today.now } = line.findLast((item) => /^[WD]$/.test(item.text)) ?? {};
@@ -330,15 +330,15 @@ export const rules: readonly Rule[] = [
       return { ...own, isWhole: text !== 'year' };
     },
   ),
-  read(
+  like(
     '{all month|on records?|all time|during (time|year)|(whole|entire) period|since records \\w+}|ever|(in )?history|historic(al)?',
     ([, isClear], { hasMeasure }) => (isClear || hasMeasure ? allMonths : undefined),
   ),
-  read(
+  like(
     `((latest|most recent)( ${orKnown})?|last (${orKnown}|figure|number|value|reading))( month)?|newest|recent|current(ly)?|presently|(right )?now|nowadays|at (present|(this )?moment)`,
     theLatest,
   ),
-  read(
+  like(
     `(${edge}|([ABX]|month|quarter|year) (before|after|to|until|ended|ending)) [PDWT]|since then`,
     () => lost,
   ),
@@ -346,12 +346,12 @@ export const rules: readonly Rule[] = [
   // ----- Two times, and one side of a time
 
   // "So far in 2025" says nothing, and "2025 to date" goes on in 2026.
-  read('F( (in|of|for))? W|((since|from) )?W F', ([text], today, items) => {
+  like('F( (in|of|for))? W|((since|from) )?W F', ([text], today, items) => {
     const year = items.find((item) => item.text === 'W')?.first;
     if (year === yearIn('', today)) return soFar(today);
     return text[0] === 'F' ? lost : joining(undefined, items, true);
   }),
-  read(
+  like(
     `${opener}?[PDWTX](-| {to|until|reach|down to|and} )[PDWTXVS]`,
     ({ 1: start, 2: sign, index, input }, _, items) => {
       // "Compare June to August" and "the difference between June and August" are about two months,
@@ -364,11 +364,11 @@ export const rules: readonly Rule[] = [
         : joining(start, items);
     },
   ),
-  read(`${opener}?[PDWT]( F| onwards?)`, ([, start], _, items) => joining(start, items, true)),
-  read(`${opener}[PDWTXVASB]`, ([, start], _, items) => joining(start, items)),
+  like(`${opener}?[PDWT]( F| onwards?)`, ([, start], _, items) => joining(start, items, true)),
+  like(`${opener}[PDWTXVASB]`, ([, start], _, items) => joining(start, items)),
   // What is left of time. Words that also mean other things are left to the count of the words:
   // "first gas", "oil production before the war". "AGO" is diesel.
-  read(
+  like(
     'q\\d|h\\d|\\dq|#s|season|since|recently|previously|upcoming|future|(?<=\\b(long|day|week|month|year) )ago',
     () => lost,
   ),

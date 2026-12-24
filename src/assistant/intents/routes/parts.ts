@@ -1,5 +1,6 @@
 // The parts of one route: how to start, the permits in order, how long they last, and the steps.
-import { wordsOf, unique } from '../../taggers/span.ts';
+import { wordsOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import type { Draft, Operation } from '../../contract.ts';
 import { listOf, lowerFirst, capital } from '../../respond/words.ts';
 import { formatMoneyRange } from '../../../shared/format.ts';

@@ -5,7 +5,7 @@ import { oncePer } from '../../../shared/once.ts';
 import type { SiteData } from '../../../shared/types.ts';
 import type { Draft } from '../../contract.ts';
 import { conceptsIn, namedIn, sentencesIn, type Route } from '../business.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 type Cites = NonNullable<Draft['cites']>;
 

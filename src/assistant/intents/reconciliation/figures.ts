@@ -6,7 +6,7 @@ import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import { isWithin } from '../../../shared/tolerance.ts';
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
-import { add, point, viewIn } from '../../engine/index.ts';
+import { addUp, point, viewIn } from '../../engine/index.ts';
 import { monthsTable, statOf, prose } from '../../respond/blocks.ts';
 import { figure, listOf, textOf, capital } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
@@ -152,7 +152,7 @@ export function balance(
   if (!whole || !month) return null;
   const absent = views.find(({ points }) => !points.has(month));
   if (absent) return withoutFigure(absent, month);
-  const sum = add(others.map((view) => point(view, month)));
+  const sum = addUp(others.map((view) => point(view, month)));
   const given = point(whole, month);
   const [a, b] = [sum.value ?? 0, given.value ?? 0];
   const { absolute = 0, relative = 0 } = tolerance;

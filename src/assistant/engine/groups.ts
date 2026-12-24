@@ -1,9 +1,9 @@
 // Several months as one figure, and months put together into quarters or years.
 import { quarterOf } from '../../shared/periods.ts';
 import type { Calculation, Context, PeriodValue, SeriesView } from '../contract.ts';
-import { mean, share, sumVolume } from './calculate.ts';
+import { mean, shareIn, sumVolume } from './calculate.ts';
 import { totalIn } from './units.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** A quarter, a year, or any other time with a name. */
 export interface Group {
@@ -49,7 +49,7 @@ export function overall(
   const simple = mean(view, months);
   if (how || formula?.kind !== 'share') return simple;
   const [part, whole] = [measures.get(formula.part), measures.get(formula.whole)];
-  const { value, digits, notes } = part && whole ? share(part, whole, simple.used) : simple;
+  const { value, digits, notes } = part && whole ? shareIn(part, whole, simple.used) : simple;
   return { ...simple, value, digits, notes };
 }
 

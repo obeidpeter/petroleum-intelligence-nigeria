@@ -3,7 +3,8 @@
 import type { Context, Question } from '../../contract.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { costing } from '../judgement.ts';
-import { range, unique } from '../span.ts';
+import { range } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 import type { Reading, Words } from './index.ts';
 import type { MeasureNames } from './names.ts';
 

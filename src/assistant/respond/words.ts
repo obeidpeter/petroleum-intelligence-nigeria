@@ -7,7 +7,7 @@ import { monthsAskedFor, type Change, type Group } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
 import { isActivity } from '../lexicon/roots.ts';
 import { quantityWords } from '../lexicon/words.ts';
-import { unique } from '../taggers/span.ts';
+import { unique } from '../../shared/unique.ts';
 
 /** "a", "a and b", "a, b and c", and "oil and condensate, and gas". */
 export function listOf(items: readonly string[], joint = 'and'): string {

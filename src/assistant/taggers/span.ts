@@ -74,8 +74,6 @@ export const tokensOf = <T = number>(spans: readonly { tokens: readonly T[] }[])
 export const indexesOf = (tokens: readonly { index: number }[]): number[] =>
   tokens.map(({ index }) => index);
 
-export const unique = <Item>(items?: Iterable<Item>): Item[] => [...new Set(items)];
-
 export const hasWord = (tokens: readonly { text: string }[], pattern: RegExp): boolean =>
   tokens.some(({ text }) => pattern.test(text));
 

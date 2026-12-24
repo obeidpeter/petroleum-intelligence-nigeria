@@ -10,7 +10,8 @@ import { otherNames } from '../../lexicon/common-words.ts';
 import { splitName } from '../../lexicon/names.ts';
 import { smallWords, timeWords } from '../../lexicon/words.ts';
 import placeTag from '../places/index.ts';
-import { range, unique } from '../span.ts';
+import { range } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 export interface Sentence {
   text: string;

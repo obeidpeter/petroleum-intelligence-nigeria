@@ -1,7 +1,7 @@
 // Two official figures for the same thing: both, why they differ, and which one this site uses.
 import { monthNames } from '../../../shared/periods.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
-import { latest, mean, point, sumVolume } from '../../engine/index.ts';
+import { newest, mean, point, sumVolume } from '../../engine/index.ts';
 import { monthsTable, statOf, prose } from '../../respond/blocks.ts';
 import { figure, listOf, textOf, capital } from '../../respond/words.ts';
 import {
@@ -66,7 +66,7 @@ export function differ(asked: Differing, ctx: Context): Draft {
     ? point(view, time)
     : time
       ? (isVolume ? sumVolume : mean)(view, months)
-      : latest(view);
+      : newest(view);
   const [own, other] = pairOf(view, time, ctx);
   const both = [own, other].map((value) => figure(value ?? 0, measure.unit, 2));
   const share = own && other ? (own / other - 1) * 100 : undefined;

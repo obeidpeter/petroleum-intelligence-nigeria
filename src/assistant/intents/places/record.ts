@@ -19,7 +19,7 @@ import {
   type Plan,
 } from './facts.ts';
 import { requests, readRequest, type Facet, type Request } from './request.ts';
-import { unique } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** What one record says to one part of a question. */
 interface Reply {

@@ -2,7 +2,8 @@
 // two side by side, and what the costs on this site are based on. A question about one route is
 // answered by routes/, fees/ and rules/.
 import type { Draft } from '../../contract.ts';
-import { spansOf, unique } from '../../taggers/span.ts';
+import { spansOf } from '../../taggers/span.ts';
+import { unique } from '../../../shared/unique.ts';
 import {
   asksForAmount,
   has,
