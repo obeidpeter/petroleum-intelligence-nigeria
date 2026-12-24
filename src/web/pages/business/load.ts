@@ -182,7 +182,7 @@ function datesOf(site: Site, { dates = [] }: Route, today: string) {
   const items = dates.map((id) => {
     const event = site.get('calendar', id);
     const [next] = nextDates(event, today, 1);
-    return { day: next?.date ?? '9', item: datedItem(site, event, next) };
+    return { day: next?.date ?? '9', item: datedItem(site, event, next, today) };
   });
   return items.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).map(({ item }) => item);
 }

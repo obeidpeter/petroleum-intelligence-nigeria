@@ -1,0 +1,15 @@
+{
+  "id": "gross-gas-production",
+  "term": "Gross gas production",
+  "aliases": ["gross gas", "gross production of gas", "total gas production"],
+  "category": "gas",
+  "definition": "All gas that comes out of the wells, before any of it is used, sold or flared. In the NUPRC table it is associated and non-associated gas together.",
+  "example": "In June 2026 it was 245,755.71 MMSCF.",
+  "related": ["associated-gas", "non-associated-gas", "gas-utilisation", "gas-flaring"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    }
+  ]
+}

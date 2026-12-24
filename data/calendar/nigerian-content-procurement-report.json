@@ -2,9 +2,13 @@
   "id": "nigerian-content-procurement-report",
   "title": "Nigerian content: contracts awarded in the last quarter",
   "kind": "filing",
+  "quarterly": {
+    "day": 30
+  },
   "deadline": "by",
   "rule": "Within 30 days of the end of each quarter",
   "appliesTo": "Operators",
+  "guide": ["pia-nigerian-content"],
   "certainty": "confirmed",
   "text": "Operators send the Nigerian Content Development and Monitoring Board a list of the contracts, subcontracts and purchase orders above US$1,000,000 that were awarded in the quarter before. The Board can set another limit.",
   "cites": [

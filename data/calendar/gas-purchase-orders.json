@@ -5,6 +5,7 @@
   "yearly": "02-01",
   "deadline": "before",
   "appliesTo": "Lessees",
+  "guide": ["pia-domestic-gas-delivery"],
   "certainty": "confirmed",
   "text": "Lessees submit their existing and additional gas purchase orders and sales agreements. The regulation says “before” 1 February, so the last safe day is 31 January.",
   "cites": [

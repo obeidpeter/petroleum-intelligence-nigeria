@@ -8,7 +8,6 @@ import { readQuery } from '../../lib/query.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 import { linkTerms } from '../../lib/term-links.ts';
 import { toTitle } from '../../lib/text.ts';
-import { topicDates } from '../../lib/topic-dates.ts';
 import { CalendarPage, type CalendarProps, type Entry, type Month } from './calendar.tsx';
 import { filters, kinds } from './parameters.ts';
 
@@ -16,6 +15,8 @@ type Event = RecordOf<'calendar'>;
 
 /** How many dates stand in the short list at the top. */
 const nextOnes = 6;
+
+const oftenNames = { monthly: 'Every month', quarterly: 'Every quarter' } as const;
 
 function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
   const { values, notices } = readQuery(query, filters);
@@ -65,9 +66,17 @@ function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
       ...{ id, first: event.id, important: event.date !== undefined },
     })),
     months: [...months.values()],
-    monthly: first
-      .filter(({ event }) => event.monthly)
-      .map(({ event: { id, title } }) => ({ id, title })),
+    often: (['monthly', 'quarterly'] as const).flatMap((often) => {
+      const own = first.filter(({ event }) => event[often]);
+      return own.length
+        ? [
+            {
+              term: oftenNames[often],
+              events: own.map(({ event: { id, title } }) => ({ id, title })),
+            },
+          ]
+        : [];
+    }),
     later: later.map((event) => toEntry(event, nextDates(event, today)[0])),
     rules: rules.map((event) => toEntry(event)),
     passed: passed.map((event) => toEntry(event, nextDates(event, '')[0])),
@@ -104,7 +113,7 @@ function entryMaker(site: Site, inOrder: readonly Event[], today: string) {
   );
   const textOf = new Map(inOrder.map(({ id }, index) => [id, texts[index]]));
   return (event: Event, when?: EventDate): Entry => {
-    const topics = topicDates(site).topics.get(event.id) ?? [];
+    const topics = (event.guide ?? []).map((id) => site.get('guide', id));
     const tables = new Set((event.fees ?? []).map(({ table }) => `fees/${table}`));
     return {
       ...datedItem(site, event, when, today),
@@ -115,7 +124,7 @@ function entryMaker(site: Site, inOrder: readonly Event[], today: string) {
         ...topics.map(({ id, title }) => ({ to: `guide/${id}`, label: `Guide: ${title}` })),
         ...[...tables].map((to) => ({ to, label: linkLabel(site, to) })),
       ],
-      ...(when
+      ...(when && when.lastSafeDay >= today
         ? { file: { href: calendarFiles.ofEvent(event.id), label: 'Add to your calendar' } }
         : {}),
     };

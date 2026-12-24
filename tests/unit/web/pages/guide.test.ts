@@ -4,9 +4,7 @@ import test from 'node:test';
 import { hasDate, nextDates } from '../../../../src/shared/calendar.ts';
 import { formatDate, formatLocator, formatMoney } from '../../../../src/shared/format.ts';
 import { linkAddress } from '../../../../src/shared/links.ts';
-import { makeSite } from '../../../../src/web/lib/site.ts';
 import { firstSentence } from '../../../../src/web/lib/text.ts';
-import { topicDates } from '../../../../src/web/lib/topic-dates.ts';
 import { openSite, type Page } from '../site.ts';
 
 const site = await openSite();
@@ -155,12 +153,13 @@ test('a topic with fees has the amount of each, when they began, and a link to t
 });
 
 test('a topic has the next day of each date under its rules, and those without a day at the end', () => {
-  const { events } = topicDates(makeSite(site.data));
-  assert.ok(events.size > 5);
+  const { calendar } = site.data;
+  assert.ok(calendar.filter(({ guide = [] }) => guide.length).length > calendar.length / 2);
   for (const { id } of topics) {
     const page = pageOf(id);
-    const expected = (events.get(id) ?? []).filter(
-      (event) => !hasDate(event) || nextDates(event, site.today).length,
+    const expected = calendar.filter(
+      (event) =>
+        event.guide?.includes(id) && (!hasDate(event) || nextDates(event, site.today).length),
     );
     const shown = page.all('#dates .dated-list > li');
     assert.deepEqual(
@@ -177,18 +176,14 @@ test('a topic has the next day of each date under its rules, and those without a
 });
 
 test('a date that is over leaves the topic', async () => {
-  const { topics: byEvent } = topicDates(makeSite(site.data));
-  const event = site.data.calendar.find(({ id, date }) => date && byEvent.get(id)?.length);
-  const topic = event && byEvent.get(event.id)?.[0];
-  assert.ok(event?.date && topic);
+  const event = site.data.calendar.find(({ date, guide }) => date && guide);
+  const topic = event?.guide?.[0];
+  assert.ok(event && topic);
   const day = nextDates(event, '')[0]?.lastSafeDay ?? '';
   const onTheDay = await openSite({ today: day });
-  assert.match(
-    (await onTheDay.open(`/guide/${topic.id}`)).text(`#dates #${event.id}`),
-    / ?[Tt]oday/,
-  );
+  assert.match((await onTheDay.open(`/guide/${topic}`)).text(`#dates #${event.id}`), / ?[Tt]oday/);
   const later = await openSite({ today: `${Number(day.slice(0, 4)) + 1}${day.slice(4)}` });
-  assert.deepEqual((await later.open(`/guide/${topic.id}`)).all(`#${event.id}`), []);
+  assert.deepEqual((await later.open(`/guide/${topic}`)).all(`#${event.id}`), []);
 });
 
 test('a figure beside a topic has its month, its status and its source', () => {

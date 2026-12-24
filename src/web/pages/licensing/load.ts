@@ -62,7 +62,7 @@ export interface LicensingProps {
   warnings: readonly { place: string; text: string }[];
   ahead: readonly DatedItem[];
   over: readonly DatedItem[];
-  /** Dates of the licensing rules that belong to no round. */
+  /** Other dates about licensing, which do not belong to this round. */
   otherDates: readonly DatedItem[];
   parts: readonly Part[];
   blocks: {
@@ -91,7 +91,7 @@ export type PartId = string;
 
 /** What a reader can do as long as it is not too late, and the parts that matter for it. */
 const partsFor: Readonly<Record<Task, readonly PartId[]>> = {
-  apply: ['timetable', 'eligibility'],
+  apply: ['timetable', 'eligibility', 'blocks'],
   bid: ['bids', 'fees'],
 };
 
@@ -144,9 +144,7 @@ export function load({ site, query, today }: PageRequest): LicensingProps {
     over: round.over.map(toItem),
     otherDates: datedItems(
       site,
-      site.calendar.filter(
-        ({ id, kind }) => kind === 'licensing' && !/^licensing-round-\d{4}-/.test(id),
-      ),
+      site.calendar.filter((event) => event.kind === 'licensing' && event.round !== newest),
       { from: today },
     ),
     parts,
@@ -207,28 +205,11 @@ function sectionsOf(site: Site): Section[] {
  */
 const saysTheyDiffer = /\bdiffers?\b|\bnot (?:fully )?agree\b|\bexplanatory notes say\b/;
 
-/** What the documents say differently, in a few words. */
-const subjects: readonly (readonly [RegExp, string])[] = [
-  [/\bon the committed funding\b/, 'how much funding an applicant has to show'],
-  [
-    /\bfunding counts for each category or for each block\b/,
-    'whether the funding counts for each category or for each block',
-  ],
-  [
-    /\bhow many applicants one partner may support\b/,
-    'how many applicants one technical partner may support',
-  ],
-  [
-    /\bcannot be changed after it is sent\b/,
-    'whether an application can be changed after it is sent',
-  ],
-];
-
-/** Those words. A difference that nobody has named yet has the sentence that tells of it. */
-const subjectOf = (text: string): string =>
-  subjects.find(([pattern]) => pattern.test(text))?.[1] ??
-  text.split(/(?<=\.) /).find((sentence) => saysTheyDiffer.test(sentence)) ??
-  firstSentence(text);
+/** What they differ on, which the first sentence of such a paragraph names. */
+function subjectOf(text: string): string {
+  const sentence = firstSentence(text);
+  return /\b(?:differ|agree) on (.+)\.$/.exec(sentence)?.[1] ?? sentence;
+}
 
 /** The id of such a paragraph on this page, or undefined for any other. */
 const placeOf = (section: Section, index: number): string | undefined =>

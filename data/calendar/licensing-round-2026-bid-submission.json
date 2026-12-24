@@ -6,6 +6,9 @@
   "endDate": "2027-04-15",
   "deadline": "on",
   "appliesTo": "Prequalified applicants",
+  "guide": ["licensing-round-timetable", "licensing-round-bids"],
+  "round": "2026",
+  "task": "bid",
   "certainty": "expected",
   "text": "Prequalified applicants can lease data, evaluate it and submit bids in this period. The last day is 15 April 2027. The guidelines set the closing time at 4.30 p.m. West Africa Time, on a day that NUPRC confirms on the portal. NUPRC must have received the bid fees and the proof of payment by that day, or the bid is invalid. Proof of the data lease goes with the bid, and proof that the competent person’s report was bought where NUPRC offers one. NUPRC can change the timetable.",
   "cites": [

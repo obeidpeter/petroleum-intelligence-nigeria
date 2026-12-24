@@ -5,6 +5,7 @@
   "deadline": "by",
   "rule": "Within 14 days of each bulk sale",
   "appliesTo": "Wholesale suppliers of petroleum products",
+  "guide": ["pia-fuel-supply-and-retail"],
   "certainty": "confirmed",
   "text": "The supplier gives NMDPRA the details of the sale and, where it applies, its own costs of producing or supplying the product.",
   "cites": [

@@ -6,6 +6,7 @@
   "deadline": "by",
   "rule": "In the last quarter of each calendar year",
   "appliesTo": "Midstream and downstream licence and permit holders",
+  "guide": ["pia-environment"],
   "certainty": "confirmed",
   "text": "Licence and permit holders submit their current spill or release contingency plan to NMDPRA for review between 1 October and this date.",
   "cites": [

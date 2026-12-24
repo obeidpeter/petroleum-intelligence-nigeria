@@ -49,13 +49,24 @@ function daysOf(entry: Entry, lastYear: number): string[] {
   ) as Record<string, string | undefined>;
   const numbers = (name: string) => rule[name]?.split(',').map(Number);
   if (!rule['FREQ']) return [start];
+  const years = Array.from(
+    { length: lastYear - Number(start.slice(0, 4)) + 1 },
+    (_, index) => Number(start.slice(0, 4)) + index,
+  );
+  const dayOfYear = numbers('BYYEARDAY')?.[0];
+  if (dayOfYear !== undefined)
+    return years
+      .map((year) =>
+        dayOfYear > 0 ? move(`${year}-01-01`, dayOfYear - 1) : move(`${year + 1}-01-01`, dayOfYear),
+      )
+      .filter((day) => day >= start);
   const months =
     numbers('BYMONTH') ??
     (rule['FREQ'] === 'YEARLY'
       ? [Number(start.slice(5, 7))]
       : Array.from({ length: 12 }, (_, index) => index + 1));
   const days: string[] = [];
-  for (let year = Number(start.slice(0, 4)); year <= lastYear; year++)
+  for (const year of years)
     for (const month of months) {
       const length = new Date(Date.UTC(year, month, 0)).getUTCDate();
       const found = (numbers('BYMONTHDAY') ?? [Number(start.slice(8))])
@@ -80,7 +91,7 @@ function assertSameDays(event: Entity.Event, entries: readonly Entry[]) {
   const lastYear = Number((event.date ?? event.reviewedOn).slice(0, 4)) + 9;
   assert.deepEqual(
     entries.flatMap((entry) => daysOf(entry, lastYear)).sort(),
-    nextDates(event, from, event.monthly ? 130 : 12)
+    nextDates(event, from, event.monthly ? 130 : event.quarterly ? 44 : 12)
       .filter(({ lastSafeDay }) => lastSafeDay <= `${lastYear}-12-31`)
       .map(({ date, endDate, lastSafeDay }) => (endDate ? date : lastSafeDay)),
     event.id,
@@ -174,7 +185,7 @@ test('an entry says what it is about, whom it concerns and where that is written
 
 const [sample] = data.calendar.filter(({ yearly }) => yearly);
 assert.ok(sample);
-const timings = ['date', 'endDate', 'yearly', 'monthly'];
+const timings = ['date', 'endDate', 'yearly', 'quarterly', 'monthly'];
 const undated = Object.fromEntries(
   Object.entries(sample).filter(([key]) => !timings.includes(key)),
 );
@@ -185,7 +196,7 @@ const makeEntries = (timing: Partial<Entity.Event>) => {
 };
 const deadlines = ['on', 'by', 'before'] as const;
 
-test('every day of a month and every edge of a year comes round on the right day', () => {
+test('every day of a month and every edge of a quarter and a year comes round on the right day', () => {
   // Reviewed at the turn of a year, in a leap year, and on the last days of February.
   for (const reviewedOn of ['2026-12-31', '2027-01-01', '2028-02-28', '2028-02-29', '2027-03-30'])
     for (const deadline of deadlines) {
@@ -205,6 +216,15 @@ test('every day of a month and every edge of a year comes round on the right day
       ]) {
         const { event, entries } = makeEntries({ reviewedOn, deadline, yearly });
         assertSameDays({ ...event, id: `${deadline} ${yearly}, from ${reviewedOn}` }, entries);
+      }
+      for (const day of [1, 2, 59, 60, 61, 90, 364, 365]) {
+        const { event, entries } = makeEntries({ reviewedOn, deadline, yearly: { day } });
+        assertSameDays({ ...event, id: `${deadline} day ${day}, from ${reviewedOn}` }, entries);
+      }
+      for (const day of [-30, -29, -1, 1, 2, 29, 30]) {
+        const { event, entries } = makeEntries({ reviewedOn, deadline, quarterly: { day } });
+        assert.equal(entries.length, 4);
+        assertSameDays({ ...event, id: `${deadline} ${day} of ${reviewedOn}` }, entries);
       }
     }
 });

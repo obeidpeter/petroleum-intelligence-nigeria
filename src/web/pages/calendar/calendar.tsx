@@ -33,7 +33,7 @@ export interface Month {
   period: string;
   /** The first date of each event, with everything about it. */
   entries: Entry[];
-  /** Later dates of events that come every month, by the last day in time. */
+  /** Later dates of events that come every month or quarter, by the last day in time. */
   again: { day: string; events: { id: string; title: string }[] }[];
 }
 
@@ -47,8 +47,8 @@ export interface CalendarProps {
   /** The next few dates. `first` is the id of the entry with everything about the event. */
   next: (Entry & { first: string })[];
   months: Month[];
-  /** The events that come every month. */
-  monthly: { id: string; title: string }[];
+  /** The events that come more often than once a year. */
+  often: { term: string; events: { id: string; title: string }[] }[];
   /** Fixed dates that are more than a year away. */
   later: Entry[];
   /** Events that have no day, only a rule. */
@@ -127,7 +127,7 @@ export function CalendarPage(props: CalendarProps) {
 
 /** What the filter changes. */
 function Results(props: CalendarProps) {
-  const { kind, today, next, months, monthly, later, rules, passed, files } = props;
+  const { kind, today, next, months, often, later, rules, passed, files } = props;
   return (
     <>
       <Section
@@ -160,8 +160,8 @@ function Results(props: CalendarProps) {
         <Section
           id="year"
           title="The year ahead, month by month"
-          sideLabel="What comes every month"
-          side={monthly.length > 0 && <EveryMonth events={monthly} />}
+          sideLabel="What comes more than once a year"
+          side={often.length > 0 && <Often groups={often} />}
         >
           <nav aria-label="Months">
             <ul class="calendar-months" role="list">
@@ -253,25 +253,27 @@ const Files = ({ files }: Pick<CalendarProps, 'files'>) => (
   </div>
 );
 
-const EveryMonth = ({ events }: { events: CalendarProps['monthly'] }) => (
+const Often = ({ groups }: { groups: CalendarProps['often'] }) => (
   <Facts
     facts={[
       {
-        term: 'Every month',
-        value: (
-          <>
-            <p>The first entry explains it. The later months only name it.</p>
-            <ul class="calendar-monthly" role="list">
-              {events.map(({ id, title }) => (
-                <li key={id}>
-                  <JumpLink to={id}>{title}</JumpLink>
-                </li>
-              ))}
-            </ul>
-          </>
-        ),
+        term: 'More than once a year',
+        value: 'The first entry explains each of these. The later months only name it.',
         wide: true,
       },
+      ...groups.map(({ term, events }) => ({
+        term,
+        value: (
+          <ul class="calendar-often" role="list">
+            {events.map(({ id, title }) => (
+              <li key={id}>
+                <JumpLink to={id}>{title}</JumpLink>
+              </li>
+            ))}
+          </ul>
+        ),
+        wide: true,
+      })),
     ]}
   />
 );
@@ -291,10 +293,10 @@ const MonthPart = ({
   </div>
 );
 
-/** What comes every month, short. The margin has the way back to the entries that explain it. */
+/** What comes again, short. The margin has the way back to the entries that explain it. */
 const Again = ({ dates }: { dates: Month['again'] }) => (
   <>
-    <h4 class="calendar-again-title">As every month, by the last day in time</h4>
+    <h4 class="calendar-again-title">Again, by the last day in time</h4>
     <dl class="calendar-again">
       {dates.map(({ day, events }) => (
         <div key={day}>

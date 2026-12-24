@@ -366,6 +366,28 @@ test('an expected date is listed for 60 days before it, until somebody confirms 
   const yearly = { yearly: '07-01', kind: 'publication' as const };
   assert.deepEqual(states('2025-05-02', yearly), ['unconfirmed 2025-07-01']);
   assert.deepEqual(states('2025-05-10', { ...yearly, reviewedOn: '2025-05-02' }), []);
+  // One that comes more often would be on the list all the time.
+  assert.deepEqual(states('2025-05-10', { quarterly: { day: 30 }, kind: 'filing' }), []);
+  assert.deepEqual(states('2025-05-10', { monthly: { day: 21 }, kind: 'filing' }), []);
+});
+
+test('a date of a licensing round stays until the whole round is over', () => {
+  const file = (id: string, date: string) => ({
+    [`calendar/${id}.json`]: event({ id, date, round: '2025', certainty: 'confirmed' }),
+  });
+  const files = { ...makeFiles(), ...file('opens', '2025-04-01'), ...file('closes', '2025-05-01') };
+  change<Entity.Source>(files, 'sources/oil.json', ({ terms }) => {
+    Object.assign(terms, { policy: 'publish', status: 'stated' });
+  });
+  files['blocks/one.json'] = {
+    ...{ id: 'one', name: 'Block 1', round: '2025', terrain: 'Onshore' },
+    ...{ status: 'On offer', source: 'oil' },
+  };
+  assert.deepEqual(find(files, '2025-05-01').dates, []);
+  assert.deepEqual(
+    find(files, '2025-05-02').dates.map(({ id }) => id),
+    ['opens', 'closes'],
+  );
 });
 
 test('the last day counts for an event of several days that has begun', () => {

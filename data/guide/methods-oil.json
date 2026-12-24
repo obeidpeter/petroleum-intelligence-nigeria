@@ -6,7 +6,7 @@
   "summary": "Monthly national daily averages from NUPRC since January 2024. Condensate for 2025 is well above NUPRC’s later annual figure.",
   "paragraphs": [
     {
-      "text": "The figures come from NUPRC’s production tables: one file for 2024, one for 2025 and one for 2026 that grows each month. The site takes the national daily average on page 2, in thousand barrels a day (kb/d).",
+      "text": "The figures come from NUPRC’s production tables: one file for each year from 2024 on. The file of the running year grows each month. The site takes the national daily average on page 2, in thousand barrels a day (kb/d).",
       "cites": [
         {
           "source": "nuprc-oil-2024",

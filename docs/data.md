@@ -181,13 +181,22 @@ A permit names its fee in `fee`, or in `fees` when it has several or when the cl
 
 An event of the calendar has at most one of these:
 
-| Field     | Holds                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `date`    | One day, or the first of several days with `endDate`                                           |
-| `yearly`  | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February     |
-| `monthly` | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day |
+| Field       | Holds                                                                                                                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `date`      | One day, or the first of several days with `endDate`                                                                                                                                                                                                      |
+| `yearly`    | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February. For a rule that counts days, such as "within 90 days of the end of the year", the number of the day: `{ "day": 90 }` is 31 March, and 30 March in a leap year |
+| `quarterly` | A day that comes round every quarter: `{ "day": 30 }` is its 30th day, and `{ "day": -30 }` is 30 days before the next quarter begins                                                                                                                     |
+| `monthly`   | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day                                                                                                                                                            |
 
 An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day.
+
+Three more fields say what the date is about. The pages find it by them, never by its id.
+
+- `guide` lists the sections of the guide that explain the rule, the closest one first. Leave it out when no section does.
+- `round` is the licensing round, as its blocks name it: `2026`. The page about the rounds shows every event of the newest one.
+- `task` says what a company does on this date or by it: `apply` or `bid`. When several dates of a round have the same task, it begins on the first and ends on the last.
+
+A title names what happens, not what has happened: "evaluation of applications", because the same title stands there before the date and after it. The part after ": " also stands alone on the page about the rounds.
 
 ## What is checked between files
 
@@ -206,6 +215,7 @@ An event without any of them needs a `rule`, which says in words how the date is
 - **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions. A step whose fees belong to some options belongs to the same ones.
 - **Later years.** The row that `everyYear` names is itself paid every year, and it is a rate only when the first one is. A row has `everyYear` or `again`, not both.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
+- **Events.** The sections in `guide` are about a law or a licensing round, and none is listed twice. A `round` has a block on record, and a `task` needs a round.
 - **States.** Each state has one area in the boundary file, and each area has one state.
 
 ## Drafts

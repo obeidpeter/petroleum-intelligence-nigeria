@@ -8,6 +8,7 @@
   "deadline": "by",
   "rule": "By the 21st of the month after the sale",
   "appliesTo": "Wholesale suppliers of petroleum products and natural gas",
+  "guide": ["pia-gas-infrastructure-fund"],
   "certainty": "confirmed",
   "text": "Suppliers collect 0.5% of the wholesale price of petroleum products and natural gas from wholesale customers and pay it to the Midstream and Downstream Gas Infrastructure Fund. The Act and the regulation also say that the levy falls due within 21 days of the sale, which can be earlier. An unpaid levy costs a further 10% for each month or part of a month after the due date. NMDPRA may direct another date.",
   "cites": [

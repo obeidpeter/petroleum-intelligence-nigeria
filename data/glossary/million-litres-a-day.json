@@ -1,0 +1,26 @@
+{
+  "id": "million-litres-a-day",
+  "term": "Million litres a day",
+  "aliases": [
+    "ML/D",
+    "million litres/day",
+    "million litres per day",
+    "million liters per day",
+    "litres a day",
+    "litres per day"
+  ],
+  "category": "units",
+  "definition": "The volume of fuel received, trucked out or used in one day, or the average for each day of a month. NMDPRA’s fact sheets write ML/D and use it for petrol, diesel and aviation fuel.",
+  "example": "One million litres is 1,000 cubic metres, or about 6,290 barrels.",
+  "related": ["fuel-supply", "barrel", "thousand-tonnes-a-day", "daily-average"],
+  "cites": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, page 14"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.12"
+    }
+  ]
+}

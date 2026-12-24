@@ -41,13 +41,13 @@ export function datedItem(
  * A renewal whose day of this year is over, for a licence that has not run out yet. The next day is
  * a year away, and only that one would leave the reader calm until it is too late.
  */
-function stillPossible({ yearly, appliesTo = '' }: Event, today: string): string | undefined {
-  const [, end] = /\bthat end on (\d{1,2} [A-Z][a-z]+)\b/.exec(appliesTo) ?? [];
-  if (!yearly || !end) return undefined;
+function stillPossible(event: Event, today: string): string | undefined {
+  const [, end] = /\bthat end on (\d{1,2} [A-Z][a-z]+)\b/.exec(event.appliesTo ?? '') ?? [];
+  if (!event.yearly || !end) return undefined;
   const year = today.slice(0, 4);
-  const due = `${year}-${yearly}`;
+  const due = nextDates(event, `${year}-01-01`)[0]?.date;
   const lastDay = new Date(`${end} ${year} UTC`).toISOString().slice(0, 10);
-  if (due >= today || today > lastDay) return undefined;
+  if (!due || due >= today || today > lastDay) return undefined;
   return `For a licence that ends on ${formatDate(lastDay)} the day was ${formatDate(due)}. Apply now.`;
 }
 
@@ -89,7 +89,7 @@ export function timesOf(
   const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4)) + 1;
   return events
     .flatMap((event) =>
-      nextDates(event, from, event.monthly ? months : years)
+      nextDates(event, from, event.yearly ? years : months)
         .filter(({ date }) => date <= to)
         .map((when, index) => ({
           ...{ event, when, isLater: index > 0 },

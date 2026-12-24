@@ -25,15 +25,16 @@ const idsIn = (from: Page, place: string) =>
   from.all(`${place} .dated-list > li`).flatMap(({ attribs }) => attribs['id'] ?? []);
 const dayAfter = (day: string, days = 1) =>
   new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
-const [monthly, yearly, fixed, ruleOnly] = [
+const [monthly, quarterly, yearly, fixed, ruleOnly] = [
   events.filter((event) => event.monthly),
+  events.filter((event) => event.quarterly),
   events.filter((event) => event.yearly),
   events.filter((event) => event.date),
   events.filter((event) => !hasDate(event)),
 ];
 
 test('there are dates of every form, so that the tests below test something', () => {
-  for (const own of [monthly, yearly, fixed, ruleOnly]) assert.ok(own.length > 0);
+  for (const own of [monthly, quarterly, yearly, fixed, ruleOnly]) assert.ok(own.length > 0);
 });
 
 // ---------- What is next ----------
@@ -90,6 +91,16 @@ test('an entry says whom it concerns, how the day is set, how sure it is, and it
   }
 });
 
+test('an entry leads to the topics of the guide that explain its rule', () => {
+  assert.ok(events.some(({ guide = [] }) => guide.length > 1));
+  for (const { id, guide = [] } of events)
+    assert.deepEqual(
+      page.all('a[href^="/guide/"]', entry(page, id)).map(({ attribs }) => attribs['href']),
+      guide.map((topic) => `/guide/${topic}`),
+      id,
+    );
+});
+
 test('a rule that says "before" names the last day in time', () => {
   const before = events.filter((event) => event.deadline === 'before' && hasDate(event));
   assert.ok(before.length > 0);
@@ -120,19 +131,19 @@ function daysOf(from: Page, { id, title }: Event): string[] {
   return again;
 }
 
-test('what comes every month stands in each month of the year, on its last day in time', async () => {
+test('what comes every month or quarter stands on each of its days in the year ahead', async () => {
   // A year with 29 February in it, from the turn of a year, and from the last day of a month.
   for (const day of [today, '2027-12-31', '2028-01-31', '2028-02-29', '2027-03-01']) {
     const from = await on(day);
-    for (const event of monthly) {
-      const [, ...later] = nextDates(event, day, 12);
+    for (const event of [...monthly, ...quarterly]) {
+      const [, ...later] = nextDates(event, day, event.monthly ? 12 : 4);
       const shown = daysOf(from, event);
       assert.deepEqual(
         shown.slice(0, later.length),
         later.slice(0, shown.length).map(({ lastSafeDay }) => formatDate(lastSafeDay)),
         `${event.id} on ${day}`,
       );
-      assert.ok(shown.length >= 10, `${event.id} on ${day}`);
+      assert.ok(shown.length >= (event.monthly ? 10 : 3), `${event.id} on ${day}`);
     }
   }
 });
@@ -156,16 +167,16 @@ test('the months follow each other over the turn of a year, and the links at the
   }
 });
 
-test('the margin leads to the entry of everything that comes every month', () => {
-  const links = page.all('.calendar-monthly a').map(({ attribs }) => attribs['href']);
-  assert.deepEqual(links.sort(), monthly.map(({ id }) => `#${id}`).sort());
+test('the margin leads to the entry of everything that comes every month or quarter', () => {
+  const links = page.all('.calendar-often a').map(({ attribs }) => attribs['href']);
+  assert.deepEqual(links.sort(), [...monthly, ...quarterly].map(({ id }) => `#${id}`).sort());
 });
 
 // ---------- The day itself ----------
 
 test('on the last day in time an event is due today, and on the day after it is not', async () => {
   // The last day of a year, of a short month and of 29 February are among them when a record has one.
-  const picked = [...monthly, ...yearly, ...fixed].map((event) => ({
+  const picked = [...monthly, ...quarterly, ...yearly, ...fixed].map((event) => ({
     event,
     last: nextDates(event, '2028-01-01')[0] ?? nextDates(event, '')[0],
   }));

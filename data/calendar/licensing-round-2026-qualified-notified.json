@@ -1,10 +1,12 @@
 {
   "id": "licensing-round-2026-qualified-notified",
-  "title": "2026 licensing round: qualified companies notified",
+  "title": "2026 licensing round: notice to qualified companies",
   "kind": "licensing",
   "date": "2027-05-01",
   "deadline": "on",
   "appliesTo": "Bidders",
+  "guide": ["licensing-round-timetable"],
+  "round": "2026",
   "certainty": "expected",
   "text": "NUPRC plans to notify the companies that qualify after the technical evaluation. NUPRC can change the timetable.",
   "cites": [

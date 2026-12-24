@@ -144,8 +144,9 @@ export function findReferences(data: Parsed): References {
     section.related?.forEach((to, index) => link(to, `related[${index}]`));
   }
   for (const event of data.calendar) {
-    const { cite, referToFee } = from(fileOf('calendar', event));
+    const { cite, referToAll, referToFee } = from(fileOf('calendar', event));
     cite(event);
+    referToAll('guide', event.guide, 'guide');
     event.fees?.forEach((fee, index) => referToFee(fee, `fees[${index}]`));
   }
   for (const block of data.blocks)
