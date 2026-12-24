@@ -11,14 +11,18 @@ export interface EventDate {
   lastSafeDay: string;
 }
 
-type Timing = Pick<Entity.Event, 'date' | 'endDate' | 'yearly' | 'monthly' | 'deadline'>;
+type Timing = Pick<Entity.Event, 'date' | 'endDate' | 'yearly' | 'monthly' | 'deadline' | 'rule'>;
+
+/** "Within 30 days of the end of each quarter", "30 days before the first day of each quarter". */
+const eachQuarter = /(\d+) days (of the end|before the first day) of each quarter/;
 
 /**
  * The next dates of an event, from a given day on. A date is left out once its last safe day has
- * passed. An event with a fixed date has one date at most, and an event with only a rule has none.
+ * passed. An event with a fixed date has one date at most. Of the events with only a rule, those with
+ * a day in each quarter have dates.
  */
 export function nextDates(event: Timing, from: string, count = 1): EventDate[] {
-  const { date, endDate, yearly, monthly, deadline } = event;
+  const { date, endDate, yearly, monthly, deadline, rule = '' } = event;
   const toEventDate = (day: string, end?: string): EventDate => ({
     date: day,
     ...(end ? { endDate: end } : {}),
@@ -27,6 +31,16 @@ export function nextDates(event: Timing, from: string, count = 1): EventDate[] {
   const isAhead = ({ lastSafeDay }: EventDate) => lastSafeDay >= from;
 
   if (date) return [toEventDate(date, endDate)].filter(isAhead).slice(0, count);
+  const [, days, side] = eachQuarter.exec(rule) ?? [];
+  if (days)
+    return Array.from({ length: 4 * count + 8 }, (_, index) => {
+      const quarter = `${addMonths(`${from.slice(0, 4)}-01`, index * 3)}-01`;
+      return toEventDate(
+        addDays(quarter, side === 'of the end' ? Number(days) - 1 : -Number(days)),
+      );
+    })
+      .filter(isAhead)
+      .slice(0, count);
   const step = yearly ? 12 : 1;
   const day = yearly ? Number(yearly.slice(3)) : monthly?.day;
   if (day === undefined) return [];

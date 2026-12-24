@@ -1,6 +1,7 @@
 // One business route: how to start, which permits in which order, how long they last, and its steps.
 // What an official fee is, or a whole route costs, is said by fees/, and what the texts say about a
 // rule by rules/.
+import { wordsOf } from '../../taggers/span.ts';
 import type { Draft } from '../../contract.ts';
 import {
   asking,
@@ -31,7 +32,7 @@ import {
 
 const vocabulary =
   'haulage calibration software lubricants customers renew renewal valid validity expire equipment';
-export default intentFrom(42, vocabulary.split(' '), plan);
+export default intentFrom(42, vocabulary.split(' '), routePlan);
 
 type Reply = () => Draft | null;
 
@@ -45,9 +46,9 @@ const buyers = 'customers?|clients?|buyers?|orders?|contracts?|jobs?';
  */
 const askedParts: readonly (readonly [asked: string, words: string, step: string])[] = [
   [`(?:first|1st) (?:\\w+ )?(?:${buyers})`, 'find|win', 'first-customer'],
-  ['demand|(?:the )?market|validate', 'check|test|know|enough|before|area|there', 'validation'],
+  ['demand|(the )?market|validate', 'check|test|know|enough|before|area|there', 'validation'],
   [
-    '(?:check|confirm|do|verify|know|ask)(?: \\w+){0,8} (?:before|first)|before(?: \\w+){0,4} (?:rent|lease|buy|sign|land|plot)|prepare|ready',
+    '(check|confirm|do|verify|know|ask)( \\w+){0,8} (before|first)|before( \\w+){0,4} (rent|lease|buy|sign|land|plot)|prepare|ready',
     'rent|lease|pay|sign|plot|land|store|site|truck|launch|before',
     'launch',
   ],
@@ -57,7 +58,7 @@ const askedParts: readonly (readonly [asked: string, words: string, step: string
     'customers',
   ],
   [
-    'risk(?:s|y)?|(?:go|goes) wrong|reasons? not|not start|dangers?',
+    'risk(s|y)?|(go|goes) wrong|reasons? not|not start|dangers?',
     'not|when|reasons?|problems?|main|biggest',
     'risks',
   ],
@@ -66,26 +67,26 @@ const askedParts: readonly (readonly [asked: string, words: string, step: string
     'keep|store|rules?|things|arrange|sure|before|requirements?|follow|measures',
     'safety',
   ],
-  ['equipment|tools?|machine(?:s|ry)?|partners?', 'work|kind|type|sort', 'equipment'],
+  ['equipment|tools?|machine(s|ry)?|partners?', 'work|kind|type|sort', 'equipment'],
   ['map', 'use', 'intelligence'],
   [
-    'major|speciali[sz]ed|(?:which|what) category',
+    'major|speciali[sz]ed|(which|what) category',
     'or|category|counts?|class|falls?|under|in',
     'categories',
   ],
-  ['(?:local|nigerian) content', 'requirements?|rules?', 'local content'],
+  ['(local|nigerian) content', 'requirements?|rules?', 'local content'],
 ];
 
 const permitWords =
-  'how many(?= (?:licen[cs]es|permits|approvals))|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers|documents?|register(?:ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(?:ly)?|law|gives?|issues?|(?:in )?order|follow|(?:comes? )?(?:first|after|next)|covers?|steps|before|list|main';
+  'how many(?= (licen[cs]es|permits|approvals))|licen[cs]es?|licensed|permits?|approvals?|approve[sd]?|papers|documents?|register(ed)?|registration|requirements?|certificates?|authori[sz]ations?|legal(ly)?|law|gives?|issues?|(in )?order|follow|(comes? )?(first|after|next)|covers?|steps|before|list|main';
 const renewal = `how (?:long|often)|valid|validity|expire[sd]?|expiry|renew(?:al|ed|ing)?|lasts?|runs? out|finish(?:es)?|${yearly}`;
 const renewWords = `${renewal}|ends?|paid|pay|when|again|years?|take|before|late|early|soon|how much|costs?|fees?|price|charges?|amount|official`;
 /** "Who gives the licence" is a question about the body. */
-const givers = 'who (?:is |will |go |to )?(?:gives?|issues?|grants?|approves?|signs?)';
+const givers = 'who (is |will |go |to )?(gives?|issues?|grants?|approves?|signs?)';
 const startWords = 'steps?|requirements?|involved|mean|road|one|two|guide|into|process|procedure';
 type Option = Plan & { left: number };
 
-function plan(business: Business): Plan | undefined {
+function routePlan(business: Business): Plan | undefined {
   const { question, route, words, open, named, authorities } = business;
   // A penalty is told by rules/, and an amount by fees/, but for that of a renewal.
   if (has(open, 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sanctions?|number of'))
@@ -113,11 +114,11 @@ function plan(business: Business): Plan | undefined {
   }
   // "How long to build a station" is about the work, and no text says it.
   const isRenewal =
-    has(open, renewal) && !has(open, 'how long(?: \\w+){0,4} (?:build|construct|finish building)');
+    has(open, renewal) && !has(open, 'how long( \\w+){0,4} (build|construct|finish building)');
   const options = route ? aboutOne(route) : [];
   const found = options.find(({ left }) => !left) ?? namedPermit(business, permits, isRenewal);
   if (found) return found;
-  if (has(open, 'how (?:many|much|far|often|long|soon)|why')) return undefined;
+  if (has(open, 'how (many|much|far|often|long|soon)|why')) return undefined;
   const [best] = options.toSorted((a, b) => a.left - b.left);
   return best && best.left <= 3 && business.isNamed ? best : undefined;
 
@@ -135,7 +136,7 @@ function plan(business: Business): Plan | undefined {
     );
     const isStart = has(
       question,
-      'start\\w*|open(?:ing)?|begin|business|own|go about|set ?up|setting up|launch|want|how (?:\\w+ ){1,3}(?:sell|supply|distribute)',
+      'start\\w*|open(ing)?|begin|business|own|go about|set ?up|setting up|launch|want|how (\\w+ ){1,3}(sell|supply|distribute)',
     );
     // The name alone. "Filling stations in Ikeja" asks for places, and "the distance between two
     // filling stations" for something else.
@@ -186,11 +187,11 @@ function plan(business: Business): Plan | undefined {
 
 /** "Licence to operate", "certificate of registration". */
 const permitName = ({ tokens }: Pick<Business['open'], 'tokens'>): string | undefined =>
-  /\w+ (?:of|to) \w{5,}/.exec(tokens.map((token) => token.text).join(' '))?.[0];
+  /\w+ (?:of|to) \w{5,}/.exec(wordsOf({ tokens }))?.[0];
 
 /** The permits that the question names by a part of their titles, "the licence to operate", or all. */
 function namedBy({ tokens }: Business['open'], permits: Permits): Permits {
-  const text = tokens.map((token) => token.text).join(' ');
+  const text = wordsOf({ tokens });
   const name = permitName({ tokens });
   // "What comes after the licence to establish" asks for the order.
   const isOrder = /\b(before|after|next)\b/.test(text);
@@ -202,7 +203,7 @@ function namedBy({ tokens }: Business['open'], permits: Permits): Permits {
 const siteWords = {
   NUPRC: 'flow stations?|oil ?fields?|fields?|platforms?|rigs?|wells?|offshore|upstream',
   NMDPRA:
-    '(?<!flow )(?:depots?|(?:filling |petrol |fuel )?stations?|refiner(?:y|ies)|gas plants?|terminals?|downstream|midstream)',
+    '(?<!flow )(depots?|(filling |petrol |fuel )?stations?|refiner(y|ies)|gas plants?|terminals?|downstream|midstream)',
 };
 
 function sitesIn({ question }: Business, { permits }: Route) {

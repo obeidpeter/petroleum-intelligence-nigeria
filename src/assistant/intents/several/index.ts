@@ -3,16 +3,16 @@
 import type { Context, Draft, IntentModule, Score, TaggedQuestion } from '../../contract.ts';
 import { noFigureFor } from '../../respond/words.ts';
 import { confidence } from '../confidence.ts';
-import { against } from './against.ts';
+import { versus } from './against.ts';
 import { forEach } from './each.ts';
 import { read, type Request, type Task } from './read.ts';
 import { sideBySide } from './side.ts';
 import { together } from './sum.ts';
 
-const replies: Record<Task, (request: Request, context: Context) => Draft | null> = {
+const byTask: Record<Task, (request: Request, context: Context) => Draft | null> = {
   side: (request, context) => sideBySide(request, context),
-  against,
-  minus: against,
+  against: versus,
+  minus: versus,
   each: forEach,
   sum: together,
 };
@@ -35,7 +35,7 @@ const several: IntentModule = {
 
   run(question, context): Draft | null {
     const request = read(question, context);
-    const draft = request && replies[request.task](request, context);
+    const draft = request && byTask[request.task](request, context);
     if (!draft) return null;
     const { query } = draft;
     const { limited, shares } = request;

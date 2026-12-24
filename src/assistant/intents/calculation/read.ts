@@ -12,7 +12,7 @@ import type {
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
 import { spansOf } from '../../taggers/span.ts';
-import { areListed, countWords, monthWords, ruledOut, settledView, unitWords } from '../claims.ts';
+import { areListed, countWords, monthWords, refuted, settledView, unitWords } from '../claims.ts';
 
 /** One time in the question. */
 export interface Time {
@@ -54,14 +54,14 @@ export interface Request {
   words: number[];
 }
 
-const offered = /^(max|min|rank|mean|sum|range|threshold)$/;
+const offers = /^(max|min|rank|mean|sum|range|threshold)$/;
 /** Words that ask for every month in order. "Which months were the highest" asks for a few. */
 const inOrder = /^(rank|sort|order|arrang|first$|from$)/;
 
 export function read(question: TaggedQuestion, context: Context): Request | undefined {
   const { tokens } = question;
   const word = (index: number) => tokens[index]?.text ?? '';
-  const { isAsked, negating } = ruledOut(question);
+  const { isAsked, negating } = refuted(question);
   const allOf = <Type extends SpanType>(type: Type) => spansOf(question, type);
 
   const measures = allOf('measure');
@@ -83,7 +83,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     ![...measures, ...operations].every(isAsked) ||
     measures.some(({ value }) => value.ids.join() !== measure?.value.ids.join()) ||
     periods.some(({ value }) => value.form === 'unread') ||
-    others.some(({ value }) => !offered.test(value.name)) ||
+    others.some(({ value }) => !offers.test(value.name)) ||
     moreUnits.length
   )
     return undefined;

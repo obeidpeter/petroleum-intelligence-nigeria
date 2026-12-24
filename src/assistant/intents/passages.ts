@@ -4,7 +4,7 @@
 // one, and a word that nothing speaks of counts against the answer.
 import { oncePer } from '../../shared/once.ts';
 import type { Context, EntityValue, TaggedQuestion, Token } from '../contract.ts';
-import { spansOf } from '../taggers/span.ts';
+import { spansOf, wordsOf } from '../taggers/span.ts';
 import { askedTime } from './dates.ts';
 import { namedRecords } from './named.ts';
 import { library, union, type Indexed, type Part, type TextRecord } from './texts.ts';
@@ -57,7 +57,7 @@ const rules = /\b(may|can|cannot|must|only|allowed|let|right|offence)\b/;
 /** Only a date of the calendar lies ahead for sure, and no text does. */
 const isAhead = /(?!)/;
 const isDay = new RegExp(`\\b\\d{1,2} (${monthNames})\\b`);
-const isRate = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;
+const inPercent = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;
 const isSize = /\d (square|metres|kilomet|days)|\bmetres\b/;
 const somebody =
   /\b(minister|president|commission|authority|government|nuprc|nmdpra|ncdmb|nnpc|incorporated|compan(y|ies)|communit(y|ies)|holders?|trustees|council|board|settlor|operators?|suppliers|sellers|marketers|federation account)\b/i;
@@ -75,13 +75,14 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   // "Can I still register", "is it still open": there is a last day.
   [/\b(can|could|may) \w+ still\b|\btoo late\b|\b(open|closed|over|closing)$/, asksWhen],
   [/\bhow many times\b/, /\b(once|twice|times)\b/],
-  [/\brates?\b/, isRate],
+  [/\brates?\b/, inPercent],
   [/\bpercent(age)?\b|\bwhat (share|part|portion)\b/, /\d%/],
   [/\bhow (big|large|deep|high)\b|\bsize\b/, isSize],
   [
     /\bhow much\b|\b(penalty|fine|punishment) for\b|^(?!is|are|do|does|can|who|where|why).*\b(cost|fee|amount|minimum|maximum)s?\b/,
     /[₦%]|US\$|\bprison\b/,
   ],
+  [/\bpenalt|\bpunish/, /%|\b(prison|penalt|punish|fine|offence|revoke|lose|loss|void)/],
   [/\bmean(s|ing)?\b|\bstands? for\b/, /\b(means?|is (a|an|the)|short for|called)\b/],
   [/\bwhat\b.*\b(need|require|requirements?)\b/, /\b(must|needs?|includes?|requires?|at least)\b/],
   [/^must\b|\bhave to\b/, /\b(must|requires?|required)\b/],
@@ -111,7 +112,7 @@ const isOver = /\b(stopped|suspended|changed the practice)\b/;
 
 /** What the answer has to have in it, if the question shows it. */
 const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefined => {
-  const words = tokens.map(({ text }) => text).join(' ');
+  const words = wordsOf({ tokens });
   // "How many blocks" asks for a number of blocks, and not for any number.
   const counted =
     /\bhow many (?:[a-z-]+ ){0,4}?([a-z]{3,})(?: (?:are|is|do|does|did|were|was|have|has|got|get|in|there|can|will|on|under|for|per|dey|makes?|fit|equals?)\b|$)/.exec(
@@ -130,12 +131,12 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
 };
 /** For these an answer without a number, an amount or a date is none. */
 const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
-  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bpercent|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
-    tokens.map(({ text }) => text).join(' '),
+  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bpenalt|\bpercent|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
+    wordsOf({ tokens }),
   );
 
 /** How much a word counts that is not in the sentence, but near it. */
-const near = { before: 0.95, names: 0.85, part: 0.7, record: 0.55 };
+const nearby = { before: 0.95, names: 0.85, part: 0.7, record: 0.55 };
 /** A record that speaks of less than this much of the question is not looked at. */
 const least = 0.5;
 /** So many sentences are read again for what the words alone do not show. */
@@ -173,9 +174,6 @@ const worth = {
   length: 0.01,
 };
 
-export const wordsOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
-  tokens.map(({ text }) => text).join(' ');
-
 /** "What does X mean", "explain X", "what counts as X": nothing but the meaning is asked for. */
 export const asksMeaning = (question: TaggedQuestion): boolean =>
   spansOf(question, 'question').some(({ value }) => value.word === 'meaning') ||
@@ -206,7 +204,7 @@ const asksDuties =
 const manner =
   /\b(like (i am|im|i m|a|to a)|as if|to a|for a|in (very )?(simple|plain|easy|lay)) (\w+ )?(five|5|year old|beginner|child|kid|layman|novice|terms|words|english|language)\b.*$/;
 export function mannerOf({ tokens }: Pick<TaggedQuestion, 'tokens'>): ReadonlySet<number> {
-  const words = tokens.map(({ text }) => text).join(' ');
+  const words = wordsOf({ tokens });
   const count = manner.exec(words)?.[0].split(' ').length ?? 0;
   return new Set(count ? tokens.slice(-count).map(({ index }) => index) : []);
 }
@@ -337,16 +335,16 @@ function search(
       const inPart = values(item.all).map((value, index) =>
         Math.max(
           inScope[index] ?? 0,
-          near.part * value,
-          near.names * (inTitle[index] ?? 0),
-          near.record * (anywhere[index] ?? 0),
+          nearby.part * value,
+          nearby.names * (inTitle[index] ?? 0),
+          nearby.record * (anywhere[index] ?? 0),
         ),
       );
       item.stems.forEach(({ own, from, whole }, at) => {
         const said = values(own);
         const thought = from < at ? values(whole) : said;
         const all = inPart.map((value, index) =>
-          Math.max(value, said[index] ?? 0, near.before * (thought[index] ?? 0)),
+          Math.max(value, said[index] ?? 0, nearby.before * (thought[index] ?? 0)),
         );
         found.push({ record, item, at, score: sumOf(all) });
       });
@@ -363,7 +361,7 @@ function search(
       ...termsOf(value, context).map((id) => `term/${id}`),
     ]),
   );
-  const isPast = /\bwhen (did|was|were)\b/.test(tokens.map(({ text }) => text).join(' '));
+  const isPast = /\bwhen (did|was|were)\b/.test(wordsOf({ tokens }));
   const wantsNow = tokens.some(({ text }) => asksNow.test(text));
   /** Words that stand side by side: "exploration licence" is not "exploration and appraisal". */
   const pairs = words.flatMap(({ index }, at) =>
@@ -421,7 +419,11 @@ function search(
       isHonest(text) &&
       Boolean(said[heaviest]) &&
       (!mustMeet || words[heaviest]?.isSubject === true || said.every(Boolean));
-    const isMet = !demand || demand.test(text) || isNext || isAdmitted;
+    const isMet =
+      !demand ||
+      (demand.test(text) && !(isPast && /\b(plans?|will|due|to be)\b/.test(text))) ||
+      isNext ||
+      isAdmitted;
     // A share is a size too, when no other is given: "the guarantee equals 5% of the bonus".
     const isShare = demand === isSize && /\d%/.test(text);
     // "The board of NUPRC": the section about the Commission, and not another board.
@@ -431,7 +433,7 @@ function search(
     const final =
       score -
       (isMet ? 0 : isShare ? worth.demand / 2 : worth.demand) +
-      (demand === isRate ? worth.rates * (text.match(/\d%/g)?.length ?? 0) : 0) +
+      (demand === inPercent ? worth.rates * (text.match(/\d%/g)?.length ?? 0) : 0) +
       (demand && isAdmitted ? worth.honest : 0) -
       (from < at ? worth.leaning : 0) -
       (isOver.test(item.sentences[at + 1] ?? '') ? worth.over : 0) -

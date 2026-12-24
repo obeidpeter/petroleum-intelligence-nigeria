@@ -13,9 +13,10 @@ import type {
   Token,
 } from '../contract.ts';
 import { namesQuantity } from '../lexicon/roots.ts';
-import { spansOf } from '../taggers/span.ts';
+import { textBlock } from '../respond/blocks.ts';
+import { spansOf, wordsOf, namesOfKind } from '../taggers/span.ts';
 import { confidence } from './confidence.ts';
-import { asksMeaning, asksWho, wordsOf, type Passage } from './passages.ts';
+import { asksMeaning, asksWho, type Passage } from './passages.ts';
 import type { TextRecord } from './texts.ts';
 import { saysSomething } from './text-words.ts';
 
@@ -90,7 +91,7 @@ export function isForOthers(question: TaggedQuestion): boolean {
   );
   const covered = new Set(own.flatMap((span) => span.tokens));
   // "Annual flaring report" is an event, although "flaring" is a measure.
-  const names = spansOf(question, 'entity').filter(({ value }) => value.kind === 'event');
+  const names = namesOfKind(question, 'event');
   for (const index of names.flatMap((span) => span.tokens)) covered.delete(index);
   return tokens.every(
     (token) =>
@@ -269,12 +270,6 @@ export function takenIn(
     words: tokens.filter((token) => !missing.includes(token.index)).map(({ index }) => index),
   };
 }
-
-export const textBlock = (label: string, text: string): DraftBlock => ({
-  type: 'text',
-  label,
-  text,
-});
 
 /** What an answer from the texts, the calendar or a table is about. */
 export const contentQuery = (

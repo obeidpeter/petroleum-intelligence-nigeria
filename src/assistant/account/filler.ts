@@ -35,7 +35,7 @@ function parse(text: string): Element[] {
 }
 
 /** The phrases by the words they can start with. */
-const phrases = new Map<string, Phrase[]>();
+const openers = new Map<string, Phrase[]>();
 for (const [list, kind] of [
   [freePhrases, {}],
   [openingPhrases, { opens: true }],
@@ -45,7 +45,7 @@ for (const [list, kind] of [
   for (const text of list) {
     const phrase = { opens: false, needsFigure: false, ...kind, elements: parse(text) };
     for (const word of firstWords(phrase.elements))
-      phrases.set(word, [...(phrases.get(word) ?? []), phrase]);
+      openers.set(word, [...(openers.get(word) ?? []), phrase]);
   }
 
 function firstWords(elements: readonly Element[]): Set<string> {
@@ -89,7 +89,7 @@ export function findFiller(given: Given): Map<number, boolean> {
   for (let at = 0; at < tokens.length;) {
     const { text, gap } = tokens[at] as Token;
     if (endsPart(gap)) isStart = true;
-    const fitting = isUsed(at) ? [] : (phrases.get(text) ?? []);
+    const fitting = isUsed(at) ? [] : (openers.get(text) ?? []);
     const best = longest(
       fitting
         .filter(({ opens, needsFigure }) => (isStart || !opens) && (hasFigure || !needsFigure))

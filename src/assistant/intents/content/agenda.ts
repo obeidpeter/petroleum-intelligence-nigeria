@@ -6,7 +6,8 @@ import { formatCount, formatDate } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { confidence } from '../confidence.ts';
-import { contentQuery, textBlock, type Reply } from '../reply.ts';
+import { textBlock } from '../../respond/blocks.ts';
+import { contentQuery, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { askedTime, comingUp, type AskedTime } from '../dates.ts';
 

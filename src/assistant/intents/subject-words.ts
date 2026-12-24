@@ -43,7 +43,7 @@ export const asking = oneOf('who whom which what when where why how many all lis
 export const describing = oneOf(
   'tell about explain describe define definition role function duty job mandate power responsibility purpose task work stand meaning mean full regulate regulator responsible charge say more brief short',
 );
-export const comparing = oneOf(
+export const versusWords = oneOf(
   'compare comparison versus difference different differ diff same similar match between distinguish differentiate',
 );
 
@@ -81,7 +81,7 @@ export interface Cue {
 }
 
 /** The entries of a table that fit a question, in order, each with all the words it knows. */
-export const fitting = <Entry extends Cue>(
+export const fitsTo = <Entry extends Cue>(
   table: readonly Entry[],
   said: Said,
 ): { entry: Entry; knows: Words }[] =>

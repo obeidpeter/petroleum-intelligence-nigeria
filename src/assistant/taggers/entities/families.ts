@@ -6,7 +6,7 @@ import type { Context, Question } from '../../contract.ts';
 import { commonWords } from '../../lexicon/common-words.ts';
 import { fillerWords } from '../../lexicon/filler.ts';
 import { asDigit } from '../../lexicon/forms.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { townsOf } from '../../lexicon/towns.ts';
 import { linkingWords, operationWords, smallWords, timeWords } from '../../lexicon/words.ts';
@@ -43,14 +43,14 @@ gathering handling onshore offshore deepwater trains thermal steam emergency gtl
 creek sea hub ex cpf ap system network
 `;
 /** These may stand between the two ends of a pipeline. */
-const links = /^(from|to|between|and|through|via)$/;
+const joiner = /^(from|to|between|and|through|via)$/;
 
 /** How far from the type the words of a name are looked for. No name is longer. */
 const longestRun = 12;
 
 /** "Refineries" as "refinery", and "II" as "2". */
 const comparable = (word: string) => asDigit(rootOf(word));
-const comparableWords = (name: string) => wordsOf(name).map(comparable);
+const comparableWords = (name: string) => splitName(name).map(comparable);
 
 const everydayWords = new Set([
   ...commonWords,
@@ -154,7 +154,7 @@ export function familiesIn(question: Question, context: Context): Family[] {
           } else told = [...told, at];
           if (step > 0) to = at + 1;
           else from = at;
-        } else if (isPipeline && links.test(word)) continue;
+        } else if (isPipeline && joiner.test(word)) continue;
         else if (smallWords.has(word) || !fits.some(({ words: own }) => own.has(word))) break;
         // "Port" in "Port Harcourt" goes with the word beside it.
         else {
@@ -174,7 +174,7 @@ export function familiesIn(question: Question, context: Context): Family[] {
       const [first] = told;
       if (first === undefined) return [];
       // "Pipeline to Kaduna" names a place. "Pipeline from Escravos to Lagos" names a pipeline.
-      if (own.some((word) => links.test(word)) && isPipeline && told.length < 2) return [];
+      if (own.some((word) => joiner.test(word)) && isPipeline && told.length < 2) return [];
       // The company alone does not do: not every record says who runs it.
       if (!told.some((at) => run.fits.some((item) => item.words.has(words[at] as string))))
         return [];

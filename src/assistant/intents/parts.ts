@@ -6,7 +6,7 @@ import { listOf } from '../respond/words.ts';
 import { surfaceOf } from '../taggers/span.ts';
 
 const joins = /^(and|also|then|plus|but)$/;
-const starts =
+const partStart =
   /^(what|how|who|whose|which|where|when|why|is|are|was|were|can|could|do|does|did|will|should|show|give|print|tell|list|compare|explain|export)$/;
 
 /** "Print restricted.json" is one sentence. */
@@ -21,7 +21,7 @@ export function partsOf({ tokens }: Question): Token[][] {
     const isNew =
       /[;?!]/.test(token.gap) ||
       (token.gap.includes('.') && !fileEndings.test(token.text)) ||
-      ((isJoin || token.gap.includes(',')) && starts.test(next?.text ?? ''));
+      ((isJoin || token.gap.includes(',')) && partStart.test(next?.text ?? ''));
     const part = parts.at(-1);
     // In "and also print" the part has started with the first word.
     const hasStarted = part?.every(({ text }) => joins.test(text));
@@ -44,7 +44,7 @@ export function firstOf(question: Question): { first: string; others: string[] }
   const [first, ...others] = partsOf(question);
   const isQuestion = (part: Token[]) => {
     const [word, ...rest] = part.filter(({ text }) => !joins.test(text));
-    return starts.test(word?.text ?? '') && rest.length > 1;
+    return partStart.test(word?.text ?? '') && rest.length > 1;
   };
   return first && isQuestion(first) && others.length && others.every(isQuestion)
     ? { first: surfaceIn(question, first), others: others.map((part) => surfaceIn(question, part)) }

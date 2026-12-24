@@ -15,7 +15,7 @@ import { confidence } from '../confidence.ts';
 type Act = SmalltalkValue['act'];
 
 /** What to reply to, when a message has several: "hello, what can you do?" asks for help. */
-const replies: readonly (readonly [act: Act, title: string, reading: string])[] = [
+const helpFor: readonly (readonly [act: Act, title: string, reading: string])[] = [
   [
     'capabilities',
     'You can ask about petroleum in Nigeria: figures, places, permits and rules',
@@ -41,7 +41,7 @@ const help: IntentModule = {
 
   run(question, context): Draft | null {
     const acts = actsIn(question);
-    const [, title, reading] = replies.find(([act]) => acts.includes(act)) ?? [];
+    const [, title, reading] = helpFor.find(([act]) => acts.includes(act)) ?? [];
     if (!title || !reading) return null;
     return {
       kind: 'help',

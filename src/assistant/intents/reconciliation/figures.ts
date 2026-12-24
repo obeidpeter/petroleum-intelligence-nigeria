@@ -32,7 +32,7 @@ function verdictOn({ value, decimals }: WrittenAmount, right: number): string {
 }
 
 /** "Did Nigeria produce 1.8 million barrels a day in June?" */
-export function claim(
+export function claimIn(
   view: SeriesView,
   month: string,
   amount: WrittenAmount,

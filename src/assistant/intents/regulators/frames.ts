@@ -6,9 +6,9 @@ import { answerFrom } from '../../respond/quote.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
 import {
   asking,
-  comparing,
+  versusWords,
   describing,
-  fitting,
+  fitsTo,
   oneOf,
   type Said,
   type Words,
@@ -128,7 +128,7 @@ const responsible: Reader = (asked) => {
   // "Is it NUPRC or NMDPRA?" may stand behind the question. Any other body is another subject.
   if (bodies.length && !/\bor\b/.test(text)) return undefined;
   const reply = aboutDuties(asked);
-  return { ...reply, knows: [asking, describing, comparing, ...reply.knows] };
+  return { ...reply, knows: [asking, describing, versusWords, ...reply.knows] };
 };
 
 /** "Does NNPC regulate filling stations?" */
@@ -194,10 +194,11 @@ const describe: Reader = ({
 };
 
 const compare: Reader = ({ said, bodies, duties, context }) => {
-  if (bodies.length !== 2 || duties.length || !said.has(comparing, oneOf('what'))) return undefined;
+  if (bodies.length !== 2 || duties.length || !said.has(versusWords, oneOf('what')))
+    return undefined;
   const isSame = /^(is|are)\b.*\bsame\b/.test(said.text);
   return {
-    knows: [asking, comparing, describing],
+    knows: [asking, versusWords, describing],
     title: (isSame ? 'No. ' : '') + bodies.map((body) => sentenceAbout(body, context)).join('. '),
     reading: `How ${listOf(bodies.map(shortName))} differ.`,
     operation: 'compare',
@@ -241,7 +242,7 @@ const register: Reader = ({ said, bodies, duties, isDenied, context }) => {
 const readers: readonly Reader[] = [yesOrNo, compare, register, responsible, describe];
 
 export const repliesTo = (asked: Asked): Reply[] => [
-  ...fitting(statements, asked.said).map(({ entry, knows }) => ({
+  ...fitsTo(statements, asked.said).map(({ entry, knows }) => ({
     ...entry,
     knows: [asking, bodyWords, knows],
   })),

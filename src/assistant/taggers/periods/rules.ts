@@ -119,7 +119,7 @@ function soFar(today: Today) {
   return { text: 'A', value: { ...value, label: `${first / 12} so far` } };
 }
 
-const near = '((and|or|to|versus|until|reach) )?';
+const closeBy = '((and|or|to|versus|until|reach) )?';
 const aDate = `(${aMonth}|Y#)`;
 /** Friday, Monday, Tuesday, Saturday, and yesterday as well. */
 const weekday = '(fri|\\w+[nrs])day';
@@ -136,7 +136,7 @@ const leads: Record<string, number> = {
 };
 
 const opener = '({since|from|after|until|before|between|during} )';
-const joined = (opener: string | undefined, items: readonly Item[], isOpen = false) => ({
+const joining = (opener: string | undefined, items: readonly Item[], isOpen = false) => ({
   text: 'J',
   of: items.filter(({ text }) => /^[A-EG-Z]$/.test(text)),
   isOpen,
@@ -159,7 +159,7 @@ export const rules: readonly Rule[] = [
   read('(apart|aside) from', () => 'without'),
   // "May" and "march" are months next to a date and after words like "in".
   read(
-    `(may|march)(?=_'?[YNO]?\\d|_${near}(in )?(${aDate}|(may|march)_Y#))|(?<=\\b(except|excluding|without|months? but) )(may|march)|(?<=\\b(in|for|of|since|until|by|from|between|during|before|after|last|this|next|early|late|versus|against|with|than) |${aDate}_${near}|(from|between|${aDate})_.* (to|until|and) )(may|march)(?!${isVerb})`,
+    `(may|march)(?=_'?[YNO]?\\d|_${closeBy}(in )?(${aDate}|(may|march)_Y#))|(?<=\\b(except|excluding|without|months? but) )(may|march)|(?<=\\b(in|for|of|since|until|by|from|between|during|before|after|last|this|next|early|late|versus|against|with|than) |${aDate}_${closeBy}|(from|between|${aDate})_.* (to|until|and) )(may|march)(?!${isVerb})`,
     monthNamed,
   ),
   // "Oil production in May" without "in": at an end, or right before what is measured.
@@ -348,7 +348,7 @@ export const rules: readonly Rule[] = [
   read('F( (in|of|for))? W|((since|from) )?W F', ([text], today, items) => {
     const year = items.find((item) => item.text === 'W')?.first;
     if (year === yearIn('', today)) return soFar(today);
-    return text[0] === 'F' ? lost : joined(undefined, items, true);
+    return text[0] === 'F' ? lost : joining(undefined, items, true);
   }),
   read(
     `${opener}?[PDWTX](-| {to|until|reach|down to|and} )[PDWTXVS]`,
@@ -360,11 +360,11 @@ export const rules: readonly Rule[] = [
       return (sign === 'and' && (isPair || start !== 'between')) ||
         (isPair && sign === 'to' && !start)
         ? undefined
-        : joined(start, items);
+        : joining(start, items);
     },
   ),
-  read(`${opener}?[PDWT]( F| onwards?)`, ([, start], _, items) => joined(start, items, true)),
-  read(`${opener}[PDWTXVASB]`, ([, start], _, items) => joined(start, items)),
+  read(`${opener}?[PDWT]( F| onwards?)`, ([, start], _, items) => joining(start, items, true)),
+  read(`${opener}[PDWTXVASB]`, ([, start], _, items) => joining(start, items)),
   // What is left of time. Words that also mean other things are left to the count of the words:
   // "first gas", "oil production before the war". "AGO" is diesel.
   read(

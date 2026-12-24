@@ -87,7 +87,7 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
     times.length ? '' : isChange ? time : when,
   ];
   const said = shown.map(({ part, word, text, time: own }) =>
-    joined(
+    together(
       words.length > 1 ? word.toLowerCase() : '',
       nameOf(part),
       text,
@@ -112,7 +112,7 @@ export function forEach({ parts, operations }: Request, context: Context): Draft
   });
 }
 
-const joined = (...words: string[]) => words.filter(Boolean).join(' ');
+const together = (...words: string[]) => words.filter(Boolean).join(' ');
 
 function work(
   part: Part,

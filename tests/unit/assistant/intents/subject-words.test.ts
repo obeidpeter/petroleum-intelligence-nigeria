@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   firstUnderstood,
-  fitting,
+  fitsTo,
   isUnderstood,
   saidIn,
   smallWords,
@@ -58,13 +58,13 @@ test('an entry fits when a word of every list is there and the order is right', 
     { id: 'who', asks: ['who which', 'depot'], knows: 'fuel' },
     { id: 'start', asks: ['depot'], test: /^depot/ },
   ];
-  const ids = (text: string) => fitting(table, said(text)).map(({ entry }) => entry.id);
+  const ids = (text: string) => fitsTo(table, said(text)).map(({ entry }) => entry.id);
   assert.deepEqual(ids('who runs the depot'), ['who']);
   assert.deepEqual(ids('depot, who runs it'), ['who', 'start']);
   assert.deepEqual(ids('who runs it'), []);
 
   // An entry knows the words that it asks for and the further ones.
-  const [first] = fitting(table, said('which fuel depot'));
+  const [first] = fitsTo(table, said('which fuel depot'));
   assert.deepEqual(said('which fuel depot in Kano').places(first?.knows ?? oneOf()), [0, 1, 2]);
 });
 

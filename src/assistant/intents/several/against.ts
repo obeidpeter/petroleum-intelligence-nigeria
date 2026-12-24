@@ -27,7 +27,7 @@ import {
 import type { Request } from './read.ts';
 import { sideBySide } from './side.ts';
 
-export function against(request: Request, context: Context): Draft {
+export function versus(request: Request, context: Context): Draft {
   const { operations, isYesNo, task } = request;
   const asks = (...names: string[]) => operations.some(({ name }) => names.includes(name));
   const isMinus = task === 'minus';

@@ -11,7 +11,7 @@ import { askWhat, askWhen } from './ask.ts';
 import type { Plan, PlanOf, Request } from './plan.ts';
 import { read } from './read.ts';
 import { many, twoTimes } from './sides.ts';
-import { monthly, present, overSpan } from './trend.ts';
+import { byMonth, present, overSpan } from './trend.ts';
 import { ownWords } from './words.ts';
 
 type Shape = Exclude<Plan['shape'], 'ask'>;
@@ -21,12 +21,12 @@ type Reply<Own extends Shape> = (
   request: Request,
   context: Context,
 ) => Draft;
-const replies: { [Own in Shape]: Reply<Own> } = {
+const changeWays: { [Own in Shape]: Reply<Own> } = {
   two: twoTimes,
   many,
   now: present,
   span: overSpan,
-  steps: monthly,
+  steps: byMonth,
 };
 
 const changeIntent: IntentModule = {
@@ -54,7 +54,7 @@ const changeIntent: IntentModule = {
     if (plan.shape === 'ask') return askWhen(view, plan.months[0]);
     const { measure } = view;
     const shown = unit ? viewIn(view, unit) : view;
-    const draft = (replies[plan.shape] as Reply<Shape>)(shown ?? view, plan, request, context);
+    const draft = (changeWays[plan.shape] as Reply<Shape>)(shown ?? view, plan, request, context);
     if (!shown)
       return instead(
         draft,

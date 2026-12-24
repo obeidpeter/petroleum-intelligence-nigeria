@@ -17,7 +17,7 @@ import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline } from '../respond/words.ts';
 import { confidence } from './confidence.ts';
-import { spansOf } from '../taggers/span.ts';
+import { spansOf, namesOfKind } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
 
 export type Route = Entity.Route;
@@ -81,7 +81,7 @@ export const has = (question: Pick<TaggedQuestion, 'tokens'>, pattern: string): 
 // ---------- Words with the same meaning ----------
 
 /** What is left of a word without its ending: "construct" of "constructing" and "construction". */
-const stemOf = (word: string): string =>
+const stemIn = (word: string): string =>
   rootOf(word)
     .replace(/(?<=.{5})(?<!product)(?:ations?|ions?|ers?|al|able|ment)$|(?<=.{3})(?:ing|ed|e)$/, '')
     .replace(/(.)\1$/, '$1');
@@ -142,14 +142,14 @@ const meanings = [
   'refill fill',
   'report notify',
   'separate same different',
-].map((line) => line.split(' ').map(stemOf));
+].map((line) => line.split(' ').map(stemIn));
 const byStem = new Map(meanings.flatMap((stems) => stems.map((stem) => [stem, stems[0] ?? stem])));
 
 /** What a word has in common with the others of its meaning: "fined" and "penalties". */
 export function conceptOf(word: string): string {
   let concept = byWord.get(word);
   if (concept === undefined) {
-    const stem = stemOf(word);
+    const stem = stemIn(word);
     concept = byStem.get(stem) ?? stem;
     // Enough for the words of all texts. Those of visitors must not fill the memory.
     if (byWord.size < 5_000) byWord.set(word, concept);
@@ -191,64 +191,60 @@ const everyday: readonly (readonly [route: string, weight: 4 | 2 | 1, words: str
     [
       'gas-logistics-software',
       4,
-      '(?:(?:\\w+ )?delivery |logistics |my )?(?:software|apps?)(?: for (?:cooking gas|gas|lpg)(?: (?:deliver\\w+|logistics|distribut\\w+|sellers?|companies))?)?',
+      '((\\w+ )?delivery |logistics |my )?(software|apps?)( for (cooking gas|gas|lpg)( (deliver\\w+|logistics|distribut\\w+|sellers?|companies))?)?',
     ],
     [
       'oilfield-equipment-maintenance',
       4,
-      'maintenance (?:business|company|firm|route)|(?:repair|maintain|maintenance|fix)(?:s|ing)?(?: \\w+){0,3} (?:pumps?|equipment|machines)|(?:pumps?|equipment|oilfield|upstream)(?: equipment)? (?:repairs?|maintenance)',
+      'maintenance (business|company|firm|route)|(repair|maintain|maintenance|fix)(s|ing)?( \\w+){0,3} (pumps?|equipment|machines)|(pumps?|equipment|oilfield|upstream)( equipment)? (repairs?|maintenance)',
     ],
     [
       'inspection-and-calibration',
       4,
-      'to (?:pressure test|calibrate|inspect|test)|calibrating|calibration (?:of|for|work|services?|business|company)|ndt|non destructive testing|master meter',
+      'to (pressure test|calibrate|inspect|test)|calibrating|calibration (of|for|work|services?|business|company)|ndt|non destructive testing|master meter',
     ],
     ['inspection-and-calibration', 1, 'calibration|pressure test|inspection'],
     [
       'petroleum-haulage',
       2,
-      '(?:petrol |fuel |diesel )?(?:tankers?|haul(?:age|ier)|truck(?:s|ing)?)|(?:carry|haul|move?|transport)(?:ing)? (?:petrol|fuel|diesel)|class g',
+      '(petrol |fuel |diesel )?(tankers?|haul(age|ier)|truck(s|ing)?)|(carry|haul|move?|transport)(ing)? (petrol|fuel|diesel)|class g',
     ],
     [
       'cng-refuelling',
       2,
-      '(?:(?:cng|gas) )?mother stations?|cng(?: \\w+)? stations?|(?:cng )?conversion (?:kits?|workshops?|centres?|shops?)|convert\\w*(?: \\w+)? (?:cars?|vehicles?|buses|taxis)(?: to cng)?',
+      '((cng|gas) )?mother stations?|cng( \\w+)? stations?|(cng )?conversion (kits?|workshops?|centres?|shops?)|convert\\w*( \\w+)? (cars?|vehicles?|buses|taxis)( to cng)?',
     ],
     ['cng-refuelling', 1, 'cng'],
     [
       'lpg-refilling-plant',
       2,
-      '(?:(?:lpg|cooking|gas) )*(?:re)?fill(?:ing)? plants?|(?:lpg|cooking gas)(?: gas)? plants?',
+      '((lpg|cooking|gas) )*(re)?fill(ing)? plants?|(lpg|cooking gas)( gas)? plants?',
     ],
-    ['lpg-refilling-plant', 1, '(?:gas|tonnes?) plants?|plants? (?=of \\d)'],
+    ['lpg-refilling-plant', 1, '(gas|tonnes?) plants?|plants? (?=of \\d)'],
     [
       'filling-station',
       2,
-      '(?:petrol|fuel|filling|diesel) (?:stations?|outlets?)|under dispens\\w+|sell(?:ing)? (?:petrol|fuel|diesel)',
+      '(petrol|fuel|filling|diesel) (stations?|outlets?)|under dispens\\w+|sell(ing)? (petrol|fuel|diesel)',
     ],
-    ['filling-station', 1, '(?<!flow )stations?|(?:petrol|diesel) tanks?'],
-    [
-      'lubricants-distribution',
-      2,
-      'lub(?:e|ricants?)(?: oil)?|engine oils?|(?:class )?e [dr] ?[1-4]',
-    ],
+    ['filling-station', 1, '(?<!flow )stations?|(petrol|diesel) tanks?'],
+    ['lubricants-distribution', 2, 'lub(e|ricants?)( oil)?|engine oils?|(class )?e [dr] ?[1-4]'],
     [
       'lpg-distribution',
       2,
-      '(?:lpg|cooking gas|(?<! and | or )gas) (?:shops?|outlets?|sellers?|retailers?|business|distribut\\w+)|cat(?:egory)? d',
+      '(lpg|cooking gas|(?<! and | or )gas) (shops?|outlets?|sellers?|retailers?|business|distribut\\w+)|cat(egory)? d',
     ],
-    ['lpg-distribution', 1, 'lpg|cooking gas|(?:gas )?cylinders?'],
+    ['lpg-distribution', 1, 'lpg|cooking gas|(gas )?cylinders?'],
     [
       'upstream-service-company',
       2,
-      '(?:oil |gas )?servic(?:e|ing) compan(?:y|ies)|(?:contractor|vendor|supplier)s?(?: to| for)? oil compan(?:y|ies)|suppl(?:y|ying)(?= (?:\\w+ ){0,6}<company> )|suppl(?:y|ying)(?: \\w+){0,2} (?:an? )?(?:oil compan(?:y|ies)|refiner(?:y|ies))|work for (?:\\w+ ){0,3}oil compan(?:y|ies)|contractors?',
+      '(oil |gas )?servic(e|ing) compan(y|ies)|(contractor|vendor|supplier)s?( to| for)? oil compan(y|ies)|suppl(y|ying)(?= (\\w+ ){0,6}<company> )|suppl(y|ying)( \\w+){0,2} (an? )?(oil compan(y|ies)|refiner(y|ies))|work for (\\w+ ){0,3}oil compan(y|ies)|contractors?',
     ],
   ] as const
 ).toSorted((a, b) => b[1] - a[1]);
 
 /** Permits that several routes have. Without a route in the question they speak for these firms. */
 const servicePermit =
-  'ogisp|mdogisp|service permits?|(?:general|major|speciali[sz]ed) (?:category )?permits?|nogic(?: jqs)?|jqs|ncec|equipment certificate';
+  'ogisp|mdogisp|service permits?|(general|major|speciali[sz]ed) (category )?permits?|nogic( jqs)?|jqs|ncec|equipment certificate';
 
 export interface NamedRoute {
   route: Route;
@@ -259,17 +255,12 @@ export interface NamedRoute {
 
 /** The routes that a question names, in its order. */
 function routesIn(question: TaggedQuestion, { data }: Context): NamedRoute[] {
-  const named: { id: string; weight: number; tokens: number[] }[] = spansOf(question, 'entity')
-    .filter(({ value }) => value.kind === 'route')
-    .flatMap(({ value, tokens }) =>
-      value.ids.map((id) => ({ id, weight: 3, tokens: [...tokens] })),
-    );
+  const named: { id: string; weight: number; tokens: number[] }[] = namesOfKind(
+    question,
+    'route',
+  ).flatMap(({ value, tokens }) => value.ids.map((id) => ({ id, weight: 3, tokens: [...tokens] })));
   // A company in the question is what a supplier is recognised by.
-  const companies = new Set(
-    spansOf(question, 'entity')
-      .filter(({ value }) => value.kind === 'body')
-      .flatMap(({ tokens }) => tokens),
-  );
+  const companies = new Set(namesOfKind(question, 'body').flatMap(({ tokens }) => tokens));
   const marked = {
     tokens: question.tokens.map((token) =>
       companies.has(token.index) && !regulators.test(token.text)
@@ -307,10 +298,10 @@ const regulators = /^(nmdpra|nuprc|ncdmb|cac|ndpc|son|frsc|naddc|dpr|commission|
  * that a business is started, and the trade itself. "Me and my brother want to open a small shop".
  */
 export const plainWords = [
-  'e(?= (?:fit|go|is|be|get|take) )|(?:some|any|every)(?:body|one)|persons?|people|brother|sister|friends?|partner|small|new|own',
-  'want(?:s|ing)?|wan|wish|like|plan(?:ning)?|hope|intend|interested|need(?:s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(?:in|around) (?:my|our|this|the) (?:area|town|village|city|street)|(?:in|for|on) (?:my|a|the) (?:cars?|vehicles?|bus|buses|taxis?|keke)',
-  'start(?:s|ed|ing)?|begin(?:s|ning)?|open(?:s|ing)?|set(?:ting)?|setup|up|run(?:ning)?|launch|becom(?:e|ing)|enter(?:ing)?|establish|build(?:ing)?|create|owning|operat(?:e|ing)|buy|sell(?:ing)?|retail(?:ing)?|apply(?:ing)?',
-  'business(?:es)?|shops?|outlets?|compan(?:y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|upstream|small scale',
+  'e(?= (fit|go|is|be|get|take) )|(some|any|every)(body|one)|persons?|people|brother|sister|friends?|partner|small|new|own',
+  'want(s|ing)?|wan|wish|like|plan(ning)?|hope|intend|interested|need(s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(in|around) (my|our|this|the) (area|town|village|city|street)|(in|for|on) (my|a|the) (cars?|vehicles?|bus|buses|taxis?|keke)',
+  'start(s|ed|ing)?|begin(s|ning)?|open(s|ing)?|set(ting)?|setup|up|run(ning)?|launch|becom(e|ing)|enter(ing)?|establish|build(ing)?|create|owning|operat(e|ing)|buy|sell(ing)?|retail(ing)?|apply(ing)?',
+  'business(es)?|shops?|outlets?|compan(y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|upstream|small scale',
 ].join('|');
 /** Small words that are free in most questions, but say something about a licence or a fee. */
 const loaded = /^(what|much|many|each|all|both|such|about|as|data|records?|levels?|reports?)$/;
@@ -319,13 +310,13 @@ const loaded = /^(what|much|many|each|all|both|such|about|as|data|records?|level
 
 /** The words of a question that say that something is asked, and not what. */
 export const asking =
-  'how(?! (?:many|much|long|often|far|near|soon|old|big))|what(?: happens)?|which|who|where|tell|about|explain|describe|happens?';
+  'how(?! (many|much|long|often|far|near|soon|old|big))|what( happens)?|which|who|where|tell|about|explain|describe|happens?';
 export const moneyWords =
-  'costs?|costing|cheapest|fees?|price|(?<!in )charges?|capital|budget|startup|breakdown|estimates?|quotes?|naira|dollars?|what (?:do|will|must|would|should) (?:i|we|you) (?:have to )?pay';
-export const yearly = 'every year|yearly|annual(?:ly)?|each year|comes? back';
+  'costs?|costing|cheapest|fees?|price|(?<!in )charges?|capital|budget|startup|breakdown|estimates?|quotes?|naira|dollars?|what (do|will|must|would|should) (i|we|you) (have to )?pay';
+export const yearly = 'every year|yearly|annual(ly)?|each year|comes? back';
 /** "How much gas does a plant sell" asks for a quantity, and not for money. */
 const quantityAsked =
-  'how much (?:cooking )?(?:gas|lpg|cng|petrol|diesel|fuel|oil|land|storage) (?:does|do|did|can|could|will|may|should|must)';
+  'how much (cooking )?(gas|lpg|cng|petrol|diesel|fuel|oil|land|storage) (does|do|did|can|could|will|may|should|must)';
 export const asksForAmount = ({ question }: Business): boolean =>
   (spansOf(question, 'question').some(({ value }) => /^how-much/.test(value.word)) &&
     !has(question, quantityAsked)) ||
@@ -418,7 +409,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
   // "Permit to work" and "petroleum mining lease" are terms of their own, and no permits of a route.
   if (
     !named.length &&
-    (has(question, '(?:an?|the|between) (?:oil )?leases?') ||
+    (has(question, '(an?|the|between) (oil )?leases?') ||
       spansOf(question, 'entity').some(({ value }) =>
         value.ids.some((id) => otherLicences.test(id)),
       ))
@@ -438,10 +429,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
     return undefined;
   // What a motorist pays is a price, and no cost of a workshop.
   if (
-    has(
-      question,
-      'convert(?:ing)? (?:my |our |a |the |one )?(?:cars?|vehicles?|bus|buses|taxi|keke)',
-    ) &&
+    has(question, 'convert(ing)? (my |our |a |the |one )?(cars?|vehicles?|bus|buses|taxi|keke)') &&
     has(question, `how much|${moneyWords}`)
   )
     return undefined;
@@ -449,7 +437,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
   const leading = named.filter(({ weight }) => weight === best);
   const isService = wordsLike(question, servicePermit);
   const service = context.data.routes.find(({ id }) => id === 'upstream-service-company');
-  const bodies = spansOf(question, 'entity').filter(({ value }) => value.kind === 'body');
+  const bodies = namesOfKind(question, 'body');
   const namesOf = (isName: (item: NamedRoute) => boolean = () => true) =>
     named.filter(isName).flatMap(({ tokens }) => tokens);
   const isSupplier = named.some(({ route }) => route === service);
@@ -468,7 +456,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
     ...namesOf(({ weight }) => weight > 1),
     ...wordsLike(
       question,
-      '(?<=suppl(?:y|ying) )(?!to |for )\\w+(?: (?!to |for )\\w+){0,5}(?= (?:to|for) )',
+      '(?<=suppl(y|ying) )(?!to |for )\\w+( (?!to |for )\\w+){0,5}(?= (to|for) )',
     ),
   ]);
   return {
@@ -498,7 +486,7 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
       // "Report" can be a word of politeness, but not next to a fire.
       const left = question.tokens.filter(
         ({ index, text }) =>
-          !words.includes(index) && (known.has(index) || byStem.has(stemOf(text))),
+          !words.includes(index) && (known.has(index) || byStem.has(stemIn(text))),
       );
       return new Map(left.map(({ index, text }) => [index, conceptOf(text)]));
     },
@@ -677,7 +665,7 @@ export const helpOf = ({ help = '' }: NonNullable<Route['choices']>[number]): st
   sentencesIn(help).filter((item) => !/^(The page begins|Choose )/.test(item));
 
 /** What a limit in the text means for the quantity in the question. */
-export function against(
+export function limitIn(
   { value, unit, isMore }: Pick<Quantity, 'value' | 'unit' | 'isMore'>,
   text: string,
 ): { text: string; limit?: string } {

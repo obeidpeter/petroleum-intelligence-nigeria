@@ -2,10 +2,12 @@
 // that answers, the rest of its paragraph, and the sections of the law behind it.
 import type { Context, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
-import { recordHeadline } from '../../respond/words.ts';
+import { listOf, recordHeadline } from '../../respond/words.ts';
+import { formatDate } from '../../../shared/format.ts';
 import type { Passage } from '../passages.ts';
 import type { Cite, Part, TextRecord } from '../texts.ts';
-import { blocksOf, contentQuery, stepFor, takenIn, textBlock, type Reply } from '../reply.ts';
+import { textBlock } from '../../respond/blocks.ts';
+import { blocksOf, contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 
 export function guideReply(
   question: TaggedQuestion,
@@ -21,6 +23,16 @@ export function guideReply(
   // "Do I need a licence": a list of cases says less than the summary of the section.
   const summary = record.parts.find(({ role }) => role === 'summary');
   const wantsYes = /^(do|does|is|are|must|should|can|may)$/.test(question.tokens[0]?.text ?? '');
+  const draft = blocksOf(passage, 'Answer', behind ? 'In short' : 'More from this paragraph');
+  // The guide was written before the days that it names.
+  const passed = context.data.calendar.flatMap(({ kind, date = '', endDate = date }) =>
+    kind === 'licensing' &&
+    date &&
+    endDate < context.now &&
+    JSON.stringify(draft).includes(formatDate(endDate))
+      ? formatDate(endDate)
+      : [],
+  );
   return {
     score,
     reason: `a section of a guide speaks of ${Math.round(passage.score * 100)}% of the question`,
@@ -32,7 +44,15 @@ export function guideReply(
       reading: `${recordHeadline(record.name, `a section of the guide to the ${guideName(record, context)}`)}.`,
       query: contentQuery([`guide/${record.id}`]),
       blocks: [
-        ...blocksOf(passage, 'Answer', behind ? 'In short' : 'More from this paragraph'),
+        ...draft,
+        ...(passed.length
+          ? [
+              textBlock(
+                'What has passed',
+                `Today is ${formatDate(context.now)}, so ${listOf(passed)} ${passed.length > 1 ? 'have' : 'has'} passed.`,
+              ),
+            ]
+          : []),
         ...(behind?.part ? [textBlock('In detail', behind.part.sentences.join(' '))] : []),
         ...(!behind && wantsYes && summary
           ? [textBlock('In short', summary.sentences.join(' '))]

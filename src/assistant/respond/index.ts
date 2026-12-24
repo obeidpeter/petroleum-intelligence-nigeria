@@ -15,7 +15,7 @@ import type {
 } from '../contract.ts';
 import { coverageOf } from './coverage.ts';
 import { storedInputs } from './inputs.ts';
-import { leadsSomewhere, linkToRecord, nameOf } from './links.ts';
+import { leadsSomewhere, linkToRecord, nameFor } from './links.ts';
 import { methodOf, notesOn } from './notes.ts';
 import { listOf } from './words.ts';
 
@@ -41,7 +41,7 @@ export function respond(draft: Draft, reading: Reading, context: Context): AskRe
   for (const id of query.measures) demand(measures.has(id), `there is no measure "${id}"`);
   for (const month of query.periods) demand(isPeriod(month), `"${month}" is not a month`);
   for (const entity of query.entities)
-    demand(nameOf(entity, context) !== undefined, `there is no record "${entity}" (kind/id)`);
+    demand(nameFor(entity, context) !== undefined, `there is no record "${entity}" (kind/id)`);
   if (query.topic !== undefined)
     demand(
       data.topics.some((topic) => topic.id === query.topic),

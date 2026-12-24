@@ -15,7 +15,7 @@ type Kind =
   /** "Not only in June but also in July" leaves nothing out. */
   | 'nothing';
 
-const negations = phraseList<Kind>([
+const denialWords = phraseList<Kind>([
   ['not|excluding|exclude|excludes|excl|except|excepting|without|minus|barring|besides', 'without'],
   ['except|save for', 'without'],
   ['with the exception of', 'without'],
@@ -34,7 +34,7 @@ const negations = phraseList<Kind>([
 ]);
 
 const polarity: Tagger = {
-  words: negations.words.filter((word) => word.length > 3),
+  words: denialWords.words.filter((word) => word.length > 3),
   tag: (question, context) =>
     sentencesOf(question, context).flatMap((sentence) =>
       sentence.indexes().flatMap((at) => {
@@ -96,7 +96,7 @@ function read(question: Question, sentence: Sentence, at: number): Negation | un
   if (word(at) === 'no' && figureWords.has(word(at + 1)))
     return { own: [at], value: { negates: [at + 1] } };
   // In "everything but gas" the phrase begins before the word that leaves something out.
-  const phrase = negations.find(
+  const phrase = denialWords.find(
     question,
     at,
     ({ end, meaning }) =>
@@ -140,7 +140,7 @@ const kindOf = (sentence: Sentence, at: number): 'time' | 'figure' | 'other' => 
 };
 
 /** "Which month except June was the highest": the rest is about what is left. */
-const ends =
+const endsAt =
   /^(but|then|nor|what|which|how|why|when|where|who|is|are|was|were|has|have|had|do|does|did|show|give|tell|list|compare|plot)$/;
 const small = /^(in|for|on|at|during|the|of|from|to)$/;
 
@@ -160,7 +160,7 @@ function reach(sentence: Sentence, start: number): number[] {
   const kind = kindOf(sentence, first);
   let at = first + 1;
   for (; at < end; at++) {
-    if (ends.test(word(at))) break;
+    if (endsAt.test(word(at))) break;
     const isComma = /[,:()]/.test(sentence.gap(at));
     const isJoined = /^(and|or)$/.test(word(at));
     const next = item(at + Number(isJoined));

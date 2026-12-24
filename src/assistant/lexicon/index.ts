@@ -11,7 +11,7 @@ import { listBodies } from './bodies.ts';
 import { commonWords, firstNames, otherNames } from './common-words.ts';
 import { fillerWords } from './filler.ts';
 import { asDigit, blockForms, bodyForms } from './forms.ts';
-import { readName, wordsOf } from './names.ts';
+import { readName, splitName } from './names.ts';
 import { countryWords, stateForms } from './places.ts';
 import { rootOf } from './roots.ts';
 import { closestWords, Vocabulary } from './spelling.ts';
@@ -95,14 +95,14 @@ export function buildLexicon(
   // misspelt word is not compared with them. The short form of a body never takes a name from a map
   // record or from another body: "Dangote" is the refinery.
   const addForms = (kind: Kind, id: string, forms: readonly string[]) => {
-    for (const words of forms.map(wordsOf)) exact.add(words, { kind, id, words, by: 'alias' });
+    for (const words of forms.map(splitName)) exact.add(words, { kind, id, words, by: 'alias' });
   };
   for (const [id, forms] of Object.entries(stateForms))
     if (data.states.some((state) => state.id === id)) addForms('state', id, forms);
   for (const { id, name } of data.blocks) addForms('block', id, blockForms(name));
   for (const { id, name } of bodies.values())
     for (const form of bodyForms(id, name)) {
-      const words = wordsOf(form);
+      const words = splitName(form);
       const isTaken = exact
         .named(words)
         .some(

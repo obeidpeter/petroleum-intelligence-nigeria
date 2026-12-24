@@ -71,7 +71,7 @@ export function together(request: Request, context: Context): Draft {
     blocks: [
       calcOf(
         'Together',
-        `${upperFirst(summaries.map(say).join(' plus '))} is ${resultText(sum)}.`,
+        `${upperFirst(summaries.map(saySum).join(' plus '))} is ${resultText(sum)}.`,
         sum,
       ),
       ...figures,
@@ -86,7 +86,7 @@ export function together(request: Request, context: Context): Draft {
   });
 }
 
-const say = ({ part, result }: Summary) => `${nameOf(part)} (${resultText(result)})`;
+const saySum = ({ part, result }: Summary) => `${nameOf(part)} (${resultText(result)})`;
 
 function whyNoSum(parts: readonly Part[], context: Context): string {
   if (!isAlike(parts)) return `${unitsOf(parts)}. Figures in different units cannot be added up.`;

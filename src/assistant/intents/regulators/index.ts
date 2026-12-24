@@ -10,7 +10,7 @@ import { activities } from './duties.ts';
 import { draftOf, repliesTo, type Asked } from './frames.ts';
 import { roles } from './roles.ts';
 
-function find(question: TaggedQuestion, context: Context) {
+function lookUpIn(question: TaggedQuestion, context: Context) {
   const named = spansOf(question, 'entity').flatMap(({ value: { kind, ids }, tokens }) => {
     const body = kind === 'body' ? context.lexicon.bodies.get(ids[0] ?? '') : undefined;
     return body && roles[body.id] ? [{ body, tokens }] : [];
@@ -56,9 +56,9 @@ const regulators: IntentModule = {
   priority: 48,
   words: activities.words.filter((word) => word.length > 4),
 
-  score: (question, context) => find(question, context)?.score ?? null,
+  score: (question, context) => lookUpIn(question, context)?.score ?? null,
   run(question, context): Draft | null {
-    const { candidate } = find(question, context) ?? {};
+    const { candidate } = lookUpIn(question, context) ?? {};
     return candidate ? draftOf(candidate, context) : null;
   },
 };

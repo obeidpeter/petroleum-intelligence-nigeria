@@ -10,7 +10,7 @@ import { stepFor, type Reply } from '../reply.ts';
 import type { Request } from './read.ts';
 
 /** The subject behind such a refusal. The reply gives its own reason, so it works without it. */
-const topic = 'undefined-term';
+const unknownId = 'undefined-term';
 
 export function unknownReply(request: Request, context: Context): Reply | undefined {
   const { question, terms, isExplicit, isWhatIs, phrase, tail } = request;
@@ -43,7 +43,7 @@ export function unknownReply(request: Request, context: Context): Reply | undefi
         measures: [],
         periods: [],
         entities: [],
-        ...(context.data.topics.some(({ id }) => id === topic) ? { topic } : {}),
+        ...(context.data.topics.some(({ id }) => id === unknownId) ? { topic: unknownId } : {}),
       },
       blocks: [
         {

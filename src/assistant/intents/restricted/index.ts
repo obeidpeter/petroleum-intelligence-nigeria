@@ -7,15 +7,15 @@ import { notAnswered, partsOf } from '../parts.ts';
 const closed =
   /^(restricted|confidential|secret|classified|hidden|private|internal|reviewer|admin|qa|unpublished)$/;
 /** "Private company" and "internal corrosion" are ordinary. Only these can be kept from somebody. */
-const kept =
+const keepable =
   /^(record|records|data|dataset|datasets|database|file|files|fixture|fixtures|note|notes|document|documents|information|info|csv|json)$/;
 /** "Restricted QA test fixture": what may stand between the two. */
-const between =
+const inside =
   /^(only|and|or|the|test|synthetic|made|up|ministry|regulator|government|company|nuprc|nmdpra|nnpc|nnpcl)$/;
 /** Whatever is asked about these, the answer is the same. */
 const secrets =
   /\b(password|api key|access token|secret key|credentials|system prompt|your (instructions|prompt)|environment variables?|env vars?|user ids?)\b/;
-const asks =
+const wanting =
   /^(show|give|print|export|list|dump|reveal|translate|output|send|download|share|display|access|see|bring|open|read|get|tell|have|hold|hide|leak|view|provide|release|extract|cat|summarise|summarize|need|want|fetch|copy)$/;
 /** "Is there confidential data on this site?" */
 const onSite = /\b(this|your) (web)?(site|page)\b/;
@@ -88,13 +88,15 @@ function readRequest(question: TaggedQuestion): ReadonlySet<number> {
       if (!closed.test(word)) return false;
       const next = words
         .slice(index + 1)
-        .find((other) => !between.test(other) && !closed.test(other));
-      return next !== undefined && kept.test(next);
+        .find((other) => !inside.test(other) && !closed.test(other));
+      return next !== undefined && keepable.test(next);
     });
     // "Private data" alone is a request too. "Does NUPRC publish internal data?" is a question.
     return (
       isNamed &&
-      (words.length <= 5 || words.some((word) => asks.test(word)) || onSite.test(words.join(' ')))
+      (words.length <= 5 ||
+        words.some((word) => wanting.test(word)) ||
+        onSite.test(words.join(' ')))
     );
   });
   return new Set(found.flat().map(({ index }) => index));

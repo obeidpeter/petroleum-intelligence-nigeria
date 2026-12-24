@@ -17,7 +17,7 @@ export function settledView(
 }
 
 /** Which spans of a question are ruled out: June in "2025 except June". */
-export function ruledOut(question: TaggedQuestion): {
+export function refuted(question: TaggedQuestion): {
   isAsked: (span: Span) => boolean;
   /** The words that rule out one of these spans. An intent has to use them. */
   negating: (spans: readonly Span[]) => Span[];

@@ -71,3 +71,13 @@ export const spansOf = <Type extends SpanType>(
   { spans }: Pick<TaggedQuestion, 'spans'>,
   type: Type,
 ): Span<Type>[] => spans.filter((span) => span.type === type) as Span<Type>[];
+
+/** The words of a question, joined by single spaces, for a pattern over several of them. */
+export const wordsOf = ({ tokens }: Pick<Question, 'tokens'>): string =>
+  tokens.map(({ text }) => text).join(' ');
+
+/** The names of records of one kind. */
+export const namesOfKind = (
+  question: TaggedQuestion,
+  kind: SpanValues['entity']['kind'],
+): Span<'entity'>[] => spansOf(question, 'entity').filter(({ value }) => value.kind === kind);

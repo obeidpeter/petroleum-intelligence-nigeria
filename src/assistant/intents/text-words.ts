@@ -188,8 +188,8 @@ export const isAsking = (text: string): boolean =>
     text,
   );
 
-const negations = new Set(['no', 'not', 'without', 'never']);
+const denying = new Set(['no', 'not', 'without', 'never']);
 
 /** Whether a word says what the question is about, and not only how it is put. */
 export const saysSomething = ({ text }: Pick<Token, 'text'>): boolean =>
-  negations.has(text) || (!smallWords.has(text) && !chatter.has(text));
+  denying.has(text) || (!smallWords.has(text) && !chatter.has(text));

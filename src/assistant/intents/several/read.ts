@@ -2,7 +2,7 @@
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
 import { isPartOf, wholeOf } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
-import { spansOf, surfaceOf } from '../../taggers/span.ts';
+import { spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
 import { isYesNo } from '../claims.ts';
 import { isAlike, partOf, type Part } from '../figures.ts';
@@ -75,9 +75,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const isAboutWords =
     !periods.length &&
     !units.length &&
-    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(
-      question.tokens.map(({ text }) => text).join(' '),
-    ) &&
+    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(wordsOf(question)) &&
     !question.tokens.some(({ text }) => namesQuantity(text));
   if (isAboutWords) return undefined;
 
@@ -87,7 +85,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     return undefined;
 
   const named = [...measures, ...minus].sort((a, b) => a.start - b.start);
-  const times = pair(named, periods);
+  const times = pairUp(named, periods);
   const parts = times && partsOf(named, times, context);
   if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
   const wanted = inUnits(parts, named, units, countsBefore(question, units).length > 0);
@@ -162,7 +160,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
  * The time of each measure. One time is meant for all measures, and one measure can have several
  * times. "Crude in May and gas in July" has one time for each. Anything else is not understood.
  */
-function pair(
+function pairUp(
   measures: readonly Span<'measure'>[],
   periods: readonly Span<'period'>[],
 ): Map<Span<'measure'>, readonly Span<'period'>[]> | undefined {

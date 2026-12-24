@@ -6,11 +6,11 @@ import { account } from '../../account/index.ts';
 import type { Context, Draft, Score, TaggedQuestion } from '../../contract.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { linksToNamed } from '../../respond/links.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, wordsOf } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { confidence } from '../confidence.ts';
-import { differ, isBank, overview, pair } from './differ.ts';
-import { balance, claim, equal, statusOf } from './figures.ts';
+import { differ, isBank, overview, bothIn } from './differ.ts';
+import { balance, claimIn, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
 
 type Answer = () => Draft | null;
@@ -22,7 +22,7 @@ const differing =
   '(conflict|discrepanc|mismatch|inconsisten|contradict|disagree|match|reconcil|unreconcil)\\w*|differ(s|ing|ent)?|agrees?';
 /** Words that say that one of them is not right, or ask which one is. */
 const doubted = 'misprints?|typo|mistakes?|errors?|wrong|incorrect|inaccurate|doubtful';
-const chosen = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
+const pickedOut = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
 /** "Why did NMDPRA change the figure?" asks for a revision, "why did it change?" does not. */
 const revised =
   '(?<=\\b(nuprc|nmdpra|cbn|they|you) )change|revised?|revisions?|restated|corrected|updated|changed';
@@ -68,7 +68,7 @@ export function readRequest(
 
   const time = month ?? year ?? '';
 
-  const text = tokens.map((token) => token.text).join(' ');
+  const text = wordsOf({ tokens });
   const has = (words: string) => says(text, words);
   const isYesNo = /^(is|are|was|were|do|does|did|has|have) /.test(text);
   const allows = (names: string) =>
@@ -103,7 +103,7 @@ export function readRequest(
         smallWords.has(word) ||
         // "Which months are provisional?" gets a list of months.
         (/^months?$/.test(word) && !month && has(`${revised}|${provisional}|${doubted}`)) ||
-        says(word, [around, differing, doubted, chosen, revised, provisional].join('|')),
+        says(word, [around, differing, doubted, pickedOut, revised, provisional].join('|')),
     )
     .map(({ index }) => index);
   const uses = spans.filter(
@@ -143,7 +143,7 @@ export function readRequest(
     const { gasSupply } = also;
     if (ids.length === 2 && ids.every((it) => gasSupply.measures.includes(it)))
       return isOurs && !period && allows('compare difference')
-        ? () => pair(gasSupply, context)
+        ? () => bothIn(gasSupply, context)
         : undefined;
 
     // The guide has some of the news items, with the figure that they gave.
@@ -173,7 +173,7 @@ export function readRequest(
         if (!isOurs) return undefined;
         return says(revisionNote, written)
           ? () => statusOf(view, 'revised', about, context)
-          : () => claim(view, about, amount, context);
+          : () => claimIn(view, about, amount, context);
       }
     }
 
@@ -186,7 +186,7 @@ export function readRequest(
       (!isOurs && has(provisional))
     )
       return undefined;
-    const isChoice = has(chosen) && (isYesNo || has('which'));
+    const isChoice = has(pickedOut) && (isYesNo || has('which'));
     const isPlain =
       isChoice ||
       has(`${differing}|${doubted}`) ||

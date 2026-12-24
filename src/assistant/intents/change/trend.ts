@@ -1,7 +1,7 @@
 // Replies about a figure over time: everything between two months, the latest movement, and the
 // change of every month or the largest of these.
 import type { Draft, SeriesView } from '../../contract.ts';
-import { compare, latest, point, steps, trend, type Step } from '../../engine/index.ts';
+import { compare, latest, point, stepsOf, trend, type Step } from '../../engine/index.ts';
 import { statsOf } from '../../respond/blocks.ts';
 import {
   changeBlocks,
@@ -84,13 +84,15 @@ export function present(view: SeriesView, _plan: PlanOf<'now'>, request: Request
 
 const nouns = { up: 'rise', down: 'fall', any: 'change' };
 
-export function monthly(
+export function byMonth(
   view: SeriesView,
   { months, largest, isWithin, isYearly }: PlanOf<'steps'>,
   request: Request,
 ): Draft {
   const { percent } = request;
-  const all = isYearly ? steps(view, months, 12) : steps(view, isWithin ? months.slice(1) : months);
+  const all = isYearly
+    ? stepsOf(view, months, 12)
+    : stepsOf(view, isWithin ? months.slice(1) : months);
   const before = isYearly ? 'on the same month a year before' : 'on the month before';
   const [start, end] = [all[0], all.at(-1)];
   // Months before the first one are used, but nobody asked for them.

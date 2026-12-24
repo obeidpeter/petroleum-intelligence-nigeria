@@ -27,7 +27,7 @@ const recordNames = oncePer(({ data, lexicon }: Context) => {
 });
 
 /** The name of a record, or undefined when there is none: nameOf('asset/bonga', context). */
-export const nameOf = (entity: string, context: Context): string | undefined =>
+export const nameFor = (entity: string, context: Context): string | undefined =>
   recordNames(context).get(entity);
 
 /** The link to a record with its label: `See the glossary term "Royalty"`. None without a page. */
@@ -44,7 +44,7 @@ export function linkToRecord(
     const measure = context.measures.get(id)?.measure;
     return measure && { label: `See ${nameInText(measure)} by month`, to: `explore/${id}` };
   }
-  const [name, to] = [nameOf(`${kind}/${id}`, context), linkTo(kind, id)];
+  const [name, to] = [nameFor(`${kind}/${id}`, context), linkTo(kind, id)];
   return name === undefined || to === undefined
     ? undefined
     : { label: `See the ${namedKinds[kind].noun} "${name}"`, to };

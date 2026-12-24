@@ -11,7 +11,7 @@ import { readUnitAt } from '../units/read.ts';
 
 type Word = QuestionValue['word'];
 
-const phrases = phraseList<Word>([
+const questionWords = phraseList<Word>([
   ['what', 'what'],
   ['which', 'which'],
   ['where', 'where'],
@@ -50,7 +50,7 @@ const questions: Tagger = {
           readPhrase(sentence, at);
         const last = found?.tokens.at(-1);
         if (found && !spans.some(({ tokens }) => found.tokens.some((own) => tokens.includes(own))))
-          spans.push(make(sentence, found));
+          spans.push(spanFrom(sentence, found));
         // The span may leave words out, which can ask for something themselves.
         at = found && last === at + found.tokens.length - 1 ? last + 1 : at + 1;
       }
@@ -64,7 +64,7 @@ interface Found {
   word: Word;
 }
 
-function make(sentence: Sentence, { tokens, word }: Found): Span {
+function spanFrom(sentence: Sentence, { tokens, word }: Found): Span {
   // "Which gas" asks for a kind of gas. "Which gas figure" does not.
   const isKind =
     word === 'which' &&
@@ -85,7 +85,7 @@ const tokensFrom = (at: number, end: number) =>
   Array.from({ length: end - at }, (_, index) => at + index);
 
 function readPhrase(sentence: Sentence, at: number): Found | undefined {
-  const phrase = phrases.find(sentence.question, at, ({ end }) => end <= sentence.end);
+  const phrase = questionWords.find(sentence.question, at, ({ end }) => end <= sentence.end);
   if (!phrase) return undefined;
   // What is counted is no part of the question word.
   const end = sentence.word(at + 1) === 'may' ? at + 2 : phrase.end;

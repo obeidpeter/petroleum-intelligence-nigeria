@@ -5,7 +5,7 @@ import type { Context, Question, Span } from '../contract.ts';
 import { max, min, monthsAskedFor } from '../engine/index.ts';
 import { nameInText, resultText } from '../respond/words.ts';
 import { formatPeriod } from '../../shared/periods.ts';
-import { range, spanOf, spansOf } from './span.ts';
+import { range, spanOf, spansOf, wordsOf } from './span.ts';
 
 /** Where "in the month with the highest" or "when it peaked" begins. */
 const opening = /^(.* )?(?=(in|during|for|of) ((the|same) )*month )|^.+ (?=when )/;
@@ -14,7 +14,7 @@ export function withNamedMonths(question: Question, spans: Span[], context: Cont
   const all = { spans };
   const operations = spansOf(all, 'operation').filter(({ value }) => value.name !== 'list');
   const [extreme, ...others] = operations;
-  const [found] = opening.exec(question.tokens.map(({ text }) => text).join(' ')) ?? [];
+  const [found] = opening.exec(wordsOf(question)) ?? [];
   const isOne = extreme && /^m(ax|in)$/.test(extreme.value.name) && !others.length;
   const measures = spansOf(all, 'measure');
   if (!isOne || found === undefined || measures.length < 2) return spans;

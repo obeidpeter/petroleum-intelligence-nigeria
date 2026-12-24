@@ -34,7 +34,7 @@ interface Side extends Group {
   result: Calculation;
 }
 
-const nameOf = ({ name }: Group) => name;
+const called = ({ name }: Group) => name;
 const isPart = ({ used, months }: Side) => used.length < months.length;
 /** "2026 (January to August)" when that is all there is. */
 const shownAs = (side: Side) =>
@@ -129,7 +129,7 @@ export function twoTimes(
   return replyFor(view, request, {
     ...reply,
     when: isAverage
-      ? listOf([to, from].map(nameOf))
+      ? listOf([to, from].map(called))
       : isBeside || !areMonths
         ? when
         : fromTo(from.used[0] as string, to.used[0] as string),

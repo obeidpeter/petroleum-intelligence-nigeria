@@ -7,9 +7,9 @@ import { oncePer } from '../../../shared/once.ts';
 import type { SiteData } from '../../../shared/types.ts';
 import type { Context, Question, Span, Token } from '../../contract.ts';
 import { otherNames } from '../../lexicon/common-words.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { smallWords, timeWords } from '../../lexicon/words.ts';
-import places from '../places/index.ts';
+import placeTag from '../places/index.ts';
 import { range } from '../span.ts';
 
 export interface Sentence {
@@ -89,7 +89,7 @@ function findNames(question: Question, context: Context): Marked[] {
   const found: Marked[] = assets.filter(
     (asset) => !assets.some((other) => other !== asset && contains(other, asset)),
   );
-  for (const { start, end, value } of places.tag(question, context) as Span<'place'>[])
+  for (const { start, end, value } of placeTag.tag(question, context) as Span<'place'>[])
     if (!found.some((asset) => contains(asset, { start, end })))
       found.push({ start, end, marks: [value.kind === 'country' ? 'country' : 'area'] });
   for (const { start, end, entries } of context.lexicon.find(question, ['body']))
@@ -170,7 +170,7 @@ const knownNames = oncePer((data: SiteData) => {
     if (!operator) continue;
     for (const [name] of description.toLowerCase().matchAll(/\b[op][mp]l \d+/g)) mapped.add(name);
     // "First" and "Universal" are no names without the word after them.
-    if (layer === 'field') companies.add(wordsOf(operator).slice(0, 2).join(' '));
+    if (layer === 'field') companies.add(splitName(operator).slice(0, 2).join(' '));
   }
   return { layers, companies, mapped };
 });

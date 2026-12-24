@@ -4,7 +4,7 @@ import type { Context, Lexicon, TaggedQuestion, Token } from '../../contract.ts'
 import { oncePer } from '../../../shared/once.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { breaks } from '../../taggers/phrases.ts';
-import { range, spansOf } from '../../taggers/span.ts';
+import { range, namesOfKind } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { asksMeaning, mannerOf } from '../passages.ts';
 
@@ -39,7 +39,7 @@ const ending =
   /^(like|mean|means|meaning|stand|stands|explained|definition|in|on|under|for|at|and|or|according|please|abeg|to|when|if|that|is|are|do|does|as|per|used|dey)$/;
 const joints = /^(and|or|vs|versus)$/;
 /** Words that set two terms against each other. */
-export const comparing =
+export const twoTerms =
   /^(difference|different|differ|differs|same|versus|vs|compare|or|distinguish)$/;
 
 /** The first term with each name. */
@@ -98,7 +98,7 @@ export function read(question: TaggedQuestion, context: Context): Request {
       add(two.id, written(after), after);
     }
   // A depot is a layer of the map and a word of the glossary.
-  const inGlossary = spansOf(question, 'entity').filter(({ value }) => value.kind === 'term');
+  const inGlossary = namesOfKind(question, 'term');
   for (const named of namedRecords(question, context)) {
     const span = inGlossary.find(({ tokens: at }) => at.join() === named.tokens.join()) ?? named;
     if (span.tokens.every((index) => sector.has(index))) continue;

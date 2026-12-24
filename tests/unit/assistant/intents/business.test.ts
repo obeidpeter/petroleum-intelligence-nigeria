@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  against,
+  limitIn,
   allowances,
   conceptOf,
   conceptsIn,
@@ -127,7 +127,7 @@ test('amounts are read with their unit and scale', () => {
 test('an amount is held against a limit in the same unit only', () => {
   const text = 'An outlet may store up to 500 kilograms.';
   const compared = (value: number, isMore = false, unit = 'kilograms') =>
-    against({ value, unit, isMore }, text).text;
+    limitIn({ value, unit, isMore }, text).text;
   assert.equal(compared(300), '300 kilograms is within the limit of 500 kilograms.');
   assert.equal(compared(500), '500 kilograms is within the limit of 500 kilograms.');
   assert.equal(compared(500, true), 'More than 500 kilograms is above the limit of 500 kilograms.');

@@ -127,7 +127,7 @@ export function account(
       item.verdict = next.verdict;
   }
   return {
-    blocking: groups(judged.filter((item) => item.verdict)).map((items) => {
+    blocking: inGroups(judged.filter((item) => item.verdict)).map((items) => {
       const [first] = items.map((item) => item.token) as [Token];
       const last = items.at(-1)?.token.index ?? first.index;
       const own = tokens.slice(first.index, periodAfter(last)?.end ?? last + 1);
@@ -139,7 +139,7 @@ export function account(
         ...(span ? { span } : {}),
       };
     }),
-    notUsed: groups(judged.filter((item) => item.verdict === null)).map((items) =>
+    notUsed: inGroups(judged.filter((item) => item.verdict === null)).map((items) =>
       surfaceOf(
         question,
         items.map((item) => item.token),
@@ -179,7 +179,9 @@ function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
 }
 
 /** Puts words together that stand side by side and were judged alike. */
-function groups<Item extends { token: Token; verdict: unknown }>(items: readonly Item[]): Item[][] {
+function inGroups<Item extends { token: Token; verdict: unknown }>(
+  items: readonly Item[],
+): Item[][] {
   const result: Item[][] = [];
   for (const item of items) {
     const group = result.at(-1);

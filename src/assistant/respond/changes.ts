@@ -7,7 +7,7 @@ import {
   max,
   mean,
   min,
-  steps,
+  stepsOf,
   sumVolume,
   trend,
   viewIn,
@@ -201,7 +201,7 @@ export function movement(view: SeriesView, months: readonly string[]): Block[] {
   const { rises, falls, points } = trend(view, months);
   const table = overTime(view, months);
   if (points.length < 3) return [table];
-  const [last] = view.latest && months.includes(view.latest) ? steps(view, [view.latest]) : [];
+  const [last] = view.latest && months.includes(view.latest) ? stepsOf(view, [view.latest]) : [];
   const recent = last
     ? ` The latest step, ${fromTo(last.from.month, last.to.month)}: ${changeText(last)}.`
     : '';

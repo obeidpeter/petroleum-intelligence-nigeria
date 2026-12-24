@@ -7,7 +7,7 @@ import { confidence } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
-import { comparing, type Request } from './read.ts';
+import { twoTerms, type Request } from './read.ts';
 
 /** The parts of the industry, which a visitor asks to choose between. */
 const sectors = /^(upstream|midstream|downstream)$/;
@@ -22,7 +22,7 @@ export function compareReply(request: Request, context: Context): Reply | undefi
   /** "Upstream or downstream", but not "my permit before or after the register". */
   const isBetween = (index: number) => inName.has(index - 1) || inName.has(index + 1);
   const isCompared =
-    tokens.some(({ text, index }) => comparing.test(text) && (text !== 'or' || isBetween(index))) ||
+    tokens.some(({ text, index }) => twoTerms.test(text) && (text !== 'or' || isBetween(index))) ||
     spansOf(question, 'operation').some(({ value }) => /^(compare|difference)$/.test(value.name));
   // "LPG and LNG" are explained in one entry.
   const surfaces = terms.flatMap((term) => term.surfaces);
@@ -55,7 +55,7 @@ export function compareReply(request: Request, context: Context): Reply | undefi
     ),
     words: tokens
       .filter(
-        (token) => inName.has(token.index) || !saysSomething(token) || comparing.test(token.text),
+        (token) => inName.has(token.index) || !saysSomething(token) || twoTerms.test(token.text),
       )
       .map(({ index }) => index),
     draft: answerFrom(shown, others.length ? 'compare' : 'define', context, {

@@ -3,12 +3,13 @@
 import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { figure, listOf, lowerFirst, recordHeadline } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, wordsOf } from '../../taggers/span.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { confidence } from '../confidence.ts';
-import { wordsOf } from '../passages.ts';
-import { contentQuery, textBlock, wholeQuestion, type Reply } from '../reply.ts';
+
+import { textBlock } from '../../respond/blocks.ts';
+import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { terrainsIn } from './blocks.ts';
 

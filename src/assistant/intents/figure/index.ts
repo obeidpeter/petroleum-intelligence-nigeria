@@ -26,7 +26,7 @@ import {
 import { headline, nameInText, questionFor, resultText } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { spansOf } from '../../taggers/span.ts';
-import { countWords, ruledOut, settledView, unitWords } from '../claims.ts';
+import { countWords, refuted, settledView, unitWords } from '../claims.ts';
 import { confidence } from '../confidence.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 
@@ -80,7 +80,7 @@ export default figureIntent;
 
 /** Undefined when the question needs more than one figure, or another intent. */
 function read(question: TaggedQuestion): Request | undefined {
-  const { isAsked, negating } = ruledOut(question);
+  const { isAsked, negating } = refuted(question);
   const periods = spansOf(question, 'period');
   const [period, ...morePeriods] = periods.filter(isAsked);
   const [measure, ...moreMeasures] = spansOf(question, 'measure');

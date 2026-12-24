@@ -7,7 +7,7 @@ import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, IntentModule, Span, TaggedQuestion } from '../../contract.ts';
 import { otherNames } from '../../lexicon/common-words.ts';
 import { textBlock } from '../../respond/blocks.ts';
-import { linksToNamed, nameOf } from '../../respond/links.ts';
+import { linksToNamed, nameFor } from '../../respond/links.ts';
 import { sentencesOf, stateText, upperFirst } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { confidence } from '../confidence.ts';
@@ -53,7 +53,7 @@ const uncovered: IntentModule = {
     const missing = readMissing(question, context);
     if (missing) return withoutFigure(missing.view, missing.month);
     const topics = topicsIn(question, context);
-    return topics.length ? refusal(topics, question, context) : null;
+    return topics.length ? refuse(topics, question, context) : null;
   },
 };
 export default uncovered;
@@ -106,7 +106,7 @@ function firstLine(topic: Entity.Topic, words: string): string {
   return isAnswer ? first : `${labelOf(topic)}: not on this site`;
 }
 
-function refusal(
+function refuse(
   topics: readonly Entity.Topic[],
   question: TaggedQuestion,
   context: Context,
@@ -151,7 +151,7 @@ const assetsIn = (question: TaggedQuestion, { data }: Context): Entity.Asset[] =
     .flatMap(({ value }) => data.assets.find(({ id }) => id === value.ids[0]) ?? []);
 
 const licence = /\b(OML|OPL|PML|PPL) \d+/g;
-const date = /\b(\d{1,2} )?([A-Z][a-z]+ )?(19|20)\d\d\b/g;
+const onDay = /\b(\d{1,2} )?([A-Z][a-z]+ )?(19|20)\d\d\b/g;
 
 /**
  * What the map says about a record, without sentences that have an amount: a capacity would look
@@ -159,7 +159,7 @@ const date = /\b(\d{1,2} )?([A-Z][a-z]+ )?(19|20)\d\d\b/g;
  */
 function factsOf({ description, status, statusAsOf }: Entity.Asset): string {
   const sentences = sentencesOf(description).filter(
-    (sentence) => !/\d|capacity/.test(sentence.replace(licence, '').replace(date, '')),
+    (sentence) => !/\d|capacity/.test(sentence.replace(licence, '').replace(onDay, '')),
   );
   const state = status.replace('-', ' ');
   return [
@@ -189,7 +189,7 @@ function detailsOf(question: TaggedQuestion, context: Context): string {
 function nameIn(span: Span, context: Context): string | undefined {
   if (span.type === 'place') {
     const { kind, id } = span.value;
-    const state = kind === 'state' ? nameOf(`state/${id}`, context) : undefined;
+    const state = kind === 'state' ? nameFor(`state/${id}`, context) : undefined;
     return state === undefined ? upperFirst(span.surface) : stateText(state);
   }
   if (span.type !== 'entity' || span.confidence < 0.5) return undefined;
@@ -197,7 +197,7 @@ function nameIn(span: Span, context: Context): string | undefined {
   const [id, ...others] = ids;
   if (!/^(asset|body|block|route)$/.test(kind) || id === undefined || others.length)
     return undefined;
-  const name = nameOf(`${kind}/${id}`, context);
+  const name = nameFor(`${kind}/${id}`, context);
   const [word = ''] = span.surface.toLowerCase().split(' ');
   // "Obiafu–Obrikom–Oben pipeline (OB3)", so that people find the name that they wrote.
   return name && !name.toLowerCase().includes(word) ? `${name} (${span.surface})` : name;

@@ -1,4 +1,5 @@
 // The guides, the calendar, the blocks of the licensing round and the tables.
+import { eventsSpokenOf } from '../deadlines.ts';
 import { passagesFor } from '../passages.ts';
 import { asksForFigure, isForOthers, replyingWith } from '../reply.ts';
 import { agendaReply } from './agenda.ts';
@@ -13,6 +14,9 @@ export default replyingWith(35, (question, context) => {
     tablesReply(question, context) ??
     agendaReply(question, context);
   if (exact || isForOthers(question) || asksForFigure(question)) return exact;
+  const spoken = eventsSpokenOf(question, context.now);
+  const about = spoken.length && eventReply(question, undefined, spoken, context);
+  if (about) return about;
   const passages = passagesFor(question, context);
   const [best] = passages;
   if (best?.record.kind === 'guide') return guideReply(question, best, context);
@@ -24,7 +28,8 @@ export default replyingWith(35, (question, context) => {
         best.score - score < 0.02 &&
         titled.join() === best.titled.join(),
     );
-    return eventReply(question, best, alike, context);
+    const ids = alike.map(({ record }) => record.id);
+    return eventReply(question, best, ids, context);
   }
   return undefined;
 });

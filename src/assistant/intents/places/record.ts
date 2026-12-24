@@ -17,7 +17,7 @@ import {
   type Asset,
   type Plan,
 } from './facts.ts';
-import { phrases, readRequest, type Facet, type Request } from './request.ts';
+import { requests, readRequest, type Facet, type Request } from './request.ts';
 
 /** What one record says to one part of a question. */
 interface Reply {
@@ -111,14 +111,14 @@ export function bestOf(asset: Asset, patterns: readonly RegExp[], needed = /./) 
 const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) => Reply> = {
   location(asset, { has, facets }, context) {
     const { geography, states, offshore, precisionNote } = asset;
-    const isExact = has(phrases.exact);
+    const isExact = has(requests.exact);
     const isDenied = isExact && !facets[1];
     return {
       says: isDenied
         ? 'no surveyed position'
-        : has(phrases.states) && states[1]
+        : has(requests.states) && states[1]
           ? placesOf(states, context)
-          : (has(phrases.shore) && !/shore/i.test(geography)
+          : (has(requests.shore) && !/shore/i.test(geography)
               ? `${offshore ? 'off' : 'on'}shore, `
               : '') + geography,
       isDenied,
@@ -142,7 +142,7 @@ const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) 
     return {
       says:
         runBy(asset) +
-        (has(phrases.owns) ? `; ${withoutStop(text) || 'the record names no owner'}` : ''),
+        (has(requests.owns) ? `; ${withoutStop(text) || 'the record names no owner'}` : ''),
       notes: [],
     };
   },
@@ -150,8 +150,8 @@ const sayings: Record<Facet, (asset: Asset, request: Request, context: Context) 
     const { value = 0, unit = '' } = asset.capacity ?? {};
     if (
       !asset.capacity ||
-      (has(phrases.stores) && / per |MW/.test(unit)) ||
-      (has(phrases.daily) && !unit.includes(' per ')) ||
+      (has(requests.stores) && / per |MW/.test(unit)) ||
+      (has(requests.daily) && !unit.includes(' per ')) ||
       !new RegExp(asked, 'i').test(unit)
     )
       return {

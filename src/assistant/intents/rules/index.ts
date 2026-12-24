@@ -3,7 +3,7 @@
 import { smallWords } from '../../lexicon/words.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
 import {
-  against,
+  limitIn,
   asking,
   asksForAmount,
   conceptOf,
@@ -31,10 +31,10 @@ export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business)
   const { open } = business;
   if (has(open, penaltyWords)) return penalties(business);
   // "What happens if I bury a tank without approval" has the penalty as its answer, when one fits.
-  const consequence = has(open, 'what (?:happens )?if') ? penalties(business) : undefined;
+  const consequence = has(open, 'what (happens )?if') ? penalties(business) : undefined;
   if (consequence?.isExact) return consequence;
   return (
-    (!asksForAmount(business) || has(open, amountMatters) ? rule(business) : undefined) ??
+    (!asksForAmount(business) || has(open, amountMatters) ? rulePlan(business) : undefined) ??
     unsaid(business)
   );
 });
@@ -81,8 +81,7 @@ function unsaid(business: Business): Plan | undefined {
 
 const penaltyWords = 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sanctions?';
 /** Rules with an amount that no fee table has. */
-const amountMatters =
-  'refund\\w*|percent|deduct\\w*|dollars? (?:fees? )?in naira|fund|transfer\\w*';
+const amountMatters = 'refund\\w*|percent|deduct\\w*|dollars? (fees? )?in naira|fund|transfer\\w*';
 /** What a rule of a business route is about. Without a route, one of these has to be asked for. */
 const matters = `${amountMatters}|(?:un)?licen[cs]\\w*|permits?|mistdo|train\\w*|calibrat\\w*|certificates?|accredited|convert\\w*|cylinders?|regist\\w*|nogic|jqs|ncec|m?d?ogisp|lease[ds]?|dispens\\w+|stor(?:e|age|ing)|(?:re)?fill\\w*|major|speciali[sz]ed|shareholding|foreign\\w*|service company|compliance officer`;
 /** These alone say nothing about which licence is meant. */
@@ -103,7 +102,7 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
     `${penaltyWords}|(?:what )?(?:happens )?if|not|how much(?: is)?|pay|naira|amount|caught|${asking}`,
   );
   const rest = business.rest(claimed);
-  const acts = wordsLike(question, '(?:sell|build|operat|run|import)(?:e|n?ing)?').map((at) =>
+  const acts = wordsLike(question, '(sell|build|operat|run|import)(e|n?ing)?').map((at) =>
     conceptOf(question.tokens[at]?.text ?? ''),
   );
   const asked = [...rest.values(), ...acts];
@@ -146,7 +145,7 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
 }
 
 /** What the texts say about a rule. All of what was asked has to stand in the reply. */
-function rule(business: Business): Plan | undefined {
+function rulePlan(business: Business): Plan | undefined {
   const { question, open, context, named, route, words, isNamed, authorities } = business;
   const isAmount = asksForAmount(business);
   // A word such as "cylinder" names a route when nothing else does, but the answer is about it.
@@ -156,7 +155,7 @@ function rule(business: Business): Plan | undefined {
     ((!route || isWeak) && !has(question, matters)) ||
     has(
       question,
-      '(?:first|next) steps?|number of|how many(?! (?:times|years|days|hours|months|litres|tonnes|kilograms))',
+      '(first|next) steps?|number of|how many(?! (times|years|days|hours|months|litres|tonnes|kilograms))',
     )
   )
     return undefined;
@@ -212,7 +211,7 @@ function rule(business: Business): Plan | undefined {
   const shown = second ? [best, second] : [best];
   const covered = [...rest].filter(([, concept]) => best.covered.has(concept)).map(([at]) => at);
   const left = rest.size - covered.length;
-  if (left > 3 || (left && (!isNamed || has(open, 'how (?:many|much|far|often|long|soon)|why'))))
+  if (left > 3 || (left && (!isNamed || has(open, 'how (many|much|far|often|long|soon)|why'))))
     return undefined;
   // A quantity that the text says nothing about would be lost without a word.
   if (
@@ -221,7 +220,7 @@ function rule(business: Business): Plan | undefined {
   )
     return undefined;
   const told = shown.map(({ text }) => text).join(' ');
-  const compared = quantity && against(quantity, told);
+  const compared = quantity && limitIn(quantity, told);
   return {
     score: scoreFor(
       business,

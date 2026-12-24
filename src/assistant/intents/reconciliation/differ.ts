@@ -179,7 +179,7 @@ function withBanks({ time, from, isChoice }: Differing, context: Context): Draft
 }
 
 /** "Why is gas supply higher than domestic gas sales?" */
-export function pair(item: Explained, context: Context): Draft | null {
+export function bothIn(item: Explained, context: Context): Draft | null {
   const views = item.measures.flatMap((id) => context.measures.get(id) ?? []);
   const month = views[0]?.months.findLast((own) => views.every(({ points }) => points.has(own)));
   if (!month) return null;

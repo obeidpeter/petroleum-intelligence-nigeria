@@ -78,7 +78,7 @@ function readingsOf(all: readonly Time[], between: Between, today: Today): Readi
 }
 
 /** The words that open a time at one end. */
-const sides = /^(since|after|until|before)$/;
+const onSides = /^(since|after|until|before)$/;
 const endOf = (first: Item, end: Item) => (end.text === 'S' ? shiftFrom(first, end) : end);
 
 function valueOf(times: readonly Time[], index: number, between: Between): PeriodValue {
@@ -86,7 +86,7 @@ function valueOf(times: readonly Time[], index: number, between: Between): Perio
   const [first, last] = of as [Item, Item?];
   const lost = of.find(({ text }) => text === 'X');
   if (lost) return lost.value as PeriodValue;
-  if (first.value) return last || sides.test(opener) ? unread : first.value;
+  if (first.value) return last || onSides.test(opener) ? unread : first.value;
   const before = between(0, start);
   if (first.text === 'S' && !last) return shifted(times, index, before + opener);
   if (first.first === undefined) return unread;
@@ -97,7 +97,7 @@ function valueOf(times: readonly Time[], index: number, between: Between): Perio
     / (figure|data|number|report)s? $/.test(before) ||
     (times.length > 1 && RegExp(` ${comparing} `).test(before));
   const side = isOpen || (opener === 'from' && !isSource) ? 'since' : opener;
-  if (!sides.test(side)) return nameMonths(first);
+  if (!onSides.test(side)) return nameMonths(first);
   // "In 2026, after June" does not go on in 2027.
   return first.extra ? unread : sideOf(first, side);
 }

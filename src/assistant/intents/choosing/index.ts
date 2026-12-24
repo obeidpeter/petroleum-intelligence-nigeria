@@ -25,10 +25,10 @@ export default intentFrom(44, [], (business) => choosing(business) ?? costBasis(
 type Reply = () => Draft | null;
 
 const costWords =
-  'how much|costs?|costing|price|capital|money|amount|budget|spend|expensive|cheap(?:er|est)?|dearer|ranges?|start ?up|working capital|(?:in )?total|estimate[sd]?|naira|enough|afford|low(?:er|est)?|high(?:er|est)?|least|fewest|most|2nd|second|third|more|less|than|between|versus|compared?|difference|rank(?:ing)?|order|carry|cover|only|way|better|best|which one|one of';
+  'how much|costs?|costing|price|capital|money|amount|budget|spend|expensive|cheap(er|est)?|dearer|ranges?|start ?up|working capital|(in )?total|estimate[sd]?|naira|enough|afford|low(er|est)?|high(er|est)?|least|fewest|most|2nd|second|third|more|less|than|between|versus|compared?|difference|rank(ing)?|order|carry|cover|only|way|better|best|which one|one of';
 /** The question names routes only as such: "which business", "all routes". */
 const allRoutes =
-  '(?:which|what|list|all|any|every|how many|these|other|rank|cheapest|dearest)(?: \\w+){0,6} (?:business|businesses|routes?)|business routes?|(?:enter|into) (?:\\w+ ){0,4}(?:business|industry)|business to start|what can i start';
+  '(which|what|list|all|any|every|how many|these|other|rank|cheapest|dearest)( \\w+){0,6} (business|businesses|routes?)|business routes?|(enter|into) (\\w+ ){0,4}(business|industry)|business to start|what can i start';
 /** "The most capital", which no tagger reads without a measure. */
 const extremes = {
   rank: 'rank|sort',
@@ -57,7 +57,7 @@ function choosing(business: Business): Plan | undefined {
   const some = [...new Set((strong.length === 1 ? strong : named).map(({ route }) => route))];
   const isAll = has(question, allRoutes);
   // "What does the 8 million cover" asks what the amount is made of.
-  const isContent = has(question, 'what (?:\\w+ ){1,5}(?:covers?|includes?)');
+  const isContent = has(question, 'what (\\w+ ){1,5}(covers?|includes?)');
   if (budget && !isContent && (isAll || some.length || !named.length))
     return plan('a budget', () => withinBudget(some.length ? some : all, budget.value, business));
   const [unread] = Object.entries(extremes).filter(([, pattern]) => has(question, pattern));
@@ -93,7 +93,7 @@ function listed(business: Business): Plan {
   const { question, context, authorities, words } = business;
   const sector = /\b(up|down)stream\b/i.exec(question.original)?.[0].toLowerCase();
   const isGas = !sector && has(question, 'gas') && !has(question, 'oil');
-  const without = '(?:no|without)(?: a)? total(?: costs?)?';
+  const without = '(no|without)( a)? total( costs?)?';
   const isWithout = has(question, without);
   const own = ({ permits }: Route) => (authorities.length ? permitsFrom(permits, authorities) : []);
   const routes = context.data.routes.filter((route) =>
@@ -138,8 +138,8 @@ function listed(business: Business): Plan {
 /** "Are these costs official?" */
 function costBasis(business: Business): Plan | undefined {
   const { question, context, words, named } = business;
-  const about = '(?:business |start ?up )?(?:costs?|figures|prices|amounts|estimates?|numbers)|put';
-  const asks = '(?:real )?quotes?|official|estimates?|guess\\w*|accurate|real|come from';
+  const about = '(business |start ?up )?(costs?|figures|prices|amounts|estimates?|numbers)|put';
+  const asks = '(real )?quotes?|official|estimates?|guess\\w*|accurate|real|come from';
   const guide = context.data.guide.find(({ id }) => id === 'methods-business-routes');
   if (named.length || !guide || !has(question, 'costs?|estimates?|amounts') || !has(question, asks))
     return undefined;

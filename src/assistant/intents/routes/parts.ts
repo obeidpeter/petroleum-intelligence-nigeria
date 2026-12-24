@@ -1,4 +1,5 @@
 // The parts of one route: how to start, the permits in order, how long they last, and the steps.
+import { wordsOf } from '../../taggers/span.ts';
 import type { Draft, Operation } from '../../contract.ts';
 import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
 import { formatMoneyRange } from '../../../shared/format.ts';
@@ -25,7 +26,7 @@ import { linesOf, sayFee } from '../fees/lines.ts';
 
 /** The permits of the business in the question: a CNG workshop and a station have their own. */
 export function permitsOf({ permits }: Route, { question }: Business): Permits {
-  const words = question.tokens.map(({ text }) => text).join(' ');
+  const words = wordsOf(question);
   const other = /workshop|conver[ts]/.test(words)
     ? 'Station: '
     : /station|refuel/.test(words)
@@ -47,7 +48,7 @@ const bodiesOf = (permits: Permits) => [
 const withoutVariant = ({ title }: Permit) => upperFirst(title.replace(/^\w+: /, ''));
 
 /** "Licence to establish (LTE) and licence to operate (LTO), from NMDPRA". */
-function namesOf(permits: Permits): string {
+function bodyNames(permits: Permits): string {
   const [body, another] = bodiesOf(permits);
   return another
     ? listOf(permits.map((permit) => `${withoutVariant(permit)} from ${bodiesOf([permit])[0]}`))
@@ -144,7 +145,7 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
     {
       operation: 'list',
       ...(main.length || isPart
-        ? { title: `${route.name}: ${namesOf(main.length ? main : permits)}` }
+        ? { title: `${route.name}: ${bodyNames(main.length ? main : permits)}` }
         : {}),
       part: 'permits',
       blocks: [

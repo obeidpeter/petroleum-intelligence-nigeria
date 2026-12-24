@@ -1,11 +1,12 @@
 // Amounts in the business routes: official fees by size, class or category, the cost of a whole
 // route, and one cost of it. Every amount says what it is: a fee, our allowance, or a quote to ask
 // for. Where it depends on a choice that the question leaves open, all of them are shown.
+import { wordsOf } from '../../taggers/span.ts';
 import { formatDate, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Cell, Draft } from '../../contract.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
 import {
-  against,
+  limitIn,
   allowances,
   asksForAmount,
   conceptOf,
@@ -45,19 +46,19 @@ import {
   type Line,
 } from './lines.ts';
 
-export default intentFrom(41, ['incorporation', 'capital', 'startup', 'quote'], plan);
+export default intentFrom(41, ['incorporation', 'capital', 'startup', 'quote'], feePlan);
 
 const licenceWords = 'licen[cs]es?|permits?|approvals?|certificates?|authori[sz]ation';
 const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|all|agency|who|gives?|issues?|where|see|find|list|show|current(?:ly)?`;
 const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(?:ly)?|covers?|construct\\w*`;
 
 const stages: readonly (readonly [words: string, label: RegExp])[] = [
-  ['establish(?:ment)?|lte', /licence to establish/i],
-  ['licen[cs]e to (?:build|install)|construct(?:ion licen[cs]e)?|ltc', /licence to construct/i],
-  ['licen[cs]e to run|operat(?:e|ing licen[cs]e)|lto', /licence to operate/i],
+  ['establish(ment)?|lte', /licence to establish/i],
+  ['licen[cs]e to (build|install)|construct(ion licen[cs]e)?|ltc', /licence to construct/i],
+  ['licen[cs]e to run|operat(e|ing licen[cs]e)|lto', /licence to operate/i],
 ];
 
-function plan(business: Business): Plan | undefined {
+function feePlan(business: Business): Plan | undefined {
   const { question, named } = business;
   // The place where the work is done decides the fee: "calibrate a filling station tank".
   const testing = 'inspection-and-calibration';
@@ -70,7 +71,7 @@ function plan(business: Business): Plan | undefined {
     // Classes are told apart by their fees alone.
     (route?.id === 'lubricants-distribution' && has(question, 'difference|compare|between|versus'));
   // "Does NMDPRA set the price" asks who decides it.
-  const isDecision = has(question, '(?:sets?|fix(?:es)?|controls?|decides?) (?:\\w+ ){0,3}prices?');
+  const isDecision = has(question, '(sets?|fix(es)?|controls?|decides?) (\\w+ ){0,3}prices?');
   if (!asks || isDecision || (named.length > 1 && !route)) return undefined;
   return officialFees({ ...business, route }) ?? (route && wholeOrPart(business, route));
 }
@@ -129,7 +130,7 @@ function officialFees(business: Business): Plan | undefined {
     );
   for (const name of ['certificate', 'category d'])
     if (has(question, name)) narrow(({ label }) => label.toLowerCase().includes(name));
-  if (route) lines = chosen(lines, business, size);
+  if (route) lines = feesFor(lines, business, size);
   if (!wanted.length && !stage.length && has(question, licenceWords))
     lines = lines.filter(
       ({ label, authority }) =>
@@ -190,12 +191,12 @@ const telling =
     .map(conceptOf);
 
 /** Leaves the lines of the option that the question names, or all of them when it names none. */
-function chosen<L extends Line>(
+function feesFor<L extends Line>(
   lines: readonly L[],
   { question, route }: Business,
   size?: Quantity,
 ): L[] {
-  const words = conceptsIn(question.tokens.map(({ text }) => text).join(' '));
+  const words = conceptsIn(wordsOf(question));
   let left = [...lines];
   /** The choices that the question decides. */
   const named = new Set<string>();
@@ -432,7 +433,7 @@ function sizeNote(lines: readonly Charged[], size: Quantity): string {
   if (size.value === 1 || (bands.length && bands.every(({ label }) => isInBand(size, label))))
     return '';
   return size.unit === 'kilograms' && !bands.length
-    ? against(size, lines.map(({ permit }) => permit?.text ?? '').join(' ')).text
+    ? limitIn(size, lines.map(({ permit }) => permit?.text ?? '').join(' ')).text
     : `No fee here is for exactly ${size.value.toLocaleString('en-NG')} ${size.unit === 'tanker' ? 'truck' : size.unit}. Ask the regulator.`;
 }
 
@@ -484,7 +485,7 @@ function wholeOrPart(business: Business, route: Route): Plan | undefined {
   );
   const isStart = has(
     question,
-    'start(?:ing|up)?|open(?:ing)?|(?:build|construct)(?:ing)?|set ?up|setting up|launch|own|begin|capital|business|company|shop|route|estimates?',
+    'start(ing|up)?|open(ing)?|(build|construct)(ing)?|set ?up|setting up|launch|own|begin|capital|business|company|shop|route|estimates?',
   );
   if (isProduct && !isStart) return undefined;
   const planFor = (reason: string, draft: () => Draft): Plan => ({
@@ -582,7 +583,7 @@ function capital(route: Route, business: Business): Draft {
 
 /** Fees that are known, the costs that need a quote, and why there is no total. */
 function withoutTotal(route: Route, business: Business): Draft {
-  const shown = chosen(
+  const shown = feesFor(
     linesOf(business.context.data).filter((line) => line.route === route),
     business,
   );

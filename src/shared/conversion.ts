@@ -56,7 +56,7 @@ const scales: Record<string, number> = {
 };
 
 /** Units with a short way to write them. */
-const short: Record<string, string> = {
+const brief: Record<string, string> = {
   'kb/d': 'thousand barrels a day',
   'mb/d': 'million barrels a day',
   'm b/d': 'million barrels a day',
@@ -79,8 +79,8 @@ export const shortGasUnits: Readonly<Record<string, string>> = {
  * "Bscf/d", "US$/barrel". Undefined when it is not known.
  */
 export function readUnit(text: string): UnitMeaning | undefined {
-  const [whole = '', per] = splitRate(short[text] ?? text);
-  const long = short[whole] ?? whole;
+  const [whole = '', per] = splitRate(brief[text] ?? text);
+  const long = brief[whole] ?? whole;
   const [scale = '', ...rest] = long.split(' ');
   const base = bases[long] ?? bases[rest.join(' ')];
   if (!base) return undefined;
@@ -99,7 +99,7 @@ function splitRate(text: string): [unit: string, per: string | undefined] {
 /** "Million barrels a day" for "m b/d", and "billion cubic feet a day" for "Bscf/d". */
 export function unitInWords(unit: string): string {
   const [whole, per] = splitRate(unit);
-  return short[unit] ?? (short[whole] && per === 'day' ? `${short[whole]} a day` : unit);
+  return brief[unit] ?? (brief[whole] && per === 'day' ? `${brief[whole]} a day` : unit);
 }
 
 /** The name of the unit without a scale: "barrels" for kb/d. */
@@ -118,7 +118,7 @@ const isPowerOfTen = (value: number) => {
 };
 
 /** "Million barrels a day", and "Bscf/d" for a billion cubic feet a day. */
-const written = (scale: string, base: string, per?: string): string => {
+const toText = (scale: string, base: string, per?: string): string => {
   const unit = (base === 'cubic feet' ? shortGasUnits[scale] : undefined) ?? `${scale} ${base}`;
   return per === 'day' ? perDay(unit) : per ? `${unit}/${per}` : unit;
 };
@@ -134,7 +134,7 @@ export const perDay = (unit: string): string =>
 export function fullUnit(from: string, to: string): string {
   const own = scales[to] === undefined ? undefined : readUnit(from);
   const base = own && baseOf(own);
-  return base ? written(to, base, own.per) : to;
+  return base ? toText(to, base, own.per) : to;
 }
 
 /** From here on a number is hard to read: 1,716,740 barrels are not, and 272,939,000 litres are. */
@@ -146,7 +146,7 @@ export function readableUnit(unit: string, largest: number): string {
   const base = meaning && baseOf(meaning);
   if (!base || meaning.size !== bases[base]?.size || Math.abs(largest) < large) return unit;
   const size = Math.abs(largest);
-  return written(size < 1e9 ? 'million' : size < 1e12 ? 'billion' : 'trillion', base, meaning.per);
+  return toText(size < 1e9 ? 'million' : size < 1e12 ? 'billion' : 'trillion', base, meaning.per);
 }
 
 /** Why two units do not convert, for the replies. */

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Block } from '../../../src/assistant/contract.ts';
-import { compare, mean, point, steps, trend } from '../../../src/assistant/engine/index.ts';
+import { compare, mean, point, stepsOf, trend } from '../../../src/assistant/engine/index.ts';
 import {
   changeBlocks,
   countText,
@@ -113,7 +113,7 @@ test('a table of times has a column only for what its rows have', () => {
     ['Time', undefined],
     ['test', 'kb/d'],
   ]);
-  const list = steps(oil, periodRange('2025-11', '2026-03'));
+  const list = stepsOf(oil, periodRange('2025-11', '2026-03'));
   const changes = stepsTable('Changes', oil, list);
   assert.deepEqual(headings(changes).slice(2), [
     ['Change', 'kb/d'],
@@ -123,7 +123,7 @@ test('a table of times has a column only for what its rows have', () => {
     ['2025-12', 150, 50, 50],
     ['2026-01', 150, 0, 0],
   ]);
-  assert.deepEqual(headings(stepsTable('Changes', share, steps(share, share.months))).slice(2), [
+  assert.deepEqual(headings(stepsTable('Changes', share, stepsOf(share, share.months))).slice(2), [
     ['Change', 'percentage points'],
   ]);
   const partly = timesTable('By year', oil, [

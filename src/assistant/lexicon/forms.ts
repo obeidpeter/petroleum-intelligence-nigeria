@@ -1,6 +1,6 @@
 // Other ways to write the names in data/. A record does not have to list them: they follow from
 // the name by the same rule for every record.
-import { wordsOf } from './names.ts';
+import { splitName } from './names.ts';
 
 /** "PPL 2A139" is also "2A139", "block 2A139" and "PPL2A139", and "PPL 303-DO" is "PPL 303". */
 export function blockForms(name: string): string[] {
@@ -25,7 +25,7 @@ const legalForm = /\s+(company|group|limited|ltd|plc|pte)$/i;
 export function bodyForms(id: string, name: string): string[] {
   const forms = new Set<string>();
   const add = (text: string) => {
-    if (text !== name && wordsOf(text).length > 1) forms.add(text);
+    if (text !== name && splitName(text).length > 1) forms.add(text);
   };
   let short = name.replace(/\s*\([^()]*\)/g, '').replace(/,.*$/, '');
   add(short);

@@ -7,7 +7,7 @@ import { addMonths, formatPeriod, formatPeriods } from '../../../shared/periods.
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
 import type { PlanOf, Request } from './plan.ts';
 
-const comparing = (measure: Measure, names: readonly string[]) =>
+const betweenTimes = (measure: Measure, names: readonly string[]) =>
   `Compare ${nameInText(measure)} in ${listOf(names)}`;
 
 /** "Compare oil production", without the months. */
@@ -25,7 +25,7 @@ export function askWhen({ measure, latest = '' }: SeriesView, asked?: string): D
     query: askQuery,
     options: others.map(([label, other]) => ({
       label: `${formatPeriod(month)} and ${label}`,
-      question: comparing(
+      question: betweenTimes(
         measure,
         [month, other].sort().map((own) => formatPeriod(own)),
       ),
@@ -48,7 +48,7 @@ export function askWhat(
         ? `Chart of ${nameInText(measure)}`
         : changeQuestionFor(measure, first || (measures.get(measure.id)?.latest as string))
       : isCompared
-        ? comparing(measure, names)
+        ? betweenTimes(measure, names)
         : `What is the trend in ${nameInText(measure)} from ${fromTo(first, last)}?`;
   const when = first && ` for ${formatPeriods(months)}`;
   const asked = `A ${isCompared ? 'comparison' : 'change'}${when}, but the question does not say of what.`;

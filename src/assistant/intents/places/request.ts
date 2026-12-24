@@ -9,7 +9,7 @@ export type Facet = 'location' | 'status' | 'operator' | 'capacity' | 'dates' | 
 export type Request = ReturnType<typeof readRequest>;
 
 // For "~" and the letters see phrases.ts: A is a map record, B a company and P a place.
-export const phrases = {
+export const requests = {
   who: 'who~|(which|what) (company|firm|operator|owner)s?',
   /** "Is it run by Shell" is answered by who runs it. */
   runs: '(run|~ed|held) by \\w+|(does|do|did|is) [Ba-z]\\w*( still)? (run|own|operat|manag)~|operat(ors?|e[ds]?)|own(ers?|ed|s)?|manage[drs]?|belongs?|in charge|responsible',
@@ -36,7 +36,7 @@ export const phrases = {
 };
 
 /** What can happen on a day, and what of this tells a status. */
-const events = `(${matters.join('|')})~`;
+const happens = `(${matters.join('|')})~`;
 const isEvent = new RegExp(`^(${matters.join('|')})`);
 const changes = `(${matters.slice(0, 5).join('|')})~`;
 
@@ -52,14 +52,14 @@ const common =
 
 export function readRequest(reader: Reader, assets: readonly Asset[], isPair: boolean) {
   const { has, take, question } = reader;
-  const { size, stores, daily, amounts, status } = phrases;
+  const { size, stores, daily, amounts, status } = requests;
   const facets = new Set<Facet>();
 
-  const isCompared = isPair && take(phrases.same);
-  const isExact = take(phrases.exact);
-  if (take(phrases.where) || isExact) facets.add('location');
-  const isWho = take(phrases.who);
-  if (take(phrases.runs) || (isWho && take(phrases.runsIt))) facets.add('operator');
+  const isCompared = isPair && take(requests.same);
+  const isExact = take(requests.exact);
+  if (take(requests.where) || isExact) facets.add('location');
+  const isWho = take(requests.who);
+  if (take(requests.runs) || (isWho && take(requests.runsIt))) facets.add('operator');
 
   const unit = sizeUnits.find((words) => has(`(${words})~`));
   if (
@@ -73,10 +73,10 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
   const told: string[] = [];
   /** Those that say what happened, in "when was it commissioned". */
   const asked: string[] = [];
-  if (take(phrases.when)) {
+  if (take(requests.when)) {
     facets.add('dates');
     asked.push(...question.tokens.flatMap(({ text }) => (isEvent.test(text) ? text : [])));
-    take(`${status}|${events}|planned|expected|will`);
+    take(`${status}|${happens}|planned|expected|will`);
   } else if (!facets.has('capacity') && take(`${status}|${changes}`)) facets.add('status');
 
   // Every reply gives the day of its sources, which is the answer to "now" and "today".

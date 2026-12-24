@@ -4,7 +4,7 @@ import type { Context } from '../../contract.ts';
 import { fromQuotes, quotes } from '../../respond/quote.ts';
 import { latest } from '../../engine/index.ts';
 import { listOf, nameInText } from '../../respond/words.ts';
-import { fitting, type Cue, type Said } from '../subject-words.ts';
+import { fitsTo, type Cue, type Said } from '../subject-words.ts';
 import { asView, siteBlock, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
 
 export interface SiteTopic extends Cue {
@@ -23,7 +23,7 @@ export interface SiteTopic extends Cue {
 }
 
 const yesOrNo = /^(is|are|na|does|do|can|should)\b/;
-const comparing =
+const sideBySide =
   'compare different differ difference match agree same high higher low lower less more above below gap versus than';
 
 const independence = {
@@ -108,7 +108,7 @@ export const siteTopics: readonly SiteTopic[] = [
   {
     title: 'The documents do not explain why the monthly file has 36.0% more condensate for 2025',
     from: 'methods-oil/2-3',
-    asks: ['condensate', '2025 report', comparing],
+    asks: ['condensate', '2025 report', sideBySide],
     knows: 'annual nuprc not monthly file table between year reconciled',
   },
   {
@@ -133,12 +133,12 @@ export const siteTopics: readonly SiteTopic[] = [
       'The Central Bank’s export column is production less exactly 0.45 million barrels a day, not a measurement',
     from: 'methods-comparison/4',
     asks: ['cbn', 'export', 'why 0.45 show'],
-    knows: `${comparing} crude oil production always equal not use minus million barrels day column table`,
+    knows: `${sideBySide} crude oil production always equal not use minus million barrels day column table`,
   },
   {
     title: 'The Central Bank’s figures equal NUPRC’s, and JODI’s are close to them',
     from: 'methods-comparison/1-3',
-    asks: ['jodi cbn', comparing],
+    asks: ['jodi cbn', sideBySide],
     knows: 'nuprc oil crude production between not',
   },
   {
@@ -232,7 +232,7 @@ function figureOf(id: string | undefined, { measures }: Context): Partial<SiteRe
 }
 
 export const fromTopics = (said: Said, context: Context): SiteReply[] =>
-  fitting(siteTopics, said).map(({ entry, knows }) => {
+  fitsTo(siteTopics, said).map(({ entry, knows }) => {
     const { title, from, no, cites, note, about } = entry;
     const named = [...fromQuotes(quotes(from, context)).cites, ...citing(cites?.split(' ') ?? [])];
     const documents = named.length ? [] : mainSources(context);

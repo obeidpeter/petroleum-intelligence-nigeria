@@ -2,7 +2,7 @@
 // the south, and other countries.
 import { oncePer } from '../../../shared/once.ts';
 import type { Context, PlaceValue, Question, Span, Tagger } from '../../contract.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { ambiguousStates, ambiguousTowns, otherCountries, regions } from '../../lexicon/places.ts';
 import { nameChecker } from '../../lexicon/senses.ts';
 import { townsOf } from '../../lexicon/towns.ts';
@@ -17,7 +17,7 @@ interface Named {
   value: PlaceValue;
 }
 
-const places: Tagger = {
+const placeTag: Tagger = {
   tag(question, context) {
     const isName = nameChecker(question);
     const found = [...namedStates(question, context), ...otherPlaces(question, context)]
@@ -30,7 +30,7 @@ const places: Tagger = {
     return spans;
   },
 };
-export default places;
+export default placeTag;
 
 const inPlace = /^(in|for|from|of|near|at|to|across|around|on|within|inside|outside)$/;
 const quantifiers = /^(a|an|the|which|what|many|other|these|those|do|does|all|some)$/;
@@ -98,7 +98,7 @@ const otherNames = oncePer(({ data }: Context) => {
   const byFirst = new Map<string, Name[]>();
   const add = (names: readonly (string | readonly string[])[], value: PlaceValue) => {
     for (const name of names) {
-      const all = typeof name === 'string' ? wordsOf(name) : name;
+      const all = typeof name === 'string' ? splitName(name) : name;
       const needsThe = all[0] === 'the';
       const words = needsThe ? all.slice(1) : all;
       const [first = ''] = words;

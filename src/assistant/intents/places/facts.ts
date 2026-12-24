@@ -3,11 +3,11 @@ import { statusText } from '../../../shared/asset-words.ts';
 import { oncePer } from '../../../shared/once.ts';
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, DraftBlock, ParsedQuery, Score } from '../../contract.ts';
-import { wordsOf } from '../../lexicon/names.ts';
+import { splitName } from '../../lexicon/names.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { linkingWords } from '../../lexicon/words.ts';
 import type { Maybe } from '../../respond/blocks.ts';
-import { linkToRecord, nameOf } from '../../respond/links.ts';
+import { linkToRecord, nameFor } from '../../respond/links.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
 import { confidence } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
@@ -81,12 +81,12 @@ export function patternOf(word: string): RegExp {
 
 /** Whether a text has a name in it, word for word. */
 export const speaksOf = (text: string, name: string): boolean =>
-  ` ${wordsOf(text).join(' ')} `.includes(` ${wordsOf(name).join(' ')} `);
+  ` ${splitName(text).join(' ')} `.includes(` ${splitName(name).join(' ')} `);
 
 /** The names of places in a list. The id of one that is no state is its name in words. */
 export const placesOf = (ids: readonly string[], context: Context): string =>
   listOf(
-    ids.map((id) => nameOf(`state/${id}`, context) ?? id.split('-').map(upperFirst).join(' ')),
+    ids.map((id) => nameFor(`state/${id}`, context) ?? id.split('-').map(upperFirst).join(' ')),
   );
 
 export const idsOf = (assets: readonly Asset[]): string[] => assets.map(({ id }) => `asset/${id}`);

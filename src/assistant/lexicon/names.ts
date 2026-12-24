@@ -7,7 +7,7 @@ import { figureWords, linkingWords, smallWords } from './words.ts';
 
 type Word = Pick<Token, 'text' | 'surface'>;
 
-const between = /,? |-|\//;
+const joiners = /,? |-|\//;
 const plainName = /^(?:[A-Za-z]+\d*|\d+)(?:(?:,? |-|\/)(?:[A-Za-z]+\d*|\d+))*$/;
 
 /**
@@ -16,8 +16,8 @@ const plainName = /^(?:[A-Za-z]+\d*|\d+)(?:(?:,? |-|\/)(?:[A-Za-z]+\d*|\d+))*$/;
  */
 export function readName(name: string): Word[] {
   if (plainName.test(name)) {
-    const surfaces = name.split(between);
-    const words = name.toLowerCase().split(between);
+    const surfaces = name.split(joiners);
+    const words = name.toLowerCase().split(joiners);
     if (!hasSynonym(words))
       return words.map((text, index) => ({ text, surface: surfaces[index] as string }));
   }
@@ -25,7 +25,7 @@ export function readName(name: string): Word[] {
 }
 
 /** The same without the way they were written. */
-export const wordsOf = (name: string): string[] => readName(name).map(({ text }) => text);
+export const splitName = (name: string): string[] => readName(name).map(({ text }) => text);
 
 /** "Production" and "stock", but not "figure". */
 const isKey = (word = '') => namesQuantity(word) && !figureWords.has(word);

@@ -78,12 +78,12 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
       ? `${haveThe(most)} most ${kind}: ${highest}`
       : `The ${kind} are in ${counted.length} states: ${listOf(counted.map(({ name }) => name).sort())}`;
     const items = counted.map(({ id, name, own }) => ({
-      text: `${name}, ${own.length}: ${namesOf(own)}.`,
+      text: `${name}, ${own.length}: ${allNames(own)}.`,
       to: `states/${id}`,
     }));
     lists = [{ type: 'list', label: 'By state', items }];
     const atSea = shown.filter(({ offshore }) => offshore);
-    notes = [atSea[0] && `Offshore, in no state: ${namesOf(atSea)}.`];
+    notes = [atSea[0] && `Offshore, in no state: ${allNames(atSea)}.`];
   } else if (order) {
     const sizeOf = ({ capacity }: Asset) => (capacity?.value ?? 0) * order;
     shown = shown.filter(({ capacity }) => capacity).sort((a, b) => sizeOf(b) - sizeOf(a));
@@ -111,7 +111,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
     const items =
       // A long list has only the names.
       shown.length > 40
-        ? [{ text: `${namesOf(own)}.`, to: `map/${id}` }]
+        ? [{ text: `${allNames(own)}.`, to: `map/${id}` }]
         : own.map((asset) => {
             const { id: own, name, capacity } = asset;
             const size = order && capacity && `${capacityText(capacity)}. ${basisText(capacity)}`;
@@ -151,4 +151,4 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
 const haveThe = (items: readonly { name: string }[]) =>
   `${listOf(items.map(({ name }) => name))} ${items[1] ? 'have' : 'has'} the`;
 
-const namesOf = (assets: readonly Asset[]) => assets.map(({ name }) => name).join('; ');
+const allNames = (assets: readonly Asset[]) => assets.map(({ name }) => name).join('; ');

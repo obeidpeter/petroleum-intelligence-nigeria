@@ -3,9 +3,10 @@
 import type { Context, Draft, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { listOf, lowerFirst, recordHeadline, upperFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { namesOfKind } from '../../taggers/span.ts';
 import { confidence } from '../confidence.ts';
-import { contentQuery, textBlock, wholeQuestion, type Reply } from '../reply.ts';
+import { textBlock } from '../../respond/blocks.ts';
+import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 
 const terrains = ['Onshore', 'Shallow water', 'Deep offshore', 'Frontier'] as const;
@@ -30,7 +31,7 @@ export function blocksReply(question: TaggedQuestion, context: Context): Reply |
   const [example] = blocks;
   if (!example) return undefined;
   const word = (index: number) => tokens[index]?.text ?? '';
-  const named = spansOf(question, 'entity').filter(({ value }) => value.kind === 'block');
+  const named = namesOfKind(question, 'block');
   const inName = new Set(named.flatMap((span) => span.tokens));
   const speaksOfBlocks = tokens.some(({ text }) => /^blocks?$/.test(text));
   /** "PPL 261", which is no block of the round. */

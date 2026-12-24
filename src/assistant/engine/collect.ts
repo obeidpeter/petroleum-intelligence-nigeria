@@ -26,7 +26,7 @@ export function collect(
 }
 
 /** The same for a result that is worked out from two others. */
-export function join(a: Calculation, b: Calculation): Omit<Calculation, 'value'> {
+export function joinAll(a: Calculation, b: Calculation): Omit<Calculation, 'value'> {
   const months = (key: 'asked' | 'used' | 'missing') => [...new Set([...a[key], ...b[key]])].sort();
   const points = [...new Set([...a.points, ...b.points])].sort((x, y) =>
     x.month < y.month ? -1 : 1,

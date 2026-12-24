@@ -21,7 +21,7 @@ import {
 import type { Request } from './read.ts';
 
 /** More figures than this do not fit in a title. */
-const inTitle = 4;
+const forTitle = 4;
 const inWords = { month: '', mean: ' on average', sum: ' in total', share: '' };
 
 export function sideBySide(
@@ -60,7 +60,7 @@ export function sideBySide(
   const lacking = parts.filter((part) => !has(part));
   // "By month" is answered by the table.
   const isShort =
-    found.length <= inTitle &&
+    found.length <= forTitle &&
     figures.every(({ result }) => result.value !== null) &&
     !operations.some(({ name }) => name === 'list');
   const shown = figures.map(({ part, result, by }) => ({

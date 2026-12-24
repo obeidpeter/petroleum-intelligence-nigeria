@@ -23,7 +23,7 @@ const leftOut =
 const isRepeating = RegExp(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
 
 const isUndated = (item?: Item): item is Item & { first: number } => item?.text === 'P';
-const date = (item: Item & { first: number }, year: number) => {
+const dayIn = (item: Item & { first: number }, year: number) => {
   item.first += year;
   item.text = 'D';
 };
@@ -52,7 +52,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const keeps = !isBehind && leftOut.test(after);
     const month = isBehind ? previous : next;
     if (!isUndated(month) || !(keeps || (isLone && (isBehind || !isJoined.test(after))))) continue;
-    date(month, year.first as number);
+    dayIn(month, year.first as number);
     if (keeps) continue;
     const { start, end } = ownerOf(year) as Time;
     month.extra = range(start, end);
@@ -87,7 +87,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const other = known.find((one) => months.indexOf(one) > index) ?? known.at(-1);
     const year = other ? yearOf(other) - at(other) : 12 * Math.floor((limit - last) / 12);
     const isLate = other && lastOf(other) <= limit && year + at(item) + lastOf(item) > limit;
-    date(item, year + at(item) - (isLate ? 12 : 0));
+    dayIn(item, year + at(item) - (isLate ? 12 : 0));
   }
   for (const item of months)
     if (item.isLast && months.some((other) => other !== item && other.first === item.first))

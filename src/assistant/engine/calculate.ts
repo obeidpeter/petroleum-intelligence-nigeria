@@ -3,7 +3,7 @@
 import { withoutNoise, type Quantity } from '../../shared/measures.ts';
 import { addMonths, daysInMonth } from '../../shared/periods.ts';
 import type { Calculation, Point, SeriesView } from '../contract.ts';
-import { collect, join, statusesOf } from './collect.ts';
+import { collect, joinAll, statusesOf } from './collect.ts';
 import { totalUnit } from './totals.ts';
 
 const nothingPublished = 'There is no published figure for the months asked for.';
@@ -230,7 +230,7 @@ export interface Step extends Change {
  * The change of each month against the calendar month before it, or so many months before it, which
  * may lie before the first of them. Where one of the two has no figure, there is none.
  */
-export function steps(view: SeriesView, months: readonly string[], back = 1): Step[] {
+export function stepsOf(view: SeriesView, months: readonly string[], back = 1): Step[] {
   return collect(view, months).points.flatMap((to) => {
     const from = to.month === view.first ? undefined : view.points.get(addMonths(to.month, -back));
     return from ? { ...compare(point(view, from.month), point(view, to.month)), from, to } : [];
@@ -252,7 +252,7 @@ function mismatch(a: Calculation, b: Calculation): string | undefined {
  * later one minus the earlier one.
  */
 export function compare(earlier: Calculation, later: Calculation): Change {
-  const basis = join(earlier, later);
+  const basis = joinAll(earlier, later);
   const refusal = mismatch(earlier, later);
   const [from, to] = [earlier.value, later.value];
   if (refusal !== undefined || from === null || to === null)
@@ -264,7 +264,7 @@ export function compare(earlier: Calculation, later: Calculation): Change {
 export function difference(first: Calculation, second: Calculation): Calculation {
   const { value, refusal, ...basis } = compare(second, first);
   return {
-    ...join(first, second),
+    ...joinAll(first, second),
     digits: basis.digits,
     value,
     ...(refusal ? { refusal } : {}),
@@ -279,7 +279,7 @@ export function add(results: readonly Calculation[]): Calculation {
   const [first, ...others] = results;
   if (!first) throw new RangeError('There is nothing to add up');
   return others.reduce((sum, result): Calculation => {
-    const basis = join(sum, result);
+    const basis = joinAll(sum, result);
     const refusal = mismatch(sum, result);
     if (refusal !== undefined) return { ...basis, value: null, refusal };
     return { ...basis, value: withoutNoise((sum.value as number) + (result.value as number)) };
@@ -292,7 +292,7 @@ export function ratio(
   second: Calculation,
   { percent = false }: { percent?: boolean } = {},
 ): Calculation {
-  const basis = { ...join(first, second), unit: percent ? '%' : 'times', digits: 2 };
+  const basis = { ...joinAll(first, second), unit: percent ? '%' : 'times', digits: 2 };
   const refusal =
     mismatch(first, second) ?? (second.value === 0 ? 'Nothing can be divided by zero.' : undefined);
   if (refusal !== undefined) return { ...basis, value: null, refusal };
@@ -309,7 +309,7 @@ export function share(part: SeriesView, whole: SeriesView, months: readonly stri
   const both = a.used.filter((month) => b.used.includes(month));
   const points = [...a.points, ...b.points].filter(({ month }) => both.includes(month));
   const basis = {
-    ...join({ ...a, value: null }, { ...b, value: null }),
+    ...joinAll({ ...a, value: null }, { ...b, value: null }),
     unit: '%',
     digits: 2,
     used: both,
