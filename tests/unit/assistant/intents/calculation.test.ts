@@ -559,8 +559,8 @@ test('nothing is the best of one, and a month without a figure is not judged', (
   // The other months of the year are asked about too, but December has no figure.
   const december = reply('was December 2026 the best month for crude oil in 2026', realContext);
   assert.match(december.title, /no figures for December 2026$/);
-  const quarters = reply('crude oil production by quarter in June 2023 and July 2026', realContext);
-  assert.match(quarters.title, /no figure for June 2023$/);
+  const quarters = reply('crude oil production by quarter in June 2020 and July 2026', realContext);
+  assert.match(quarters.title, /no figure for June 2020$/);
 });
 
 test('one month, two measures or a change belong to other intents', () => {

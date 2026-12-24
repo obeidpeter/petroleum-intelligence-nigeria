@@ -20,12 +20,14 @@ import type {
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import { withoutAsides } from './intents/asides.ts';
+import { withOlder } from './taggers/older.ts';
 import intentFolders from './intents/index.gen.ts';
 import { afterStatement, firstOf, halvesOf, leftOut, notRead } from './intents/parts.ts';
 import { prose } from './respond/blocks.ts';
 import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
+import { notCounted } from './respond/earlier.ts';
 import { respond } from './respond/index.ts';
 import { listOf } from './respond/words.ts';
 import taggerFolders from './taggers/index.gen.ts';
@@ -91,7 +93,8 @@ export function trace(
   ctx: Context,
   { intents = allIntents }: TraceOptions = {},
 ): Trace {
-  const read = (own: string, q = readAndTag(own, ctx)) => {
+  const readOwn = (own: string) => withOlder(readAndTag(own, ctx), ctx);
+  const read = (own: string, q = readOwn(own)) => {
     const candidates = rankIntents(intents, q, ctx);
     return { q, candidates, verdict: arbitrate(candidates, q, ctx) };
   };
@@ -201,7 +204,7 @@ export function trace(
   };
 
   /** "How many rigs were active in March? Asking for a friend." The remark is left aside. */
-  const tagged = readAndTag(text, ctx);
+  const tagged = readOwn(text);
   const aside = withoutAsides(tagged, ctx);
   const inner = aside && settle(aside.question);
   // Within a sentence, "for a report" says what a figure or a meaning is for, but it says which fee
@@ -215,8 +218,10 @@ export function trace(
   const { draft, notUsed, ...rest } = own ?? inner!;
   const { said, asked } = isWithout ? aside! : { said: [], asked: [] };
   const leftAside = `${listOf(said.map((words) => `"${words}"`))} ${said.length > 1 ? 'were' : 'was'} not read as part of the question.`;
+  const earlier = notCounted(rest.question, draft, ctx);
   const blocks = [
     ...(asked.length ? [notRead(asked)] : []),
+    ...(earlier ? [earlier] : []),
     ...(draft.blocks ?? []),
     ...(said.length ? [prose('Left aside', leftAside)] : []),
   ];

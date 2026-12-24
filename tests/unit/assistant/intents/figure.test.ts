@@ -74,7 +74,7 @@ test('a month without a figure is never replaced by another one', () => {
   assert.match(text, /Latest published month","text":"October 2026: /);
   assert.ok(!response.blocks.some((block) => block.type === 'stat'));
   assert.ok(response.citations.length);
-  assert.match(ask('crude oil in June 2020').coverage?.text ?? '', /start in January 2024/);
+  assert.match(ask('crude oil in June 2020').coverage?.text ?? '', /start in January 2021/);
   assert.match(ask('crude oil in June 2027').coverage?.text ?? '', /still to come/);
 });
 

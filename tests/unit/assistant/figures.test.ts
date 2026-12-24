@@ -174,7 +174,7 @@ test('more ways to ask for a figure', () => {
     what part of diesel supply was imported in May 2026 => answer: {diesel-imports 2026-05 / diesel-supply 2026-05 * 100}%
     average crude from the start of 2024 until March 2024 => answer: {crude 2024-01..2024-03}
     by how many percentage points did the flared share of gas move from May to June 2026 => answer: percentage points
-    lowest crude production in the record => answer: {min crude ever}
+    lowest crude production in the record => answer: {min crude-cbn ever}
     how much did gas flared move from March to April 2026 => answer: {gas-flared 2026-04 - gas-flared 2026-03}
     how much diesel did domestic refineries deliver in May 2026 => answer: {diesel-supply-domestic 2026-05}
   `);
