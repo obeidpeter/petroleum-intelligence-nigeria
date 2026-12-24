@@ -1,0 +1,43 @@
+.ask-composer {
+  display: flex;
+  align-items: start;
+  gap: var(--s2);
+  padding-block: var(--s3);
+  background: var(--paper);
+}
+.ask-composer > .field {
+  flex: 1;
+  max-width: 40rem;
+}
+.ask-composer > .button {
+  min-width: 5rem;
+}
+/* The field for the next question stays in reach, however long the answers are. */
+.ask-composer-stays {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  border-top: 1px solid var(--ink);
+}
+.ask-more {
+  padding-block: var(--s5) var(--s6);
+}
+.ask-more > h2,
+.ask-more > .note {
+  margin-bottom: var(--s3);
+}
+.ask-more > .fold + .note {
+  margin-block: var(--s4) 0;
+}
+/* On a low screen, such as a phone on its side, it would cover half of the answer. */
+@media (max-height: 30em) {
+  .ask-composer-stays {
+    position: static;
+  }
+}
+@media print {
+  .ask-composer,
+  .ask-more {
+    display: none;
+  }
+}
