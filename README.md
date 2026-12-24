@@ -18,9 +18,8 @@ This repository is public. Never commit secrets, internal data or files download
 | `/calendar`                                        | Dates in the law and announced ones, also as files for a calendar program            |
 | `/guide`, `/glossary`                              | The Petroleum Industry Act in plain words, and the terms                             |
 | `/sources`, `/catalogue`                           | Every source with its limits, and every measure and table with all months and files  |
+| `/ask`                                             | Answers to questions in plain words, each with its sources and a way to change it    |
 | `/changes`, `/about`, `/search`                    | What changed, how the site works, and everything that the words name                 |
-
-A page for questions, `/ask`, does not exist yet, although the start page, the search and the page about this site link to it already. The assistant answers at `/api/ask`.
 
 ## Where to read on
 

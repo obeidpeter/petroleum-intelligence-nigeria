@@ -121,7 +121,7 @@ export function Answer({ id, question, answer, note, change, onAsk, isBusy }: Pr
               >
                 Copy with citation
               </CopyButton>
-              <Rest label="Show the text" about="Citation">
+              <Rest label="Show the citation" about="">
                 <p class="answer-citation" id={`${id}-citation`}>
                   {citeAnswer(question, answer)}
                 </p>

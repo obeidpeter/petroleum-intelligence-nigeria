@@ -198,6 +198,9 @@ Take what is there before you write anything. The gallery shows each one in ever
 | `SearchForm`                                                                         | The site search in the middle of a page: `<SearchForm id="home-words" />`. It suggests while one types                                                                                                                                                                                                        |
 | `FindBox`                                                                            | Its field with the suggestions, for another form that leads to `/search`                                                                                                                                                                                                                                      |
 | `NamedThing`, `NotCovered`, `ResultGroup`                                            | What the words name, a subject that is not on this site, and the results of one kind                                                                                                                                                                                                                          |
+| `Answer`, `Turn`, `ChangeForm`, `Questions`                                          | An answer of the assistant with everything that belongs to it, a question whose answer is on its way or did not come, the fields that change how it was read, and questions to press. See [Questions](#questions)                                                                                             |
+| `AskForm`, `AskThis`                                                                 | A field for a question on another page, and a button that asks what the reader has typed there                                                                                                                                                                                                                |
+| `AddressLink`                                                                        | A link whose address the assistant has written. A strange address is shown as text                                                                                                                                                                                                                            |
 
 `lib/places.ts` has the names for a text: `stateTitle()` and `stateInText()` for "Rivers State" and "the Federal Capital Territory", and `kindInText()` for "LNG plant" or "oil and gas fields".
 
@@ -247,6 +250,15 @@ For filters, a list or the address, use `LiveMap` in an island of your own:
 ```
 
 It fills its place, so give the place a height, and `height: auto` on paper. `show` and `home` are the same view. `isPage` is only for a map that is the whole page: then the wheel and one finger move the map and no longer the page. The list beside it filters with `filterRecords()`, so that both show the same. `tests/fixtures/pages/map-trial/` uses every part of it, with the address.
+
+### Questions
+
+`/ask` is one island, `ask/conversation`, and works as a form without a script. It knows the answers from `src/assistant/contract.ts` alone. The page can be older or newer than the assistant, so `readAnswer()` in `components/answer/read.ts` reads every answer first: what it does not know becomes text, and nothing that says something is dropped. Never look at the words of an answer to decide what to show.
+
+- `load()` gets `ask(question)`, which gives an answer for the page that the form asked for. Only `/ask` uses it.
+- To lead to it with the reader's words, use `AskForm` or `AskThis`. They send the question in the body of a request. A link to a ready question is `askAddress(question)` from `src/shared/asking.ts`, which puts it behind the "#". A question never stands after the "?", because servers keep that in their logs, and it is sent nowhere else, not even to the search.
+- `pages/ask/talk.ts` holds the questions of a visit without a browser, so that its tests can play any order of answers. `pages/ask/reading.ts` turns the fields below an answer into a question in plain words. When you change such a sentence, `tests/unit/web/pages/ask.test.ts` asks it for every measure.
+- The questions that the page offers are written from the records in `pages/ask/examples.ts`, one of each kind, and the same test asks them all.
 
 ## Lists that follow the reader
 
