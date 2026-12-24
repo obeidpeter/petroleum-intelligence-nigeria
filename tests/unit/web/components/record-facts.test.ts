@@ -18,7 +18,7 @@ test('the facts of a record say what is missing, and what that means', async () 
     return page.text(example);
   };
   const bare = text('Without a status or an operator');
-  assert.match(bare, /Not stated in the sources\. That does not mean closed\./);
+  assert.match(bare, /No clear status in the sources\. That does not mean closed\./);
   assert.match(bare, /Operator ?Not stated in the sources/);
   assert.doesNotMatch(bare, /Capacity|Owner/);
   assert.match(text('Beside a map, with a capacity'), /Capacity.* As of \d.* Source: /);

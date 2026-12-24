@@ -13,7 +13,10 @@ const sentence = (text: string): string => (/[.?]$/.test(text) ? text : `${text}
 
 type Placed = Pick<MapRecord, 'status' | 'precision' | 'operator'>;
 
-/** What a source reports, and for which day. Without a status it says what that means. */
+/**
+ * What a source reports, and for which day. A record has no status when the sources say nothing,
+ * show no date or disagree, so the words have to fit all three.
+ */
 export const StatusValue = ({
   status,
   asOf,
@@ -23,7 +26,7 @@ export const StatusValue = ({
 }) =>
   status === 'not-stated' ? (
     <>
-      <NotStated>Not stated in the sources.</NotStated> That does not mean closed.
+      <NotStated>No clear status in the sources.</NotStated> That does not mean closed.
     </>
   ) : (
     <>{describeStatus(status, asOf)}</>
