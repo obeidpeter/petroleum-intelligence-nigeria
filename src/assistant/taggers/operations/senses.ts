@@ -22,7 +22,8 @@ const figure: Test = (s, at, end) => {
     ? s.has('month|months') && s.isClosed(next)
     : s.isClosed(next);
 };
-const extremes = 'highest|lowest|maximum|minimum|high|low|best|worst|top|bottom|peak';
+const extremes =
+  'highest|lowest|maximum|minimum|high|low|best|worst|top|bottom|peak|cheapest|costliest|expensive';
 
 /** Something becomes more or less, and nobody changes a thing himself. */
 const change: Test = (s, at, end) => {

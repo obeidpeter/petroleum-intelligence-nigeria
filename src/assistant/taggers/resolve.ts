@@ -1,5 +1,6 @@
 // The one place where overlapping spans are settled.
 import type { Context, Question, Span, SpanType, Tagger } from '../contract.ts';
+import { judged, isPriced } from './judgement.ts';
 
 interface Tagged {
   span: Span;
@@ -36,8 +37,10 @@ export function resolveOverlaps(
   const ruledOut = new Set(
     tagged.flatMap(({ span }) => (span.type === 'polarity' ? span.value.negates : [])),
   );
-  const all = tagged.filter(
-    ({ span }) => span.type !== 'topic' || !span.tokens.some((at) => ruledOut.has(at)),
+  const all = tagged.filter(({ span }) =>
+    span.type === 'topic'
+      ? !span.tokens.some((at) => ruledOut.has(at))
+      : isPriced(span, question, context),
   );
   const settled = new Map<Span, Set<Span>>();
   /** True when the first span is stronger by a decision of a tagger. */
@@ -125,5 +128,5 @@ export function tag(question: Question, taggers: readonly Tagger[], context: Con
   const all = taggers.flatMap((tagger) =>
     tagger.tag(question, context).map((span) => ({ span, tagger })),
   );
-  return resolveOverlaps(all, question, context);
+  return judged(resolveOverlaps(all, question, context), context);
 }

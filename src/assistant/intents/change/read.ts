@@ -2,23 +2,16 @@ import type { Context, OperationValue, SeriesView, TaggedQuestion } from '../../
 import { monthsAskedFor } from '../../engine/index.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { addMonths, formatPeriod, monthsBetween, wholeSpans } from '../../../shared/periods.ts';
-import {
-  directionMeant,
-  isYesNo,
-  openingVerb,
-  unitAskedFor,
-  unitWords,
-  wordBefore,
-} from '../claims.ts';
+import { isYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
 import type { Group, Plan, Request } from './plan.ts';
 import { inOrder, shifted, sideWords, timeOf, type Time } from './words.ts';
 
 const handled = /^(compare|difference|trend|largest-change|mean|sum|list)$/;
 /** The words before the time that something is compared with. */
 const reference = /^(than|with|to|against|versus|from|above|below|over|under)$/;
-/** "Higher" is said of one of two times. "Rose" is said of the time between them. */
+/** "Higher" is said of one of two times. "Rose" and "got higher" are said of the time between them. */
 const comparative =
-  /\b(than|above|below|higher|lower|more|less|fewer|better|worse|bigger|smaller|greater)\b/i;
+  /(?<!\bg[eo]ts? )\b(than|above|below|higher|lower|more|less|fewer|better|worse|bigger|smaller|greater)\b/i;
 
 /** Undefined when the question is for another intent. */
 export function read(question: TaggedQuestion, context: Context): Request | undefined {
@@ -66,7 +59,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const isTrend = Boolean(find('trend'));
   const directed = operations.find(({ value }) => value.direction);
   const said = directed?.surface ?? '';
-  const direction = directionMeant(said, directed?.value.direction, view?.measure);
+  const direction = directed?.value.direction;
   const isWhich = /\bwhich\b/i.test(said);
   const which = isWhich ? direction : undefined;
   const claim = isWhich ? undefined : direction;
@@ -180,6 +173,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
         months: time?.months ?? all,
         isWithin: value?.form === 'span' && Boolean(value.ends),
         largest: size,
+        isYearly: (largest?.against ?? difference?.against) === 'year-before',
       },
     };
   }

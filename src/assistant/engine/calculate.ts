@@ -220,19 +220,19 @@ export function trend(view: SeriesView, months: readonly string[]): Trend {
   };
 }
 
-/** The change of a month against the month before it. */
+/** The change of a month against an earlier one. */
 export interface Step extends Change {
   from: Point;
   to: Point;
 }
 
 /**
- * The change of each month against the calendar month before it, which may lie before the first of
- * them. A month without a figure, and the one after it, have none.
+ * The change of each month against the calendar month before it, or so many months before it, which
+ * may lie before the first of them. Where one of the two has no figure, there is none.
  */
-export function steps(view: SeriesView, months: readonly string[]): Step[] {
+export function steps(view: SeriesView, months: readonly string[], back = 1): Step[] {
   return collect(view, months).points.flatMap((to) => {
-    const from = to.month === view.first ? undefined : view.points.get(addMonths(to.month, -1));
+    const from = to.month === view.first ? undefined : view.points.get(addMonths(to.month, -back));
     return from ? { ...compare(point(view, from.month), point(view, to.month)), from, to } : [];
   });
 }

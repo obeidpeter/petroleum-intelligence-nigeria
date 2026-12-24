@@ -106,7 +106,15 @@ function shareProduct(
         ids.length === 1 &&
         fitting.includes(ids[0] as string),
     );
-    const ids = products.size === 1 && same ? same.ids : fitting;
+    // "Petrol consumption and supply": of the two supplies of petrol, one has just this name.
+    const [one = ''] = products;
+    const root = words.roots[at] as string;
+    const exact = (names.loose.get(one) ?? []).find(
+      ({ id, roots }) =>
+        fitting.includes(id) && traded.has(root) && roots.size === 2 && roots.has(root),
+    );
+    const only = same?.ids ?? (exact && [exact.id]);
+    const ids = products.size === 1 && only ? only : fitting;
     if (!ids.length) return [];
     if (products.size > 1 || ids.length > 1) return [{ ...reading, ids }];
     const product = readings.find(

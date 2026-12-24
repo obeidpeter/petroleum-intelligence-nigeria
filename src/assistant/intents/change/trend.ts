@@ -86,13 +86,14 @@ const nouns = { up: 'rise', down: 'fall', any: 'change' };
 
 export function monthly(
   view: SeriesView,
-  { months, largest, isWithin }: PlanOf<'steps'>,
+  { months, largest, isWithin, isYearly }: PlanOf<'steps'>,
   request: Request,
 ): Draft {
   const { percent } = request;
-  const all = steps(view, isWithin ? months.slice(1) : months);
+  const all = isYearly ? steps(view, months, 12) : steps(view, isWithin ? months.slice(1) : months);
+  const before = isYearly ? 'on the same month a year before' : 'on the month before';
   const [start, end] = [all[0], all.at(-1)];
-  // The month before the first one is used, but nobody asked for it.
+  // Months before the first one are used, but nobody asked for them.
   const basis = {
     ...trend(view, [...months, ...all.map(({ from }) => from.month)]),
     asked: months,
@@ -116,9 +117,9 @@ export function monthly(
   const names = listOf(top.map(({ to }) => formatPeriod(to.month)));
   return replyFor(view, request, {
     operation: 'difference',
-    when: largest ? `largest ${noun} on the month before, ${range}` : range,
+    when: largest ? `largest ${noun} ${before}, ${range}` : range,
     said: !largest
-      ? `${countText(all.length, count('up'), count('down'))} on the month before`
+      ? `${countText(all.length, count('up'), count('down'))} ${before}`
       : top[0]
         ? `${names}, ${changeText(top[0], { percentFirst: percent })}`
         : 'there was none',
@@ -133,7 +134,7 @@ export function monthly(
       }),
       largest && top.length
         ? stepsTable(`The largest ${noun}s`, view, ranked.slice(0, 5))
-        : stepsTable('Change on the month before', view, all),
+        : stepsTable(`Change ${before}`, view, all),
       ...lengthNote(view, months),
     ],
     results: [{ ...basis, ...(top.length && { months: top.map(({ to }) => to.month) }) }],

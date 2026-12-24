@@ -4,7 +4,6 @@ import test from 'node:test';
 import type { SeriesView } from '../../../src/assistant/contract.ts';
 import {
   countWords,
-  directionMeant,
   isYesNo,
   openingVerb,
   unitAskedFor,
@@ -90,16 +89,4 @@ test('every rig that is counted is drilling', () => {
   ]);
   assert.deepEqual(claimed(rigs, 'how many active rigs were there in June'), [[], ['how many']]);
   assert.deepEqual(claimed(oil, 'drilling and crude oil production in June'), [[], []]);
-});
-
-test('worse means more only where more is worse', () => {
-  const measureOf = (id: string) => largeContext.measures.get(id)?.measure;
-  const [crude, flared] = [measureOf('crude'), measureOf('gas-flared')];
-  assert.equal(directionMeant('getting worse', 'down', crude), 'down');
-  assert.equal(directionMeant('getting worse', 'down', flared), 'up');
-  assert.equal(directionMeant('improved', 'up', flared), 'down');
-  assert.equal(directionMeant('better', 'up', crude), 'up');
-  assert.equal(directionMeant('better', 'up', price.measure), undefined);
-  assert.equal(directionMeant('rose', 'up', flared), 'up');
-  assert.equal(directionMeant('better', undefined, undefined), undefined);
 });

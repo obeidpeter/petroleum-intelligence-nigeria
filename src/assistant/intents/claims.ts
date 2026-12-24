@@ -1,7 +1,7 @@
 // Words that an answer about a figure takes into account although no tagger or no calculation needs
 // them. For Score.uses and Score.words.
 import { perDay } from '../../shared/conversion.ts';
-import type { Context, OperationValue, SeriesView, Span, TaggedQuestion } from '../contract.ts';
+import type { Context, SeriesView, Span, TaggedQuestion } from '../contract.ts';
 import { viewIn } from '../engine/index.ts';
 import { isActivity } from '../lexicon/roots.ts';
 import { figureWords, politeWords } from '../lexicon/words.ts';
@@ -170,19 +170,4 @@ export function wordBefore(
     /^(in|the|for|of|on|it|was|that|its|an?)$/.test(text) ||
     spans.some((span) => span.tokens.includes(index));
   return tokens.slice(0, start).findLast((token) => !isSmall(token))?.text ?? '';
-}
-
-/**
- * The direction that words like "worse" mean for a measure. More flaring is worse, and more of
- * anything else is better. Which price is better depends on who asks. Other words keep the
- * direction that they were read with.
- */
-export function directionMeant(
-  words: string,
-  direction: OperationValue['direction'],
-  measure: SeriesView['measure'] | undefined,
-): OperationValue['direction'] {
-  if (!measure || !/better|worse|improv/i.test(words)) return direction;
-  if (measure.quantity === 'price') return undefined;
-  return /worse/i.test(words) === measure.id.startsWith('gas-flared') ? 'up' : 'down';
 }

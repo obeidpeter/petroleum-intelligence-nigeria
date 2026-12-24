@@ -69,10 +69,12 @@ function pattern(words: string): RegExp {
   return new RegExp(`(?<= )(?:${one})(?: (?:and |or )?(?:${one}))*(?= )`, 'g');
 }
 
-const rules = subjects.map(({ ways, not, always, ...rest }) => {
+const rules = subjects.map(({ ways, not, always, ...rest }, at) => {
   const others = [not, always ? undefined : elsewhere].filter((words) => words);
   return {
     ...rest,
+    // Of two entries, the names of the subject are for the last one.
+    hasNames: !subjects.some(({ id }, other) => other > at && id === rest.id),
     ways: ways.map((way) => way.split(' & ').map(pattern)),
     not: others.length ? pattern(others.join('|')) : undefined,
   };
@@ -85,7 +87,7 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
   const found: Named[] = [];
   const isFree = (tokens: readonly number[]) =>
     !found.some((other) => other.tokens.some((it) => tokens.includes(it)));
-  for (const { id, ways, not, last, exceptMonths } of rules) {
+  for (const { id, ways, not, last, exceptMonths, hasNames } of rules) {
     const reason = known.get(id);
     if (!reason || (last && found.length)) continue;
     let tokens: readonly number[] | undefined;
@@ -93,7 +95,7 @@ function find(sentence: Sentence, names: readonly Named[], { data }: Context): N
       const own = tokens ? undefined : match(parts, sentence);
       if (own && isFree(own)) tokens = own;
     }
-    tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
+    if (hasNames) tokens ??= named.find((name) => name.id === id && isFree(name.tokens))?.tokens;
     // A pattern costs most when it runs for the first time, so this one waits until it is needed.
     if (!tokens || (not && sentence.text.search(not) >= 0)) continue;
     if (!(exceptMonths && hasMonth(reason, sentence.text))) found.push({ id, tokens });

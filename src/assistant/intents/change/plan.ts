@@ -28,13 +28,15 @@ export type Plan =
   | { shape: 'now' }
   /** Everything from one month to another. */
   | { shape: 'span'; months: readonly string[] }
-  /** The change of every month on the one before it, or the largest of these. */
+  /** The change of every month on the one before it or a year before, or the largest of these. */
   | {
       shape: 'steps';
       months: readonly string[];
       largest?: 'up' | 'down' | 'any' | undefined;
       /** "From June to November": the step into June is no part of it. */
       isWithin: boolean;
+      /** "Year on year": against the same month a year before. */
+      isYearly: boolean;
     };
 
 export type PlanOf<Shape extends Plan['shape']> = Extract<Plan, { shape: Shape }>;

@@ -2,6 +2,7 @@
 // an amount of money, and "total" before "fuel".
 import type { Context, Question } from '../../contract.ts';
 import { rootOf } from '../../lexicon/roots.ts';
+import { costing } from '../judgement.ts';
 import { range } from '../span.ts';
 import type { Reading, Words } from './index.ts';
 import type { MeasureNames } from './names.ts';
@@ -89,6 +90,7 @@ function inMoney(
         : [],
   );
   const isWorth = worth.length > 0 || (has(/^much$/) && has(/^(is|was|for)$/));
+  const isMoney = has(costing);
   const isTimed = has(/^((19|20)\d\d|compar\w+)$/);
   const isTaken = (index: number) => readings.some((it) => !it.bare && it.tokens.includes(index));
   const price = rootOf('price');
@@ -110,11 +112,12 @@ function inMoney(
       return [{ ids: [id], tokens: [...barrel, ...tokens, ...worth], by: 'loose' }];
     const isGrade = !tokens.some(isProduct);
     const isAsked =
+      isMoney ||
       has(/^dollars$/) ||
       (isGrade &&
         (/how much (is|was)$/.test(phrase(start - 3, start)) ||
           (isTimed && !/^(much|many)$/.test(text(start - 1)))));
-    return isAsked && !worth.length && !tokens.some(isTaken)
+    return isAsked && !worth.length && (isMoney || !tokens.some(isTaken))
       ? [{ ids: [id], tokens, by: 'loose' }]
       : [];
   });

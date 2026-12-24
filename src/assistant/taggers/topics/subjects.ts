@@ -59,6 +59,12 @@ const facts =
 /** The special subject comes before the general one, which cannot use the same words again. */
 export const subjects: readonly Subject[] = [
   { id: 'off-topic', ways: [], always: true },
+  // Nothing but a price is cheap, whatever else is said about the product.
+  {
+    id: 'fuel-prices',
+    ways: [`${motorFuel}|gas|lpg|cng & cheap|cheaper|cheapest|expensive|costly|costlier|dearer`],
+    not: `start|business|shop|route|fee|${permit}|build|convert|kit|station|plant|transport|truck`,
+  },
   {
     id: 'other-crude-prices',
     ways: [
@@ -83,7 +89,7 @@ export const subjects: readonly Subject[] = [
       `cargo|ship out|(oil|crude) lifting & ${product}|lift|left`,
       `where _4 (${product}) (go|sold|ship)|where _2 sell _1 (${product})`,
     ],
-    not: 'export (the|this|that|all|my|it|as|your|a|table|chart)|terminal|pipeline|<terminal>|schedule|import (?!our|nigerian)',
+    not: 'cheap*|expensive|export (the|this|that|all|my|it|as|your|a|table|chart)|terminal|pipeline|<terminal>|schedule|import (?!our|nigerian)',
   },
   {
     id: 'jobs',

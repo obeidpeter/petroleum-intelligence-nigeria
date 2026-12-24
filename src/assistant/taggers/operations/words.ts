@@ -81,8 +81,8 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   ],
   'rank if rank': ['rank|ranked|ranking|sort|sorted|order|ordered|arrange|arranged'],
 
-  'difference up if change': [rise],
-  'difference down if change': [fall],
+  'difference up if change': [rise, 'get|gets|got better|higher|bigger'],
+  'difference down if change': [fall, 'get|gets|got worse|lower|smaller'],
   'difference up': [`${go} up|higher`],
   'difference down': [`${go} down|lower`],
   'difference up if position': ['up on?'],
@@ -146,8 +146,14 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   ],
   'compare if against': ['against'],
   'compare up if against': ['pass'],
-  'comparative up if comparative': ['higher|more|greater|larger|bigger|better|above|over'],
-  'comparative down if comparative': ['lower|less|fewer|smaller|worse|cheaper|below|under'],
+  'comparative up if comparative': [
+    'higher|more|greater|larger|bigger|better|above|over|costlier|dearer',
+    'more expensive|costly',
+  ],
+  'comparative down if comparative': [
+    'lower|less|fewer|smaller|worse|cheaper|below|under',
+    'less expensive|costly',
+  ],
 
   'limit above': [
     'exceed|exceeds|exceeded|exceeding|pass|passed|cross|crossed|topped',

@@ -131,18 +131,19 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
       if (!extreme) continue;
       const isPlaced = s.place(extreme.start - 1) !== undefined;
       const isPercent = s.find('percentage|percent', extreme.end, from) !== undefined;
-      const isOffered = extreme.kind === 'max' && !isPlaced;
+      const within = items.filter(({ start, end }) => start >= extreme.end && end <= from);
+      // "The largest annual rise" could be that of a year or of a month against the year before.
+      const isOffered =
+        extreme.kind === 'max' &&
+        !isPlaced &&
+        within.every(({ value }) => (value.by ?? 'month') === 'month');
       join(
         change,
-        [
-          extreme,
-          against,
-          ...items.filter(({ start, end }) => start >= extreme.end && end <= from),
-        ],
+        [extreme, against, ...within],
         isPlaced ? [extreme.start - 1] : isOffered ? months() : [],
         {
           kind: isOffered ? 'largest-change' : 'unsupported',
-          value: isPercent ? { ...change.value, percent: true } : change.value,
+          value: { ...change.value, ...against?.value, ...(isPercent && { percent: true }) },
         },
       );
     }
