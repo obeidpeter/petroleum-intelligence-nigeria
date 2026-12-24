@@ -29,8 +29,7 @@ export interface RecordEntryProps {
 }
 
 /**
- * One facility in a list: its mark, its name, what the mark says in words, and where it is. Beside
- * the legend of a map the page can leave the words of the mark to screen readers.
+ * One facility in a list: its mark, its name, what the mark says in words, and where it is.
  */
 export function RecordEntry({
   name,
@@ -76,8 +75,19 @@ export function RecordEntry({
   );
 }
 
-export const RecordList = ({ label, children }: { label: string; children: ComponentChildren }) => (
-  <ul class="record-entry-list" role="list" aria-label={label}>
+interface ListProps {
+  label: string;
+  /** On wide screens the legend of the map stands beside it, so the words of the marks are hidden. */
+  besideLegend?: true;
+  children: ComponentChildren;
+}
+
+export const RecordList = ({ label, besideLegend, children }: ListProps) => (
+  <ul
+    class={besideLegend ? 'record-entry-list record-entry-beside' : 'record-entry-list'}
+    role="list"
+    aria-label={label}
+  >
     {children}
   </ul>
 );

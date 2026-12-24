@@ -16,6 +16,7 @@ import { Pager, type PagerTarget } from '../../components/pager/pager.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { Sources, type CitedSource } from '../../components/source/source.tsx';
 import { Table } from '../../components/table/table.tsx';
+import { feePlace } from '../../lib/fees.ts';
 
 interface Link {
   to: string;
@@ -180,13 +181,21 @@ const Figures = ({ figures }: { figures: readonly TopicFigure[] }) => (
   </div>
 );
 
-const Fees = ({ title, effectiveOn, source, rows }: FeeTable) => (
+const Fees = ({ id: table, title, effectiveOn, source, rows }: FeeTable) => (
   <div class="guide-fees">
     <Table
       caption={title}
       showCaption
       columns={[
-        { head: 'What the fee is for', cell: ({ item }) => item, below: ({ note }) => note },
+        {
+          head: 'What the fee is for',
+          cell: ({ id: row, item }) => (
+            <SiteLink to="fees" place={feePlace({ table, row })}>
+              {item}
+            </SiteLink>
+          ),
+          below: ({ note }) => note,
+        },
         { head: 'Amount', number: true, cell: amountOf },
       ]}
       rows={rows}

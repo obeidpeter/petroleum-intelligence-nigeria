@@ -44,6 +44,15 @@ test('only whole words count, the longest name wins, and an abbreviation keeps i
   );
 });
 
+test('a verb that looks like a term has no link', () => {
+  const [verb, noun] = linkTerms(site, [
+    'The regulator reserves the right to wait.',
+    'The reserves of a field are an estimate.',
+  ]);
+  assert.deepEqual(linked(verb), []);
+  assert.deepEqual(linked(noun), [{ text: 'reserves', to: 'glossary/reserves' }]);
+});
+
 test('the words of every text of the guide and the calendar stay as they are', () => {
   const pages = [
     ...site.guide.map(({ paragraphs }) => paragraphs.map(({ text }) => text)),

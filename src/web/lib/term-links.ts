@@ -35,8 +35,9 @@ const finderOf = oncePer((site: Site): ((text: string) => readonly Found[]) => {
   const written = [...ids.keys()]
     .sort((a, b) => b.length - a.length)
     .map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  // A regulator that "reserves the right" to do something has no reserves of oil.
   const names = new RegExp(
-    `(?<![\\p{L}\\p{N}-])(?:${written.join('|')})(?![\\p{L}\\p{N}-])`,
+    `(?<![\\p{L}\\p{N}-])(?:${written.join('|')})(?![\\p{L}\\p{N}-]| the right\\b)`,
     'giu',
   );
   const read = (text: string): Found[] =>

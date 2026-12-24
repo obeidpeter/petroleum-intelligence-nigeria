@@ -8,8 +8,8 @@ import { linkLabel } from '../../lib/link-label.ts';
 import type { PageRequest } from '../../lib/page.ts';
 import { readQuery, type QueryNotice } from '../../lib/query.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
+import { linkTerms } from '../../lib/term-links.ts';
 import { firstSentence } from '../../lib/text.ts';
-import { termsOn } from '../../lib/uses.ts';
 import { hasWords, terrainsOf, toRows, type TerrainRow } from './blocks.ts';
 import { everyRound, filtersOf, toValue } from './parameters.ts';
 import { roundOn, roundsOf, type Round, type RoundDate, type Task } from './round.ts';
@@ -22,7 +22,6 @@ export interface LinkTo {
 }
 
 export interface Paragraph extends CitedParagraph {
-  text: string;
   /** Its id on the page, for one that tells where the documents of the round do not agree. */
   place?: string;
 }
@@ -83,7 +82,6 @@ export interface LicensingProps {
   };
   notices: readonly QueryNotice[];
   documents: readonly ListedSource[];
-  terms: readonly LinkTo[];
   related: readonly LinkTo[];
 }
 
@@ -134,12 +132,13 @@ export function load({ site, query, today }: PageRequest): LicensingProps {
       );
       return own.length ? [{ terrain, count: own.length }] : [];
     }),
-    warnings: parts
-      .filter(({ id }) => open.some((task) => partsFor[task].includes(id)))
-      .flatMap(({ paragraphs }) =>
-        paragraphs.flatMap(({ place, text }) =>
-          place ? [{ place, text: firstSentence(text) }] : [],
-        ),
+    warnings: sections
+      .filter((section) => open.some((task) => partsFor[task].includes(partId(section))))
+      .flatMap((section) =>
+        section.paragraphs.flatMap(({ text }, index) => {
+          const place = placeOf(section, index);
+          return place ? [{ place, text: firstSentence(text) }] : [];
+        }),
       ),
     ahead: [...round.now, ...round.ahead].sort(byDate).map(toItem),
     over: round.over.map(toItem),
@@ -154,7 +153,6 @@ export function load({ site, query, today }: PageRequest): LicensingProps {
     blocks: loadBlocks(site, values),
     notices,
     documents: documentsOf(site, sections),
-    terms: termsOf(site, sections),
     related: relatedOf(site, sections),
   };
 }
@@ -209,18 +207,30 @@ function sectionsOf(site: Site): Section[] {
  */
 const saysTheyDiffer = /\bdiffers?\b|\bnot (?:fully )?agree\b|\bexplanatory notes say\b/;
 
-const toPart = (site: Site, section: Section): Part => ({
-  id: partId(section),
-  title: section.title,
-  summary: section.summary,
-  paragraphs: section.paragraphs.map(({ text, cites }, index) => ({
-    text,
-    sources: cites.map((cite) => citedSource(site, cite)),
-    ...(saysTheyDiffer.test(text) ? { place: `${partId(section)}-${index + 1}` } : {}),
-  })),
-  to: `guide/${section.id}`,
-  reviewedOn: section.reviewedOn,
-});
+/** The id of such a paragraph on this page, or undefined for any other. */
+const placeOf = (section: Section, index: number): string | undefined =>
+  saysTheyDiffer.test(section.paragraphs[index]?.text ?? '')
+    ? `${partId(section)}-${index + 1}`
+    : undefined;
+
+function toPart(site: Site, section: Section): Part {
+  const { id, title, summary, paragraphs, reviewedOn } = section;
+  const texts = linkTerms(
+    site,
+    paragraphs.map(({ text }) => text),
+  );
+  return {
+    ...{ id: partId(section), title, summary, reviewedOn, to: `guide/${id}` },
+    paragraphs: paragraphs.map(({ cites }, index) => {
+      const place = placeOf(section, index);
+      return {
+        text: texts[index] ?? [],
+        sources: cites.map((cite) => citedSource(site, cite)),
+        ...(place ? { place } : {}),
+      };
+    }),
+  };
+}
 
 /** The documents behind the sections, the one that most paragraphs rest on first. */
 function documentsOf(site: Site, sections: readonly Section[]): ListedSource[] {
@@ -232,17 +242,6 @@ function documentsOf(site: Site, sections: readonly Section[]): ListedSource[] {
   return [...counts]
     .sort(([, a], [, b]) => b - a)
     .map(([source]) => listedSource(site, { source }));
-}
-
-/** The terms that the sections use, the ones that most of them use first. */
-function termsOf(site: Site, sections: readonly Section[]): LinkTo[] {
-  const counts = new Map<string, { term: string; count: number }>();
-  for (const section of sections)
-    for (const { id, term } of termsOn(site, `guide/${section.id}`))
-      counts.set(id, { term, count: (counts.get(id)?.count ?? 0) + 1 });
-  return [...counts]
-    .sort(([, a], [, b]) => b.count - a.count || a.term.localeCompare(b.term, 'en'))
-    .map(([id, { term }]) => ({ to: `glossary/${id}`, label: term }));
 }
 
 /** Other sections of the guide that these name. */

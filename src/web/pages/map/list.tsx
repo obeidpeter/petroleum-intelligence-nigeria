@@ -35,7 +35,7 @@ export function FacilityList({ rows, layers, filters, current, onChoose }: Props
           approximate,
         }))}
       />
-      <RecordList label="Facilities">
+      <RecordList label="Facilities" besideLegend>
         {known.map(({ id, name, layer, status, geography, approximate = false }) => (
           <RecordEntry
             name={name}

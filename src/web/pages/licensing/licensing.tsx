@@ -10,7 +10,7 @@ import { SelectField, TextField } from '../../components/field/field.tsx';
 import { FilterItem } from '../../components/filter-bar/filter-bar.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
 import { LegalNote } from '../../components/legal-note/legal-note.tsx';
-import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
+import { NextSteps } from '../../components/link-list/link-list.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
 import { LiveForm } from '../../components/live-form/live-form.tsx';
 import { Empty } from '../../components/message/message.tsx';
@@ -27,7 +27,7 @@ import { everyRound, longestName } from './parameters.ts';
 const toBlocks = { to: 'blocks', label: 'Go to the blocks' };
 
 export const LicensingPage = (props: LicensingProps) => {
-  const { round, parts, documents, terms, related, notices, portal, datesReadOn } = props;
+  const { round, parts, documents, related, notices, portal, datesReadOn } = props;
   return (
     <>
       <PageTop
@@ -83,7 +83,6 @@ export const LicensingPage = (props: LicensingProps) => {
       >
         <SourceList sources={documents} />
       </Section>
-      {terms.length > 0 && <Terms terms={terms} />}
       <Section id="next" title="Where to go from here">
         <NextSteps
           steps={[
@@ -289,13 +288,13 @@ function pastNote(id: string, { round, last, next, now }: LicensingProps): Compo
 /** Those on which the documents differ have a rule beside them, and an id that the top links to. */
 const Paragraphs = ({ paragraphs }: { paragraphs: readonly Paragraph[] }) => (
   <>
-    {paragraphs.map(({ place, ...paragraph }) =>
+    {paragraphs.map(({ place, ...paragraph }, index) =>
       place ? (
         <div class="licensing-differs" id={place} key={place}>
           <CitedText paragraphs={[paragraph]} />
         </div>
       ) : (
-        <CitedText paragraphs={[paragraph]} key={paragraph.text} />
+        <CitedText paragraphs={[paragraph]} key={index} />
       ),
     )}
   </>
@@ -456,20 +455,4 @@ const Names = ({ blocks }: Pick<TerrainRow, 'blocks'>) => (
       </li>
     ))}
   </ul>
-);
-
-// ---------- Terms ----------
-
-/** How many terms are shown at once. */
-const most = 12;
-
-const Terms = ({ terms }: Pick<LicensingProps, 'terms'>) => (
-  <Section id="terms" title="Terms to know">
-    <LinkList links={terms.slice(0, most)} columns={2} />
-    {terms.length > most && (
-      <Fold summary={`${terms.length - most} more terms`}>
-        <LinkList links={terms.slice(most)} columns={2} />
-      </Fold>
-    )}
-  </Section>
 );

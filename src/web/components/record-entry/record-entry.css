@@ -37,6 +37,19 @@
 .record-entry[aria-current] .record-entry-name {
   font-weight: 600;
 }
+@media (min-width: 62.5em) {
+  /* Screen readers still get the words of the mark. */
+  .record-entry-beside .record-entry-form {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .record-entry-beside .record-entry {
+    position: relative;
+  }
+}
 @media print {
   .record-entry {
     min-height: 0;
