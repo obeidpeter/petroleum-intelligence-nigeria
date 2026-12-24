@@ -10,7 +10,7 @@ const patience = 14;
 export type Cadence =
   /** The figure usually appears within so many days. */
   | { lagDays: number }
-  /** The publisher gives no fixed day. After so many days it is worth a look. */
+  /** No usual day is known. After so many days it is worth a look. */
   | { lookAfterDays: number };
 
 export interface Expected {
@@ -23,11 +23,11 @@ export interface Expected {
 export interface Freshness {
   /**
    * up-to-date: the next month is not expected yet. due: it can appear any day. late: it usually
-   * appears earlier, which nobody can say of a publisher without a fixed day.
+   * appears earlier, which nobody can say when no usual day is known.
    */
   state: 'up-to-date' | 'due' | 'late';
   next: Expected;
-  /** The publisher gives no fixed day, so no reader is told one. */
+  /** No usual day is known, so no reader is told one. */
   hasNoDay?: true;
 }
 
@@ -50,7 +50,7 @@ export const hasFixedDay = (cadence: Cadence): cadence is { lagDays: number } =>
 export const daysOf = (cadence: Cadence): number =>
   hasFixedDay(cadence) ? cadence.lagDays : cadence.lookAfterDays;
 
-/** For a figure that needs all of these: the longest delay, and no fixed day if one has none. */
+/** For a figure that needs all of these: the longest delay, and no usual day if one has none. */
 export function slowest(cadences: readonly Cadence[]): Cadence {
   const days = Math.max(...cadences.map(daysOf));
   return cadences.every(hasFixedDay) ? { lagDays: days } : { lookAfterDays: days };
@@ -74,12 +74,16 @@ export function freshnessOf(latest: string, cadence: Cadence, today: string): Fr
 /**
  * When the next month comes: "September 2026 is expected by 14 October 2026", "September 2026 is
  * expected any day: it usually appears by 14 October 2026", "September 2026 is later than usual: it
- * was expected by 14 October 2026" or, without a fixed day, "September 2026 is not out yet, and the
- * publisher gives no fixed day for it".
+ * was expected by 14 October 2026" or, without a usual day, "September 2026 was not out on
+ * 23 December 2026, and no usual day for it is known".
+ *
+ * lookedOn is the day (YYYY-MM-DD) on which the source was last opened. Nobody can say more than
+ * that about a month without a usual day.
  */
-export function describeNext({ state, next, hasNoDay }: Freshness): string {
+export function describeNext({ state, next, hasNoDay }: Freshness, lookedOn: string): string {
   const [month, day] = [formatPeriod(next.period), formatDate(next.on)];
-  if (hasNoDay) return `${month} is not out yet, and the publisher gives no fixed day for it`;
+  if (hasNoDay)
+    return `${month} was not out on ${formatDate(lookedOn)}, and no usual day for it is known`;
   switch (state) {
     case 'up-to-date':
       return `${month} is expected by ${day}`;
@@ -91,8 +95,11 @@ export function describeNext({ state, next, hasNoDay }: Freshness): string {
 }
 
 /** The same after the newest month: "August 2026 is the newest month with a figure. September …". */
-export const describeFreshness = (latest: string, freshness: Freshness): string =>
-  `${formatPeriod(latest)} is the newest month with a figure. ${describeNext(freshness)}.`;
+export const describeFreshness = (latest: string, freshness: Freshness, lookedOn: string): string =>
+  `${formatPeriod(latest)} is the newest month with a figure. ${describeNext(freshness, lookedOn)}.`;
+
+/** For figures from several sources: the day of the one that was opened longest ago. */
+export const longestAgo = (days: readonly string[]): string | undefined => [...days].sort()[0];
 
 /** The day this many days later, or earlier for a negative number. */
 export function addDays(date: string, count: number): string {

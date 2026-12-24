@@ -1,4 +1,5 @@
 // Turns the cites of a record into what the components of a source show.
+import { longestAgo } from '../../shared/freshness.ts';
 import type { CitedSource, ListedSource } from '../components/source/source.tsx';
 import type { Site } from './site.ts';
 
@@ -31,6 +32,10 @@ export function listedSource(site: Site, cite: Cite): ListedSource {
     readOn: checkedOn,
   };
 }
+
+/** For figures from these sources: the day of the one that was opened longest ago. */
+export const readOn = (site: Site, sources: readonly string[]): string =>
+  longestAgo(sources.map((id) => site.get('sources', id).checkedOn)) ?? site.site.checkedOn;
 
 /** A date alone says too little: "2000" becomes "Published 2000". */
 const describeDate = (published: string): string =>

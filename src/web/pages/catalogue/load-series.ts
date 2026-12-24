@@ -11,6 +11,7 @@ import { explainUnit } from '../../../shared/words.ts';
 import type { ChartIslandProps } from '../../components/chart/chart.island.tsx';
 import { chartProps } from '../../components/chart/chart-props.ts';
 import { newestFirst, publisherFile } from '../../components/publisher-files/files.ts';
+import { readOn } from '../../lib/cites.ts';
 import type { PageRequest } from '../../lib/page.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 import { calendarsFor, type Calendar } from './calendar.ts';
@@ -161,7 +162,11 @@ function figuresOf(
       id: source,
       label: site.get('sources', source).shortLabel,
     })),
-    ...(newest && freshness ? { freshness: describeFreshness(newest.period, freshness) } : {}),
+    ...(newest && freshness
+      ? {
+          freshness: describeFreshness(newest.period, freshness, readOn(site, newest.sources)),
+        }
+      : {}),
     units: describeUnits(measure),
     unit: spellOutUnit(unit),
     span,

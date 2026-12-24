@@ -4,7 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compareMonths } from '../../../../src/shared/change.ts';
 import { statusWords } from '../../../../src/shared/coverage.ts';
-import { formatChange, formatDaysAway, formatNumber } from '../../../../src/shared/format.ts';
+import {
+  formatChange,
+  formatDate,
+  formatDaysAway,
+  formatNumber,
+} from '../../../../src/shared/format.ts';
 import { addDays, daysOf, nextExpected } from '../../../../src/shared/freshness.ts';
 import { addMonths, formatPeriod } from '../../../../src/shared/periods.ts';
 import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
@@ -111,7 +116,7 @@ test('the strip says when the next month can come any day, and when it is later 
   }
 });
 
-test('the strip names no day for a publisher that gives none, and calls nothing late', async () => {
+test('without a usual day the strip names the day of the last look, and calls nothing late', async () => {
   const data: SiteData = {
     ...records,
     series: records.series.map((series) =>
@@ -120,11 +125,14 @@ test('the strip names no day for a publisher that gives none, and calls nothing 
         : series,
     ),
   };
+  const lookedOn = formatDate(
+    records.sources.find(({ id }) => id === oil.newest.sources[0])?.checkedOn ?? '',
+  );
   assert.equal(nextIn(await openHome(data, addDays(next.on, -1)), 'Oil'), '');
   for (const day of [next.on, addDays(next.on, 100)])
     assert.equal(
       nextIn(await openHome(data, day), 'Oil'),
-      `${formatPeriod(next.period)} is not out yet, and the publisher gives no fixed day for it`,
+      `${formatPeriod(next.period)} was not out on ${lookedOn}, and no usual day for it is known`,
     );
 });
 

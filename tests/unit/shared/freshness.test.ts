@@ -5,6 +5,7 @@ import {
   describeNext,
   freshnessOf,
   latestPeriod,
+  longestAgo,
   nextExpected,
   slowest,
 } from '../../../src/shared/freshness.ts';
@@ -27,7 +28,7 @@ test('a month is due from the expected day, and late two weeks after it', () => 
   assert.equal(freshnessOf('2026-10', usual, '2027-01-04').next.period, '2026-11');
 });
 
-test('a month without a fixed day is worth a look one day, and never late', () => {
+test('a month without a usual day is worth a look one day, and never late', () => {
   const state = (today: string) => freshnessOf('2026-10', { lookAfterDays: 20 }, today).state;
   assert.deepEqual(['2026-12-19', '2026-12-20', '2028-01-01'].map(state), [
     'up-to-date',
@@ -36,9 +37,14 @@ test('a month without a fixed day is worth a look one day, and never late', () =
   ]);
 });
 
-test('a figure that needs others comes with the slowest, and has no fixed day if one has none', () => {
+test('a figure that needs others comes with the slowest, and has no usual day if one has none', () => {
   assert.deepEqual(slowest([{ lagDays: 10 }, { lagDays: 20 }]), { lagDays: 20 });
   assert.deepEqual(slowest([{ lagDays: 30 }, { lookAfterDays: 20 }]), { lookAfterDays: 30 });
+});
+
+test('figures from several sources were read on the day of the oldest look', () => {
+  assert.equal(longestAgo(['2026-12-23', '2026-11-30', '2026-12-01']), '2026-11-30');
+  assert.equal(longestAgo([]), undefined);
 });
 
 test('the latest month is the last one with a figure', () => {
@@ -53,22 +59,22 @@ test('the latest month is the last one with a figure', () => {
 });
 
 test('a sentence says when the next month comes', () => {
-  const next = (today: string) => describeNext(freshnessOf('2026-10', usual, today));
+  const next = (today: string) => describeNext(freshnessOf('2026-10', usual, today), today);
   assert.deepEqual(['2026-12-19', '2026-12-20', '2027-01-04'].map(next), [
     'November 2026 is expected by 20 December 2026',
     'November 2026 is expected any day: it usually appears by 20 December 2026',
     'November 2026 is later than usual: it was expected by 20 December 2026',
   ]);
   assert.equal(
-    describeFreshness('2026-10', freshnessOf('2026-10', usual, '2026-12-19')),
+    describeFreshness('2026-10', freshnessOf('2026-10', usual, '2026-12-19'), '2026-12-19'),
     'October 2026 is the newest month with a figure. November 2026 is expected by 20 December 2026.',
   );
 });
 
-test('without a fixed day the sentence names none, and calls nothing late', () => {
+test('without a usual day the sentence names the day of the last look, and calls nothing late', () => {
   for (const today of ['2026-11-15', '2026-12-20', '2027-06-01'])
     assert.equal(
-      describeNext(freshnessOf('2026-10', { lookAfterDays: 20 }, today)),
-      'November 2026 is not out yet, and the publisher gives no fixed day for it',
+      describeNext(freshnessOf('2026-10', { lookAfterDays: 20 }, today), '2026-12-02'),
+      'November 2026 was not out on 2 December 2026, and no usual day for it is known',
     );
 });

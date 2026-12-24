@@ -1,7 +1,7 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { averageWords } from '../../../shared/averages.ts';
 import { describeCoverage } from '../../../shared/coverage.ts';
-import { describeFreshness, freshnessOf } from '../../../shared/freshness.ts';
+import { describeFreshness, freshnessOf, longestAgo } from '../../../shared/freshness.ts';
 import { formatList } from '../../../shared/format.ts';
 import { periodRange } from '../../../shared/periods.ts';
 import { hasFigure, type ShownMeasure } from '../../../shared/shown.ts';
@@ -42,7 +42,7 @@ export const AboutMeasures = ({ measures, lines, range, today, sources, terms }:
           </h3>
           <p>{description}</p>
           <p>{describeCoverage(months, today, periodRange(range.from, range.to))}</p>
-          <NewestMonth measure={measure} today={today} />
+          <NewestMonth measure={measure} today={today} sources={sources} />
           <p>
             {formula ? 'Calculated by this site from ' : 'Source: '}
             <Sources sources={behind} />
@@ -70,13 +70,20 @@ export const AboutMeasures = ({ measures, lines, range, today, sources, terms }:
 );
 
 /** The newest month on record and when the next one comes, whatever the months shown. */
-function NewestMonth({ measure, today }: { measure: ShownMeasure; today: string }) {
+function NewestMonth({
+  measure,
+  today,
+  sources,
+}: Pick<Props, 'today' | 'sources'> & { measure: ShownMeasure }) {
   const { months, cadence } = measure;
   const newest = months.filter(hasFigure).at(-1);
   // A month that was left out has come out all the same, so the next one is expected.
   const latest = months.filter(({ status }) => status !== 'not_yet_published').at(-1);
   if (!newest || !latest) return null;
-  return <p>{describeFreshness(newest.period, freshnessOf(latest.period, cadence, today))}</p>;
+  const freshness = freshnessOf(latest.period, cadence, today);
+  const behind = sources.filter(({ id }) => newest.sources.includes(id));
+  const readOn = longestAgo(behind.map((source) => source.readOn)) ?? today;
+  return <p>{describeFreshness(newest.period, freshness, readOn)}</p>;
 }
 
 /** For the margin of the yearly averages. */

@@ -14,12 +14,14 @@ export interface FreshnessItem {
   leftOut?: readonly string[];
   /** From freshnessOf(). A next month that could be out by now is named. */
   freshness?: Freshness;
+  /** The day on which the source was last opened: YYYY-MM-DD. */
+  readOn: string;
 }
 
 /** The newest month of each publication, in one line above the figures. */
 export const FreshnessStrip = ({ items }: { items: readonly FreshnessItem[] }) => (
   <dl class="freshness">
-    {items.map(({ name, period, status, leftOut = [], freshness }) => (
+    {items.map(({ name, period, status, leftOut = [], freshness, readOn }) => (
       <div key={name}>
         <dt>{name}</dt>
         <dd>
@@ -31,7 +33,7 @@ export const FreshnessStrip = ({ items }: { items: readonly FreshnessItem[] }) =
           </dd>
         )}
         {freshness && freshness.state !== 'up-to-date' && (
-          <dd class="freshness-next">{describeNext(freshness)}</dd>
+          <dd class="freshness-next">{describeNext(freshness, readOn)}</dd>
         )}
       </div>
     ))}

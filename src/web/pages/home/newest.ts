@@ -18,7 +18,7 @@ import type { FreshnessItem } from '../../components/freshness/freshness.tsx';
 import type { KeyFigure } from '../../components/key-figures/key-figures.tsx';
 import { lineOf } from '../../components/line-key/lines.ts';
 import type { CitedSource } from '../../components/source/source.tsx';
-import { citedSource } from '../../lib/cites.ts';
+import { citedSource, readOn } from '../../lib/cites.ts';
 import type { Site } from '../../lib/site.ts';
 
 /** The measure of the finding. The page cannot be without it. */
@@ -132,7 +132,16 @@ export const freshnessItems = (site: Site, today: string): FreshnessItem[] =>
     const { newest, freshness } = measure ? summarise(measure, today) : {};
     if (!measure || !newest || !freshness) return [];
     const { period, status } = newest;
-    return [{ name, period, status, leftOut: leftOutAfter(measure, period), freshness }];
+    return [
+      {
+        name,
+        period,
+        status,
+        leftOut: leftOutAfter(measure, period),
+        freshness,
+        readOn: readOn(site, newest.sources),
+      },
+    ];
   });
 
 export function newestFigures(site: Site, today: string): NewestFigures {
