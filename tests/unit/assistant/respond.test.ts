@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Block, Calculation, Draft, SeriesView } from '../../../src/assistant/contract.ts';
-import { compare, latest, mean, point, trend } from '../../../src/assistant/engine/index.ts';
+import { compare, latest, mean, point, rank, trend } from '../../../src/assistant/engine/index.ts';
 import { contextFor } from '../../../src/assistant/pipeline.ts';
 import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
@@ -9,6 +9,7 @@ import { linkToRecord } from '../../../src/assistant/respond/links.ts';
 import {
   inDisplayUnit,
   monthsTable,
+  placesTable,
   statOf,
   workingOf,
 } from '../../../src/assistant/respond/blocks.ts';
@@ -17,9 +18,12 @@ import {
   figure,
   headline,
   listOf,
+  monthText,
   nameInText,
   operationHeadline,
   periodText,
+  periodsText,
+  placeText,
   questionFor,
   recordHeadline,
   resultText,
@@ -318,16 +322,38 @@ test('words for lists, figures and periods', () => {
     ['', 'a', 'a and b', 'a, b or c'],
   );
   assert.deepEqual(
-    ['Gross gas', 'LPG supply', 'Bonny Light price', 'Crude oil', 'Petrol'].map((shortName) =>
-      nameInText({ shortName }),
-    ),
-    ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol'],
+    [
+      'Gross gas',
+      'LPG supply',
+      'Bonny Light price',
+      'Crude oil',
+      'Petrol',
+      'Non-associated gas',
+    ].map((shortName) => nameInText({ shortName })),
+    ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol', 'non-associated gas'],
   );
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
   assert.equal(figure(87.9, 'US$/barrel', 2), 'US$87.90 a barrel');
   assert.equal(figure(-1234.5, 'US$', 2), '-US$1,234.50');
   assert.equal(headline('crude oil', 'June 2026'), 'Crude oil, June 2026');
+  assert.equal(
+    monthText({ unit: 'kb/d', digits: 2 }, { month: '2026-06', value: 1735.4 }),
+    '1,735.40 kb/d in June 2026',
+  );
+  assert.deepEqual(
+    [1, 2, 10, 11, 12, 21, 23, 112].map((place) => placeText(place, 'lowest')),
+    [
+      'lowest',
+      'second lowest',
+      'tenth lowest',
+      '11th lowest',
+      '12th lowest',
+      '21st lowest',
+      '23rd lowest',
+      '112th lowest',
+    ],
+  );
   assert.throws(() => resultText(point(crude, '1999-12')), RangeError);
   assert.equal(
     operationHeadline('mean', [crude.measure, view('gas-flared').measure], 'January to June 2026'),
@@ -358,6 +384,32 @@ test('words for lists, figures and periods', () => {
   assert.equal(
     periodText(undefined, periodRange('2024-01', '2026-10'), crude),
     'January 2024 to October 2026, every month on this site',
+  );
+  assert.equal(
+    periodText({ form: 'all' }, periodRange('2024-01', '2026-10'), crude),
+    'January 2024 to October 2026, every month on this site',
+  );
+  assert.equal(
+    periodsText(
+      [
+        { form: 'span', from: '2026-01', to: '2026-03', label: 'Q1 2026' },
+        { form: 'month', month: '2026-05' },
+      ],
+      [{ form: 'month', month: '2026-02' }],
+      crude,
+    ),
+    'Q1 2026 (January to March 2026) and May 2026 without February 2026',
+  );
+  assert.equal(
+    periodsText(
+      [
+        { form: 'month', month: '2026-05' },
+        { form: 'month', month: '2026-06' },
+      ],
+      [],
+      crude,
+    ),
+    'May and June 2026',
   );
   assert.equal(
     questionFor(crude.measure, '2026-06'),
@@ -424,6 +476,17 @@ test('a table of months has a column for each measure, and gaps stay empty', () 
       ['2026-11', null, null],
     ],
   });
+});
+
+test('months in order of size share a place when they are equal', () => {
+  const rigs = makeView('count', 'rigs', '2025-01', [40, 43, 41, 43]);
+  const table = placesTable('In order', rigs.measure, rank(rigs, rigs.months, 3, 'highest').ranked);
+  assert.equal(table.type, 'table');
+  assert.deepEqual(table.type === 'table' && table.rows, [
+    [1, '2025-02', 43],
+    [1, '2025-04', 43],
+    [3, '2025-03', 41],
+  ]);
 });
 
 test('every kind of record that has a page can be linked to by its name', () => {
