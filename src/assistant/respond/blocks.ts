@@ -6,6 +6,9 @@ import type { Block, Calculation, Cell, Context, Point, SeriesView } from '../co
 import { latest } from '../engine/index.ts';
 import { figure, nameInText, resultText } from './words.ts';
 
+/** A paragraph with a word or two above it. */
+export const textOf = (label: string, text: string): Block => ({ type: 'text', label, text });
+
 /** The large figure of an answer: one published month. */
 export const statOf = (
   { name, unit, digits }: Measure,

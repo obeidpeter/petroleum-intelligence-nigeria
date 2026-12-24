@@ -41,6 +41,9 @@ export function measureInText(measure: Pick<Measure, 'name' | 'shortName' | 'gro
   return `${nameInText(measure)}${isOutput ? ' production' : ''}`;
 }
 
+/** The sentences of a note or a paragraph from the data, each with its full stop. */
+export const sentencesOf = (text: string): string[] => text.split(/(?<=\.) (?=\p{Lu})/u);
+
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
 /** "1,687.71 kb/d", "38.2%", "17 rigs", "US$87.93 a barrel". */

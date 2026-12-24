@@ -32,6 +32,7 @@ import {
   recordHeadline,
   resultText,
   sayResult,
+  sentencesOf,
   stateText,
 } from '../../../src/assistant/respond/words.ts';
 import type { Measure } from '../../../src/shared/measures.ts';
@@ -223,6 +224,12 @@ test('the names of measures, states and times in a sentence', () => {
   assert.equal(nameOf('condensate-share'), 'condensate share');
   assert.equal(stateText('Rivers'), 'Rivers State');
   assert.equal(stateText('Federal Capital Territory'), 'Federal Capital Territory');
+  // "0.5 kb/d" and "No. 3" are no ends of a sentence, and a capital is no start without a stop.
+  assert.deepEqual(sentencesOf('JODI is within 0.5 kb/d. The cause was not found.'), [
+    'JODI is within 0.5 kb/d.',
+    'The cause was not found.',
+  ]);
+  assert.deepEqual(sentencesOf('NUPRC gives no reason'), ['NUPRC gives no reason']);
   assert.equal(fromTo('2026-06', '2026-08'), 'June to August 2026');
   assert.equal(fromTo('2025-12', '2026-01'), 'December 2025 to January 2026');
 });
