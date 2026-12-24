@@ -101,6 +101,8 @@ export function trace(
   /** "What was oil production in March, and can I export it?" The rest is named as not answered. */
   const firstAlone = (q: TaggedQuestion): Draft | undefined => {
     const { first, others = [] } = firstOf(q) ?? {};
+    // Each of the others is read as well, and with more of them that takes too long.
+    if (others.length > 6) return undefined;
     // "How much was crude, and how much was condensate by Shell": the last words may be about both.
     const mayBeAboutBoth = (other: string) => {
       const { q: tagged, verdict: own } = read(other);

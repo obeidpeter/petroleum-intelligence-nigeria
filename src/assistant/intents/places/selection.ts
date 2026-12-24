@@ -6,7 +6,7 @@ import type { Context, Span } from '../../contract.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
 import { spansOf, indexesOf } from '../../taggers/span.ts';
 import type { Reader } from '../phrases.ts';
-import { isJoint, isOwn, matters, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
+import { inTowns, isJoint, isOwn, matters, patternOf, placesOf, type Asset } from './facts.ts';
 
 type Place = Span<'place'>['value'];
 export interface Names {
@@ -74,10 +74,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
     said.push(`${isOutside ? 'outside' : 'in'} ${listOf(own, 'or')}`);
   }
   const towns = places.filter(isTown).map(({ id }) => placesOf([id], ctx));
-  if (towns[0])
-    tests.push(({ name, aliases, geography }) =>
-      towns.some((town) => speaksOf([name, ...aliases, geography].join(' '), town)),
-    );
+  if (towns[0]) tests.push(inTowns([...new Set(towns)]));
   const isSea = take('offshore|at sea');
   if (isSea !== take('onshore|on land')) {
     tests.push(({ offshore }) => offshore === isSea);

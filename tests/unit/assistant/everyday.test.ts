@@ -61,7 +61,7 @@ test('what people say of themselves is left aside, and what limits the question 
     foolish question but what is a barrel => answer: Barrel
     how much crude did our refineries get in May 2026 => answer: {crude-to-refineries 2026-05}
     crude production minus what the refineries took in May 2026 => answer: Crude oil minus crude to refineries, May 2026
-    how much gas is remaining in our cylinder => not_covered: !price
+    how much gas is remaining in our cylinder => not_covered: !retail
     hello sir, how much diesel was imported in May 2026 => answer: {diesel-imports 2026-05}
     our editor wants the crude figure for May 2026 => answer: {crude 2026-05}
     I live in Delta State. How much oil does it produce? => not_covered

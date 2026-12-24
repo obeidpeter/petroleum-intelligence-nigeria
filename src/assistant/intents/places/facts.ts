@@ -97,9 +97,21 @@ export function patternOf(word: string): RegExp {
     : new RegExp(/\d/.test(word) ? `\\b${start}\\b` : `\\b(${matter ?? start})`, 'i');
 }
 
+const wordsIn = (text: string) => ` ${splitName(text).join(' ')} `;
+
 /** Whether a text has a name in it, word for word. */
 export const speaksOf = (text: string, name: string): boolean =>
-  ` ${splitName(text).join(' ')} `.includes(` ${splitName(name).join(' ')} `);
+  wordsIn(text).includes(wordsIn(name));
+
+const whereabouts = oncePer(({ name, aliases, geography }: Asset) =>
+  wordsIn([name, ...aliases, geography].join(' ')),
+);
+
+/** The records with one of these towns in a name or in what they say about the place. */
+export function inTowns(towns: readonly string[]): (asset: Asset) => boolean {
+  const names = towns.map(wordsIn);
+  return (asset) => names.some((name) => whereabouts(asset).includes(name));
+}
 
 /** The names of places in a list. The id of one that is no state is its name in words. */
 export const placesOf = (ids: readonly string[], ctx: Context): string =>

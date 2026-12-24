@@ -300,7 +300,7 @@ test('questions are read fast, whatever they hold', () => {
       '\u0301',
     ],
     ...['%', '₦', '+', '\ufdfa', 'gas share ', 'gas to ', 'Abadra ', 'share of gas sold locally '],
-    ...['Q1 ', 'from may to ', 'last year and '],
+    ...['Q1 ', 'from may to ', 'last year and ', '? how much oil', 'in Port Harcourt '],
     ...['qzxw ', 'prodction ', 'crude and condensate ', 'share of gas ', 'e\u0301\u0302', '🙂'],
   ].map(fill);
   const time = (question: string) => milliseconds(() => ask(question));
