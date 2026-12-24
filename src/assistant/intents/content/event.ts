@@ -103,7 +103,9 @@ export function eventReply(
   /** "How do I change the name on my licence" asks for no date, so words in common are chance. */
   const isAboutTime = tokens.some(({ text }) => timing.test(text));
   if (!first || !taken || isPast || (year && isOtherYear)) return undefined;
-  if (!isAboutTime && !sharedNames(question, passage)) return undefined;
+  /** "How long does a licence last": a date that has the word "licence" in it is no length. */
+  const isLength = /\bhow long .*\b(lasts?|valid)\b/.test(wordsOf(question));
+  if ((!isAboutTime || isLength) && !sharedNames(question, passage)) return undefined;
   const wantsNext = tokens.some(({ text }) => text === 'next');
   const wantsEnd = tokens.some(({ text }) =>
     /^(due|deadline|last|latest|by|ends?|closes?|closing|until|till)$/.test(text),

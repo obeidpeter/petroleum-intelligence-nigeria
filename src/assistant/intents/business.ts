@@ -16,6 +16,7 @@ import type {
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline } from '../respond/words.ts';
+import { confidence } from './confidence.ts';
 import { spansOf } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
 
@@ -735,3 +736,23 @@ export const ownAdvice = (route: Route, text: string): Blocks =>
       ? ''
       : `${/\b(NMDPRA|NUPRC|NCDMB|FRSC|SON|Act|Authority|regulat\w+|licen[cs]\w+|permits?|must|penalt\w+)\b|₦|US\$|\d/.test(text) ? 'The text names no document for this.' : 'This is the site’s own guidance, not a rule.'} The sources below are those of the route.`,
   );
+
+/** "How much is the licence to operate?": of what? */
+export const askWhichBusiness = (
+  business: Business,
+  routes: readonly Route[],
+  claimed: readonly number[],
+  what: string,
+): Plan => ({
+  score: scoreFor(business, confidence.weak, 'a licence of what', [...business.words, ...claimed]),
+  draft: () => ({
+    kind: 'clarify',
+    title: 'For which business?',
+    reading: `${what} depends on the business, and the question names none.`,
+    query: { intent: 'route', operation: 'none', measures: [], periods: [], entities: [] },
+    options: routes.map(({ name, aliases }) => ({
+      label: name,
+      question: `${business.question.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,
+    })),
+  }),
+});

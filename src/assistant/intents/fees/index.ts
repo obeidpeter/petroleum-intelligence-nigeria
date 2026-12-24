@@ -2,7 +2,7 @@
 // route, and one cost of it. Every amount says what it is: a fee, our allowance, or a quote to ask
 // for. Where it depends on a choice that the question leaves open, all of them are shown.
 import { formatDate, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
-import type { Cell, Draft, Option } from '../../contract.ts';
+import type { Cell, Draft } from '../../contract.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
 import {
   against,
@@ -29,6 +29,7 @@ import {
   type Plan,
   type Quantity,
   type Route,
+  askWhichBusiness,
 } from '../business.ts';
 import { confidence } from '../confidence.ts';
 import {
@@ -139,7 +140,7 @@ function officialFees(business: Business): Plan | undefined {
   if (!route && !authorities.length) {
     const routes = [...new Set(lines.map((line) => line.route))];
     if (stage.length && !wanted.length && !isShare)
-      return routes.length > 1 ? whichRoute(business, routes, claimed) : undefined;
+      return routes.length > 1 ? askWhichBusiness(business, routes, claimed, 'The fee') : undefined;
     if (lines.length > 3) return undefined;
   }
   return {
@@ -464,25 +465,6 @@ function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
     ),
   ];
 }
-
-/** "How much is the licence to operate?": of what? */
-const whichRoute = (
-  business: Business,
-  routes: readonly Route[],
-  claimed: readonly number[],
-): Plan => ({
-  score: scoreFor(business, confidence.weak, 'a licence of what', [...business.words, ...claimed]),
-  draft: () => ({
-    kind: 'clarify',
-    title: 'For which business?',
-    reading: 'The fee depends on the business, and the question names none.',
-    query: { intent: 'route', operation: 'none', measures: [], periods: [], entities: [] },
-    options: routes.map(({ name, aliases }): Option => ({
-      label: name,
-      question: `${business.question.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,
-    })),
-  }),
-});
 
 // ---------- The cost of a route, or of one part of it ----------
 

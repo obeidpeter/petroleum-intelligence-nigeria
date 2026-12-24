@@ -16,6 +16,7 @@ import {
   type Permits,
   type Plan,
   type Route,
+  askWhichBusiness,
 } from '../business.ts';
 import { confidence } from '../confidence.ts';
 import {
@@ -183,10 +184,14 @@ function plan(business: Business): Plan | undefined {
   }
 }
 
+/** "Licence to operate", "certificate of registration". */
+const permitName = ({ tokens }: Pick<Business['open'], 'tokens'>): string | undefined =>
+  /\w+ (?:of|to) \w{5,}/.exec(tokens.map((token) => token.text).join(' '))?.[0];
+
 /** The permits that the question names by a part of their titles, "the licence to operate", or all. */
 function namedBy({ tokens }: Business['open'], permits: Permits): Permits {
   const text = tokens.map((token) => token.text).join(' ');
-  const [name] = /\w+ (?:of|to) \w{5,}/.exec(text) ?? [];
+  const name = permitName({ tokens });
   // "What comes after the licence to establish" asks for the order.
   const isOrder = /\b(before|after|next)\b/.test(text);
   const own = permits.filter(({ title }) => name && !isOrder && title.toLowerCase().includes(name));
@@ -218,6 +223,19 @@ function sitesIn({ question }: Business, { permits }: Route) {
     : undefined;
 }
 
+/** "How long does a licence to operate last": several businesses have one, each with its own rule. */
+function whichBusiness(business: Business, claimed: readonly number[]): Plan | undefined {
+  const { question, context } = business;
+  const name = permitName(question);
+  const routes = context.data.routes.filter(({ permits }) =>
+    permits.some(({ title, validity }) => name && validity && title.toLowerCase().includes(name)),
+  );
+  const own = wordsLike(question, name ?? '');
+  return routes.length > 1 && !business.rest([...claimed, ...own]).size
+    ? askWhichBusiness(business, routes, [...claimed, ...own], 'How long it lasts')
+    : undefined;
+}
+
 /** "Do I need an environmental assessment", "how long does the SON registration last". */
 function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan | undefined {
   const { question, context, route, words, authorities } = business;
@@ -228,6 +246,10 @@ function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan
   // "Certificate" and "registration" belong to the name of a permit as well.
   const rest = business.rest(claimed);
   const concepts = [...rest.values()];
+  if (isRenewal && !route) {
+    const several = whichBusiness(business, claimed);
+    if (several) return several;
+  }
   const isOwnBody = authorities.some((name) => !/^(NMDPRA|NUPRC)$/.test(name));
   const isAsked =
     (isOwnBody || concepts.length > 0) &&
