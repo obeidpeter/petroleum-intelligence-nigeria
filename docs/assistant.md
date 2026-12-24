@@ -28,31 +28,33 @@ When a word stops a reply, the next intent is asked. It may answer only when it 
 
 The parts below are finished and shared. Change one in a commit of its own, and run all golden questions before and after.
 
-| Part                                                   | Owns                                                                                             |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                     |
-| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                  |
-| `normalise/`                                           | From text to tokens, and back to the place in the text                                           |
-| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means |
-| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure    |
-| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                           |
-| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name      |
-| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words  |
-| `lexicon/towns.ts`                                     | The towns that the records speak of                                                              |
-| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                |
-| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                             |
-| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                             |
-| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                 |
-| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                         |
-| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                      |
-| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                            |
-| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                    |
-| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                  |
-| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both  |
-| `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
-| `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
-| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
-| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
+| Part                                                   | Owns                                                                                                 |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                         |
+| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                      |
+| `normalise/`                                           | From text to tokens, and back to the place in the text                                               |
+| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means     |
+| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure        |
+| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                               |
+| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name          |
+| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words      |
+| `lexicon/towns.ts`                                     | The towns that the records speak of                                                                  |
+| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                    |
+| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                                 |
+| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                                 |
+| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                     |
+| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                             |
+| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
+| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
+| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
+| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
+| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
+| `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
+| `account/`                                             | Which words stop a reply, and the refusal that names them                                            |
+| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
+| `intents/passages.ts`, `texts.ts`, `text-words.ts`     | The sentence of the glossary, the guides and the calendar that answers, see [Texts](#texts)          |
+| `intents/reply.ts`, `dates.ts`                         | What an answer from a text takes in of a question, and the day or month that a deadline is asked for |
+| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
 
@@ -316,6 +318,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `recordHeadline('Bonga', 'map record')`                                       | Bonga, map record                                                   |
 | `recordHeadline('LPG distribution', 'business route', 'licence and permits')` | LPG distribution, business route: licence and permits               |
 | `nameInText(crude)`                                                           | crude oil                                                           |
+| `lowerFirst('Mining leases (PML and OML)')`                                   | mining leases (PML and OML), and "LPG refilling plant" stays        |
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
 | `sayResult(compare(may, june), changeText)`                                   | up 24.87 kb/d (1.63%)                                               |
@@ -325,6 +328,20 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
 `respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+
+## Texts
+
+`glossary/` and `content/` answer from written texts, and share the search for the sentence that answers. A question is seldom put in the words of a title, so `passagesFor()` in `intents/passages.ts` compares it with every sentence:
+
+1. **How much of the question it speaks of.** Rare words count for more. A word that only the paragraph, the title or the rest of the record has counts for less. `text-words.ts` has the stems, the other words that the texts use ("cancel" for "revoke"), and the words that only ask.
+2. **Whether it can be the answer.** "How long" needs a time, "how much" an amount, "who" somebody, "can I" a permission. The table `demands` has these, and `worth` what each one counts for. Without the number, the date or the permission that was asked for a sentence is `isOpen`, and nobody may answer with it.
+3. **What has to stand with it.** A sentence such as "The Minister chairs it" is shown with the one before it. The rest of the paragraph always follows, so that no condition is lost. A sentence of a summary is followed by the paragraph behind it, which has the source.
+
+`takenIn()` in `intents/reply.ts` then decides whether the sentence may answer at all. A company, a state, a year or a "not" that the text does not speak of stops it. So does a word that no record knows. `isForOthers()` tells questions about figures and the map apart before a search, because the first search has to read every text. `asksForFigure()` stops both intents when a measure is asked for with a month or year, or its amount: "how much gas is flared by NNPC". Texts are full of other percentages and volumes, and one of these would pass for the answer.
+
+Blocks, tables and the list of dates have no such search. They answer only when they know every word of the question.
+
+When an answer is wrong, look for the rule that is missing, not for the question: a new line in the word table or in `demands` has to help questions that nobody has asked yet. Try it with new questions before you keep it.
 
 ## Add a synonym
 
@@ -355,6 +372,7 @@ A module is finished when the questions that belong to its intent are 95% right,
 - `tests/fixtures/large.ts` makes a dataset of the size expected later, with made-up names and figures. `tests/fixtures/assistant.ts` has it ready to ask as `largeContext`, next to `realContext` with the records of the site. `tagged()` returns the spans of one type.
 - `answer.test.ts` asks for one figure with 140 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
 - `tests/fixtures/mixed.ts` has 200 questions that mix parts, with every span they should give. Add a line when you change a tagger, and decide what it should say before you look.
+- `tests/fixtures/texts.ts` has more than 300 questions about the glossary, the guides, the calendar, the blocks and the tables, with the words that must stand first, and more than 40 traps that these come near to. Figures in it are read from `data/`. When a law or a definition changes there, a test asks for the new words.
 - `tests/golden/traps.json` has questions that look like another one. Add to it when you find one that gets a figure for something else.
 
 ## Time and size
@@ -368,8 +386,8 @@ Measured with Node 22 on the build machine while other programs kept it busy, fo
 
 A new process needs more, because nothing in it has run before. Preparing today's records takes 28 to 42 ms on the clock, from the best to the median of 20 processes, so it passes the aim of 40 ms when the machine is busy. That is about 6 ms more than before the figures of several years arrived, because there are 2,885 names to read now and there were 2,236. No single step stands out any more.
 
-The first question in a new process takes 60 to 80 ms, the second and third 10 to 17 ms, and the later ones 1 to 4 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern.
+The first question in a new process takes 60 to 80 ms, the second and third 10 to 17 ms, and the later ones 1 to 4 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern. The first question that needs a written text takes about 30 ms more, because every text is read then. A question about a figure does not need one.
 
 Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
 
-The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/` and `operations/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
+The code is 222 KB when it is fully minified, and 286 KB in the form the worker has, which keeps the names of functions. The intents for texts take about 60 KB of it. That leaves little room under the limit of 300 KB for the modules that are still missing, so it has to be raised or the code shortened when they arrive. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/` and `operations/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
