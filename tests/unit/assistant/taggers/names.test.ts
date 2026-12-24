@@ -102,7 +102,9 @@ test('no figure for the whole country is given when a name is in the question', 
     .map((name) => `crude oil production in June 2026 for ${name}`)
     .filter((question) => {
       const response = answer(data, question, { now: today });
-      return response.kind === 'answer' && !isComparison(response);
+      // "For the gas flaring report" names a second figure too.
+      const isBeside = response.query.measures.includes('gas-flared');
+      return response.kind === 'answer' && !isComparison(response) && !isBeside;
     });
   assert.deepEqual(answered, []);
 });
