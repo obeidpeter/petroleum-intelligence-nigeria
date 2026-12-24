@@ -9,7 +9,7 @@ import {
   formatPeriodSpan,
 } from '../../../shared/periods.ts';
 import { hasFigure, sharedMonths, type ShownMeasure } from '../../../shared/shown.ts';
-import { describeCourse, summarise } from '../../../shared/summary.ts';
+import { courseOf, describeCourse } from '../../../shared/summary.ts';
 import { nameInText } from '../../../shared/words.ts';
 import { Button, LinkButton } from '../../components/button/button.tsx';
 import { ChartTable } from '../../components/chart/chart-table.tsx';
@@ -20,7 +20,7 @@ import { LineKey } from '../../components/line-key/line-key.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
 import { Empty } from '../../components/message/message.tsx';
 import { againstNames, type ExplorerValues } from './parameters.ts';
-import { hasSomething, newestMonths, notesOn, type Compared, type Range } from './view.ts';
+import { hasSomething, notesOn, type Compared, type Range } from './view.ts';
 
 interface Props {
   title: string;
@@ -29,14 +29,13 @@ interface Props {
   range: Range;
   compared: Compared;
   values: ExplorerValues;
-  today: string;
   change: (part: Partial<ExplorerValues>) => void;
   queryWith: (part: Partial<ExplorerValues>) => Query;
 }
 
 /** One month against another one, then all months as a chart or as a table. */
 export function Figures(props: Props) {
-  const { title, measures, figures, range, compared, values, today, change, queryWith } = props;
+  const { title, measures, figures, range, compared, values, change, queryWith } = props;
   const { month, against, rows, lines } = compared;
   return (
     <>
@@ -77,7 +76,7 @@ export function Figures(props: Props) {
             {measures.map((measure, index) => (
               <li key={measure.id}>
                 <LineKey line={lines[index] ?? 1} />
-                <b>{measure.shortName}.</b> {describeCourse(summarise(measure, today, range))}
+                <b>{measure.shortName}.</b> {describeCourse(courseOf(measure, range))}
               </li>
             ))}
           </ul>
@@ -98,8 +97,8 @@ function captionOf(
 }
 
 /** Measures end in different months: which month they share, and the newest one of each. */
-function NewestOfEach({ measures, range, compared, queryWith }: Props) {
-  const { shared, each } = newestMonths(measures, range);
+function NewestOfEach({ measures, compared, queryWith }: Props) {
+  const { shared, each } = compared.newest;
   if (new Set(each.map(({ period }) => period)).size < 2) return null;
   const toMonth = (period: string) =>
     period === compared.month ? (

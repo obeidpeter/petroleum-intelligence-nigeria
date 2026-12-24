@@ -20,6 +20,8 @@ export interface Range {
    * so that a short record beside a long one does not shrink to a corner of the chart.
    */
   start: string;
+  /** Where the months would begin and end if the reader left that one of the two open. */
+  usual: { from: string; to: string };
   /** The reader chose a first month that is after the last one. */
   isTurned: boolean;
 }
@@ -30,18 +32,21 @@ export function rangeOf(
   { from, to }: Pick<ExplorerValues, 'from' | 'to'>,
 ): Range | undefined {
   const periods = measures
-    .flatMap(({ months }) => months.filter(hasFigure).map(({ period }) => period))
+    .flatMap(({ months }) => {
+      const figures = months.filter(hasFigure);
+      return [...figures.slice(0, 1), ...figures.slice(-1)].map(({ period }) => period);
+    })
     .sort();
   const first = periods[0];
   const last = periods.at(-1);
   if (!first || !last) return undefined;
   const start = sharedMonths(measures)[0] ?? first;
-  const ends = { first, last, start };
+  // An open end never lies on the wrong side of the month that the reader chose.
+  const usual = { from: to && to < start ? least(first, to) : start, to: greatest(last, from) };
+  const ends = { first, last, start, usual };
   if (from && to)
     return { from: least(from, to), to: greatest(from, to), ...ends, isTurned: from > to };
-  // An open end never lies on the wrong side of the month that the reader chose.
-  const open = to && to < start ? least(first, to) : start;
-  return { from: from || open, to: to || greatest(last, from), ...ends, isTurned: false };
+  return { from: from || usual.from, to: to || usual.to, ...ends, isTurned: false };
 }
 
 /** Every month that any of the measures has. An end that the page takes on its own stays open. */
@@ -153,6 +158,9 @@ export const hasSomething = ({ measures }: ChartFigures): boolean =>
 /** Everything that depends on the measures, the range and the month. */
 export interface Compared {
   month: string;
+  /** The month that the page takes when the reader has not chosen one. */
+  usual: string;
+  newest: NewestMonths;
   against?: string | undefined;
   rows: ComparedMeasure[];
   lines: LineNumber[];
@@ -164,11 +172,12 @@ export function compare(
   range: Range,
   today: string,
 ): Compared {
-  const month = monthToRead(values.month, range, newestMonths(measures, range));
+  const newest = newestMonths(measures, range);
+  const month = monthToRead(values.month, range, newest);
   const against = monthToCompare(month, values.with, range);
   return {
-    month,
-    against,
+    ...{ month, against, newest },
+    usual: monthToRead('', range, newest),
     rows: compareMeasures(measures, { month, against, today }),
     lines: linesOf(measures.map(({ id }) => id)),
   };

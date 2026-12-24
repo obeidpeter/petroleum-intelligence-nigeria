@@ -36,6 +36,7 @@ test('the page begins where all measures have figures, and ends with the newest'
   assert.deepEqual(rangeFor(), {
     ...{ from: '2025-07', to: '2026-04' },
     ...{ first: '2024-01', last: '2026-04', start: '2025-07' },
+    usual: { from: '2025-07', to: '2026-04' },
     isTurned: false,
   });
   assert.equal(rangeFor(open, [long]).from, '2024-01');
@@ -53,6 +54,13 @@ test('an open end never lies on the wrong side of the month that was chosen', ()
   assert.deepEqual(months('', '2020-05'), ['2020-05', '2020-05', false]);
   assert.deepEqual(months('2027-01', ''), ['2027-01', '2027-01', false]);
   assert.deepEqual(months('2025-12', '2025-03'), ['2025-03', '2025-12', true]);
+});
+
+test('beside a month that was chosen, the page knows what an open end would mean', () => {
+  const usual = (from: string, to: string) => rangeFor({ from, to }).usual;
+  assert.deepEqual(usual('2024-05', '2026-01'), { from: '2025-07', to: '2026-04' });
+  assert.deepEqual(usual('2024-05', '2024-08'), { from: '2024-01', to: '2026-04' });
+  assert.deepEqual(usual('2027-01', '2020-05'), { from: '2020-05', to: '2027-01' });
 });
 
 test('every month is asked for with an open end where the page takes it on its own', () => {
