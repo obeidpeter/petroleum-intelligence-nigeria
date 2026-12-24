@@ -48,14 +48,41 @@ function mistakesWithin(a: string, b: string, limit: number): number {
 }
 
 /** The pairs of letters in a text: "gas" has " g", "ga", "as" and "s ". */
-export const pairsOf = (text: string): Set<string> => {
+const pairsOf = (text: string): Set<string> => {
   const framed = ` ${text} `;
   return new Set(Array.from({ length: framed.length - 1 }, (_, at) => framed.slice(at, at + 2)));
 };
 
-/** How much two texts have in common, from 0 to 1, by their pairs of letters. */
-export function likeness(a: ReadonlySet<string>, b: ReadonlySet<string>): number {
-  let shared = 0;
-  for (const pair of a) if (b.has(pair)) shared++;
-  return (2 * shared) / (a.size + b.size);
+/** How much two texts have to have in common, from 0 to 1, by their pairs of letters. */
+const alikeEnough = 0.45;
+
+/** Finds the names that look most like a text, the best first. */
+export type Alike = (text: string, most: number) => string[];
+
+/** Names by their simple form, which is what is compared. */
+export function makeAlike(names: ReadonlyMap<string, string>): Alike {
+  const all = [...names].map(([text, name]) => ({ name, count: pairsOf(text).size }));
+  /** The numbers of the names that have each pair. */
+  const havePair = new Map<string, number[]>();
+  for (const [index, text] of [...names.keys()].entries())
+    for (const pair of pairsOf(text)) {
+      const own = havePair.get(pair);
+      if (own) own.push(index);
+      else havePair.set(pair, [index]);
+    }
+  return (text, most) => {
+    const pairs = pairsOf(text);
+    const shared = new Uint16Array(all.length);
+    for (const pair of pairs)
+      for (const index of havePair.get(pair) ?? []) shared[index] = (shared[index] ?? 0) + 1;
+    return all
+      .map(({ name, count }, index) => ({
+        name,
+        likeness: (2 * (shared[index] ?? 0)) / (pairs.size + count),
+      }))
+      .filter(({ likeness }) => likeness >= alikeEnough)
+      .sort((a, b) => b.likeness - a.likeness)
+      .slice(0, most)
+      .map(({ name }) => name);
+  };
 }
