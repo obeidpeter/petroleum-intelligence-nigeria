@@ -104,6 +104,11 @@ test('an address that is too long is refused before anything reads it', async ()
     assert.equal(page.status, 414, path);
     assert.ok((await page.text()).length < 1000, path);
   }
+  // One sign more or less decides.
+  const start = 'https://site.example/?q=';
+  const long = (length: number) => start + 'a'.repeat(length - start.length);
+  assert.equal((await fetch(new Request(long(4001)))).status, 414);
+  assert.equal((await send(long(4000).replace('https://site.example', ''))).status, 200);
   // The longest one that a reader can make: every letter of a long question written as nine signs.
   assert.equal((await send(`/?q=${encodeURIComponent('\u20a6'.repeat(300))}`)).status, 200);
 });

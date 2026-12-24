@@ -88,6 +88,19 @@ test('the browser gets no code of the worker or the assistant', async () => {
   }
 });
 
+test('no script has a pattern that the oldest supported browsers cannot read', async () => {
+  const worker = await loadWorker(outDir);
+  const names = (await readdir(mapsDir)).filter((name) => /^(?!index\.).*\.js\.map$/.test(name));
+  assert.ok(names.length > 5);
+  for (const name of names) {
+    const path = `/assets/${name.replace(/\.map$/, '')}`;
+    const code = await (await worker.fetch(new Request(`https://site.example${path}`))).text();
+    assert.ok(code.length > 20, path);
+    // A look at what stands before. Safari 15.4 to 16.3 would drop the whole script.
+    assert.equal(/.{0,40}\(\?<[=!].{0,40}/.exec(code)?.[0], undefined, path);
+  }
+});
+
 test('the script of every page holds no Preact, no page and no component', async () => {
   const names = await readdir(mapsDir);
   const app = names.filter((name) => /^app-.*\.js\.map$/.test(name));
