@@ -9,13 +9,6 @@ import { largeContext, largeData, realContext, today } from '../../fixtures/assi
 
 const ask = (question: string) => answer(largeData, question, { now: today });
 const text = (response: AskResponse) => JSON.stringify(response);
-/** Time on the processor, so that other programs on a busy machine do not count. */
-const milliseconds = (run: () => unknown) => {
-  const start = process.cpuUsage();
-  run();
-  const { user, system } = process.cpuUsage(start);
-  return (user + system) / 1000;
-};
 
 /**
  * Each of these has one more dimension than a figure of the site: a company, a place, a unit, a
@@ -272,53 +265,6 @@ test('a trace shows how a question was read', () => {
   );
   assert.equal(candidates[0]?.name, 'figure');
   assert.equal(verdict.stopped, undefined);
-});
-
-/** The longest question that the worker accepts. */
-const limit = 420;
-const fill = (piece: string) => piece.repeat(Math.ceil(limit / piece.length)).slice(0, limit);
-
-test('questions are read fast, whatever they hold', () => {
-  const ordinary = [
-    'What was crude oil production in June 2026?',
-    'how much petrol did Nigeria import in the month of June 2026 by ship',
-    'share of gas flared in May 2026',
-    'Where is the Abadara field and who runs it?',
-  ];
-  const hostile = [
-    ...[
-      'a',
-      'oil ',
-      'gas production ',
-      'June 2026 ',
-      '1,',
-      '1.',
-      "'s",
-      'a.',
-      '-',
-      'and ',
-      '\u0301',
-    ],
-    ...['%', '₦', '+', '\ufdfa', 'gas share ', 'gas to ', 'Abadra ', 'share of gas sold locally '],
-    ...['Q1 ', 'from may to ', 'last year and ', '? how much oil', 'in Port Harcourt '],
-    ...['qzxw ', 'prodction ', 'crude and condensate ', 'share of gas ', 'e\u0301\u0302', '🙂'],
-  ].map(fill);
-  const time = (question: string) => milliseconds(() => ask(question));
-  const median = (values: number[]) => values.toSorted((a, b) => a - b)[values.length >> 1] ?? 0;
-  for (const question of [...ordinary, ...hostile]) ask(question);
-  // Generous, because machines differ. docs/assistant.md has measured times.
-  for (const question of ordinary)
-    assert.ok(median(Array.from({ length: 15 }, () => time(question))) < 5, question);
-  for (const question of hostile)
-    assert.ok(median(Array.from({ length: 5 }, () => time(question))) < 50, question.slice(0, 20));
-});
-
-test('getting ready for a dataset of the expected size is fast', () => {
-  // The first question to a new worker waits for this. Generous like the limits above.
-  const times = Array.from({ length: 6 }, () =>
-    milliseconds(() => contextFor({ ...largeData }, today)),
-  );
-  assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
 });
 
 test('no word breaks the assistant, not even one that every object in JavaScript has', () => {
