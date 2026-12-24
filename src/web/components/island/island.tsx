@@ -35,8 +35,10 @@ export function Island<Name extends keyof Islands>({ of, props, when, ...look }:
       </div>
       {/* eslint-disable-next-line no-restricted-syntax -- toScriptText() escapes the text */}
       <script type="application/json" dangerouslySetInnerHTML={{ __html: toScriptText(given) }} />
-      {/* The browser asks for these at once, and not one after the other. */}
-      {when === 'now' && scripts.map((path) => <link rel="modulepreload" href={path} key={path} />)}
+      {/* The browser asks for these together, and not one after the other. The page can be read
+          without them, so they wait until startIslands() runs, which is after the styles. */}
+      {when === 'now' &&
+        scripts.map((path) => <link rel="modulepreload" href={path} media="not all" key={path} />)}
     </>
   );
 }

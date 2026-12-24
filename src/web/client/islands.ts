@@ -15,6 +15,8 @@ const ends = new WeakMap<HTMLElement, () => void>();
 const hostsIn = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-island]');
 
 export function startIslands(root: ParentNode): void {
+  for (const link of root.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"][media]'))
+    link.media = 'all';
   for (const host of hostsIn(root)) {
     if (ends.has(host)) continue;
     if (host.dataset['when'] === 'visible') whenNear(host, () => start(host));
