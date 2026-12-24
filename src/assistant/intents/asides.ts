@@ -9,10 +9,10 @@
 import type { Context, Question, TaggedQuestion, Token } from '../contract.ts';
 import { classOf } from '../lexicon/common-words.ts';
 import {
-  kin,
   operationWords,
   politeWords,
   quantityWords,
+  senders,
   smallWords,
   statusWords,
   timeWords,
@@ -34,8 +34,8 @@ const things = oneOf(
 );
 /** For whom they do so, and where. "Gas for a school" is about the school: these are no sign alone. */
 const people = oneOf(
-  kin,
-  'manager director editor colleague teacher lecturer professor supervisor student pupil kid team',
+  senders,
+  'colleague student pupil kid team',
   'union association member reader listener viewer audience nephew niece work school university',
   'college office newsroom library church mosque club board committee',
 );
@@ -51,7 +51,7 @@ const whole = [
   new RegExp(`^(\\w+ ){0,3}${hurry}\\b`),
   // "Quick question for my thesis"
   new RegExp(
-    `^(just )?((a|an|one) )?((quick|small|simple|short|last) )?(one|question|check|request|favou?r) (for|from) (my|our|a|an) (\\w+ ){0,2}(${things}|${people})\\b`,
+    `^(\\w+ ){0,3}(one|question|check|request|favou?r) (for|from) (my|our|an?) (\\w+ ){0,2}(${things}|${people})\\b`,
   ),
   /^(sorry|apologies) (to|for) (bother|disturb|trouble)(ing)?( you)?( again)?$/,
 ];

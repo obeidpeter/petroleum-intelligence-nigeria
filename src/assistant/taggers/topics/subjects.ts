@@ -125,7 +125,7 @@ export const subjects: readonly Subject[] = [
       'job|vacancy|employment & apply|application|vacancy',
       '(any|there|get|need|want|wan) _1 job|(need|want|wan|find|get|looking for|(can|do) i|i fit) _3 work & oil company|<company>|<regulator>|offshore|rig|refinery',
     ],
-    not: 'job of|local content|nigerian|how many',
+    not: 'job of|local content|nigerian|how many|first|repair',
   },
   {
     id: 'other-business-routes',
@@ -142,7 +142,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       `who _3 (supply|sell|fabricate|install)|(company|depot|shop) _2 (make|sell|supply)|supplier|contractor|(where|who) (can|do|to|i|fit|we) _3 (buy|get|find|order)|place to (buy|get)|contact (of|for)|recommend & ${motorFuel}|${cooking}|gas|cng|cylinder|tank|skid|dispenser|truck|filling station`,
     ],
-    not: `register|difference|complain|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money`,
+    not: `register|difference|complain|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money|quote|amount|app`,
   },
   {
     id: 'profitability',
@@ -255,7 +255,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       `demand|shortage|shortfall|scarcity|enough|(nigerian?|country|we|people) (need|require|use|consume)|consumption & ${motorFuel}|gas|lpg|cng|energy|electricity`,
     ],
-    not: 'test|start|business|customer|company|(need|require) to',
+    not: 'test|start|business|customer|company|buy from|(need|require) to',
   },
   {
     id: 'imports',

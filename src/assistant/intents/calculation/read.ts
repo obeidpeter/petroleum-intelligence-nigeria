@@ -11,7 +11,7 @@ import type {
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
-import { spansOf, tokensOf, hasWord, indexesOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf, hasWord, indexesOf, wordsOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import {
   areListed,
@@ -301,11 +301,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     ...(month ? { focus: month } : {}),
     wants: !asksYesNo(q)
       ? undefined
-      : tokens.some(
-            ({ index, text }) =>
-              /^(every|each|all|always|stay|stayed|remain|remained)$/.test(text) &&
-              word(index - 1) !== 'at',
-          )
+      : /\b(every|each|(?<!at )all|always|(stay|remain)(ed)?)\b/.test(wordsOf(q))
         ? 'every'
         : hasWord(tokens, happening)
           ? 'any'

@@ -126,3 +126,5 @@ export const quantityWords = set(
 /** Whom people speak of beside a question. For lists such as "in|on|at". */
 export const kin =
   'husband|wife|father|mother|dad|mum|mom|papa|mama|brother|sister|son|daughter|uncle|aunt|aunty|cousin|friend|neighbou?r|boss|oga|child|children|family|people|parents|pikin';
+/** Those who want to know something, and send somebody to ask. */
+export const senders = `${kin}|manager|director|editor|teacher|lecturer|professor|supervisor|client`;

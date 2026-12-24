@@ -6,6 +6,8 @@
 // the words after synonyms.ts, in lower case, with a comma or a full stop where a sentence has one.
 // Only a group that starts with "(+" counts: the first of them is $1.
 
+import { senders } from './words.ts';
+
 const product = '(+gas|crude oil|crude|oil|petrol|diesel|lpg|cooking gas|condensate)';
 const fuel = '(+petrol|diesel|lpg|cooking gas)';
 const nation = '(nigeria|we|the country|our country)';
@@ -174,7 +176,7 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     '',
-    '^(my|our) (\\w+ )?(boss|oga|teacher|lecturer|supervisor|professor|manager|director|editor|client|friend|school|office|company) (needs?|wants?|asked (me )?for|is asking for|is looking for|said i should (get|find|check))(?= (the|how|what|a|crude|oil|gas|petrol|diesel) )',
+    `^(my|our) (\\w+ )?(${senders}) (needs?|wants?|asked (me )?for|is (asking|looking) for|said i should (get|find|check))(?= (the|how|what|a|crude|oil|gas|petrol|diesel) )`,
   ],
   // Supply is what was made at home and what was imported, so "most" is more than the other part.
   [

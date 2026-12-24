@@ -160,3 +160,19 @@ test('silence, a refusal and an appeal have the rule of the regulator that is na
     how long does it take NMDPRA to issue a licence => not_covered: No figures on actual waiting times
   `);
 });
+
+test('questions about a business in the words of somebody who wants to start one', () => {
+  checkReplies(`
+    Is a delivery van included in the cost of a gas shop? => answer: LPG distribution | ~own delivery fleet
+    Does the start-up budget for gas delivery software cover the vehicles? => answer: Gas logistics software | ~no fleet
+    What is the biggest item in the start-up cost of an LPG shop? => answer: The largest cost is “Compliant cylinders
+    set-up cost and working capital together for an LPG outlet => answer: ₦8,000,000 to ₦25,000,000 to start | ~Both together
+    How many months does the working capital for oilfield maintenance last? => answer: of working capital | ~Two months
+    How do I know that enough customers will buy from my gas shop? => answer: validate demand
+    Who gives a pump repair workshop its first job? => answer: pursue a first paid engagement
+    I am a mechanic, which permits do I need for repairing pumps? => answer: OGISP | ~MDOGISP
+    app that tracks lpg deliveries, how much to start => answer: Gas logistics software
+    which licence does a small LPG retailer apply for and which office gives it => answer: Category D
+    What do FRSC officers look at before a tanker is allowed to load? => not_covered
+  `);
+});
