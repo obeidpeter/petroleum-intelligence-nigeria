@@ -192,6 +192,16 @@ export const subjects: readonly Subject[] = [
     not: 'stack|service',
   },
   {
+    id: 'oil-history',
+    ways: [
+      `(who|when|which|what|where (was|did)) _4 (discover|discovered|found|strike) & ${oil} & first|discovered|nigeria|where`,
+      `(who|president) _3 (sign|signed|write|wrote) & ${law}`,
+    ],
+    not: 'report|state|holder|theft|<field>|<area>',
+    always: true,
+  },
+  { id: 'lost-documents', ways: [], always: true },
+  {
     id: 'forecasts',
     ways: [
       '(who|which _1 company) (will|go) win & <licence>|block|round|bid',
@@ -327,6 +337,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'state-production',
     ways: [
+      `where (is|are) _1 (oil|crude) _1 (found|produced|located) & oil|crude`,
       `<area>|(which|what|each|every|per|by|top|biggest|nine|all) _2 (state|zone|region|part)|(rank )?the state|state with|producing state|offshore|onshore|deepwater & ${produce}|crude|come from|give _1 (most|more)|how much (oil|gas)|(get|has|have) _1 (oil|gas)`,
     ],
     not: `field|${facility}|${mapped}|station|theft|stolen|affect|${facts}`,

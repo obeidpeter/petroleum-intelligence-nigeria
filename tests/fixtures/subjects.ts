@@ -392,6 +392,29 @@ export const uncovered: Readonly<Record<string, Questions>> = {
       'our area no get cooking gas',
     ],
   },
+  'oil-history': {
+    plain: [
+      'Who discovered oil in Nigeria?',
+      'when was crude oil first found in Nigeria',
+      'history of oil in Nigeria',
+      'Who signed the Petroleum Industry Act?',
+    ],
+    hard: [
+      'which company found oil first for Nigeria',
+      'where was the first oil well',
+      'where did they first strike oil',
+      'which president signed the PIA into law',
+    ],
+  },
+  'lost-documents': {
+    plain: [
+      'I lost my licence certificate',
+      'what if I lose my licence document',
+      'what if my licence is stolen',
+      'how do I replace a lost permit',
+    ],
+    hard: ['my licence paper is missing', 'thieves stole my licence, wetin I go do'],
+  },
   'rig-detail': {
     plain: ['names of rigs', 'Who owns the rigs in Nigeria?', 'rigs by company', 'list of rigs'],
     hard: [

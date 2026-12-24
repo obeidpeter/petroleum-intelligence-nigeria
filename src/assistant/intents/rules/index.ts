@@ -35,7 +35,9 @@ export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (biz) => {
   const { open } = biz;
   if (has(open, penaltyWords)) return penalties(biz);
   // "What happens if I bury a tank without approval" has the penalty as its answer, when one fits.
-  const consequence = has(open, 'what (happens )?if') ? penalties(biz) : undefined;
+  const consequence = has(open, 'what (happens )?if(?! .*(lose|lost|stolen|missing))')
+    ? penalties(biz)
+    : undefined;
   if (consequence?.isExact) return consequence;
   return (
     (!asksForAmount(biz) || has(open, amountMatters) ? rulePlan(biz) : undefined) ?? unsaid(biz)
