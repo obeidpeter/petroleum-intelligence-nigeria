@@ -55,15 +55,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
   const parameters = parametersOf(route);
   const { values: picked, notices } = readQuery(query, parameters);
   const plan = planOf(route, site.fees, picked);
-  const number = new Map(plan.steps.map(({ permit }, index) => [permit.id, index + 1]));
-  const show = (line: Line): CostLine => toCostLine(site, line, number);
-  /** The price of a renewal is told in the note of the fee, or else in the text of its step. */
-  const showRenewed = (line: Line): CostLine => {
-    const place = plan.steps.find(({ lines }) => lines.some(({ id }) => id === line.id));
-    return line.note || !place
-      ? show(line)
-      : show({ ...line, step: place.permit.id, isOfStep: true });
-  };
+  const show = (line: Line): CostLine => toCostLine(site, line);
   // This one stands beside the map.
   const onPlaces = ({ id }: Route['steps'][number]) => id === 'intelligence';
   const { later } = plan;
@@ -92,7 +84,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
       yearly: later.yearly.map(show),
       totals: later.totals,
       optional: later.optional.map(show),
-      otherFee: later.otherFee.map(showRenewed),
+      again: togetherAgain(later.again),
       open: later.open.map(show),
     },
     validity: plan.main.flatMap(({ id, title, validity }) =>
@@ -121,46 +113,46 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
   };
 }
 
+/** What the documents say about paying again. A fee and its charge have the same words, told once. */
+function togetherAgain(again: Plan['later']['again']): RouteProps['later']['again'] {
+  const labels = new Map<string, string[]>();
+  for (const { line, text } of again) labels.set(text, [...(labels.get(text) ?? []), line.label]);
+  return [...labels].map(([text, of]) => ({ of, text }));
+}
+
 /** The steps, with the full name of an authority where the page first has it. */
 function stepsOf(site: Site, { steps }: Plan): RouteProps['steps'] {
   const named = new Set<string>();
   return steps.map(({ permit, lines }) => {
     const { name, full } = authorityOf(site, permit.authority);
+    const { link } = permit;
     const authority = full && !named.has(name) ? `${full} (${name})` : name;
     named.add(name);
     return {
       permit,
       authority,
       lines,
+      ...(link ? { link: { to: link, label: linkLabel(site, link) } } : {}),
       sources: permit.cites.map((cite) => citedSource(site, cite)),
     };
   });
 }
 
-/** Where the fees of a line stand in their table. A line can cover several rows. */
-const locatorsOf = (site: Site, fees: Line['fees']) =>
-  [...new Set(fees.flatMap((fee) => findFee(site.fees, fee)?.locator ?? []))]
-    .map(formatLocator)
-    .join('; ');
-
-function toCostLine(site: Site, line: Line, number: ReadonlyMap<string, number>): CostLine {
-  const [fee] = line.fees;
+function toCostLine(site: Site, line: Line): CostLine {
+  const { fee } = line;
   const table = fee && site.find('fees', fee.table);
   const row = fee && findFee(site.fees, fee);
-  const step = line.isOfStep && line.step && number.get(line.step);
   return {
     id: line.id,
     label: line.label,
     ...(line.note ? { note: line.note } : {}),
     ...(line.amount ? { amount: line.amount } : {}),
-    ...(line.per ? { per: line.per } : {}),
-    ...(step ? { step: { to: line.step ?? '', number: step } } : {}),
     ...(table && row
       ? {
           fee: {
             place: feePlace(fee),
             name: site.get('sources', table.source).shortLabel,
-            locator: locatorsOf(site, line.fees),
+            locator: formatLocator(row.locator),
           },
         }
       : {}),
@@ -173,7 +165,6 @@ function documentsOf(site: Site, { sources, permits, costs }: Route) {
   const named = new Set([
     ...permits.flatMap(({ cites }) => cites.map(({ source }) => source)),
     ...costs.map(({ fee }) => fee && site.get('fees', fee.table).source),
-    ...permits.map(({ fee, fees: [one = fee] = [] }) => one && site.get('fees', one.table).source),
   ]);
   return sources
     .filter((source) => !named.has(source))
@@ -182,7 +173,7 @@ function documentsOf(site: Site, { sources, permits, costs }: Route) {
 
 /** The tables that hold the fees of a route. */
 const feeTablesOf = (site: Site, lines: readonly Line[]) => {
-  const ids = new Set(lines.flatMap(({ fees }) => fees.map(({ table }) => table)));
+  const ids = new Set(lines.map(({ fee }) => fee?.table));
   return site.fees.filter(({ id }) => ids.has(id)).map(({ id, title }) => ({ id, name: title }));
 };
 

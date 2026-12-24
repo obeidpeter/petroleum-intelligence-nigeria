@@ -175,23 +175,17 @@ const withFees =
   (files: DataFiles) => {
     withRecord('fees', feeTable)(edit)(files);
     registry((source) => (source.terms.policy = 'aggregates'))(files);
-    shop((route) => (route.permits[0]!.fee = { table: 'registry-fees', row: 'basic' }))(files);
+    shop((route) => {
+      const fee = { table: 'registry-fees', row: 'basic' };
+      route.permits[0]!.fee = fee;
+      route.costs.push({ id: 'registration', label: 'Registration', basis: 'statutory', fee });
+    })(files);
   };
-/** The first cost becomes a fee, and the totals are corrected. */
 const withStatutoryCost =
   (edit: (cost: Entity.Route['costs'][number]) => unknown = () => {}) =>
   (files: DataFiles) => {
     withFees()(files);
-    shop((route) => {
-      route.costs[0] = {
-        id: 'rent',
-        label: 'Registration',
-        basis: 'statutory',
-        fee: { table: 'registry-fees', row: 'basic', quantity: 2 },
-      };
-      route.startup = { low: 620_000, high: 1_520_000 };
-      edit(route.costs[0]);
-    })(files);
+    shop((route) => edit(route.costs.at(-1)!))(files);
   };
 const evidence = (asset: Entity.Asset) => asset.evidence[0]!;
 const capacity = { value: 5, unit: 'kb/d', basis: 'Design', asOf: '2025-01-01', source: 'oil' };
@@ -682,17 +676,12 @@ const faults: Fault[] = [
   [
     'a statutory cost with an amount of its own',
     withStatutoryCost((item) => Object.assign(item, { low: 1, high: 1 })),
-    /costs\[0\]: a statutory cost takes its amount from the fee table/,
+    /costs\[2\]: a statutory cost takes its amount from the fee table/,
   ],
   [
     'a rate without a quantity',
-    (files) => {
-      withStatutoryCost((item) => delete item.fee!.quantity)(files);
-      change<Entity.FeeTable>(files, 'fees/registry-fees.json', (fees) => {
-        fees.rows[0]!.per = 'year';
-      });
-    },
-    /costs\[0\]\.fee\.quantity: the fee is charged per year/,
+    withFees((fees) => (fees.rows[0]!.per = 'year')),
+    /costs\[2\]\.fee\.quantity: the fee is charged per year/,
   ],
   [
     'a fee beside an assumption',
@@ -725,17 +714,7 @@ const faults: Fault[] = [
   [
     'a total with an unknown cost',
     shop((r) => (r.costs[0] = { id: 'rent', label: 'Rent', basis: 'quote', note: 'Ask owners.' })),
-    /startup: costs\[0\] has no amount in naira/,
-  ],
-  [
-    'a total with a fee in dollars',
-    (files) => {
-      withStatutoryCost()(files);
-      change<Entity.FeeTable>(files, 'fees/registry-fees.json', (fees) => {
-        fees.rows[0]!.currency = 'USD';
-      });
-    },
-    /startup: costs\[0\] has no amount in naira/,
+    /startup: "rent" has no amount, so the route can have no total/,
   ],
   [
     'working capital without a total',
@@ -750,6 +729,19 @@ const faults: Fault[] = [
       shop((r) => (r.permits[0]!.fees = [fee, fee]))(files);
     },
     /permits\[0\]\.fees: takes the place of "fee"/,
+  ],
+  [
+    'a step with a fee that is no cost',
+    (files) => {
+      withFees()(files);
+      shop((r) => r.costs.pop())(files);
+    },
+    /permits\[0\]: no cost has the fee "basic" of "registration"/,
+  ],
+  [
+    'a step that points nowhere',
+    shop((r) => (r.permits[0]!.link = 'business/nope')),
+    /permits\[0\]\.link: "business\/nope" leads nowhere/,
   ],
   [
     'a route without a main permit',
@@ -778,6 +770,34 @@ const faults: Fault[] = [
     'two fee rows with one id',
     withFees((fees) => fees.rows.push(fees.rows[0]!)),
     /registry-fees\.json, rows\[1\]\.id: "basic" is used twice/,
+  ],
+  [
+    'an unknown fee for later years',
+    withFees((fees) => (fees.rows[0]!.everyYear = { table: 'registry-fees', row: 'renewal' })),
+    /rows\[0\]\.everyYear\.row: registry-fees has no row "renewal"/,
+  ],
+  [
+    'a fee for later years that is not paid every year',
+    withFees((fees) => {
+      fees.rows[0]!.everyYear = { table: 'registry-fees', row: 'renewal' };
+      fees.rows.push({ ...feeTable.rows[0]!, id: 'renewal' });
+    }),
+    /rows\[0\]\.everyYear: "renewal" does not say that it is paid every year itself/,
+  ],
+  [
+    'a rate for later years after a fixed fee',
+    withFees((fees) => {
+      fees.rows[0]!.everyYear = { table: 'registry-fees', row: 'renewal' };
+      fees.rows.push({ ...feeTable.rows[0]!, id: 'renewal', per: 'litre', everyYear: 'same-fee' });
+    }),
+    /rows\[0\]\.everyYear: "renewal" is charged per litre, and this row is not/,
+  ],
+  [
+    'words on paying again beside a yearly fee',
+    withFees((fees) =>
+      Object.assign(fees.rows[0]!, { everyYear: 'same-fee', again: 'After a change.' }),
+    ),
+    /rows\[0\]\.again: is for a fee that is not paid every year/,
   ],
   [
     'a table without a day or months',

@@ -15,6 +15,42 @@
     "high": 9000000
   },
   "workingCapitalBasis": "Two months at ₦1.5m–₦4.5m per month for technicians, transport, consumables and receivables buffer. Assumes shared workshop, outsourced specialist tests and no offshore mobilisation or owned test plant.",
+  "choices": [
+    {
+      "id": "upstream-permit",
+      "label": "Upstream service permit (NUPRC)",
+      "help": "For work at upstream facilities. The NUPRC guide lists mechanical and electrical maintenance in Major, and facility maintenance and heavy equipment, such as LP and HP pumps, in Specialised. Choose none if you will not work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["major"]
+    },
+    {
+      "id": "downstream-permit",
+      "label": "Midstream and downstream service permit (NMDPRA)",
+      "help": "For work at depots, gas plants, refineries and other midstream and downstream sites. Mechanical and electrical maintenance is in Major. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. Choose none if you will only work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": []
+    }
+  ],
   "costs": [
     {
       "id": "tools-and-ppe",
@@ -43,9 +79,191 @@
       "basis": "assumption",
       "low": 1300000,
       "high": 4000000
+    },
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      },
+      "step": "company-registration"
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "nu-major",
+      "label": "Upstream permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "major-category-fee"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      },
+      "note": "Portal amount. With the service charge the total is ₦33,750 for one year. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying."
+    },
+    {
+      "id": "nu-major-charge",
+      "label": "Upstream permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nu-specialized",
+      "label": "Upstream permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      },
+      "note": "Portal amount. With the service charge the total is ₦320,000 for one year. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying."
+    },
+    {
+      "id": "nu-specialized-charge",
+      "label": "Upstream permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nm-major",
+      "label": "Midstream and downstream permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-fee"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      },
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250."
+    },
+    {
+      "id": "nm-major-charge",
+      "label": "Midstream and downstream permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nm-specialized",
+      "label": "Midstream and downstream permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      },
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000."
+    },
+    {
+      "id": "nm-specialized-charge",
+      "label": "Midstream and downstream permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "jqs",
+      "label": "Registration on NOGIC JQS",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "note": "The service charter says “No Fees”."
+    },
+    {
+      "id": "equipment-certificate",
+      "label": "Nigerian Content Equipment Certificate",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-15"
+      },
+      "note": "The service charter says “No Fees”. The certificate itself needs proof that the company owns its equipment."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
-  "costNote": "The compliance allowance includes the service permit. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. The NMDPRA fees on this page are the ones in the 2024 Fees Regulations. The NUPRC fees are the portal amounts, and its 2023 guide prints lower ones, so confirm the invoice before paying. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
+  "costNote": "The ranges are illustrative allowances. The CAC, NUPRC and NMDPRA fees on this page are part of the training and compliance allowance, not extra to it. It covers a Major permit with either regulator, but a Specialised permit would use between a quarter and a third of its low end. Data protection registration, if you need it, is not in that allowance. The NMDPRA fees on this page are the ones in the 2024 Fees Regulations. The NUPRC fees are the portal amounts, and its 2023 guide prints lower ones, so confirm the invoice before paying. Get dated quotes for tools, equipment calibration, workshop access, training and insurance.",
   "steps": [
     {
       "id": "customers",
@@ -93,12 +311,16 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration, tank tests or maintenance, so plan to register a company.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names maintenance, so plan to register a company.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "cites": [
         {
           "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
         },
         {
           "source": "nuprc-service",
@@ -118,9 +340,19 @@
       "id": "upstream-service-permit",
       "title": "Oil and Gas Industry Service Permit (OGISP), upstream",
       "authority": "NUPRC",
-      "text": "Mechanical and electrical maintenance is in job group 7 of the Major category and needs a COREN certificate. Facility maintenance and heavy equipment, including LP and HP pumps, are Specialised and need more certificates. The fees shown are for Major and Specialised, before the service charge. The guide prints a lower total than the portal, so confirm the invoice.",
+      "text": "Mechanical and electrical maintenance is in job group 7 of the Major category and needs a COREN certificate. Facility maintenance and heavy equipment, including LP and HP pumps, are Specialised and need more certificates. With the service charge, a Major permit costs ₦33,750 for one year on the portal and a Specialised one ₦320,000. The guide prints lower totals, so confirm the invoice.",
       "order": 2,
       "main": true,
+      "when": [
+        {
+          "choice": "upstream-permit",
+          "option": "major"
+        },
+        {
+          "choice": "upstream-permit",
+          "option": "specialised"
+        }
+      ],
       "validity": "One year. The permit expires on the anniversary of its issue date.",
       "apply": "https://ogisp.nuprc.gov.ng/",
       "fees": [
@@ -148,9 +380,19 @@
       "id": "downstream-service-permit",
       "title": "MDOGISP service permit, midstream and downstream",
       "authority": "NMDPRA",
-      "text": "Mechanical and electrical installation and maintenance is in the Major category. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Leave this permit out if all the work is upstream. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
+      "text": "Mechanical and electrical installation and maintenance is in the Major category. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. With the service charge, a Major permit costs ₦27,500 for one year and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 3,
       "main": true,
+      "when": [
+        {
+          "choice": "downstream-permit",
+          "option": "major"
+        },
+        {
+          "choice": "downstream-permit",
+          "option": "specialised"
+        }
+      ],
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
@@ -184,8 +426,7 @@
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Second Schedule, Table 19, page B879"
         }
-      ],
-      "optional": true
+      ]
     },
     {
       "id": "nogic-jqs",
@@ -242,7 +483,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 6,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",

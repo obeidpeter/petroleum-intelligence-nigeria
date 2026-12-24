@@ -19,7 +19,8 @@ import type { RecordOf, Site } from '../../lib/site.ts';
 export type Route = RecordOf<'routes'>;
 export type Permit = Route['permits'][number];
 type Fees = Site['fees'];
-type FeeRow = Fees[number]['rows'][number];
+/** A row of a fee table, and how many times it is paid. */
+type Fee = NonNullable<Route['costs'][number]['fee']>;
 
 /** One thing that is paid for. */
 export interface Line {
@@ -29,16 +30,12 @@ export interface Line {
   note?: string;
   /** Absent when no document gives it, or when it has to be quoted. */
   amount?: Amount;
-  /** What the amount is for, when it is a rate and no sum: "litre". */
-  per?: string;
-  /** The rows of the fee tables behind it. A cost that no law sets has none. */
-  fees: readonly FeeName[];
+  /** The row of a fee table behind it. A cost that no law sets has none. */
+  fee?: Fee;
   /** The source of a price that somebody published. */
   source?: string;
-  /** The step that explains it, when the step does not name the fee or no cost of the route holds it. */
+  /** The step that explains it, when the step does not name the fee itself. */
   step?: string;
-  /** True for a fee that only a step has. Its amount can be a range, because the step covers several. */
-  isOfStep?: true;
 }
 
 export interface Step {
@@ -73,8 +70,8 @@ export interface LaterYears {
   totals: readonly Amount[];
   /** The same, for what applies only in some cases. */
   optional: readonly Line[];
-  /** Licences that are renewed at a fee of another amount. */
-  otherFee: readonly Line[];
+  /** What is paid again when something happens, as the documents say. None of it is in the totals. */
+  again: readonly { line: Line; text: string }[];
   /** The documents do not say whether these come back. */
   open: readonly Line[];
 }
@@ -87,27 +84,16 @@ export function planOf(route: Route, fees: Fees, picked: Picked = {}): Plan {
 
   const costs = routeCosts(route, fees, options);
   const isFee = ({ cost }: CostLine) => cost.basis === 'statutory';
-  // The older routes have no fees among their costs. Those of their steps are added up instead.
-  const uncounted = permits.flatMap((permit) => {
-    const line = lineOf(permit, route, fees);
-    return line ? [{ line, optional: permit.optional === true }] : [];
-  });
-  const law = [
-    ...costs.included.filter(isFee).map(fromCost),
-    ...uncounted.flatMap(({ line, optional }) => (optional ? [] : line)),
-  ];
-  const optional = [
-    ...costs.optional.map(fromCost),
-    ...uncounted.flatMap(({ line, optional: isOptional }) => (isOptional ? line : [])),
-  ];
+  const law = costs.included.filter(isFee).map(fromCost);
+  const optional = costs.optional.map(fromCost);
   const others = costs.included.filter((line) => !isFee(line));
   const main = permits.filter((permit) => permit.main);
   const paid = [
     ...law.map((line) => ({ ...line, optional: false })),
-    ...optional.filter((line) => line.fees.length).map((line) => ({ ...line, optional: true })),
+    ...optional.filter(({ fee }) => fee).map((line) => ({ ...line, optional: true })),
   ];
   const belongsTo = (line: Line, permit: Permit) =>
-    line.step ? line.step === permit.id : feesOf(permit, fees).some((fee) => hasFee(line, fee));
+    line.step ? line.step === permit.id : feesOf(permit, fees).some((fee) => isFor(line, fee));
 
   return {
     steps: permits.map((permit) => ({
@@ -135,7 +121,7 @@ export const grantorsOf = (permits: readonly Permit[]): string[] => [
   ),
 ];
 
-const hasFee = (line: Line, fee: FeeName) => line.fees.some((own) => sameFee(own, fee));
+const isFor = ({ fee }: Line, name: FeeName) => fee !== undefined && sameFee(fee, name);
 
 function fromCost({ cost, amount }: CostLine): Line {
   const { id, label, note, fee, source, step } = cost;
@@ -144,106 +130,69 @@ function fromCost({ cost, amount }: CostLine): Line {
     label,
     ...(note ? { note } : {}),
     ...(amount ? { amount } : {}),
-    fees: fee ? [{ table: fee.table, row: fee.row }] : [],
+    ...(fee ? { fee } : {}),
     ...(source ? { source } : {}),
     ...(step ? { step } : {}),
   };
 }
 
-const ownFees = ({ fee, fees = fee ? [fee] : [] }: Permit): readonly FeeName[] => fees;
-
 /** The rows that a step names, and the processing or service charge that is paid with each. */
-const feesOf = (permit: Permit, fees: Fees): FeeName[] =>
-  ownFees(permit).flatMap((fee) => [fee, partnerOf(fee, fees) ?? []].flat());
-
-/** A line for the fee of a step, unless the costs of the route hold it already. */
-function lineOf(permit: Permit, { costs }: Route, fees: Fees): Line | undefined {
-  const rows = ownFees(permit);
-  const isCounted = (row: FeeName) => costs.some(({ fee }) => fee && sameFee(fee, row));
-  if (!rows.length || rows.some(isCounted)) return undefined;
-  const amount = rangeOf(rows, fees);
-  const per = rows.length === 1 && rows[0] && findFee(fees, rows[0])?.per;
-  return {
-    id: `step-${permit.id}`,
-    label: permit.title,
-    ...(amount ? { amount } : {}),
-    ...(per ? { per } : {}),
-    fees: feesOf(permit, fees),
-    step: permit.id,
-    isOfStep: true,
-  };
-}
-
-/** From the lowest to the highest of several fees, each with its charge. One of them applies. */
-function rangeOf(rows: readonly FeeName[], fees: Fees): Amount | undefined {
-  const amounts = rows.map((row) =>
-    addUp([row, partnerOf(row, fees) ?? []].flat().map((fee) => withAmount(fee, fees))),
-  );
-  const [first] = amounts.flat();
-  // A row without an amount, or in another currency, leaves nothing to compare.
-  if (!first || amounts.some((sums) => sums.length !== 1 || sums[0]?.currency !== first.currency))
-    return undefined;
-  const all = amounts.flat();
-  return {
-    currency: first.currency,
-    low: Math.min(...all.map(({ low }) => low)),
-    high: Math.max(...all.map(({ high }) => high)),
-  };
-}
-
-function withAmount(fee: FeeName, fees: Fees): { amount?: Amount } {
-  const amount = costAmount({ id: 'fee', label: 'fee', basis: 'statutory', fee }, fees);
-  return amount ? { amount } : {};
-}
+const feesOf = ({ fee, fees: own = fee ? [fee] : [] }: Permit, fees: Fees): FeeName[] =>
+  own.flatMap((name) => [name, partnerOf(name, fees) ?? []].flat());
 
 // ---------- Later years ----------
 
-/** True for a fee that the schedule itself prints for one year. */
-const isPerYear = ({ per }: FeeRow) => per === 'year' || per === 'annum';
-
 function laterYears(law: readonly Line[], optional: readonly Line[], fees: Fees): LaterYears {
+  const rowOf = ({ fee }: Line) => fee && findFee(fees, fee);
   const yearly = law.flatMap((line) => yearlyLine(line, fees) ?? []);
-  const comes = (line: Line, how: FeeRow['everyYear']) =>
-    line.fees.some((fee) => findFee(fees, fee)?.everyYear === how);
+  const others = law.filter((line) => !rowOf(line)?.everyYear && line.amount?.high !== 0);
   return {
     yearly,
     totals: addUp(yearly),
     optional: optional.flatMap((line) => yearlyLine(line, fees) ?? []),
-    otherFee: law.filter((line) => comes(line, 'other-fee')),
-    open: law.filter(
-      (line) =>
-        !comes(line, 'same-fee') && !comes(line, 'other-fee') && (line.amount?.high ?? 1) > 0,
-    ),
+    again: others.flatMap((line) => {
+      const text = rowOf(line)?.again;
+      return text ? { line, text } : [];
+    }),
+    open: others.filter((line) => !rowOf(line)?.again),
   };
 }
 
 /** What a line costs in each later year, or nothing when no document says that it comes back. */
 function yearlyLine(line: Line, fees: Fees): Line | undefined {
-  const rows = line.fees.flatMap((fee) => findFee(fees, fee) ?? []);
-  const returning = rows.filter(({ everyYear }) => everyYear === 'same-fee');
-  if (!returning.length) return undefined;
+  const row = line.fee && findFee(fees, line.fee);
+  if (!line.fee || !row?.everyYear) return undefined;
+  if (row.everyYear !== 'same-fee') return laterLine(line, row.everyYear, fees);
   // Two years of a licence can be paid at once. The schedule prints the fee for one of them.
-  const [row] = returning;
-  if (row && rows.length === 1 && isPerYear(row) && row.amount !== null) {
-    const amount = { currency: row.currency, low: row.amount, high: row.amount };
-    if (line.amount?.low === amount.low) return line;
-    const note = [
-      'The amount here is for one year.',
-      line.note && `When you first pay: ${line.note}`,
-    ];
-    return { ...line, amount, note: note.filter(Boolean).join(' ') };
-  }
-  if (returning.length === rows.length) return line;
-  // Only some levels of a registration are renewed. The names of these say which.
-  const renewed = line.fees.filter((fee) => findFee(fees, fee)?.everyYear === 'same-fee');
-  const some = rangeOf(renewed, fees);
-  const names = returning.map(({ item }) => item).join(', ');
-  const later = {
-    ...line,
-    fees: renewed,
-    note: [`Only this comes back: ${names}.`, line.note].filter(Boolean).join(' '),
-  };
-  if (some) later.amount = some;
-  else delete later.amount;
-  return later;
+  if (!/^(year|annum)$/.test(row.per ?? '') || (line.fee.quantity ?? 1) === 1) return line;
+  const { table, row: id } = line.fee;
+  const amount = amountOf({ table, row: id }, fees);
+  const note = [
+    'The amount here is for one year.',
+    line.note && `When you first pay: ${line.note}`,
+  ];
+  return { ...line, ...(amount ? { amount } : {}), note: note.filter(Boolean).join(' ') };
 }
+
+/** The fee that each later year has in the place of the first one, such as that for a renewal. */
+function laterLine(line: Line, { table, row: id }: FeeName, fees: Fees): Line | undefined {
+  const row = findFee(fees, { table, row: id });
+  if (!row) return undefined;
+  const fee = {
+    table,
+    row: id,
+    // A rate is paid as many times as the first one: for the same number of litres.
+    ...(row.per && line.fee?.quantity ? { quantity: line.fee.quantity } : {}),
+  };
+  const amount = amountOf(fee, fees);
+  return {
+    id: line.id,
+    label: row.item,
+    ...(row.note ? { note: row.note } : {}),
+    ...(amount ? { amount } : {}),
+    fee,
+  };
+}
+
+const amountOf = (fee: Fee, fees: Fees) =>
+  costAmount({ id: 'fee', label: 'fee', basis: 'statutory', fee }, fees);

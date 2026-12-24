@@ -72,8 +72,7 @@
         "table": "nmdpra-fees-2024",
         "row": "fourth-4-5-downstream"
       },
-      "optional": true,
-      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate.",
+      "note": "The Act asks for the plan with the application for a licence that involves building, and the schedule charges this fee “as per requirement”. NMDPRA may leave some licence holders out, so ask. The consultant’s fee is separate.",
       "step": "licence-to-construct"
     },
     {
@@ -128,6 +127,39 @@
         "quantity": 2
       },
       "note": "The fee rises for each further 20,000 litres of storage, or part of it. An outlet with 60,000 litres pays for two such steps, so its licence costs ₦200,000. Renewal costs ₦110,000 for the same outlet. A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay for a renewal each year."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     },
     {
       "id": "land",
@@ -232,7 +264,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it.",
       "order": 1,
       "apply": "https://cac.gov.ng/services/company-registration",
       "fee": {
@@ -393,7 +425,7 @@
       "id": "safety-clearance",
       "title": "Pre-start-up audit, safety clearance and commissioning",
       "authority": "NMDPRA",
-      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee shown is for authorisation to pre-commission and commission.",
+      "text": "The Safety Regulations require an approved safety audit before start-up and a valid safety case or safety clearance. NMDPRA issues the clearance before it grants or renews a licence. The fee of ₦50,000 is for the authorisation to pre-commission and commission. The schedule has a separate fee for certifying safety equipment, charged as required.",
       "order": 8,
       "fee": {
         "table": "nmdpra-fees-2024",
@@ -406,7 +438,7 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 13, page B875"
+          "locator": "Second Schedule, Table 13, page B875; Fourth Schedule, Table 4, item 10, page B884"
         }
       ]
     },
@@ -475,7 +507,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a filling station counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a filling station counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 11,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",

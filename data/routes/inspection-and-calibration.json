@@ -71,8 +71,7 @@
         "row": "company-4-small",
         "quantity": 1
       },
-      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page.",
-      "step": "company-registration"
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
     },
     {
       "id": "nu-major",
@@ -203,6 +202,50 @@
       "note": "The service charter says “No Fees”. The certificate itself needs proof that the company owns its equipment."
     },
     {
+      "id": "laboratory-accreditation",
+      "label": "Accreditation of an outside laboratory",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-3-1"
+      },
+      "optional": true,
+      "note": "Only if you run a laboratory that tests or calibrates for others. The NMDPRA PDF guide says that such a laboratory needs accreditation as well as the service permit. Ask NMDPRA whether your tests count."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
       "id": "reference-standards",
       "label": "Reference standards and test equipment",
       "basis": "quote",
@@ -218,13 +261,20 @@
       "id": "accreditation",
       "label": "ISO certification or laboratory accreditation",
       "basis": "quote",
-      "note": "Ask an accredited certification body about ISO 9001, and an accreditation body about ISO/IEC 17025 if you will run a laboratory. NMDPRA accredits laboratories for a separate fee."
+      "note": "Ask an accredited certification body about ISO 9001, and an accreditation body about ISO/IEC 17025 if you will run a laboratory."
     },
     {
       "id": "qualified-staff",
       "label": "Staff certificates and professional registration",
       "basis": "quote",
       "note": "Ask COREN and ISPON about registration, and a training body about the certificates for your test method."
+    },
+    {
+      "id": "safety-training",
+      "label": "Minimum industry safety training (MISTDO)",
+      "basis": "quote",
+      "optional": true,
+      "note": "Only for people who work at downstream sites, such as depots, filling stations and gas plants. The training centre sets the fee, so ask two centres that NMDPRA has approved."
     },
     {
       "id": "radioactive-sources",
@@ -270,7 +320,7 @@
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "NUPRC lists all its calibration services, non-destructive testing and the certification of valves, meters and lifting equipment as Specialised. It lists integrity tests of storage tanks and truck tanks as Major. In the NMDPRA PDF guide, Major covers integrity tests of storage tanks and truck tanks, and calibration of the underground tanks of filling stations, truck tankers and laboratory equipment. It lists non-destructive testing twice, as a Major laboratory service and as a Specialised inspection service. The two 2023 NMDPRA guidelines also disagree. The PDF guide lists tanks above ground in Major and petroleum storage tanks in Specialised, so it does not settle which one a depot tank is. It puts custody transfer equipment and relief valves in Specialised. The Word edition puts petroleum storage tanks, custody transfer equipment and relief valves in Major. Ask NMDPRA in writing which one applies before paying."
+      "text": "NUPRC lists all its calibration services, non-destructive testing and the certification of valves, meters and lifting equipment as Specialised. It lists integrity tests of storage tanks and truck tanks as Major. NMDPRA has two guidelines of 2023, and they disagree on depot tanks, custody transfer equipment and relief valves. The step for the NMDPRA permit says what each one lists. Ask NMDPRA in writing which category applies before paying."
     },
     {
       "id": "safety",
@@ -288,12 +338,20 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration, tank tests or maintenance, so plan to register a company.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration or tank tests, so plan to register a company.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
       "cites": [
         {
           "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
         },
         {
           "source": "nuprc-service",
@@ -309,7 +367,7 @@
       "id": "upstream-service-permit",
       "title": "Oil and Gas Industry Service Permit (OGISP)",
       "authority": "NUPRC",
-      "text": "Calibration services are job group 47 of the Specialised category and cover storage tanks, truck tankers, laboratory equipment, custody transfer equipment and relief valves. Most need a COREN certificate, and laboratory equipment needs ISO 17025. A company that only does integrity tests of storage tanks applies in the Major category. Petroleum and environmental testing laboratories also need NUPRC accreditation after the permit. The fees shown are for Major and Specialised, before the service charge. The guide gives up to two weeks and prints a lower total than the portal, so confirm the invoice.",
+      "text": "Calibration services are job group 47 of the Specialised category and cover storage tanks, truck tankers, laboratory equipment, custody transfer equipment and relief valves. Most need a COREN certificate, and laboratory equipment needs ISO 17025. A company that only does integrity tests of storage tanks applies in the Major category. Petroleum and environmental testing laboratories also need NUPRC accreditation after the permit. With the service charge, a Major permit costs ₦33,750 for one year on the portal and a Specialised one ₦320,000. The guide gives up to two weeks and prints lower totals, so confirm the invoice.",
       "order": 2,
       "main": true,
       "when": [
@@ -349,7 +407,7 @@
       "id": "downstream-service-permit",
       "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
       "authority": "NMDPRA",
-      "text": "Required before any service in the midstream and downstream sector. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The fees shown are for Major and Specialised, before the service charge. Major covers integrity tests of storage tanks and truck tanks, and calibration of the underground tanks of filling stations, truck tankers and laboratory equipment. The PDF guide lists non-destructive testing in both Major and Specialised. The two 2023 NMDPRA guidelines disagree on other work. The PDF guide lists tanks above ground in Major and petroleum storage tanks in Specialised, so it does not settle which one a depot tank is. It puts custody transfer equipment and relief valves in Specialised. The Word edition puts petroleum storage tanks, custody transfer equipment and relief valves in Major. It also allows only one or two services on most permits. Tests with a radioactive source also need permits from the Nigerian Nuclear Regulatory Authority. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
+      "text": "Required before any service in the midstream and downstream sector. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. Major covers integrity tests of storage tanks and truck tanks, and calibration of the underground tanks of filling stations, truck tankers and laboratory equipment. The PDF guide lists non-destructive testing in both Major and Specialised. The two 2023 NMDPRA guidelines disagree on other work. The PDF guide lists tanks above ground in Major and petroleum storage tanks in Specialised, so it does not settle which one a depot tank is. It puts custody transfer equipment and relief valves in Specialised. The Word edition puts petroleum storage tanks, custody transfer equipment and relief valves in Major. It also allows only one or two services on most permits. Tests with a radioactive source also need permits from the Nigerian Nuclear Regulatory Authority. With the service charge, a Major permit costs ₦27,500 for one year and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 3,
       "main": true,
       "when": [
@@ -403,6 +461,10 @@
       "authority": "NMDPRA",
       "text": "For midstream and downstream measurement systems, the 2025 Operations Regulations require calibration that traces to national or international standards. An outside laboratory that calibrates the equipment must be accredited under nationally and internationally recognised standards, recognised and authorised by NMDPRA, and able to document its uncertainty. The PDF guide says that laboratory services need accreditation as well as the service permit, before the laboratory is used. The 2024 Fees Regulations list ₦500,000 for a new accreditation of an outside laboratory and ₦250,000 for each yearly renewal. Ask NMDPRA whether this applies to your tests before you buy equipment. The Authority must be present when measuring equipment is calibrated or tested, and it sets how often. The upstream measurement rules were not checked for this page.",
       "order": 4,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-3-1"
+      },
       "cites": [
         {
           "source": "nmdpra-operations-regulations-2025",
@@ -473,7 +535,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 7,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",

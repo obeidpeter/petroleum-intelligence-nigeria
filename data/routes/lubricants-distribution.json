@@ -101,7 +101,7 @@
         "row": "company-4-small",
         "quantity": 1
       },
-      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule does not show a start date. Confirm the total, with any stamp duty, on the payment page."
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
     },
     {
       "id": "distributor-1",
@@ -418,8 +418,7 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      },
-      "step": "blending-plant"
+      }
     },
     {
       "id": "plant-operate",
@@ -434,8 +433,7 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      },
-      "step": "blending-plant"
+      }
     },
     {
       "id": "plant-operate-processing",
@@ -448,8 +446,70 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
+      }
+    },
+    {
+      "id": "plant-decommissioning-plan",
+      "label": "Own blending plant: decommissioning and abandonment plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-5-midstream"
       },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      },
+      "note": "The Act asks for the plan with the application for a licence that involves building, and the schedule charges this fee “as per requirement”. NMDPRA may leave some licence holders out, so ask. The consultant’s fee is separate.",
       "step": "blending-plant"
+    },
+    {
+      "id": "plant-environmental-plan",
+      "label": "Own blending plant: environmental management plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-1-1"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      },
+      "note": "The Environmental Regulations ask a lube blending plant for this plan within six months after the licence. The consultant’s fee is separate.",
+      "step": "blending-plant"
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     },
     {
       "id": "plant-costs",
@@ -472,6 +532,13 @@
       "label": "Store with spill control and fire equipment",
       "basis": "quote",
       "note": "Ask a landlord for the rent, and ask NMDPRA and the state fire service what the store must have before you sign."
+    },
+    {
+      "id": "safety-training",
+      "label": "Minimum industry safety training for staff (MISTDO)",
+      "basis": "quote",
+      "optional": true,
+      "note": "The staff of a blending plant need it. The regulations also ask other licence holders for the training that NMDPRA specifies, so ask whether the staff of a store need it. The training centre sets the fee."
     },
     {
       "id": "delivery",
@@ -553,7 +620,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee shown is for each ₦1,000,000 of share capital, or part of it. Ask NMDPRA whether a business name is enough for a small retailer, because its pages listed here do not say.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Ask NMDPRA whether a business name is enough for a small retailer, because its pages listed here do not say.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "fee": {
@@ -574,7 +641,7 @@
       "id": "storage-and-sales-licence",
       "title": "Lubricant Storage and Sales Licence",
       "authority": "NMDPRA",
-      "text": "Needed before you distribute or retail lubricants. Without it the penalty is ₦200,000 for each year for a distributor and ₦100,000 for a retailer. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. The fees shown are the application fees, from E-D1 to E-D4 and then from E-R1 to E-R4. The processing fee is extra: ₦50,000 for a distributor and ₦10,000 for a retailer. A licence holder appoints a manager and a compliance officer in writing and tells NMDPRA within five working days of each appointment. Staff need the minimum industry training that NMDPRA sets.",
+      "text": "Needed before you distribute or retail lubricants. Without it the penalty is ₦200,000 for each year for a distributor and ₦100,000 for a retailer. The schedule prices four distributor classes, E-D1 to E-D4, and four retailer classes, E-R1 to E-R4. It does not say what separates them, and neither does the front page of the portal. Get your class in writing. Each class has an application fee and a processing fee, which is ₦50,000 for a distributor and ₦10,000 for a retailer. A licence holder appoints a manager and a compliance officer in writing and tells NMDPRA within five working days of each appointment. Staff need the minimum industry training that NMDPRA sets.",
       "order": 2,
       "main": true,
       "validity": "Until 31 December of the year of issue, unless the licence says otherwise. Apply to renew at least 30 days before it ends.",
@@ -658,7 +725,7 @@
       "id": "import-licence",
       "title": "Lubricant import licence and SONCAP, only if you import",
       "authority": "NMDPRA and SON",
-      "text": "The fee schedule has an import licence for synthetic and other lubricants, with a processing fee of ₦150,000 on top of the fee shown. Importing without a licence carries a penalty of US$50,000 for each import. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
+      "text": "The fee schedule has an import licence for synthetic and other lubricants. It costs US$1,000, with a processing fee of ₦150,000. Importing without a licence carries a penalty of US$50,000 for each import. Goods that SON regulates also need a product certificate before Form M and a SONCAP certificate for each shipment. SON does not issue the certificate after the goods have left the country of origin. It then charges 20% of the CIF value or ₦2,000,000, whichever is higher. The SON page does not name lubricants, so check the customs code with SON before you order.",
       "order": 4,
       "main": true,
       "when": [
@@ -721,7 +788,7 @@
       "id": "blending-plant",
       "title": "Licences to establish, construct and operate a blending plant, only if you build one",
       "authority": "NMDPRA",
-      "text": "The Act bars building or running a lubricant production facility without a licence. The three licences come in that order. The fee shown is for the licence to establish. The licence to operate is priced by annual capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training. The Act also asks for a decommissioning and abandonment plan, for closing the plant and clearing the site, with the application. NMDPRA may leave some licence holders out of that rule.",
+      "text": "The Act bars building or running a lubricant production facility without a licence. The licence to establish costs US$1,500 and the licence to construct US$2,500. The licence to operate comes last and costs US$1 for each 2,500 litres of yearly capacity, with a ₦250,000 processing fee. Lube plant staff also need MISTDO safety training. The Act also asks for a decommissioning and abandonment plan, for closing the plant and clearing the site, with the application. NMDPRA may leave some licence holders out of that rule. The Environmental Regulations ask a lube blending plant for an environmental management plan within six months after the licence. The Act lists lubricant production among midstream operations, so the fees for the two plans are those for midstream facilities. A midstream facility also has to set up a fund for closing it, within 120 days after operations begin.",
       "order": 6,
       "main": true,
       "when": [
@@ -732,10 +799,20 @@
       ],
       "validity": "A licence ends on 31 December of the year of issue, unless it says otherwise. A plant licence to operate is late if it is renewed after 31 March.",
       "apply": "https://lobp.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-2-1"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-2"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-3"
+        }
+      ],
       "cites": [
         {
           "source": "pia-2021",
@@ -747,7 +824,7 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 2, items 1 to 3, page B867"
+          "locator": "Second Schedule, Table 2, items 1 to 3, page B867; Fourth Schedule, Table 1, item 1, page B881, and Table 4, item 5, page B884"
         },
         {
           "source": "nmdpra-lubricant-blending-portal"
@@ -762,7 +839,11 @@
         },
         {
           "source": "nmdpra-decommissioning-regulations-2023",
-          "locator": "Regulations 6 and 31(a), pages B832 and B843"
+          "locator": "Regulations 6, 24(1) and 31(a), pages B832, B840 and B843"
+        },
+        {
+          "source": "nmdpra-environmental-regulations-2023",
+          "locator": "Regulation 12(1)(d) and (2), pages B805 and B806"
         }
       ]
     },
@@ -770,7 +851,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a lubricants distributor counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer accounts. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a lubricants distributor counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 7,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
@@ -817,6 +898,7 @@
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",
+    "nmdpra-decommissioning-fund-contribution",
     "levy-authority-fund",
     "levy-gas-infrastructure-fund",
     "wholesale-levy-report",

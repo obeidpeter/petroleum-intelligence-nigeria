@@ -101,6 +101,7 @@
   margin-top: var(--s4);
 }
 .business-unplaced li,
+.business-again li,
 .business-open li {
   padding-block: 3px;
 }
@@ -111,9 +112,11 @@
 .business-quotes {
   margin-top: var(--s5);
 }
+.business-again,
 .business-open {
   margin-top: var(--s5);
 }
+.business-again > * + *,
 .business-open > * + *,
 .business-map-text > * + * {
   margin-top: var(--s2);

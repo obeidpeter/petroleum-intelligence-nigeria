@@ -107,9 +107,20 @@ test('a cost can stand at a step that does not name its fee', () => {
 const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, problem: RegExp][] =
   [
     [
-      'a total beside choices',
-      (route) => (route.startup = { low: 1, high: 2 }),
-      /choices: a route with a total has no choices/,
+      'a cost of an option in a total',
+      (route) => {
+        route.startup = { low: 1, high: 2 };
+        const when = { choice: 'size', option: 'small' };
+        route.costs.push({
+          id: 'shelf',
+          label: 'Shelf',
+          basis: 'assumption',
+          low: 1,
+          high: 2,
+          when,
+        });
+      },
+      /costs\[\d+\]\.when: a cost that the total counts applies to everyone/,
     ],
     [
       'an option without a cost',

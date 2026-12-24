@@ -1,4 +1,4 @@
-import { costRange, findFee } from '../../shared/costs.ts';
+import { costRange, findFee, isInTotal, sameFee } from '../../shared/costs.ts';
 import { formatNumber } from '../../shared/format.ts';
 import type { FeeTable, Route } from '../schema.ts';
 import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
@@ -18,6 +18,7 @@ const neededSteps = [
 ];
 
 export function checkRoutes({ routes, fees }: Parsed, report: Report) {
+  checkLaterYears(fees, report);
   for (const route of routes) {
     const file = fileOf('routes', route);
     const tell = (field: string, message: string) => report(file, field, message);
@@ -36,9 +37,12 @@ export function checkRoutes({ routes, fees }: Parsed, report: Report) {
         route[field].map((item) => item.id),
         (index, id) => tell(`${field}[${index}].id`, `"${id}" is used twice`),
       );
-    route.permits.forEach(({ fee, fees }, index) => {
-      if (fee && fees)
+    route.permits.forEach(({ fee, fees = fee ? [fee] : [], ...permit }, index) => {
+      if (fee && fees[0] !== fee)
         tell(`permits[${index}].fees`, 'takes the place of "fee"; remove one of them');
+      for (const own of fees)
+        if (!route.costs.some((cost) => cost.fee && sameFee(cost.fee, own)))
+          tell(`permits[${index}]`, `no cost has the fee "${own.row}" of "${permit.id}"`);
     });
     if (route.permits.length && !route.permits.some(({ main }) => main))
       tell('permits', 'none is marked as "main", so the page cannot name the licence');
@@ -47,6 +51,24 @@ export function checkRoutes({ routes, fees }: Parsed, report: Report) {
       (index, order) => tell(`permits[${index}].order`, `the place ${order} is taken twice`),
     );
   }
+}
+
+/** What a row says about later years agrees with the row that it names for them. */
+function checkLaterYears(fees: FeeTable[], report: Report) {
+  for (const table of fees)
+    table.rows.forEach(({ per, everyYear, again }, index) => {
+      const tell: Tell = (field, message) =>
+        report(fileOf('fees', table), `rows[${index}].${field}`, message);
+      if (everyYear && again) tell('again', 'is for a fee that is not paid every year');
+      if (!everyYear || everyYear === 'same-fee') return;
+      const later = findFee(fees, everyYear);
+      // An unknown row has been reported already.
+      if (!later) return;
+      if (later.everyYear !== 'same-fee')
+        tell('everyYear', `"${later.id}" does not say that it is paid every year itself`);
+      if (later.per && later.per !== per)
+        tell('everyYear', `"${later.id}" is charged per ${later.per}, and this row is not`);
+    });
 }
 
 type Tell = (field: string, message: string) => void;
@@ -81,13 +103,12 @@ function checkTotals(route: Route, fees: FeeTable[], tell: Tell) {
     tell('startup', 'a route has both startup and workingCapital, or neither');
   if ((workingCapital === undefined) !== (workingCapitalBasis === undefined))
     tell('workingCapitalBasis', 'goes with workingCapital, and only with it');
-  // A cost with an unknown fee row has been reported already.
-  if (!startup || route.costs.some(({ fee }) => fee && !findFee(fees, fee))) return;
+  if (!startup) return;
 
-  const ranges = route.costs.map((cost) => costRange(cost, fees));
-  ranges.forEach((range, index) => {
-    if (!range)
-      tell('startup', `costs[${index}] has no amount in naira, so the route can have no total`);
+  const ranges = route.costs.filter(isInTotal).map((cost) => {
+    const range = costRange(cost, fees);
+    if (!range) tell('startup', `"${cost.id}" has no amount, so the route can have no total`);
+    return range;
   });
   if (ranges.includes(undefined)) return;
   for (const end of ['low', 'high'] as const) {

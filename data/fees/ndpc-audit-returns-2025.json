@@ -1,0 +1,32 @@
+{
+  "id": "ndpc-audit-returns-2025",
+  "title": "Data protection audit return: filing fees by level",
+  "authority": "Nigeria Data Protection Commission (NDPC)",
+  "source": "ndpc-gaid-2025",
+  "status": "start-date-unconfirmed",
+  "retrievedOn": "2026-12-23",
+  "rows": [
+    {
+      "id": "ultra-high-level-c",
+      "group": "Compliance audit returns under the Data Protection Act",
+      "item": "Data protection audit return, highest level, fewer than 25,000 people",
+      "amount": 500000,
+      "currency": "NGN",
+      "printed": "500,000",
+      "everyYear": "same-fee",
+      "locator": "Schedule 10, item 1, page 117",
+      "note": "₦750,000 for 25,000 to 49,999 people, and ₦1,000,000 from 50,000. A company set up after 12 June 2023 files its first return within 15 months, and a late return costs half as much again."
+    },
+    {
+      "id": "extra-high-level-c",
+      "group": "Compliance audit returns under the Data Protection Act",
+      "item": "Data protection audit return, middle level, fewer than 2,500 people",
+      "amount": 100000,
+      "currency": "NGN",
+      "printed": "100,000",
+      "everyYear": "same-fee",
+      "locator": "Schedule 10, item 2, page 117",
+      "note": "₦200,000 for 2,500 to 5,000 people, and ₦250,000 from 10,000. The schedule names no fee for the numbers between. A company set up after 12 June 2023 files its first return within 15 months, and a late return costs half as much again."
+    }
+  ]
+}

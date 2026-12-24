@@ -64,6 +64,9 @@ export function costRange(cost: Cost, fees: readonly FeeTable[]): NairaRange | u
   return amount?.currency === 'NGN' ? { low: amount.low, high: amount.high } : undefined;
 }
 
+/** True for a cost that `startup` counts: an allowance or a price, and no fee set by law. */
+export const isInTotal = ({ basis, optional }: Cost): boolean => basis !== 'statutory' && !optional;
+
 // ---------- A whole route ----------
 
 /** The picked options of each choice, by the id of the choice. */

@@ -127,7 +127,7 @@ function toFee(
   row: FeeRow,
   businesses: Fee['businesses'],
 ): Fee {
-  const { id, item, printed, locator, note, everyYear } = row;
+  const { id, item, printed, locator, note, everyYear, again } = row;
   const name = { table: schedule.id, row: id };
   const together = togetherWith(name, fees);
   return {
@@ -142,7 +142,10 @@ function toFee(
       ...(everyYear === 'same-fee' && !note?.includes('every year')
         ? ['Comes back every year.']
         : []),
-      ...(everyYear === 'other-fee' ? ['A renewal has a fee of its own.'] : []),
+      ...(typeof everyYear === 'object'
+        ? [`Later years have a fee of their own: ${findFee(fees, everyYear)?.item}.`]
+        : []),
+      ...(again ? [again] : []),
     ],
     businesses,
   };
@@ -174,17 +177,17 @@ function togetherWith(fee: FeeName, fees: Site['fees']): string | undefined {
 const startsWithVowel = (word: string) => /^[aeiou]/i.test(word);
 
 /**
- * The businesses that pay each row, by its place on the page. A step names a fee, and the charge
- * that goes with it is paid too.
+ * The businesses that pay each row, by its place on the page: at the start, or in each later year
+ * in the place of another one.
  */
 function payersOf(site: Site): ReadonlyMap<string, { to: string; label: string }[]> {
   const payers = new Map<string, { to: string; label: string }[]>();
-  for (const { id, name, costs, permits } of site.routes) {
-    const ofSteps = permits.flatMap(({ fee, fees = fee ? [fee] : [] }) =>
-      fees.flatMap((own) => [own, partnerOf(own, site.fees) ?? []].flat()),
-    );
-    const all = [...costs.flatMap(({ fee }) => fee ?? []), ...ofSteps];
-    const once = all.filter((fee, at) => all.findIndex((other) => sameFee(other, fee)) === at);
+  for (const { id, name, costs } of site.routes) {
+    const paid = costs.flatMap(({ fee }) => {
+      const { everyYear } = (fee && findFee(site.fees, fee)) ?? {};
+      return [fee ?? [], typeof everyYear === 'object' ? everyYear : []].flat();
+    });
+    const once = paid.filter((fee, at) => paid.findIndex((other) => sameFee(other, fee)) === at);
     for (const fee of once) {
       const place = feePlace(fee);
       payers.set(place, [...(payers.get(place) ?? []), { to: `business/${id}`, label: name }]);

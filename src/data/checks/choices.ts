@@ -1,5 +1,5 @@
 // The choices of a business route, with the costs and the steps that belong to an option.
-import { partnerOf, sameFee } from '../../shared/costs.ts';
+import { isInTotal, partnerOf, sameFee } from '../../shared/costs.ts';
 import type { FeeTable, Route } from '../schema.ts';
 import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
 
@@ -15,8 +15,7 @@ export function checkChoices({ routes, fees }: Parsed, report: Report) {
   }
 }
 
-function checkOptions({ choices = [], costs, startup }: Route, tell: Tell) {
-  if (startup && choices.length) tell('choices', 'a route with a total has no choices');
+function checkOptions({ choices = [], costs }: Route, tell: Tell) {
   checkUnique(
     choices.map(({ id }) => id),
     (index, id) => tell(`choices[${index}].id`, `"${id}" is used twice`),
@@ -42,9 +41,11 @@ function checkOptions({ choices = [], costs, startup }: Route, tell: Tell) {
 }
 
 function checkCosts({ choices = [], costs, permits, startup }: Route, tell: Tell) {
-  costs.forEach(({ when, optional, note, step }, index) => {
+  costs.forEach((cost, index) => {
+    const { when, optional, note, step } = cost;
     const field = `costs[${index}]`;
-    if (optional && startup) tell(`${field}.optional`, 'a route with a total counts every cost');
+    if (startup && when && isInTotal(cost))
+      tell(`${field}.when`, 'a cost that the total counts applies to everyone');
     if (optional && !note) tell(`${field}.note`, 'an optional cost needs a note that says when');
     if (when) checkOption(when, choices, `${field}.when`, tell);
     if (!step) return;
