@@ -112,11 +112,11 @@ Each cost of a business route has a basis:
 | `assumption`      | `low` and `high`                                                                            |
 | `quote`           | None, because it is not known. The label names what to ask for, and `note` says whom to ask |
 
-`startup`, `workingCapital` and `workingCapitalBasis` go together. A route has them only when every cost has an amount in naira. A cost needs `quantity` when its fee row is a rate, with `per`.
+`startup`, `workingCapital` and `workingCapitalBasis` go together. `startup` is the sum of the allowances and published prices, so a route has it only when none of them is still a quote. Fees set by law are never in it: the page adds them up apart. When an allowance is meant to pay for them, `costNote` says so. A cost needs `quantity` when its fee row is a rate, with `per`.
 
 A row of a fee table keeps the amount and the text as the schedule prints it. An amount of `null` means that there is no single amount and the printed text says what applies. It never means zero. A table has the status `in-force` and the day it took effect in `effectiveOn`, or the status `start-date-unconfirmed`.
 
-`everyYear` says what a later year costs: `same-fee` when this fee is paid again, and `other-fee` when a renewal has a fee of its own. Leave it out when the documents do not say. The page then tells the reader to ask.
+`everyYear` says what a later year costs: `same-fee` when this fee is paid again, or the row that is paid in its place, such as `{ "table": "registry-fees", "row": "renewal" }`. That row has `everyYear: same-fee` itself. `again` holds what the documents say about a fee that comes back in another way, such as after a change, with the document and the place. Leave both out when no document says anything. The page then tells the reader to ask.
 
 ### Costs that do not apply to everyone
 
@@ -141,11 +141,11 @@ Some costs are alternatives, such as the classes of a licence, and some come lat
 - A cost with `optional: true` is one that the regulator or its fee schedule asks for only in some cases. Its `note` says when.
 - A cost with `step` is explained at that permit, although the permit does not name its fee: the reservation of a name belongs to the registration of the company. Leave it out when no permit explains the fee.
 
-A route with choices has no `startup`. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
+In a route with `startup`, the costs that it counts apply to everyone, and only fees belong to an option. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
 
 ### Steps
 
-A permit names its fee in `fee`, or in `fees` when the class or the size decides which one applies. Three more fields say whom it concerns:
+A permit names its fee in `fee`, or in `fees` when it has several or when the class or the size decides which one applies. Each of them is also a cost of the route. The page shows only what the picked options cost, so the text of a permit has to be right with any of them: it names the amounts, and never "the fee shown". `link` leads to the page of this site that has more on the step, such as `business/lpg-refilling-plant`. Three more fields say whom it concerns:
 
 | Field      | Holds                                                                                                 |
 | ---------- | ----------------------------------------------------------------------------------------------------- |
@@ -180,8 +180,9 @@ An event without any of them needs a `rule`, which says in words how the date is
 - **Tables.** Each row has one cell for each column, of the type of the column. The first column names the row, and no name appears twice. The table names its release, and its day or months lie within those of the release, or of all its releases together. `rowReleases` has one release for each row, and the release of a row that is named by a month or a year covers it. A column that names a `series` needs rows that are named by months.
 - **Topics.** No series or table has a name that a topic uses for a subject the site does not cover.
 - **Map records.** Positions lie in a box around Nigeria and its waters. An onshore record with the precision `site` or `locality` lies in one of its states, or within 0.15 degrees of it. The mark of a `region` or a `corridor` may be 0.5 degrees away. An offshore record lists no state, and lies in none by more than 0.15 degrees. No asset or layer has the id `all` or `gas`, which name views of the map. The precision `site` needs a position that a source states or an open data point. A capacity does not come from a table of statistics. A `status` other than `not-stated` needs a date, and `operating` needs evidence dated 2025 or later.
-- **Business routes.** The costs add up to `startup`. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order, and at least one is marked as `main`.
+- **Business routes.** The allowances and published prices add up to `startup`. Every fee that a permit names is a cost of the route. The page needs the steps `customers`, `validation`, `launch`, `first-customer`, `equipment`, `permits`, `safety` and `intelligence`; others may follow. Each permit has its own place in the order, and at least one is marked as `main`.
 - **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions. A step whose fees belong to some options belongs to the same ones.
+- **Later years.** The row that `everyYear` names is itself paid every year, and it is a rate only when the first one is. A row has `everyYear` or `again`, not both.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
 - **States.** Each state has one area in the boundary file, and each area has one state.
 

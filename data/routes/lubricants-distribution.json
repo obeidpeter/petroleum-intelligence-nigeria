@@ -101,7 +101,7 @@
         "row": "company-4-small",
         "quantity": 1
       },
-      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule does not show a start date. Confirm the total, with any stamp duty, on the payment page."
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
     },
     {
       "id": "distributor-1",
@@ -418,8 +418,7 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      },
-      "step": "blending-plant"
+      }
     },
     {
       "id": "plant-operate",
@@ -434,8 +433,7 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
-      },
-      "step": "blending-plant"
+      }
     },
     {
       "id": "plant-operate-processing",
@@ -448,8 +446,70 @@
       "when": {
         "choice": "later-steps",
         "option": "own-plant"
+      }
+    },
+    {
+      "id": "plant-decommissioning-plan",
+      "label": "Own blending plant: decommissioning and abandonment plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-5-midstream"
       },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      },
+      "note": "The Act asks for the plan with the application for a licence that involves building, and the schedule charges this fee “as per requirement”. NMDPRA may leave some licence holders out, so ask. The consultant’s fee is separate.",
       "step": "blending-plant"
+    },
+    {
+      "id": "plant-environmental-plan",
+      "label": "Own blending plant: environmental management plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-1-1"
+      },
+      "when": {
+        "choice": "later-steps",
+        "option": "own-plant"
+      },
+      "note": "The Environmental Regulations ask a lube blending plant for this plan within six months after the licence. The consultant’s fee is separate.",
+      "step": "blending-plant"
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     },
     {
       "id": "plant-costs",
@@ -472,6 +532,13 @@
       "label": "Store with spill control and fire equipment",
       "basis": "quote",
       "note": "Ask a landlord for the rent, and ask NMDPRA and the state fire service what the store must have before you sign."
+    },
+    {
+      "id": "safety-training",
+      "label": "Minimum industry safety training for staff (MISTDO)",
+      "basis": "quote",
+      "optional": true,
+      "note": "The staff of a blending plant need it. The regulations also ask other licence holders for the training that NMDPRA specifies, so ask whether the staff of a store need it. The training centre sets the fee."
     },
     {
       "id": "delivery",
@@ -732,10 +799,20 @@
       ],
       "validity": "A licence ends on 31 December of the year of issue, unless it says otherwise. A plant licence to operate is late if it is renewed after 31 March.",
       "apply": "https://lobp.nmdpra.gov.ng/",
-      "fee": {
-        "table": "nmdpra-fees-2024",
-        "row": "second-2-1"
-      },
+      "fees": [
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-1"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-2"
+        },
+        {
+          "table": "nmdpra-fees-2024",
+          "row": "second-2-3"
+        }
+      ],
       "cites": [
         {
           "source": "pia-2021",
@@ -747,7 +824,7 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 2, items 1 to 3, page B867"
+          "locator": "Second Schedule, Table 2, items 1 to 3, page B867; Fourth Schedule, Table 1, item 1, page B881, and Table 4, item 5, page B884"
         },
         {
           "source": "nmdpra-lubricant-blending-portal"
@@ -762,7 +839,11 @@
         },
         {
           "source": "nmdpra-decommissioning-regulations-2023",
-          "locator": "Regulations 6 and 31(a), pages B832 and B843"
+          "locator": "Regulations 6, 24(1) and 31(a), pages B832, B840 and B843"
+        },
+        {
+          "source": "nmdpra-environmental-regulations-2023",
+          "locator": "Regulation 12(1)(d) and (2), pages B805 and B806"
         }
       ]
     },
@@ -817,6 +898,7 @@
     "nmdpra-remediation-fund-contribution",
     "spill-contingency-plan",
     "nmdpra-separate-accounts-report",
+    "nmdpra-decommissioning-fund-contribution",
     "levy-authority-fund",
     "levy-gas-infrastructure-fund",
     "wholesale-levy-report",

@@ -135,6 +135,51 @@
       "step": "truck-approval"
     },
     {
+      "id": "distribution-licence",
+      "label": "Distribution licence: example of 100,000 litres",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-1-t1",
+        "quantity": 100000
+      },
+      "optional": true,
+      "note": "Only if you buy and supply products yourself. The fee is ₦0.50 for each litre. The schedule does not say over which period the litres are counted, so ask NMDPRA."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
       "id": "truck",
       "label": "Tractor and tank trailer, or a rigid tanker",
       "basis": "quote",

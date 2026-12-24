@@ -52,6 +52,82 @@
       "basis": "assumption",
       "low": 2000000,
       "high": 5000000
+    },
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      },
+      "step": "company-registration"
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "category-d-licence",
+      "label": "Category D licence, for up to 500 kilograms",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-4"
+      },
+      "note": "The same fee applies to a new licence and to a renewal."
+    },
+    {
+      "id": "certificate-of-registration",
+      "label": "Certificate of registration for one year",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-3",
+        "quantity": 1
+      },
+      "optional": true,
+      "note": "The schedule lists this certificate and the Category D licence apart, and does not say whether one applicant pays both. So the certificate is not in the sum. Ask NMDPRA before you pay. Two years cost ₦20,000."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
   "costNote": "The ranges are illustrative allowances. NMDPRA and CAC fees are shown with each permit and are part of the permitting allowance, not extra to it. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. If you have heard nothing, ask NMDPRA in writing for that notice, whether your licence pays, and how much.",
@@ -137,7 +213,7 @@
       "authority": "NMDPRA",
       "text": "The fee schedule prices this certificate per year, with ₦20,000 for two years. It lists it apart from the Category D licence and does not say whether one applicant pays both. Confirm on the invoice.",
       "order": 3,
-      "main": true,
+      "optional": true,
       "validity": "One or two years, by the fee paid",
       "apply": "https://lpgretailer.nmdpra.gov.ng/",
       "fee": {
@@ -216,6 +292,7 @@
       "order": 6,
       "optional": true,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "link": "business/lpg-refilling-plant",
       "cites": [
         {
           "source": "lpg-plant"

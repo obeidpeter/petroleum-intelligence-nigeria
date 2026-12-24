@@ -78,8 +78,7 @@
         "row": "company-4-small",
         "quantity": 1
       },
-      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page.",
-      "step": "company-registration"
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
     },
     {
       "id": "nu-general",
@@ -264,10 +263,50 @@
       "note": "The service charter says “No Fees”. The certificate itself needs proof that the company owns its equipment."
     },
     {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
       "id": "professional-registration",
       "label": "Professional registration and certificates",
       "basis": "quote",
       "note": "Ask the body that the permit guide names for your service, such as COREN for engineering or ISPON for safety."
+    },
+    {
+      "id": "safety-training",
+      "label": "Minimum industry safety training (MISTDO)",
+      "basis": "quote",
+      "optional": true,
+      "note": "Only for people who work at downstream sites, such as depots, filling stations and gas plants. The training centre sets the fee, so ask two centres that NMDPRA has approved."
     },
     {
       "id": "insurance",
@@ -339,9 +378,17 @@
       "text": "Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. The NUPRC guide also says that only incorporated companies can use its General category from 1 January 2025. In the Major category both guides accept a business name only for some services, such as legal work, architecture, accounting and QA/QC, and a note in the NUPRC guide asks for a company for all of them.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
       "cites": [
         {
           "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
         },
         {
           "source": "nuprc-service",

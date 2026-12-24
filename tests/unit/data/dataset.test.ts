@@ -60,7 +60,7 @@ test('a source without a citation is listed when site.json asks for it', () => {
   assert.equal('operator' in oldShape(files).sources, true);
 });
 
-test('a statutory cost takes its amount from the fee table', () => {
+test('the list of allowances leaves out the fees set by law', () => {
   const files = makeFiles();
   files['fees/registry-fees.json'] = {
     id: 'registry-fees',
@@ -82,18 +82,10 @@ test('a statutory cost takes its amount from the fee table', () => {
     ],
   } satisfies Entity.FeeTable;
   change<Entity.Route>(files, 'routes/shop.json', (route) => {
-    route.costs[0] = {
-      id: 'registration',
-      label: 'Registration',
-      basis: 'statutory',
-      fee: { table: 'registry-fees', row: 'basic', quantity: 3 },
-    };
-    route.startup = { low: 1_200_000, high: 2_100_000 };
+    const fee = { table: 'registry-fees', row: 'basic' };
+    route.costs.push({ id: 'registration', label: 'Registration', basis: 'statutory', fee });
   });
-  assert.deepEqual(oldShape(files).founders.routes[0]?.startup_items_m_ngn, [
-    ['Registration', 0.6, 0.6],
-    ['Stock', 0.6, 1.5],
-  ]);
+  assert.deepEqual(oldShape(files).founders, oldShape(makeFiles()).founders);
 });
 
 test('a route without totals comes last in the site data and is not in the public dataset', () => {

@@ -1,5 +1,5 @@
 // Turns the records in data/ into what the worker serves and what the assistant reads.
-import { costRange, type NairaRange } from '../shared/costs.ts';
+import { costRange, isInTotal, type NairaRange } from '../shared/costs.ts';
 import { describeTerms } from '../shared/terms.ts';
 import type {
   Asset as PublicAsset,
@@ -250,8 +250,8 @@ function publicRoute(route: RouteWithTotals, fees: readonly FeeTable[]): Busines
     promise: route.promise,
     startup_ngn: [route.startup.low, route.startup.high],
     working_capital_ngn: [route.workingCapital.low, route.workingCapital.high],
-    startup_items_m_ngn: route.costs.map((cost) => {
-      // A route has totals only when every cost has an amount.
+    startup_items_m_ngn: route.costs.filter(isInTotal).map((cost) => {
+      // A route has totals only when every cost in them has an amount.
       const { low, high } = costRange(cost, fees) as NairaRange;
       return [cost.label, low / 1e6, high / 1e6];
     }),

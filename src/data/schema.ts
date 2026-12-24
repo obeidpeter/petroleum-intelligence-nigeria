@@ -407,7 +407,10 @@ export const routeSchema = z.strictObject({
   sector,
   /** What the map shows for this route: an asset, a layer, "gas" for the gas layers, or "all". */
   atlasTarget: id,
-  /** The sum of the costs, in naira. Left out when the amount of a cost is not known. */
+  /**
+   * The sum of the allowances and published prices, in naira. Fees set by law are not in it. Left
+   * out when the amount of such a cost is not known.
+   */
   startup: optional(amountRange),
   workingCapital: optional(amountRange),
   workingCapitalBasis: optional(text),
@@ -462,6 +465,8 @@ export const routeSchema = z.strictObject({
       fee: optional(feeRow),
       /** In place of "fee" when the class or the size decides which fee applies. */
       fees: optional(z.array(feeRow).min(2)),
+      /** The page of this site that has more on the step, such as another business. */
+      link: optional(siteLink),
       cites: z.array(cite).min(1),
     }),
   ),
@@ -484,10 +489,12 @@ export const feeRowSchema = z.strictObject({
   printed: text,
   per: optional(text),
   /**
-   * What each later year costs: this fee again, or a renewal fee of another amount. Left out when
-   * the documents do not say whether it comes back every year.
+   * What each later year costs: this fee again, or the row that is paid in its place, such as the
+   * fee for a renewal. Left out when no document says that it is paid every year.
    */
-  everyYear: optional(z.enum(['same-fee', 'other-fee'])),
+  everyYear: optional(z.union([z.literal('same-fee'), feeRow])),
+  /** What the documents say about paying it again, when that is not once a year. */
+  again: optional(text),
   /** The page or section of the schedule. */
   locator: text,
   note: optional(text),

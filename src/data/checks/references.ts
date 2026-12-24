@@ -111,7 +111,7 @@ export function findReferences(data: Parsed): References {
     );
   }
   for (const route of data.routes) {
-    const { refer, referToAll, referToFee, cite } = from(fileOf('routes', route));
+    const { refer, referToAll, referToFee, cite, link } = from(fileOf('routes', route));
     referToAll('sources', route.sources, 'sources');
     referToAll('calendar', route.dates, 'dates');
     route.costs.forEach(({ source, fee }, index) => {
@@ -122,10 +122,16 @@ export function findReferences(data: Parsed): References {
       cite(permit, `permits[${index}].`);
       referToFee(permit.fee, `permits[${index}].fee`);
       permit.fees?.forEach((fee, at) => referToFee(fee, `permits[${index}].fees[${at}]`));
+      if (permit.link) link(permit.link, `permits[${index}].link`);
     });
   }
-  for (const table of data.fees)
-    from(fileOf('fees', table)).refer('sources', table.source, 'source');
+  for (const table of data.fees) {
+    const { refer, referToFee } = from(fileOf('fees', table));
+    refer('sources', table.source, 'source');
+    table.rows.forEach(({ everyYear }, index) => {
+      if (everyYear !== 'same-fee') referToFee(everyYear, `rows[${index}].everyYear`);
+    });
+  }
   for (const term of data.glossary) {
     const { referToAll, cite } = from(fileOf('glossary', term));
     cite(term);

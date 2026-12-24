@@ -2,6 +2,7 @@
 // records and never with the code of the page.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { findFee } from '../../../../src/shared/costs.ts';
 import { formatMoney } from '../../../../src/shared/format.ts';
 import type { Entity } from '../../../../src/shared/types.ts';
 import { matching } from '../../../../src/web/pages/fees/matching.ts';
@@ -22,14 +23,15 @@ const rows = (page: Page): Element[] => page.all('#fees tbody tr[id]');
 const places = (page: Page) => rows(page).map(({ attribs }) => attribs['id'] ?? '');
 const count = (page: Page) => page.text('.live-form [role="status"]');
 
-/** The rows that a route names for its costs and its steps. */
-const namedBy = ({ costs, permits }: Entity.Route) =>
-  new Set(
-    [
-      ...costs.map(({ fee }) => fee),
-      ...permits.flatMap(({ fee, fees = [] }) => [fee, ...fees]),
-    ].flatMap((fee) => (fee ? `${fee.table}-${fee.row}` : [])),
-  );
+/** The rows that a route pays, now or in the place of the first ones in a later year. */
+const namedBy = ({ costs }: Entity.Route) => {
+  const paid = costs.flatMap(({ fee }) => fee ?? []);
+  const later = paid.flatMap((fee) => {
+    const next = findFee(tables, fee)?.everyYear;
+    return next && next !== 'same-fee' ? next : [];
+  });
+  return new Set([...paid, ...later].map(({ table, row }) => `${table}-${row}`));
+};
 
 // ---------- Everything ----------
 

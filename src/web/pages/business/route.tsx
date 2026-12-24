@@ -30,13 +30,11 @@ import { none, type Choice } from './parameters.ts';
 import type { Line, Permit, Plan, Route } from './plan.ts';
 
 /** A cost as the tables show it. */
-export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount' | 'per'> {
+export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount'> {
   /** The row of a fee table. */
   fee?: { place: string; name: string; locator: string };
   /** Who published the price. */
   price?: CitedSource;
-  /** The step whose text says what it is for, when the route itself does not list the cost. */
-  step?: { to: string; number: number };
 }
 
 interface StepProps {
@@ -44,6 +42,8 @@ interface StepProps {
   /** With the full name where the page first has it. */
   authority: string;
   lines: Plan['steps'][number]['lines'];
+  /** Where this site has more on the step. */
+  link?: LinkTo;
   sources: CitedSource[];
 }
 
@@ -80,7 +80,8 @@ export interface RouteProps {
     yearly: CostLine[];
     totals: readonly Money[];
     optional: CostLine[];
-    otherFee: CostLine[];
+    /** What is paid again when something happens, by the words of the documents on it. */
+    again: { of: string[]; text: string }[];
     open: CostLine[];
   };
   validity: { id: string; title: string; validity: string }[];
@@ -418,11 +419,20 @@ const StepsSection = ({ steps, unplaced, feeTables }: RouteProps) => (
     }
   >
     <Steps
-      steps={steps.map(({ permit, authority, lines, sources }) => ({
+      steps={steps.map(({ permit, authority, lines, link, sources }) => ({
         id: permit.id,
         title: permit.title,
         authority,
-        text: <Paragraphs text={permit.text} />,
+        text: (
+          <>
+            <Paragraphs text={permit.text} />
+            {link && (
+              <p>
+                <SiteLink to={link.to}>{link.label}</SiteLink>
+              </p>
+            )}
+          </>
+        ),
         validity: permit.validity,
         fees: feesOf(permit, lines),
         sources,
@@ -453,18 +463,13 @@ const StepsSection = ({ steps, unplaced, feeTables }: RouteProps) => (
 
 function feesOf({ title }: Permit, lines: StepProps['lines']): StepFee[] {
   if (!lines.length) return [{ amount: 'not-found' }];
-  return lines.map(({ label, amount, per, optional, isOfStep }) => {
+  return lines.map(({ label, amount, optional }) => {
     // One fee with the name of the step says nothing new.
-    const name = isOfStep || label === title ? '' : label;
-    const words = [name, per && writePer(per), optional && 'only if it applies'];
+    const words = [label === title ? '' : label, optional && 'only if it applies'];
     const text = words.filter(Boolean).join(', ');
     return { amount: amount ?? 'depends', ...(text ? { label: text } : {}) };
   });
 }
-
-/** "for each ₦1,000,000 or part thereof". The schedules print N for the sign. */
-const writePer = (per: string) =>
-  per === 'year' || per === 'annum' ? 'for one year' : `for each ${per.replace(/\bN(?=\d)/g, '₦')}`;
 
 // ---------- The first year ----------
 
@@ -540,19 +545,12 @@ const OpenQuestions = ({ text }: { text: string }) => (
   </div>
 );
 
-const toRow = ({ id, label, note, amount, per, fee, price, step }: CostLine): CostRow => ({
+const toRow = ({ id, label, note, amount, fee, price }: CostLine): CostRow => ({
   id,
   label,
-  note: step ? (
-    <>
-      {note} See <JumpLink to={step.to}>step {step.number}</JumpLink>.
-    </>
-  ) : (
-    note
-  ),
+  note,
   // A cost without an amount is one that applies in some cases only. Its note says in which.
   amount: amount ?? 'depends',
-  per: per && writePer(per),
   source: fee ? (
     <>
       <SiteLink to="fees" place={fee.place}>
@@ -636,28 +634,19 @@ const Allowances = ({
 // ---------- Later years ----------
 
 const LaterYears = ({ later, validity }: RouteProps) => {
-  const { yearly, totals, optional, otherFee, open } = later;
+  const { yearly, totals, optional, again, open } = later;
   const groups = [
     ...(yearly.length
       ? [
           {
             id: 'yearly',
-            title: 'The same fee every year',
+            title: 'Paid every year',
             rows: yearly.map(toRow),
             sum: {
               label: 'Every year, set by law',
               totals,
-              says: 'Without what you have to ask about below.',
+              says: 'Without what is named below.',
             },
-          },
-        ]
-      : []),
-    ...(otherFee.length
-      ? [
-          {
-            id: 'other-fee',
-            title: 'Renewed at a fee of its own, not added',
-            rows: otherFee.map((line) => ({ ...toRow(line), amount: 'depends' as const })),
           },
         ]
       : []),
@@ -688,6 +677,18 @@ const LaterYears = ({ later, validity }: RouteProps) => {
           heads={['Fee', 'A year', 'Where it comes from']}
           groups={groups}
         />
+      )}
+      {again.length > 0 && (
+        <div class="prose business-again">
+          <h3>What the documents say about paying the others again</h3>
+          <ul role="list">
+            {again.map(({ of, text }) => (
+              <li key={text}>
+                <b>{formatList(of)}.</b> {text}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {open.length > 0 && (
         <div class="prose business-open">

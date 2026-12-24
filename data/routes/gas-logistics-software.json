@@ -15,6 +15,25 @@
     "high": 3000000
   },
   "workingCapitalBasis": "Three months at ₦0.3m–₦1m per month for hosting, maintenance, onboarding and support. Assumes a founder-led build with limited contractor time, no fleet and no commodity inventory.",
+  "choices": [
+    {
+      "id": "permit-category",
+      "label": "Category of the NMDPRA service permit",
+      "help": "Two NMDPRA guidelines of 2023 disagree on software. The PDF guide lists it as Specialised, and the Word edition lists it as Major. The page begins with Major because its fee is the lower one, not because it fits you. Ask NMDPRA in writing which one applies before you pay.",
+      "pick": "one",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["major"]
+    }
+  ],
   "costs": [
     {
       "id": "prototype",
@@ -36,6 +55,125 @@
       "basis": "assumption",
       "low": 350000,
       "high": 1000000
+    },
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      },
+      "step": "company-registration"
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "service-permit-major",
+      "label": "NMDPRA service permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-fee"
+      },
+      "when": {
+        "choice": "permit-category",
+        "option": "major"
+      },
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦36,250."
+    },
+    {
+      "id": "service-permit-major-charge",
+      "label": "NMDPRA service permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "permit-category",
+        "option": "major"
+      }
+    },
+    {
+      "id": "service-permit-specialised",
+      "label": "NMDPRA service permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "when": {
+        "choice": "permit-category",
+        "option": "specialised"
+      },
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. The PDF guide of 2023 prints ₦320,000."
+    },
+    {
+      "id": "service-permit-specialised-charge",
+      "label": "NMDPRA service permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "permit-category",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "jqs",
+      "label": "Registration on NOGIC JQS",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "optional": true,
+      "note": "Only if a tender asks for it. The service charter says “No Fees”."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
   "costNote": "The three ranges are illustrative allowances, not quotes. Company registration, the NMDPRA service permit and registration with the Data Protection Commission are paid from the administration allowance, not on top of it. Its low end covers a Specialised permit (₦257,500 with the service charge), the registration of a company with ₦1,000,000 of share capital (₦11,000) and data protection registration at the lowest level (₦10,000), which come to ₦278,500. At the level that names oil and gas companies, data protection registration costs ₦250,000 once, and the yearly audit return costs at least ₦500,000. With a Specialised permit and company registration that comes to ₦1,018,500, which is more than the high end of the allowance. Ask the Commission which level applies before you budget. Price hosting from a current vendor page.",

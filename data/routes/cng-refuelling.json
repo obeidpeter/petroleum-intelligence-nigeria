@@ -97,7 +97,7 @@
         "row": "second-17b-3",
         "quantity": 1
       },
-      "note": "Multiply by the design capacity. The schedule does not say how long the fee covers. The 2025 Operations Regulations end a licence on 31 December of the year of issue, unless it says otherwise.",
+      "note": "Multiply by the design capacity. A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay the fee each year.",
       "when": {
         "choice": "business",
         "option": "retail-station"
@@ -145,9 +145,41 @@
         "choice": "business",
         "option": "retail-station"
       },
-      "optional": true,
-      "note": "A station that refuels vehicles is a downstream facility, so this is the fee for its plan. The schedule charges it as required, so ask NMDPRA whether you need the plan.",
+      "note": "The Act asks for the plan with the application for a licence that involves building. A station that refuels vehicles is a downstream facility, so this is the fee for its plan. The schedule charges it “as per requirement”, and NMDPRA may leave some licence holders out, so ask.",
       "step": "station-licence-to-construct"
+    },
+    {
+      "id": "retail-environmental-plan",
+      "label": "Station under a retail gas supply licence: environmental management plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-8"
+      },
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      },
+      "optional": true,
+      "note": "The Environmental Regulations ask for this plan from gas compression and storage facilities, within six months after the licence. The schedule lists this fee for petroleum products retail facilities and does not name a CNG station, so ask NMDPRA which fee applies.",
+      "step": "station-site-approval"
+    },
+    {
+      "id": "retail-safety-equipment",
+      "label": "Station under a retail gas supply licence: certification of safety equipment",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-10-downstream",
+        "quantity": 1
+      },
+      "when": {
+        "choice": "business",
+        "option": "retail-station"
+      },
+      "optional": true,
+      "note": "For one downstream facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your station needs it.",
+      "step": "station-safety-clearance"
     },
     {
       "id": "mother-lte",
@@ -188,7 +220,7 @@
         "choice": "business",
         "option": "mother-station"
       },
-      "note": "The schedule does not say how long the fee covers. The 2025 Operations Regulations end a licence on 31 December of the year of issue, unless it says otherwise."
+      "note": "A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay the fee each year."
     },
     {
       "id": "mother-gas-supply",
@@ -232,9 +264,41 @@
         "choice": "business",
         "option": "mother-station"
       },
-      "optional": true,
-      "note": "The fee is for a downstream facility. The Act and the fee schedule mostly point to downstream for a mother station. If NMDPRA counts yours as midstream, the fee is US$300 and you also set up a fund for this work. The schedule charges the fee as required, so ask NMDPRA in writing for the class and whether you need the plan.",
+      "note": "The Act asks for the plan with the application for a licence that involves building. The fee is for a downstream facility. The Act and the fee schedule mostly point to downstream for a mother station. If NMDPRA counts yours as midstream, the fee is US$300 and you also set up a fund for this work. Ask NMDPRA in writing for the class, and whether it leaves your station out of the plan.",
       "step": "station-licence-to-construct"
+    },
+    {
+      "id": "mother-environmental-plan",
+      "label": "Mother station: environmental management plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-2-8"
+      },
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
+      },
+      "optional": true,
+      "note": "The Environmental Regulations ask for this plan from gas compression and storage facilities, within six months after the licence. The schedule lists this fee for petroleum products retail facilities and does not name a CNG station, so ask NMDPRA which fee applies. For a midstream facility the schedule lists US$900.",
+      "step": "station-site-approval"
+    },
+    {
+      "id": "mother-safety-equipment",
+      "label": "Mother station: certification of safety equipment",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-10-downstream",
+        "quantity": 1
+      },
+      "when": {
+        "choice": "business",
+        "option": "mother-station"
+      },
+      "optional": true,
+      "note": "For one downstream facility. The fee is ₦1,000,000 for a midstream one. The schedule charges it “as per requirement”. Ask NMDPRA whether your station needs it.",
+      "step": "station-safety-clearance"
     },
     {
       "id": "workshop-permit",
@@ -262,6 +326,39 @@
         "choice": "business",
         "option": "workshop"
       }
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     },
     {
       "id": "workshop-accreditation",
@@ -414,7 +511,7 @@
         },
         {
           "source": "nmdpra-fees-regulations-2024",
-          "locator": "Second Schedule, Table 17A, page B877"
+          "locator": "Second Schedule, Table 17A, page B877; Fourth Schedule, Table 1, item 1, page B881, and Table 2, item 8, page B882"
         }
       ]
     },
@@ -557,6 +654,10 @@
         {
           "source": "lpg-safety",
           "locator": "Regulation 4(1)(e) and (f), page B776"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Fourth Schedule, Table 4, item 10, page B884"
         }
       ]
     },

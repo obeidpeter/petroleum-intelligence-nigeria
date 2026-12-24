@@ -121,7 +121,7 @@ test('the steps, the sums and the texts follow every choice together', async () 
       }
       assert.equal(page.text(page.one('.cost-table-label', row)), line.label, address);
       if (line.note) assert.ok(page.text(row).includes(line.note), `${address} ${line.id}`);
-      const [fee] = line.fees;
+      const { fee } = line;
       const links = page
         .all('a[href^="/business/fees"]', row)
         .map(({ attribs }) => attribs['href']);
@@ -181,12 +181,18 @@ test('every cost to be quoted has a field, says whom to ask, and is missing from
 test('of every fee the page says whether it comes back every year', async () => {
   await onEveryPlan((page, { later }, _, address) => {
     const shown = visibleText(page, '#later-years');
-    for (const { label } of [...later.yearly, ...later.otherFee, ...later.optional, ...later.open])
+    const again = later.again.map(({ line }) => line);
+    for (const { label } of [...later.yearly, ...again, ...later.optional, ...later.open])
       assert.ok(shown.includes(letters(label)), `${address} ${label}`);
-    // Whoever pays another price later reads where it is told.
-    for (const { note } of later.otherFee)
-      if (note) assert.ok(shown.includes(letters(note)), address);
-      else assert.match(page.text('#later-years'), /See step \d+\./, address);
+    // The words of the documents stand once, however many fees they are about.
+    const said = texts(page, '#later-years .business-again li');
+    for (const { line, text } of later.again)
+      assert.equal(
+        said.filter((item) => item.includes(line.label) && item.endsWith(text)).length,
+        1,
+        `${address} ${line.id}`,
+      );
+    assert.equal(said.length, new Set(later.again.map(({ text }) => text)).size, address);
     const asks = page.all('#later-years .business-open li').length;
     assert.equal(asks, later.open.length, address);
     if (asks) assert.match(shown, /Askwhetherthesecomebackeveryyear/);
