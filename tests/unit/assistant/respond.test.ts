@@ -17,6 +17,7 @@ import {
   figure,
   headline,
   listOf,
+  lowerFirst,
   nameInText,
   operationHeadline,
   periodText,
@@ -314,6 +315,10 @@ test('words for lists, figures and periods', () => {
       nameInText({ shortName }),
     ),
     ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol'],
+  );
+  assert.deepEqual(
+    ['Mining lease', 'LPG refilling plant', 'National Data Repository', 'Gas', ''].map(lowerFirst),
+    ['mining lease', 'LPG refilling plant', 'National Data Repository', 'gas', ''],
   );
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');

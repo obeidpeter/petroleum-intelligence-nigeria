@@ -17,11 +17,18 @@ export function listOf(items: readonly string[], joint = 'and'): string {
  * for measures. The names of places, companies and terms keep their capital: "Bonga field".
  */
 export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
-  /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(shortName)
-    ? shortName[0]?.toLowerCase() + shortName.slice(1)
-    : shortName;
+  lowerFirst(shortName);
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
+
+/**
+ * For a label in the middle of a sentence: "mining lease", but "LPG refilling plant" and "National
+ * Data Repository".
+ */
+export const lowerFirst = (text: string): string =>
+  /^\p{Lu}(?=\p{Ll}*(?: \P{Lu}| ?$))/u.test(text)
+    ? (text[0]?.toLowerCase() ?? '') + text.slice(1)
+    : text;
 
 /** "1,687.71 kb/d", "38.2%", "17 rigs". */
 export const figure = (value: number, unit: string, digits: number): string =>
