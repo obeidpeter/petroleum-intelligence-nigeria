@@ -1,6 +1,7 @@
 // What a question about words asks for: which terms it names, whether it asks what they mean, and
 // which words it has besides.
-import type { Context, TaggedQuestion, Token } from '../../contract.ts';
+import type { Context, Lexicon, TaggedQuestion, Token } from '../../contract.ts';
+import { oncePer } from '../../../shared/once.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { breaks } from '../../taggers/phrases.ts';
 import { spansOf } from '../../taggers/span.ts';
@@ -38,6 +39,17 @@ const ending =
   /^(like|mean|means|meaning|stand|stands|explained|definition|in|on|under|for|at|and|or|according|please|abeg|to|when|if|that|is|are|do|does|as|per|used|dey)$/;
 const joints = /^(and|or|vs|versus)$/;
 
+/** The first term with each name. */
+const termsByName = oncePer(
+  (lexicon: Lexicon) =>
+    new Map(
+      lexicon
+        .entries('term')
+        .toReversed()
+        .map((entry) => [entry.words.join(' '), entry] as const),
+    ),
+);
+
 export function read(question: TaggedQuestion, context: Context): Request {
   const { tokens } = question;
   const text = (index: number) => tokens[index]?.text ?? '';
@@ -52,8 +64,7 @@ export function read(question: TaggedQuestion, context: Context): Request {
     }
   };
   // "Proven vs probable reserves": the last word belongs to both names.
-  const termAt = (words: readonly string[]) =>
-    context.lexicon.entries('term').find((entry) => entry.words.join(' ') === words.join(' '));
+  const termAt = (words: readonly string[]) => termsByName(context.lexicon).get(words.join(' '));
   for (const { index } of tokens.filter((token) => joints.test(token.text)))
     for (const last of [index + 2, index + 3]) {
       const second = tokens.slice(index + 1, last + 1);

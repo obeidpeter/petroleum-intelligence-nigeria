@@ -11,6 +11,7 @@ import type {
   Option,
   Role,
   Span,
+  SpanType,
   Tagger,
   TaggedQuestion,
 } from './contract.ts';
@@ -71,6 +72,9 @@ export interface TraceOptions {
   intents?: Readonly<Record<string, IntentModule>>;
 }
 
+/** What a question about figures is made of. */
+const figureSpans: ReadonlySet<SpanType> = new Set(['measure', 'period', 'operation', 'unit']);
+
 export function readAndTag(text: string, context: Context): TaggedQuestion {
   const question = readQuestion(text, context.lexicon);
   return { ...question, spans: tag(question, taggers, context) };
@@ -94,10 +98,19 @@ export function trace(
 
   /** "What was oil production in March, and can I export it?" The rest is named as not answered. */
   const firstAlone = (question: TaggedQuestion): Draft | undefined => {
-    const { first, others } = firstOf(question) ?? {};
-    const draft = first && read(first).verdict.draft;
+    const { first, others = [] } = firstOf(question) ?? {};
+    // "How much was crude, and how much was condensate by Shell": the last words may be about both.
+    const mayBeAboutBoth = (other: string) => {
+      const tagged = readAndTag(other, context);
+      const uses = tagged.spans.filter(({ type }) => figureSpans.has(type) || type === 'question');
+      const isAboutFigures =
+        uses.some(({ type }) => type !== 'question') ||
+        tagged.tokens.some(({ text }) => /^(each|those|these|them)$/.test(text));
+      return isAboutFigures && account(tagged, { uses }).blocking.length > 0;
+    };
+    const draft = first && !others.some(mayBeAboutBoth) && read(first).verdict.draft;
     return draft && draft.kind === 'answer'
-      ? { ...draft, blocks: [leftOut(others ?? []), ...(draft.blocks ?? [])] }
+      ? { ...draft, blocks: [leftOut(others), ...(draft.blocks ?? [])] }
       : undefined;
   };
 

@@ -141,7 +141,7 @@ const kindOf = (sentence: Sentence, at: number): 'time' | 'figure' | 'other' => 
 
 /** "Which month except June was the highest": the rest is about what is left. */
 const ends =
-  /^(but|then|nor|what|which|how|why|when|where|who|is|are|was|were|has|have|had|do|does|did)$/;
+  /^(but|then|nor|what|which|how|why|when|where|who|is|are|was|were|has|have|had|do|does|did|show|give|tell|list|compare|plot)$/;
 const small = /^(in|for|on|at|during|the|of|from|to)$/;
 
 /**
