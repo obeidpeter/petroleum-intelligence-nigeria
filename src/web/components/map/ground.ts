@@ -3,6 +3,7 @@ import {
   boxOf,
   cutRing,
   doMeet,
+  isIn,
   isInside,
   readLine,
   simplify,
@@ -24,15 +25,15 @@ export interface StateShape {
   side: number;
   box: Box;
   /** In the units of the file. */
-  path: string;
+  readonly path: string;
+  /** True for a place in the state, in degrees. Within 2 km of the border it can be wrong. */
+  has(point: Point): boolean;
 }
 
 export interface Ground {
   /** Units of the paths in one degree. */
   units: number;
   states: StateShape[];
-  /** The outline of the whole country. */
-  outline: string;
   beyond: string;
   borders: string;
   /** The bands of the sea, the widest first. */
@@ -47,23 +48,26 @@ export const readGround = oncePer((file: MapGround): Ground => {
   const units = file.unitsPerDegree;
   const arcs = file.arcs.map(readLine);
   const toDegrees = ([x, y]: Point): Point => [x / units, y / units];
-  const country = joinArcs(outerArcs(file), arcs);
-  const rough = country.map((ring) => simplify(ring, units * 0.03).map(toDegrees));
   return {
     units,
     states: file.states.map(({ id, name, at, area, border }) => {
       const rings = border.map((parts) => joinRing(parts, arcs));
       const [left, top, right, bottom] = boxOf(rings.flat());
+      const box: Box = [left / units, top / units, right / units, bottom / units];
+      const path = later(() => rings.map((ring) => toPath(writeLine(ring), true)).join(''));
+      const rough = later(() => rings.map((ring) => simplify(ring, units * 0.02).map(toDegrees)));
       return {
         id,
         name,
         at: toDegrees(at),
         side: Math.sqrt(area) / units,
-        box: [left / units, top / units, right / units, bottom / units],
-        path: rings.map((ring) => toPath(writeLine(ring), true)).join(''),
+        box,
+        get path() {
+          return path();
+        },
+        has: (point) => isIn(box, point) && rough().some((ring) => isInside(point, ring)),
       };
     }),
-    outline: country.map((ring) => toPath(writeLine(ring), true)).join(''),
     beyond: file.beyond.map((line) => toPath(line, true)).join(''),
     borders: file.borders.map((line) => toPath(line, false)).join(''),
     sea: [...file.sea]
@@ -74,12 +78,22 @@ export const readGround = oncePer((file: MapGround): Ground => {
         line: readLine(outline).map(toDegrees),
       })),
     names: file.names.map(({ name, kind, at }) => ({ name, kind, at: at.map(toDegrees) })),
-    isLand: rememberLand(rough),
+    isLand: rememberLand(
+      later(() =>
+        joinArcs(outerArcs(file), arcs).map((ring) => simplify(ring, units * 0.03).map(toDegrees)),
+      ),
+    ),
   };
 });
 
+/** Works something out when it is first asked for. The worker never needs the paths, for example. */
+function later<Value>(work: () => Value): () => Value {
+  let known: { value: Value } | undefined;
+  return () => (known ??= { value: work() }).value;
+}
+
 /** The same places are asked for with every step of the map, so each is worked out once. */
-function rememberLand(rings: readonly Line[]): (point: Point) => boolean {
+function rememberLand(rings: () => readonly Line[]): (point: Point) => boolean {
   /** Squares of 5 km. */
   const inDegree = 20;
   const known = new Map<string, boolean>();
@@ -89,7 +103,7 @@ function rememberLand(rings: readonly Line[]): (point: Point) => boolean {
     let isLand = known.get(key);
     if (isLand === undefined) {
       const middle: Point = [column / inDegree, row / inDegree];
-      isLand = rings.some((ring) => isInside(middle, ring));
+      isLand = rings().some((ring) => isInside(middle, ring));
       known.set(key, isLand);
     }
     return isLand;

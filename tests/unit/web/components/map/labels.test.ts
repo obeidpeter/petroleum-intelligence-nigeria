@@ -6,9 +6,12 @@ import { freeDegrees, placeNames, wrap } from '../../../../../src/web/components
 import { estimateText } from '../../../../../src/web/components/map/text-width.ts';
 import {
   drawEdge,
+  fit,
+  toMap,
   toScreen,
   viewBox,
   type Box,
+  type Point,
   type Size,
   type View,
 } from '../../../../../src/web/components/map/view.ts';
@@ -66,6 +69,40 @@ test('no name lies over another name or over a mark', () => {
         assert.ok(box[0] > 0 && box[1] > 0 && box[2] < size.width && box[3] < size.height, name);
       });
     }
+});
+
+/** The map of the whole country on the page of the map, at 1440, 1280, 1024 and 390 pixels. */
+const pageSizes: Size[] = [
+  { width: 750, height: 732 },
+  { width: 592, height: 700 },
+  { width: 440, height: 580 },
+  { width: 390, height: 228 },
+];
+const pageViews = pageSizes.flatMap((size) =>
+  [viewBox('nigeria'), viewBox('coast')].map((box) => ({ size, view: fit(box, size, 6) })),
+);
+
+test('the name of a state lies on that state, and not on the one beside it', () => {
+  for (const text of [1, 2])
+    for (const { size, view } of [...pageViews, ...views])
+      for (const { kind, x, y, lines } of label(view, size, text).names) {
+        const shape = ground.states.find(({ name }) => name === lines.join(' '));
+        if (kind !== 'state' || !shape) continue;
+        lines.forEach((line, index) => {
+          const half = estimateText(line, 12 * text) / 2;
+          // Four pixels above the base line is the middle of a small letter.
+          const middle = y + (index * 14 - 4) * text;
+          const points = Array.from({ length: 21 }, (_, step): Point => [
+            x - half + (half * step) / 10,
+            middle,
+          ]);
+          const own = points.filter((point) => shape.has(toMap(view, size, point))).length;
+          const place = `${own} of 21 points of ${line} at ${size.width}, ${view.scale}`;
+          // Out at sea a thin line leads to the state.
+          const isAtSea = points.every((point) => !ground.isLand(toMap(view, size, point)));
+          assert.ok(own >= 15 || isAtSea, place);
+        });
+      }
 });
 
 test('each state in view has its name on the map or in the list below it', () => {

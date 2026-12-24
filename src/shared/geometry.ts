@@ -24,12 +24,16 @@ export const doMeet = (a: Box, b: Box): boolean =>
   a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
 
 /** From a point to the nearest place on the straight line between two others. */
-export function distanceTo([x, y]: Point, [ax, ay]: Point, [bx, by]: Point): number {
-  const [dx, dy] = [bx - ax, by - ay];
+export function distanceTo(point: Point, from: Point, to: Point): number {
+  // A map asks for tens of thousands of these, so no list is made and Math.hypot() is too slow.
+  const dx = to[0] - from[0];
+  const dy = to[1] - from[1];
   const length = dx * dx + dy * dy;
-  const along = length ? ((x - ax) * dx + (y - ay) * dy) / length : 0;
-  const share = Math.min(1, Math.max(0, along));
-  return Math.hypot(ax + share * dx - x, ay + share * dy - y);
+  const along = length ? ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / length : 0;
+  const share = along < 0 ? 0 : along > 1 ? 1 : along;
+  const awayX = from[0] + share * dx - point[0];
+  const awayY = from[1] + share * dy - point[1];
+  return Math.sqrt(awayX * awayX + awayY * awayY);
 }
 
 /** Leaves out the points that lie within the tolerance of the line without them. */
@@ -41,10 +45,13 @@ export function simplify(line: Line, tolerance: number): Line {
   for (let part = parts.pop(); part; part = parts.pop()) {
     const [start, end] = part;
     const [first, last] = [line[start] as Point, line[end] as Point];
-    let [furthest, distance] = [0, tolerance];
+    let furthest = 0;
+    let distance = tolerance;
     for (let index = start + 1; index < end; index++) {
       const away = distanceTo(line[index] as Point, first, last);
-      if (away > distance) [furthest, distance] = [index, away];
+      if (away <= distance) continue;
+      furthest = index;
+      distance = away;
     }
     if (!furthest) continue;
     kept[furthest] = 1;
@@ -65,10 +72,14 @@ export function areaOf(ring: Line): number {
 
 export function isInside([x, y]: Point, ring: Line): boolean {
   let inside = false;
-  let [ax, ay] = ring[ring.length - 1] ?? [0, 0];
-  for (const [bx, by] of ring) {
-    if (ay > y !== by > y && x < ax + ((y - ay) * (bx - ax)) / (by - ay)) inside = !inside;
-    [ax, ay] = [bx, by];
+  let before = ring[ring.length - 1];
+  // Asked for thousands of places on one map, so it takes nothing apart that it does not need.
+  for (const point of ring) {
+    if (before && before[1] > y !== point[1] > y) {
+      const share = (y - before[1]) / (point[1] - before[1]);
+      if (x < before[0] + share * (point[0] - before[0])) inside = !inside;
+    }
+    before = point;
   }
   return inside;
 }
@@ -118,12 +129,12 @@ export function writeLine(line: Line): string {
 }
 
 export function readLine(text: string): Line {
-  const numbers = (text.match(/-?\d+/g) ?? []).map(Number);
+  const numbers = text.match(/-?\d+/g) ?? [];
   const line: Point[] = [];
   let [x, y] = [0, 0];
   for (let index = 0; index + 1 < numbers.length; index += 2) {
-    x += numbers[index] as number;
-    y += numbers[index + 1] as number;
+    x += Number(numbers[index]);
+    y += Number(numbers[index + 1]);
     line.push([x, y]);
   }
   return line;

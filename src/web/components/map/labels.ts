@@ -71,21 +71,16 @@ const plateSize = 13;
 const plateLine = 17;
 
 /** Steps from the middle of a state, the nearest first. */
-const steps: readonly Point[] = [
-  [0, 0],
-  [0, -14],
-  [0, 14],
-  [-16, 0],
-  [16, 0],
-  [0, -28],
-  [0, 28],
-  [-26, -12],
-  [26, -12],
-  [-26, 14],
-  [26, 14],
-  [0, -44],
-  [0, 44],
-];
+const steps: readonly Point[] = [0, 12, -12, 24, -24, 36, -36, 48, -48]
+  .flatMap((dx) => [0, 9, -9, 18, -18, 27, -27, 36, -36, 45, -45].map((dy): Point => [dx, dy]))
+  .sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+
+/** So much of a name lies on its own state. The rest may reach over the border. */
+const ownShare = 0.75;
+/** The places along a name that are asked for, the ends first because they leave the state first. */
+const along = Array.from({ length: 21 }, (_, index) => index / 20).sort(
+  (a, b) => Math.abs(b - 0.5) - Math.abs(a - 0.5),
+);
 
 class Room {
   readonly taken: Box[];
@@ -189,28 +184,46 @@ const square = (x: number, y: number, half: number): Box => [
   y + half,
 ];
 
-const doesReachLand = (box: Box, y: number, { ground, view, size }: Labelling): boolean =>
-  [box[0], (box[0] + box[2]) / 2, box[2]].some((x) => ground.isLand(toMap(view, size, [x, y])));
+/** Asks for a place every few pixels along a name, because a narrow tip of land can lie under it. */
+function doesReachLand([left, , right]: Box, y: number, { ground, view, size }: Labelling) {
+  const count = Math.ceil((right - left) / 14);
+  for (let index = 0; index <= count; index++)
+    if (ground.isLand(toMap(view, size, [left + ((right - left) * index) / count, y]))) return true;
+  return false;
+}
+
+/** True when a line of a name lies on its state, and not on the one beside it. */
+export function isOnState(
+  shape: StateShape,
+  { view, size }: Pick<Labelling, 'view' | 'size'>,
+  [left, right, y]: readonly [left: number, right: number, y: number],
+): boolean {
+  let off = 0;
+  return along.every((share) => {
+    if (!shape.has(toMap(view, size, [left + (right - left) * share, y]))) off++;
+    return off <= along.length * (1 - ownShare);
+  });
+}
 
 /** On its own land, on one line or two, near the middle. */
 function nameOnLand(
-  { name, at, side }: StateShape,
+  shape: StateShape,
   isHere: boolean,
   { view, size, measure, text }: Labelling,
   room: Room,
   margin: number,
 ): NameOnMap | undefined {
+  const { name, at, side } = shape;
   const [middleX, middleY] = toScreen(view, size, at);
   const reach = side * view.scale;
   for (const lines of name.includes(' ') ? [[name], name.split(' ')] : [[name]]) {
-    const width = Math.max(
-      ...lines.map((line) => measure(line, nameSize * text, isHere ? 600 : 400)),
-    );
+    const widths = lines.map((line) => measure(line, nameSize * text, isHere ? 600 : 400));
+    const width = Math.max(...widths);
     const height = lines.length * lineHeight * text;
-    // A name may reach a little over the border of a small state, and no further.
-    if (width > reach * 1.32 && !isHere) continue;
+    // No state is so much longer than it would be as a square.
+    if (width * ownShare > reach * 1.6) continue;
     for (const [dx, dy] of steps) {
-      if (Math.abs(dx) > reach * 0.3 || Math.abs(dy) > reach * 0.42) continue;
+      if (Math.abs(dx) > reach * 0.5 || Math.abs(dy) > reach * 0.5) continue;
       const [x, y] = [middleX + dx, middleY + dy];
       const box: Box = [
         x - width / 2 - 2,
@@ -219,6 +232,11 @@ function nameOnLand(
         y + height / 2 + 1,
       ];
       if (!room.isInView(box, margin) || !room.isFree(box)) continue;
+      const isOnOwn = widths.every((own, line) => {
+        const middle = y - height / 2 + (line + 0.5) * lineHeight * text;
+        return isOnState(shape, { view, size }, [x - own / 2, x + own / 2, middle]);
+      });
+      if (!isOnOwn) continue;
       room.take(box);
       return { kind: isHere ? 'here' : 'state', x, y: y - height / 2 + 11 * text, lines };
     }
