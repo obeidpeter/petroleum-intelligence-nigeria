@@ -96,6 +96,8 @@ test('the best quarter or year is not the best month', () => {
   check(`
     which quarter had the highest gas production => list by quarter <which quarter>; max <highest>
     best year for oil production => max <best>; list by year <year>
+    rank the quarters of 2025 by oil production => rank highest <rank>; list by quarter <quarters>
+    rank the years by gas flared => rank highest <rank>; list by year <years by>
     which year had the lowest gas sales => list by year <which year>; min <lowest>
     highest gas production year => max <highest>; list by year <year>
     Which of Q1, Q2 and Q3 2026 had the highest average oil production? => max <highest>; mean <average>

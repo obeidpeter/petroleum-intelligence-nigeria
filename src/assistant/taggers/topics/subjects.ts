@@ -191,7 +191,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       `<country>|world*|global*|opec _1 (production|output|member|country)|(angola|libya|algeria|ghana|egyptia|russia|venezuela|america|gabone)\\S+|which country|(top|producing|african) _3 country|other country & ${produce}|producer|price|reserve|${product}|petrol|refinery|biggest|compare`,
     ],
-    not: `${mapped}|pipeline|company|body|us (dollar|barrel|gallon)|import|buy|export|come from`,
+    not: `${mapped}|pipeline|company|body|us (dollar|barrel|gallon)|import|buy|export|come from|world bank`,
   },
   {
     id: 'fuel-prices',

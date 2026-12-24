@@ -417,7 +417,10 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
   // "Permit to work" and "petroleum mining lease" are terms of their own, and no permits of a route.
   if (
     !named.length &&
-    spansOf(question, 'entity').some(({ value }) => value.ids.some((id) => otherLicences.test(id)))
+    (has(question, '(?:an?|the|between) (?:oil )?leases?') ||
+      spansOf(question, 'entity').some(({ value }) =>
+        value.ids.some((id) => otherLicences.test(id)),
+      ))
   )
     return undefined;
   // "The LPG price per kg" names a route only by its product. A fee per kilogram is no answer.
@@ -425,6 +428,13 @@ function read(question: TaggedQuestion, context: Context): Business | undefined 
     products.test(tokens.map((at) => question.tokens[at]?.text).join(' ')),
   );
   if (isProduct && topics.includes('fuel-prices')) return undefined;
+  // "The difference between LPG and CNG" is about the products, unless a business is spoken of.
+  if (
+    isProduct &&
+    has(question, 'differences? between') &&
+    !has(question, `${moneyWords}|start|open|business(?:es)?|routes?|shops?|permits?|licen[cs]es?`)
+  )
+    return undefined;
   // What a motorist pays is a price, and no cost of a workshop.
   if (
     has(

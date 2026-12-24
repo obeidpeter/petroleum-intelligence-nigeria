@@ -66,6 +66,12 @@ function makePlan(question: TaggedQuestion, context: Context): Plan | null {
     const partners = partnersOf(reader, named.flat(), context);
     return aboutRecords(reader, partners.length ? [partners] : named, context);
   }
+  // "Is NNPC a company" asks what it is, and not for the places that it runs.
+  if (
+    !L.length &&
+    /^is .* an? (\w+ )?company$/.test(question.tokens.map((it) => it.text).join(' '))
+  )
+    return null;
   const names = { L, P, B: [...B, ...A] };
   return aboutLists(readerOf(question, names), names, context);
 }

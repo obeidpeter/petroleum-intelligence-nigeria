@@ -26,13 +26,22 @@ export function defineReply(request: Request, context: Context): Reply | undefin
       .filter(({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)))
       .flatMap((span) => span.tokens),
   );
+  /** "Is NMDPRA a government agency": the definition says what it is. */
+  const isKind =
+    /^(is|are)$/.test(tokens[0]?.text ?? '') &&
+    terms[0]?.tokens[0] === 1 &&
+    [...phrase, ...tail].some(({ text }) => kinds.test(text));
   /** "Overriding" in "an overriding royalty interest": then the name is that of something else. */
   const isOther = (token: Token) =>
-    says(token) && !fillers.test(token.text) && !inFigure.has(token.index);
+    says(token) &&
+    !fillers.test(token.text) &&
+    !(isKind && kinds.test(token.text)) &&
+    !inFigure.has(token.index);
   if (phrase.some(isOther)) return undefined;
-  const more = tail.filter(says);
+  const more = tail.filter((token) => says(token) && !(isKind && kinds.test(token.text)));
   const isBare =
-    !more.length && tokens.every((token) => inName.has(token.index) || !asksMore.test(token.text));
+    !more.length &&
+    tokens.every((token) => inName.has(token.index) || isKind || !asksMore.test(token.text));
   if (!isExplicit && !(isWhatIs && !more.length) && !isBare) return undefined;
   const asked = spansOf(question, 'question').filter(
     ({ value }) => value.word !== 'meaning' && !(isExplicit && value.word === 'which'),
@@ -52,7 +61,7 @@ export function defineReply(request: Request, context: Context): Reply | undefin
   if (isElsewhere) return undefined;
   const title = listOf(entries.map((entry) => entry.term));
   return {
-    score: isExplicit || isWhatIs ? confidence.certain : confidence.possible,
+    score: isExplicit || isWhatIs || isKind ? confidence.certain : confidence.possible,
     reason: `the question asks for the meaning of "${title}"`,
     uses: spans.filter(
       (span) =>
@@ -90,5 +99,8 @@ function withName(term: Entity.Term, surface: string) {
 /** Words beside a name that leave its meaning as it is: "the downstream sector", "NCEC certificate". */
 const fillers =
   /^(full|short|name|sector|industry|business|certificate|thing|term|word|number|unit|activity|activities|operations|work|job|role|purpose|function|functions|duties|use|do|does)$/;
+/** What an institution can be. */
+const kinds =
+  /^(government|federal|state|public|private|agency|body|regulator|commission|company)$/;
 /** A bare name with one of these is a question about something else. */
 const asksMore = /^(how|who|when|where|why|which|can|do|does|did|is|are|must|should|need)$/;

@@ -63,7 +63,8 @@ export function figure(value: number, unit: string, digits: number): string {
   const number = formatNumber(Math.abs(value), digits);
   const sign = value < 0 ? '-' : '';
   if (unit.startsWith('US$')) return `${sign}US$${number}${per ? ` a ${per}` : ''}`;
-  const name = number === '1' && /^(rigs|days)$/.test(unit) ? unit.slice(0, -1) : unit;
+  const name =
+    number === '1' && /^(rigs|days|barrels|litres|tonnes)$/.test(unit) ? unit.slice(0, -1) : unit;
   return `${sign}${number}${unit === '%' ? '' : ' '}${name}`;
 }
 

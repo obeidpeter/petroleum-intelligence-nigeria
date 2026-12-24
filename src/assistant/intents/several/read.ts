@@ -1,6 +1,7 @@
 // Which figures a question names, for which months each of them, and what to do with them.
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
 import { wholeOf } from '../../engine/index.ts';
+import { namesQuantity } from '../../lexicon/roots.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
 import { isYesNo } from '../claims.ts';
@@ -66,6 +67,17 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   if (!asked) return undefined;
   const { measures, periods, operations, units, negations, ruledOut } = asked;
   if (operations.some(({ value }) => others.has(value.name))) return undefined;
+
+  // "What is the difference between crude oil and condensate" is about the words. With "production"
+  // or a month it is about the figures.
+  const isAboutWords =
+    !periods.length &&
+    !units.length &&
+    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(
+      question.tokens.map(({ text }) => text).join(' '),
+    ) &&
+    !question.tokens.some(({ text }) => namesQuantity(text));
+  if (isAboutWords) return undefined;
 
   const minus = takenAway(asked, context);
   if (!minus || minus.length > 1 || (minus.length && measures.length !== 1)) return undefined;

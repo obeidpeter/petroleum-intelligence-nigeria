@@ -4,7 +4,7 @@ import type { Context, Lexicon, TaggedQuestion, Token } from '../../contract.ts'
 import { oncePer } from '../../../shared/once.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { breaks } from '../../taggers/phrases.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { range, spansOf } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { asksMeaning, mannerOf } from '../passages.ts';
 
@@ -38,6 +38,9 @@ const asking =
 const ending =
   /^(like|mean|means|meaning|stand|stands|explained|definition|in|on|under|for|at|and|or|according|please|abeg|to|when|if|that|is|are|do|does|as|per|used|dey)$/;
 const joints = /^(and|or|vs|versus)$/;
+/** Words that set two terms against each other. */
+export const comparing =
+  /^(difference|different|differ|differs|same|versus|vs|compare|or|distinguish)$/;
 
 /** The first term with each name. */
 const termsByName = oncePer(
@@ -63,6 +66,7 @@ export function read(question: TaggedQuestion, context: Context): Request {
       if (!known.surfaces.includes(surface)) known.surfaces.push(surface);
     }
   };
+  const written = (at: readonly number[]) => at.map((index) => tokens[index]?.surface).join(' ');
   // "Proven vs probable reserves": the last word belongs to both names.
   const termAt = (words: readonly string[]) => termsByName(context.lexicon).get(words.join(' '));
   for (const { index } of tokens.filter((token) => joints.test(token.text)))
@@ -73,12 +77,25 @@ export function read(question: TaggedQuestion, context: Context): Request {
         termAt(second.map((token) => token.text)),
       ];
       if (!one || !two || one.id === two.id) continue;
-      add(one.id, one.words.join(' '), [index - 1, last]);
-      add(
-        two.id,
-        two.words.join(' '),
-        second.map((token) => token.index),
+      add(one.id, written([index - 1, last]), [index - 1, last]);
+      const own = second.map((token) => token.index);
+      add(two.id, written(own), own);
+    }
+  // "The difference between crude oil and condensate": "oil and condensate" is the name of a guide,
+  // and hides both terms.
+  if (tokens.some(({ text: word }) => /^differ/.test(word)))
+    for (const { index } of tokens.filter((token) => joints.test(token.text))) {
+      const beside = [3, 2, 1].map((length) => [
+        range(index - length, index),
+        range(index + 1, index + 1 + length),
+      ]);
+      const [before, after] = [0, 1].map((side) =>
+        beside.map((sides) => sides[side]!).find((own) => termAt(own.map(text))),
       );
+      const [one, two] = [before, after].map((own) => own && termAt(own.map(text)));
+      if (!before || !after || !one || !two || one.id === two.id) continue;
+      add(one.id, written(before), before);
+      add(two.id, written(after), after);
     }
   // A depot is a layer of the map and a word of the glossary.
   const inGlossary = spansOf(question, 'entity').filter(({ value }) => value.kind === 'term');

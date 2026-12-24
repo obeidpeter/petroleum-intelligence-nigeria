@@ -7,9 +7,7 @@ import { confidence } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
-import type { Request } from './read.ts';
-
-const comparing = /^(difference|different|differ|differs|same|versus|vs|compare|or|distinguish)$/;
+import { comparing, type Request } from './read.ts';
 
 /** The parts of the industry, which a visitor asks to choose between. */
 const sectors = /^(upstream|midstream|downstream)$/;
@@ -36,8 +34,12 @@ export function compareReply(request: Request, context: Context): Reply | undefi
   );
   if (isUnused) return undefined;
   const title = listOf(
-    entries.map(({ term }, at) =>
-      others.length && / and /.test(term) ? upperFirst(terms[at]!.surfaces[0]!) : term,
+    entries.map(
+      ({ term }, at) =>
+        // "Petrol (PMS) and diesel (AGO)". An entry for two terms gets the name that was asked for.
+        [others.length && / and /.test(term) ? upperFirst(terms[at]!.surfaces[0]!) : term].map(
+          (name) => (at ? lowerFirst(name) : name),
+        )[0]!,
     ),
   );
   const sector = sectorOf(first, others);
@@ -61,7 +63,7 @@ export function compareReply(request: Request, context: Context): Reply | undefi
       reading: sector
         ? `Which part of the industry ${lowerFirst(first.term)} belongs to, from the glossary.`
         : others.length
-          ? `What ${title} mean, from the glossary.`
+          ? `What ${lowerFirst(title)} mean, from the glossary.`
           : `${upperFirst(listOf(surfaces))}, which the glossary explains in one entry.`,
       blocks: sector
         ? [

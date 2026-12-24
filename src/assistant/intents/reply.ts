@@ -221,6 +221,12 @@ export function takenIn(
     if (type === 'polarity') return denies.test(text);
     if (type !== 'question') return true;
     if (value.word === 'why') return givesReason.test(text);
+    // "How much is a prospecting licence": an amount in the entry of another term is not its price.
+    if (value.word === 'how-much-is' && record.kind === 'term' && !inName.size) {
+      const terms = spans.filter((it) => it.type === 'entity' && it.value.kind === 'term');
+      const known = new Set([span, ...terms].flatMap((it) => it.tokens));
+      return !terms.length || tokens.some((it) => saysSomething(it) && !known.has(it.index));
+    }
     return value.word !== 'where' || givesPlace.test(text);
   };
   if (!spans.every(isFree)) return undefined;

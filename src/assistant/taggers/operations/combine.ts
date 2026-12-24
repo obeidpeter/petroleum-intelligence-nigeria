@@ -155,7 +155,10 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
     const order = [first, ...others].find(({ value }) => value.order)?.value.order;
     const [top] = extremes();
     if (top && !order) return join(top, [first]);
-    const words = months();
+    // "Rank the quarters of 2025" says the same as "rank production by quarter".
+    const group = first.end + Number(s.is(first.end, 'the|all'));
+    const by = s.is(group, 'quarters') ? 'quarter' : s.is(group, 'years') ? 'year' : undefined;
+    const words = by ? [] : months();
     join(
       first,
       [...others, ...lists(() => true)],
@@ -164,6 +167,13 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
         value: { order: order ?? 'highest' },
       },
     );
+    if (by) addGroup(group, by);
+  }
+
+  /** "Quarters" in "rank the quarters" and "the top 2 quarters". */
+  function addGroup(at: number, by: 'quarter' | 'year'): void {
+    const tokens = [at, free(at + 1, 'by')].filter((own) => own !== undefined);
+    items.push({ kind: 'list', value: { by }, tokens, start: at, end: at + tokens.length });
   }
 
   /** "Two" in "the two highest months", and not "3" in "the highest 3-month average". */
