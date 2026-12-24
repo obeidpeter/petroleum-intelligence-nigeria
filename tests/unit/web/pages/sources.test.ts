@@ -210,8 +210,11 @@ test('an address that no longer works is not the first thing to press', async ()
 test('the internal note on the terms reaches no page', () => {
   for (const { id, terms } of sources) {
     const page = pageOf(id);
-    if (terms.status === 'stated') assert.match(page.text('#terms'), /The publisher states: “/);
-    else if (terms.statement)
+    if (terms.status === 'stated') {
+      assert.match(page.text('#terms'), /The publisher states: “/);
+      // The words of a publisher do not say what this site does with the source.
+      if (terms.policy !== 'publish') assert.match(page.text('#terms'), /” This site /, id);
+    } else if (terms.statement)
       assert.ok(!page.text('main').includes(terms.statement.replace(/\s+/g, ' ')), id);
   }
 });

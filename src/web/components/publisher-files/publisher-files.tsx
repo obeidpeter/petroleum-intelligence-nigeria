@@ -25,7 +25,7 @@ export interface PublisherFile {
 interface Props {
   /** What the files are for. It is there for screen readers. */
   caption: string;
-  /** What `months` says: "Months from it" or "Months in it". */
+  /** What `months` says: "Months from it" or "Covers". */
   monthsHead: string;
   files: readonly PublisherFile[];
 }

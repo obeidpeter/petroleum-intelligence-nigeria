@@ -12,7 +12,7 @@ export default {
       content: (site) => (
         <PublisherFiles
           caption="Two fact sheets"
-          monthsHead="Months in it"
+          monthsHead="Covers"
           files={newestFirst(site.releases.filter(({ publisherDate }) => publisherDate))
             .slice(0, 2)
             .map((release) => publisherFile(release))}
@@ -24,7 +24,7 @@ export default {
       content: (site) => (
         <PublisherFiles
           caption="Every fact sheet"
-          monthsHead="Months in it"
+          monthsHead="Covers"
           files={newestFirst(site.releases.filter(({ publisherDate }) => publisherDate)).map(
             (release) => publisherFile(release),
           )}

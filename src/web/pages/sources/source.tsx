@@ -88,7 +88,7 @@ export const SourcePage = (props: SourceProps) => {
         >
           <PublisherFiles
             caption="Files of this source that figures were read from"
-            monthsHead="Months in it"
+            monthsHead="Covers"
             files={files}
           />
         </Section>

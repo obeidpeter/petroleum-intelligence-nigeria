@@ -56,12 +56,12 @@
   }
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  /* inline links, so that the name of the page follows the last word */
   .changes-links li {
-    padding-block: 0;
+    padding-block: 11px;
   }
   .changes-links a {
-    display: inline-block;
-    padding-block: 11px;
+    padding-block: 14px;
   }
   .changes-corrections a {
     display: inline-block;

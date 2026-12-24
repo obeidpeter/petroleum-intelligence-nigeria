@@ -4,21 +4,29 @@ import { sourceUses } from '../../lib/labels.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 import type { SourceRule } from './terms.tsx';
 
+type SourceTerms = RecordOf<'sources'>['terms'];
+
+/** What this site does with a source whose terms are repeated in the words of the publisher. */
+const follows: Readonly<Record<SourceTerms['policy'], string>> = {
+  publish: 'The publisher allows reuse, with its name.',
+  aggregates: 'This site shows totals, averages and shares from it, with the source.',
+  link: 'This site links to the source and repeats no table and no series of figures from it.',
+};
+
 /** What the terms of a source are and what follows, for the component Terms. */
 export function ruleOf({ terms }: RecordOf<'sources'>): SourceRule {
-  const { label, means } = sourceUses[terms.policy];
   // These two only repeat the publisher. The others say themselves what this site does.
-  const needsMeaning = terms.status === 'stated' || terms.status === 'open-licence';
+  const isRepeated = terms.status === 'stated' || terms.status === 'open-licence';
   return {
-    use: label,
+    use: sourceUses[terms.policy].label,
     text: describeTerms(terms),
-    ...(needsMeaning ? { follows: means } : {}),
+    ...(isRepeated ? { follows: follows[terms.policy] } : {}),
     ...(terms.termsUrl ? { url: terms.termsUrl } : {}),
     ...describeDay(terms),
   };
 }
 
-function describeDay({ status, termsUrl, decidedOn }: RecordOf<'sources'>['terms']) {
+function describeDay({ status, termsUrl, decidedOn }: SourceTerms) {
   const day = formatDate(decidedOn);
   if (status === 'not-found') return { dated: `last looked for on ${day}` };
   return status === 'not-applicable' && !termsUrl ? {} : { dated: `read on ${day}` };
