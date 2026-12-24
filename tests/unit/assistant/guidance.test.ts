@@ -110,3 +110,29 @@ test('what a block costs is the bonus, and what a bid costs is its fee', () => {
     fee to enter the 2026 bid round => answer: ~US$10,000
   `);
 });
+
+test('a sentence of the guides that says all of the question goes before a refusal', () => {
+  checkReplies(`
+    How much more do commercial buyers pay for gas than the power sector? => answer: ~US$0.50 per MMBtu
+    minimum committed funding for a deep offshore block => answer: ~US$200 million
+    Do foreigners get intermediate jobs in the oil industry? => answer: ~for Nigerians only
+    What happens to an OPL whose holder did not convert it? => answer: ~earlier terms
+    is there a loan fund for shallow water blocks => not_covered: no lenders
+    what does petrol cost at a new filling station => not_covered: no retail fuel prices
+    how much is gas for power plants => not_covered
+  `);
+});
+
+test('the guides are asked in other words than they use', () => {
+  checkReplies(`
+    How large may a prospecting licence be in deep offshore? => answer: ~1,000 in deep offshore
+    How many applicants may one technical partner support? => answer: ~no more than two
+    What does anti-competitive conduct cost a company? => answer: ~5% of its turnover
+    How long before closing down a platform must the holder apply => answer: ~60 months
+    does the 3% community contribution depend on capital spending => answer: ~what the company actually spent
+    Do gas producers pay hydrocarbon tax on gas? => answer: ~does not apply to natural gas
+    who may hold a prospecting licence => answer: ~incorporated in Nigeria
+    how is the money of a host community trust split => answer: ~75%
+    how long does it take to drill a well => not_covered
+  `);
+});

@@ -128,7 +128,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       '(raise|get|find|need|give) _1 (capital|money|fund|finance)|grant (for|to start|or)|(invest in|finance|fund|sponsor) my|bank _2 (give|help|finance)',
     ],
-    not: 'commission|how much (capital|money)|(foreign investor|investor in)',
+    not: 'commission|(committed|minimum) fund|how much (capital|money)|(foreign investor|investor in)',
   },
   {
     id: 'market-advice',
@@ -172,7 +172,7 @@ export const subjects: readonly Subject[] = [
       `<licence> & who|${ownership}|operate|operator`,
       `(oml|opl|pml|ppl)(?! \\d)|oil block|licence|marginal field|lease|block & ${ownership}|list of|which _1 company _1 (get|got|own|hold|operate)`,
     ],
-    not: `fee|hold \\d+|bid|bidder|round|seismic|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
+    not: `fee|hold \\d+|bid|bidder|round|seismic|last|how long|can|may|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
     always: true,
   },
   {
@@ -205,7 +205,7 @@ export const subjects: readonly Subject[] = [
       `${motorFuel}|gas|lpg|cng & ${prices}|(sell|sold|go|going) (for|at)(?! _1 <month>)|is sell|(how much|\\d+) naira|how much(?= (now |today )?$)|how much (is|be|are|was|na|for|to (buy|fill|refill))(?! your)|pay _1 for`,
       `cylinder|\\d+(\\.\\d+)? kg|refill & ${prices}|how much`,
     ],
-    not: 'control|set|fix|publish|fee|levy|tax|penalty|fine|sector|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _1 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
+    not: 'control|set|fix|publish|fee|levy|tax|penalty|fine|sector|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _2 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
   },
   {
     id: 'demand',

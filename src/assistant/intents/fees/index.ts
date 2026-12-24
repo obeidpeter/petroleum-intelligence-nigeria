@@ -186,7 +186,7 @@ function sizeIn({ q }: Business): Quantity | undefined {
         unit,
         tokens: [
           ...quantity.tokens,
-          ...(quantity.unit || isShare ? [] : span(one.tokens.at(-1)!, next)),
+          ...(quantity.unit || isShare ? [] : indexesAfter(one.tokens.at(-1)!, next)),
           ...wordsLike(
             q,
             'share capital|storage|capacity|tanks?|carry|(making|producing|keep|hold(ing)?|storing|store)(?= \\d)|a year',
@@ -198,7 +198,7 @@ function sizeIn({ q }: Business): Quantity | undefined {
 }
 
 /** The indexes after the first up to the last. */
-const span = (from: number, to: number) =>
+const indexesAfter = (from: number, to: number) =>
   Array.from({ length: to - from }, (_, at) => from + at + 1);
 
 /** Whether "5.1 to 10 tonnes" has this size. The gap up to 5.1 tonnes is not filled here. */

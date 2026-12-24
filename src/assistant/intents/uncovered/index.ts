@@ -12,6 +12,8 @@ import { sentencesOf, stateText, upperFirst } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { confidence } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
+import { passagesFor } from '../passages.ts';
+import { asksForFigure } from '../reply.ts';
 import { asksForCause, explainChange, readChange } from './causes.ts';
 import { readMissing, withoutFigure } from './missing.ts';
 
@@ -38,8 +40,23 @@ const uncovered: IntentModule = {
     const topics = topicsIn(q, ctx);
     if (!topics.length) return null;
     const words = wordsAbout(q);
+    // "The floor price of gas for industries": a sentence that says all of it is no refusal.
+    const [best] = passagesFor(q, ctx);
+    const isAnswered =
+      best &&
+      best.score >= 0.84 &&
+      !best.isOpen &&
+      !best.missing.length &&
+      new Set([...best.said, ...best.titled].map((at) => q.tokens[at]?.text)).size > 3 &&
+      /^(guide|term)$/.test(best.record.kind) &&
+      partsOf(q).length < 2 &&
+      !asksForFigure(q);
     return {
-      score: spansOf(q, 'topic').length ? confidence.certain : confidence.likely,
+      score: isAnswered
+        ? confidence.weak
+        : spansOf(q, 'topic').length
+          ? confidence.certain
+          : confidence.likely,
       reason: `not covered: ${topics.map(({ id }) => id).join(', ')}`,
       uses: q.spans.filter(({ tokens }) => tokens.every((token) => words.has(token))),
       words: [...words],

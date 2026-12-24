@@ -75,7 +75,7 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   ],
   [/\bdays (left|until|till|to|before|remaining)\b/, isAhead],
   [
-    /\bhow (long|soon|often|early|late)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
+    /\bhow (long|soon|often|early|late|far)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
     asksHowLong,
   ],
   [/\b(what|which|closing|opening|due|last) dates?\b/, dayInText],
@@ -88,6 +88,8 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [/\bhow many times\b/, /\b(once|twice|times)\b/],
   [/\brates?\b/, inPercent],
   [/\bpercent(age)?\b|\bwhat (share|part|portion)\b/, /\d%/],
+  [/\bhow (is|are) .*\b(shared|split|divided)\b/, /\d%.*\d%/],
+  [/\bhow much of\b/, /\d%|\b(all|half|none)\b/],
   [/\bhow (big|large|deep|high)\b|\bsize\b/, isSize],
   [
     /\bhow much\b|\b(penalty|fine|punishment) for\b|^(?!is|are|do|does|can|who|where|why).*\b(cost|fee|amount|minimum|maximum)s?\b|\bwhat (do|does|will|must) .*\bpay\b/,
@@ -97,6 +99,7 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [/\bmean(s|ing)?\b|\bstands? for\b/, /\b(means?|is (a|an|the)|short for|called)\b/],
   [/\bwhat\b.*\b(need|require|requirements?)\b/, /\b(must|needs?|includes?|requires?|at least)\b/],
   [/^must\b|\bhave to\b/, /\b(must|requires?|required)\b/],
+  [/\bwho (can|may) (hold|have|own|get)\b.*\b(licen[cs]e|lease|block)\b/, /\bincorporated\b/],
   [/\bwho (can|may)\b/, /\b(qualif(y|ies)|compan(y|ies)|applicants?|holders?|anyone)\b/i],
   [/^(can|may|could)\b/, allows],
   [/\bwho\b/, somebody],
@@ -134,7 +137,7 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
     found ??
     (counted
       ? new RegExp(
-          `\\b(\\d[\\d,.]*|${small})( of the \\d+| [a-z]+){0,3} ${stemOf(counted).slice(0, 5)}`,
+          `\\b(\\d[\\d,.]*|${small})( of the \\d+| [a-z]+){0,3} (${[[stemOf(counted)], ...(otherStems.get(stemOf(counted)) ?? [])].map(([stem = '']) => stem.slice(0, 5)).join('|')})`,
           'i',
         )
       : undefined)
@@ -142,7 +145,7 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
 };
 /** For these an answer without a number, an amount or a date is none. */
 const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
-  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*pay)\b|\bpenalt|\bpercent|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
+  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*(pay|cost))\b|\bpenalt|\bpercent|\bwho (can|may) (hold|have|own|get)\b|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
     wordsOf({ tokens }),
   );
 
@@ -435,10 +438,15 @@ export function search(
   const isYesNo = /^(does|do|is|are|will|can)$/.test(tokens[0]?.text ?? '');
   const mustMeet = isStrict(q);
   const asked = new Set(tokens.map(({ text }) => stemOf(text)));
-  /** "Does the tax apply to gas" is best answered by "it does not apply to natural gas". */
+  /**
+   * "Does the tax apply to gas" is best answered by "it does not apply to natural gas", and "do gas
+   * companies pay it" as well.
+   */
   const deniedBy = (text: string): number => {
-    const verb = /\b(?:not|cannot|no)\b ?([a-z]*)/.exec(text)?.[1];
-    return verb === undefined ? 0 : asked.has(stemOf(verb)) ? 5 : 1;
+    const verb = /\b(?:not|cannot|no)\b(?! clear) ?([a-z]*)/.exec(text)?.[1];
+    if (verb === undefined) return 0;
+    const stem = stemOf(verb);
+    return asked.has(stem) ? 5 : words.some(({ ways }) => ways.flat().includes(stem)) ? 4 : 1;
   };
   const isOther = (text: string) => {
     const actor = actorIn(text);

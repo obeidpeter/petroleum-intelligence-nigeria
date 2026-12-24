@@ -432,7 +432,12 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   const isProduct = named.every(({ tokens }) =>
     products.test(tokens.map((at) => q.tokens[at]?.text).join(' ')),
   );
-  if (isProduct && topics.includes('fuel-prices')) return undefined;
+  // Nor is what petrol costs at a station.
+  if (
+    topics.includes('fuel-prices') &&
+    (isProduct || has(q, '(petrol|diesel|pms|ago|gas) (costs?|prices?|sells?) (at|in|from)'))
+  )
+    return undefined;
   // "The difference between LPG and CNG" is about the products, unless a business is spoken of.
   if (
     isProduct &&

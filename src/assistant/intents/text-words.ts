@@ -38,8 +38,8 @@ export const splitWords = (text: string): string[] =>
   text
     .toLowerCase()
     .replaceAll('’', "'")
-    // "Order No. 9" denies nothing.
-    .replace(/'s\b|\bno\. (?=\d)/g, '')
+    // "Order No. 9" denies nothing, and "as well" is no well.
+    .replace(/'s\b|\bno\. (?=\d)|\bas well\b|(?<=\d),(?=\d)/g, '')
     .replaceAll('%', ' percent ')
     .match(/[a-z]+(?:-[a-z]+\d*)?|\d[\d,.]*\d|\d/g)
     ?.flatMap((word) => (word.includes('-') ? [...word.split('-'), word] : [word])) ?? [];
@@ -50,125 +50,143 @@ export const stemsOf = (text: string): Set<string> => new Set(splitWords(text).m
  * What the texts say for a word that people use. Each entry is one word and then the ways to say
  * it. A way of several words, joined by a plus, needs all of them.
  */
-const otherWords = [
-  'nuprc commission',
-  'nmdpra authority',
-  'pia act petroleum+industry',
-  'ppl prospecting+licence',
-  'pel exploration+licence',
-  'pml mining+lease',
-  'oml old+lease oil+mining',
-  'opl old+licence oil+prospecting',
-  'mdgif gas+infrastructure+fund',
-  'own share hold belong',
-  'shareholder share hold',
-  'ownership own seller',
-  'shareholding share+held',
-  'stake interest share',
-  'last duration valid year',
-  'valid end last',
-  'expire end',
-  'lapse end valid',
-  'begin began effect',
-  'start began begin effect',
-  'open began opened close closes',
-  'sell sale transfer supply',
-  'buy transfer share acquire',
-  'transfer assign',
-  'give grant award issue recommend',
-  'get grant award',
-  'cancel revoke withdraw cancelling',
-  'taken revoke',
-  'revoke withdraw',
-  'lose revoke lost',
-  'approval consent approve permission',
-  'permission consent approval',
-  'decide decision answer',
-  'answer decide decision',
-  'reply answer decide decision',
-  'fine penalty penalise',
-  'penalty fine penalise',
-  'punishment penalty offence fine',
-  'illegal offence',
-  'legal licence offence',
-  'crime offence',
-  'allow permit exemption',
-  'village community',
-  'community host',
-  'vandalise vandalism sabotage damage',
-  'destroy damage vandalism',
-  'money fund contribution',
-  'pay tax charge',
-  'currency dollars naira',
-  'bonus offer',
-  'foreign abroad',
-  'together consortium one+company',
-  'company holder operator settlor applicant lessee',
-  'bid apply application',
-  'winner winning bidder offer',
-  'won winning',
-  'contain parts include',
-  'include contain part left leave cover',
-  'minimum least between',
-  'maximum most between',
-  'highest upper',
-  'upper highest',
-  'announce announced named notify',
-  'register registration application',
-  'submit send apply',
-  'send submit',
-  'supply deliver',
-  'move carry carried transport',
-  'enter entry',
-  'entering entry',
-  'pipeline facilities',
-  'document certificate',
-  'file return filed',
-  'favour consideration first',
-  'complain complaint',
-  'clean clean-up cleanup',
-  'notice remedy days',
-  'keep escrow held provides',
-  'kept escrow held',
-  'late unpaid',
-  'over passed replaces took',
-  'replace passed replaces',
-  'change amended modify',
-  'modify change',
-  'built build construct later',
-  'consultant agent',
-  'behalf agent',
-  'convert divide',
-  'cost fee bonus price',
-  'stock reserve demand',
-  'no not',
-  'not no refuse',
-  'without no not',
-  'seismic survey',
-  'told notify named',
-  'government minister',
-  'office authority commission regulator',
-  'regulator commission authority',
-  'grant approve',
-  'control regulate regulated market',
-  'work functions duties regulates',
-  'duty functions',
-  'purpose aims invests',
-  'serve term',
-  'crude oil',
-  'oil petroleum',
-  'diesel petroleum+products',
-  'petrol petroleum+products',
-  'kerosene petroleum+products products',
-  'domestic nigeria',
-  'local nigerian',
-  'marketer market sellers',
-  'kitchen cooking',
-  'stand short',
-  'short less',
-];
+const otherWords = `
+nuprc commission
+nmdpra authority
+pia act petroleum+industry
+ppl prospecting+licence
+pel exploration+licence
+pml mining+lease
+oml old+lease oil+mining
+opl old+licence oil+prospecting
+mdgif gas+infrastructure+fund
+own share hold belong
+shareholder share hold foreign
+hold held
+ownership own seller
+shareholding share+held
+stake interest share
+last duration valid year
+valid end last
+expire end
+lapse end valid
+begin began effect
+start began begin effect
+open began opened close closes
+sell sale transfer supply
+buy transfer share acquire bid
+transfer assign
+give grant award issue recommend
+get grant award
+cancel revoke withdraw cancelling
+taken revoke
+revoke withdraw
+lose revoke lost
+approval consent approve permission
+permission consent approval
+decide decision answer
+answer decide decision
+reply answer decide decision
+fine penalty penalise
+penalty fine penalise
+punishment penalty offence fine
+illegal offence
+legal licence offence
+crime offence
+allow permit exemption
+village community
+community host
+vandalise vandalism sabotage damage
+destroy damage vandalism
+money fund contribution
+pay tax charge apply
+currency dollars naira
+bonus offer
+foreign abroad
+together consortium one+company
+company holder operator settlor applicant lessee
+bid apply application
+winner winning bidder offer
+won winning
+contain parts include
+include contain part left leave cover
+minimum least between
+maximum most between
+highest upper
+upper highest
+announce announced named notify
+register registration application
+submit send apply
+send submit
+supply deliver
+move carry carried transport
+enter entry
+entering entry
+pipeline facilities
+document certificate
+file return filed
+favour consideration first
+complain complaint
+clean clean-up cleanup
+notice remedy days
+kept escrow held stays
+late unpaid
+over passed replaces took
+replace passed replaces
+change amended modify
+modify change
+built build construct later
+consultant agent
+behalf agent
+convert divide
+cost fee bonus price
+stock reserve demand
+no not
+not no refuse
+without no not
+seismic survey
+told notify named
+government minister
+office authority commission regulator
+regulator commission authority
+grant approve
+control regulate regulated market
+work functions duties regulates
+duty functions
+purpose aims invests
+serve term
+crude oil
+oil petroleum
+diesel petroleum+products
+petrol petroleum+products
+kerosene petroleum+products products
+domestic nigeria
+local nigerian
+marketer market sellers
+kitchen cooking
+stand short
+short less
+bidder applicant
+platform facilities
+farmland land
+ground land
+keep kept escrow held provides
+secret confidential
+floor minimum
+basin area
+cheat complaint
+failure technical
+equipment technical
+foreigner nigerians foreign
+expatriate nigerians foreign
+depend spent
+develop commercial
+behaviour conduct
+fix remedy
+licensee holder
+`;
 export const otherStems = new Map(
-  otherWords.map((line) => {
+  otherWords.match(/\S.*/g)!.map((line) => {
     const [word = '', ...ways] = line.split(' ');
     return [stemOf(word), ways.map((way) => way.split('+').map(stemOf))] as const;
   }),
@@ -180,10 +198,10 @@ const chatter = new Set(
     'who whom whose brother sister friend wife husband son ask asks asked asking why when where how long soon often many much suppose supposed like likes want wants ' +
     'need needs know tell explain describe say says said else people person someone somebody anybody anyone ' +
     'thing things way really still go goes going gone get gets got make makes made take takes use used ' +
-    'happen happens mean means meaning definition define called call kind type sort part please abeg ' +
+    'happen happens happened mean means meaning definition define called call kind type sort part please abeg ' +
     'under per if yes now today currently current must every each different difference percentage ' +
     'between same versus compare inside count counts look put let set sets another other others ' +
-    'by out into off up about left within before after during until while because than too very already yet ever again away big large size automatically actually usually soon exact next show list rate rates due deadline deadlines date dates day days time times will would'
+    'by out into off up about left within before after during until while because than too very already yet ever again away far ahead advance based new big large size automatically actually usually soon exact next show list rate rates due deadline deadlines date dates day days time times will would'
   ).split(' '),
 );
 
