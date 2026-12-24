@@ -67,7 +67,8 @@
           "locator": "Page 18 (page 23 of the PDF), Figure 13"
         },
         {
-          "source": "jodi-oil-nigeria"
+          "source": "jodi-oil-nigeria",
+          "locator": "Country notes (Excel file), note on Nigeria"
         }
       ]
     },
