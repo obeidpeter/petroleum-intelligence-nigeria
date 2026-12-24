@@ -49,8 +49,9 @@ test('a place that is being restored counts as shut, and the title says both', (
 
 test('why a year differs from another is refused with the two averages', () => {
   checkReplies(`
-    Why did oil production rise from 2024 to 2025? => not_covered: no reason for it | ~The average was
-    Why was gas flaring lower in 2024 than in 2025? => not_covered: ~The average was
+    Why did oil production rise from 2024 to 2025? => not_covered: no reason for it | ~an average of
+    Why was gas flaring lower in 2024 than in 2025? => not_covered: rose from 2024 to 2025 | ~an average of
+    Why was gas flaring higher in 2024 than in 2025? => not_covered: did not fall | ~an average of
   `);
 });
 
@@ -120,5 +121,34 @@ test('a limit in millions is one of barrels when the figures are for oil', () =>
     was crude above 1.4 million in june 2026 => answer: 1,400 kb/d | {crude 2026-06}
     was oil production below 1.6 million in january 2025 => answer: 1,600 kb/d | {combined 2025-01}
     was gas flaring above 2 million in june 2026 => not_covered
+  `);
+});
+
+test('the word beside a misspelt one tells what it stands for', () => {
+  checkReplies(`
+    escravos gas plnt => answer: Escravos gas plant
+    is wari refinery running => answer: Warri Refining
+    where is bony oil terminal => answer: Bonny Oil Terminal
+    wari => not_covered|clarify: !cold
+    gas plnt in 2025 => not_covered|clarify|answer: !plot
+  `);
+});
+
+test('a claim is checked without the words that ask whether it is true', () => {
+  checkReplies(`
+    true or false, kaduna refinery is working => answer: Kaduna Refining and Petrochemical Company: not running
+    is it true that warri refinery shut down => answer: Warri Refining
+    is it true that gas flaring rose in 2025 => answer: gas flared
+    crude production rose in august 2026. is that correct? => answer: no | {crude 2026-07 - crude 2026-08}
+    is it true => answer: publishers
+  `);
+});
+
+test('the first of two questions is answered when the second one has no answer', () => {
+  checkReplies(`
+    is warri refinery working and how much is fuel there => answer: Warri Refining | ~how much is fuel there
+    where is kaduna refinery and who is the minister => answer: Kaduna | ~who is the minister
+    how much was crude in june 2026, and how much was condensate by Shell? => not_covered
+    kaduna and warri refinery, where are they => answer: Kaduna | Warri
   `);
 });

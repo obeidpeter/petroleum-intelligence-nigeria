@@ -28,6 +28,9 @@ export const freePhrases: readonly string[] = [
   'thank you',
   'good morning|afternoon|evening|day',
   'if possible',
+  'is it true that?',
+  'true or false',
+  'is that|this so|true|right|correct (end)',
   'if you can|could|would',
 
   // Articles, pronouns for the subject, and auxiliary verbs

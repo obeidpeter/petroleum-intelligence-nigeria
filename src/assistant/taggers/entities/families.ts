@@ -198,7 +198,8 @@ export function familiesIn(q: Question, ctx: Context): Family[] {
     const first = extend(extend({ start, end, fits: ofType, told: [] }, -1), 1);
     // "Warri and Kaduna refineries": the last word goes with each name in the list.
     const listed: Run[] = [];
-    for (let run = first; isPlural && run.told.length;) {
+    for (let run = first; run.told.length;) {
+      if (!isPlural && tokens[run.start - 1]?.text !== 'and') break;
       const at = /^(and|or)$/.test(tokens[run.start - 1]?.text ?? '')
         ? run.start - 1
         : tokens[run.start]?.gap.includes(',')

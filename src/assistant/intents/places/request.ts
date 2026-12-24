@@ -56,6 +56,9 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
   const { size, stores, daily, amounts, status } = requests;
   const facets = new Set<Facet>();
 
+  take(
+    'is it true( that)?|true or false|(is|was) (that|this|it) (so|true|right|correct)|i (heard|read)( that)?',
+  );
   const isCompared = isPair && take(requests.same);
   const isExact = take(requests.exact);
   if (take(requests.where) || isExact) facets.add('location');

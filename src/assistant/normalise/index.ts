@@ -53,9 +53,22 @@ function correct(
   const candidates = lookUp(token.text).filter(
     (word) => !monthSet.has(word) || mayBeMonth(token, all, lexicon),
   );
-  const [read] = candidates;
+  // "Wari" may be "warm" or "Warri", and only one of them goes with "refinery".
+  const from = Math.max(0, token.index - 2);
+  const fitting = candidates.filter((text) => {
+    const tokens = all
+      .slice(from, token.index + 3)
+      .map((it) => (it === token ? { ...it, text } : it));
+    return lexicon
+      .find({ original: '', tokens }, inNames)
+      .some(
+        ({ start, end }) =>
+          end - start > 1 && start <= token.index - from && end > token.index - from,
+      );
+  });
+  const [read, ...others] = fitting.length ? fitting : candidates;
   if (read === undefined) return token;
-  if (candidates.length > 1) return { ...token, candidates: candidates.map(lexicon.display) };
+  if (others.length) return { ...token, candidates: candidates.map(lexicon.display) };
   return {
     ...token,
     text: read,
@@ -63,6 +76,7 @@ function correct(
   };
 }
 
+const inNames = ['asset', 'layer', 'measure', 'term'] as const;
 const monthSet: ReadonlySet<string> = new Set(monthNames.map((name) => name.toLowerCase()));
 const beforeDates =
   /^(in|for|of|since|until|till|by|from|to|and|or|between|during|before|after|on|not|last|this|next|early|mid|late|vs|versus|than|with|against)$/;

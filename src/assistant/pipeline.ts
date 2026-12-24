@@ -110,8 +110,10 @@ export function trace(
       const isAnswered = own.draft?.kind === 'answer' && own.draft.query.measures.length > 0;
       return isAboutFigures && !isAnswered;
     };
-    const draft = first && !others.some(mayBeAboutBoth) && read(first).verdict.draft;
-    return draft && draft.kind === 'answer'
+    const draft = first && read(first).verdict.draft;
+    return draft &&
+      draft.kind === 'answer' &&
+      !(draft.query.measures[0] && others.some(mayBeAboutBoth))
       ? { ...draft, blocks: [leftOut(others), ...(draft.blocks ?? [])] }
       : undefined;
   };
@@ -138,10 +140,15 @@ export function trace(
   const tried = verdict.draft ?? askWhichWord(q);
   const options = tried?.options?.filter(works) ?? [];
   const isOpen = tried?.kind === 'clarify' && options.length < 2;
+  // A request for what is not public gets no answer to any part of it.
+  const isAnswered =
+    tried && !isOpen && (tried.kind !== 'not_covered' || tried.query.intent === 'restricted');
+  const alone = isAnswered ? undefined : firstAlone(q);
   const draft =
-    tried && !isOpen
+    alone ??
+    (tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : (firstAlone(q) ?? questionAlone(q) ?? withoutAnswer(q, verdict, ctx));
+      : (questionAlone(q) ?? withoutAnswer(q, verdict, ctx)));
   const corrections = q.tokens.flatMap((token) => token.corrected ?? []);
   return {
     question: q,
@@ -149,7 +156,7 @@ export function trace(
     verdict,
     response: respond(
       { ...draft, reading: [draft.reading, ...reasons].join(' ') },
-      { corrections, notUsed: verdict.notUsed },
+      { corrections, notUsed: alone ? [] : verdict.notUsed },
       ctx,
     ),
     dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
