@@ -28,10 +28,9 @@
   text-align: left;
   white-space: normal;
 }
+/* an inline link, so that its larger area does not move the lines */
 .key-figures-month small a {
-  display: inline-block;
   padding-block: 4px;
-  margin-block: -4px;
 }
 
 .key-figures .key-figures-trend {
@@ -104,15 +103,24 @@
     margin-left: auto;
   }
 }
-/* On a phone each figure is a block: name and value, month and status, then a line for each change. */
+/*
+ * Links are larger for a finger than they look. A note can have one right below the name, so each
+ * grows away from the other, and never over it. The link to the source has its own rule.
+ */
 @media (max-width: 44.999em), (pointer: coarse) {
-  .key-figures-name a,
-  .key-figures-month small a {
+  .key-figures-name a {
     display: inline-block;
-    padding-block: 13px;
-    margin-block: -13px;
+    padding-block: 11px 2px;
+    margin-block: -11px -2px;
+  }
+  /* above the month in the cell below it, which holds no link in its first line */
+  .key-figures-name small a {
+    position: relative;
+    padding-block: 2px 11px;
+    margin-block: -2px -11px;
   }
 }
+/* On a phone each figure is a block: name and value, month and status, then a line for each change. */
 @media (max-width: 44.999em) {
   .key-figures,
   .key-figures tbody {
@@ -167,6 +175,14 @@
     font-size: var(--t-note);
     text-align: left;
     white-space: normal;
+  }
+  .key-figures-name > a {
+    padding-top: 20px;
+    margin-top: -20px;
+  }
+  .key-figures-name small a {
+    padding-bottom: 20px;
+    margin-bottom: -20px;
   }
   .key-figures-change b {
     font-weight: 400;
