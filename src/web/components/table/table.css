@@ -61,6 +61,19 @@
     white-space: nowrap;
   }
 }
+/* The name of a facility beside its mark is a place to press. The lines around it stay where they are. */
+.table th > .layer-shape a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  /* What the facility is stands right below. */
+  .table th > .layer-shape a {
+    padding-block: 21px 4px;
+    margin-block: -21px -4px;
+  }
+}
 @media (max-width: 44.999em) {
   /* The columns move sideways anyway, so text keeps a width that can be read. */
   .table-scroll .table {

@@ -47,3 +47,16 @@ test('the address of the facilities without a name leads to their list', async (
   await page.goto('/assets');
   await expect(page).toHaveURL(/\/map\?view=list/);
 });
+
+test('the name of a facility in a list is easy to press on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const address of ['/map?view=list', `/states/${best.states[0]}`]) {
+    await page.goto(address);
+    const names = page.locator('main th .layer-shape a');
+    expect(await names.count(), address).toBeGreaterThan(0);
+    const heights = await names.evaluateAll((all) =>
+      all.map((one) => one.getBoundingClientRect().height),
+    );
+    expect(Math.min(...heights), address).toBeGreaterThanOrEqual(43.5);
+  }
+});
