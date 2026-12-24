@@ -49,9 +49,9 @@ export const formatPercentChange = (percent: number): string => `${formatChange(
 
 const smallNumbers = 'no one two three four five six seven eight nine ten'.split(' ');
 
-/** "five layers", "one layer" or "12 layers", for a noun whose plural ends in s. */
-export const formatCount = (count: number, noun: string): string =>
-  `${smallNumbers[count] ?? count} ${noun}${count === 1 ? '' : 's'}`;
+/** "five layers", "one layer" or "12 layers". Give the plural when it is not the noun with an s. */
+export const formatCount = (count: number, noun: string, plural = `${noun}s`): string =>
+  `${smallNumbers[count] ?? count} ${count === 1 ? noun : plural}`;
 
 /** The size of a file to download: "312 bytes", "48 KB", "1.3 MB". */
 export function formatFileSize(bytes: number): string {
