@@ -266,6 +266,8 @@ test('allowances of this site are never mixed with fees', async () => {
     const { estimates } = planOf(route, fees);
     const section = page.one('#allowances');
     assert.match(page.text(section), /No law sets these\./);
+    // The note says which fees are in an allowance already, so it stands beside them.
+    assert.ok(letters(page.text(section)).includes(letters(route.costNote)));
     for (const { label, amount } of estimates) {
       assert.ok(page.text(section).includes(label) && amount);
       assert.ok(!page.text('#first-year table').includes(label));

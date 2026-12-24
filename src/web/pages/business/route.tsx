@@ -137,7 +137,7 @@ export const RoutePage = (props: RouteProps) => (
       <Answer {...props} />
       <StepsSection {...props} />
       <FirstYear {...props} />
-      {props.allowances && <Allowances {...props.allowances} />}
+      {props.allowances && <Allowances {...props.allowances} costNote={props.costNote} />}
       <LaterYears {...props} />
     </div>
     <Section id="stop" title="Reasons to stop or wait">
@@ -468,7 +468,7 @@ const writePer = (per: string) =>
 
 // ---------- The first year ----------
 
-const FirstYear = ({ law, totals, optional, quotes, costNote }: RouteProps) => (
+const FirstYear = ({ law, totals, optional, quotes, costNote, allowances }: RouteProps) => (
   <Section
     id="first-year"
     title="Add up the first year"
@@ -528,11 +528,16 @@ const FirstYear = ({ law, totals, optional, quotes, costNote }: RouteProps) => (
         props={{ costs: quotes, fees: totals }}
       />
     )}
-    <div class="prose business-open">
-      <h3>What is open, and what to ask</h3>
-      <Paragraphs text={costNote} />
-    </div>
+    {!allowances && <OpenQuestions text={costNote} />}
   </Section>
+);
+
+/** It stands where the costs end, always in full: the answers can change the whole plan. */
+const OpenQuestions = ({ text }: { text: string }) => (
+  <div class="prose business-open">
+    <h3>What is open, and what to ask</h3>
+    <Paragraphs text={text} />
+  </div>
 );
 
 const toRow = ({ id, label, note, amount, per, fee, price, step }: CostLine): CostRow => ({
@@ -564,11 +569,12 @@ const Allowances = ({
   startup,
   workingCapital,
   workingCapitalBasis,
-}: NonNullable<RouteProps['allowances']>) => (
+  costNote,
+}: NonNullable<RouteProps['allowances']> & { costNote: string }) => (
   <Section
     id="allowances"
     title="Our estimate of the other costs"
-    intro="No law sets these. They are not added to the fees above."
+    intro="No law sets these. They are not added to the fees above: an allowance can hold a fee already, as the note below says."
     sideLabel="What an allowance is"
     side={
       <div class="business-about">
@@ -620,6 +626,7 @@ const Allowances = ({
           : []),
       ]}
     />
+    <OpenQuestions text={costNote} />
   </Section>
 );
 
