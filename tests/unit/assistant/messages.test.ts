@@ -152,3 +152,35 @@ test('the first of two questions is answered when the second one has no answer',
     kaduna and warri refinery, where are they => answer: Kaduna | Warri
   `);
 });
+
+test('a question about a cost and something else starts with the cost', () => {
+  checkReplies(`
+    how much is the lubricant licence and how long is it valid => answer: Lubricants distribution | ~how long is it valid
+    how much does a filling station licence cost and who issues it => answer: filling station | ~Official fees of NMDPRA
+  `);
+});
+
+test('what is said about oneself before the question is left aside, with or without a full stop', () => {
+  checkReplies(`
+    my thesis is on condensate. what was condensate in june 2025 => answer: {condensate 2025-06} | ~was not read
+    I am a journalist writing about power. How much gas went to power plants in september 2026? => answer: {gas-to-power 2026-09}
+    before tax. what was crude in june 2026 => not_covered
+    net. what was crude in june 2026 => not_covered
+  `);
+});
+
+test('a project of the visitor or on the map is no forecast', () => {
+  checkReplies(`
+    which gas projects are in rivers state => answer: Rivers
+    what is the projected crude production for 2028 => not_covered: past months only
+    oil production is projected to rise in 2028, is that right => not_covered
+  `);
+});
+
+test('what the country spends is refused, and no text about a levy stands in for it', () => {
+  checkReplies(`
+    how much does the government spend on diesel imports => not_covered: no revenue series
+    how much did nigeria spend on lng => not_covered: no revenue series
+    how much do i spend on a haulage permit => answer|not_covered: !revenue
+  `);
+});

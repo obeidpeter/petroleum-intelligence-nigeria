@@ -238,6 +238,7 @@ export const subjects: readonly Subject[] = [
       `royalty|penalty|tax|bonus|fine & collect|receive|paid|did _8 pay|earn & ${howMuch}|total`,
       `how much|what & government|nigeria|country|federal|we & (get|got|make|made|earn|receive|reali[sz]*) _3 (from|in)|money & ${goods}`,
       `contribute|contribution|share & gdp|budget|economy & ${goods}`,
+      'how much & nigeria|country|government|nnpc & spend|spent|pay (?!to)',
     ],
     not: `who|should|suppose|due|when|revenue service|rate|estimate|return|<regulator> do|${produce}|community`,
   },
@@ -299,7 +300,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'forecasts',
     ways: [
-      `predict|projected|target|future|next (month|year|quarter)|expect|will|going to|(reach|hit) _8 by _2 <year> & ${produce}|sale|${goods}|rig`,
+      `predict|projection|projected (to|${goods}|${produce})|target|future|next (month|year|quarter)|expect|will|going to|(reach|hit) _8 by _2 <year> & ${produce}|sale|${goods}|rig`,
     ],
     not: `round|due|ready|take|commission|${mapped}|${facility}|<regulator>|start|royalty|i will|come out|export|show|update|publish|data|who`,
     last: true,

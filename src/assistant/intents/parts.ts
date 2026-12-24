@@ -54,7 +54,10 @@ export function firstOf(q: Question): { first: string; others: string[] } | unde
 /** What a sentence must not have in it to be left aside: it could say which figure is meant. */
 const narrowing = /^(period|place|unit|operation|polarity)$/;
 const limiting =
-  /^(before|after|with|without|only|just|except|excluding|including|instead|ignore|forget|in|from|by|per|net|gross)$/;
+  /^(without|only|just|except|excluding|including|instead|ignore|forget|not|net|gross)$/;
+/** "By contractor" and "before tax" are no sentences, and limit the question after them. */
+const verbs =
+  /^(is|are|am|was|were|has|have|had|need|want|wants|said|says|heard|read|lost|got|gets?|told|cheated|live|work)$/;
 
 /**
  * "Fuel is scarce here. How many days of petrol are in stock?" as what is said and what is asked.
@@ -71,6 +74,7 @@ export function afterStatement(q: TaggedQuestion): { said: string; question: str
     /[.!]/.test(first.gap) &&
     partStart.test(first.text) &&
     !hasWord(last!, /^(it|its|that|this|they|them|their|one|those|there|we|our|us|my|then)$/) &&
+    hasWord(before, verbs) &&
     !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
     !spans.some(
       ({ type, value }) =>

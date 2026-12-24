@@ -140,15 +140,19 @@ export function trace(
   const tried = verdict.draft ?? askWhichWord(q);
   const options = tried?.options?.filter(works) ?? [];
   const isOpen = tried?.kind === 'clarify' && options.length < 2;
-  // A request for what is not public gets no answer to any part of it.
-  const isAnswered =
-    tried && !isOpen && (tried.kind !== 'not_covered' || tried.query.intent === 'restricted');
-  const alone = isAnswered ? undefined : firstAlone(q);
+  // A request for what is not public gets no answer to any part of it. A text that has the words
+  // of "how much does it cost, and how long does it take" need not give the amount.
+  const isWhole =
+    tried?.kind === 'not_covered'
+      ? tried.query.intent === 'restricted'
+      : tried?.query.intent !== 'content' || !hasWord(q.tokens, /^(much|cost|fee)s?$/);
+  const isAnswered = tried && !isOpen && isWhole;
+  const alone = isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q));
   const draft =
     alone ??
     (tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : (questionAlone(q) ?? withoutAnswer(q, verdict, ctx)));
+      : withoutAnswer(q, verdict, ctx));
   const corrections = q.tokens.flatMap((token) => token.corrected ?? []);
   return {
     question: q,

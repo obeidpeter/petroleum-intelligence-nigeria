@@ -135,7 +135,7 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
 
   // The records say "power plants" for a group and "power station" for a name.
   'gas to power: gas goes to power, gas go to power',
-  'gas to power plants: gas goes to power stations, gas go to power stations',
+  'gas to power plants: gas goes to power stations, gas go to power stations, gas went to power plants',
   'to power plant: to power station',
   'to power plants: to power stations, to the power stations',
 
