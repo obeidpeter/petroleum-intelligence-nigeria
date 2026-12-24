@@ -3,7 +3,7 @@
   "name": "Oilfield equipment maintenance",
   "aliases": ["oilfield maintenance", "equipment maintenance", "oilfield services"],
   "tier": "Medium capital",
-  "promise": "Win a small subcontract first: repair equipment on a bench that is disconnected and that no safety system needs, and keep a record of every job.",
+  "promise": "Win a small subcontract first: take equipment that is disconnected and belongs to no safety system, repair it on a bench, and keep a record of every job.",
   "sector": "Upstream",
   "atlasTarget": ["terminal", "field", "processing"],
   "startup": {
