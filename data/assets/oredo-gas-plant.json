@@ -1,0 +1,46 @@
+{
+  "id": "oredo-gas-plant",
+  "name": "Oredo gas plant",
+  "aliases": [
+    "Oredo",
+    "Oredo Integrated Gas Handling Facility",
+    "Oredo IGHF",
+    "Oredo gas handling facility",
+    "Oredo LPG plant"
+  ],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Ologbo community, Edo State",
+  "states": ["edo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Drawn just north-west of Ologbo town, so that it does not cover the Edo Refinery. A news report puts the plant in Ologbo community, and its site is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "sketch"
+  },
+  "point": [5.649, 6.07],
+  "operator": "NNPC Exploration and Production",
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A gas and LPG plant at the Oredo field, inaugurated in December 2020. NMDPRA’s network report for 14 December 2026 lists NNPC’s exploration company, NEPL, at Oredo among the suppliers of the western gas network.",
+  "evidence": [
+    {
+      "source": "nmdpra-gas-network-2026-12-14",
+      "supports": "Gas from NEPL at Oredo into the western network on 14 December 2026",
+      "date": "2026-12-14",
+      "locator": "Network suppliers table"
+    },
+    {
+      "source": "gazette-oredo-2020",
+      "supports": "The inauguration in December 2020 in Ologbo community, Edo"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ologbo town",
+      "locator": "Entry 2326639"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

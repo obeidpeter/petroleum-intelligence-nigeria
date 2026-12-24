@@ -1,0 +1,18 @@
+{
+  "id": "downstream",
+  "term": "Downstream",
+  "aliases": ["downstream sector", "downstream petroleum operations"],
+  "category": "business",
+  "definition": "Downstream is the distribution and retail sale of petroleum products and gas to customers. It covers filling stations, cooking gas shops, depots used for distribution and local gas networks. NMDPRA regulates it.",
+  "example": "A business that delivers cooking gas to homes and shops is downstream.",
+  "related": ["upstream", "midstream", "retail-outlet", "depot", "nmdpra"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 29 and 318, downstream petroleum operations"
+    },
+    {
+      "source": "nmdpra"
+    }
+  ]
+}

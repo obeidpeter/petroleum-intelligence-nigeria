@@ -1,0 +1,26 @@
+{
+  "id": "nuprc-oil-2024",
+  "title": "NUPRC oil production, January to December 2024",
+  "shortLabel": "NUPRC oil production table 2024",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "statistics",
+  "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/JAN_TO_DEC_2024_PRODUCTION_Final_dfdbfc2d98614f4c23d05dcc.pdf",
+  "catalogue": "https://www.nuprc.gov.ng/reports/oil-production-report",
+  "published": "6 July 2026 (PDF created)",
+  "period": "January to December 2024",
+  "geography": "Nigeria, national",
+  "units": "Barrels per month and barrels per day",
+  "method": "The site takes the national daily averages on page 2 and divides them by 1,000.",
+  "gaps": "NUPRC’s 2025 annual report gives reconciled figures for the whole of 2024. Against them, crude oil in this file is 2.2% higher, condensate is 1.1% lower and the total is 1.8% higher. Output is grouped by terminal and stream, not by state.",
+  "frequency": "Monthly table, one file a year",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nuprc.gov.ng/, https://www.nuprc.gov.ng/privacy-policy, https://www.nuprc.gov.ng/sitemap.xml, https://www.nuprc.gov.ng/about/faq, https://www.nuprc.gov.ng/laws/licences, https://www.nuprc.gov.ng/reports/gas-production-status-report, https://ogisp.nuprc.gov.ng/, https://ogisp.nuprc.gov.ng/Home/FeeSchedule. The footer of the main site says only: \"© 2026 Nigerian Upstream Petroleum Regulatory Commission. All rights reserved.\"",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+}

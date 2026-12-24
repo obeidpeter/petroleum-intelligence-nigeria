@@ -1,0 +1,24 @@
+{
+  "id": "nosdra-about-oil-spills",
+  "title": "NOSDRA: about oil spills in Nigeria",
+  "shortLabel": "NOSDRA on oil spills",
+  "publisher": "National Oil Spill Detection and Response Agency",
+  "publisherId": "nosdra",
+  "kind": "institutional",
+  "url": "https://nosdra.oilspillmonitor.ng/about.html",
+  "published": "29 April 2019 (file last changed)",
+  "geography": "Nigeria",
+  "gaps": "A general explanation. It gives no figure for the oil that is stolen, and its text has not been updated since 2019.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://nosdra.oilspillmonitor.ng/, https://nosdra.oilspillmonitor.ng/data.html, https://nosdra.oilspillmonitor.ng/about.html, https://nosdra.oilspillmonitor.ng/getinvolved.html, https://oilspillmonitor.ng/ (also rendered), https://nosdra.gov.ng/, https://nosdra.gov.ng/privacy-policy/, https://nosdra.gov.ng/foi/, https://nosdra.gov.ng/?s=disclaimer. The disclaimer covers accuracy, not reuse: \"No party involved with any data available on this website takes any responsibility for the accuracy of the information made available or the use of that information by any other third party.\"",
+    "attribution": "National Oil Spill Detection and Response Agency",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

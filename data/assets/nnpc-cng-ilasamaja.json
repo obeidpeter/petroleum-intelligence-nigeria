@@ -1,0 +1,32 @@
+{
+  "id": "nnpc-cng-ilasamaja",
+  "name": "NNPC CNG station, Ilasamaja",
+  "aliases": ["Ilasamaja CNG", "Ilasamaja CNG station", "Ilasamaja gas station"],
+  "layer": "cng",
+  "sector": "Downstream",
+  "geography": "Ilasamaja, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Ilasamaja, which NNPC names. The station itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.3301, 6.51929],
+  "status": "not-stated",
+  "description": "A CNG station that NNPC commissioned at Ilasamaja in May 2024. None of the sources listed here says whether it is open today.",
+  "evidence": [
+    {
+      "source": "nnpc-ilasamaja-cng",
+      "supports": "The commissioning in May 2024"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ilasamaja",
+      "locator": "Entry 10418736"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

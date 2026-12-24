@@ -1,0 +1,13 @@
+{
+  "id": "nuprc-gas-2021",
+  "source": "nuprc-gas-production-status",
+  "title": "NUPRC gas production, January to December 2021",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/gas-production-status-report_2021_Production_data_excel_1781450458502.xlsx",
+  "sha256": "53b3c3000836a2a032f1be6ef75a5544e372aae15455e277d91073938cfb3b44",
+  "bytes": 16385,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2021-01", "to": "2021-12" },
+  "extractor": "nuprc-gas",
+  "notes": "The year is the name of the worksheet. The table itself prints none."
+}

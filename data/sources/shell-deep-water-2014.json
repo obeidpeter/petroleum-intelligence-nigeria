@@ -1,0 +1,21 @@
+{
+  "id": "shell-deep-water-2014",
+  "title": "Shell deep water media document, 2014",
+  "shortLabel": "Shell deep water note",
+  "publisher": "Shell",
+  "publisherId": "shell",
+  "kind": "reference",
+  "url": "https://www.shell.com/content/dam/shell/assets/en/business-functions/media/media-releases/2014/documents/deep-water.pdf",
+  "published": "2014",
+  "geography": "Nigeria",
+  "gaps": "From 2014. It does not describe current output.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.shell.com/terms-of-use.html, which returned no terms text without a browser. This source is linked only until a person reads that page.",
+    "attribution": "Shell",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

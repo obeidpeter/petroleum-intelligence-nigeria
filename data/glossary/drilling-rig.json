@@ -1,0 +1,23 @@
+{
+  "id": "drilling-rig",
+  "term": "Drilling rig",
+  "aliases": ["rig", "rigs", "oil rig", "drilling rigs", "workover rig"],
+  "category": "production",
+  "definition": "The mast, hoisting gear and other machinery used to drill a well or to work on one again. Rigs work on land, in swamps and offshore.",
+  "example": "NUPRC counted 73 rigs in Nigeria in March 2026. They were active, on standby, stacked or on the move.",
+  "related": ["active-rig", "stacked-rig", "workover", "well-completion"],
+  "cites": [
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter R, rig"
+    },
+    {
+      "source": "nsta-glossary",
+      "locator": "Drilling rig"
+    },
+    {
+      "source": "nuprc-rig-disposition",
+      "locator": "Rig statistics, January to March 2026"
+    }
+  ]
+}

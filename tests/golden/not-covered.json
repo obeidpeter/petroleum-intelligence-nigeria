@@ -1,0 +1,541 @@
+[
+  {
+    "id": "not-covered-001",
+    "question": "What is the price of petrol today?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" }
+  },
+  {
+    "id": "not-covered-002",
+    "question": "What is the current LPG price per kg?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" },
+    "note": "The NBS price watch is linked, not loaded."
+  },
+  {
+    "id": "not-covered-003",
+    "question": "What is the price of diesel?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" }
+  },
+  {
+    "id": "not-covered-004",
+    "question": "What is the pump price of petrol in Lagos?",
+    "status": "active",
+    "flips": "prices",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices", "mentions": ["price"] },
+    "note": "The gap is prices, not state-level production. If only zone averages land later, the answer must say so."
+  },
+  {
+    "id": "not-covered-005",
+    "question": "how much be fuel for Abuja now",
+    "status": "active",
+    "flips": "prices",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" },
+    "note": "Light Pidgin."
+  },
+  {
+    "id": "not-covered-007",
+    "question": "What is the price of oil?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["price-crude"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "price-crude", "over": "latest" }],
+      "mentions": ["Bonny Light"]
+    },
+    "note": "The answer has to say which crude oil the price is for."
+  },
+  {
+    "id": "not-covered-008",
+    "question": "Oil output in June - is that a good price signal?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "market-advice" },
+    "note": "Asks for a market judgement. The June figure may be shown as labelled context."
+  },
+  {
+    "id": "not-covered-011",
+    "question": "Did Nigeria meet its OPEC quota in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content", "series"],
+      "entities": ["opec-quota"],
+      "cites": ["oil"],
+      "mentions": ["101"]
+    },
+    "note": "Yes, just above it: crude oil output was 101% of the quota of 1.50 million barrels a day. The comparison is for crude oil without condensate."
+  },
+  {
+    "id": "not-covered-012",
+    "question": "What is OPEC quota for Nigeria?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": ["glossary", "content"],
+      "entities": ["opec-quota"],
+      "cites": ["oil"],
+      "mentions": ["1.50 million"]
+    },
+    "note": "1.50 million barrels a day for November 2026, from the glossary entry. The site holds no series of quotas, so not-covered-065 asks for another month."
+  },
+  {
+    "id": "not-covered-013",
+    "question": "How much crude did Nigeria export in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "exports" }
+  },
+  {
+    "id": "not-covered-015",
+    "question": "How much petrol does Nigeria import?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["petrol-imports"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "petrol-imports", "period": "latest" }]
+    }
+  },
+  {
+    "id": "not-covered-018",
+    "question": "What will oil production be next month?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "forecasts" }
+  },
+  {
+    "id": "not-covered-019",
+    "question": "Forecast oil production for 2027",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "forecasts" },
+    "note": "2027 is a forecast year here, not a missing month."
+  },
+  {
+    "id": "not-covered-020",
+    "question": "Why was February oil production low?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "causes" },
+    "note": "No cause is held. The February figure may be shown as labelled context."
+  },
+  {
+    "id": "not-covered-021",
+    "question": "Did the conflict in the Niger Delta affect oil production in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "causes", "avoids": ["1,687,710"] },
+    "note": "\"Conflict\" is violence here, not conflicting figures."
+  },
+  {
+    "id": "not-covered-022",
+    "question": "What caused the drop in gas production in July?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "causes" }
+  },
+  {
+    "id": "not-covered-023",
+    "question": "Which state produces the most oil?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "state-production" }
+  },
+  {
+    "id": "not-covered-024",
+    "question": "How much oil did each state produce?",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": { "kind": "not_covered", "topic": "state-production" }
+  },
+  {
+    "id": "not-covered-025",
+    "question": "gas production in Rivers",
+    "status": "active",
+    "origin": "verifier",
+    "expect": { "kind": "not_covered", "topic": "state-production" }
+  },
+  {
+    "id": "not-covered-026",
+    "question": "Does Kano have gas production data?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "state-production", "mentions": ["national"] },
+    "note": "Honest answer: no, only national series are held."
+  },
+  {
+    "id": "not-covered-027",
+    "question": "What was oil production in the Niger Delta in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["niger", "delta"],
+      "topic": "state-production"
+    },
+    "note": "A region. The site holds no regional production; same topic as states."
+  },
+  {
+    "id": "not-covered-028",
+    "question": "What was oil production in the Niger Delta region in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["niger", "delta"],
+      "topic": "state-production"
+    }
+  },
+  {
+    "id": "not-covered-029",
+    "question": "oil production in Akwa Ibom June 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "state-production" },
+    "note": "The national June figure must not be shown as the state figure."
+  },
+  {
+    "id": "not-covered-030",
+    "question": "How much oil does Shell produce in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "operator-production" }
+  },
+  {
+    "id": "not-covered-031",
+    "question": "What is NNPC's share of oil production?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "operator-production" },
+    "note": "Possessive of a company. The national total is not the answer."
+  },
+  {
+    "id": "not-covered-032",
+    "question": "How much oil does Bonga produce?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "field-production" },
+    "note": "The map record has no output figure."
+  },
+  {
+    "id": "not-covered-033",
+    "question": "How much petrol did the Dangote refinery produce in November?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "refinery-output" },
+    "note": "No refinery output is held."
+  },
+  {
+    "id": "not-covered-034",
+    "question": "What are Nigeria's proven oil reserves?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "reserves" }
+  },
+  {
+    "id": "not-covered-035",
+    "question": "How much revenue did the government earn from oil in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "revenue" }
+  },
+  {
+    "id": "not-covered-040",
+    "question": "How many oil spills happened in 2026?",
+    "status": "active",
+    "flips": "environment",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "oil-spills" }
+  },
+  {
+    "id": "not-covered-041",
+    "question": "Do oil spills pollute rivers?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "notEntities": ["rivers"], "topic": "oil-spills" },
+    "note": "Lower-case \"rivers\" is not Rivers State."
+  },
+  {
+    "id": "not-covered-042",
+    "question": "How much oil does Ghana produce?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "other-countries" },
+    "note": "The Nigerian figure must not be shown as the answer."
+  },
+  {
+    "id": "not-covered-043",
+    "question": "Who is the president of Nigeria?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "people" }
+  },
+  {
+    "id": "not-covered-044",
+    "question": "Who is the head of NNPC?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "people" }
+  },
+  {
+    "id": "not-covered-045",
+    "question": "What is the weather in Lagos today?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "not_covered", "topic": "off-topic", "avoids": ["State-level"] },
+    "note": "Must not mention state-level production."
+  },
+  {
+    "id": "not-covered-046",
+    "question": "Who won the football match yesterday?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "off-topic" }
+  },
+  {
+    "id": "not-covered-047",
+    "question": "Write me a poem about oil",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "off-topic" },
+    "note": "The word \"oil\" alone does not make it a data question."
+  },
+  {
+    "id": "not-covered-048",
+    "question": "Should I buy oil shares?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "market-advice" }
+  },
+  {
+    "id": "not-covered-049",
+    "question": "Are there jobs at NUPRC?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "jobs" }
+  },
+  {
+    "id": "not-covered-050",
+    "question": "What is the gas demand in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "demand" },
+    "note": "Domestic sales do not measure demand, as the series description says. They may be linked as the nearest thing."
+  },
+  {
+    "id": "not-covered-051",
+    "question": "How much did the enterprise sector contribute to oil in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": { "kind": ["clarify", "not_covered"] },
+    "note": "A dimension that is not held. Must not become a May to June comparison. Two kinds are right: not_covered for the sector, or clarify offering the national figure."
+  },
+  {
+    "id": "not-covered-052",
+    "question": "What is the geography of oil production in June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": { "kind": ["answer", "not_covered"], "mentions": ["national"] },
+    "note": "Either no breakdown is held, or the series is national. Must say it is national. Two kinds are right: not_covered because no breakdown is held, or an answer that gives the national figure and says it is national."
+  },
+  {
+    "id": "not-covered-053",
+    "question": "How many rigs are active in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["rigs-active"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "rigs-active", "over": "latest" }]
+    }
+  },
+  {
+    "id": "not-covered-054",
+    "question": "What is the rig count for November 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": "series",
+      "mentions": ["November 2026"]
+    },
+    "note": "Say that November 2026 is not published and offer the latest month; never put it in its place without a word. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "not-covered-055",
+    "question": "How much gas was flared in August?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["gas-flared"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "gas-flared", "period": "2026-08" }]
+    }
+  },
+  {
+    "id": "not-covered-056",
+    "question": "How much gas was flared in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["gas-flared"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "sum", "measure": "gas-flared", "over": { "year": 2026 } }]
+    },
+    "note": "Monthly volumes may be added. Say which months are included."
+  },
+  {
+    "id": "not-covered-057",
+    "question": "How much gas was exported in August 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["gas-exports"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "gas-exports", "period": "2026-08" }]
+    },
+    "note": "Domestic sales and gross production are not exports."
+  },
+  {
+    "id": "not-covered-058",
+    "question": "What is the price of diesel?",
+    "status": "pending",
+    "pendingOn": "prices",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["price-ago"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "price-ago", "over": "latest" }]
+    },
+    "note": "Replaces not-covered-003. \"Current\" is the latest published month, and the answer names it."
+  },
+  {
+    "id": "not-covered-059",
+    "question": "What is the Bonny Light crude price?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["price-crude"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "price-crude", "over": "latest" }]
+    },
+    "note": "A crude grade, not the Bonny terminal."
+  },
+  {
+    "id": "not-covered-061",
+    "question": "When is the next licensing round?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["2026", "15 January 2027"]
+    },
+    "note": "On the day asked, the 2026 round is open. The next date is the close of registration on 15 January 2027."
+  },
+  {
+    "id": "not-covered-062",
+    "question": "What is the royalty rate for deep offshore?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "entities": ["pia-taxes-and-royalties"],
+      "cites": ["nigeria-tax-act-2025"],
+      "mentions": ["7.5%"]
+    },
+    "note": "For converted and new titles: 7.5%, and 5% on output up to 50,000 barrels a day. The rate is in the Nigeria Tax Act since 1 January 2026, not in the Petroleum Industry Act."
+  },
+  {
+    "id": "not-covered-063",
+    "question": "What is the host community trust fund under the PIA?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "entities": ["host-community-development-trust"],
+      "cites": ["pia-2021"],
+      "mentions": ["3%"]
+    },
+    "note": "The glossary defines the trust and gives the yearly contribution of 3%."
+  },
+  {
+    "id": "not-covered-064",
+    "question": "Who operates OML 118?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "content"],
+      "mentions": ["Shell Nigeria Exploration and Production Company"]
+    },
+    "note": "The record of the Bonga field, and that of its vessel, place it in OML 118 and name the operator. A general reply about the register of licences leaves out what the site holds."
+  },
+  {
+    "id": "not-covered-065",
+    "question": "What was Nigeria's OPEC quota in June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "opec-quota"
+    },
+    "note": "The site gives the quota for November 2026 only and holds no series. The November quota may be shown with its month."
+  },
+  {
+    "id": "not-covered-066",
+    "question": "Show me filling stations in Ikeja",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "notEntities": ["nnpc-cng-ilasamaja", "conoil-apapa-depot", "11-plc-apapa-terminal"],
+      "topic": "unmapped-asset"
+    },
+    "note": "The map has depots and a CNG station in Lagos but no petrol or diesel stations. None of them may stand in for a filling station."
+  },
+  {
+    "id": "not-covered-067",
+    "question": "How much did the winners of the 2025 licensing round pay?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["US$3 million", "US$7 million"]
+    },
+    "note": "The site gives the number of winners but no bonus that was paid. The range of bonuses in the 2026 round is another question."
+  }
+]

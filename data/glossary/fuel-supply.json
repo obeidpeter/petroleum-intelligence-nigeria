@@ -1,0 +1,21 @@
+{
+  "id": "fuel-supply",
+  "term": "Fuel supply",
+  "aliases": [
+    "petrol supply",
+    "diesel supply",
+    "fuel receipts",
+    "petrol receipts",
+    "diesel receipts",
+    "receipts"
+  ],
+  "category": "business",
+  "definition": "The fuel received into depots plus the fuel trucked directly out of refineries, as NMDPRA counts it. Imports are included. It is neither the output of the refineries nor what people used.",
+  "related": ["truck-out", "depot", "stock-days", "million-litres-a-day"],
+  "cites": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, page 2, notes"
+    }
+  ]
+}

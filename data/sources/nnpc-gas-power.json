@@ -1,0 +1,22 @@
+{
+  "id": "nnpc-gas-power",
+  "title": "NNPC Gas & Power Investment Services (NGPIS)",
+  "shortLabel": "NNPC gas and power",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "reference",
+  "url": "https://nnpcgroup.com/nnpc-gas-and-power-investment-services",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A company page with no figures used here.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

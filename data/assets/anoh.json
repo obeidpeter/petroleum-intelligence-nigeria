@@ -1,0 +1,60 @@
+{
+  "id": "anoh",
+  "name": "ANOH Gas Processing Plant",
+  "aliases": ["ANOH", "ANOH plant", "ANOH gas plant", "Assa North Ohaji South gas plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Ohaji/Egbema, Imo State",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Asa town in Ohaji/Egbema. NNPC names Assa community, and Asa is the closest match in the open place data.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.77597, 5.38277],
+  "operator": "ANOH Gas Processing Company",
+  "capacity": {
+    "value": 300,
+    "unit": "million standard cubic feet per day",
+    "basis": "Design capacity stated by Seplat Energy",
+    "asOf": "2026-01-20",
+    "source": "seplat-anoh-first-gas"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-01-20",
+  "description": "A gas plant in Ohaji/Egbema, owned by a joint company of Seplat Energy and an NNPC subsidiary. Seplat Energy reported first gas on 16 January 2026, supplied to Indorama. NMDPRA’s fact sheet for November 2026 also names Anoh Gas among the gas plants that produced condensate in 2026.",
+  "evidence": [
+    {
+      "source": "seplat-anoh-first-gas",
+      "supports": "First gas on 16 January 2026, the design capacity and the owner"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "Anoh Gas among the gas plants that produced condensate in January to November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 12"
+    },
+    {
+      "source": "renaissance-indorama-gas",
+      "supports": "A gas sale agreement with Indorama Fertilizer, supplied from the plant"
+    },
+    {
+      "source": "seplat-anoh-commissioning",
+      "supports": "Commissioning of the plant at Ohaji, Imo, on 15 May 2024"
+    },
+    {
+      "source": "nnpc-three-gas-projects",
+      "supports": "The plant at Assa community, Ohaji/Egbema, Imo"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Asa town",
+      "locator": "Entry 2349284"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23",
+  "related": ["anoh-ob3-spur-line"]
+}

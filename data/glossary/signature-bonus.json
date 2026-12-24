@@ -1,0 +1,18 @@
+{
+  "id": "signature-bonus",
+  "term": "Signature bonus",
+  "aliases": ["signature bonuses", "sign-on bonus", "signing bonus"],
+  "category": "fiscal",
+  "definition": "A signature bonus is a payment a company makes to the Government to be granted a licence or lease. It is paid before the grant. In the 2026 licensing round each bidder offers an amount for each block it applies for.",
+  "related": ["licensing-round", "petroleum-prospecting-licence", "royalty"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318; Seventh Schedule, paragraph 3"
+    },
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Paragraph 16"
+    }
+  ]
+}

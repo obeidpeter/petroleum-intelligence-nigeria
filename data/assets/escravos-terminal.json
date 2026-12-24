@@ -1,0 +1,51 @@
+{
+  "id": "escravos-terminal",
+  "name": "Escravos Oil Terminal",
+  "aliases": ["Escravos terminal", "Escravos export terminal", "Escravos crude oil terminal"],
+  "layer": "terminal",
+  "sector": "Midstream",
+  "geography": "Escravos area, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the Escravos airfield. The terminal itself is not surveyed, and tankers load at sea.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [5.18903, 5.61642],
+  "operator": "Chevron Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A crude oil export terminal on the coast of Delta State, run by Chevron Nigeria. NUPRC’s monthly output table shows output for every month from January to November 2026. Crude from other producers also reaches it by pipeline.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row ESCRAVOS (Oil Terminal)"
+    },
+    {
+      "source": "nairametrics-terminals-2023",
+      "supports": "The terminal in Delta State, with Chevron Nigeria as operator in 2023"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Chevron Nigeria listed against the Escravos stream",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 45"
+    },
+    {
+      "source": "seplat-western-assets",
+      "supports": "Crude from Seplat fields sent to the Escravos terminal"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the Escravos airfield",
+      "locator": "Entry 13315949"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23",
+  "related": ["amukpe-escravos-crude-pipeline"]
+}

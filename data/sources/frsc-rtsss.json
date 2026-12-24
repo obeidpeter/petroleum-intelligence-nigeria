@@ -1,0 +1,25 @@
+{
+  "id": "frsc-rtsss",
+  "title": "The Road Transport Safety Standardization Scheme (presentation)",
+  "shortLabel": "FRSC fleet safety scheme",
+  "publisher": "Federal Road Safety Corps",
+  "publisherId": "frsc",
+  "kind": "guidance",
+  "url": "https://frsc.gov.ng/wp-content/uploads/2021/08/The-Road-Transport-Safety-Standardization-Scheme-RTSSS.pdf",
+  "published": "27 April 2017",
+  "publishedOn": "2017-04-27",
+  "geography": "Nigeria",
+  "gaps": "A presentation from 2017 that quotes the National Road Traffic Regulations 2012. The regulations themselves were not read, and later changes are not covered. The online portal of the scheme could not be reached on the day of the check.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://frsc.gov.ng/home/ and the presentation itself.",
+    "attribution": "Federal Road Safety Corps",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

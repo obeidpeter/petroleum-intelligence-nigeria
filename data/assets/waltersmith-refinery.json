@@ -1,0 +1,54 @@
+{
+  "id": "waltersmith-refinery",
+  "name": "Waltersmith refinery",
+  "aliases": ["Waltersmith", "Waltersmith modular refinery", "Ibigwe refinery", "Ohaji refinery"],
+  "layer": "refinery",
+  "sector": "Midstream",
+  "geography": "Ibigwe, Ohaji/Egbema, Imo State",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Drawn just beside the mark of the Ibigwe field, where NCDMB puts the refinery. That mark is itself placed by hand, about 30 km south-west of Owerri, and the site is not surveyed.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [6.83, 5.315],
+  "operator": "Waltersmith",
+  "capacity": {
+    "value": 10000,
+    "unit": "barrels per day",
+    "basis": "Capacity after the 2026 expansion, as NCDMB reports it",
+    "asOf": "2026-04-25",
+    "source": "ncdmb-waltersmith-expansion"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A modular refinery beside the Ibigwe field. The first unit opened in November 2020, and NCDMB reported the expanded plant complete and in use in April 2026. NMDPRA’s fact sheet for November 2026 reports it running.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The refinery running in November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 4"
+    },
+    {
+      "source": "ncdmb-waltersmith-expansion",
+      "supports": "The completed expansion, its capacity and the site in Ohaji/Egbema, Imo"
+    },
+    {
+      "source": "ncdmb-waltersmith-2020",
+      "supports": "The opening of the first unit in November 2020"
+    },
+    {
+      "source": "ncdmb-refinery-equity",
+      "supports": "The refinery at Ibigwe"
+    },
+    {
+      "source": "waltersmith-production",
+      "supports": "The Ibigwe field about 30 km south-west of Owerri"
+    }
+  ],
+  "related": ["ibigwe"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,123 @@
+.field {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.field-label {
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+.field-hint {
+  font-size: var(--t-note);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.field-input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+}
+.field-input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.field-input:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+.field-input:disabled {
+  border-style: dashed;
+  color: var(--ink-2);
+  opacity: 1;
+}
+.field-input[aria-invalid] {
+  border: 2px solid var(--ink);
+}
+.field-input-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.field-money {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.field-select {
+  position: relative;
+  display: block;
+}
+.field-select select {
+  appearance: none;
+  padding-right: 30px;
+  text-overflow: ellipsis;
+}
+.field-select::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -6px;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control);
+  cursor: pointer;
+}
+.field-check input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.field-check-label {
+  min-width: 0;
+}
+.field-check-count {
+  margin-left: auto;
+  font-size: var(--t-note);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An iPhone enlarges the whole page when a field with smaller text gets the focus. */
+@media (max-width: 44.999em), (pointer: coarse) {
+  .field-input {
+    font-size: max(1rem, 16px);
+  }
+}
+
+/* On paper a field is the text that was chosen. */
+@media print {
+  .field-input,
+  .field-input[aria-invalid] {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+  }
+  .field-select::after {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .field-input:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

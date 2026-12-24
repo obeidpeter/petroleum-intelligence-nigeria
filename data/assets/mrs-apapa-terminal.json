@@ -1,0 +1,38 @@
+{
+  "id": "mrs-apapa-terminal",
+  "name": "MRS Apapa terminal",
+  "aliases": ["MRS Apapa", "MRS depot Apapa", "MRS Oil Nigeria depot"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Apapa, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the middle of Apapa ward. The company page names only Apapa and gives no position.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.36163, 6.45053],
+  "operator": "MRS Oil Nigeria",
+  "status": "not-stated",
+  "description": "A terminal of MRS Oil Nigeria in Apapa for petrol, diesel, kerosene and aviation fuel. The company page has no date, and the latest year it gives for its business is 2009. It also names a facility in Apapa of its sister company, MRS Oil and Gas. Regulator truck-out reports of January and March 2023 list depots under the names MRS Plc and MRS Ltd.",
+  "evidence": [
+    {
+      "source": "mrs-operations",
+      "supports": "The terminal in Apapa, its products and the separate facility of the sister company"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Lists MRS Plc and MRS Ltd as depots that loaded petrol",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Lists MRS Plc and MRS Ltd as depots that loaded petrol",
+      "date": "2023-01-20"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

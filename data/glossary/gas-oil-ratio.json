@@ -1,0 +1,14 @@
+{
+  "id": "gas-oil-ratio",
+  "term": "Gas-oil ratio",
+  "aliases": ["gor", "gas oil ratio", "gas to oil ratio"],
+  "category": "production",
+  "definition": "The volume of gas that comes out of the oil compared with the volume of oil, both at standard conditions. A field with a high ratio brings up more associated gas for each barrel.",
+  "related": ["associated-gas", "standard-cubic-foot", "gas-flaring"],
+  "cites": [
+    {
+      "source": "nuprc-flaring-regulations-2023",
+      "locator": "Regulation 27, interpretation"
+    }
+  ]
+}

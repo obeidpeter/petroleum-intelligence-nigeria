@@ -1,0 +1,38 @@
+{
+  "id": "funding",
+  "label": "Loans, grants and investors",
+  "aliases": [
+    "loan",
+    "loans",
+    "business grant",
+    "business grants",
+    "grant funding",
+    "investor",
+    "investors",
+    "lender",
+    "funding",
+    "financing",
+    "raise capital",
+    "where to get capital",
+    "government grant",
+    "government grants",
+    "grant or loan",
+    "bank loan",
+    "raise money",
+    "raise funds",
+    "find capital",
+    "secure funding",
+    "where to get money"
+  ],
+  "reason": "The site lists no lenders, grants or investors. The business routes show the permits, fees and costs that a plan has to cover.",
+  "nearest": [
+    {
+      "label": "Business routes",
+      "to": "business"
+    },
+    {
+      "label": "Official fees",
+      "to": "fees"
+    }
+  ]
+}

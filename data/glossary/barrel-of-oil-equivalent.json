@@ -1,0 +1,19 @@
+{
+  "id": "barrel-of-oil-equivalent",
+  "term": "Barrel of oil equivalent",
+  "aliases": ["boe", "boed", "boepd", "barrels of oil equivalent", "oil equivalent"],
+  "category": "units",
+  "definition": "A unit that turns gas into the amount of oil with about the same energy, so that oil and gas can be added together. A common factor, used by the U.S. Geological Survey, is 6,000 cubic feet of gas for one barrel. It compares energy, not price.",
+  "example": "At that factor, the 8.19 Bscf a day produced in June 2026 equals about 1.37 million barrels of oil equivalent a day.",
+  "related": ["barrel", "mmscf", "british-thermal-unit"],
+  "cites": [
+    {
+      "source": "usgs-energy-abbreviations",
+      "locator": "Conversion factors"
+    },
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    }
+  ]
+}

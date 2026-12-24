@@ -1,0 +1,50 @@
+{
+  "id": "amukpe-escravos-crude-pipeline",
+  "name": "Amukpe–Escravos pipeline",
+  "aliases": ["AEP", "AEPP", "Amukpe-Escravos crude pipeline"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Amukpe to Escravos, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. It joins Amukpe town to the Escravos airfield.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [5.71976, 5.85822],
+  "route": [
+    [5.71976, 5.85822],
+    [5.18903, 5.61642]
+  ],
+  "capacity": {
+    "value": 160000,
+    "unit": "barrels per day",
+    "basis": "Pipeline capacity on Pan Ocean’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "pan-ocean-pipeline"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-09-30",
+  "description": "A crude oil pipeline from Amukpe to the Escravos area in Delta State, built by Pan Ocean as another way out besides the line to Forcados. Seplat Energy says that crude from its western assets goes through it to the Escravos terminal.",
+  "evidence": [
+    {
+      "source": "pan-ocean-pipeline",
+      "supports": "The pipeline, its purpose and its capacity"
+    },
+    {
+      "source": "seplat-western-assets",
+      "supports": "Crude from the western assets sent through the pipeline to the Escravos terminal",
+      "date": "2026-09-30",
+      "locator": "Export routes"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Positions of Amukpe and the Escravos airfield",
+      "locator": "Entry 2350008 and 13315949"
+    }
+  ],
+  "related": ["escravos-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

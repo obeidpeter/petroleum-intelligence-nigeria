@@ -1,0 +1,25 @@
+{
+  "id": "totalenergies-bonga",
+  "title": "Nigeria: TotalEnergies divests its non-operated interest in the Bonga field",
+  "shortLabel": "TotalEnergies on Bonga",
+  "publisher": "TotalEnergies",
+  "publisherId": "totalenergies",
+  "kind": "news",
+  "url": "https://totalenergies.com/newsroom/nigeria-totalenergies-divests-its-non-operated-interest-bonga-field/?lang=eng",
+  "published": "29 May 2025",
+  "publishedOn": "2025-05-29",
+  "geography": "Nigeria",
+  "gaps": "A company announcement from May 2025.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "The terms page at https://totalenergies.com/legal refused the request (HTTP 403), so this source is linked only.",
+    "attribution": "TotalEnergies",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

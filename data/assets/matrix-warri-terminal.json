@@ -1,0 +1,41 @@
+{
+  "id": "matrix-warri-terminal",
+  "name": "Matrix Warri terminal",
+  "aliases": [
+    "Matrix Energy Warri depot",
+    "Matrix Warri",
+    "Matrix depot Warri",
+    "Matrix jetty Warri",
+    "Matrix Energy terminal"
+  ],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Warri, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the port of Warri, because the company describes a jetty but gives no position. One mark stands for four storage facilities.",
+  "location": {
+    "source": "wikidata",
+    "method": "nearest-town"
+  },
+  "point": [5.73333, 5.51667],
+  "operator": "Matrix Energy",
+  "capacity": {
+    "value": 150,
+    "unit": "million litres",
+    "basis": "Storage for liquid products at four facilities together, on the company’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "matrix-storage"
+  },
+  "status": "not-stated",
+  "description": "Four storage facilities for petroleum products and cooking gas (LPG) in Warri, with a private jetty, run by Matrix Energy. The storage figure is for the four together and does not count the LPG tanks. The company page does not show how they are running today.",
+  "evidence": [
+    {
+      "source": "matrix-storage",
+      "supports": "The four facilities in Warri, the jetty, the products and the storage"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

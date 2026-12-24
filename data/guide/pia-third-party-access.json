@@ -1,0 +1,84 @@
+{
+  "id": "pia-third-party-access",
+  "guide": "petroleum-industry-act",
+  "order": 27,
+  "title": "Using someone else’s pipeline, depot or terminal",
+  "aliases": [
+    "third party access",
+    "someone else's pipeline",
+    "someone else's depot",
+    "another company's pipeline",
+    "another company's depot"
+  ],
+  "summary": "The Act lets others use spare capacity in some pipelines, terminals and other facilities that they do not own. The NMDPRA can mediate when the two sides disagree.",
+  "paragraphs": [
+    {
+      "text": "The Act uses two terms. Third party access is a legal duty on owners of certain facilities to let others use capacity that is not committed. Open access means that all users are treated without discrimination and the licence holder has no preferential right.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 318, “third party access” and “open access”"
+        }
+      ]
+    },
+    {
+      "text": "For gas, anyone who meets the terms of the network code can have processed gas carried through an open access pipeline or the transportation network. The code sets the standard terms for connection and use.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 161(1) and (2)"
+        }
+      ]
+    },
+    {
+      "text": "Open access covers capacity that is available and not already under contract. Users with similar characteristics must be treated alike. The user must also join the network code, where one applies.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 162(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 180(1)"
+        }
+      ]
+    },
+    {
+      "text": "For oil and petroleum products, a licensed supplier can use midstream facilities whose owners run them on their own account. The terms must be commercially viable and the price must reflect cost. Facilities set aside for national strategic stocks are exempt from open access.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 179(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 180(1)"
+        }
+      ]
+    },
+    {
+      "text": "The Authority may mediate in disputes over access to gas or liquids facilities.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 163"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 179(2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 180(2)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-gas-processing-and-transport",
+    "guide/pia-strategic-stocks",
+    "map/pipeline",
+    "map/terminal"
+  ],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "frsc-fleet-assessment",
+  "title": "Fleet safety certificate from FRSC: yearly assessment",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "Once a year",
+  "appliesTo": "Transport operators in FRSC’s fleet safety scheme (RTSSS)",
+  "task": "renew",
+  "certainty": "confirmed",
+  "text": "FRSC assesses each fleet once a year and sets the class of its certificate by the result. Its presentation on the scheme is from 2017 and names no day and no fee, so ask the FRSC office where you registered.",
+  "cites": [
+    {
+      "source": "frsc-rtsss",
+      "locator": "Slide “Certification of fleet operators”"
+    }
+  ],
+  "reviewedOn": "2026-12-24"
+}

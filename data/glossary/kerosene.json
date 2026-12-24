@@ -1,0 +1,26 @@
+{
+  "id": "kerosene",
+  "term": "Kerosene (DPK)",
+  "aliases": [
+    "DPK",
+    "kerosene",
+    "dual purpose kerosene",
+    "kero",
+    "household kerosene",
+    "HHK",
+    "paraffin"
+  ],
+  "category": "products",
+  "definition": "Kerosene is a fuel between petrol and diesel in weight, used in homes for cooking and lighting. NMDPRA rules call it DPK, short for dual purpose kerosene. The same type of oil is the base for jet fuel.",
+  "related": ["aviation-fuel", "diesel", "lpg-lng"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, DPK"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC groups 466, kerosenes, and 4669, other kerosene"
+    }
+  ]
+}

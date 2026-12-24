@@ -1,0 +1,21 @@
+{
+  "id": "month-on-month",
+  "term": "Month on month",
+  "aliases": ["mom", "m/m", "month-on-month", "month over month"],
+  "category": "data",
+  "definition": "The change from one month to the next, usually in percent: the later figure divided by the earlier one, minus one, times 100.",
+  "example": "Oil and condensate output rose 1.7% month on month in November 2026, from 1,687.71 to 1,716.74 kb/d.",
+  "related": ["year-on-year", "daily-average"],
+  "cites": [
+    {
+      "source": "eurostat-percentage-change"
+    },
+    {
+      "source": "oil",
+      "locator": "Page 2, national daily average"
+    },
+    {
+      "source": "nuprc-news-2026-07"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+.source {
+  overflow-wrap: anywhere;
+}
+.source-list {
+  border-top: 1px solid var(--ink);
+}
+.source-list li {
+  padding-block: 9px;
+  border-bottom: 1px solid var(--rule);
+}
+.source-list li:last-child {
+  border-bottom-color: var(--ink);
+}
+/* an inline link, so that the place in the document follows its last word */
+.source-list a {
+  padding-block: 4px;
+}
+.source-about {
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .source-list a {
+    padding-block: 13px;
+  }
+  .source:not(.source-of-many) > a {
+    padding-block: 14px;
+  }
+  /* Between other links, a finger would hit the one in the next line. */
+  .source.source-of-many > a {
+    padding-block: 4px;
+  }
+}

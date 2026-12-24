@@ -1,0 +1,27 @@
+{
+  "id": "jodi-oil-nigeria",
+  "title": "JODI-Oil World Database, Nigeria crude oil",
+  "shortLabel": "JODI-Oil Nigeria",
+  "publisher": "Joint Organisations Data Initiative",
+  "publisherId": "jodi",
+  "kind": "statistics",
+  "url": "https://www.jodidata.org/oil/database/data-downloads.aspx",
+  "published": "21 December 2026 (files last changed)",
+  "publishedOn": "2026-12-21",
+  "period": "January 2024 to October 2026",
+  "geography": "Nigeria",
+  "units": "Thousand barrels per day",
+  "method": "JODI has one file for each year, with every country. Only Nigeria’s crude oil production in thousand barrels a day is used. A table of this site gives its difference from the figure of NUPRC for each month. JODI takes the Nigerian figures from OPEC.",
+  "gaps": "Nothing after October 2026 was there on the day of checking. The figures for 2024 differ from NUPRC by up to 24.34 thousand barrels a day, and the cause was not found. Exports and stocks are marked as not assessed. Rows in thousand tonnes are converted from barrels and are not used.",
+  "frequency": "Monthly, on or around the 20th",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "stated",
+    "statement": "All such rights are reserved. [...] As a matter of standard practice, when using data from the JODI Oil or JODI Gas World Databases, please acknowledge the Joint Organizations Data Initiative (JODI) as the data source in any publication, presentation, or derivative work utilizing the data",
+    "termsUrl": "https://www.jodidata.org/terms-of-use.aspx",
+    "attribution": "Joint Organisations Data Initiative (JODI), JODI-Oil World Database",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

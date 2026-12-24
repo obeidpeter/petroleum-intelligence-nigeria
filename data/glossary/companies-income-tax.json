@@ -1,0 +1,19 @@
+{
+  "id": "companies-income-tax",
+  "term": "Companies income tax",
+  "aliases": ["CIT", "company income tax", "corporate income tax", "corporate tax"],
+  "category": "fiscal",
+  "definition": "Companies income tax is the tax on the profits of a company. The Nigeria Tax Act 2025 sets it at 30%, which the President may lower to 25% by order, and at 0% for a small company, which has turnover of at most ₦100,000,000 a year and fixed assets of at most ₦250,000,000.",
+  "related": [
+    "development-levy",
+    "hydrocarbon-tax",
+    "capital-allowance",
+    "tax-identification-number"
+  ],
+  "cites": [
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Sections 56 and 201"
+    }
+  ]
+}

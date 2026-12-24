@@ -1,0 +1,18 @@
+{
+  "id": "crude-stream",
+  "term": "Crude stream",
+  "aliases": ["crude grade", "crude blend", "export stream"],
+  "category": "products",
+  "definition": "Crude oil that is gathered, measured and sold as one named grade, sometimes with condensate blended in. The NUPRC table lists output by terminal or stream. These groups are not states, so they cannot show how much a state produces.",
+  "example": "NNPC announced Cawthorne as a new export grade in April 2026.",
+  "related": ["export-terminal", "bonny-light", "condensate"],
+  "cites": [
+    {
+      "source": "oil",
+      "locator": "Table by terminal and stream"
+    },
+    {
+      "source": "nnpc-cawthorne-crude"
+    }
+  ]
+}

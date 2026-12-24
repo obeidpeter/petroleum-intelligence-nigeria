@@ -1,0 +1,25 @@
+{
+  "id": "octane-number",
+  "term": "Octane number",
+  "aliases": [
+    "octane",
+    "octane rating",
+    "RON",
+    "research octane number",
+    "high octane",
+    "engine knock"
+  ],
+  "category": "products",
+  "definition": "The octane number shows how well petrol resists knock, the rattle heard when the fuel ignites too early in the engine. A higher number means more resistance. It does not mean more power in an engine that does not need it.",
+  "related": ["petrol", "blending", "naphtha"],
+  "cites": [
+    {
+      "source": "ftc-octane-facts",
+      "locator": "What are octane ratings?"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 4652, motor gasoline"
+    }
+  ]
+}

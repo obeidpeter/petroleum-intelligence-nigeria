@@ -1,0 +1,3 @@
+.legal-note > p + p {
+  margin-top: var(--s2);
+}

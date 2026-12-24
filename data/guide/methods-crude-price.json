@@ -1,0 +1,52 @@
+{
+  "id": "methods-crude-price",
+  "guide": "methods",
+  "order": 7,
+  "title": "Bonny Light crude price",
+  "summary": "Monthly prices from the Central Bank since January 2006, shown unaltered. Some months look doubtful.",
+  "paragraphs": [
+    {
+      "text": "The price is the monthly Bonny Light price in US dollars a barrel, as the Central Bank of Nigeria publishes it. From January 2006 to October 2026 no month is missing. The Central Bank does not explain on the page how the monthly price is worked out.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        }
+      ]
+    },
+    {
+      "text": "Up to October 2026, eleven months look doubtful, because the monthly price differs by more than US$2 from the average of the Central Bank’s own daily prices. They are October and December 2012, August 2013, October 2014, April 2015, February 2017, March, October and December 2018, October 2019, and December 2021. December 2022 also differs, but there one daily price looks wrong, so the month is not counted. Daily prices start in October 2009. Earlier months could not be tested, nor could seven with few or no daily prices: October and November 2009, May and June 2010, and May to July 2019.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        }
+      ]
+    },
+    {
+      "text": "The largest gap of these eleven is in December 2021: the monthly price is US$65.41 and the average of the daily prices is US$74.81. The rise in January 2022 may look larger than it was because of this.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        }
+      ]
+    },
+    {
+      "text": "The Central Bank’s terms do not allow its content to be changed. The site shows the printed price for these months and adds a note. It does not correct the figure.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        }
+      ]
+    },
+    {
+      "text": "The Central Bank’s economic report credits its crude prices to Refinitiv Eikon, a commercial data service.",
+      "cites": [
+        {
+          "source": "cbn-economic-report-2026-q2",
+          "locator": "Page 11 (page 16 of the PDF), Figure 8"
+        }
+      ]
+    }
+  ],
+  "related": ["explore/price-crude", "sources/cbn-crude-oil-price", "guide/methods-comparison"],
+  "reviewedOn": "2026-12-23"
+}

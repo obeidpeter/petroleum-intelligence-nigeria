@@ -1,0 +1,56 @@
+{
+  "id": "ailsa-craig-fso-okoro",
+  "name": "Ailsa Craig FSO (Okoro)",
+  "aliases": ["Ailsa Craig", "Ailsa Craig FSO", "Okoro terminal", "Okoro FSO", "Ex Ima Terminal"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off the eastern Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "The mark stands at the Okoro field, on the point of a vessel named Okoro Setu in open data from 2014. None of the listed sources gives the position of the Ailsa Craig. Amni describes the Ima field, whose terminal it is, as offshore Port Harcourt.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [7.81732, 4.43534],
+  "operator": "Amni International Petroleum Development Company",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A floating storage vessel of Amni International that stores and exports crude from the Okoro field and others. It is the offshore terminal of the Ima field, which stopped producing in 2019. NUPRC’s monthly output table lists the stream as Okoro (Ex Ima Terminal) and shows output for every month from January to November 2026. The record says upstream because Amni counts the terminal among the facilities of the Ima field, in its own leases at sea.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row OKORO (Ex Ima Terminal)"
+    },
+    {
+      "source": "woodmac-oml-112-117",
+      "supports": "The Ailsa Craig as the offshore terminal of the Ima field, the end of output from Ima in 2019, and the storage and export of crude from Okoro and others"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Okoro crude listed against Amni’s Ailsa Craig FSO",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 1"
+    },
+    {
+      "source": "amni-okoro-setu",
+      "supports": "The field in OML 112 offshore and Amni as operator"
+    },
+    {
+      "source": "amni-ima",
+      "supports": "An offshore terminal with a storage vessel, the Ima Terminal, at the Ima field in OML 112 and OML 117, and the place of the field, offshore Port Harcourt"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position of the vessel named OKORO SETU",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, OKORO SETU"
+    }
+  ],
+  "related": ["okoro"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

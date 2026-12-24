@@ -1,0 +1,46 @@
+{
+  "id": "okwok-terminal",
+  "name": "Okwok Terminal",
+  "aliases": ["Okwok FPSO", "Okwok oil terminal"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand east of the Ebok terminal, as the operator describes. None of the listed sources gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [8.34, 4.1],
+  "operator": "Oriental Energy Resources",
+  "capacity": {
+    "value": 40000,
+    "unit": "barrels per day",
+    "basis": "Design throughput of the planned vessel in a field plan filed in December 2017, on Oriental Energy’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "oriental-okwok"
+  },
+  "status": "planned",
+  "statusAsOf": "2025-12-31",
+  "description": "A planned export terminal for the Okwok field. Oriental Energy describes a moored floating production vessel that would pass treated crude to tankers. NUPRC lists the terminal among applications for an establishment order made in 2025.",
+  "evidence": [
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "Oriental Energy applied for the terminal establishment order in 2025",
+      "date": "2025-12-31",
+      "locator": "Section 2.5.5"
+    },
+    {
+      "source": "oriental-okwok",
+      "supports": "The planned floating production vessel, its design capacity and the field east of Ebok"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "OML 67, in shallow water south of Akwa Ibom State"
+    }
+  ],
+  "related": ["ebok-terminal", "okwok"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,46 @@
+{
+  "id": "escravos-odidi-pipeline",
+  "name": "Escravos–Odidi pipeline",
+  "aliases": ["EOP"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Escravos to Odidi, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. Odidi is placed at the oil field of that name in open data.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [5.33, 5.56],
+  "route": [
+    [5.18903, 5.61642],
+    [5.33, 5.56],
+    [5.4792, 5.52872]
+  ],
+  "status": "under-construction",
+  "statusAsOf": "2026-11-30",
+  "description": "A gas pipeline project between Escravos and Odidi in Delta State. NMDPRA listed it as still under construction in November 2026.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The project shown as incomplete in November 2026",
+      "date": "2026-11-30",
+      "locator": "Section G, major gas pipeline projects"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position of the Odidi field",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, ODIDI"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the Escravos airfield",
+      "locator": "Entry 13315949"
+    }
+  ],
+  "related": ["odidi-warri-expansion-pipeline", "escravos-lagos-pipeline-system"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

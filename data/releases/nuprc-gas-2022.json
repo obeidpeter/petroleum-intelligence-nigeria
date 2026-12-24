@@ -1,0 +1,13 @@
+{
+  "id": "nuprc-gas-2022",
+  "source": "nuprc-gas-production-status",
+  "title": "NUPRC gas production, January to December 2022",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/gas-production-status-report_2022_Production_data_excel_1781450455089.xlsx",
+  "sha256": "42b670b95cc7c252c0f1844c6f6fb7783ff1917293e536f71a5ff9c98cf2b494",
+  "bytes": 13634,
+  "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2022-01", "to": "2022-12" },
+  "extractor": "nuprc-gas",
+  "notes": "The year is the name of the worksheet. The table itself prints none. NUPRC also lists a PDF for 2022, which holds January to June 2024 and is not used."
+}

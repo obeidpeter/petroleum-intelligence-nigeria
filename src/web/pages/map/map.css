@@ -1,0 +1,607 @@
+/* The page of the map: the list, the map and the record beside each other. On a phone the map stands
+   above one of the three others, and a bar chooses which. Without scripts all of it stands below. */
+.map-notice {
+  padding-inline: var(--gutter);
+  font-size: var(--t-note);
+}
+.map {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 20rem minmax(0, 1fr) 21rem;
+  height: calc(100vh - 3.5rem - 1px);
+  min-height: 38rem;
+  border-bottom: 1px solid var(--rule);
+}
+.map-title {
+  padding: var(--s4) var(--s5) 0;
+  font-size: var(--t-figure);
+}
+.map-tabs {
+  display: none;
+}
+
+/* ---- the filters and the list ---- */
+.map-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-row: 2;
+  min-height: 0;
+  padding: var(--s2) 0 0 var(--s5);
+  overflow: hidden;
+}
+.map-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  padding-right: var(--s4);
+}
+.map-layers {
+  position: relative;
+  padding: var(--s2) var(--s4) 0 0;
+  margin-top: var(--s3);
+  border-top: 1px solid var(--rule);
+}
+.map-layers .field-check {
+  min-height: 1.875rem;
+}
+.map-layer-off {
+  color: var(--ink-2);
+  text-decoration: line-through;
+}
+.map-all {
+  position: absolute;
+  top: var(--s2);
+  right: var(--s4);
+  font-size: var(--t-note);
+}
+.map-layers .layer-shape-legend {
+  padding-top: 4px;
+  margin-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+.map-layers .layer-shape-legend li {
+  padding-block: 2px;
+}
+.map-submit {
+  padding: var(--s3) var(--s4) 0 0;
+}
+/* the page is not the place that this link is placed in, so it needs its own way to hide */
+.map-skip:not(:focus) {
+  clip-path: inset(100%);
+}
+.map-skip:focus {
+  top: auto;
+  right: var(--s4);
+  left: auto;
+}
+.map-list-head {
+  display: flex;
+  gap: var(--s3);
+  justify-content: space-between;
+  padding: var(--s3) var(--s4) var(--s2) 0;
+}
+.map-list-head > p {
+  font-weight: 600;
+}
+.map-list {
+  flex: 1;
+  min-height: 9rem;
+  overflow: auto;
+}
+.map-list .message-empty {
+  margin-right: var(--s4);
+}
+/* a link on a line of its own */
+.map-link > a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.map-table-link {
+  padding: var(--s3) var(--s4) var(--s4) 8px;
+}
+
+/* ---- the map ---- */
+.map-middle {
+  display: flex;
+  flex-direction: column;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  min-width: 0;
+  padding: var(--s2) var(--s4);
+  border-inline: 1px solid var(--rule);
+}
+.map-bar {
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 4px;
+  font-size: var(--t-note);
+}
+.map-bar > nav {
+  min-width: 0;
+}
+/* one line, whatever the name: the map keeps its size, and the record gives the name in full */
+.map-path {
+  display: flex;
+  white-space: nowrap;
+}
+.map-path > li {
+  flex: none;
+}
+.map-path > li:last-child {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: baseline;
+  min-width: 0;
+  font-weight: 600;
+}
+.map-path > li:last-child > [aria-current] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-path > li + li::before {
+  margin-inline: var(--s2);
+  color: var(--ink-2);
+  font-weight: 400;
+  content: '/';
+}
+.map-path a,
+.map-path [aria-current] {
+  display: inline-block;
+  padding-block: 4px;
+}
+.map-views {
+  display: flex;
+  flex: none;
+  gap: var(--s3);
+}
+.map-place {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---- the record ---- */
+.map-record {
+  grid-row: 1 / 3;
+  grid-column: 3;
+  min-width: 0;
+  padding: var(--s4) var(--s5);
+  overflow: auto;
+}
+.map-record > * + * {
+  margin-top: var(--s3);
+}
+.map-record-top {
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  justify-content: space-between;
+}
+.map-back {
+  display: none;
+}
+.map-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s3);
+}
+.map-links a {
+  display: inline-block;
+  padding-block: 2px;
+}
+.map-tally li {
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+.map-tally li > a {
+  padding-block: 6px;
+}
+.map-tally li > [aria-current] {
+  font-weight: 600;
+  text-decoration-color: var(--here);
+  text-decoration-thickness: 3px;
+}
+.map-tally .map-link {
+  margin-top: var(--s2);
+}
+/* A phone opens with the south, where most of the facilities are. */
+.map-path .map-on-phone {
+  display: none;
+}
+
+/* ---- below the map ---- */
+.map-below {
+  padding-top: var(--s5);
+}
+.map-about {
+  display: grid;
+  gap: var(--s5) var(--s6);
+}
+.map-table > p {
+  padding-block: var(--s4);
+}
+.map-table-kind {
+  display: block;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+@media (max-width: 44.999em) {
+  /* below the name, which stands beside a mark of 16 pixels */
+  .map-table tbody tr > td {
+    padding-left: 23px;
+  }
+}
+
+@media (min-width: 62.5em) {
+  .map-about {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 62.5em) and (max-width: 79.999em) {
+  .map {
+    grid-template-columns: 17rem minmax(0, 1fr) 17.5rem;
+  }
+  .map-title {
+    padding-left: var(--s4);
+  }
+  .map-side {
+    padding-left: var(--s4);
+  }
+  .map-record {
+    padding-inline: var(--s4);
+  }
+  .map-views {
+    display: none;
+  }
+}
+/* What can be pressed is as high as a finger. The title beside the button of the boxes is too. */
+@media (max-width: 62.499em), (pointer: coarse) {
+  .map-link > a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .map-path a,
+  .map-path [aria-current],
+  .map-tally li > a {
+    padding-block: 12px;
+  }
+  .map-links {
+    margin-block: -9px;
+  }
+  .map-links a {
+    padding-block: 11px;
+  }
+  .map-layers {
+    padding-top: 0;
+  }
+  .map-layers .field-label {
+    line-height: 2.75rem;
+  }
+  .map-all .button-text {
+    min-height: 2.75rem;
+  }
+  .map-all {
+    top: 0;
+  }
+}
+/* On a low screen the legend would leave no room for the list, so both scroll together. */
+@media (min-width: 62.5em) and (max-height: 50em) {
+  .map-side {
+    overflow: auto;
+  }
+  .map-list {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* ---- a phone or a tablet: one below the other ---- */
+@media (max-width: 62.499em) {
+  .map {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .map-middle {
+    order: -2;
+    padding: 0;
+    border: 0;
+  }
+  .map-bar {
+    padding: 0 var(--gutter);
+  }
+  .map-views {
+    display: none;
+  }
+  .map-path .map-on-phone {
+    display: inline;
+  }
+  .map-place {
+    flex: none;
+    height: 24rem;
+  }
+  .map-place .map-view-foot {
+    padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--rule);
+  }
+  .map-record {
+    order: -1;
+    padding: var(--s4) var(--gutter);
+    overflow: visible;
+  }
+  .map-title {
+    order: -3;
+    padding: var(--s3) var(--gutter) 0;
+  }
+  .map-side {
+    display: block;
+    padding: var(--s2) var(--gutter) 0;
+    overflow: visible;
+  }
+  .map-fields,
+  .map-layers,
+  .map-list-head {
+    padding-right: 0;
+  }
+  .map-layers {
+    padding-bottom: var(--s2);
+  }
+  html[data-script] [data-tab='layers'] > .map-side > .map-filters > .map-layers {
+    margin-top: 0;
+    border-top: 0;
+  }
+  .map-layers .field-check {
+    min-height: 2.75rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  .map-layers .layer-shape-legend {
+    border-top: 0;
+  }
+  .map-layers .layer-shape-legend li {
+    padding-block: 6px;
+  }
+  .map-all {
+    right: 0;
+  }
+  .map-list {
+    margin-inline: calc(-1 * var(--gutter));
+    overflow: visible;
+  }
+  .map-list .record-entry {
+    padding-inline: calc(var(--gutter) - 4px) var(--gutter);
+  }
+  .map-list .message-empty {
+    margin-inline: var(--gutter);
+  }
+  .map-table-link {
+    padding-inline: var(--gutter);
+  }
+}
+
+@media screen and (max-width: 62.499em) {
+  /* With scripts the page is as high as the screen, and the bar chooses what stands below the map. */
+  html[data-script] [data-island]:not([data-failed]) > .map {
+    display: grid;
+    grid-template-rows: minmax(18rem, 1fr) auto auto max(15rem, 42vh);
+    grid-template-columns: minmax(0, 1fr);
+    min-height: max(38rem, calc(100vh - 5.5rem - 1px));
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-middle {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map .map-place {
+    flex: 1;
+    height: auto;
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-tabs {
+    display: flex;
+    grid-row: 2;
+    border-bottom: 1px solid var(--rule);
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-side,
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-record {
+    grid-row: 4;
+    grid-column: 1;
+    overflow: auto;
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map .map-back {
+    display: inline;
+  }
+  /* The bar names the three parts, so the title is for screen readers. The map keeps one height. */
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* what the bar does not show */
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='record'] > .map-side,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='list'] > .map-record,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='list'] .map-layers,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] > .map-record,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-fields,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-skip,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-list-head,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-list {
+    display: none;
+  }
+}
+.map-tab {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding-inline: 4px;
+  text-align: center;
+}
+.map-tab:hover {
+  background: var(--wash);
+}
+.map-tab[aria-pressed='true'] {
+  box-shadow: inset 0 -3px 0 var(--here);
+  font-weight: 600;
+}
+.map-tab:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The buttons stand on the line above the map, where they cover no mark. A browser that does not
+   know :has() keeps them on the map. */
+@supports selector(:has(a)) {
+  @media screen and (max-width: 62.499em) {
+    .map-middle:has(.map-view-drawing) > .map-bar {
+      min-height: 2.75rem;
+      padding-block: 0;
+      padding-right: 9.25rem;
+    }
+    .map-place .map-view-area:has(> .map-view-drawing) {
+      overflow: visible;
+    }
+    .map-place .map-view-tools {
+      top: -2.75rem;
+      right: 0;
+      bottom: auto;
+      grid-auto-flow: column;
+      border-width: 0;
+    }
+    .map-place .map-view-tools button,
+    .map-place .map-view-tools button + button {
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+    }
+  }
+}
+
+/* a phone on its side: the map beside the others */
+@media screen and (min-width: 40em) and (max-width: 62.499em) and (max-height: 37.5em) {
+  html[data-script] [data-island]:not([data-failed]) > .map {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    height: calc(100vh - 5.5rem - 1px);
+    min-height: 19rem;
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-middle {
+    grid-row: 1 / 4;
+    border-right: 1px solid var(--rule);
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-tabs {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-side,
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-record {
+    grid-row: 3;
+    grid-column: 2;
+    min-height: 0;
+  }
+}
+
+/* The bar of a phone's browser comes and goes. The page takes the height that is always there. */
+@supports (height: 100svh) {
+  @media (min-width: 62.5em) {
+    .map {
+      height: calc(100svh - 3.5rem - 1px);
+    }
+  }
+  @media screen and (max-width: 62.499em) {
+    html[data-script] [data-island]:not([data-failed]) > .map {
+      grid-template-rows: minmax(18rem, 1fr) auto auto max(15rem, 42svh);
+      min-height: max(38rem, calc(100svh - 5.5rem - 1px));
+    }
+  }
+  @media screen and (min-width: 40em) and (max-width: 62.499em) and (max-height: 37.5em) {
+    html[data-script] [data-island]:not([data-failed]) > .map {
+      grid-template-rows: auto auto minmax(0, 1fr);
+      height: calc(100svh - 5.5rem - 1px);
+      min-height: 19rem;
+    }
+  }
+}
+
+/* on paper: the map, then the record or the counts, the legend, and the list when it is short */
+@media print {
+  .map {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    border: 0;
+  }
+  .map > * {
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .map-title {
+    order: -3;
+    padding: 4mm 0 2mm;
+  }
+  .map-middle {
+    display: block;
+    border: 0;
+  }
+  .map-bar {
+    padding-inline: 0;
+  }
+  .map-place {
+    height: auto;
+  }
+  /* Without a width of its own the map keeps its shape, so nothing shows beside its frame. */
+  .map-place .map-view-area > .map-view-picture,
+  .map-place .map-view-drawing {
+    width: auto;
+    max-width: 100%;
+    max-height: 120mm;
+  }
+  .map-place .map-view-foot {
+    padding: 2mm 0 0;
+    border: 0;
+  }
+  .map-side {
+    display: block;
+  }
+  .map-fields {
+    display: none;
+  }
+  .map-layers .field-check {
+    min-height: 0;
+    padding-block: 1mm;
+  }
+  .map-layers .field-check input {
+    display: none;
+  }
+  .map-layers {
+    columns: 2;
+    column-gap: 8mm;
+  }
+  .map-list {
+    margin: 0;
+    columns: 3;
+    column-gap: 8mm;
+  }
+  .map-list .record-entry {
+    padding: 1.2mm 0;
+    background: none;
+    box-shadow: none;
+  }
+  .map-list-head a,
+  .map-table-link,
+  .map-long .map-list,
+  .map-chosen .map-list,
+  .map-chosen .map-list-head,
+  .map-left-out {
+    display: none;
+  }
+  .map-long:not(.map-chosen) .map-left-out {
+    display: block;
+  }
+}

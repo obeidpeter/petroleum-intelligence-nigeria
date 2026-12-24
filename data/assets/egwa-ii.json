@@ -1,0 +1,36 @@
+{
+  "id": "egwa-ii",
+  "name": "Egwa-II field",
+  "aliases": ["Egwa II", "Egwa 2", "Egwa field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Warri South-West area, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Egwa field outline in open data from 2014. Egwa-II has no point of its own there.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [5.48307, 5.57629],
+  "operator": "NNPC Exploration and Production",
+  "status": "not-stated",
+  "description": "An oil field in OML 42, where NNPC Exploration and Production (NEPL) has an early production facility project. NUPRC’s annual report lists the project among those of 2025 but prints no phase for it, so it is not known whether the field produces.",
+  "evidence": [
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "The early production facility project for Egwa-II in OML 42, with no phase given",
+      "date": "2025-12-31",
+      "locator": "Table 31, item 6"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named EGWA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, EGWA"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

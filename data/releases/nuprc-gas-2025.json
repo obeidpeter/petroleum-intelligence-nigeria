@@ -1,0 +1,13 @@
+{
+  "id": "nuprc-gas-2025",
+  "source": "nuprc-gas-production-status",
+  "title": "NUPRC gas production, January to December 2025",
+  "fileUrl": "https://www.nuprc.gov.ng/upload/nuprc_reports/gas-production-status-report_2025_Production_data_pdf_1781450438062.pdf",
+  "sha256": "2c4474c9832e74588c9c28ffe380e3696074456fbff797425236ffb38a8e96ce",
+  "bytes": 685025,
+  "mediaType": "application/pdf",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2025-01", "to": "2025-12" },
+  "extractor": "nuprc-gas",
+  "notes": "Provisional: October to December 2025."
+}

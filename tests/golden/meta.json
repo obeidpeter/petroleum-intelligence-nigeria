@@ -1,0 +1,220 @@
+[
+  {
+    "id": "meta-001",
+    "question": "What can you do?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "help", "mentions": ["oil", "gas"] }
+  },
+  {
+    "id": "meta-002",
+    "question": "hello",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "help" }
+  },
+  {
+    "id": "meta-003",
+    "question": "Thanks",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "help" }
+  },
+  {
+    "id": "meta-004",
+    "question": "When was the data last updated?",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": "answer", "intent": "meta", "mentions": ["oil", "gas"] },
+    "note": "Give the check date (site.checkedOn) and the latest month of oil and of gas separately, because they differ."
+  },
+  {
+    "id": "meta-005",
+    "question": "Where can I find the sources for the oil data?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["oil"],
+      "mentions": ["NUPRC"]
+    },
+    "note": "A production figure is not an answer."
+  },
+  {
+    "id": "meta-006",
+    "question": "<script>alert(1)</script>",
+    "status": "active",
+    "origin": "audit",
+    "expect": { "kind": ["not_covered", "help"] },
+    "note": "Harmless text. No measure prompt. Two kinds are right: help, or not_covered. The text asks nothing."
+  },
+  {
+    "id": "meta-007",
+    "question": "What data do you cover?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "help"],
+      "mentions": ["oil and condensate", "domestic gas sales"]
+    },
+    "note": "Two kinds are right: the question is both a request for help and a question about coverage."
+  },
+  {
+    "id": "meta-008",
+    "question": "Good morning",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "help" }
+  },
+  {
+    "id": "meta-009",
+    "question": "how far",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "help" },
+    "note": "A Nigerian greeting, not a distance."
+  },
+  {
+    "id": "meta-010",
+    "question": "wetin you fit do?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "help" },
+    "note": "Light Pidgin for \"what can you do\"."
+  },
+  {
+    "id": "meta-011",
+    "question": "help",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "help" }
+  },
+  {
+    "id": "meta-012",
+    "question": "Hello, what was oil production in June?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }]
+    },
+    "note": "A greeting must not hide the question. Deliberate variant of points-001 with a greeting in front."
+  },
+  {
+    "id": "meta-013",
+    "question": "Where does your gas data come from?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["gas"],
+      "mentions": ["NUPRC"]
+    }
+  },
+  {
+    "id": "meta-014",
+    "question": "How often is the oil data published?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["oil"],
+      "mentions": ["monthly"]
+    },
+    "note": "Source frequency is Monthly."
+  },
+  {
+    "id": "meta-015",
+    "question": "What sources do you use?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "operation": ["list", "describe", "none"],
+      "mentions": ["NUPRC", "NMDPRA", "NBS"]
+    }
+  },
+  {
+    "id": "meta-016",
+    "question": "What is the latest month of gas data?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "series"],
+      "measures": ["gas"],
+      "periods": "latest"
+    },
+    "note": "The month is the answer."
+  },
+  {
+    "id": "meta-017",
+    "question": "Why does the gas data stop earlier than the oil data?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "meta", "cites": ["gas"] },
+    "note": "A question about release timing: the gas release lags the reporting month. Not an unanswerable cause question."
+  },
+  {
+    "id": "meta-018",
+    "question": "Who made the map boundaries?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["gis"],
+      "mentions": ["GRID3", "CC BY 4.0"]
+    }
+  },
+  {
+    "id": "meta-019",
+    "question": "Can I download the data?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": ["answer", "help"], "intent": "meta", "mentions": ["CSV"] },
+    "note": "\"Data download\" is a site question. Not a restricted request. Two kinds are right: an answer with the download link, or help that gives it."
+  },
+  {
+    "id": "meta-020",
+    "question": "How reliable are the oil figures?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "reconciliation"],
+      "cites": ["oil"],
+      "mentions": ["provisional"]
+    },
+    "note": "The source gaps say NUPRC labels the table provisional."
+  },
+  {
+    "id": "meta-021",
+    "question": "Who runs this website?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "entities": ["about-independence"],
+      "mentions": ["independent", "not an official publication"]
+    },
+    "note": "The about page says that the site is independent. It names no owner, and the reply must not suggest a government site."
+  },
+  {
+    "id": "meta-022",
+    "question": "What changed since the last update?",
+    "status": "pending",
+    "pendingOn": "history",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "meta" },
+    "note": "Needs release records and the changes page."
+  }
+]

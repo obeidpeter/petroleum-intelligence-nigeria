@@ -1,0 +1,24 @@
+{
+  "id": "nrs-overview",
+  "title": "Nigeria Revenue Service: overview",
+  "shortLabel": "NRS overview",
+  "publisher": "Nigeria Revenue Service",
+  "publisherId": "nrs",
+  "kind": "institutional",
+  "url": "https://www.nrs.gov.ng/who-we-are/overview",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "A summary by the agency. The Act that set up the agency was not read.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.nrs.gov.ng/who-we-are/overview, https://www.nrs.gov.ng/tax-laws/nigeria-tax-act-2025. Footer: \"© 2026 Nigeria Revenue Service (NRS). All rights reserved.\"",
+    "attribution": "Nigeria Revenue Service",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

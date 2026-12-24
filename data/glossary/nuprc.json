@@ -1,0 +1,17 @@
+{
+  "id": "nuprc",
+  "term": "Nigerian Upstream Petroleum Regulatory Commission",
+  "aliases": ["NUPRC", "upstream regulator"],
+  "category": "institutions",
+  "definition": "NUPRC is the regulator of upstream petroleum operations: exploration, development and production. The Petroleum Industry Act set it up and makes it responsible for technical and commercial regulation. It took over from the former Department of Petroleum Resources, which NMDPRA also succeeded for midstream and downstream work.",
+  "related": ["nmdpra", "dpr", "upstream", "petroleum-industry-act"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 4, 6 to 8, 312 and 313"
+    },
+    {
+      "source": "nuprc"
+    }
+  ]
+}

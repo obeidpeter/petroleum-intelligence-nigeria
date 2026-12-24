@@ -1,0 +1,48 @@
+{
+  "id": "otakikpo",
+  "name": "Otakikpo field",
+  "aliases": ["Otakikpo", "Otakpipo", "Otakikpo marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Andoni area, Rivers State",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Otakikpo field outline in open data from 2014. It is not a surveyed point. The export terminal there uses the same point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [7.47041, 4.47655],
+  "operator": "Green Energy International",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "An onshore oil field in Rivers State, operated by Green Energy International, which also has an export terminal there. NUPRC’s monthly output table spells the name Otakpipo and shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row OTAKPIPO"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 12"
+    },
+    {
+      "source": "ncdmb-nog-2025",
+      "supports": "The export terminal of Green Energy International at Otakikpo in Rivers State"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named OTAKIKPO",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, OTAKIKPO"
+    }
+  ],
+  "related": ["otakikpo-onshore-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

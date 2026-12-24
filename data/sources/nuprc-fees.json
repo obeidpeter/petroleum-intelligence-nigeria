@@ -1,0 +1,24 @@
+{
+  "id": "nuprc-fees",
+  "title": "NUPRC service permit fee schedule",
+  "shortLabel": "NUPRC service permit fees",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "fees",
+  "url": "https://ogisp.nuprc.gov.ng/Home/FeeSchedule",
+  "published": "23 December 2026 (web page, as read)",
+  "gaps": "Some fees on the portal are higher than in the service permit guidelines of NUPRC. This site shows those of the portal.",
+  "coverage": "Fees of service permits for upstream work, by category",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nuprc.gov.ng/, https://www.nuprc.gov.ng/privacy-policy, https://www.nuprc.gov.ng/sitemap.xml, https://www.nuprc.gov.ng/about/faq, https://www.nuprc.gov.ng/laws/licences, https://www.nuprc.gov.ng/reports/gas-production-status-report, https://ogisp.nuprc.gov.ng/, https://ogisp.nuprc.gov.ng/Home/FeeSchedule. The footer of the main site says only: \"© 2026 Nigerian Upstream Petroleum Regulatory Commission. All rights reserved.\"",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

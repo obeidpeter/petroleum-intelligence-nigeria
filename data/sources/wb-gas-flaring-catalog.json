@@ -1,0 +1,31 @@
+{
+  "id": "wb-gas-flaring-catalog",
+  "title": "Global Gas Flaring Database",
+  "shortLabel": "World Bank flaring data",
+  "publisher": "World Bank",
+  "publisherId": "world-bank",
+  "kind": "statistics",
+  "url": "https://datacatalog.worldbank.org/search/dataset/0037743/global-gas-flaring-database",
+  "published": "15 June 2022 (newest file, for 2021)",
+  "period": "2017 to 2021",
+  "geography": "World, with Nigeria",
+  "units": "Billion cubic metres",
+  "method": "Heat of flares seen by satellite, turned into volumes and scaled with country figures from the data company Cedigaz. Each file lists every flare in the world. This site adds up those in Nigeria.",
+  "gaps": "Stops at 2021. This site uses the files for 2020 and 2021. Those for 2017 to 2019 are in the catalogue and are not loaded here. Cloud hides some flares. The files give no field or operator names.",
+  "frequency": "One file for each year, until 2021",
+  "ended": true,
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "This dataset is licensed under Creative Commons Attribution 4.0",
+    "termsUrl": "https://datacatalog.worldbank.org/search/dataset/0037743/global-gas-flaring-database",
+    "licence": "CC BY 4.0",
+    "attribution": "The World Bank: Global Gas Flaring Database: Global Gas Flaring Reduction Partnership",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "nembe-crude-oil-export-terminal-ncoet-fso",
+  "name": "Nembe Crude Oil Export Terminal",
+  "aliases": ["NCOET", "Nembe terminal", "Nembe export terminal", "Nembe FSO", "Galilean 7"],
+  "layer": "terminal",
+  "sector": "Midstream",
+  "geography": "Offshore, off Brass, Bayelsa State",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand off Brass, because a 2023 report puts the vessel near the Brass terminal. None of the listed sources gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [6.45, 4.1],
+  "operator": "Aiteo Eastern Exploration and Production",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A floating storage and offloading vessel for Nembe crude from OML 29, which Aiteo operates in a joint venture with NNPC. NNPC announced the crude grade and the terminal in November 2023. NUPRC’s monthly output table shows output for every month from January to November 2026. The record says midstream because the vessel lies off the coast, while NNPC describes OML 29 as onshore.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row NEMBE"
+    },
+    {
+      "source": "nnpc-nembe-crude",
+      "supports": "The new terminal, its floating storage vessel, Aiteo as operator of OML 29, and OML 29 as an onshore lease"
+    },
+    {
+      "source": "gcaptain-nembe-fso",
+      "supports": "The vessel Galilean 7 off the coast, anchored near the Brass terminal"
+    },
+    {
+      "source": "nairametrics-terminals-2023",
+      "supports": "The Brass terminal in Bayelsa State"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Aiteo fields listed against Galilean 7 (Nembe crude)",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 43"
+    }
+  ],
+  "related": ["brass-river-oil-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,37 @@
+// Asks the assistant every question in the case files and prints how many answers are correct.
+//
+//   GOLDEN_ONLY=points,derived   asks only the questions in these files
+//   GOLDEN_INTENT=glossary       asks only the questions that belong to these intents
+//   GOLDEN_SHOW=all or points    also lists each wrong answer, or those of one file
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { loadCases } from './lib/cases.ts';
+import { readFacts } from './lib/facts.ts';
+import {
+  describeReport,
+  missedThresholds,
+  onlyCategories,
+  runCases,
+  type Thresholds,
+} from './lib/report.ts';
+import { loadAssistant } from './subject.ts';
+
+const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+const env = (name: string) => process.env[name] || undefined;
+
+const [files, intents] = [env('GOLDEN_ONLY'), env('GOLDEN_INTENT')];
+const only = files || intents ? { files, intents } : undefined;
+
+test('the assistant meets the golden thresholds', async () => {
+  const thresholds = JSON.parse(readFileSync(path('thresholds.json'), 'utf8')) as Record<
+    'all' | 'one-file',
+    Thresholds
+  >;
+  const categories = onlyCategories(loadCases(path('.')), only);
+  const report = runCases(categories, await loadAssistant(), readFacts(path('../../data')));
+  console.log(describeReport(report, env('GOLDEN_SHOW')));
+  assert.deepEqual(report.broken, [], 'cases that cannot be worked out from data/');
+  assert.deepEqual(missedThresholds(report, thresholds[only ? 'one-file' : 'all']), []);
+});

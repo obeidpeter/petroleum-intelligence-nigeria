@@ -1,0 +1,25 @@
+{
+  "id": "cac-fees",
+  "title": "CAC gazetted schedule of fees",
+  "shortLabel": "CAC schedule of fees",
+  "publisher": "Corporate Affairs Commission",
+  "publisherId": "cac",
+  "kind": "fees",
+  "url": "https://news.cac.gov.ng/wp-content/uploads/2025/06/New-Schedule-of-Fees-29th-May-2025.pdf#page=3",
+  "published": "29 May 2025",
+  "publishedOn": "2025-05-29",
+  "gaps": "Stamp duty and professional costs come on top. Charges can change, so check them with CAC before you pay.",
+  "coverage": "Fees for company filings, by service and by type of company",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.cac.gov.ng/, https://www.cac.gov.ng/foi-portal, https://news.cac.gov.ng/, https://news.cac.gov.ng/wp-content/uploads/2025/06/New-Schedule-of-Fees-29th-May-2025.pdf. Footers: \"© 2026 Powered by CAC Corporate Affairs Commission Nigeria\" and \"© Corporate Affairs Commission 2026\".",
+    "attribution": "Corporate Affairs Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

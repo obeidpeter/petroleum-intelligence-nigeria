@@ -1,0 +1,52 @@
+{
+  "id": "sea-eagle-fpso-ea",
+  "name": "Sea Eagle FPSO",
+  "aliases": ["Sea Eagle", "Sea Eagle terminal", "EA FPSO", "Sea Eagle (EA)"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, off Bayelsa State",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "Placed at the vessel named EA in open data from 2014. The nearest coast is that of Bayelsa. A second open source puts the terminal about 4 km away.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [5.35223, 4.80436],
+  "operator": "Renaissance Africa Energy",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A floating production, storage and offloading vessel at the EA field, run by Renaissance Africa Energy. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row SEA EAGLE (EA)"
+    },
+    {
+      "source": "renaissance-about",
+      "supports": "The Sea Eagle vessel among the facilities that Renaissance manages"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The Sea Eagle stream listed under the joint venture that Renaissance now runs",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 15"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position of the vessel named EA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, EA"
+    },
+    {
+      "source": "wikidata",
+      "supports": "A second position for the Sea Eagle terminal",
+      "locator": "Item Q111387542"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "exploration-well",
+  "term": "Exploration well",
+  "aliases": ["exploratory well", "wildcat", "wildcat well", "exploration wells"],
+  "category": "production",
+  "definition": "A well drilled to look for oil or gas in a separate field where none has been found before.",
+  "related": ["appraisal-well", "development-well", "drilling-rig"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "nsta-glossary",
+      "locator": "Exploration well"
+    }
+  ]
+}

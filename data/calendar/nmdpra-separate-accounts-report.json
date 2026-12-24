@@ -1,0 +1,18 @@
+{
+  "id": "nmdpra-separate-accounts-report",
+  "title": "Audited accounts of licensed activities to NMDPRA",
+  "kind": "filing",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "Midstream and downstream licence and permit holders",
+  "guide": ["pia-midstream-downstream-licences"],
+  "certainty": "confirmed",
+  "text": "Licence and permit holders keep separate accounts for each licensed activity and send NMDPRA the audited financial report for the year before.",
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 93"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

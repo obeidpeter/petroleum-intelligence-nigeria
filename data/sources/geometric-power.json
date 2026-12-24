@@ -1,0 +1,21 @@
+{
+  "id": "geometric-power",
+  "title": "Geometric Power: home page",
+  "shortLabel": "Geometric Power",
+  "publisher": "Geometric Power",
+  "publisherId": "geometric",
+  "kind": "reference",
+  "url": "https://geometricpower.com/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://geometricpower.com/. Footer: \"© 2026 Geometric Power. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Geometric Power",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

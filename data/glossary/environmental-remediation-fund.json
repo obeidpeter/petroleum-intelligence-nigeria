@@ -1,0 +1,18 @@
+{
+  "id": "environmental-remediation-fund",
+  "term": "Environmental remediation fund",
+  "aliases": ["remediation fund", "ERF", "upstream environmental remediation fund"],
+  "category": "safety",
+  "definition": "An environmental remediation fund pays to repair environmental damage when a licence or lease holder does not do it. The Petroleum Industry Act makes payment into it a condition for the grant of the licence or lease. Midstream and downstream licence holders then pay every year, whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a holder which area category the licence falls in, so a holder who has heard nothing can ask for that notice. NMDPRA’s regulations name 31 March in one place and 31 December in another, so ask NMDPRA which date applies. The amount depends on the size of the operations and the level of environmental risk. On land, NMDPRA’s regulations set US$32 to US$40 a day for each licence, plus small amounts based on yearly investment and capacity.",
+  "related": ["decommissioning-fund", "nosdra", "nuprc"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 103(1), (2) and (5)"
+    },
+    {
+      "source": "nmdpra-remediation-fund-regulations-2023",
+      "locator": "Regulations 5(1) and (3) and 6(1) and (3), and Schedule"
+    }
+  ]
+}

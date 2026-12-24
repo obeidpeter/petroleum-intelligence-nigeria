@@ -1,0 +1,24 @@
+{
+  "id": "nmdpra-fees",
+  "title": "NMDPRA service permit fee schedule",
+  "shortLabel": "NMDPRA service permit fees",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "fees",
+  "url": "https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule",
+  "published": "23 December 2026 (web page, as read)",
+  "gaps": "Fees of licences for facilities are not in it, nor the cost of preparing an application. The invoice of NMDPRA decides what a permit costs.",
+  "coverage": "Fees of service permits for midstream and downstream work, by category",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

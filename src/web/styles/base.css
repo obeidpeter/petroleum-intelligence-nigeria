@@ -1,0 +1,460 @@
+/* Base: reset, type, links, focus, tables, and the five layout primitives. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--s5);
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 var(--t-body)/1.5 var(--font);
+  overflow-wrap: break-word;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+fieldset,
+legend,
+table {
+  margin: 0;
+  padding: 0;
+}
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+ul,
+ol {
+  list-style: none;
+}
+h1 {
+  font-size: var(--t-h1);
+  line-height: 1.22;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+h2 {
+  font-size: var(--t-h2);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.004em;
+}
+h3 {
+  font-size: var(--t-body);
+  line-height: 1.4;
+  font-weight: 600;
+}
+b,
+strong {
+  font-weight: 600;
+}
+small,
+.note {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+.quiet {
+  color: var(--ink-2);
+}
+.lede {
+  font-size: var(--t-lede);
+  line-height: 1.5;
+  max-width: var(--measure);
+}
+.prose {
+  max-width: var(--measure);
+}
+.nowrap {
+  white-space: nowrap;
+}
+svg {
+  display: block;
+}
+svg text {
+  font-family: var(--font);
+}
+[hidden] {
+  display: none !important;
+}
+
+/* links are ink with a rule under them; the rule thickens, the colour never changes */
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+a:hover {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+a.plain {
+  text-decoration-color: transparent;
+}
+a.plain:hover {
+  text-decoration-color: currentColor;
+}
+
+/* focus: 3 px ink ring with a paper gap, on every surface */
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 1px;
+}
+main:focus,
+h1:focus,
+h2:focus,
+[tabindex='-1']:focus {
+  outline: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+button:disabled,
+input:disabled {
+  cursor: default;
+}
+
+/* tables: 1 px ink closes the head, hairlines part the rows */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+caption {
+  text-align: left;
+  font-size: var(--t-note);
+  color: var(--ink-2);
+  padding-bottom: var(--s2);
+}
+th,
+td {
+  padding: 10px var(--s4) 10px 0;
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+thead th {
+  font-size: var(--t-note);
+  line-height: 1.35;
+  color: var(--ink-2);
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--ink);
+  padding-top: 0;
+  padding-bottom: 6px;
+}
+tbody tr > * {
+  border-bottom: 1px solid var(--rule);
+}
+tbody tr:last-child > * {
+  border-bottom-color: var(--ink);
+}
+tbody th {
+  font-weight: 600;
+}
+/* Figures of one width stand below each other. In words they would draw hyphens far too wide. */
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+th small {
+  font-weight: 400;
+}
+/* links that stand alone in a cell are at least 24 px tall */
+th > a,
+td > a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  th > a,
+  td > a,
+  td > span:not(.source) > a {
+    display: inline-block;
+    min-width: 24px;
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+}
+
+/*
+ * An element with data-needs-script does something only when scripts run: a button that copies, or a
+ * control of an island. It is not there without scripts or after a failure, and keeps its place
+ * while the script of its island is on its way.
+ */
+html:not([data-script]) [data-needs-script],
+[data-island][data-failed] [data-needs-script] {
+  display: none;
+}
+html[data-script] [data-island]:not([data-ready]) [data-needs-script] {
+  visibility: hidden;
+}
+/* The other way round: the button of a form that the script answers without being asked. */
+html[data-script] [data-without-script]:not([data-failed] *) {
+  display: none;
+}
+/* the results of a live form stay where they are while newer ones are on their way */
+[data-live-stale] {
+  opacity: 0.6;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -80px;
+  z-index: 30;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+}
+.skip:focus {
+  top: 8px;
+}
+.print-only {
+  display: none;
+}
+
+/* 1. page: the outer column */
+.page {
+  width: 100%;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+/* a page that fills the window: only the lines of the site itself keep the gutter */
+.page-wide > p {
+  padding-inline: var(--gutter);
+}
+
+/* 2. row: the work on the left; its month, status, source and method in the margin */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.side {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+@media (min-width: 62.5em) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) var(--margin);
+    column-gap: 48px;
+  }
+  .row > .side {
+    border-left: 1px solid var(--rule);
+    padding-left: 24px;
+    margin-left: -24px;
+  }
+  .row > .body:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 3. section: a 2 px ink rule opens it. No boxes, no shadows */
+.sec {
+  border-top: 2px solid var(--ink);
+}
+.sec > * {
+  padding-block: var(--s4) var(--s6);
+}
+.sec > .side {
+  padding-top: 19px;
+}
+@media (max-width: 62.499em) {
+  .sec > .body:not(:last-child) {
+    padding-bottom: var(--s4);
+  }
+  .sec > .side {
+    padding-top: 0;
+  }
+}
+.sec-head {
+  margin-bottom: var(--s4);
+}
+.sec-head p {
+  max-width: var(--measure);
+  margin-top: var(--s1);
+}
+
+/* 4. flow: vertical rhythm */
+.flow > * + * {
+  margin-top: var(--s3);
+}
+.flow-l > * + * {
+  margin-top: var(--s5);
+}
+
+/* 5. cols: equal columns that part with a hairline and stack on phones */
+.cols {
+  display: grid;
+  gap: var(--s5);
+}
+@media (min-width: 45em) {
+  .cols {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .cols > * {
+    padding-inline: var(--s5);
+    border-left: 1px solid var(--rule);
+  }
+  .cols > :first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .cols > :last-child {
+    padding-right: 0;
+  }
+}
+
+.top.row > * {
+  padding-block: var(--s5);
+}
+.top:not(.row) {
+  padding-block: var(--s5);
+}
+@media (max-width: 62.499em) {
+  .top.row > .body:not(:last-child) {
+    padding-bottom: var(--s3);
+  }
+  .top.row > .side {
+    padding-top: 0;
+  }
+}
+.top h1 + p {
+  margin-top: var(--s3);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a {
+    transition: text-decoration-thickness 80ms;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+  }
+  .print-only {
+    display: block;
+  }
+  .no-print,
+  .skip,
+  [data-needs-script] {
+    display: none !important;
+  }
+  /* one column: the notes of a section follow it, side by side, so charts get the whole width */
+  .row {
+    display: block;
+  }
+  .row > .side {
+    border: 0;
+    margin: 0;
+    padding: 0 0 5mm;
+  }
+  .sec > *,
+  .top.row > * {
+    padding-block: 3mm 5mm;
+  }
+  /* a section may break; a row and a heading with its first lines stay whole */
+  tr,
+  li,
+  figure {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  thead,
+  caption,
+  .sec-head,
+  summary {
+    break-after: avoid;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 7.5pt;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+}
+/* the reader's own colours take the place of ours, so nothing depends on the theme of the page */
+@media (forced-colors: active) {
+  :root,
+  :root[data-theme='dark'],
+  :root:not([data-theme='light']) {
+    --paper: Canvas;
+    --wash: Canvas;
+    --rule: GrayText;
+    --edge: CanvasText;
+    --ink: CanvasText;
+    --ink-2: CanvasText;
+    --here: Highlight;
+    --here-wash: Canvas;
+    /* the shape tells the layers apart, and the mark at its end and in its key each line */
+    --production: CanvasText;
+    --gas: CanvasText;
+    --pipelines: CanvasText;
+    --fuels: CanvasText;
+    --power: CanvasText;
+    --line-1: CanvasText;
+    --line-2: LinkText;
+    --line-3: Highlight;
+    --line-4: VisitedText;
+    --line-5: CanvasText;
+    --line-6: LinkText;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+  /* A browser puts its own ground behind text, which would hide text in the colour of the page. */
+  .skip {
+    forced-color-adjust: none;
+  }
+}

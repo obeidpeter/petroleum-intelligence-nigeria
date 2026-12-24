@@ -1,0 +1,19 @@
+{
+  "id": "licensing-round-regulations-lapse",
+  "title": "Licensing Round Regulations 2026 lapse unless confirmed",
+  "kind": "licensing",
+  "date": "2027-12-07",
+  "deadline": "on",
+  "rule": "One year from 7 December 2026",
+  "appliesTo": "NUPRC and companies in later rounds",
+  "guide": ["licensing-round-changes", "pia-changes"],
+  "certainty": "expected",
+  "text": "The regulations took effect on 7 December 2026 and are valid for one year from that day, unless they are confirmed under the Act. This site worked out the end date from the start date.",
+  "cites": [
+    {
+      "source": "licensing-round-regulations-2026",
+      "locator": "Regulation 6"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

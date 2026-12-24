@@ -1,0 +1,18 @@
+{
+  "id": "host-trust-annual-report-to-settlor",
+  "title": "Host community trust: annual report to the settlor",
+  "kind": "filing",
+  "yearly": "03-31",
+  "deadline": "by",
+  "appliesTo": "Trustees of host community trusts",
+  "guide": ["pia-host-community-trusts"],
+  "certainty": "confirmed",
+  "text": "The Act says that the constitution of each trust must require its trustees to send the settlor an annual report, with audited accounts. The settlor is the company that set up the trust.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 235(1) and 255(c)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

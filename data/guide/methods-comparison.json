@@ -1,0 +1,99 @@
+{
+  "id": "methods-comparison",
+  "guide": "methods",
+  "order": 8,
+  "title": "Comparison with JODI and the Central Bank",
+  "aliases": ["JODI comparison"],
+  "summary": "Three sources agree closely on crude oil, but they are not independent of each other.",
+  "paragraphs": [
+    {
+      "text": "NUPRC’s crude oil figure, without condensate, is compared with two other published figures: the production column of the Central Bank and the Nigerian figure in the JODI oil database.",
+      "cites": [
+        {
+          "source": "oil"
+        },
+        {
+          "source": "cbn-crude-oil-price"
+        },
+        {
+          "source": "jodi-oil-nigeria"
+        }
+      ]
+    },
+    {
+      "text": "The Central Bank’s figure equals NUPRC’s, rounded to 0.01 million barrels a day, in every month from January 2024 to October 2026.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        },
+        {
+          "source": "nuprc-oil-2024",
+          "locator": "Page 2"
+        },
+        {
+          "source": "nuprc-oil-2025",
+          "locator": "Page 2"
+        },
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    },
+    {
+      "text": "JODI is within 0.5 kb/d of NUPRC in all 12 months of 2025 and in 9 of the first 10 months of 2026, but in only 4 of 12 months of 2024. The largest gap in these months is 24 kb/d, in July 2024. The cause was not found.",
+      "cites": [
+        {
+          "source": "jodi-oil-nigeria"
+        },
+        {
+          "source": "nuprc-oil-2024",
+          "locator": "Page 2"
+        },
+        {
+          "source": "nuprc-oil-2025",
+          "locator": "Page 2"
+        },
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    },
+    {
+      "text": "This does not prove that the figures are right. The Central Bank credits NUPRC for its production chart, and JODI takes the Nigerian figures from OPEC, to which Nigeria reports. Agreement shows that the same figures were passed on.",
+      "cites": [
+        {
+          "source": "cbn-economic-report-2026-q2",
+          "locator": "Page 18 (page 23 of the PDF), Figure 13"
+        },
+        {
+          "source": "jodi-oil-nigeria",
+          "locator": "Country notes (Excel file), note on Nigeria"
+        }
+      ]
+    },
+    {
+      "text": "The Central Bank’s table also has a column for exports. In every month from January 2006 to October 2026 it equals production less exactly 0.45 million barrels a day. It is not a measurement of exports, so this site does not show it.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        }
+      ]
+    },
+    {
+      "text": "The production column also changes its basis without a note. In every month of 2020 it is more than 200 kb/d above JODI’s crude oil figure, and in 11 months of 2021 it is within 4 kb/d. It is therefore not compared with crude oil for the years before 2021.",
+      "cites": [
+        {
+          "source": "cbn-crude-oil-price"
+        },
+        {
+          "source": "jodi-oil-nigeria",
+          "locator": "Files for 2020 and 2021"
+        }
+      ]
+    }
+  ],
+  "related": ["explore/crude", "guide/methods-oil", "guide/methods-crude-price"],
+  "reviewedOn": "2026-12-23"
+}

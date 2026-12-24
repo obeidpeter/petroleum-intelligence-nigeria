@@ -1,0 +1,40 @@
+{
+  "id": "tamara-tokoni-oyo",
+  "name": "Oyo Terminal (Tamara Tokoni)",
+  "aliases": ["Tamara Tokoni", "FPSO Tamara Tokoni", "Oyo FPSO", "Oyo oil terminal"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, in deep water off the western Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the west, at about the distance from shore that a report on the block gives. None of the listed sources gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.7, 5.1],
+  "operator": "General Hydrocarbons",
+  "status": "not-stated",
+  "description": "The offshore export point for the Oyo field, whose output NUPRC’s monthly table for 2026 gives only together with that of Obodo. The joint row shows no output from April to September 2026 and output again in October and November, so the present state of this terminal alone is not shown. General Hydrocarbons operates the field, which is not in Oyo State. NUPRC called the stream Tamara Tokoni in December 2024, and none of the listed sources confirms that a vessel of that name is there now.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "One row for Oyo and Obodo, with output from January to March and in October and November 2026, zero in April and nothing from May to September",
+      "date": "2026-11-30",
+      "locator": "Page 2, row OYO / OBODO"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "General Hydrocarbons and the Oyo field listed against Tamara Tokoni",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 18"
+    },
+    {
+      "source": "woodmac-oml-120",
+      "supports": "OML 120 in the western Niger Delta, developed with a leased floating production vessel"
+    }
+  ],
+  "related": ["oyo-field"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,24 @@
+{
+  "id": "cloud-pricing",
+  "title": "Supabase public pricing",
+  "shortLabel": "Supabase pricing",
+  "publisher": "Supabase",
+  "publisherId": "supabase",
+  "kind": "reference",
+  "url": "https://supabase.com/pricing",
+  "published": "23 December 2026 (web page, as read)",
+  "gaps": "These are list prices for one example. What a system costs depends on its design, its use and the exchange rate. The planning allowance on this site also covers onboarding and staff support.",
+  "coverage": "Prices of a hosted database service, in US dollars",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. The page https://supabase.com/terms covers customers of the service, not the reuse of published prices.",
+    "attribution": "Supabase",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "oil-prospecting-licence",
+  "term": "Oil prospecting licence",
+  "aliases": ["OPL", "OPLs", "oil prospecting license"],
+  "category": "licensing",
+  "definition": "An oil prospecting licence (OPL) is a prospecting title granted under the Petroleum Act, before the Petroleum Industry Act took effect. The holder could choose to convert it to a petroleum prospecting licence, and to petroleum mining leases for areas already being developed or producing, by 16 February 2023 at the latest. A licence that was not converted keeps its earlier terms until it ends.",
+  "related": ["petroleum-prospecting-licence", "oil-mining-lease", "conversion"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 92, 93(7), 311(2) and 318"
+    },
+    {
+      "source": "nuprc-conversion-regulations-2022",
+      "locator": "Regulation 16(1)"
+    }
+  ]
+}

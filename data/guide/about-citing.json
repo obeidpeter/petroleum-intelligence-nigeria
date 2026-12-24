@@ -1,0 +1,32 @@
+{
+  "id": "about-citing",
+  "guide": "about",
+  "order": 6,
+  "title": "How to cite this site",
+  "aliases": ["cite this site", "cite the site", "cite your site"],
+  "summary": "Name the publisher first, then this site and the day you opened the page.",
+  "paragraphs": [
+    {
+      "text": "The figures are the publisher’s, so name the publisher and the document first. Then name this site and the day you opened the page.",
+      "cites": []
+    },
+    {
+      "text": "For example: Nigerian Upstream Petroleum Regulatory Commission, national oil production table, January to November 2026, as shown by Petroleum Intelligence Nigeria, opened on 23 December 2026.",
+      "cites": [
+        {
+          "source": "oil"
+        }
+      ]
+    },
+    {
+      "text": "Give the month and the status with the figure, because provisional figures can change. The data catalogue has a citation for each dataset.",
+      "cites": []
+    },
+    {
+      "text": "For a formal report, open the publisher’s document and cite it directly.",
+      "cites": []
+    }
+  ],
+  "related": ["catalogue", "sources", "guide/methods-statuses"],
+  "reviewedOn": "2026-12-23"
+}

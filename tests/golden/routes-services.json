@@ -1,0 +1,252 @@
+[
+  {
+    "id": "routes-services-001",
+    "question": "How do I register as a contractor to oil companies?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["upstream-service-company"],
+      "mentions": ["NUPRC", "NOGIC JQS"]
+    },
+    "note": "The service company route, with both regulators and NOGIC JQS."
+  },
+  {
+    "id": "routes-services-002",
+    "question": "i want to supply valves and safety boots to shell, wetin i need",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["upstream-service-company"],
+      "mentions": ["NUPRC"]
+    },
+    "note": "Supplying goods to an operator. Must not read \"shell\" as a request for Shell data."
+  },
+  {
+    "id": "routes-services-003",
+    "question": "How much is NUPRC major category permit?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "fees/nuprc-service-permits",
+          "path": "rows.2.amount"
+        },
+        {
+          "fn": "data",
+          "file": "fees/nuprc-service-permits",
+          "path": "rows.3.amount"
+        }
+      ],
+      "cites": ["nuprc-fees"],
+      "mentions": ["Major"]
+    },
+    "note": "Rows 2 and 3 of the table are the Major fee and service charge. The answer may add them if it shows both parts."
+  },
+  {
+    "id": "routes-services-004",
+    "question": "NMDPRA specialised permit fee",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "values": [
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.4.amount" },
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.5.amount" }
+      ],
+      "cites": ["nmdpra-fees-regulations-2024"]
+    },
+    "note": "Rows 4 and 5 of the table are the Specialised fee and service charge."
+  },
+  {
+    "id": "routes-services-005",
+    "question": "Do I need both OGISP and MDOGISP?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "entities": ["upstream-service-company"],
+      "mentions": ["NUPRC", "NMDPRA"]
+    },
+    "note": "One permit for each side of the industry."
+  },
+  {
+    "id": "routes-services-006",
+    "question": "Do I get my NUPRC permit before or after NOGIC JQS?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "cites": ["nogic-jqs-service-companies"],
+      "mentions": ["permit", "NOGIC JQS"]
+    },
+    "note": "JQS registration asks for the permit, so the permit comes first."
+  },
+  {
+    "id": "routes-services-007",
+    "question": "How much does it cost to register on NOGIC JQS?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "cites": ["ncdmb-sla-2026"],
+      "mentions": ["no fee"]
+    },
+    "note": "The NCDMB service charter prints \"No Fees\"."
+  },
+  {
+    "id": "routes-services-008",
+    "question": "Can I use my business name to get an oil and gas service permit?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "cites": ["nuprc-service"],
+      "mentions": ["business name", "Specialised"]
+    },
+    "note": "The guides limit business names, and the Specialised category does not accept them."
+  },
+  {
+    "id": "routes-services-009",
+    "question": "how to start tank calibration business in nigeria",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["inspection-and-calibration"],
+      "notEntities": ["oilfield-equipment-maintenance"],
+      "mentions": ["calibration"]
+    },
+    "note": "The inspection and calibration route."
+  },
+  {
+    "id": "routes-services-010",
+    "question": "Which permit for calibaration of filling station tanks?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["inspection-and-calibration"],
+      "cites": ["nmdpra-service"],
+      "mentions": ["NMDPRA", "Major"]
+    },
+    "note": "Misspelt on purpose. NMDPRA regulates filling stations, and its PDF guide lists their tanks as Major."
+  },
+  {
+    "id": "routes-services-011",
+    "question": "Is NDT major or specialised category?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "entities": ["inspection-and-calibration"],
+      "cites": ["nuprc-service", "nmdpra-service"],
+      "mentions": ["Specialised", "Major"]
+    },
+    "note": "NUPRC lists non-destructive testing as Specialised. The NMDPRA PDF guide lists it in both Major and Specialised."
+  },
+  {
+    "id": "routes-services-012",
+    "question": "Can I lease equipment and still get NCEC?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator"],
+      "cites": ["ncdmb-equipment-certificate"],
+      "mentions": ["owned"]
+    },
+    "note": "The guidance notes accept only equipment that the applicant owns."
+  },
+  {
+    "id": "routes-services-013",
+    "question": "What permits do I need for pump repair, in order?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["oilfield-equipment-maintenance"],
+      "cites": ["nuprc-service"],
+      "mentions": ["COREN", "NOGIC JQS", "Specialised"]
+    },
+    "note": "The maintenance route has a permit order. General mechanical maintenance is Major, but NUPRC lists LP and HP pumps as Specialised."
+  },
+  {
+    "id": "routes-services-014",
+    "question": "Which oil companies are looking for suppliers right now?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered"
+    },
+    "note": "The site does not hold tenders or buyers. Linking the service company route is right."
+  },
+  {
+    "id": "routes-services-015",
+    "question": "How much profit does a calibration company make in a year?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "profitability"
+    },
+    "note": "No profit figures are held. The route may be linked."
+  },
+  {
+    "id": "routes-services-016",
+    "question": "How much is a master meter for calibration?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["not_covered", "answer"],
+      "avoids": ["312,500", "250,000"]
+    },
+    "note": "The route names reference equipment as a quote. No price may be invented, and permit fees are not the answer."
+  },
+  {
+    "id": "routes-services-017",
+    "question": "We want to calibrate tanks at a depot and at a flow station. Is that one permit or two?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content", "glossary"],
+      "cites": ["nuprc-service"],
+      "mentions": ["NUPRC", "NMDPRA"]
+    },
+    "note": "Two regulators: NMDPRA for the depot and NUPRC for the flow station. Each has its own service permit. The route or the glossary entry for the service permit may answer."
+  },
+  {
+    "id": "routes-services-018",
+    "question": "Major category permit from NUPRC and from NMDPRA, how much for the two?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "values": [
+        { "fn": "data", "file": "fees/nuprc-service-permits", "path": "rows.2.amount" },
+        { "fn": "data", "file": "fees/nmdpra-service-permits", "path": "rows.2.amount" }
+      ],
+      "cites": ["nuprc-fees", "nmdpra-fees-regulations-2024"],
+      "mentions": ["NUPRC", "NMDPRA", "Major"]
+    },
+    "note": "Both permits are needed by a company that works on both sides, so here the fees may be added, if each is shown. The service charges are rows of their own."
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "id": "nnpc-escravos-lagos-breach",
+  "title": "Breach on Escravos–Lagos Pipeline: Update",
+  "shortLabel": "NNPC pipeline breach update",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "news",
+  "url": "https://nnpcgroup.com/insights/press-release-breach-on-escravos-lagos-pipeline-update",
+  "published": "14 December 2025",
+  "publishedOn": "2025-12-14",
+  "geography": "Delta State",
+  "gaps": "A company announcement made while the line was being repaired.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

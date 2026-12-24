@@ -1,0 +1,23 @@
+{
+  "id": "upstream",
+  "term": "Upstream",
+  "aliases": [
+    "upstream sector",
+    "upstream petroleum operations",
+    "exploration and production",
+    "E&P"
+  ],
+  "category": "business",
+  "definition": "Upstream is the exploration, development and production of oil and gas, up to the point where the output is measured. NUPRC regulates it.",
+  "example": "Drilling a well and running a flow station are upstream.",
+  "related": ["midstream", "downstream", "nuprc"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 4 and 318, upstream petroleum operations"
+    },
+    {
+      "source": "nuprc"
+    }
+  ]
+}

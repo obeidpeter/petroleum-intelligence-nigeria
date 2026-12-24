@@ -1,0 +1,49 @@
+{
+  "id": "anyala-madu",
+  "name": "Anyala and Madu fields",
+  "aliases": ["Anyala", "Madu", "Anyala-Madu", "Anyala field", "Madu field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off Bayelsa State",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand beside the mark of the Abigail-Joseph vessel, which is also placed by hand. No open source gives the position of the fields.",
+  "location": {
+    "method": "region"
+  },
+  "point": [5.8, 4.1],
+  "operator": "FIRST Exploration and Petroleum Development Company",
+  "status": "operating",
+  "statusAsOf": "2026-10-31",
+  "description": "Two offshore oil fields operated by FIRST E&P, which share a floating production vessel, the Abigail-Joseph. NUPRC’s monthly output table shows output from January to October 2026 and gives none for November.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to October 2026, and none for November",
+      "date": "2026-10-31",
+      "locator": "Page 2, row ANYALA MADU (CJ Blend)"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "FIRST E&P as operator of the Anyala field",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 48"
+    },
+    {
+      "source": "nnpc-awoba",
+      "supports": "The start of production at Madu by the venture of NNPC and FIRST E&P"
+    },
+    {
+      "source": "yinson-nigeria-contracts",
+      "supports": "The floating production vessel Abigail-Joseph for both fields"
+    },
+    {
+      "source": "offshore-technology-anyala-madu",
+      "supports": "The fields in shallow water off Bayelsa State"
+    }
+  ],
+  "related": ["fpso-abigail-joseph-anyala-madu"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

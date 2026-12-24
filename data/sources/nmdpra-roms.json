@@ -1,0 +1,25 @@
+{
+  "id": "nmdpra-roms",
+  "title": "Retail Outlet Monitoring System (ROMS)",
+  "shortLabel": "NMDPRA retail outlet portal",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "guidance",
+  "url": "https://roms.nmdpra.gov.ng/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "An account is needed to see the application forms. The portal’s help and terms pages returned an error on the day of the check, so its list of documents was not read.",
+  "coverage": "Where to apply for, renew and manage the licences of a filling station",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://roms.nmdpra.gov.ng/, https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "all": {
+    "minimumCases": 892,
+    "minimumAccuracy": 0.998,
+    "maximumSilentWrong": 0
+  },
+  "one-file": {
+    "minimumCases": 1,
+    "minimumAccuracy": 0.95,
+    "maximumSilentWrong": 0
+  }
+}

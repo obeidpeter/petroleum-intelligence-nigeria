@@ -1,0 +1,33 @@
+{
+  "id": "people",
+  "label": "People and office holders",
+  "aliases": [
+    "who is the minister",
+    "petroleum minister",
+    "head of NUPRC",
+    "head of NNPC",
+    "chief executive",
+    "CEO",
+    "GCEO",
+    "GMD",
+    "commission chief executive",
+    "board members",
+    "president of Nigeria",
+    "managing director",
+    "permanent secretary",
+    "director general",
+    "NNPC boss",
+    "spokesperson"
+  ],
+  "reason": "The site does not record who holds an office. Each organisation’s website does.",
+  "nearest": [
+    {
+      "label": "Organisations and their websites",
+      "to": "sources"
+    },
+    {
+      "label": "What the Act says about the Minister",
+      "to": "guide/pia-minister"
+    }
+  ]
+}

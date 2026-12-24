@@ -1,0 +1,21 @@
+{
+  "id": "ndphc-sapele",
+  "title": "NDPHC: Sapele Power Plant",
+  "shortLabel": "NDPHC Sapele plant",
+  "publisher": "Niger Delta Power Holding Company",
+  "publisherId": "ndphc",
+  "kind": "reference",
+  "url": "https://ndphc.net/sapele",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "No date on the capacity figure. It does not show current output.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://ndphc.net/ and https://ndphc.net/sapele. The footer prints \"Terms of Use\" with a link that goes nowhere.",
+    "attribution": "Niger Delta Power Holding Company",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

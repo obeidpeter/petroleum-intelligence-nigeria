@@ -1,0 +1,21 @@
+{
+  "id": "eterna-storage",
+  "title": "Eterna Plc: petroleum storage terminals",
+  "shortLabel": "Eterna storage",
+  "publisher": "Eterna Plc",
+  "publisherId": "eterna",
+  "kind": "reference",
+  "url": "https://eternaplc.com/our-business/petroleum-storage-terminals-2/",
+  "published": "4 May 2018 (first published, by the page data)",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date to readers. This one is from the data behind it. Any capacity on the page is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://eternaplc.com/our-business/petroleum-storage-terminals-2/. Footer: \"©2026 Eterna Plc. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Eterna Plc",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

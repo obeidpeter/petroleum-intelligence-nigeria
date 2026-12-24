@@ -1,0 +1,31 @@
+{
+  "id": "licence-holders",
+  "label": "Who holds or operates a licence",
+  "aliases": [
+    "who holds the licence",
+    "who owns the licence",
+    "who owns the block",
+    "licence holder",
+    "lease holder",
+    "block owner",
+    "oil block owners",
+    "list of operators",
+    "owner of the OML",
+    "list of oil blocks",
+    "list of block owners",
+    "list of marginal fields",
+    "marginal field owners",
+    "companies with oil blocks"
+  ],
+  "reason": "The regulator’s register of licences is linked, not copied. The site shows counts by type, terrain, contract type and expiry date. Some map records name an operator, with a source.",
+  "nearest": [
+    {
+      "label": "NUPRC register of licences and leases",
+      "to": "sources/nuprc-concession-situation-report"
+    },
+    {
+      "label": "Fields on the map",
+      "to": "map/field"
+    }
+  ]
+}

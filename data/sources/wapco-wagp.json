@@ -1,0 +1,22 @@
+{
+  "id": "wapco-wagp",
+  "title": "West African Gas Pipeline",
+  "shortLabel": "West African Gas Pipeline",
+  "publisher": "West African Gas Pipeline Company Limited (WAPCo)",
+  "publisherId": "wapco",
+  "kind": "reference",
+  "url": "https://www.wagpco.com/wagp/",
+  "published": "8 October 2018 (first published, by the page data)",
+  "geography": "Nigeria",
+  "gaps": "A company page. Figures on it are not repeated here.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "You are specifically restricted from all of the following: publishing any Website material in any other media",
+    "termsUrl": "https://www.wagpco.com/terms/",
+    "attribution": "West African Gas Pipeline Company Limited (WAPCo)",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

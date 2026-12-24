@@ -1,0 +1,24 @@
+{
+  "id": "emergency",
+  "label": "A gas leak, a fire or another emergency",
+  "aliases": [
+    "gas is leaking",
+    "leaking cylinder",
+    "gas leak in my house",
+    "smell of gas",
+    "tanker on fire",
+    "fire at a filling station",
+    "gas explosion"
+  ],
+  "reason": "Keep everyone and every flame away, and call the emergency services. This site is not an emergency service. Anyone who has swallowed fuel or breathed in gas needs medical help at once. An oil spill can also be reported to the spill agency, NOSDRA, on its website.",
+  "nearest": [
+    {
+      "label": "Your rights as a fuel or gas customer",
+      "to": "guide/pia-consumer-protection"
+    },
+    {
+      "label": "Report an oil spill to NOSDRA",
+      "to": "sources/nosdra-oil-spill-monitor"
+    }
+  ]
+}

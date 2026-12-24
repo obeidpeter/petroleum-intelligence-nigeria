@@ -1,0 +1,34 @@
+{
+  "id": "profitability",
+  "label": "Profit and returns",
+  "aliases": [
+    "profit",
+    "profitable",
+    "profitability",
+    "profit margin",
+    "lucrative",
+    "viable",
+    "ROI",
+    "return on investment",
+    "payback",
+    "break even",
+    "how much can I make",
+    "worth it",
+    "better business",
+    "better investment",
+    "best business",
+    "most money",
+    "my gain"
+  ],
+  "reason": "The business routes give permits, fees and costs. They hold no figures on sales, margins or profit.",
+  "nearest": [
+    {
+      "label": "Business routes",
+      "to": "business"
+    },
+    {
+      "label": "How costs are worked out",
+      "to": "guide/methods-business-routes"
+    }
+  ]
+}

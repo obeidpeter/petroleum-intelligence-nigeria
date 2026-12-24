@@ -1,0 +1,14 @@
+{
+  "id": "production-sharing-contract",
+  "term": "Production sharing contract",
+  "aliases": ["PSC", "PSCs", "production sharing agreement"],
+  "category": "licensing",
+  "definition": "A production sharing contract (PSC) is a contract in which the company that takes the financial risk recovers its costs from a share of the petroleum produced. The petroleum left after royalty and costs is shared as profit oil.",
+  "related": ["cost-oil", "profit-oil", "service-contract", "nnpc"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 64(b), 85(2)(a) and 318; Seventh Schedule, paragraph 14"
+    }
+  ]
+}

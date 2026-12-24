@@ -1,0 +1,21 @@
+{
+  "id": "renaissance-about",
+  "title": "Renaissance Africa Energy: about us",
+  "shortLabel": "Renaissance profile",
+  "publisher": "Renaissance Africa Energy Company Limited",
+  "publisherId": "renaissance",
+  "kind": "reference",
+  "url": "https://renaissanceafrica.com/about",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://renaissanceafrica.com/about. Footer: \"© 2026 Renaissance Africa Energy Company Limited. All rights reserved\". The footer links \"Terms\" at https://renaissanceafrica.com/terms, but that page returns HTTP 404.",
+    "attribution": "Renaissance Africa Energy Company Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

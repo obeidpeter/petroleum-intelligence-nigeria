@@ -1,0 +1,59 @@
+{
+  "id": "methods-map",
+  "guide": "methods",
+  "order": 12,
+  "title": "Map records",
+  "aliases": ["map positions", "accuracy of the map"],
+  "summary": "What a record needs, how exact a position is, and what a status means.",
+  "paragraphs": [
+    {
+      "text": "A facility or field is on the map when a published source supports its name and its general location. The map is not a full list. If something is absent, that says nothing about whether it exists.",
+      "cites": []
+    },
+    {
+      "text": "Each record says how exact its position is. “Site” is a point for the facility itself, stated by a source or taken from open data. “Locality” is the nearest town or area. “Region” is a mark placed in a wider area, often at sea. “Corridor” is a line that links places along a pipeline, and not its surveyed route.",
+      "cites": []
+    },
+    {
+      "text": "Positions come from open data sets such as GeoNames, Wikidata and an extract of the OGIM database, or are placed by hand from a description. No position is good enough for navigation, digging or a land search.",
+      "cites": [
+        {
+          "source": "geonames-ng"
+        },
+        {
+          "source": "wikidata"
+        },
+        {
+          "source": "nowri-ogim-subset"
+        }
+      ]
+    },
+    {
+      "text": "A record says “operating” only when a source from 2025 or later reports output, deliveries or service. When the sources are older or unclear, the status is “not stated”. That does not mean closed.",
+      "cites": []
+    },
+    {
+      "text": "A capacity is shown only when the operator, the project or a public body states it on an open page, and the record says whose figure it is. It is what the facility is designed to handle, not what it produces.",
+      "cites": []
+    },
+    {
+      "text": "The sector follows the definitions in section 318 of the Petroleum Industry Act. Refineries, crude oil pipelines and export terminals are midstream there, although people often call refineries downstream. A vessel that stores crude oil inside a licence area is upstream. “Power” is this site’s own label for power stations.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 318"
+        }
+      ]
+    },
+    {
+      "text": "The state boundaries are simplified from GRID3 data in geoBoundaries, for 2022. They are for reference and settle no boundary question.",
+      "cites": [
+        {
+          "source": "gis"
+        }
+      ]
+    }
+  ],
+  "related": ["map", "states", "sources/gis"],
+  "reviewedOn": "2026-12-23"
+}

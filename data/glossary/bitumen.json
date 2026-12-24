@@ -1,0 +1,18 @@
+{
+  "id": "bitumen",
+  "term": "Bitumen",
+  "aliases": ["bitumen", "asphalt"],
+  "category": "products",
+  "definition": "Bitumen is the thick black material left after crude oil is distilled, used mainly to surface roads and to waterproof roofs. It also occurs naturally in the ground. The Petroleum Industry Act leaves natural bitumen out of its meaning of petroleum.",
+  "related": ["crude-distillation", "fuel-oil"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 4695, bitumen"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, petroleum"
+    }
+  ]
+}

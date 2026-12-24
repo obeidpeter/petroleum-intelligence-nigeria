@@ -1,0 +1,139 @@
+{
+  "id": "licensing-round-eligibility",
+  "guide": "licensing-round",
+  "order": 3,
+  "title": "Who may bid",
+  "aliases": ["who can bid"],
+  "summary": "Nigerian and foreign companies may apply, alone or in a consortium. The guidelines set minimum committed funding of US$20 million to US$200 million, by category. Two other NUPRC documents ask for more for shallow water and onshore blocks.",
+  "paragraphs": [
+    {
+      "text": "A company registered in Nigeria or abroad may apply. The licence itself can be granted only to a company incorporated in Nigeria, so a foreign winner has to set up a wholly owned Nigerian subsidiary first.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 6.1 and 6.4"
+        }
+      ]
+    },
+    {
+      "text": "Companies may apply as a consortium of at least two members. They name a lead member and an operator, and the operator holds at least 30% of the consortium. The operator has to meet the technical, health, safety and environmental criteria, and every member the legal ones. Any one member that meets the financial requirement by itself is enough.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 6.3, 12.1(d) and 12.3(h)"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents do not agree on the liability of the members of a consortium. The guidelines, a file of 17 December 2026, make the members jointly and severally liable, so that each of them can be held to the whole obligation. The explanatory notes, a file of 16 December 2026, list changes to the guidelines and call this the old rule. Under the changed one each member is liable only in proportion to its share in the licence. Ask NUPRC before you form a consortium.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 6.3(i) and 25.2"
+        },
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Item 1"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents do not agree on the committed funding that an applicant has to show. The guidelines, a file of 17 December 2026, say at least US$200 million for category A (deep offshore), US$75 million for B (shallow water), US$50 million for C (onshore) and US$20 million for D (frontier). The prequalification criteria on the portal, a file of 22 December 2026, say US$85 million for B and US$70 million for C, and the same for A and D. The explanatory notes also give the higher amounts. Plan for the higher amount, because it meets the minimum in all three documents. Before you apply, ask NUPRC which amount counts.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.3(d)"
+        },
+        {
+          "source": "nuprc-prequalification-criteria-2026",
+          "locator": "Section C.1"
+        },
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Item 5"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents also differ on whether the funding counts for each category or for each block. The guidelines and the prequalification criteria set it for each category applied for. Only the explanatory notes count it for each block, and they say that the same funds cannot be counted twice. By their example, two blocks in category B need US$170 million. The guidelines and the notes write their count for applicants that prove their funding with bank letters, loan agreements or equity commitments. The prequalification criteria ask every applicant for the minimum in its category. An applicant that shows the higher amount once for each block meets the amounts in all three documents. Ask NUPRC before you apply for two blocks.",
+      "cites": [
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Item 5"
+        },
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.3(e)"
+        },
+        {
+          "source": "nuprc-prequalification-criteria-2026",
+          "locator": "Sections C.1 and C.2"
+        }
+      ]
+    },
+    {
+      "text": "Applicants that use audited accounts also have to pass a test of financial viability, based on financial ratios or on shareholders’ funds. A parent company or a financier may supply the funding, on conditions set in the guidelines.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.3(f) and (g)"
+        },
+        {
+          "source": "nuprc-prequalification-criteria-2026",
+          "locator": "Sections C.2 and C.3"
+        }
+      ]
+    },
+    {
+      "text": "Applicants also show experience in upstream operations, or an agreement with a partner that has it. For categories B to D, a new company, or one without that experience, may rely on its management team if the team has at least five years in exploration and production. The prequalification criteria ask for five years from each senior manager. This way is not open for category A.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.2(b) to (f)"
+        },
+        {
+          "source": "nuprc-prequalification-criteria-2026",
+          "locator": "Sections A.1 and A.2"
+        }
+      ]
+    },
+    {
+      "text": "NUPRC’s documents do not agree on how many applicants one technical partner may support. The guidelines allow two, and applications that rely on the same partner after that are disqualified. The explanatory notes describe such a limit as a new rule and put it at three. Both documents count the partner together with its affiliates. A partner that, with its affiliates, supports no more than two applicants stays within both limits.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraph 12.2(i)"
+        },
+        {
+          "source": "nuprc-round-explanatory-notes-2026",
+          "locator": "Item 3"
+        }
+      ]
+    },
+    {
+      "text": "The legal documents include the certificate of incorporation, tax clearance for the past three years or since incorporation, and details of the beneficial owners. A person who holds 5% or more, directly or indirectly, counts as having significant control.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 12.4 and 21.2"
+        }
+      ]
+    },
+    {
+      "text": "One company may bid for no more than two blocks, alone or through a consortium. Bids through affiliates or nominees count towards the limit. An applicant for category A may also apply for blocks in categories B, C and D. An applicant for B, C or D cannot apply for category A.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 10.2, 17.4 and 17.5"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "licensing",
+    "sources/nuprc-licensing-guidelines-2026",
+    "sources/nuprc-prequalification-criteria-2026",
+    "sources/nuprc-round-explanatory-notes-2026"
+  ],
+  "reviewedOn": "2026-12-23"
+}

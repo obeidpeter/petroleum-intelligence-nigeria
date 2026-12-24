@@ -1,0 +1,45 @@
+{
+  "id": "odidi-warri-expansion-pipeline",
+  "name": "Odidi–Warri expansion pipeline",
+  "aliases": ["OWEP", "Odidi-Warri pipeline"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Odidi to Warri, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. Odidi is placed at the oil field of that name in open data.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [5.4792, 5.52872],
+  "route": [
+    [5.4792, 5.52872],
+    [5.75006, 5.51737]
+  ],
+  "status": "under-construction",
+  "statusAsOf": "2026-11-30",
+  "description": "A gas pipeline project between Odidi and Warri in Delta State. NMDPRA listed it as still under construction in November 2026.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The project shown as incomplete in November 2026",
+      "date": "2026-11-30",
+      "locator": "Section G, major gas pipeline projects"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position of the Odidi field",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, ODIDI"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Warri",
+      "locator": "Entry 2319133"
+    }
+  ],
+  "related": ["escravos-odidi-pipeline", "escravos-lagos-pipeline-system"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

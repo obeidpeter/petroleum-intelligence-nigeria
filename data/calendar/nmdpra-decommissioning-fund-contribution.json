@@ -1,0 +1,18 @@
+{
+  "id": "nmdpra-decommissioning-fund-contribution",
+  "title": "Decommissioning fund contribution, midstream and downstream",
+  "kind": "levy",
+  "yearly": "12-31",
+  "deadline": "by",
+  "appliesTo": "Midstream licensees, and downstream licensees that NMDPRA names",
+  "guide": ["pia-decommissioning"],
+  "certainty": "confirmed",
+  "text": "Licensees pay the yearly contribution set in their decommissioning plan into the fund. Downstream facilities pay only if NMDPRA names them. A contribution that is still missing three months after it was due costs a penalty of one year’s contribution on top of the sum due. After more than a year, the regulations tell NMDPRA to cancel the licence.",
+  "cites": [
+    {
+      "source": "nmdpra-decommissioning-regulations-2023",
+      "locator": "Regulations 2(2) and (3), 25(5) and 30(3) and (6)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

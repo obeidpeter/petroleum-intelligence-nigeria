@@ -1,0 +1,22 @@
+{
+  "id": "nmdpra-flaring-logs",
+  "title": "Gas flaring logs to NMDPRA",
+  "aliases": ["flare logs", "gas flaring logs"],
+  "kind": "filing",
+  "monthly": {
+    "day": 21
+  },
+  "deadline": "by",
+  "rule": "Within 21 days of the end of each month",
+  "appliesTo": "Holders of NMDPRA licences and permits whose facilities flare gas",
+  "guide": ["pia-gas-flaring"],
+  "certainty": "confirmed",
+  "text": "Licence and permit holders keep a daily log of each time that gas is flared in their facilities, and send it to NMDPRA. The rule stands in the part on midstream gas flaring, so it is about plants with a flare, such as gas processing plants. A business that flares no gas, such as a filling station, has nothing to log. The regulations do not say whether it has to report that.",
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Part VI, regulations 64 and 70(1)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

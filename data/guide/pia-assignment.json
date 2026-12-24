@@ -1,0 +1,66 @@
+{
+  "id": "pia-assignment",
+  "guide": "petroleum-industry-act",
+  "order": 11,
+  "title": "Selling or transferring a licence or lease",
+  "aliases": [
+    "transfer of a licence",
+    "transfer of a lease",
+    "sale of an oil block",
+    "stake in an oil block"
+  ],
+  "summary": "A prospecting licence or mining lease, or a share in one, cannot change hands without the written consent of the Minister. Taking control of the company that holds it counts as a transfer.",
+  "paragraphs": [
+    {
+      "text": "A holder cannot assign or transfer a prospecting licence, a mining lease or any interest in one without prior written consent. The Minister gives it on the recommendation of the Commission. For an exploration licence the consent comes from the Commission.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 95(1), (2) and (15)"
+        }
+      ]
+    },
+    {
+      "text": "A change of control in the company that holds the title counts as a transfer. This means gaining more than 50% of the voting power, directly or indirectly.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 95(3) and (14)"
+        }
+      ]
+    },
+    {
+      "text": "The Commission has 60 days to act on an application. The Minister must not withhold approval without good reason and must explain a rejection. If the Minister has not replied within 60 working days of receiving the recommendation, consent counts as given.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 95(6) and (7)"
+        }
+      ]
+    },
+    {
+      "text": "The buyer must be a company incorporated in Nigeria, of good standing, with enough technical knowledge, experience and money for the work, and must comply with competition law. Regulations set a fee, as a percentage of the value of the deal. The deal must be disclosed to the tax authority and published in the Gazette.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 95(11) to (13)"
+        }
+      ]
+    },
+    {
+      "text": "Using a licence or lease as security for a loan needs the consent of the Commission, which must not be withheld without good reason. Decommissioning duties pass to the buyer in proportion to the interest transferred.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 95(5) and (6)"
+        },
+        {
+          "source": "nuprc-decommissioning-regulations-2026",
+          "locator": "Regulation 23"
+        }
+      ]
+    }
+  ],
+  "related": ["guide/pia-minister", "guide/pia-decommissioning", "guide/pia-penalties"],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,51 @@
+{
+  "id": "olorunsogo-ii-power-station-nipp",
+  "name": "Olorunsogo II Power Station (NIPP)",
+  "aliases": ["Olorunsogo II", "Olorunsogo 2", "Olorunsogo NIPP", "Olorunsogo Generation Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Olorunsogo, Ogun State",
+  "states": ["ogun"],
+  "offshore": false,
+  "precision": "site",
+  "precisionNote": "The mark is a Wikidata point. GeoNames gives a point for the same plant less than 100 m away.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [3.31606, 6.88525],
+  "operator": "Olorunsogo Generation Company Limited (NDPHC)",
+  "capacity": {
+    "value": 754,
+    "unit": "MW",
+    "basis": "ISO rating on the company’s undated page, as last read. The page also gives 676 MW net",
+    "asOf": "2026-12-23",
+    "source": "ndphc-olorunsogo"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station with four gas turbines and two steam turbines, built under the National Integrated Power Project, which the Niger Delta Power Holding Company (NDPHC) manages. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "ndphc-olorunsogo",
+      "supports": "Operating company, location, turbines and capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Olorunsogo_2",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Olorunsogo Generation Co. Ltd as the licence holder, the site (Olorunsogo) and gas as the fuel"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "A second point for the plant (entry 10399956)"
+    }
+  ],
+  "related": ["olorunsogo-i-power-station"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

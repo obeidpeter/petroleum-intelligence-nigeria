@@ -1,0 +1,47 @@
+{
+  "id": "barrels-a-day",
+  "term": "Barrels a day",
+  "aliases": [
+    "kb/d",
+    "kbd",
+    "mb/d",
+    "m b/d",
+    "b/d",
+    "bpd",
+    "bopd",
+    "kbpd",
+    "kbopd",
+    "mbpd",
+    "mbopd",
+    "mmbopd",
+    "bbl/d",
+    "barrels per day",
+    "barrels of oil per day",
+    "thousand barrels per day",
+    "million barrels per day"
+  ],
+  "category": "units",
+  "definition": "A rate of oil production: the barrels produced in one day, or the average for each day of a month. This site writes kb/d for thousand barrels a day, and mb/d or m b/d for million barrels a day. BOPD means barrels of oil per day.",
+  "example": "1,522.42 kb/d is 1,522,420 barrels a day, or 1.52 million. NUPRC news also writes mbpd or mbopd, and there the m stands for million.",
+  "related": ["barrel", "daily-average", "barrel-of-oil-equivalent"],
+  "cites": [
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.12"
+    },
+    {
+      "source": "oil",
+      "locator": "Page 2, national daily average"
+    },
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 47, bopd"
+    },
+    {
+      "source": "nuprc-news-2026-07"
+    },
+    {
+      "source": "oil-october"
+    }
+  ]
+}

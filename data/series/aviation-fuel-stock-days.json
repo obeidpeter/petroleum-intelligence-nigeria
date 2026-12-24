@@ -1,0 +1,107 @@
+{
+  "id": "aviation-fuel-stock-days",
+  "name": "Days of aviation fuel stock",
+  "shortName": "Aviation fuel stock",
+  "group": "Fuel supply",
+  "aliases": ["aviation fuel stock", "ATK stock", "jet fuel stock"],
+  "unit": "days",
+  "quantity": "days",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Average aviation fuel stock during the month, given as the number of days of consumption it would cover. NMDPRA compares the figure with a threshold of 30 days.",
+  "method": "Months up to June 2026 are in whole days, because the early fact sheets print no decimals. From February 2026 the figure includes what one refinery holds, and part of that is waiting for export. The number of days can therefore be far above what is on hand for flights from Nigeria. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "days", "divisor": 1, "digits": 1, "order": 52 },
+  "cadence": { "lagDays": 24 },
+  "observations": [
+    {
+      "period": "2025-10",
+      "value": 15,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-10"
+    },
+    {
+      "period": "2025-11",
+      "value": 15,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 20,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 20,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-01"
+    },
+    {
+      "period": "2026-02",
+      "value": 73,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-02",
+      "note": "From this month the figure includes what one refinery holds, so it cannot be compared with the months before."
+    },
+    {
+      "period": "2026-03",
+      "value": 109,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03",
+      "note": "The stock includes aviation fuel that one refinery holds, part of it for export."
+    },
+    {
+      "period": "2026-04",
+      "value": 70,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 94,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05"
+    },
+    {
+      "period": "2026-06",
+      "value": 73,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 58.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07"
+    },
+    {
+      "period": "2026-08",
+      "value": 82.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08",
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why."
+    },
+    {
+      "period": "2026-09",
+      "value": 53.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 75.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11",
+      "note": "NMDPRA says that the stock includes aviation fuel waiting for export."
+    },
+    {
+      "period": "2026-11",
+      "value": 59.2,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

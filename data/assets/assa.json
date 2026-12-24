@@ -1,0 +1,33 @@
+{
+  "id": "assa",
+  "name": "Assa field",
+  "aliases": ["Assa", "Assa marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "South-west of Owerri, Imo State",
+  "states": ["imo"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Placed by hand about 35 km south-west of Owerri, as the operator describes. The field is not surveyed.",
+  "location": {
+    "source": "waltersmith-production",
+    "method": "sketch"
+  },
+  "point": [6.76, 5.33],
+  "operator": "Waltersmith Petroman Oil",
+  "status": "not-stated",
+  "description": "An onshore oil field operated by Waltersmith Petroman. The operator says that it was shut in during 2003 and is being redeveloped to bring it back to production. The page is undated, so the present state of the field is not shown.",
+  "evidence": [
+    {
+      "source": "waltersmith-production",
+      "supports": "The shutdown in 2003, the redevelopment, and the distance and direction from Owerri"
+    },
+    {
+      "source": "ncdmb-waltersmith-expansion",
+      "supports": "Assa named as a future source of feedstock for the Waltersmith plants"
+    }
+  ],
+  "related": ["ibigwe"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

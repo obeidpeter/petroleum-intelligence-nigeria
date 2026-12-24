@@ -1,0 +1,46 @@
+{
+  "id": "cac-fees-2025",
+  "title": "Corporate Affairs Commission schedule of fees, gazetted 29 May 2025",
+  "authority": "Corporate Affairs Commission (CAC)",
+  "source": "cac-fees",
+  "status": "start-date-unconfirmed",
+  "retrievedOn": "2026-12-23",
+  "rows": [
+    {
+      "id": "company-1-small",
+      "group": "Companies",
+      "item": "Name Reservation: small company",
+      "amount": 1000,
+      "currency": "NGN",
+      "printed": "1,000",
+      "again": "A name is reserved before the company is registered. What the schedule prices for each year is the annual return.",
+      "locator": "Companies, item 1, page B625"
+    },
+    {
+      "id": "company-4-small",
+      "group": "Companies",
+      "item": "Incorporation of Company with share capital: small company",
+      "amount": 10000,
+      "currency": "NGN",
+      "printed": "10,000 for every N1,000,000 or part thereof",
+      "per": "N1,000,000 or part thereof",
+      "everyYear": {
+        "table": "cac-fees-2025",
+        "row": "annual-return-100-million"
+      },
+      "locator": "Companies, item 4, page B625",
+      "note": "A rate, not a total: multiply by each N1,000,000 or part of it."
+    },
+    {
+      "id": "annual-return-100-million",
+      "group": "Annual returns",
+      "item": "Annual return, share capital of ₦100,000 to ₦100 million",
+      "amount": 5000,
+      "currency": "NGN",
+      "printed": "5,000",
+      "everyYear": "same-fee",
+      "locator": "Annual returns, page B627",
+      "note": "A company with more share capital pays ₦100,000 to ₦200,000. The schedule does not say when the first return is due. Ask the Commission."
+    }
+  ]
+}

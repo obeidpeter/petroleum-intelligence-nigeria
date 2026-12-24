@@ -1,0 +1,335 @@
+[
+  {
+    "id": "abia",
+    "code": "NG-AB",
+    "name": "Abia",
+    "aliases": [],
+    "capital": "Umuahia",
+    "zone": "south-east",
+    "boundaryName": "Abia"
+  },
+  {
+    "id": "adamawa",
+    "code": "NG-AD",
+    "name": "Adamawa",
+    "aliases": [],
+    "capital": "Yola",
+    "zone": "north-east",
+    "boundaryName": "Adamawa"
+  },
+  {
+    "id": "akwa-ibom",
+    "code": "NG-AK",
+    "name": "Akwa Ibom",
+    "aliases": [],
+    "capital": "Uyo",
+    "zone": "south-south",
+    "boundaryName": "Akwa Ibom"
+  },
+  {
+    "id": "anambra",
+    "code": "NG-AN",
+    "name": "Anambra",
+    "aliases": [],
+    "capital": "Awka",
+    "zone": "south-east",
+    "boundaryName": "Anambra"
+  },
+  {
+    "id": "bauchi",
+    "code": "NG-BA",
+    "name": "Bauchi",
+    "aliases": [],
+    "capital": "Bauchi",
+    "zone": "north-east",
+    "boundaryName": "Bauchi"
+  },
+  {
+    "id": "bayelsa",
+    "code": "NG-BY",
+    "name": "Bayelsa",
+    "aliases": [],
+    "capital": "Yenagoa",
+    "zone": "south-south",
+    "boundaryName": "Bayelsa"
+  },
+  {
+    "id": "benue",
+    "code": "NG-BE",
+    "name": "Benue",
+    "aliases": [],
+    "capital": "Makurdi",
+    "zone": "north-central",
+    "boundaryName": "Benue"
+  },
+  {
+    "id": "borno",
+    "code": "NG-BO",
+    "name": "Borno",
+    "aliases": [],
+    "capital": "Maiduguri",
+    "zone": "north-east",
+    "boundaryName": "Borno"
+  },
+  {
+    "id": "cross-river",
+    "code": "NG-CR",
+    "name": "Cross River",
+    "aliases": [],
+    "capital": "Calabar",
+    "zone": "south-south",
+    "boundaryName": "Cross River"
+  },
+  {
+    "id": "delta",
+    "code": "NG-DE",
+    "name": "Delta",
+    "aliases": [],
+    "capital": "Asaba",
+    "zone": "south-south",
+    "boundaryName": "Delta"
+  },
+  {
+    "id": "ebonyi",
+    "code": "NG-EB",
+    "name": "Ebonyi",
+    "aliases": [],
+    "capital": "Abakaliki",
+    "zone": "south-east",
+    "boundaryName": "Ebonyi"
+  },
+  {
+    "id": "edo",
+    "code": "NG-ED",
+    "name": "Edo",
+    "aliases": [],
+    "capital": "Benin City",
+    "zone": "south-south",
+    "boundaryName": "Edo"
+  },
+  {
+    "id": "ekiti",
+    "code": "NG-EK",
+    "name": "Ekiti",
+    "aliases": [],
+    "capital": "Ado Ekiti",
+    "zone": "south-west",
+    "boundaryName": "Ekiti"
+  },
+  {
+    "id": "enugu",
+    "code": "NG-EN",
+    "name": "Enugu",
+    "aliases": [],
+    "capital": "Enugu",
+    "zone": "south-east",
+    "boundaryName": "Enugu"
+  },
+  {
+    "id": "fct",
+    "code": "NG-FC",
+    "name": "Federal Capital Territory",
+    "aliases": ["Abuja"],
+    "capital": "Abuja",
+    "zone": "north-central",
+    "boundaryName": "FCT"
+  },
+  {
+    "id": "gombe",
+    "code": "NG-GO",
+    "name": "Gombe",
+    "aliases": [],
+    "capital": "Gombe",
+    "zone": "north-east",
+    "boundaryName": "Gombe"
+  },
+  {
+    "id": "imo",
+    "code": "NG-IM",
+    "name": "Imo",
+    "aliases": [],
+    "capital": "Owerri",
+    "zone": "south-east",
+    "boundaryName": "Imo"
+  },
+  {
+    "id": "jigawa",
+    "code": "NG-JI",
+    "name": "Jigawa",
+    "aliases": [],
+    "capital": "Dutse",
+    "zone": "north-west",
+    "boundaryName": "Jigawa"
+  },
+  {
+    "id": "kaduna",
+    "code": "NG-KD",
+    "name": "Kaduna",
+    "aliases": [],
+    "capital": "Kaduna",
+    "zone": "north-west",
+    "boundaryName": "Kaduna"
+  },
+  {
+    "id": "kano",
+    "code": "NG-KN",
+    "name": "Kano",
+    "aliases": [],
+    "capital": "Kano",
+    "zone": "north-west",
+    "boundaryName": "Kano"
+  },
+  {
+    "id": "katsina",
+    "code": "NG-KT",
+    "name": "Katsina",
+    "aliases": [],
+    "capital": "Katsina",
+    "zone": "north-west",
+    "boundaryName": "Katsina"
+  },
+  {
+    "id": "kebbi",
+    "code": "NG-KE",
+    "name": "Kebbi",
+    "aliases": [],
+    "capital": "Birnin Kebbi",
+    "zone": "north-west",
+    "boundaryName": "Kebbi"
+  },
+  {
+    "id": "kogi",
+    "code": "NG-KO",
+    "name": "Kogi",
+    "aliases": [],
+    "capital": "Lokoja",
+    "zone": "north-central",
+    "boundaryName": "Kogi"
+  },
+  {
+    "id": "kwara",
+    "code": "NG-KW",
+    "name": "Kwara",
+    "aliases": [],
+    "capital": "Ilorin",
+    "zone": "north-central",
+    "boundaryName": "Kwara"
+  },
+  {
+    "id": "lagos",
+    "code": "NG-LA",
+    "name": "Lagos",
+    "aliases": [],
+    "capital": "Ikeja",
+    "zone": "south-west",
+    "boundaryName": "Lagos"
+  },
+  {
+    "id": "nasarawa",
+    "code": "NG-NA",
+    "name": "Nasarawa",
+    "aliases": [],
+    "capital": "Lafia",
+    "zone": "north-central",
+    "boundaryName": "Nasarawa"
+  },
+  {
+    "id": "niger",
+    "code": "NG-NI",
+    "name": "Niger",
+    "aliases": [],
+    "capital": "Minna",
+    "zone": "north-central",
+    "boundaryName": "Niger"
+  },
+  {
+    "id": "ogun",
+    "code": "NG-OG",
+    "name": "Ogun",
+    "aliases": [],
+    "capital": "Abeokuta",
+    "zone": "south-west",
+    "boundaryName": "Ogun"
+  },
+  {
+    "id": "ondo",
+    "code": "NG-ON",
+    "name": "Ondo",
+    "aliases": [],
+    "capital": "Akure",
+    "zone": "south-west",
+    "boundaryName": "Ondo"
+  },
+  {
+    "id": "osun",
+    "code": "NG-OS",
+    "name": "Osun",
+    "aliases": [],
+    "capital": "Osogbo",
+    "zone": "south-west",
+    "boundaryName": "Osun"
+  },
+  {
+    "id": "oyo",
+    "code": "NG-OY",
+    "name": "Oyo",
+    "aliases": [],
+    "capital": "Ibadan",
+    "zone": "south-west",
+    "boundaryName": "Oyo"
+  },
+  {
+    "id": "plateau",
+    "code": "NG-PL",
+    "name": "Plateau",
+    "aliases": [],
+    "capital": "Jos",
+    "zone": "north-central",
+    "boundaryName": "Plateau"
+  },
+  {
+    "id": "rivers",
+    "code": "NG-RI",
+    "name": "Rivers",
+    "aliases": [],
+    "capital": "Port Harcourt",
+    "zone": "south-south",
+    "boundaryName": "Rivers"
+  },
+  {
+    "id": "sokoto",
+    "code": "NG-SO",
+    "name": "Sokoto",
+    "aliases": [],
+    "capital": "Sokoto",
+    "zone": "north-west",
+    "boundaryName": "Sokoto"
+  },
+  {
+    "id": "taraba",
+    "code": "NG-TA",
+    "name": "Taraba",
+    "aliases": [],
+    "capital": "Jalingo",
+    "zone": "north-east",
+    "boundaryName": "Taraba"
+  },
+  {
+    "id": "yobe",
+    "code": "NG-YO",
+    "name": "Yobe",
+    "aliases": [],
+    "capital": "Damaturu",
+    "zone": "north-east",
+    "boundaryName": "Yobe"
+  },
+  {
+    "id": "zamfara",
+    "code": "NG-ZA",
+    "name": "Zamfara",
+    "aliases": [],
+    "capital": "Gusau",
+    "zone": "north-west",
+    "boundaryName": "Zamfara"
+  }
+]

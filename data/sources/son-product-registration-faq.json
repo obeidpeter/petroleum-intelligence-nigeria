@@ -1,0 +1,24 @@
+{
+  "id": "son-product-registration-faq",
+  "title": "SON questions and answers: product registration",
+  "shortLabel": "SON product registration",
+  "publisher": "Standards Organisation of Nigeria",
+  "publisherId": "son",
+  "kind": "guidance",
+  "url": "https://son.gov.ng/product-registration-faq/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page does not say whether the brand owner or the distributor must register, and it gives no fee.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://son.gov.ng/, https://son.gov.ng/privacy-policy-2/, https://son.gov.ng/product-registration-faq/. Footer: \"© 2026 Standards Organisation of Nigeria.\"",
+    "attribution": "Standards Organisation of Nigeria",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

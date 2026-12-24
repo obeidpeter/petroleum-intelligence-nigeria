@@ -1,0 +1,69 @@
+.ask-composer {
+  display: flex;
+  align-items: start;
+  gap: var(--s2);
+  padding-block: var(--s3);
+  background: var(--paper);
+}
+.ask-composer > .field {
+  flex: 1;
+  max-width: 40rem;
+}
+.ask-composer > .button {
+  min-width: 5rem;
+}
+/* The field for the next question stays in reach, however long the answers are. */
+.ask-composer-stays {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  border-top: 1px solid var(--ink);
+}
+.ask-more {
+  padding-block: var(--s5) var(--s6);
+}
+.ask-more > h2,
+.ask-more > .note {
+  margin-bottom: var(--s3);
+}
+.ask-more > .fold ~ .note {
+  max-width: var(--measure);
+  margin-block: var(--s4) 0;
+}
+/* On a low screen, such as a phone on its side, it would cover half of the answer. While somebody
+   types it stays: the keyboard makes the window low, and the field must not move away below it. */
+@media (max-height: 24em) {
+  .ask-composer-stays:not(:focus-within) {
+    position: static;
+  }
+}
+/* The way from an answer to the field, for readers who press Tab. It takes no room. */
+.ask-skip {
+  position: relative;
+  height: 0;
+}
+.ask-skip > a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  forced-color-adjust: none;
+}
+.ask-skip > a:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media print {
+  .ask-skip,
+  .ask-composer,
+  .ask-more {
+    display: none;
+  }
+}

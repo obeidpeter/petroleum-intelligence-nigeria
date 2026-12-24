@@ -1,0 +1,29 @@
+{
+  "id": "nuprc-gas-production-status",
+  "title": "NUPRC gas production status reports, from 2021",
+  "shortLabel": "NUPRC gas production status reports",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "statistics",
+  "url": "https://www.nuprc.gov.ng/reports/gas-production-status-report",
+  "published": "14 September 2026 (newest file)",
+  "publishedOn": "2026-09-14",
+  "period": "January 2021 to August 2026",
+  "geography": "Nigeria, national",
+  "units": "Million standard cubic feet per month (MMSCF)",
+  "method": "Nine volumes are read from the workbooks for 2021 to 2024 and the PDFs for 2025 and 2026, and kept to two decimals. Shares are calculated from the volumes. NUPRC notes that provisional figures may change after a quarterly reconciliation.",
+  "gaps": "September to December 2026 were not published on the day of checking. October to December of 2024 and of 2025 are still marked provisional. There is no split by company, terrain or state. The 2025 annual report gives more flaring for October to December 2025, by 13.5% to 33.5%. The 2024 annual report gives 5.1% less flaring for October 2024. The PDF listed as 2022 holds January to June 2024, so the 2022 workbook is used. The workbooks for 2021 to 2023 show their year only in the name of the worksheet.",
+  "frequency": "One table a year. The one of the current year is reissued during the year, on no fixed day.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nuprc.gov.ng/, https://www.nuprc.gov.ng/privacy-policy, https://www.nuprc.gov.ng/sitemap.xml, https://www.nuprc.gov.ng/about/faq, https://www.nuprc.gov.ng/laws/licences, https://www.nuprc.gov.ng/reports/gas-production-status-report, https://ogisp.nuprc.gov.ng/, https://ogisp.nuprc.gov.ng/Home/FeeSchedule. The footer of the main site says only: \"© 2026 Nigerian Upstream Petroleum Regulatory Commission. All rights reserved.\"",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "pia-licence-applications",
+  "guide": "petroleum-industry-act",
+  "order": 23,
+  "title": "How a licence is granted, refused, transferred or withdrawn",
+  "aliases": ["licence application"],
+  "summary": "The NMDPRA has 90 days to tell an applicant its decision and must give reasons for a refusal. A licence cannot be transferred without written consent.",
+  "paragraphs": [
+    {
+      "text": "The Authority grants licences and permits for midstream and downstream work. A licence to establish a refinery is different: the Minister issues it on the recommendation of the Authority.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(1)"
+        }
+      ]
+    },
+    {
+      "text": "An application comes with the fee and the documents that the regulations ask for. If the company will build pipelines, storage tanks, a processing plant or other facilities, it also includes a decommissioning and abandonment plan. A midstream licence also needs an acceptable environmental management plan, a decommissioning fund and a programme to recruit and train Nigerians.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(3) and (4)"
+        },
+        {
+          "source": "nmdpra-decommissioning-regulations-2023",
+          "locator": "Regulation 6"
+        }
+      ]
+    },
+    {
+      "text": "The Authority publishes a notice of each licence application, and interested parties may comment. It informs the applicant of its decision within 90 days of the application. A refusal comes with reasons, and the applicant can ask the Federal High Court to review it.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 112(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 111(7), (9) and (12)"
+        }
+      ]
+    },
+    {
+      "text": "The section on licences does not say what happens if the 90 days pass without an answer. The Act also has a general rule: an application counts as approved if the regulator refuses to communicate its decision in writing in time. This site has not confirmed that the rule covers a licence application. Ask the Authority for its decision in writing, and do not start work because of its silence.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Sections 111(7) and 226(1) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "A holder needs prior written consent from the Authority to assign or transfer a licence or permit. Under the 2025 regulations a merger or a sale of shares also counts as a transfer. The holder first notifies the Authority, which has 30 days to say whether the parties may go on. It then decides on the application within 90 days of getting all documents. If it does not answer in that time, the request counts as approved, but the fees are still due.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 117(1) and (5)"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 84(1), 85(1), (3) and (4), and 87(1) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "A licence or permit can be revoked on grounds such as insolvency, false information, failure to start on time, breach of its conditions, or a stop of more than 180 days in a row without good reason. The holder first gets a notice of default and 60 days to put things right.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 120(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 121(1) to (3)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-midstream-downstream-licences",
+    "guide/pia-assignment",
+    "guide/pia-penalties",
+    "fees/nmdpra-fees-2024"
+  ],
+  "reviewedOn": "2026-12-23"
+}

@@ -1,0 +1,36 @@
+{
+  "id": "ogbele",
+  "name": "Ogbele field",
+  "aliases": ["Ogbele", "Ogbele marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Ogbele, Ahoada East, Rivers State",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Ogbele town. The field itself is not surveyed. The record of the Aradel refinery uses the same point.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.67506, 4.9198],
+  "operator": "Aradel Energy",
+  "status": "not-stated",
+  "description": "An onshore field operated by Aradel Energy. NUPRC’s production forecast for the first half of 2025 lists it. It is a forecast from December 2024, so it does not show whether the field produces today.",
+  "evidence": [
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator, in a forecast for January to June 2025",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 34"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ogbele town",
+      "locator": "Entry 2328306"
+    }
+  ],
+  "related": ["aradel-refinery"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

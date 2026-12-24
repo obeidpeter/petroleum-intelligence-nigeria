@@ -1,0 +1,240 @@
+/* Lines and bars. The same drawing is made for the page, for paper and for the image to save.
+   The colours are --line-1 to --line-6. Every pair of them was measured on --paper of its theme, with
+   the thresholds in brackets. Least difference for colour-blind readers: 10.4 in the light theme and
+   9.3 in the dark one (8). For everybody else: 18.0 and 15.9 (15). Least contrast: 3 to 1 or more.
+   Line 1 is the ink and has no hue on purpose. Measure again when a colour changes. */
+.chart {
+  position: relative;
+}
+.chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: var(--s2) var(--s5);
+  min-height: 3.9rem;
+  padding-block: 9px;
+  border-top: 1px solid var(--rule);
+  font-variant-numeric: tabular-nums;
+}
+.chart-readout > p > span {
+  display: block;
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+.chart-readout b + .status {
+  font-size: var(--t-note);
+}
+/* in place of a figure, so it does not look like one */
+.chart-readout b.chart-absent,
+.chart-absent {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* the plots take the place that the script will need, so that nothing moves */
+.chart-plot {
+  min-height: 380px;
+}
+.chart-plot-small {
+  min-height: 214px;
+}
+.chart-panels .chart-plot {
+  min-height: 150px;
+}
+.chart-drawn .chart-plot {
+  min-height: 0;
+}
+.chart-loading {
+  visibility: visible;
+  padding-block: var(--s3);
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+.chart-drawn .chart-area {
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.chart-area:focus-visible {
+  outline-offset: 4px;
+}
+.chart-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.chart-line {
+  fill: none;
+  stroke-linejoin: round;
+}
+.chart-text {
+  font-size: var(--t-axis);
+  fill: var(--ink-2);
+}
+.chart-text-strong {
+  font-weight: 600;
+  fill: var(--ink);
+}
+.chart-unit {
+  margin-top: var(--s2);
+  font-size: var(--t-note);
+  color: var(--ink-2);
+}
+
+/* one small plot for each measure */
+.chart-panels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.chart-panels .chart-frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.chart-head {
+  min-height: 4.5rem;
+  margin-bottom: 4px;
+  font-size: var(--t-note);
+  font-variant-numeric: tabular-nums;
+}
+.chart-head p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s2);
+}
+.chart-value {
+  font-size: var(--t-body);
+  font-weight: 600;
+}
+
+.chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s5);
+  margin-block: var(--s3) var(--s2);
+}
+.chart-foot > p {
+  flex: 1 1 18rem;
+}
+.chart-compared {
+  display: inline-block;
+  margin-left: var(--s2);
+}
+.chart-compared svg {
+  display: inline-block;
+  margin-right: 4px;
+  vertical-align: 2px;
+}
+.chart-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.chart-said {
+  font-size: var(--t-note);
+}
+
+/* many months scroll in a box of their own */
+.chart-table > div {
+  max-height: 28rem;
+}
+.chart-table small {
+  color: var(--ink-2);
+}
+
+@media (max-width: 44.999em) {
+  .chart-readout {
+    gap: var(--s2) var(--s4);
+    min-height: 6.6rem;
+  }
+  .chart-month {
+    display: flex;
+    flex-wrap: wrap;
+    flex-basis: 100%;
+    gap: 0 var(--s3);
+  }
+  .chart-plot {
+    min-height: 290px;
+  }
+  .chart-plot-small {
+    min-height: 214px;
+  }
+  /* two, or one with very large text */
+  .chart-panels {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(8rem, 40%)), 1fr));
+  }
+}
+
+@media print {
+  .chart-frame {
+    break-inside: avoid;
+  }
+  .chart-plot {
+    min-height: 0;
+  }
+  .chart-panels {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .chart-table > div {
+    max-height: none;
+  }
+  /* the lines say what a closed table would say on many pages */
+  .chart-drawn ~ details:not([open]) .chart-table {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .chart-picture {
+    forced-color-adjust: none;
+    background: var(--paper);
+    /* the line that marks a month, which must stand out from the ground in every palette */
+    --here: CanvasText;
+  }
+}
+
+/* the chart with its sentence, sources and files */
+.chart-view > * + * {
+  margin-top: var(--s4);
+}
+.chart-view > .chart-source {
+  margin-top: var(--s3);
+}
+.chart-fold > * + * {
+  margin-top: var(--s4);
+}
+
+/* bars: a table with a bar beside each name */
+/* With very large text the figures of a phone move sideways, and not the page. */
+.chart-bars-room {
+  overflow-x: auto;
+}
+.chart-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px var(--s4);
+}
+.chart-bars tbody th {
+  width: 100%;
+}
+.chart-bars td {
+  white-space: nowrap;
+}
+.chart-bars-below {
+  display: block;
+  color: var(--ink-2);
+}
+.chart-bars .chart-total > * {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+}
+@media (max-width: 44.999em) {
+  /* not narrower than its longest word: a year stays in one piece */
+  .chart-bar {
+    grid-template-columns: minmax(min-content, 1fr);
+  }
+}

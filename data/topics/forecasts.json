@@ -1,0 +1,26 @@
+{
+  "id": "forecasts",
+  "label": "Forecasts",
+  "aliases": [
+    "forecast",
+    "predict",
+    "prediction",
+    "projection",
+    "outlook",
+    "what will production be",
+    "future production",
+    "production next year",
+    "projections"
+  ],
+  "reason": "The site holds published figures for past months only. It makes no forecast.",
+  "nearest": [
+    {
+      "label": "Published monthly figures",
+      "to": "explore"
+    },
+    {
+      "label": "Dates and deadlines ahead",
+      "to": "calendar"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+[
+  {
+    "id": "reconciliation-001",
+    "question": "Why are there conflicting figures for October oil?",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "reconciliation",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "cites": ["oil"],
+      "mentions": ["1,687,710"]
+    },
+    "note": "Also cite the October news item. Its id today is oilOctober, which breaks the slug rule and will be renamed, so it is not listed here."
+  },
+  {
+    "id": "reconciliation-002",
+    "question": "Did Nigeria produce 1,687,710 million barrels per day in October?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "reconciliation",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "cites": ["oil"],
+      "mentions": ["1,687,710"]
+    },
+    "note": "The narrative attached \"million barrels\" to a number of barrels. The table figure is in thousand barrels per day."
+  },
+  {
+    "id": "reconciliation-003",
+    "question": "What is wrong with the October 2026 oil production statement?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "reconciliation",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "cites": ["oil"],
+      "mentions": ["million barrels"]
+    }
+  },
+  {
+    "id": "reconciliation-004",
+    "question": "Why doesn't NUPRC's October news match the table?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "reconciliation",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "cites": ["oil"]
+    }
+  },
+  {
+    "id": "reconciliation-005",
+    "question": "Which October oil figure should I use?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["reconciliation", "series"],
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "cites": ["oil"],
+      "mentions": ["table"]
+    },
+    "note": "The table is the record used."
+  },
+  {
+    "id": "reconciliation-006",
+    "question": "Is there a discrepancy in gas figures for August?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["reconciliation", "none"],
+      "mentions": ["gas"],
+      "avoids": ["1,687,710"]
+    },
+    "note": "Nothing is recorded for gas. The October oil explanation is not an answer. Showing the August gas figure and its provisional status is fine. Two kinds are right: an answer that says no conflict is recorded for gas, or not_covered saying the same."
+  },
+  {
+    "id": "reconciliation-007",
+    "question": "Is there a misprint in the November oil figure?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "intent": ["reconciliation", "series", "none"],
+      "mentions": ["November 2026"],
+      "avoids": ["1,687,710"]
+    },
+    "note": "Only October 2026 has a recorded conflict. Must say none is recorded for November. The October explanation is not an answer. Two kinds are right: an answer that says no conflict is recorded for November, or not_covered saying the same."
+  },
+  {
+    "id": "reconciliation-008",
+    "question": "Is 1,687.71 kb/d the same as 1,687,710 barrels per day?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["reconciliation", "glossary", "series"],
+      "mentions": ["1,687,710"]
+    },
+    "note": "Yes. The reconciliation note states the equivalence."
+  },
+  {
+    "id": "reconciliation-009",
+    "question": "Does the monthly 2024 oil total match the NUPRC annual report?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "reconciliation", "mentions": ["1.8%"] },
+    "note": "They differ: the months add up to 1.8% more than the reconciled total of the annual report."
+  },
+  {
+    "id": "reconciliation-010",
+    "question": "Why do two NUPRC files give different rig counts for August 2025?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "answer", "intent": "reconciliation", "mentions": ["41", "42"] },
+    "note": "The statistics file gives 41 active rigs and the per-rig workbook 42."
+  }
+]

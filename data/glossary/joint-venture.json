@@ -1,0 +1,18 @@
+{
+  "id": "joint-venture",
+  "term": "Joint venture",
+  "aliases": ["JV", "JVs", "JVC", "joint operating agreement", "JOA"],
+  "category": "licensing",
+  "definition": "A joint venture (JV) is an arrangement in which two or more companies share a petroleum project. Under a joint operating agreement each company keeps its own identity and one of them is the operator. The Petroleum Industry Act also allows joint ventures with NNPC Limited to be set up as companies.",
+  "related": ["operator", "nnpc", "production-sharing-contract"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 65 and 85(2)(d)"
+    },
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 47"
+    }
+  ]
+}

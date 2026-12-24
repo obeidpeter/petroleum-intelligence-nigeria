@@ -1,0 +1,41 @@
+.cited-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--s6);
+  padding-block: var(--s3);
+}
+.cited-text p {
+  max-width: var(--measure);
+  font-size: var(--t-lede);
+  line-height: 1.6;
+}
+.cited-text-sources {
+  margin-top: var(--s1);
+  font-size: var(--t-note);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.cited-text-sources a {
+  padding-block: 4px;
+}
+@media (min-width: 80em) {
+  .cited-text {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+  }
+  .cited-text-sources {
+    margin-top: 4px;
+    padding-left: var(--s4);
+    border-left: 1px solid var(--rule);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .cited-text-sources li {
+    padding-block: 12px;
+  }
+  .cited-text-sources li + li {
+    padding-top: 0;
+  }
+  .cited-text-sources a {
+    padding-block: 12px;
+  }
+}

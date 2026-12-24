@@ -1,0 +1,21 @@
+.figure-name {
+  font-weight: 600;
+}
+.figure-value {
+  font-size: var(--t-figure);
+  line-height: 1.15;
+  font-weight: 600;
+  font-variant-numeric: proportional-nums lining-nums;
+}
+.figure-value small {
+  font-size: var(--t-note);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.figure-none {
+  color: var(--ink-2);
+}
+.figure-about {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}

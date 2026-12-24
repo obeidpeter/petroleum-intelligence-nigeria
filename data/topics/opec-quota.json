@@ -1,0 +1,32 @@
+{
+  "id": "opec-quota",
+  "label": "Nigeria’s OPEC quota",
+  "aliases": [
+    "quota compliance",
+    "OPEC quota by month",
+    "OPEC quota history",
+    "Nigeria OPEC allocation",
+    "production ceiling",
+    "OPEC ceiling",
+    "OPEC target",
+    "OPEC limit",
+    "OPEC allocation",
+    "exceed the quota",
+    "meet the quota"
+  ],
+  "reason": "The glossary gives the quota of one month as an example. The site holds no figures for other months. NUPRC prints a comparison with the quota in its monthly table, using crude oil without condensate.",
+  "nearest": [
+    {
+      "label": "What the quota is",
+      "to": "glossary/opec-quota"
+    },
+    {
+      "label": "NUPRC monthly oil table",
+      "to": "sources/oil"
+    },
+    {
+      "label": "Crude oil production",
+      "to": "explore/crude"
+    }
+  ]
+}

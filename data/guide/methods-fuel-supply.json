@@ -1,0 +1,70 @@
+{
+  "id": "methods-fuel-supply",
+  "guide": "methods",
+  "order": 6,
+  "title": "Fuel supply and stocks",
+  "summary": "National figures from NMDPRA’s monthly fact sheets. Later issues change some months, and the newest issue is used.",
+  "paragraphs": [
+    {
+      "text": "The figures come from the monthly fact sheets, from the issue for October 2025 on. Charts in them reach further back: to August 2024 for petrol receipts, to October 2024 for petrol consumption and stock, and to January 2025 for diesel and cooking gas receipts. On 23 December 2026 no earlier issue was listed.",
+      "cites": [
+        {
+          "source": "nmdpra-monthly-factsheet"
+        }
+      ]
+    },
+    {
+      "text": "Receipts are volumes received into depots plus volumes trucked directly out of refineries. They are not refinery output. “Consumption” is based on volumes trucked out into the domestic market. It does not measure what people used.",
+      "cites": [
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "November 2026 issue, page 2, notes"
+        }
+      ]
+    },
+    {
+      "text": "The value in the newest issue is used, and changed months are marked revised. Petrol consumption for July 2026 went from 35.7 to 48.3 million litres a day after what NMDPRA calls internal reconciliation. Petrol receipts for February 2026 went from 39.6 to 32.4 million litres a day, and no reason was printed.",
+      "cites": [
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "February, July, October and November 2026 issues"
+        }
+      ]
+    },
+    {
+      "text": "Stock is given in days of consumption, against a threshold of 30 days. The issues for December 2025 and January 2026 leave out petrol that the Dangote refinery held for the domestic market. From February 2026 its stock is included, so months before and after that date cannot be compared.",
+      "cites": [
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "December 2025 and January 2026 issues, page 5; February 2026 issue; November 2026 issue, page 14"
+        }
+      ]
+    },
+    {
+      "text": "In issues up to August 2026 many figures are inside images and were read by eye. Of 130 main figures for the issue’s own month read this way, 126 agree with a second place where NMDPRA prints them. Aviation fuel receipts start in September 2025, because earlier months use another definition.",
+      "cites": [
+        {
+          "source": "nmdpra-monthly-factsheet"
+        }
+      ]
+    },
+    {
+      "text": "Gas supply in these fact sheets includes gas sent to Nigeria LNG. It is a different measure from the domestic gas sales that NUPRC reports. Gas to power plants, commercial users and industry adds up to much less than gas supply, and most of the difference is that LNG gas.",
+      "cites": [
+        {
+          "source": "nmdpra-monthly-factsheet"
+        },
+        {
+          "source": "gas"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "catalogue",
+    "map/depot",
+    "sources/nmdpra-monthly-factsheet",
+    "guide/methods-statuses"
+  ],
+  "reviewedOn": "2026-12-23"
+}

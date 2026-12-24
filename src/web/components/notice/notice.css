@@ -1,0 +1,24 @@
+.notice {
+  max-width: 46rem;
+  padding: 2px 0 2px var(--s3);
+  border-left: 4px solid var(--ink);
+}
+.notice > * + * {
+  margin-top: var(--s1);
+}
+.notice-address {
+  margin-block: var(--s4);
+}
+.notice-address:empty {
+  display: none;
+}
+@media print {
+  .notice {
+    break-inside: avoid;
+  }
+}
+@media (forced-colors: active) {
+  .notice {
+    border-left-color: CanvasText;
+  }
+}

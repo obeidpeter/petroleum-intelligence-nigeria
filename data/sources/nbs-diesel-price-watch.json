@@ -1,0 +1,27 @@
+{
+  "id": "nbs-diesel-price-watch",
+  "title": "NBS Automotive Gas Oil (Diesel) Price Watch",
+  "shortLabel": "NBS diesel prices",
+  "publisher": "National Bureau of Statistics",
+  "publisherId": "nbs",
+  "kind": "statistics",
+  "url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/158",
+  "catalogue": "https://microdata.nigerianstat.gov.ng/index.php/catalog",
+  "published": "24 June 2026 (report for May 2026)",
+  "publishedOn": "2026-06-24",
+  "period": "June 2015 to May 2026",
+  "geography": "Nigeria: states, zones and national",
+  "units": "Naira per litre",
+  "gaps": "Nothing after May 2026 was listed on the day of checking. The NBS terms do not allow redistribution without written agreement, so this site links to the reports and shows no figures.",
+  "frequency": "Monthly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "The data and other materials provided by the National Bureau of Statistics will not be redistributed or sold to other individuals, institutions, or organizations with out the written agreement of the National Bureau of Statistics. [...] The data will be used for statistical and scientific research purposes only. They will be used solely for reporting of aggregated information, and not for investigation of specific individuals or organizations. [...] Any books, articles, conference papers, theses, dissertations, reports, or other publications that employ data obtained from the National Bureau of Statistics will cite the source of data in accordance with the Citation Requirement provided with each dataset. [...] An electronic copy of all reports and publications based on the requested data will be sent to the National Bureau of Statistics.",
+    "termsUrl": "https://nigerianstat.gov.ng/page/terms",
+    "attribution": "National Bureau of Statistics",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

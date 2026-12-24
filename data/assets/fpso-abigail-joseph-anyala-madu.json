@@ -1,0 +1,50 @@
+{
+  "id": "fpso-abigail-joseph-anyala-madu",
+  "name": "FPSO Abigail-Joseph (Anyala and Madu)",
+  "aliases": ["FPSO Abigail-Joseph", "Abigail-Joseph", "CJ Blend terminal"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off Bayelsa State",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand off Bayelsa, at about the distance from shore that a project profile gives. None of the listed sources gives its exact position.",
+  "location": {
+    "method": "region"
+  },
+  "point": [5.7, 4.1],
+  "operator": "Yinson Production, for FIRST Exploration and Petroleum Development Company",
+  "capacity": {
+    "value": 70000,
+    "unit": "barrels per day",
+    "basis": "Oil processing capacity on Yinson Production’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "yinson-fleet"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-10-31",
+  "description": "The Anyala and Madu fields’ floating production, storage and offloading vessel, owned by Yinson and chartered to FIRST E&P, the field operator. NUPRC’s monthly output table shows output for every month from January to October 2026 and none in November.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output for every month from January to October 2026 and none in November",
+      "date": "2026-11-30",
+      "locator": "Page 2, row ANYALA MADU (CJ Blend)"
+    },
+    {
+      "source": "yinson-fleet",
+      "supports": "The vessel, its client, first oil in 2020, full ownership by Yinson and the oil capacity"
+    },
+    {
+      "source": "yinson-nigeria-contracts",
+      "supports": "The charter for use at the Anyala and Madu fields"
+    },
+    {
+      "source": "offshore-technology-anyala-madu",
+      "supports": "The fields in shallow water off Bayelsa State"
+    }
+  ],
+  "related": ["anyala-madu"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

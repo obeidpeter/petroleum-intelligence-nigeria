@@ -1,0 +1,18 @@
+{
+  "id": "natural-gas-liquids",
+  "term": "Natural gas liquids",
+  "aliases": ["ngl", "ngls", "natural gas liquid"],
+  "category": "products",
+  "definition": "Hydrocarbons such as ethane, propane, butane and pentane that are taken out of natural gas as liquids, in field facilities or gas plants. Propane and butane from this process can be sold as LPG.",
+  "related": ["natural-gas", "condensate", "lpg-lng"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Chapter 3, division 42"
+    }
+  ]
+}

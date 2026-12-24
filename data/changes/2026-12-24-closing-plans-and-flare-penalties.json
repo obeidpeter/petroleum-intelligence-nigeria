@@ -1,0 +1,15 @@
+{
+  "id": "2026-12-24-closing-plans-and-flare-penalties",
+  "date": "2026-12-24",
+  "kind": "correction",
+  "title": "Closing plans, data protection, flare penalties and four map records",
+  "text": "The routes for a filling station, an LPG refilling plant and a CNG station now count the ₦200,000 fee for the closing plan among the costs. They showed it as a cost that you may not have. The Petroleum Industry Act asks for the plan with the application for a licence that involves building. The business routes said that the data protection notice leaves out traders with fewer than 15 employees. The notice may mean only those who keep no filing system of customer data, so ask the Commission. The guide and the glossary said that all flare penalties go to the Federation Account since February 2026. That holds for the penalties of NUPRC. NMDPRA’s regulations give its own to the gas infrastructure fund. On the map, the Odudu and Pennington terminals are now midstream and not upstream, and the CNG projects at Ajaokuta and Utorogu are downstream and not midstream. That follows how the Act defines the operations.",
+  "links": [
+    "business/filling-station",
+    "business/lpg-refilling-plant",
+    "business/cng-refuelling",
+    "guide/pia-gas-flaring",
+    "glossary/flare-penalty",
+    "map"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "lifting-schedule-estimate",
+  "title": "Estimated lifting schedule for the next 12 months",
+  "aliases": ["lifting schedule", "crude lifting schedule"],
+  "kind": "filing",
+  "monthly": {
+    "day": 15
+  },
+  "deadline": "before",
+  "rule": "Before the 15th of each month",
+  "appliesTo": "Lessees",
+  "guide": ["pia-taxes-and-royalties"],
+  "certainty": "expected",
+  "text": "Lessees send NUPRC an estimated lifting schedule for oil, condensate and gas for the next 12 months. The last safe day is the 14th. The regulations are older than the tax Acts of 2025, which moved royalty returns to the Nigeria Revenue Service. This site has not confirmed how NUPRC applies this rule now.",
+  "cites": [
+    {
+      "source": "nuprc-royalty-regulations-2022",
+      "locator": "Regulation 39(2)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

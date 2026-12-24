@@ -1,0 +1,29 @@
+{
+  "id": "nnpc",
+  "title": "Monthly report summary of NNPC Limited, October 2026",
+  "shortLabel": "NNPC Limited October 2026 report",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "statistics",
+  "url": "https://nnpcgroup.com/insights/nnpc-limited-monthly-report-summary-october-2026",
+  "published": "10 December 2026",
+  "publishedOn": "2026-12-10",
+  "period": "October 2026",
+  "geography": "The company and its operations",
+  "method": "The company reports on itself and on its projects. The national figures of this site come from the regulators instead.",
+  "gaps": "A company counts other things than a national regulator does, so its figures can differ from the national ones.",
+  "frequency": "Monthly",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "monthly-flare-logs",
+  "title": "Monthly flare and vent logs to NUPRC",
+  "aliases": ["monthly flare and vent logs", "flare logs", "monthly flare logs"],
+  "kind": "filing",
+  "monthly": {
+    "day": 21
+  },
+  "deadline": "by",
+  "rule": "Within 21 days of the end of each month",
+  "appliesTo": "Licensees, lessees, gas producers and flare gas permit holders",
+  "guide": ["pia-gas-flaring"],
+  "certainty": "expected",
+  "text": "Uncertain: the copy of the regulations on the NUPRC website has no date and no signature, so the gazetted text may differ. It asks gas producers and permit holders for their logs of flaring and venting, and licensees, lessees and gas producers for a report of gas produced, used and disposed of.",
+  "cites": [
+    {
+      "source": "nuprc-flaring-regulations-2023",
+      "locator": "Regulations 20(1), 20(3) and 21(3)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

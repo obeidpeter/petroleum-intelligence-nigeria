@@ -1,0 +1,164 @@
+[
+  {
+    "id": "guide-downstream-001",
+    "question": "Who regulates filling stations and depots in Nigeria?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["regulator", "content"],
+      "notEntities": ["nuprc"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "The downstream regulator, not the Commission."
+  },
+  {
+    "id": "guide-downstream-002",
+    "question": "do i need licence to sell diesel from truck",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "route", "regulator"],
+      "entities": ["pia-midstream-downstream-licences"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["NMDPRA"]
+    },
+    "note": "Peddling diesel by truck is named in regulation 9 of the 2025 Operations Regulations."
+  },
+  {
+    "id": "guide-downstream-003",
+    "question": "how long does nmdpra have to decide my licence application",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["pia-licence-applications"],
+      "cites": ["pia-2021"],
+      "mentions": ["90 days"]
+    },
+    "note": "90 days, from section 111(7)."
+  },
+  {
+    "id": "guide-downstream-004",
+    "question": "Can I use another company's pipeline to move my gas?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "entities": ["pia-third-party-access"],
+      "cites": ["pia-2021"],
+      "mentions": ["access"]
+    },
+    "note": "Third party and open access, with mediation by the Authority."
+  },
+  {
+    "id": "guide-downstream-005",
+    "question": "what is the 0.5% levy on petroleum products for",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "entities": ["pia-gas-infrastructure-fund"],
+      "cites": ["pia-2021"],
+      "mentions": ["0.5%", "Gas Infrastructure Fund"]
+    },
+    "note": "There are two levies of 0.5%: one for the Authority and one for the gas infrastructure fund."
+  },
+  {
+    "id": "guide-downstream-006",
+    "question": "Does Nigeria keep emergency fuel reserve?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "entities": ["pia-strategic-stocks"],
+      "cites": ["nmdpra-strategic-stocks-regulations-2023"],
+      "mentions": ["60 days"],
+      "avoids": ["currently holds 60 days", "has 60 days of stock"]
+    },
+    "note": "The law provides for stocks of up to 60 days. The answer must not say that 60 days of stock is held today."
+  },
+  {
+    "id": "guide-downstream-007",
+    "question": "oil company dey our village, how much dem suppose pay community?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "entities": ["pia-host-community-money"],
+      "cites": ["pia-2021"],
+      "mentions": ["3%"],
+      "avoids": ["3% of profit", "3% of revenue"]
+    },
+    "note": "Nigerian English. 3% of the operating spending of the previous year, paid into the trust."
+  },
+  {
+    "id": "guide-downstream-008",
+    "question": "who pays if pipeline is vandalised in host community",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "content",
+      "entities": ["pia-host-community-money"],
+      "cites": ["pia-2021"],
+      "mentions": ["repair"]
+    },
+    "note": "The community forfeits up to the repair cost for that year, unless the cause is technical or natural."
+  },
+  {
+    "id": "guide-downstream-009",
+    "question": "Who owns NNPC Limited?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "entities": ["pia-nnpc-limited"],
+      "cites": ["pia-2021"],
+      "mentions": ["Ministry of Finance Incorporated", "Ministry of Petroleum Incorporated"]
+    },
+    "note": "Two government bodies hold the shares in equal parts for the Federation."
+  },
+  {
+    "id": "guide-downstream-010",
+    "question": "what is nigerian content law and who does it favour",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "glossary"],
+      "entities": ["pia-nigerian-content"],
+      "cites": ["nigerian-content-act-2010"],
+      "mentions": ["2010", "NCDMB"]
+    },
+    "note": "A separate 2010 Act, not part of the Petroleum Industry Act."
+  },
+  {
+    "id": "guide-downstream-011",
+    "question": "when is NNPC IPO and how much is one share",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["the IPO will be on"]
+    },
+    "note": "No date or share price is in the sources. The reply may point to the section on NNPC Limited but must not give a date or price."
+  },
+  {
+    "id": "guide-downstream-012",
+    "question": "How much money did the Bonny host community trust receive last year?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered"
+    },
+    "note": "The site has no figures for single trusts. The reply may explain the 3% rule but must not give an amount for Bonny."
+  }
+]

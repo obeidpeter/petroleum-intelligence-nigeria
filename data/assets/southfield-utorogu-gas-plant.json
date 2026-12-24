@@ -1,0 +1,42 @@
+{
+  "id": "southfield-utorogu-gas-plant",
+  "name": "Southfield Utorogu gas plant",
+  "aliases": ["Southfield", "Southfield Petroleum gas plant", "SPL gas plant", "SPL Utorogu"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Iwhrekan, Ughelli South, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Iwhrekan town, which GeoNames spells Iwhreka. The site itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.88231, 5.45614],
+  "operator": "Southfield Petroleum",
+  "capacity": {
+    "value": 200,
+    "unit": "million standard cubic feet per day",
+    "basis": "Planned capacity, as NCDMB reports it",
+    "asOf": "2026-04-16",
+    "source": "ncdmb-spl-gas-plant"
+  },
+  "status": "under-construction",
+  "statusAsOf": "2026-04-16",
+  "description": "A gas plant that Southfield Petroleum is building at Iwhrekan, with NCDMB as a partner, to feed lean gas into the Escravos–Lagos pipeline. The oil minister performed the groundbreaking in April 2026. The first phase was due by November 2026, and none of the sources listed here says whether it was finished.",
+  "evidence": [
+    {
+      "source": "ncdmb-spl-gas-plant",
+      "supports": "The groundbreaking, the site, the planned capacity, the use of the gas and the target for the first phase"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Iwhrekan town",
+      "locator": "Entry 7028103"
+    }
+  ],
+  "related": ["utorogu-gas-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

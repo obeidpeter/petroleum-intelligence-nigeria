@@ -1,0 +1,27 @@
+{
+  "id": "gas",
+  "title": "NUPRC monthly gas data, from 2026",
+  "shortLabel": "NUPRC monthly gas data",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "statistics",
+  "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/2026-Monthly-Gas-Data-for-Publication_August_46490a9de3f62ee37af80de1.pdf",
+  "catalogue": "https://www.nuprc.gov.ng/reports/gas-production-status-report",
+  "published": "14 September 2026 (newest file)",
+  "publishedOn": "2026-09-14",
+  "period": "January to August 2026",
+  "geography": "Nigeria, national",
+  "units": "Million standard cubic feet per month (MMSCF)",
+  "method": "Nine volumes are read from the national gas table, for each month. The table also prints shares, which this site calculates from the volumes instead. A figure in Bscf/d is the volume in MMSCF divided by the days of the month and by 1,000.",
+  "gaps": "NUPRC marks July and August 2026 as provisional, and shows no usable shrinkage for them. September to December 2026 had no figures on the day of checking. Domestic sales do not measure total delivered supply or consumption. There is no split by company, terrain or state.",
+  "frequency": "Meant to be monthly. No newer file was listed on 23 December 2026.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nuprc.gov.ng/, https://www.nuprc.gov.ng/privacy-policy, https://www.nuprc.gov.ng/sitemap.xml, https://www.nuprc.gov.ng/about/faq, https://www.nuprc.gov.ng/laws/licences, https://www.nuprc.gov.ng/reports/gas-production-status-report, https://ogisp.nuprc.gov.ng/, https://ogisp.nuprc.gov.ng/Home/FeeSchedule. The footer of the main site says only: \"© 2026 Nigerian Upstream Petroleum Regulatory Commission. All rights reserved.\"",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+}

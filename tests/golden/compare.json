@@ -1,0 +1,597 @@
+[
+  {
+    "id": "compare-001",
+    "question": "Compare oil production in February and June 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-02", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-02" }
+        }
+      ],
+      "cites": ["oil"]
+    }
+  },
+  {
+    "id": "compare-002",
+    "question": "How did crude oil change between January and November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["crude"],
+      "periods": ["2026-01", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-01" },
+        { "fn": "value", "measure": "crude", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "crude", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-01" }
+        }
+      ]
+    },
+    "note": "Change between two months is the two end points, not a range."
+  },
+  {
+    "id": "compare-003",
+    "question": "Compare gross gas production in July and August",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["gas"],
+      "periods": ["2026-07", "2026-08"],
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-07" },
+        { "fn": "value", "measure": "gas", "period": "2026-08" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-07" }
+        }
+      ],
+      "cites": ["gas"]
+    }
+  },
+  {
+    "id": "compare-004",
+    "question": "What was domestic gas sales in August 2026 compared to January?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["domestic"],
+      "periods": ["2026-01", "2026-08"],
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "2026-01" },
+        { "fn": "value", "measure": "domestic", "period": "2026-08" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "domestic", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "domestic", "period": "2026-01" }
+        }
+      ]
+    },
+    "note": "Later month is named first. Both take the stated year."
+  },
+  {
+    "id": "compare-005",
+    "question": "march oil production up or down versus feb?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-02", "2026-03"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-03" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-03" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-02" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-006",
+    "question": "Oil production June vs November which is higher?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-06", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-06" }
+        }
+      ]
+    },
+    "note": "Must make clear which month is higher."
+  },
+  {
+    "id": "compare-007",
+    "question": "decrease in oil in October?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-09", "2026-10"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-09" },
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-10" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-09" }
+        }
+      ]
+    },
+    "note": "A change word with one month compares it with the month before."
+  },
+  {
+    "id": "compare-008",
+    "question": "How did oil production change in January?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2025-12", "2026-01"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2025-12" },
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-01" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-12" }
+        }
+      ]
+    },
+    "note": "Without a year, January is the latest one that is over. The month before it is in another year."
+  },
+  {
+    "id": "compare-010",
+    "question": "What is the delta between June and July oil production?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-06", "2026-07"],
+      "notEntities": ["delta"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-07" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-07" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-06" }
+        }
+      ]
+    },
+    "note": "\"delta\" is a difference here, not Delta State."
+  },
+  {
+    "id": "compare-011",
+    "question": "Did oil production rise in November?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-10", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-10" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-012",
+    "question": "Compare oil production in November and October 2026",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-10", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-10" }
+        }
+      ]
+    },
+    "note": "Periods are sorted whatever order they are asked in."
+  },
+  {
+    "id": "compare-013",
+    "question": "Was oil production in June higher than in May?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-05", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-05" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-05" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-014",
+    "question": "Did oil production increase between March and June?",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-03", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-03" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-03" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-015",
+    "question": "Oil production in June 2026 versus June 2025",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2025-06", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2025-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-06" }
+        }
+      ]
+    },
+    "note": "The same as compare-026, with \"versus\"."
+  },
+  {
+    "id": "compare-016",
+    "question": "Compare oil and condensate in October and November 2026",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-10", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-10" }
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "\"oil and condensate\" is one measure, not two."
+  },
+  {
+    "id": "compare-017",
+    "question": "How did oil production change in November?",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-10", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-10" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-018",
+    "question": "Chart domestic gas sales in July and August 2026",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "range", "trend", "difference"],
+      "measures": ["domestic"],
+      "periods": ["2026-07", "2026-08"],
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "2026-07" },
+        { "fn": "value", "measure": "domestic", "period": "2026-08" }
+      ]
+    }
+  },
+  {
+    "id": "compare-019",
+    "question": "What changed?",
+    "status": "active",
+    "origin": "legacy-test",
+    "expect": { "kind": "clarify", "options": true },
+    "note": "No measure. Ask, with complete questions."
+  },
+  {
+    "id": "compare-020",
+    "question": "By what percentage did gas production change from June to July 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["gas"],
+      "periods": ["2026-06", "2026-07"],
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "gas", "period": "2026-07" },
+            "b": { "fn": "value", "measure": "gas", "period": "2026-06" }
+          },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-06" },
+          "percent": true
+        }
+      ]
+    },
+    "note": "Percentage change from the earlier month."
+  },
+  {
+    "id": "compare-021",
+    "question": "What was the percentage increase in crude output from February to March 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["crude"],
+      "periods": ["2026-02", "2026-03"],
+      "values": [
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "crude", "period": "2026-03" },
+            "b": { "fn": "value", "measure": "crude", "period": "2026-02" }
+          },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-02" },
+          "percent": true
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-022",
+    "question": "How much did oil production fall between October and November 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-10", "2026-11"],
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "combined", "period": "2026-10" }
+        }
+      ],
+      "avoids": ["fell by"]
+    },
+    "note": "The premise is wrong: the figure rose. Give the change with its true direction."
+  },
+  {
+    "id": "compare-023",
+    "question": "Month-on-month change in domestic gas sales for the latest month",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["domestic"],
+      "periods": { "lastN": 2 },
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "latest" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "domestic", "period": "latest" },
+          "b": { "fn": "value", "measure": "domestic", "period": "previous" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-024",
+    "question": "Compare gas production in August and September 2026",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["gas"],
+      "mentions": ["September 2026"]
+    },
+    "note": "August is published, September is not. No difference can be given. Two kinds are right: not_covered, or an answer that gives August and says September is not published."
+  },
+  {
+    "id": "compare-025",
+    "question": "How much higher was domestic gas in May than in February 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["domestic"],
+      "periods": ["2026-02", "2026-05"],
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "2026-02" },
+        { "fn": "value", "measure": "domestic", "period": "2026-05" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "domestic", "period": "2026-05" },
+          "b": { "fn": "value", "measure": "domestic", "period": "2026-02" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-026",
+    "question": "Compare oil production in June 2026 and June 2025",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2025-06", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2025-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-06" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-06" }
+        }
+      ]
+    }
+  },
+  {
+    "id": "compare-027",
+    "question": "How did oil production change in January 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2025-12", "2026-01"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2025-12" },
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-01" },
+          "b": { "fn": "value", "measure": "combined", "period": "2025-12" }
+        }
+      ]
+    },
+    "note": "Crosses a year boundary."
+  },
+  {
+    "id": "compare-028",
+    "question": "Year-on-year change in gas production for August 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["gas"],
+      "periods": ["2025-08", "2026-08"],
+      "values": [
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "gas", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "gas", "period": "2025-08" }
+        },
+        {
+          "fn": "ratio",
+          "a": {
+            "fn": "diff",
+            "a": { "fn": "value", "measure": "gas", "period": "2026-08" },
+            "b": { "fn": "value", "measure": "gas", "period": "2025-08" }
+          },
+          "b": { "fn": "value", "measure": "gas", "period": "2025-08" },
+          "percent": true
+        }
+      ]
+    },
+    "note": "Same month a year earlier."
+  }
+]

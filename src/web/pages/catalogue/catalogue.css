@@ -1,0 +1,163 @@
+/* ---------- The list ---------- */
+
+.catalogue-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s5);
+}
+.catalogue-jumps a {
+  display: inline-block;
+  padding-block: 4px;
+}
+.catalogue-legend {
+  display: grid;
+  gap: var(--s1);
+}
+
+/* A strip is as wide as the years above it, so that a block stands below its year. */
+.catalogue-list .months,
+.catalogue-strip .months {
+  width: 100%;
+  max-width: none;
+}
+.catalogue-files {
+  display: inline-flex;
+  gap: var(--s4);
+}
+.catalogue-files a {
+  padding-block: 4px;
+  margin-block: -4px;
+}
+@media (min-width: 45em) {
+  .catalogue-years {
+    display: none;
+  }
+  .catalogue-list table {
+    table-layout: fixed;
+  }
+  .catalogue-list tr > :nth-child(2) {
+    width: 41%;
+  }
+  .catalogue-list tr > :nth-child(3) {
+    width: 15%;
+  }
+  .catalogue-list tr > :nth-child(4) {
+    width: 17%;
+  }
+  .catalogue-list tbody .months {
+    margin-block: 3px;
+  }
+}
+@media (max-width: 44.999em) {
+  .catalogue-years {
+    padding-bottom: var(--s1);
+  }
+  /* The name and the strip take the whole width. The month and the files stand beside each other. */
+  .catalogue-list tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2) var(--s4);
+  }
+  .catalogue-list tbody tr > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+  .catalogue-list tbody tr > td {
+    margin-top: 0;
+  }
+  .catalogue-list .months {
+    vertical-align: top;
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .catalogue-jumps a {
+    min-width: 24px;
+    padding-block: 11px;
+  }
+  .catalogue-files a {
+    min-width: 2.75rem;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  /* The source stands close below the name, so the room for a finger is below it. */
+  .catalogue-list .table-below a {
+    display: inline-block;
+    padding-block: 4px 24px;
+    margin-block: -4px -24px;
+  }
+}
+.catalogue-more {
+  display: grid;
+  gap: var(--s5);
+}
+
+/* ---------- One dataset ---------- */
+
+.catalogue-newest {
+  display: grid;
+  gap: var(--s4) var(--s6);
+}
+@media (min-width: 45em) {
+  .catalogue-newest {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}
+.catalogue-take {
+  max-width: 28rem;
+}
+.catalogue-volumes {
+  padding-top: var(--s4);
+}
+.catalogue-related li + li {
+  margin-top: var(--s1);
+}
+/* The head of the column names the unit, and a phone shows no heads. */
+@media (min-width: 45em) {
+  .catalogue-unit {
+    display: none;
+  }
+}
+.catalogue-sums {
+  display: grid;
+  gap: var(--s5);
+}
+.catalogue-sums p {
+  margin-top: var(--s1);
+}
+.catalogue-exceptions {
+  margin-top: var(--s2);
+  max-width: var(--measure);
+}
+.catalogue-exceptions li {
+  padding-block: 5px;
+  border-top: 1px solid var(--rule);
+}
+.catalogue-notes {
+  display: grid;
+  gap: var(--s2);
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .catalogue-newest .figure-about a,
+  .catalogue-related a,
+  .catalogue-sums a {
+    display: inline-block;
+    padding-block: 14px;
+    margin-block: -10px;
+  }
+}
+@media print {
+  .catalogue-jumps {
+    display: none;
+  }
+  .catalogue-sums > div,
+  .catalogue-strip {
+    break-inside: avoid;
+  }
+}
+/* Two figures of a month are read together, so they do not stand far apart. */
+.catalogue-reconciled {
+  max-width: var(--measure);
+}
+.catalogue-line {
+  display: block;
+}

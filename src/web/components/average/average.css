@@ -1,0 +1,9 @@
+.average b,
+.average small,
+.average-months {
+  display: block;
+}
+.average small,
+.average-months {
+  color: var(--ink-2);
+}

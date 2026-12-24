@@ -1,0 +1,73 @@
+.live-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0 var(--s5);
+  padding-bottom: var(--s2);
+}
+.live-form-fields {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3) var(--s4);
+}
+.live-form-foot {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s4);
+  min-height: var(--control);
+}
+.live-form-foot span:empty {
+  display: none;
+}
+.live-form-foot a {
+  display: inline-block;
+  padding-block: 11px;
+  margin-block: -4px;
+}
+.live-form-problem {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  padding-block: var(--s2);
+}
+/* room for the longest count, so that the fields keep their width while the reader types */
+@media (min-width: 80em) {
+  .live-form-fields {
+    flex-basis: 24rem;
+  }
+  .live-form-foot {
+    flex: 0 1 auto;
+    justify-content: flex-end;
+    min-width: 16rem;
+  }
+}
+/* choices stand above a text, and what they lead to is one small line below them */
+.live-form-choices .live-form-fields {
+  flex-basis: 100%;
+}
+.live-form-choices .live-form-foot {
+  flex: 1 1 100%;
+  justify-content: flex-start;
+  min-height: 0;
+  row-gap: var(--s1);
+  font-size: var(--t-note);
+}
+@media (max-width: 44.999em) {
+  .live-form {
+    row-gap: var(--s2);
+  }
+}
+/* on paper the count is left, with what the list is limited to: "4 of 169 terms. Only: Gas." */
+@media print {
+  .live-form-fields,
+  .live-form-foot a,
+  .live-form-foot .button {
+    display: none;
+  }
+}

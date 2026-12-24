@@ -1,0 +1,17 @@
+{
+  "id": "central-bank-of-nigeria",
+  "term": "Central Bank of Nigeria",
+  "aliases": ["CBN", "central bank"],
+  "category": "institutions",
+  "definition": "The Central Bank of Nigeria issues the naira, keeps the external reserves, works for stable prices and a sound financial system, and is banker to the Federal Government. It also publishes monthly crude oil prices.",
+  "related": ["nbs", "nigeria-revenue-service"],
+  "cites": [
+    {
+      "source": "cbn-about",
+      "locator": "Mandate"
+    },
+    {
+      "source": "cbn-crude-oil-price"
+    }
+  ]
+}

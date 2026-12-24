@@ -1,0 +1,24 @@
+{
+  "id": "seplat-sapele-gas-plant",
+  "title": "Seplat Energy: Sapele gas processing plant",
+  "shortLabel": "Seplat Sapele plant",
+  "publisher": "Seplat Energy",
+  "publisherId": "seplat",
+  "kind": "reference",
+  "url": "https://seplatpetroleum.com/our-operations/midstream-gas/sapele-gas-processing-plant/",
+  "published": "No date shown on the page",
+  "geography": "Delta State",
+  "gaps": "The page shows no date. It describes an upgrade due in 2024 as still to come, and its capacity differs from the one on the western assets page.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://seplatpetroleum.com/, https://seplatpetroleum.com/privacy-cookies/, https://seplatpetroleum.com/sitemap.xml, https://seplatpetroleum.com/sustainability/our-governance/policies/, https://seplatpetroleum.com/news-media/, https://seplatpetroleum.com/our-operations/onshore-upstream/western-assets/, https://seplatpetroleum.com/our-operations/midstream-gas/sapele-gas-processing-plant/. Footer: \"© Seplat Energy Plc 2026 — RC No. 624838\".",
+    "attribution": "Seplat Energy",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

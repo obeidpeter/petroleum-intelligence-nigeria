@@ -1,0 +1,14 @@
+{
+  "id": "development-well",
+  "term": "Development well",
+  "aliases": ["development wells", "production well"],
+  "category": "production",
+  "definition": "A well drilled in a proven part of a field, to produce oil or gas or to inject water that supports production.",
+  "related": ["exploration-well", "appraisal-well", "well-completion"],
+  "cites": [
+    {
+      "source": "nsta-glossary",
+      "locator": "Development well"
+    }
+  ]
+}

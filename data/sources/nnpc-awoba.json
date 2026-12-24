@@ -1,0 +1,23 @@
+{
+  "id": "nnpc-awoba",
+  "title": "NNPC Ltd, Partner Unlock 12,000bpd Production from Awoba Unit Field",
+  "shortLabel": "NNPC Awoba",
+  "publisher": "NNPC Limited",
+  "publisherId": "nnpc",
+  "kind": "news",
+  "url": "https://nnpcgroup.com/insights/nnpc-ltd-partner-unlock-12-000bpd-production-from-awoba-unit-field",
+  "published": "23 April 2024",
+  "publishedOn": "2024-04-23",
+  "geography": "Nigeria",
+  "gaps": "A company announcement. It does not show how the site is running today.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "No material from this Site may be copied, reproduced, republished, uploaded, broadcast, posted, transmitted or distributed except as expressly permitted by these General Terms.",
+    "termsUrl": "https://nnpcgroup.com/terms-of-use",
+    "attribution": "NNPC Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

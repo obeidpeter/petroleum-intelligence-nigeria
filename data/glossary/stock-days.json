@@ -1,0 +1,22 @@
+{
+  "id": "stock-days",
+  "term": "Stock days",
+  "aliases": [
+    "days of stock",
+    "days sufficiency",
+    "stock sufficiency",
+    "fuel sufficiency",
+    "stock cover",
+    "days of cover"
+  ],
+  "category": "data",
+  "definition": "Stock days show how long the fuel in store would last at the current rate of use. NMDPRA calls it stock sufficiency and compares it with a threshold of 30 days.",
+  "example": "A stock of 1,000 million litres and use of 50 million litres a day gives 20 days.",
+  "related": ["strategic-stock", "depot", "truck-out"],
+  "cites": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, How to read the figures"
+    }
+  ]
+}

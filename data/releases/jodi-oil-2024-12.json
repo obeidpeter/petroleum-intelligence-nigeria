@@ -1,0 +1,13 @@
+{
+  "id": "jodi-oil-2024-12",
+  "source": "jodi-oil-nigeria",
+  "title": "JODI-Oil primary products, January 2024 to December 2024",
+  "fileUrl": "https://www.jodidata.org/_resources/files/downloads/oil-data/annual-csv/primary/2024.csv",
+  "sha256": "99ffe47ceee11220b16a98c2a66987881b760f1d88f1fe9caa8e62bb9282b6ff",
+  "bytes": 11603543,
+  "mediaType": "text/csv",
+  "retrievedOn": "2026-12-23",
+  "covers": { "from": "2024-01", "to": "2024-12" },
+  "extractor": "jodi-oil",
+  "notes": "A file with every country. The site uses only the crude oil production of Nigeria."
+}

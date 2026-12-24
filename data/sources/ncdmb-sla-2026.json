@@ -1,0 +1,22 @@
+{
+  "id": "ncdmb-sla-2026",
+  "title": "NCDMB service level agreement",
+  "shortLabel": "NCDMB service charter",
+  "publisher": "Nigerian Content Development and Monitoring Board",
+  "publisherId": "ncdmb",
+  "kind": "fees",
+  "url": "https://ncdmb.gov.ng/resources",
+  "published": "7 November 2026 (PDF created)",
+  "geography": "Nigeria",
+  "units": "Naira",
+  "gaps": "One item prints an amount with no currency and another has no amount. The link opens the resources page, because the file links expire.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.ncdmb.gov.ng/, https://www.ncdmb.gov.ng/privacy, https://www.ncdmb.gov.ng/resources/freedom-of-information, https://www.ncdmb.gov.ng/sitemap.xml. Footer: \"© 2026 NCDMB.\"",
+    "attribution": "Nigerian Content Development and Monitoring Board",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+}

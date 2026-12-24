@@ -1,0 +1,39 @@
+{
+  "id": "ardova-ijora-lpg-terminal",
+  "name": "Ardova Ijora LPG terminal",
+  "aliases": ["AP LPG terminal", "Ardova LPG terminal", "Ardova LPG storage", "Ijora LPG terminal"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Ijora, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Ijora, which the company names. The terminal itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.36181, 6.46947],
+  "operator": "AP LPG (Ardova)",
+  "capacity": {
+    "value": 20000,
+    "unit": "tonnes",
+    "basis": "Storage on the company’s undated project page, as last read. Its home page gives 24,000 tonnes",
+    "asOf": "2026-12-23",
+    "source": "ardova-lpg"
+  },
+  "status": "not-stated",
+  "description": "A coastal storage terminal for cooking gas (LPG) at Ijora whose owner’s pages disagree on whether it is built. It belongs to AP LPG, a subsidiary of Ardova. One undated page says that a terminal of 20,000 tonnes is being developed, the other speaks of an LPG store of 24,000 tonnes as if it were built.",
+  "evidence": [
+    {
+      "source": "ardova-lpg",
+      "supports": "The terminal at Ijora, described as in development, and its storage"
+    },
+    {
+      "source": "ardova-home",
+      "supports": "An LPG store described as built, with a different storage figure"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "methods-averages",
+  "guide": "methods",
+  "order": 2,
+  "title": "Averages, totals and shares",
+  "summary": "An average of daily rates is weighted by the days in each month. Daily rates are never added together.",
+  "paragraphs": [
+    {
+      "text": "The average of a daily rate, such as oil output in barrels a day, is weighted by days: the total volume is divided by the total number of days. The average of volumes, counts, prices or days of stock is the simple mean of the months. The result says which method was used and how many months it covers.",
+      "cites": []
+    },
+    {
+      "text": "The two methods give slightly different results. For January to November 2026, oil and condensate average 1,657.97 kb/d when weighted by days and 1,657.02 kb/d as a simple mean. This site uses the weighted figure.",
+      "cites": [
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    },
+    {
+      "text": "Oil output is a daily rate, so the monthly rates are not added together. To give a volume, each month’s rate is multiplied by the days in that month, and the results are added. Gas is published as a volume for each month and can be added directly.",
+      "cites": []
+    },
+    {
+      "text": "A share that this site works out from two series, such as the share of gas flared, is one total divided by the other when it covers several months. It is not the average of the monthly percentages. When a publisher prints only the share, the average is the simple mean of the months.",
+      "cites": []
+    },
+    {
+      "text": "The averages follow the monthly figures. NUPRC’s annual reports print figures of their own for whole years, and these can be higher or lower. Where they differ, the table of yearly averages shows both, and the page of the measure names the report and the table in it.",
+      "cites": [
+        {
+          "source": "nuprc-annual-report-2023"
+        },
+        {
+          "source": "nuprc-annual-report-2024"
+        },
+        {
+          "source": "nuprc-annual-report-2025"
+        }
+      ]
+    },
+    {
+      "text": "A figure for a year that has not ended covers the published months only. It does not estimate the rest of the year.",
+      "cites": []
+    }
+  ],
+  "related": ["explore/combined", "explore/gas", "guide/methods-statuses"],
+  "reviewedOn": "2026-12-24"
+}

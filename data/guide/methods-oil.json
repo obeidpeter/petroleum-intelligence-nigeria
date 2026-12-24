@@ -1,0 +1,81 @@
+{
+  "id": "methods-oil",
+  "guide": "methods",
+  "order": 3,
+  "title": "Oil and condensate",
+  "summary": "Monthly national daily averages from NUPRC since January 2024. Condensate for 2025 is well above NUPRC’s later annual figure.",
+  "paragraphs": [
+    {
+      "text": "The figures come from NUPRC’s production tables: one file for each year from 2024 on. The file of the running year grows each month. The site takes the national daily average on page 2, in thousand barrels a day (kb/d).",
+      "cites": [
+        {
+          "source": "nuprc-oil-2024",
+          "locator": "Page 2"
+        },
+        {
+          "source": "nuprc-oil-2025",
+          "locator": "Page 2"
+        },
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    },
+    {
+      "text": "Condensate is the blended and unblended condensate in the table, added together. The combined figure is the total that NUPRC prints. It is not recalculated, so the parts can differ from it by up to 0.01 kb/d.",
+      "cites": [
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    },
+    {
+      "text": "There is a known problem with condensate in 2025. The monthly file adds up to 36.0% more condensate for the year than the reconciled figure in NUPRC’s 2025 annual report. Single months are 27.2% to 52.9% higher. For the year, crude oil is 1.5% lower and the combined figure is 1.7% higher. The documents read do not explain the gap.",
+      "cites": [
+        {
+          "source": "nuprc-oil-2025",
+          "locator": "Page 2"
+        },
+        {
+          "source": "nuprc-annual-report-2025",
+          "locator": "Page 19, Table 11, and page 24, Table 13"
+        }
+      ]
+    },
+    {
+      "text": "The site keeps the monthly file as its series, because reconciled months were found for 2025 only. The table “Reconciled oil figures for 2025” has both figures for each month of that year, and the note on each of these months says so. For 2024 the annual report gives reconciled figures for the year only. Against them, the monthly file is 1.8% higher for the combined figure, 2.2% higher for crude oil and 1.1% lower for condensate.",
+      "cites": [
+        {
+          "source": "nuprc-oil-2024",
+          "locator": "Page 2"
+        },
+        {
+          "source": "nuprc-annual-report-2025",
+          "locator": "Page 19, Table 11"
+        }
+      ]
+    },
+    {
+      "text": "For October 2026, a NUPRC news item gives the volume as “1,687,710 million barrels”. The table shows 1,687,710 barrels a day, and this site uses the table.",
+      "cites": [
+        {
+          "source": "oil-october"
+        },
+        {
+          "source": "oil",
+          "locator": "Page 2"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "explore/combined",
+    "explore/crude",
+    "glossary/condensate",
+    "guide/methods-comparison",
+    "catalogue/oil-2025-reconciled"
+  ],
+  "reviewedOn": "2026-12-23"
+}

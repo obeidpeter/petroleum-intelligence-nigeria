@@ -1,0 +1,41 @@
+{
+  "id": "bonga-south-west-aparo",
+  "name": "Bonga South West-Aparo",
+  "aliases": [
+    "Bonga South West",
+    "Bonga Southwest",
+    "BSWA",
+    "Aparo",
+    "Bonga Southwest Aparo project"
+  ],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Offshore, in deep water off the Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand near the Bonga mark. No open source gives the position of the project.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.3, 4.1],
+  "operator": "Shell Nigeria Exploration and Production Company",
+  "status": "planned",
+  "statusAsOf": "2026-03-10",
+  "description": "A deepwater oil and gas project operated by Shell. On 10 March 2026 NNPC announced presidential approval of a fiscal incentive for it and said that the partners would now work towards a final investment decision. NUPRC lists the project as in front-end engineering design in 2025.",
+  "evidence": [
+    {
+      "source": "nnpc-bonga-investment",
+      "supports": "Presidential approval of the incentive, Shell as operator, and the investment decision still to come"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "The project in front-end engineering design, under Shell Nigeria Exploration and Production Company",
+      "date": "2025-12-31",
+      "locator": "Table 31, item 14"
+    }
+  ],
+  "related": ["bonga"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "bsee-deepwater-systems",
+  "title": "BSEE: deepwater activity and types of floating production system",
+  "shortLabel": "BSEE deepwater page",
+  "publisher": "Bureau of Safety and Environmental Enforcement, United States",
+  "publisherId": "bsee",
+  "kind": "reference",
+  "url": "https://www.bsee.gov/stats-facts/offshore-information/deepwater-activity",
+  "published": "No date shown on the page",
+  "geography": "United States",
+  "method": "Used for the meaning of terms only.",
+  "gaps": "Describes types of offshore system in general. It says nothing about vessels in Nigeria.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "Generally, materials produced by federal agencies are in the public domain and may be reproduced without permission. However, not all materials appearing on this web site are in the public domain.",
+    "termsUrl": "https://www.doi.gov/copyright",
+    "attribution": "Bureau of Safety and Environmental Enforcement, U.S. Department of the Interior",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

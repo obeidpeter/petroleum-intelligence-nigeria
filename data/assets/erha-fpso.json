@@ -1,0 +1,47 @@
+{
+  "id": "erha-fpso",
+  "name": "Erha FPSO",
+  "aliases": ["Erha terminal", "Erha oil terminal", "Erha floating production vessel"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, in deep water off the western Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand in the western deep water, at about the distance from shore that a report on the block gives. Points for the vessel in open data lie much nearer the shore and are not used.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.35, 5.1],
+  "operator": "Esso Exploration and Production Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The Erha field’s floating production, storage and offloading vessel in OML 133, operated by Esso Exploration and Production Nigeria. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row ERHA"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Esso Exploration and Production Nigeria listed against the Erha FPSO",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 22"
+    },
+    {
+      "source": "woodmac-oml-133",
+      "supports": "OML 133 in the western Niger Delta, with wells tied back to the Erha floating production vessel"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Points named for the Erha vessel that are not used",
+      "date": "2019-11-01",
+      "locator": "OGIM source reference 165, ERHA FPSO OML 133"
+    }
+  ],
+  "related": ["erha"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

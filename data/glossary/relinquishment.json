@@ -1,0 +1,14 @@
+{
+  "id": "relinquishment",
+  "term": "Relinquishment",
+  "aliases": ["relinquish", "relinquished acreage"],
+  "category": "licensing",
+  "definition": "Relinquishment is giving part of a licence or lease area back to the Government. The Petroleum Industry Act requires the holder of a prospecting licence to give up the areas it does not keep for appraisal, retention or a lease before each exploration period ends. After 10 years of a mining lease, the holder gives up the parcels outside a producing field and the rocks deeper than the deepest producing one.",
+  "related": ["petroleum-prospecting-licence", "petroleum-mining-lease", "conversion"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 88"
+    }
+  ]
+}

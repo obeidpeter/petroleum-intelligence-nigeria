@@ -1,0 +1,16 @@
+.yearly-line {
+  display: block;
+  font-weight: 400;
+}
+/* Two measures fit beside each other on a phone. More of them move sideways. */
+@media (max-width: 44.999em) {
+  .yearly .table {
+    width: 100%;
+  }
+  .yearly td {
+    min-width: 7.25rem;
+  }
+  .yearly tbody th {
+    min-width: 5.5rem;
+  }
+}

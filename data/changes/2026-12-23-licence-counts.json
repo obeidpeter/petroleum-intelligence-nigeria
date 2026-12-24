@@ -1,0 +1,13 @@
+{
+  "id": "2026-12-23-licence-counts",
+  "date": "2026-12-23",
+  "kind": "data",
+  "title": "Counts of oil and gas licences are new",
+  "text": "Three tables count the licences and leases in NUPRC’s register: by type and terrain, by type of contract and by expiry date. Single licences are not listed.",
+  "links": [
+    "catalogue/licence-counts",
+    "catalogue/licences-by-contract",
+    "catalogue/licences-by-expiry",
+    "guide/methods-licences"
+  ]
+}

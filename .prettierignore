@@ -1,0 +1,6 @@
+dist
+.cache
+test-results
+playwright-report
+package-lock.json
+data/geo/*.geojson

@@ -1,0 +1,14 @@
+{
+  "id": "workover",
+  "term": "Workover",
+  "aliases": ["workovers", "well workover"],
+  "category": "production",
+  "definition": "Repair or improvement work on a well that is already in production, meant to restore or raise its output. Examples are deepening the well or renewing the pipe inside it.",
+  "related": ["well-completion", "drilling-rig", "shut-in", "gas-lift"],
+  "cites": [
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter W, workover"
+    }
+  ]
+}

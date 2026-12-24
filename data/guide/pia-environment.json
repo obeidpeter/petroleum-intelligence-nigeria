@@ -1,0 +1,61 @@
+{
+  "id": "pia-environment",
+  "guide": "petroleum-industry-act",
+  "order": 14,
+  "title": "Environmental plans and the clean-up fund",
+  "aliases": ["environmental management plan"],
+  "summary": "Projects that need an environmental impact assessment also need an approved environmental management plan. Licence and lease holders pay into a fund that covers damage they do not repair.",
+  "paragraphs": [
+    {
+      "text": "For projects that need an environmental impact assessment, the holder must submit an environmental management plan within six months of the grant of a licence or lease. Holders already at work in August 2021 had one year. The assessment itself follows other laws.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 102(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 304(3)"
+        }
+      ]
+    },
+    {
+      "text": "The regulator approves the plan if it meets environmental law and the applicant is able to repair and manage harm. It can ask for changes, also after approval. Chemicals can be used in upstream operations only with a permit from the Commission.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 102(3), (5), (6) and (7)"
+        }
+      ]
+    },
+    {
+      "text": "Payment into an environmental remediation fund set up by the regulator is a condition for the grant of a licence or lease. It is also due before the plan is approved. How much depends on how large the operations are and how much risk they carry for the environment. The holder reviews its liability every year and raises its payment accordingly.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1), (2) and (5)"
+        }
+      ]
+    },
+    {
+      "text": "If a holder does not repair damage, or cannot, the regulator can use the fund to do so after written notice.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(4)"
+        }
+      ]
+    },
+    {
+      "text": "Holders must keep out of areas held to be sacred. They need written permission from the Commission for other protected places, such as towns, burial grounds and farmed land. Other private or occupied land needs the same permission, and the holder must first pay or offer the owner or occupier fair and adequate compensation. A holder that damages buildings, land, trees or objects of commercial value, or things that local people venerate, must pay fair and adequate compensation to the people affected.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 101(1) to (3)"
+        }
+      ]
+    }
+  ],
+  "related": ["guide/pia-decommissioning", "guide/pia-gas-flaring", "guide/pia-commission"],
+  "reviewedOn": "2026-12-23"
+}

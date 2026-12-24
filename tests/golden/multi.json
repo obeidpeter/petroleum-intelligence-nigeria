@@ -1,0 +1,328 @@
+[
+  {
+    "id": "multi-001",
+    "question": "Compare oil and gas production in August",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "point", "list"],
+      "measures": ["combined", "gas"],
+      "periods": "2026-08",
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-08" },
+        { "fn": "value", "measure": "gas", "period": "2026-08" }
+      ],
+      "cites": ["oil", "gas"]
+    },
+    "note": "Different units, so both figures side by side and no difference between them."
+  },
+  {
+    "id": "multi-002",
+    "question": "Compare January, June and November oil production",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "range", "list"],
+      "measures": ["combined"],
+      "periods": ["2026-01", "2026-06", "2026-11"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" }
+      ]
+    },
+    "note": "Three named months. No upper limit of two."
+  },
+  {
+    "id": "multi-003",
+    "question": "Show crude oil for February, April, July and October 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["crude"],
+      "periods": ["2026-02", "2026-04", "2026-07", "2026-10"],
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-02" },
+        { "fn": "value", "measure": "crude", "period": "2026-04" },
+        { "fn": "value", "measure": "crude", "period": "2026-07" },
+        { "fn": "value", "measure": "crude", "period": "2026-10" }
+      ]
+    },
+    "note": "Only the months named, not the range between them."
+  },
+  {
+    "id": "multi-004",
+    "question": "Gas production and domestic gas sales in August 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["gas", "domestic"],
+      "periods": "2026-08",
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-08" },
+        { "fn": "value", "measure": "domestic", "period": "2026-08" }
+      ]
+    },
+    "note": "Same source, two measures."
+  },
+  {
+    "id": "multi-005",
+    "question": "Compare crude oil with oil and condensate in June 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference", "point", "list"],
+      "measures": ["combined", "crude"],
+      "periods": "2026-06",
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        { "fn": "value", "measure": "crude", "period": "2026-06" }
+      ]
+    }
+  },
+  {
+    "id": "multi-006",
+    "question": "Oil and gas production in May and June 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined", "gas"],
+      "periods": ["2026-05", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-05" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        { "fn": "value", "measure": "gas", "period": "2026-05" },
+        { "fn": "value", "measure": "gas", "period": "2026-06" }
+      ]
+    },
+    "note": "Different units, so both figures side by side and no difference between them."
+  },
+  {
+    "id": "multi-007",
+    "question": "Give me crude, combined oil, gross gas and domestic gas sales for July 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined", "crude", "gas", "domestic"],
+      "periods": "2026-07",
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-07" },
+        { "fn": "value", "measure": "crude", "period": "2026-07" },
+        { "fn": "value", "measure": "gas", "period": "2026-07" },
+        { "fn": "value", "measure": "domestic", "period": "2026-07" }
+      ]
+    },
+    "note": "All four measures."
+  },
+  {
+    "id": "multi-008",
+    "question": "Which month was highest for oil and for gas in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["max", "rank"],
+      "measures": ["combined", "gas"],
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "max", "measure": "gas", "over": { "year": 2026 } }
+      ]
+    },
+    "note": "One maximum for each measure, over its own published months."
+  },
+  {
+    "id": "multi-009",
+    "question": "Average oil and average gas production from January to August 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["combined", "gas"],
+      "periods": { "from": "2026-01", "to": "2026-08" },
+      "values": [
+        { "fn": "mean", "measure": "combined", "over": { "from": "2026-01", "to": "2026-08" } },
+        { "fn": "mean", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } }
+      ]
+    }
+  },
+  {
+    "id": "multi-010",
+    "question": "Crude oil in May 2026 and gas production in July 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["crude", "gas"],
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-05" },
+        { "fn": "value", "measure": "gas", "period": "2026-07" }
+      ]
+    },
+    "note": "Each measure has its own month. Must not swap or cross them. The query may carry both months, so periods are not checked."
+  },
+  {
+    "id": "multi-011",
+    "question": "Compare oil and gas production in October 2026",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined", "gas"],
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }],
+      "mentions": ["October 2026", "August 2026"]
+    },
+    "note": "Oil is published for October, gas is not. Give one, say the other is not published, and name its latest month."
+  },
+  {
+    "id": "multi-012",
+    "question": "Latest oil and latest gas production",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["latest", "point", "list"],
+      "measures": ["combined", "gas"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "latest" },
+        { "fn": "value", "measure": "gas", "period": "latest" }
+      ]
+    },
+    "note": "The two measures have different latest months. Each figure carries its own month."
+  },
+  {
+    "id": "multi-013",
+    "question": "Monthly gas production and domestic sales from January to August 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["gas", "domestic"],
+      "periods": { "from": "2026-01", "to": "2026-08" },
+      "values": [
+        { "fn": "max", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } },
+        { "fn": "min", "measure": "gas", "over": { "from": "2026-01", "to": "2026-08" } },
+        { "fn": "max", "measure": "domestic", "over": { "from": "2026-01", "to": "2026-08" } },
+        { "fn": "min", "measure": "domestic", "over": { "from": "2026-01", "to": "2026-08" } }
+      ]
+    },
+    "note": "Eight months, two measures."
+  },
+  {
+    "id": "multi-014",
+    "question": "oil production for jan feb mar apr 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined"],
+      "periods": { "from": "2026-01", "to": "2026-04" },
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-03" },
+        { "fn": "value", "measure": "combined", "period": "2026-04" }
+      ]
+    },
+    "note": "A list of abbreviations with no commas."
+  },
+  {
+    "id": "multi-015",
+    "question": "Which of Q1, Q2 and Q3 2026 had the highest average oil production?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined"],
+      "periods": { "from": "2026-01", "to": "2026-09" },
+      "values": [
+        { "fn": "mean", "measure": "combined", "over": { "quarter": "2026-Q1" } },
+        { "fn": "mean", "measure": "combined", "over": { "quarter": "2026-Q2" } },
+        { "fn": "mean", "measure": "combined", "over": { "quarter": "2026-Q3" } }
+      ]
+    },
+    "note": "Three averages, then the highest named."
+  },
+  {
+    "id": "multi-016",
+    "question": "Compare gas production in May, June, July and August",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "range", "list"],
+      "measures": ["gas"],
+      "periods": { "from": "2026-05", "to": "2026-08" },
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-05" },
+        { "fn": "value", "measure": "gas", "period": "2026-06" },
+        { "fn": "value", "measure": "gas", "period": "2026-07" },
+        { "fn": "value", "measure": "gas", "period": "2026-08" }
+      ]
+    }
+  },
+  {
+    "id": "multi-017",
+    "question": "Show crude and condensate separately for November 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["crude", "condensate"],
+      "periods": "2026-11",
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-11" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "combined", "period": "2026-11" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-11" }
+        }
+      ]
+    },
+    "note": "\"separately\" asks for the two parts, not the combined measure."
+  },
+  {
+    "id": "multi-018",
+    "question": "Compare oil production in June 2024, June 2025 and June 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["combined"],
+      "periods": ["2024-06", "2025-06", "2026-06"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2024-06" },
+        { "fn": "value", "measure": "combined", "period": "2025-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" }
+      ]
+    },
+    "note": "Same month in three years."
+  }
+]

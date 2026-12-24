@@ -1,0 +1,24 @@
+{
+  "id": "nuprc-executive-orders",
+  "title": "NUPRC list of executive orders",
+  "shortLabel": "NUPRC executive orders",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "institutional",
+  "url": "https://www.nuprc.gov.ng/laws/executive-orders",
+  "published": "23 December 2026 (web page, as read)",
+  "geography": "Nigeria",
+  "gaps": "The page shows titles only, and one of them is not complete. This site has not read the two presidential directives of 2024 that it lists.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.nuprc.gov.ng/, https://www.nuprc.gov.ng/privacy-policy, https://www.nuprc.gov.ng/sitemap.xml, https://www.nuprc.gov.ng/about/faq, https://www.nuprc.gov.ng/laws/licences, https://www.nuprc.gov.ng/reports/gas-production-status-report, https://ogisp.nuprc.gov.ng/, https://ogisp.nuprc.gov.ng/Home/FeeSchedule. The footer of the main site says only: \"© 2026 Nigerian Upstream Petroleum Regulatory Commission. All rights reserved.\"",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

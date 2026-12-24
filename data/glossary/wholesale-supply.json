@@ -1,0 +1,29 @@
+{
+  "id": "wholesale-supply",
+  "term": "Wholesale supply",
+  "aliases": [
+    "wholesale",
+    "wholesale supplier",
+    "wholesale customer",
+    "bulk supply",
+    "wholesale gas",
+    "wholesale petroleum liquids",
+    "bulk buyer"
+  ],
+  "category": "business",
+  "definition": "Wholesale supply is selling gas, crude oil or fuel in bulk to large buyers and distributors, not to the public. The Petroleum Industry Act has one licence for wholesale gas and another for wholesale petroleum liquids.",
+  "related": ["depot", "downstream", "midstream", "retail-outlet"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 142, 197 and 318"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, wholesale customer"
+    },
+    {
+      "source": "nmdpra-wholesale-supply-guidelines-2024"
+    }
+  ]
+}

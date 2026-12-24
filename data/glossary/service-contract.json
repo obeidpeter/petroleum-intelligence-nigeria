@@ -1,0 +1,14 @@
+{
+  "id": "service-contract",
+  "term": "Risk service contract",
+  "aliases": ["service contract", "service contracts", "RSC"],
+  "category": "licensing",
+  "definition": "A risk service contract is a contract in which the company that takes the financial risk of exploration and production is paid back in cash or in petroleum from the area. It is one of the model contracts in the Petroleum Industry Act.",
+  "related": ["production-sharing-contract", "joint-venture", "concession"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 85(2)(c)"
+    }
+  ]
+}

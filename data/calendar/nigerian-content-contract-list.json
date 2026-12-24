@@ -1,0 +1,21 @@
+{
+  "id": "nigerian-content-contract-list",
+  "title": "Nigerian content: contracts planned for the next quarter",
+  "kind": "filing",
+  "quarterly": {
+    "day": -30
+  },
+  "deadline": "by",
+  "rule": "30 days before the first day of each quarter",
+  "appliesTo": "Operators",
+  "guide": ["pia-nigerian-content"],
+  "certainty": "confirmed",
+  "text": "Operators send the Nigerian Content Development and Monitoring Board a list of the contracts, subcontracts and purchase orders above US$1,000,000 that they plan to bid or carry out in the next quarter. For quarters that start in January, April, July and October, the days are 2 December, 2 March, 1 June and 1 September.",
+  "cites": [
+    {
+      "source": "nigerian-content-act-2010",
+      "locator": "Section 18(1)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

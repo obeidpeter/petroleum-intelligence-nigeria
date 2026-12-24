@@ -1,0 +1,10 @@
+{
+  "id": "rigs",
+  "title": "Active, standby, stacked and moving rigs make up the total",
+  "total": "rigs-total",
+  "parts": ["rigs-active", "rigs-standby", "rigs-stacked", "rigs-moving"],
+  "tolerance": {
+    "absolute": 0
+  },
+  "exceptions": []
+}

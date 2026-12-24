@@ -1,0 +1,34 @@
+{
+  "id": "yenagoa-independent-power-plant",
+  "name": "Yenagoa Independent Power Plant",
+  "aliases": [
+    "Bayelsa IPP",
+    "Bayelsa State IPP",
+    "Bayelsa Independent Power Plant",
+    "Yenagoa IPP",
+    "Yenagoa power plant"
+  ],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Yenagoa, Bayelsa State",
+  "states": ["bayelsa"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Yenagoa town. The plant itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.26764, 4.92675],
+  "status": "operating",
+  "statusAsOf": "2026-04-16",
+  "description": "A gas-fired power plant for Yenagoa with its own distribution network, commissioned on 10 April 2026 as a project of Bayelsa State. The joint venture of NNPC and Oando is its only gas supplier. The source does not name the operator.",
+  "evidence": [
+    {
+      "source": "oando-bayelsa-power",
+      "supports": "Commissioning on 10 April 2026, the distribution network and the gas supplier"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

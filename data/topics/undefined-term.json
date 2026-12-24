@@ -1,0 +1,12 @@
+{
+  "id": "undefined-term",
+  "label": "A term that is not in the glossary",
+  "aliases": [],
+  "reason": "This term is not defined on this site yet.",
+  "nearest": [
+    {
+      "label": "Glossary",
+      "to": "glossary"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "service-permit-categories",
+  "term": "Service permit categories",
+  "aliases": [
+    "general category",
+    "major category",
+    "specialised category",
+    "specialized category",
+    "general major and specialised",
+    "OGISP categories",
+    "MDOGISP categories"
+  ],
+  "category": "licensing",
+  "definition": "NUPRC and NMDPRA both issue their service permits in three categories: general, major and specialised. The general category covers minor supplies, works and maintenance that need no special skills. The other two are for services that need proven technical skills. Each category has its own fee, and the two regulators do not always put a service in the same one.",
+  "related": ["service-permit", "midstream-downstream-service-permit", "nuprc", "nmdpra"],
+  "cites": [
+    {
+      "source": "nuprc-service",
+      "locator": "Sections 3.1 to 3.3, Table 1, and Table 9, group 47"
+    },
+    {
+      "source": "nmdpra-service",
+      "locator": "Sections 2.2.1 to 2.2.3; Table 6-3, item 5"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 19, page B879"
+    }
+  ]
+}

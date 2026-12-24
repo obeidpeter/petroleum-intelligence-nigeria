@@ -1,0 +1,193 @@
+[
+  {
+    "id": "routes-other-001",
+    "question": "I want to start engine oil business, wetin I need",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["lubricants-distribution"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["Lubricant Storage and Sales Licence", "NMDPRA"],
+      "avoids": ["kb/d"]
+    },
+    "note": "Light Pidgin. \"Engine oil\" is the lubricants route, not crude oil production."
+  },
+  {
+    "id": "routes-other-002",
+    "question": "How much is NMDPRA licence to distribute lubricants?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lubricants-distribution"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["200,000", "75,000", "E-D1"],
+      "avoids": ["525,000", "725,000"]
+    },
+    "note": "Four distributor classes, from E-D4 to E-D1. One of them applies, so the reply must not add the classes together. The row numbers of the fee table depend on which rows are kept, so the amounts are checked as text."
+  },
+  {
+    "id": "routes-other-003",
+    "question": "what is the diference between E-D1 and E-D2 lubricant licence",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "mentions": ["NMDPRA"],
+      "avoids": ["litres per year", "square metres"]
+    },
+    "note": "Misspelt. The schedule prices the classes and does not say what separates them. The reply may give both fees but must not invent a volume or store size."
+  },
+  {
+    "id": "routes-other-004",
+    "question": "What licences do I need to build a lube oil blending plant?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lubricants-distribution"],
+      "cites": ["pia-2021"],
+      "mentions": ["establish", "construct", "operate"]
+    },
+    "note": "The later step of the route: three licences in order."
+  },
+  {
+    "id": "routes-other-005",
+    "question": "Can I sell engine oil without SON certificate?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lubricants-distribution"],
+      "cites": ["son-product-authentication-faq"],
+      "mentions": ["SON"]
+    },
+    "note": "SON authentication mark and product registration. It must not be read as a price or production question."
+  },
+  {
+    "id": "routes-other-006",
+    "question": "price of a drum of engine oil in lagos",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "avoids": ["per barrel", "kb/d"]
+    },
+    "note": "No lubricant price is held. It must not answer with a petrol price, a crude price or a state production topic. Linking the lubricants route is right."
+  },
+  {
+    "id": "routes-other-007",
+    "question": "Do I need NMDPRA permit to sell software to gas companies?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["gas-logistics-software"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["257,500", "27,500", "Specialised"]
+    },
+    "note": "The service permit of the software route, with the category that the two guidelines disagree on."
+  },
+  {
+    "id": "routes-other-008",
+    "question": "does my delivery app need to register with the data protection commission",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["gas-logistics-software"],
+      "cites": ["ndpc-registration-notice-2024"],
+      "mentions": ["Commission", "10,000", "100,000", "250,000"]
+    },
+    "note": "Registration with NDPC, with the three levels. The reply must send the reader to the Commission for the level."
+  },
+  {
+    "id": "routes-other-009",
+    "question": "Which cost less to start, gas software or engine oil distribution?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "entities": ["gas-logistics-software", "lubricants-distribution"],
+      "values": [
+        {
+          "fn": "data",
+          "file": "routes/gas-logistics-software",
+          "path": "startup.low"
+        },
+        {
+          "fn": "data",
+          "file": "routes/gas-logistics-software",
+          "path": "startup.high"
+        }
+      ],
+      "mentions": ["quote"],
+      "avoids": ["is cheaper than"]
+    },
+    "note": "Only the software route has a total. The reply shows that range and says that the lubricants route has none, rather than guessing or calling one cheaper."
+  },
+  {
+    "id": "routes-other-010",
+    "question": "How much profit can I make from lubricant distribution?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered",
+      "topic": "profitability"
+    },
+    "note": "No profit estimate is held. Linking the route is right."
+  },
+  {
+    "id": "routes-other-011",
+    "question": "How much is the E-R4 licence for a small engine oil shop?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lubricants-distribution"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["E-R4", "processing", "10,000"],
+      "avoids": ["140,000"]
+    },
+    "note": "One class only: ₦10,000 and a processing fee of ₦10,000. The fees of the four retailer classes must not be added together."
+  },
+  {
+    "id": "routes-other-012",
+    "question": "What is the total I pay NMDPRA for the cheapest lubricant distributor licence, processing fee included?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lubricants-distribution"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["E-D4", "125,000"],
+      "avoids": ["525,000", "725,000"]
+    },
+    "note": "Class E-D4: ₦75,000 and a processing fee of ₦50,000 make ₦125,000. Two parts of one class may be added, four classes may not."
+  },
+  {
+    "id": "routes-other-013",
+    "question": "how much dollar be lubricant import licence",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["route", "regulator", "content"],
+      "entities": ["lubricants-distribution"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["1,000", "150,000"],
+      "avoids": ["151,000"]
+    },
+    "note": "US$1,000, or the same in naira, and a processing fee of ₦150,000. The two amounts are in different currencies and must not be added."
+  }
+]

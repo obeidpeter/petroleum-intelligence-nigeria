@@ -1,0 +1,39 @@
+{
+  "id": "suleja-products-depot",
+  "name": "Suleja products depot",
+  "aliases": ["Suleja depot", "NNPC Suleja depot", "NPSC Suleja depot", "Suleja fuel depot"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Suleja, Niger State",
+  "states": ["niger"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Suleja town. The sources name only Suleja. The state comes from the position of the town, and the depot itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.17939, 9.18059],
+  "operator": "NNPC (NPSC)",
+  "status": "not-stated",
+  "description": "A fuel depot in the network of NNPC’s pipeline and storage company (NPSC). On 19 December 2026 NNPC said that Suleja had been chosen as the pilot site for the national strategic stock of petroleum products. The release does not say whether the depot is handling products now.",
+  "evidence": [
+    {
+      "source": "nnpc-strategic-reserves",
+      "supports": "Suleja as an NPSC location and the pilot site for the strategic stock"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Named as a depot in the section on fuel received by road",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Named as a depot in the section on fuel received by road",
+      "date": "2023-01-20"
+    }
+  ],
+  "related": ["enugu-products-depot"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

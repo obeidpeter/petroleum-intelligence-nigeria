@@ -1,0 +1,137 @@
+# Ordinary English words, in three lists. None of them is taken for a misspelt name, so "affair" stays
+# "affair" and is not read as "affairs". Words of names, of the other lists and of the texts in data/
+# are known without being here. Endings such as -s, -ed and -ing are worked out.
+#
+# When a question is read wrongly because an ordinary word was "corrected", add that word to the last
+# list. "npm run generate" packs the lists for the worker, see src/shared/packed-words.ts.
+
+# free: they do not say which figure or which rule is meant. When one of them is all that was not
+# understood, the reply is given and names it, see account/doubt.ts. Think of the worst case before you
+# add a word: beside "how much oil", could it ask for another figure?
+
+achieve actual admit advice advise afraid again agree alone along already although altogether amaze
+angry anybody anyhow anyone anything anyway apology appear argue ashamed ask asked asking attention
+aunt author aware awful back bad badly believe bet blame bless blog bold book boring boss bother
+brother busy call calm careful chance chat check child children clear clearly clever colleague
+comment conclude conclusion confirm confuse consider conversation convince course cousin crazy
+curious dad daddy dare daughter debate decide declare definite definitely describe detail determine
+difficult disappoint discuss draft dream easy editor email enjoy especially essay even everybody
+everyone exam examine example excite excuse express face fact fair familiar family fancy fare father
+fear feel fellow folk fool friend full funny gave gentle give given glad goodness grandfather
+grateful guess guy happen happy hard hate headline hear heard help hence her him honest honestly
+hope hopefully however humble hurry husband idea important impress indeed insist instance interested
+interesting interview itself joke journal journalist joy kid knew know known lady laugh learn
+lecture lecturer lesson like listen little look lot love lovely luck lucky mad madam magazine man
+manage mate matter maybe meanwhile mention mere merely mess message mild mind mister moreover mother
+mum myself namely naturally nervous news newspaper nice noise notable note obvious obviously odd
+offend okay onto opinion outcome overall page paper paragraph patience patient perfect perform
+perhaps personally persuade phone picture plain plead pleasant pleasure poor possibly post prefer
+prepare presentation press pretend pretty print probably professor proper properly proud provide
+pupil put question quiet quite quiz radio random rather reach read reader ready recall reckon refer
+reference regard relate remark remarkable remember remind repeat research respect respectively
+roughly rubbish rumour sad said sake satisfy saw say scholar see seek seem seen seldom sense serious
+seriously shame shock sick sigh silly sister sleep slide smart smile somebody somehow someone
+somewhat son song sound speak speech spell spoke spoken stand stay stood story straight strange
+strong struggle student study stuff stupid subject sudden suddenly suggest supervisor surely
+surprise suspect talk teach teacher team tell terrible text themselves therefore thesis thing think
+thought thrill thus tired title topic touch tough tried truly try turn ugly ultimately uncle
+understand understood unfortunately upset urgent very video view wait warn watch weak website
+welcome whatever whatsoever whether wife wish woman wonder wonderful word worry write wrote yet
+yourself
+
+# telling: they can say which figure or which rule is meant, or whether one is true. They stop an
+# answer, as a word does that stands in no list.
+
+access account accurate active adulterate afford africa african alignment allocate another apart
+appeal apply area associate assume auction audit authorise authorize balance bank barely barrel base
+basin beneath benefit beside better bias bill billion black bleed blend block blow boat bond bonus
+boost border bottle break broad broke broken build built bulk burst business buyer capacity capita
+capital care cart case cash cause caution cease ceiling cell cement central charge cheat chemical
+city claim clean close coal coast collapse combine commit company compensate competitor complain
+compose composition condense consent constant consume consumer contain containment content contract
+contributor control convert cook cooperate cooperation correct correction corrupt cost council
+county couple crash crime criminal cross currency custom debt deep defect deficit degree deliver
+demand deposit depot depth design destroy develop discount discover divert division dollar donation
+doubt down drain draw drawn drive driven drove dump earn earth east eastern electric emission
+employee energy enforce engine entire equivalent error escape estimate europe european evaluate
+evolve except excess exchange exclude expert expiration expire explode explore export external
+facility fail farm field fill final finance fine fire firm fiscal fixed flag flame flat fleet flight
+float flow fluid foreign fraction fractional fraud free freeze fresh fuel fund further gain gallon
+gate gather generate global gone govern grade grant gross group grow guide half hazard health heat
+heavy held highway hoard hold hospital hour house human hydrogen illegal impact import improve
+incident include income independence industry inform injure inland input internal inventory invest
+investor island isolate join joint kilogram lake land large lead leaf league leak lean lease leave
+left legal lend length licence lift light limit line liquid load loan local locate location lose
+lost lower machine main mainland major majority make margin marginal marine market marsh match
+measure mechanic meet member meter metre mine mineral ministry minority mistake mixture mobile mode
+model money motor move movement natural near need negative neither network neutral never none north
+northern nothing notice nowhere obey object ocean offer office official open operate operator option
+order other outlook outside outsider overhead overseas owed owner paid pair park part partial party
+pass payment peak penalty people percent permit persist person personal pilot pipe pipeline place
+plan plane planet plant platform plenty plot police policy port portable portion position pound
+power practice precise predict premium preserve price primary prime priority private probable
+problem proceed produce product productive profile profit program project promote prompt
+proportional prospect prospective protect protest prove provision pump purchase purpose push qualify
+quality quantity quarter quota race rain raise range rare rate ratio realise reason rebuild receipt
+receive record recover recovery recruit reduce refuse region regional register regulate release
+reliable remain remove renew repair reserve resource response restrict retail retain return revenue
+reverse revise rich right ring risk risky river road round route routine rule safe safety salary
+salt sample save scale scarce schedule scheme seal seat second secret sector secure seed seize self
+sell separate service shale shallow share sharp shelf shell ship shop shore short shortage shot shut
+side sign single site size slow small smuggle soft software solar sold sole solid source south
+southern spare specific spend spent spill split sponsor spread stable stage stake stale standard
+start state station status steady steal steam stock stole stolen stop stoppage storage store
+strategy stream strike subsidy succeed sufficient supplier surplus survey survive sweet switch
+system take taken tank target tariff task term terminal terminate test theft thief thin third
+thousand throw together total toward track trade tradition trail train transfer transform transit
+transmit trap travel trend truck trust turbine twice type unable unit usage used useful user valid
+validate valve variable vary vehicle vendor venture vessel violate voluntary wage water well west
+western wide withdraw without work world worse worst worth wrong zone
+
+# other: they stop an answer in the question itself, and not in a sentence of its own beside it.
+
+able across action activate activity added admin administrator advance affair agent ahead alarm
+alert almost alter american among answer anywhere apple arena arise arrange aside assign assist
+attach attend attract auto avoid await award away backward ball band basic basis basket bean beat
+became because become begun behind bell belt bench bend bigger bind birth bitter blank blind board
+body bogus boot bore born boxed brand bread bridge brief bring buffer bull bunch butter cage cake
+came camp card cast catch categorise category caught centre chain chair charts chase chemistry chief
+choose church circle civil click climate climb clock coat code coherence cold collector colour come
+command common competition compilation comply computation compute computer concept concern
+confidence contact contest context continent continue contradict contrail contrary contrast convent
+convention converse cool cope cores count counter court cover covert create creative creed critical
+cruder crush dairy daisy damage dave dawn dead deadline deal decision decode deed deem defend define
+deletion derive destruction detector diesel differ direct direction director distinct drag drew
+drink dying earliest ease easier easily eats edit eight eighteen either elder election eleven else
+emerge empire endorse endorsement engage english enter entry equivalence event every everyday
+eviction execution exercise extend extreme falk fast feature feed feet felt fever fibre fifteen
+fifth fifty figurine file filing film filter find five fixture fixtures flake flash flew floor food
+foot football forbid forever form formal format forth forum forward found four fourteen frequent
+front fully function game general geography geometry giant gift goes going gold good grace graduate
+graft grain grand grass grave great green greet grey grunt gulf hair hall hand handle head heal
+healthy heap hectare height helpful hire hole holiday horse hose host huge hundred identify identity
+ignore image incidental initialise initiate insertion inside inspector instead integrate intention
+intentional interact intercept interest interface internet interval invent invert jail judge jump
+junk jury kick kingdom knock laid lame lane language lately latent latter layer lengthy lens life
+link list live locale logo lone long loose loyal lung lying made mail male mandate marco mark marred
+martin mayor meal meant meat media medical menu midnight minister minus minute mole moment monitor
+monkey monty morning mouth movie multiply music naked name narrow neat nest night nine nonmember
+nonsense noon nose notation notify occupation occur older olive online opal opposite organise oven
+oversee pace package pain palace pale palm panel panic parity passage passport pasta paste pause
+peace pear pick piece plate play plug plus poem poet politics pond positional pour powder practical
+practise praise precious precision presidency pride primarily prince princess prise privacy prize
+promise promotion publish pursue putting qualifier query queue quick quote rang react reaction real
+recession recipe refusal registrar registry relation relative religion relocation removal resent
+resolve resort respective resume retirement reveal review revolution rice ride ripe roar rode role
+roll room root rope rough rouse ruin rush salad same scream screen secondary sect section segment
+send sent sequence seven shade shake shape sheer sheet shim shoe shout show shown sight signal
+silent simple simply sing sixth skill skin slake slave slept slight slip smell smoke snake snow soap
+soccer social solution solve sort soul soup space spade speed spirit spit sport spring square stack
+stall stamp star stare statement steak stem stick stoke stone street strict string stub stuck style
+sufficiently sugar suitable suite summary summer super suppose sweat sweep swell swept table tack
+tale tall tape tend tent theory thick thirteen thirty though three threw through thrown tide time
+tone tool tourist trace transformation transitional translate translation transpose tree trick
+trigger trip twelve twenty tyre ultimate union unique unite unknown unless unlike unusual useless
+validation variant verdict vice victim violence virtual visa visible visit visitor voice voluntarily
+vote walk wall want warm weakness weather weed weigh weight went wheat wherever while white whoever
+whole whom whose width wild wildcard winner winter women wood wool wore workshop worried

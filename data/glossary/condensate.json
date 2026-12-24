@@ -1,0 +1,19 @@
+{
+  "id": "condensate",
+  "term": "Condensate",
+  "aliases": ["condensates", "gas condensate"],
+  "category": "products",
+  "definition": "A light liquid hydrocarbon that is a gas in the reservoir and turns liquid at the pressure and temperature of the surface. The NUPRC table reports it separately from crude oil and also gives a combined total.",
+  "example": "In November 2026 condensate was 194.32 kb/d, about 11% of the combined 1,716.74 kb/d.",
+  "related": ["crude-oil", "natural-gas-liquids", "opec-quota", "reservoir"],
+  "cites": [
+    {
+      "source": "oil",
+      "locator": "Page 2, blended and unblended condensate"
+    },
+    {
+      "source": "pia-2021",
+      "locator": "Section 318, interpretation"
+    }
+  ]
+}

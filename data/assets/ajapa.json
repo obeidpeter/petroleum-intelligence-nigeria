@@ -1,0 +1,54 @@
+{
+  "id": "ajapa",
+  "name": "Ajapa field",
+  "aliases": ["Ajapa", "Ajapa marginal field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off Delta State",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "The mark is the platform named Ajapa in open data from 2014. It is not a surveyed point. The record of the Ajapa terminal uses the same point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [5.21955, 5.32482],
+  "operator": "Brittania-U Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "An offshore field operated by Brittania-U. NUPRC reports fire-related shutdowns in early 2025 and an early production facility commissioned that year. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Pages 1 and 2, rows AJAPA"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "The shutdowns in January and February 2025 and the early production facility",
+      "date": "2025-12-31",
+      "locator": "Table 14; Table 31, item 3"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field and its operator",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 30"
+    },
+    {
+      "source": "woodmac-pml-6",
+      "supports": "The field in shallow water near the mouth of the Forcados River"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the platform named AJAPA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, AJAPA"
+    }
+  ],
+  "related": ["ajapa-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

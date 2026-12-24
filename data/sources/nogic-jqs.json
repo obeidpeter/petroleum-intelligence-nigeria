@@ -1,0 +1,21 @@
+{
+  "id": "nogic-jqs",
+  "title": "NOGIC Joint Qualification System",
+  "shortLabel": "NOGIC JQS",
+  "publisher": "Nigerian Content Development and Monitoring Board",
+  "publisherId": "ncdmb",
+  "kind": "guidance",
+  "url": "https://nogicjqs.gov.ng/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The site describes the Act in its own words. Check the Act for the exact duty.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.ncdmb.gov.ng/, https://www.ncdmb.gov.ng/privacy, https://www.ncdmb.gov.ng/resources/freedom-of-information, https://www.ncdmb.gov.ng/sitemap.xml. Footer: \"© 2026 NCDMB.\"",
+    "attribution": "Nigerian Content Development and Monitoring Board",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

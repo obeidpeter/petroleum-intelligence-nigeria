@@ -1,0 +1,19 @@
+{
+  "id": "permit-timelines",
+  "label": "How long a permit takes in practice",
+  "aliases": [
+    "how long does a licence take",
+    "how long does approval take",
+    "processing time",
+    "permit waiting time",
+    "approval time",
+    "waiting time"
+  ],
+  "reason": "No figures on actual waiting times were found. Where a regulator’s guide states a target time, the business route says so.",
+  "nearest": [
+    {
+      "label": "Business routes",
+      "to": "business"
+    }
+  ]
+}

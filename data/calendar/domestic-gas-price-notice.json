@@ -1,0 +1,18 @@
+{
+  "id": "domestic-gas-price-notice",
+  "title": "Notice of the domestic gas price and allocations to NMDPRA",
+  "kind": "publication",
+  "yearly": "03-15",
+  "deadline": "before",
+  "appliesTo": "NUPRC",
+  "guide": ["pia-domestic-gas-delivery"],
+  "certainty": "expected",
+  "text": "NUPRC informs NMDPRA and the domestic gas aggregator of the domestic gas supply price and of the share allocated to each lessee. The regulation does not require it to publish this notice. This is the legal deadline. This site has not checked on what day it is met in practice.",
+  "cites": [
+    {
+      "source": "nuprc-domestic-gas-regulations-2022",
+      "locator": "Regulation 5(4)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

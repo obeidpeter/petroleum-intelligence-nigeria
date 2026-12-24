@@ -1,0 +1,47 @@
+{
+  "id": "abo",
+  "name": "Abo field",
+  "aliases": ["Abo oil field", "Abo offshore field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Offshore, in deep water off the western Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand beside the mark of the Abo vessel, which is also placed by hand. No open source gives the position of the field.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.8, 5.2],
+  "operator": "Nigerian Agip Exploration",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A deepwater oil field operated by Nigerian Agip Exploration, with a floating production vessel. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 2, row ABO"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field, its operator and its floating production vessel",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 24"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "Abo among the deepwater fields that produced in 2025",
+      "date": "2025-12-31",
+      "locator": "Table 2"
+    },
+    {
+      "source": "woodmac-oml-125",
+      "supports": "The field in OML 125 in the western Niger Delta"
+    }
+  ],
+  "related": ["abo-fpso"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

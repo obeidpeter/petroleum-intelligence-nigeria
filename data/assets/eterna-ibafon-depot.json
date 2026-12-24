@@ -1,0 +1,40 @@
+{
+  "id": "eterna-ibafon-depot",
+  "name": "Eterna Ibafon depot",
+  "aliases": ["Eterna depot", "Eterna Ibafon", "Eterna Apapa depot", "Eterna tank farm"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Ibru jetty, Ibafon, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the middle of Ibafon ward. The company page gives the Ibru jetty at Ibafon, Apapa, and no position or state. The state comes from the position of the ward.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.32639, 6.44487],
+  "operator": "Eterna",
+  "capacity": {
+    "value": 30,
+    "unit": "million litres",
+    "basis": "Storage on the company’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "eterna-storage"
+  },
+  "status": "not-stated",
+  "description": "A storage depot for petroleum products that Eterna says it acquired at the Ibru jetty in Ibafon, Apapa. The company page is undated. An Eterna depot is also listed in a regulator truck-out report of March 2023.",
+  "evidence": [
+    {
+      "source": "eterna-storage",
+      "supports": "The depot at the Ibru jetty in Ibafon and its storage"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Listed as a depot that loaded petrol",
+      "date": "2023-03-15"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

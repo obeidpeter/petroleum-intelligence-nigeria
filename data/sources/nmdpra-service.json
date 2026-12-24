@@ -1,0 +1,25 @@
+{
+  "id": "nmdpra-service",
+  "title": "NMDPRA midstream and downstream service permit guide",
+  "shortLabel": "NMDPRA service permit guide",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "guidance",
+  "url": "https://mdogisp.nmdpra.gov.ng/Content/Guidelines-for-Midstream-and-Downstream-Oil-and-Gas-Industry-Service-Permit.pdf",
+  "published": "15 June 2023 (date in the guide, the file is of 13 February 2026)",
+  "publishedOn": "2023-06-15",
+  "gaps": "The guide is dated 15 June 2023, but the file was made on 13 February 2026. Its permit fees are higher than those of the fees regulations of 2024 and equal those of a draft of 2026. This site takes the fees from the regulations of 2024.",
+  "coverage": "Who needs a service permit for midstream and downstream work, and the categories",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "The use of any part of this document as a quote or in any publication shall be acknowledged and/or referenced.",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

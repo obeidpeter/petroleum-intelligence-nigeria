@@ -1,0 +1,69 @@
+{
+  "id": "pia-mining-leases",
+  "guide": "petroleum-industry-act",
+  "order": 6,
+  "title": "Mining leases: the right to produce oil and gas",
+  "summary": "A petroleum mining lease gives its holder the exclusive right to produce and sell oil and gas from an area. It normally follows a commercial discovery and an approved field development plan.",
+  "paragraphs": [
+    {
+      "text": "Only the holder of the lease can produce crude oil, condensates and natural gas from the area, take them away and sell them. No one else can drill exploration or appraisal wells there.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 70(1)(c)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 82(1) and (2)"
+        }
+      ]
+    },
+    {
+      "text": "A lease is granted for each commercial discovery, once the licence conditions are met and the Commission has approved the field development plan. An expired or revoked lease with suspended wells or continuing production can be awarded again by bidding.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 81(1) and (2)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 74(1)"
+        }
+      ]
+    },
+    {
+      "text": "The holder of a prospecting licence has two years from declaring a commercial discovery to submit the plan. Otherwise the area must be given up. The Commission then has 180 days to decide, and a plan that gets no reply in that time counts as approved.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 79(1), (5), (9) and (10)"
+        }
+      ]
+    },
+    {
+      "text": "The plan must include an approved Nigerian content plan, an environmental management plan, and a decommissioning plan and fund. It must also provide for an end to routine gas flaring and meet the duties to host communities.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 79(2)(g) to (j) and (m)"
+        }
+      ]
+    },
+    {
+      "text": "Model contracts can take several forms, including production sharing, profit sharing, risk service and concession agreements. In a concession agreement, the Government has the right to take part through NNPC Limited, up to 60%.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 85(2) and (4)(a)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-licence-and-lease-duration",
+    "guide/pia-relinquishment",
+    "guide/pia-decommissioning",
+    "guide/pia-gas-flaring"
+  ],
+  "reviewedOn": "2026-12-23"
+}

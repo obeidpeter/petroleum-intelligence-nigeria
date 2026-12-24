@@ -1,0 +1,28 @@
+{
+  "id": "market-advice",
+  "label": "Market views and investment advice",
+  "aliases": [
+    "price signal",
+    "trading signal",
+    "buy shares",
+    "shares in oil companies",
+    "share price",
+    "IPO",
+    "should I invest",
+    "investment advice",
+    "good investment",
+    "is it a good time to buy",
+    "which company should I buy"
+  ],
+  "reason": "The site shows published figures and gives no market or investment advice.",
+  "nearest": [
+    {
+      "label": "Not legal, tax or investment advice",
+      "to": "guide/about-no-advice"
+    },
+    {
+      "label": "Published monthly figures",
+      "to": "explore"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "naddc",
+  "term": "National Automotive Design and Development Council",
+  "aliases": ["NADDC"],
+  "category": "institutions",
+  "definition": "NADDC is the federal council for the motor industry, under the Federal Ministry of Industry, Trade and Investment. It keeps the register of accredited workshops that convert vehicles to CNG, and takes the applications for accreditation.",
+  "related": ["cng", "autogas"],
+  "cites": [
+    {
+      "source": "naddc-cng-ev-portal"
+    }
+  ]
+}

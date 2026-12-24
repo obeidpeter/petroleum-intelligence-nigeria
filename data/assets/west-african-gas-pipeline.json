@@ -1,0 +1,46 @@
+{
+  "id": "west-african-gas-pipeline",
+  "name": "West African Gas Pipeline",
+  "aliases": ["WAGP", "West Africa Gas Pipeline", "WAPCo pipeline"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Ogun State and Lagos State, then offshore to Benin, Togo and Ghana",
+  "states": ["ogun", "lagos"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. It shows only the first part. The pipeline goes on offshore to Benin, Togo and Ghana.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [2.95, 6.41],
+  "route": [
+    [3.28575, 6.71361],
+    [2.95, 6.41],
+    [2.9, 6.28],
+    [2.6, 6.25]
+  ],
+  "operator": "West African Gas Pipeline Company",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A pipeline that carries Nigerian gas to Benin, Togo and Ghana. It starts at Itoki, where it joins the Escravos to Lagos system, reaches the coast in Lagos State and then runs offshore. NMDPRA reported gas exports through it in November 2026.",
+  "evidence": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "Gas exported through the pipeline in November 2026",
+      "date": "2026-11-30",
+      "locator": "Gas export, daily average"
+    },
+    {
+      "source": "wapco-wagp",
+      "supports": "The route from Itoki to Lagos and offshore to Ghana, with branches to Benin, Togo and Ghana"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Itoki",
+      "locator": "Entry 2337007"
+    }
+  ],
+  "related": ["escravos-lagos-pipeline-system"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

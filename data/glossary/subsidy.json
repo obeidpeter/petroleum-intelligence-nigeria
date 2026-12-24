@@ -1,0 +1,22 @@
+{
+  "id": "subsidy",
+  "term": "Fuel subsidy",
+  "aliases": [
+    "subsidy",
+    "petrol subsidy",
+    "PMS subsidy",
+    "fuel subsidy",
+    "subsidy removal",
+    "under-recovery",
+    "under recovery"
+  ],
+  "category": "business",
+  "definition": "A fuel subsidy is public money that keeps the pump price below what the fuel costs to supply. Nigeria’s petrol subsidy was deducted directly from oil revenue. The World Bank reports that its removal was announced on 29 May 2023.",
+  "related": ["price-deregulation", "pump-price", "landing-cost"],
+  "cites": [
+    {
+      "source": "world-bank-nigeria-update-2023-06",
+      "locator": "Overview, page viii and Table O.1"
+    }
+  ]
+}

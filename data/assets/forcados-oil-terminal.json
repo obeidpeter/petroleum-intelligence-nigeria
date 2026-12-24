@@ -1,0 +1,44 @@
+{
+  "id": "forcados-oil-terminal",
+  "name": "Forcados Oil Terminal",
+  "aliases": ["Forcados terminal", "Forcados export terminal", "Forcados"],
+  "layer": "terminal",
+  "sector": "Midstream",
+  "geography": "Forcados area, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Forcados town. The terminal itself is not surveyed, and tankers load at sea.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [5.4375, 5.35976],
+  "operator": "Renaissance Africa Energy",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The crude oil export terminal at Forcados in Delta State, run by Renaissance Africa Energy. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row FORCADOS"
+    },
+    {
+      "source": "renaissance-production",
+      "supports": "Renaissance lists an export terminal at Forcados in Delta State"
+    },
+    {
+      "source": "nuprc-news-2026-08",
+      "supports": "NUPRC names the Forcados Terminal in its August 2026 production report"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Forcados town",
+      "locator": "Entry 2342553"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

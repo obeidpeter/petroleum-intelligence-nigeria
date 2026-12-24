@@ -1,0 +1,40 @@
+{
+  "id": "geregu-i-power-station",
+  "name": "Geregu I Power Station",
+  "aliases": ["Geregu I", "Geregu 1", "Geregu Power", "Geregu Power Plc"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ajaokuta, Kogi State",
+  "states": ["kogi"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point that has no stated origin and is also given for Geregu II. It lies about 10 km south of Ajaokuta town.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [6.66086, 7.47106],
+  "operator": "Geregu Power Plc",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station with three turbines in Ajaokuta, run by Geregu Power. The electricity regulator, NERC, lists it on the national grid in the second quarter of 2026, but with very little of its installed capacity available on average. A report of October 2026 says that a turbine maintenance programme had disrupted operations.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Geregu_1, with a very low availability factor",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Geregu Power Plc as the licence holder, the site (Geregu) and gas as the fuel"
+    },
+    {
+      "source": "nairametrics-geregu-transformers",
+      "supports": "The three turbines, the location in Ajaokuta and the maintenance programme"
+    }
+  ],
+  "related": ["geregu-ii-power-station-nipp"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

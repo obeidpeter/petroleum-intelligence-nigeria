@@ -1,0 +1,42 @@
+{
+  "id": "ajaokuta-small-lng",
+  "name": "Ajaokuta small LNG plants",
+  "aliases": [
+    "Ajaokuta mini-LNG",
+    "Ajaokuta LNG",
+    "NNPC Prime LNG",
+    "NGML/Gasnexus LNG",
+    "BUA LNG",
+    "Highland LNG",
+    "LNG Arete"
+  ],
+  "layer": "lng",
+  "sector": "Midstream",
+  "geography": "Ajaokuta, Kogi State",
+  "states": ["kogi"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Ajaokuta town. One mark stands for five plants, and their sites are not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.65497, 7.56229],
+  "status": "under-construction",
+  "statusAsOf": "2025-01-30",
+  "description": "Five small LNG plants at Ajaokuta: NNPC Prime LNG, NGML/Gasnexus LNG, BUA LNG, Highland LNG and LNG Arete. NNPC and its partners broke ground in January 2025. None of the sources listed here shows how far each plant has got.",
+  "evidence": [
+    {
+      "source": "nnpc-ajaokuta-mini-lng",
+      "supports": "The five plants and the groundbreaking on 30 January 2025"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Ajaokuta town",
+      "locator": "Entry 2351470"
+    }
+  ],
+  "related": ["akk", "a4e-cng-ajaokuta"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

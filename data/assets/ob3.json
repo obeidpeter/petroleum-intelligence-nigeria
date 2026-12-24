@@ -1,0 +1,55 @@
+{
+  "id": "ob3",
+  "name": "Obiafu–Obrikom–Oben pipeline",
+  "aliases": ["OB3", "OB3 pipeline", "OB3 gas pipeline", "Obiafu-Obrikom-Oben"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Rivers State to Edo State, through Delta State",
+  "states": ["rivers", "delta", "edo"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. It joins Obrikom in Rivers, the River Niger crossing between Ndoni and Aboh, and Oben in Edo. No single source states the whole route.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [6.52588, 5.54781],
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A gas pipeline that joins the eastern and western gas networks. NNPC reported completing it in August 2026, and the gas minister said that commercial gas transport began in September 2026.",
+  "evidence": [
+    {
+      "source": "nnpc-adipec-2026",
+      "supports": "Completion of the pipeline in August 2026"
+    },
+    {
+      "source": "fmino-ob3",
+      "supports": "Commercial gas transport since September 2026"
+    },
+    {
+      "source": "nnpc-ob3-crossing",
+      "supports": "The link between the eastern and western gas networks"
+    },
+    {
+      "source": "nnpc-ob3-inspection",
+      "supports": "The crossing of the River Niger between Ndoni in Rivers and Aboh in Delta"
+    },
+    {
+      "source": "seplat-western-assets",
+      "supports": "The position of the Oben field in Edo"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Positions of Obrikom, Ndoni, Aboh and Oben",
+      "locator": "Entries 7101344, 2329200, 2352848 and 2328304"
+    }
+  ],
+  "related": ["ob-ob-gas-plant", "oben-gas-plant", "anoh-ob3-spur-line", "nedogas-kwale-gas-hub"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23",
+  "route": [
+    [6.66853, 5.39482],
+    [6.57836, 5.54743],
+    [6.52588, 5.54781],
+    [5.89705, 5.9945]
+  ]
+}

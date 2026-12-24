@@ -1,0 +1,22 @@
+{
+  "id": "host-trust-mid-year-report",
+  "title": "Host community trust: mid-year report to the trustees",
+  "kind": "filing",
+  "yearly": "08-31",
+  "deadline": "by",
+  "appliesTo": "Management committees of host community trusts",
+  "guide": ["pia-host-community-trusts"],
+  "certainty": "confirmed",
+  "text": "The Act says that the constitution of each trust must require its management committee to send the trustees a mid-year report on its activities. NUPRC’s regulations then ask the settlor to send that report to NUPRC within 30 days, by 30 September. They also ask the settlor for returns on the fund every quarter, without naming a day.",
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 255(a)"
+    },
+    {
+      "source": "nuprc-host-community-regulations-2022",
+      "locator": "Regulations 30(1) and 35(1)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

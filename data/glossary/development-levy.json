@@ -1,0 +1,14 @@
+{
+  "id": "development-levy",
+  "term": "Development levy",
+  "aliases": ["4% levy", "4% development levy"],
+  "category": "fiscal",
+  "definition": "The development levy is a charge of 4% on the assessable profits of companies. Small companies and non-resident companies do not pay it, and it is not charged on profits for hydrocarbon tax.",
+  "related": ["companies-income-tax", "hydrocarbon-tax", "nigeria-revenue-service"],
+  "cites": [
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Section 59"
+    }
+  ]
+}

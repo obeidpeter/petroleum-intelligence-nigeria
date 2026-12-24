@@ -1,0 +1,76 @@
+{
+  "id": "licensing-round-fees",
+  "guide": "licensing-round",
+  "order": 5,
+  "title": "Fees and bonuses",
+  "aliases": ["bid fee", "licensing round fees", "bid round fees"],
+  "summary": "The guidelines set US$10,000 for registration, US$25,000 for each bid, and a signature bonus of US$3 million to US$7 million for each block.",
+  "paragraphs": [
+    {
+      "text": "The registration fee is US$10,000 and the bid application fee is US$25,000 for each bid. Both apply to all terrains. The questions and answers on the portal say that the fees are not refunded.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule F"
+        },
+        {
+          "source": "nuprc-round-questions-2026",
+          "locator": "Question 27"
+        }
+      ]
+    },
+    {
+      "text": "Viewing data in person at the National Data Repository costs US$10,000 for each session and block, and is not mandatory. A competent person’s report costs US$50,000 for a block, and bidders must buy it where NUPRC offers one. A processing fee of US$500 applies to each transaction. The fee to lease data is separate, and the guidelines do not state it.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule F; paragraphs 7.9 and 9.2 to 9.4"
+        }
+      ]
+    },
+    {
+      "text": "The signature bonus offered must be between US$3 million and US$7 million for each block. The winner pays it in US dollars, in full, before the licence is granted. An offer at the upper limit does not win a block by itself.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 16.2, 16.5 and 16.6"
+        }
+      ]
+    },
+    {
+      "text": "The winner also provides security for its work programme, set between 1% and 3% of the value of the commitment, and pays the first year’s rent. For categories A to C, production bonuses fall due later, once a block passes set volumes. Non-associated gas has bonuses of its own.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Paragraphs 17.8(b), 19.3(e) and 24"
+        }
+      ]
+    },
+    {
+      "text": "The guidelines quote rents from temporary fee regulations. By their own terms those regulations ended about 9 September 2026, and this site found no renewal, so it shows no rent amount.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule G, Rents"
+        },
+        {
+          "source": "nuprc-fees-rents-regulations-2026"
+        }
+      ]
+    },
+    {
+      "text": "The guidelines also print the accounts for payment. This site does not repeat them. NUPRC’s own document, opened from its portal, is the place to read them.",
+      "cites": [
+        {
+          "source": "nuprc-licensing-guidelines-2026",
+          "locator": "Schedule F"
+        },
+        {
+          "source": "nuprc-licensing-round-2026"
+        }
+      ]
+    }
+  ],
+  "related": ["licensing", "sources/nuprc-licensing-guidelines-2026"],
+  "reviewedOn": "2026-12-23"
+}

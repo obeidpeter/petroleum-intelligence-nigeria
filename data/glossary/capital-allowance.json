@@ -1,0 +1,14 @@
+{
+  "id": "capital-allowance",
+  "term": "Capital allowance",
+  "aliases": ["capital allowances", "tax depreciation"],
+  "category": "fiscal",
+  "definition": "A capital allowance is an amount a company takes off its profits for tax, spread over some years, for money spent on assets such as plant and buildings. For upstream petroleum the Nigeria Tax Act 2025 allows 20% a year over five years for plant, pipelines, buildings and drilling.",
+  "related": ["companies-income-tax", "hydrocarbon-tax", "cost-oil"],
+  "cites": [
+    {
+      "source": "nigeria-tax-act-2025",
+      "locator": "Section 71; First Schedule, Part I, paragraph 6 and Part II, paragraph 14"
+    }
+  ]
+}

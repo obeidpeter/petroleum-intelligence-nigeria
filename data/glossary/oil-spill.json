@@ -1,0 +1,29 @@
+{
+  "id": "oil-spill",
+  "term": "Oil spill",
+  "aliases": [
+    "spill",
+    "spillage",
+    "oil spillage",
+    "oil spills",
+    "crude oil spill",
+    "joint investigation visit",
+    "JIV"
+  ],
+  "category": "safety",
+  "definition": "An oil spill is the release of oil or fuel into the environment, by accident or on purpose. NMDPRA’s rules require midstream and downstream companies to report a spill within 24 hours. NOSDRA tracks spills, and a joint visit by the company, the community and agencies agrees the cause. The company whose facility is affected is responsible for the clean-up, whatever the cause.",
+  "related": ["sabotage-spill", "contingency-plan", "remediation", "nosdra"],
+  "cites": [
+    {
+      "source": "nmdpra-environmental-regulations-2023",
+      "locator": "Regulations 28(1) and (2) and 37"
+    },
+    {
+      "source": "nosdra-about-oil-spills",
+      "locator": "Process of reporting and cleaning up oil spills"
+    },
+    {
+      "source": "nosdra-oil-spill-monitor"
+    }
+  ]
+}

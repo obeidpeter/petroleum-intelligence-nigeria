@@ -1,0 +1,53 @@
+{
+  "id": "azura-edo-power-station",
+  "name": "Azura-Edo Power Station",
+  "aliases": [
+    "Azura",
+    "Azura-Edo IPP",
+    "Azura Edo",
+    "Azura power plant",
+    "Azura Power West Africa"
+  ],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ihovbor, Edo State",
+  "states": ["edo"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 400 m from the point for the Ihovbor NIPP plant. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [5.67956, 6.40503],
+  "operator": "Azura Power West Africa",
+  "capacity": {
+    "value": 461,
+    "unit": "MW",
+    "basis": "Capacity on the company’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "azura-power"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "An open-cycle gas power station at Ihovbor in Edo State, run by Azura Power West Africa. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026, under the name Ihovbor_2.",
+  "evidence": [
+    {
+      "source": "azura-power",
+      "supports": "Open-cycle gas plant and its capacity"
+    },
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Ihovbor_2",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Azura Power West Africa Ltd as the licence holder, the site (Ihovbor) and gas as the fuel"
+    }
+  ],
+  "related": ["ihovbor-power-station-nipp"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

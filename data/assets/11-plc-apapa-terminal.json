@@ -1,0 +1,44 @@
+{
+  "id": "11-plc-apapa-terminal",
+  "name": "11 Plc Apapa depot",
+  "aliases": [
+    "11 Plc depot",
+    "11 Plc Apapa terminal",
+    "Mobil Apapa",
+    "Mobil depot Apapa",
+    "Mobil Oil Nigeria depot"
+  ],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Apapa, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Apapa. The company page names only Apapa for the depot and gives no position.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.35901, 6.4488],
+  "operator": "11 Plc",
+  "status": "not-stated",
+  "description": "The fuel depot of 11 Plc, which was called Mobil Oil Nigeria until 2017. The company page, which shows no date, says that it has a fuel facility and a lubricant plant in Apapa. 11 Plc is also listed in regulator truck-out reports of January and March 2023, the latest dated sources for this record.",
+  "evidence": [
+    {
+      "source": "11plc-about",
+      "supports": "The fuel facility in Apapa and the former name of the company"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Lists 11 Plc as a depot that loaded petrol",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Lists 11 Plc as a depot that loaded petrol",
+      "date": "2023-01-20"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

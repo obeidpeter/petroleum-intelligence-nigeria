@@ -1,0 +1,70 @@
+{
+  "id": "rigs-stacked",
+  "name": "Stacked rigs",
+  "shortName": "Stacked rigs",
+  "group": "Drilling",
+  "aliases": ["rigs in storage", "stacked rig count"],
+  "unit": "rigs",
+  "quantity": "count",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nuprc-rig-disposition",
+  "description": "Rigs that NUPRC counts as stacked in the month, which means stored without a job.",
+  "method": "NUPRC does not list stacked rigs in the same way over time. Fourteen left its list in May 2024 and others joined it in February 2025. A change can therefore come from the list and not from the rigs. A few rigs more or less are a large percentage of a small count, so look at the number of rigs and not at the percentage.",
+  "partOf": "rigs-total",
+  "smallChange": 5,
+  "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 32 },
+  "cadence": { "lookAfterDays": 90 },
+  "observations": [
+    { "period": "2024-01", "value": 18, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-02", "value": 20, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-03", "value": 20, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-04", "value": 18, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    {
+      "period": "2024-05",
+      "value": 4,
+      "status": "reported",
+      "release": "nuprc-rigs-2024-12",
+      "note": "Fourteen of the 18 stacked rigs of April are no longer in NUPRC’s list, so the fall comes from the list."
+    },
+    { "period": "2024-06", "value": 4, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-07", "value": 0, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-08", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-09", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-10", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-11", "value": 6, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2024-12", "value": 4, "status": "reported", "release": "nuprc-rigs-2024-12" },
+    { "period": "2025-01", "value": 4, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-02",
+      "value": 12,
+      "status": "reported",
+      "release": "nuprc-rigs-2025-10",
+      "note": "Six of the eight added rigs were not in NUPRC’s list for January, so most of the rise comes from the list."
+    },
+    { "period": "2025-03", "value": 12, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-04", "value": 12, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-05", "value": 12, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-06", "value": 11, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-07", "value": 11, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-08", "value": 11, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-09", "value": 9, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    { "period": "2025-10", "value": 9, "status": "reported", "release": "nuprc-rigs-2025-10" },
+    {
+      "period": "2025-11",
+      "value": null,
+      "status": "missing",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count."
+    },
+    {
+      "period": "2025-12",
+      "value": null,
+      "status": "missing",
+      "note": "NUPRC prints a zero in every column for this month, so there is no count."
+    },
+    { "period": "2026-01", "value": 8, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    { "period": "2026-02", "value": 8, "status": "reported", "release": "nuprc-rigs-2026-03" },
+    { "period": "2026-03", "value": 8, "status": "reported", "release": "nuprc-rigs-2026-03" }
+  ]
+}

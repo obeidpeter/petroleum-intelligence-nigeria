@@ -1,0 +1,164 @@
+{
+  "id": "diesel-supply",
+  "name": "Diesel supply",
+  "shortName": "Diesel supply",
+  "group": "Fuel supply",
+  "aliases": ["AGO supply", "diesel receipts", "AGO receipts"],
+  "unit": "million litres a day",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "nmdpra-monthly-factsheet",
+  "description": "Diesel received in Nigeria on an average day of the month. Supply adds the volumes received into depots and the volumes trucked directly out of refineries, both imported and refined in Nigeria.",
+  "method": "The fact sheets for December 2025 to February 2026 call the total “domestic supply”, with imports included. Each month has the figure of the newest fact sheet that prints it.",
+  "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 45 },
+  "cadence": { "lagDays": 24 },
+  "observations": [
+    {
+      "period": "2025-01",
+      "value": 15.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-02",
+      "value": 17.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-03",
+      "value": 21.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-04",
+      "value": 18.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-05",
+      "value": 14.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-06",
+      "value": 14.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-07",
+      "value": 15.1,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-08",
+      "value": 15.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-09",
+      "value": 12.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-10",
+      "value": 21.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11",
+      "note": "Receipts rose because imports more than doubled."
+    },
+    {
+      "period": "2025-11",
+      "value": 20.4,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-11"
+    },
+    {
+      "period": "2025-12",
+      "value": 17.9,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2025-12"
+    },
+    {
+      "period": "2026-01",
+      "value": 18.9,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-02",
+      "revisionNote": "First published as 18.7 million litres a day. The February 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-02",
+      "value": 24.8,
+      "status": "revised",
+      "release": "nmdpra-factsheet-2026-03",
+      "revisionNote": "First published as 24.4 million litres a day. A chart in the March 2026 issue changed it and gives no reason."
+    },
+    {
+      "period": "2026-03",
+      "value": 10.3,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-03",
+      "note": "Imports and domestic supply both fell by more than half, and the fact sheet does not say why."
+    },
+    {
+      "period": "2026-04",
+      "value": 10.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-04"
+    },
+    {
+      "period": "2026-05",
+      "value": 18.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-05",
+      "note": "Domestic supply more than doubled, and the fact sheet reports no imports."
+    },
+    {
+      "period": "2026-06",
+      "value": 16.2,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-06"
+    },
+    {
+      "period": "2026-07",
+      "value": 23.6,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-07",
+      "note": "Imports resumed after two months without any."
+    },
+    {
+      "period": "2026-08",
+      "value": 14.5,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-08"
+    },
+    {
+      "period": "2026-09",
+      "value": 8.7,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-10"
+    },
+    {
+      "period": "2026-10",
+      "value": 16.8,
+      "status": "reported",
+      "release": "nmdpra-factsheet-2026-11",
+      "note": "Imports recovered from a very low September, and domestic supply rose by a third."
+    },
+    {
+      "period": "2026-11",
+      "value": 17.4,
+      "status": "provisional",
+      "release": "nmdpra-factsheet-2026-11"
+    }
+  ]
+}

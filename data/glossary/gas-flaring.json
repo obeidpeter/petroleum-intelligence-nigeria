@@ -1,0 +1,23 @@
+{
+  "id": "gas-flaring",
+  "term": "Gas flaring",
+  "aliases": ["flaring", "flared gas", "gas flare", "gas flares", "routine flaring"],
+  "category": "gas",
+  "definition": "Flaring is the combustion of gas that is not used or sold, usually at a production site or gas plant. Routine flaring happens in normal operation because there is no way to use, reinject or sell the gas. The gas production report lists flared gas separately.",
+  "example": "In June 2026, 16,636.40 MMSCF was flared, which is 6.77% of the gas produced.",
+  "related": ["gas-venting", "associated-gas", "gas-utilisation", "gas-reinjection"],
+  "cites": [
+    {
+      "source": "gas",
+      "locator": "National gas table"
+    },
+    {
+      "source": "nuprc-flaring-regulations-2023",
+      "locator": "Regulation 27, flare gas and routine flaring"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 6.48"
+    }
+  ]
+}

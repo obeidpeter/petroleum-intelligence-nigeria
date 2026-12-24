@@ -1,0 +1,18 @@
+{
+  "id": "diesel",
+  "term": "Diesel (AGO)",
+  "aliases": ["AGO", "diesel", "automotive gas oil", "gas oil", "gasoil", "diesel oil"],
+  "category": "products",
+  "definition": "Diesel is a heavier fuel than petrol, used in trucks, buses, large generators and other diesel engines. In Nigeria it is also called AGO, short for automotive gas oil.",
+  "related": ["petrol", "kerosene", "sulphur-in-fuel"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, AGO"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "SIEC group 4671, gas oil/diesel oil"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "woodmac-oml-99-70",
+  "title": "OML 99 and 70 (Amenam and Ikike) asset report: public summary",
+  "shortLabel": "Wood Mackenzie on OML 99 and 70",
+  "publisher": "Wood Mackenzie",
+  "publisherId": "wood-mackenzie",
+  "kind": "reference",
+  "url": "https://www.woodmac.com/reports/upstream-oil-and-gas-oml-99-and-70-amenam-and-ikike-553206/",
+  "published": "5 October 2026",
+  "publishedOn": "2026-10-05",
+  "geography": "Offshore Nigeria",
+  "gaps": "Only the short public summary was read, not the paid report. It names the storage vessel and does not say where it lies.",
+  "checkedOn": "2026-12-24",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "the Materials on the Site may not be stored, copied, reproduced, transmitted or otherwise made available on any network or in any other medium, in whole or in part, without the prior written consent of Wood Mackenzie",
+    "termsUrl": "https://www.woodmac.com/conditions-of-use/",
+    "attribution": "Wood Mackenzie",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-24"
+  }
+}

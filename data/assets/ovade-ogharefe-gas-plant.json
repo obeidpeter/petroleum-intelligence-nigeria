@@ -1,0 +1,52 @@
+{
+  "id": "ovade-ogharefe-gas-plant",
+  "name": "Ovade-Ogharefe gas plant",
+  "aliases": ["Ovade-Ogharefe", "Ogharefe gas plant", "Pan Ocean gas plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Ogharefe, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Ogharefe field outline in open data from 2014, close to the border with Edo. The plant itself is not surveyed.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [5.72362, 6.02046],
+  "operator": "Pan Ocean Oil",
+  "capacity": {
+    "value": 200,
+    "unit": "million standard cubic feet per day",
+    "basis": "Capacity after the second phase, on the company’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "pan-ocean-gas"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A gas plant that Pan Ocean Oil operates at the Ovade and Ogharefe fields. NMDPRA’s network report for 14 December 2026 lists Pan Ocean among the suppliers of the western gas network. The report does not name the plant itself.",
+  "evidence": [
+    {
+      "source": "nmdpra-gas-network-2026-12-14",
+      "supports": "Gas from Pan Ocean, listed as POOC, into the western network on 14 December 2026",
+      "date": "2026-12-14",
+      "locator": "Network suppliers table"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "NEPL and Pan Ocean among the operators of gas plants that produced condensate in January to November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 12"
+    },
+    {
+      "source": "pan-ocean-gas",
+      "supports": "The plant, its operator and its capacity"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Ogharefe field outline"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

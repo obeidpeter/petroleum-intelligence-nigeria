@@ -1,0 +1,25 @@
+{
+  "id": "oil-history",
+  "label": "The history of oil in Nigeria",
+  "aliases": [
+    "Oloibiri",
+    "history of oil",
+    "history of the oil industry",
+    "oil history",
+    "first oil well",
+    "first oil find",
+    "first crude oil well",
+    "first oil discovery"
+  ],
+  "reason": "The site tells no history of oil in Nigeria: not who found it, and not who signed its laws. It has the monthly figures and the rules as they are now.",
+  "nearest": [
+    {
+      "label": "What the Petroleum Industry Act is and when it began",
+      "to": "guide/pia-overview"
+    },
+    {
+      "label": "Oil and condensate production",
+      "to": "explore/combined"
+    }
+  ]
+}

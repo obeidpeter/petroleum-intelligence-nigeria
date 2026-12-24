@@ -1,0 +1,24 @@
+{
+  "id": "son-product-authentication-faq",
+  "title": "SON questions and answers: product authentication mark",
+  "shortLabel": "SON authentication mark",
+  "publisher": "Standards Organisation of Nigeria",
+  "publisherId": "son",
+  "kind": "guidance",
+  "url": "https://son.gov.ng/pam-faq/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date for the scheme and does not say how it is enforced today.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://son.gov.ng/, https://son.gov.ng/privacy-policy-2/, https://son.gov.ng/pam-faq/. Footer: \"© 2026 Standards Organisation of Nigeria.\"",
+    "attribution": "Standards Organisation of Nigeria",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

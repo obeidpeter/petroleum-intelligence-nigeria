@@ -1,0 +1,48 @@
+{
+  "id": "rainoil-ijegun-depot",
+  "name": "Rainoil Ijegun depot",
+  "aliases": [
+    "Rainoil Ijegun",
+    "Rainoil Lagos",
+    "Rainoil Lagos depot",
+    "Rainoil Ijegun-Egba depot"
+  ],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Ijegun-Egba, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the ward of Ijegun Egba, which the company gives in the address. This is not the other Ijegun, further north in Lagos. The depot itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.26545, 6.43666],
+  "operator": "Rainoil",
+  "status": "not-stated",
+  "description": "A Rainoil depot at Ijegun-Egba in Lagos State for several petroleum products. The company names it on its page about depots, which has no date. Regulator truck-out reports of January and March 2023 list a Rainoil depot in Lagos.",
+  "evidence": [
+    {
+      "source": "rainoil-depots",
+      "supports": "The depot at Ijegun, Lagos"
+    },
+    {
+      "source": "rainoil-contact",
+      "supports": "The address at Ijegun-Egba"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Lists a Rainoil depot in Lagos that loaded petrol",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Lists a Rainoil depot in Lagos that loaded petrol",
+      "date": "2023-01-20"
+    }
+  ],
+  "related": ["rainoil-calabar-depot", "rainoil-oghara-depot"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "ibom-power-station",
+  "name": "Ibom Power Station",
+  "aliases": ["Ibom Power", "Ibom power plant", "Ikot Abasi power plant", "Ibom Power Company"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Ikot Abasi, Akwa Ibom State",
+  "states": ["akwa-ibom"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 2 km from Ikot Abasi. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.568, 4.56439],
+  "operator": "Ibom Power Company Limited",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station at Ikot Abasi, licensed to Ibom Power Company. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Ibom power_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Ibom Power Company Limited as the licence holder, the site (Ikot Abasi) and gas as the fuel"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

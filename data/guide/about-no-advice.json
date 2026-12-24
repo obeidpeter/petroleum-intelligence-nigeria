@@ -1,0 +1,24 @@
+{
+  "id": "about-no-advice",
+  "guide": "about",
+  "order": 8,
+  "title": "Not legal, tax or investment advice",
+  "aliases": ["legal advice", "tax advice", "investment advice"],
+  "summary": "Confirm rules, fees and deadlines with the regulator before you act.",
+  "paragraphs": [
+    {
+      "text": "Nothing on this site is legal, tax or investment advice. The guides describe laws and rules in plain words and name the section, so that you can read the original.",
+      "cites": []
+    },
+    {
+      "text": "Rules, fees and deadlines change. Confirm them with the authority named on the page before you apply, pay or sign.",
+      "cites": []
+    },
+    {
+      "text": "A cost on the business pages is a planning allowance, not a quote, unless it is marked as an official fee or a published price. Nothing here says that a business route, a licence block or a company is a good investment.",
+      "cites": []
+    }
+  ],
+  "related": ["business", "fees", "calendar"],
+  "reviewedOn": "2026-12-23"
+}

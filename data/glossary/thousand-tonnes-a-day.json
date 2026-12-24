@@ -1,0 +1,28 @@
+{
+  "id": "thousand-tonnes-a-day",
+  "term": "Thousand tonnes a day",
+  "aliases": [
+    "KT/D",
+    "kilotonnes a day",
+    "kilotonnes per day",
+    "thousand tonnes per day",
+    "tonne",
+    "tonnes",
+    "metric tonne",
+    "metric ton"
+  ],
+  "category": "units",
+  "definition": "The weight of cooking gas (LPG) received or used in one day, or the average for each day of a month. One tonne is 1,000 kilograms. NMDPRA’s fact sheets write KT/D, for kilotonnes a day.",
+  "example": "One thousand tonnes is enough to fill 80,000 cylinders of 12.5 kg.",
+  "related": ["lpg-lng", "million-litres-a-day", "daily-average"],
+  "cites": [
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "locator": "November 2026 issue, page 14"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.11"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "interfax-olokola-lng",
+  "title": "Interfax Energy: Olokola LNG",
+  "shortLabel": "Interfax on Olokola LNG",
+  "publisher": "Interfax Energy",
+  "publisherId": "interfax-energy",
+  "kind": "reference",
+  "url": "https://interfaxenergy.com/legacy-sub/energyhub/country/nigeria/olokola-lng",
+  "published": "2012 (in the footer of the page)",
+  "geography": "Border of Ogun and Ondo states",
+  "gaps": "An old project page. It is used for the place and the history, not for the present state of the project.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "You may not reproduce, modify or in anyway commercially exploit any of the Content save as source material given full credit to Interfax as the source including copyright notice.",
+    "termsUrl": "https://interfaxenergy.com/terms-and-conditions",
+    "attribution": "Interfax Energy",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "bonny",
+  "name": "Bonny River Terminal",
+  "aliases": ["Bonny River LPG terminal", "BRT", "Bonny LPG terminal"],
+  "layer": "terminal",
+  "sector": "Midstream",
+  "geography": "Bonny area, Rivers State",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Bonny town. The sources name Rivers State, and the Bonny area comes from the name of the terminal.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [7.17074, 4.4516],
+  "operator": "Seplat Energy",
+  "capacity": {
+    "value": 115000,
+    "unit": "barrels per day",
+    "basis": "Natural gas liquids through two trains, on the company’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "seplat-bonny-river-terminal"
+  },
+  "status": "operating",
+  "statusAsOf": "2025-08-18",
+  "description": "A terminal that splits natural gas liquids from two offshore plants, Oso and the East Area Project, then stores them and ships them. Seplat Energy reported its first LPG supply to the Nigerian market in August 2025. A listing here does not mean that a buyer can get supply or a contract.",
+  "evidence": [
+    {
+      "source": "seplat-bonny-lpg",
+      "supports": "The first LPG supply to the Nigerian market in August 2025"
+    },
+    {
+      "source": "seplat-bonny-river-terminal",
+      "supports": "The state, the capacity and the two offshore plants"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Bonny town",
+      "locator": "Entry 2346812"
+    }
+  ],
+  "related": ["oso-gas-plant", "east-area-project", "bonny-oil-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

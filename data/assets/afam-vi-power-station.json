@@ -1,0 +1,43 @@
+{
+  "id": "afam-vi-power-station",
+  "name": "Afam VI Power Station",
+  "aliases": ["Afam VI", "Afam 6", "Afam VI power plant"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Afam, Rivers State",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 300 m from the point for Afam I to V. Read it as the area of the plant, not the exact site.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [7.25681, 4.84961],
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station next to the older Afam units. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026. It names the Shell Petroleum Development Company, now Renaissance Africa Energy, as the licence holder, while NNPC lists the plant among those it owns. These sources do not name the operator.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Afam_2",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "The Shell Petroleum Development Company of Nigeria as the licence holder, the site (Afam) and gas as the fuel"
+    },
+    {
+      "source": "renaissance-about",
+      "supports": "Renaissance as the new name of the Shell Petroleum Development Company since March 2025"
+    },
+    {
+      "source": "nnpc-gas-power",
+      "supports": "Afam VI among the power plants that NNPC owns"
+    }
+  ],
+  "related": ["afam-power-station-i-to-v"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

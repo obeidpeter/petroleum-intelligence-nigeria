@@ -1,0 +1,96 @@
+.message-empty {
+  padding-block: var(--s5);
+  border-block: 1px solid var(--rule);
+}
+.message-empty > * + * {
+  margin-top: var(--s3);
+}
+.message-title {
+  font-weight: 600;
+}
+
+.message-waiting {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 7rem;
+  padding: var(--s3);
+  overflow: hidden;
+  background: var(--wash);
+  color: var(--ink-2);
+  text-align: center;
+}
+.message-waiting::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 25%;
+  height: 3px;
+  background: var(--ink-2);
+}
+.message-waiting-line {
+  min-height: 2.75rem;
+}
+.message-waiting-panel {
+  min-height: 150px;
+}
+.message-waiting-chart {
+  min-height: 380px;
+}
+.message-waiting-map {
+  min-height: 26rem;
+}
+
+.message-problem {
+  display: flex;
+  gap: var(--s2);
+  font-weight: 600;
+}
+.message-problem svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15em;
+}
+.message-failed-more {
+  margin-top: var(--s1);
+}
+
+@media (max-width: 44.999em) {
+  .message-waiting-chart {
+    min-height: 290px;
+  }
+  .message-waiting-map {
+    min-height: 19rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .message-waiting::after {
+    animation: message-waiting 1.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes message-waiting {
+  to {
+    left: 75%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message-waiting::after {
+    width: 100%;
+  }
+}
+@media print {
+  .message-waiting {
+    min-height: 0;
+    padding: 4mm;
+  }
+  .message-waiting::after {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .message-waiting {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "work-programme",
+  "term": "Work programme",
+  "aliases": ["work program", "minimum work programme", "work commitment", "work obligation"],
+  "category": "licensing",
+  "definition": "A work programme is the exploration work a company commits to do under a petroleum prospecting licence. The Petroleum Industry Act requires at least one exploration well in each exploration period. The Act allows geophysical work only in the first period in frontier areas, but the 2026 licensing round asks for a well there too.",
+  "related": ["petroleum-prospecting-licence", "licensing-round", "frontier-basin"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Section 78(1) and (2)"
+    },
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Paragraph 22.1(a)"
+    }
+  ]
+}

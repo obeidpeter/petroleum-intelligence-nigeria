@@ -1,0 +1,44 @@
+{
+  "id": "qua-iboe-terminal",
+  "name": "Qua Iboe Terminal",
+  "aliases": ["QIT", "Qua Iboe oil terminal", "Qua Iboe", "Qua Ibo terminal"],
+  "layer": "terminal",
+  "sector": "Midstream",
+  "geography": "Ibeno, Akwa Ibom State",
+  "states": ["akwa-ibom"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the point named Qua Iboe Terminal in open place-name data. The site is not surveyed, and tankers load at sea.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [8.0127, 4.5484],
+  "operator": "Seplat Energy Producing Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A crude oil and condensate export terminal at Ibeno, run by Seplat Energy Producing Nigeria, the former Mobil Producing Nigeria. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row QUA IBOE"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "Seplat uses the Qua Iboe Terminal as an export terminal for its offshore fields"
+    },
+    {
+      "source": "nairametrics-terminals-2023",
+      "supports": "The terminal in Ibeno, Akwa Ibom State, under its earlier operator"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the Qua Iboe Terminal",
+      "locator": "Entry 6915303"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "transcorp-power",
+  "title": "Transcorp Power: home page",
+  "shortLabel": "Transcorp Power",
+  "publisher": "Transcorp Power",
+  "publisherId": "transcorp",
+  "kind": "reference",
+  "url": "https://transcorppower.com/",
+  "published": "15 December 2023 (first published, by the page data)",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date to readers. This one is from the data behind it. Any capacity on the page is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://transcorppower.com/. No other page of the site was read for terms.",
+    "attribution": "Transcorp Power",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

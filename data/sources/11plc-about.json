@@ -1,0 +1,21 @@
+{
+  "id": "11plc-about",
+  "title": "11 Plc: about us",
+  "shortLabel": "11 Plc profile",
+  "publisher": "11 Plc",
+  "publisherId": "eleven-plc",
+  "kind": "reference",
+  "url": "https://11plc.com/about-us/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. Any capacity on it is what the company states.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://11plc.com/about-us/. Footer: \"Copyright © 2026 11 Plc. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "11 Plc",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

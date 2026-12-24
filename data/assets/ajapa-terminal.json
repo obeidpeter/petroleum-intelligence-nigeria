@@ -1,0 +1,53 @@
+{
+  "id": "ajapa-terminal",
+  "name": "Ajapa Terminal",
+  "aliases": ["Ajapa oil terminal", "Ajapa Blend terminal"],
+  "layer": "terminal",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off Delta State",
+  "states": [],
+  "offshore": true,
+  "precision": "locality",
+  "precisionNote": "Placed at the Ajapa processing facility in open data from 2014, on the same point as the Ajapa field record. The export point is not surveyed.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [5.21955, 5.32482],
+  "operator": "Brittania-U Nigeria",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "The export point for the Ajapa Blend from the offshore Ajapa field of Brittania-U Nigeria. A report of November 2026 says that the field came on stream in 2010 with a floating production, storage and offloading vessel. The contents of the same report also name a rebuilding of the vessel after damage by fire. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row AJAPA"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Brittania-U Nigeria listed against the Ajapa Blend stream",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 30"
+    },
+    {
+      "source": "woodmac-pml-6",
+      "supports": "A field near the mouth of the Forcados River in the west, tied into a floating production, storage and offloading vessel, and the rebuilding of the vessel after a fire"
+    },
+    {
+      "source": "nuprc-concession-situation-report",
+      "supports": "Brittania-U Nigeria as operator of PML 6, Ajapa, on the continental shelf",
+      "locator": "Page 6, PML 6"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position of the Ajapa processing facility",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, AJAPA"
+    }
+  ],
+  "related": ["ajapa"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

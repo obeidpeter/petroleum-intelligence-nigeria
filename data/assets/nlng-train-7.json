@@ -1,0 +1,38 @@
+{
+  "id": "nlng-train-7",
+  "name": "NLNG Train 7",
+  "aliases": ["Train 7", "NLNG Train Seven", "Bonny Train 7"],
+  "layer": "lng",
+  "sector": "Midstream",
+  "geography": "Bonny Island, Rivers State",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "On the same point as Nigeria LNG Trains 1 to 6, because it extends the same plant.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [7.16157, 4.41836],
+  "operator": "Nigeria LNG Limited",
+  "status": "under-construction",
+  "statusAsOf": "2026-12-14",
+  "description": "The seventh train of the Nigeria LNG plant. Nigeria LNG’s managing director said in June 2026 that it was 90% complete, that checks before start-up had begun and that commissioning is planned for 2027. The gas minister described it in December 2026 as over 80% complete. Both can be true, because the later figure is only a lower limit.",
+  "evidence": [
+    {
+      "source": "ncdmb-nlng-train-7",
+      "supports": "Progress of 90% in June 2026 and commissioning planned for 2027"
+    },
+    {
+      "source": "fmino-ob3",
+      "supports": "The train over 80% complete, as the gas minister put it in December 2026"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the Nigeria LNG terminal"
+    }
+  ],
+  "related": ["nigeria-lng"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

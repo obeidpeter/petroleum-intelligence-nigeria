@@ -1,0 +1,31 @@
+{
+  "id": "service-permit",
+  "term": "Oil and Gas Industry Service Permit (OGISP)",
+  "aliases": [
+    "OGISP",
+    "NUPRC service permit",
+    "NUPRC permit",
+    "upstream service permit",
+    "DPR permit",
+    "DPR certificate"
+  ],
+  "category": "licensing",
+  "definition": "The Oil and Gas Industry Service Permit (OGISP) is NUPRC’s permit for companies that provide services to holders of upstream licences and leases. It comes in three categories, each with its own fee, and expires one year after issue. Services for the midstream and downstream sector need a separate permit, MDOGISP, from NMDPRA.",
+  "related": [
+    "midstream-downstream-service-permit",
+    "service-permit-categories",
+    "nuprc",
+    "upstream",
+    "cac"
+  ],
+  "cites": [
+    {
+      "source": "nuprc-service",
+      "locator": "Sections 1.2, 1.3, 2.1.2 and 3.1 to 3.3"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 10"
+    }
+  ]
+}

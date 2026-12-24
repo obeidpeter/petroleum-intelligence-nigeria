@@ -1,0 +1,606 @@
+{
+  "id": "inspection-and-calibration",
+  "name": "Inspection, testing and calibration",
+  "aliases": [
+    "calibration business",
+    "calibration company",
+    "tank calibration",
+    "meter calibration",
+    "equipment inspection",
+    "inspection company",
+    "non-destructive testing",
+    "NDT company"
+  ],
+  "tier": "Cost depends on the service",
+  "promise": "Test or calibrate one type of petroleum equipment, with traceable reference standards and records that a client and a regulator can check.",
+  "sector": "Downstream",
+  "atlasTarget": ["depot", "terminal", "processing", "refinery"],
+  "choices": [
+    {
+      "id": "downstream-permit",
+      "label": "Midstream and downstream service permit (NMDPRA)",
+      "help": "For work at filling stations, depots, gas plants and refineries, and on truck tankers. The PDF guide puts the tanks of filling stations and truck tankers in Major. For other equipment the two guidelines can disagree, so get the category in writing. Choose none if you will only work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": ["major"]
+    },
+    {
+      "id": "upstream-permit",
+      "label": "Upstream service permit (NUPRC)",
+      "help": "For work at upstream facilities. NUPRC puts all calibration and non-destructive testing in Specialised, and integrity tests of storage tanks and truck tanks in Major. Choose none if you will not work upstream.",
+      "pick": "any",
+      "options": [
+        {
+          "id": "major",
+          "label": "Major"
+        },
+        {
+          "id": "specialised",
+          "label": "Specialised"
+        }
+      ],
+      "start": []
+    }
+  ],
+  "costs": [
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      },
+      "step": "company-registration"
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "nu-major",
+      "label": "Upstream permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "major-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦33,750 for one year. The 2023 NUPRC guide prints ₦27,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nu-major-charge",
+      "label": "Upstream permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nu-specialized",
+      "label": "Upstream permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "note": "Portal amount. With the service charge the total is ₦320,000 for one year. The 2023 NUPRC guide prints ₦257,500. Confirm the invoice before paying.",
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nu-specialized-charge",
+      "label": "Upstream permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nuprc-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "upstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nm-major",
+      "label": "Midstream and downstream permit, Major category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-fee"
+      },
+      "note": "With the service charge the total is ₦27,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦36,250. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nm-major-charge",
+      "label": "Midstream and downstream permit, Major category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "major-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "major"
+      }
+    },
+    {
+      "id": "nm-specialized",
+      "label": "Midstream and downstream permit, Specialised category: fee",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-fee"
+      },
+      "note": "With the service charge the total is ₦257,500 for one year, as in the 2024 Fees Regulations. NMDPRA’s PDF guide prints ₦320,000. Its higher permit fee is also in NMDPRA’s draft of new fees of 2026, and no sign was found that the draft is in force.",
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "nm-specialized-charge",
+      "label": "Midstream and downstream permit, Specialised category: service charge",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-service-permits",
+        "row": "specialized-category-service-charge"
+      },
+      "when": {
+        "choice": "downstream-permit",
+        "option": "specialised"
+      }
+    },
+    {
+      "id": "jqs",
+      "label": "Registration on NOGIC JQS",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "note": "The service charter says “No Fees”."
+    },
+    {
+      "id": "equipment-certificate",
+      "label": "Nigerian Content Equipment Certificate",
+      "basis": "statutory",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-15"
+      },
+      "note": "The service charter says “No Fees”. The certificate itself needs proof that the company owns its equipment."
+    },
+    {
+      "id": "laboratory-accreditation",
+      "label": "Accreditation of an outside laboratory",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-3-1"
+      },
+      "optional": true,
+      "note": "Only if you run a laboratory that tests or calibrates for others. The NMDPRA PDF guide says that such a laboratory needs accreditation as well as the service permit. Ask NMDPRA whether your tests count."
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "reference-standards",
+      "label": "Reference standards and test equipment",
+      "basis": "quote",
+      "note": "Ask two equipment makers for dated quotes for one service, such as a master meter, a proving tank or an ultrasonic tester."
+    },
+    {
+      "id": "traceable-calibration",
+      "label": "Calibration of your own reference standards",
+      "basis": "quote",
+      "note": "Ask an accredited calibration laboratory for the price, the interval and the uncertainty that its certificate will state."
+    },
+    {
+      "id": "accreditation",
+      "label": "ISO certification or laboratory accreditation",
+      "basis": "quote",
+      "note": "Ask an accredited certification body about ISO 9001, and an accreditation body about ISO/IEC 17025 if you will run a laboratory."
+    },
+    {
+      "id": "qualified-staff",
+      "label": "Staff certificates and professional registration",
+      "basis": "quote",
+      "note": "Ask COREN and ISPON about registration, and a training body about the certificates for your test method."
+    },
+    {
+      "id": "safety-training",
+      "label": "Minimum industry safety training (MISTDO)",
+      "basis": "quote",
+      "optional": true,
+      "note": "Only for people who work at midstream or downstream sites, such as depots, filling stations and gas plants. The training centre sets the fee, so ask two centres that NMDPRA has approved."
+    },
+    {
+      "id": "radioactive-sources",
+      "label": "Licence for radioactive test sources, if used",
+      "basis": "quote",
+      "note": "Only if a test method uses a radioactive source. Ask the Nigerian Nuclear Regulatory Authority. For upstream sites ask NUPRC as well, because its 2026 schedule lists a permit of its own. That schedule has ended.",
+      "optional": true
+    },
+    {
+      "id": "insurance",
+      "label": "Professional liability and site insurance",
+      "basis": "quote",
+      "note": "Ask a registered insurance broker, with a sample of the reports that you will sign."
+    }
+  ],
+  "costNote": "Choose the permits you need: the fees of the other categories do not apply to you. The NMDPRA Word edition limits most permits to one or two services, so a company with more services can need more than one permit, each with its own fee. The NMDPRA amounts are the ones in the 2024 Fees Regulations, in force since 30 October 2024. The NUPRC amounts come from its portal, which has no date, and its 2023 guide prints lower ones. Confirm the invoice before paying. No total is given, because the price of reference equipment depends on the method.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Filling stations, truck owners, depots, terminals, gas plants and upstream facilities that need tanks, meters, valves or lifting equipment checked on a schedule. Income comes from repeat work, so start with one type of equipment that many sites in one area have."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Ask ten sites when their tanks or meters were last calibrated, who did it, what it cost and when the next date falls. Ask to see a certificate. Those dates show whether there is enough work within reach."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "Write the test method, the uncertainty calculation and a sample certificate before you apply. Have the reference standards calibrated and keep the chain of certificates. Ask the regulator which category covers your exact service."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Offer one owner of several sites a fixed scope, such as the truck tankers of one transport company. Agree who arranges for the regulator to attend, who pays NMDPRA’s own fee, who empties or isolates the equipment, and what happens if an item fails. The 2024 Fees Regulations set ₦10,000 for each truck and for each filling station tank, and more for depot tanks and integrity tests. On upstream work the client deducts 1% of the contract value for the Nigerian Content Development Fund."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "Reference standards with certificates that trace to national or international standards, a system for dated records, and a laboratory partner for work outside your scope. The NMDPRA PDF guide asks for a list of your equipment for most Specialised inspection and calibration services."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "NUPRC lists all its calibration services, non-destructive testing and the certification of valves, meters and lifting equipment as Specialised. It lists integrity tests of storage tanks and truck tanks as Major. NMDPRA has two guidelines of 2023, and they disagree on depot tanks, custody transfer equipment and relief valves. The step for the NMDPRA permit says what each one lists. Ask NMDPRA in writing which category applies before paying."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "Work on tanks, pressure equipment and radioactive sources can kill. Agree isolation, gas testing, entry and permit-to-work rules with the site before starting. Do not sign for equipment that you did not test. People who work at depots, filling stations, gas plants and other downstream sites need the MISTDO safety training. The employer is responsible for it, and a certificate is usually valid for two years. Licence holders must check it for their contractors too."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "Use the map to find terminals, refineries, plants and depots in one region, then ask each operator who holds its inspection contract. The map does not list filling stations or show calibration dates."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration or tank tests, so plan to register a company.",
+      "order": 1,
+      "apply": "https://icrp.cac.gov.ng/",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        },
+        {
+          "source": "nuprc-service",
+          "locator": "2.1.13 and Tables 4, 6, 7 and 8"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "3.2.2 and Table 3-2"
+        }
+      ]
+    },
+    {
+      "id": "upstream-service-permit",
+      "title": "Oil and Gas Industry Service Permit (OGISP)",
+      "authority": "NUPRC",
+      "text": "Calibration services are job group 47 of the Specialised category and cover storage tanks, truck tankers, laboratory equipment, custody transfer equipment and relief valves. Most need a COREN certificate, and laboratory equipment needs ISO 17025. A company that only does integrity tests of storage tanks applies in the Major category. Petroleum and environmental testing laboratories also need NUPRC accreditation after the permit. With the service charge, a Major permit costs ₦33,750 for one year on the portal and a Specialised one ₦320,000. The guide gives up to two weeks and prints lower totals, so confirm the invoice.",
+      "order": 2,
+      "main": true,
+      "when": [
+        {
+          "choice": "upstream-permit",
+          "option": "major"
+        },
+        {
+          "choice": "upstream-permit",
+          "option": "specialised"
+        }
+      ],
+      "validity": "One year. The permit expires on the anniversary of its issue date.",
+      "dates": ["nuprc-service-permit-renewal"],
+      "apply": "https://ogisp.nuprc.gov.ng/",
+      "fees": [
+        {
+          "table": "nuprc-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nuprc-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nuprc-service",
+          "locator": "Sections 2.1.2, 2.2 and 2.5, Table 7, groups 9 and 14 to 17, and Table 9, groups 3, 8 and 47"
+        },
+        {
+          "source": "nuprc-fees",
+          "locator": "Schedule of Permit Fee"
+        }
+      ]
+    },
+    {
+      "id": "downstream-service-permit",
+      "title": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
+      "authority": "NMDPRA",
+      "text": "Required before any service in the midstream and downstream sector. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. Major covers integrity tests of storage tanks and truck tanks, and calibration of the underground tanks of filling stations, truck tankers and laboratory equipment. The PDF guide lists non-destructive testing in both Major and Specialised. The two 2023 NMDPRA guidelines disagree on other work. The PDF guide lists tanks above ground in Major and petroleum storage tanks in Specialised, so it does not settle which one a depot tank is. It puts custody transfer equipment and relief valves in Specialised. The Word edition puts petroleum storage tanks, custody transfer equipment and relief valves in Major. It also allows only one or two services on most permits. Tests with a radioactive source also need permits from the Nigerian Nuclear Regulatory Authority. With the service charge, a Major permit costs ₦27,500 for one year and a Specialised one ₦257,500. The portal and the 2024 Fees Regulations agree on these totals, and the PDF guide prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
+      "order": 3,
+      "main": true,
+      "when": [
+        {
+          "choice": "downstream-permit",
+          "option": "major"
+        },
+        {
+          "choice": "downstream-permit",
+          "option": "specialised"
+        }
+      ],
+      "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
+      "dates": ["nmdpra-service-permit-renewal"],
+      "apply": "https://mdogisp.nmdpra.gov.ng/",
+      "fees": [
+        {
+          "table": "nmdpra-service-permits",
+          "row": "major-category-fee"
+        },
+        {
+          "table": "nmdpra-service-permits",
+          "row": "specialized-category-fee"
+        }
+      ],
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 3(4) and 10, and Schedule, item 8, page B2174"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Section 2.4(iv); sections 3.4 and 3.5, Table 6-1, Table 6-3, items 4, 5 and 9, and Table 6-4, items 11 and 13"
+        },
+        {
+          "source": "nmdpra-service-guidelines-2023",
+          "locator": "1.2.12, and the limits in 1.2.1 to 1.3.23"
+        },
+        {
+          "source": "nmdpra-fees",
+          "locator": "Schedule of Permit Fee"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 19, page B879"
+        }
+      ]
+    },
+    {
+      "id": "measurement-rules",
+      "title": "Accreditation and measurement rules",
+      "authority": "NMDPRA",
+      "text": "For midstream and downstream measurement systems, the 2025 Operations Regulations require calibration that traces to national or international standards. An outside laboratory that calibrates the equipment must be accredited under nationally and internationally recognised standards, recognised and authorised by NMDPRA, and able to document its uncertainty. The PDF guide says that laboratory services need accreditation as well as the service permit, before the laboratory is used. The 2024 Fees Regulations list ₦500,000 for a new accreditation of an outside laboratory and ₦250,000 for each yearly renewal. Ask NMDPRA whether this applies to your tests before you buy equipment. The Authority must be present when measuring equipment is calibrated or tested, and it sets how often. The upstream measurement rules were not checked for this page.",
+      "order": 4,
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-3-1"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 34, 39(6) and 157"
+        },
+        {
+          "source": "nmdpra-service",
+          "locator": "Section 3.3.3"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Fourth Schedule, Table 3, page B883"
+        }
+      ]
+    },
+    {
+      "id": "nogic-jqs",
+      "title": "NOGIC JQS registration",
+      "authority": "NCDMB",
+      "text": "NCDMB runs the Nigerian Oil and Gas Industry Content Joint Qualification System and describes it as the sole system for Nigerian content registration and prequalification of contractors. Apply after the service permit: the site asks for a NUPRC or NMDPRA permit, and the service charter asks for a valid NUPRC certificate. NCDMB opens the account on request: send the letter of intent, the CAC papers and the permit to support@nogicjqs.com. The charter gives three working days and says “No Fees”.",
+      "order": 5,
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-10"
+      },
+      "cites": [
+        {
+          "source": "nogic-jqs"
+        },
+        {
+          "source": "nogic-jqs-service-companies",
+          "locator": "Steps 1 and 2"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 10"
+        },
+        {
+          "source": "ncdmb-jqs"
+        }
+      ]
+    },
+    {
+      "id": "equipment-certificate",
+      "title": "Nigerian Content Equipment Certificate (NCEC)",
+      "authority": "NCDMB",
+      "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. The category for this work is Quality Control Inspection and Testing, and it asks for an ISO 9001:2015 certificate whose scope covers the tests. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Renewal can start 30 days before the certificate ends.",
+      "order": 6,
+      "validity": "One year",
+      "dates": ["nigerian-content-equipment-certificate-renewal"],
+      "apply": "https://nogicjqs.gov.ng/",
+      "fee": {
+        "table": "ncdmb-sla-2026",
+        "row": "sla-15"
+      },
+      "cites": [
+        {
+          "source": "ncdmb-equipment-certificate",
+          "locator": "Guidance notes, sections 1 to 3 and 5 to 7, and FAQ 2, 3, 7 and 17"
+        },
+        {
+          "source": "ncdmb-sla-2026",
+          "locator": "Item 15"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
+      "order": 7,
+      "optional": true,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
+        }
+      ]
+    }
+  ],
+  "stopIf": [
+    "You cannot buy or keep reference standards whose certificates trace to a national or international standard.",
+    "You would have to lease the main test equipment and need the NCDMB equipment certificate. Leased equipment does not count.",
+    "The same company would repair the equipment and certify its own repair, and the client does not accept that.",
+    "The regulator has not confirmed your category in writing. The Specialised fee is far higher than the Major fee and is not refunded."
+  ],
+  "dates": ["data-protection-audit-return", "data-protection-registration-renewal"],
+  "sources": [
+    "cac",
+    "cac-fees",
+    "nuprc-service",
+    "nuprc-fees",
+    "nmdpra-service",
+    "nmdpra-fees-amendment-draft-2026",
+    "nmdpra-service-guidelines-2023",
+    "nmdpra-fees",
+    "nmdpra-operations-regulations-2025",
+    "nogic-jqs",
+    "nogic-jqs-service-companies",
+    "ncdmb-jqs",
+    "ncdmb-sla-2026",
+    "ncdmb-equipment-certificate",
+    "nmdpra-fees-regulations-2024",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025",
+    "nmdpra-mistdo",
+    "ncdmb-fund-guideline"
+  ],
+  "reviewedOn": "2026-12-23"
+}

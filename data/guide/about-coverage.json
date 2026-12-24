@@ -1,0 +1,24 @@
+{
+  "id": "about-coverage",
+  "guide": "about",
+  "order": 2,
+  "title": "What the site covers and what it does not",
+  "aliases": ["what this site covers", "what the site covers"],
+  "summary": "National figures, selected facilities and business rules. No figures by state or company, no pump prices and no forecasts.",
+  "paragraphs": [
+    {
+      "text": "The figures are national. They cover oil and condensate, gas, rigs, fuel supply and stocks, the Bonny Light crude price, licence counts and gas flaring. The section on methods explains each one.",
+      "cites": []
+    },
+    {
+      "text": "The map holds fields and facilities that a published source supports. The business pages describe a set of routes with their permits and fees. The guides explain the Petroleum Industry Act and the newest licensing round that this site covers.",
+      "cites": []
+    },
+    {
+      "text": "There is no output by state, field or company, no pump price or cooking gas price, and no forecast. If a subject or a facility is absent, it means only that this site does not hold it.",
+      "cites": []
+    }
+  ],
+  "related": ["guide/methods-left-out", "catalogue", "map", "business", "licensing"],
+  "reviewedOn": "2026-12-23"
+}

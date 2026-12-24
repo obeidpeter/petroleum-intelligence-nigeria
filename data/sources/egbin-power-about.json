@@ -1,0 +1,24 @@
+{
+  "id": "egbin-power-about",
+  "title": "Egbin Power: about us",
+  "shortLabel": "Egbin Power profile",
+  "publisher": "Egbin Power PLC",
+  "publisherId": "egbin",
+  "kind": "reference",
+  "url": "https://egbin-power.com/about/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. It does not show how many units run today.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://egbin-power.com/ and https://egbin-power.com/about/. Footer: \"© 2026 Egbin Power PLC. All rights reserved\". No other page of the site was read for terms.",
+    "attribution": "Egbin Power PLC",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

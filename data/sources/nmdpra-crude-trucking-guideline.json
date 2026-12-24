@@ -1,0 +1,24 @@
+{
+  "id": "nmdpra-crude-trucking-guideline",
+  "title": "Guideline for Barging and Trucking Operations, revision 1",
+  "shortLabel": "NMDPRA barging and trucking guideline",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "guidance",
+  "url": "https://alps.blob.core.windows.net/nmdprawebsite/Guideline/Upload-fa334549-091b-4dc2-8fab-dc7ae9c710b6.pdf",
+  "published": "April 2023",
+  "geography": "Nigeria",
+  "gaps": "It covers the movement of crude oil by barge and truck. It does not set the steps for petrol, diesel or kerosene.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/allportals (rendered), https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\" The file itself was also read for terms.",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

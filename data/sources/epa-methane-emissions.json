@@ -1,0 +1,25 @@
+{
+  "id": "epa-methane-emissions",
+  "title": "US EPA: Methane Emissions",
+  "shortLabel": "US EPA on methane",
+  "publisher": "United States Environmental Protection Agency",
+  "publisherId": "us-epa",
+  "kind": "reference",
+  "url": "https://www.epa.gov/ghgemissions/methane-emissions",
+  "published": "10 March 2026 (last updated)",
+  "geography": "United States and world",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "stated",
+    "statement": "These documents may be freely distributed and used for non-commercial, scientific and educational purposes.",
+    "termsUrl": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers",
+    "attribution": "United States Environmental Protection Agency",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

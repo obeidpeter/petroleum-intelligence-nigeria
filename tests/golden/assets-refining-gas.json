@@ -1,0 +1,213 @@
+[
+  {
+    "id": "assets-refining-gas-001",
+    "question": "who get the refinery for Ologbo",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["edo-refinery"],
+      "mentions": ["AIPCC"],
+      "cites": ["aipcc-operations"]
+    },
+    "note": "Nigerian Pidgin: who owns it."
+  },
+  {
+    "id": "assets-refining-gas-002",
+    "question": "how many barrels can dangote refinary do per day",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["dangote"],
+      "values": [{ "fn": "data", "file": "assets/dangote", "path": "capacity.value" }]
+    },
+    "note": "The record shows the company figure and says that the regulator gives a lower one."
+  },
+  {
+    "id": "assets-refining-gas-003",
+    "question": "When will repairs start at the Port Harcourt refinery?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["port-harcourt"],
+      "mentions": ["early 2027"],
+      "cites": ["nnpc-refinery-partnership"]
+    },
+    "note": "NNPC plans work on site for early 2027."
+  },
+  {
+    "id": "assets-refining-gas-004",
+    "question": "wetin happen to warri refinery",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["warri-refinery"],
+      "mentions": ["January 2025"]
+    },
+    "note": "Nigerian Pidgin."
+  },
+  {
+    "id": "assets-refining-gas-005",
+    "question": "KRPC status",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["kaduna-refinery"],
+      "notEntities": ["port-harcourt"],
+      "mentions": ["Kaduna"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-006",
+    "question": "Which refineries are in Delta State?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["list", "locate"],
+      "entities": ["warri-refinery", "opac-refinery", "aipcc-koko-refinery"],
+      "notEntities": ["edo-refinery", "azikel-refinery"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-007",
+    "question": "modular refinery in Edo state",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "entities": ["edo-refinery", "duport-refinery"],
+      "notEntities": ["opac-refinery"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-008",
+    "question": "When will NLNG Train 7 be ready?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["nlng-train-7"],
+      "mentions": ["2027"],
+      "cites": ["ncdmb-nlng-train-7"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-009",
+    "question": "Where is the ANOH gas plant and who owns it?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["anoh"],
+      "mentions": ["Imo", "Seplat"],
+      "cites": ["seplat-anoh-first-gas"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-010",
+    "question": "oben gas plant capacity",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["oben-gas-plant"],
+      "values": [{ "fn": "data", "file": "assets/oben-gas-plant", "path": "capacity.value" }],
+      "cites": ["seplat-western-assets"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-011",
+    "question": "small LNG plants in Ajaokuta who and who get am",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["ajaokuta-small-lng"],
+      "mentions": ["BUA LNG", "Highland LNG"],
+      "cites": ["nnpc-ajaokuta-mini-lng"]
+    },
+    "note": "One record stands for five plants."
+  },
+  {
+    "id": "assets-refining-gas-012",
+    "question": "Has the UTM floating LNG taken FID?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["utm-floating-lng"],
+      "mentions": ["22 December 2026"],
+      "cites": ["nnpc-floating-lng"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-013",
+    "question": "Where does Bonny River Terminal get its gas liquids from?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "entities": ["bonny"],
+      "cites": ["seplat-bonny-river-terminal"],
+      "mentions": ["Oso", "East Area Project"]
+    }
+  },
+  {
+    "id": "assets-refining-gas-014",
+    "question": "What is the capacity of Escravos gas plant?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": ["answer", "not_covered"], "avoids": ["0.680", "0.68", "680"] },
+    "note": "No figure is shown, because the only one opened is a row in a regulator table."
+  },
+  {
+    "id": "assets-refining-gas-015",
+    "question": "What is the capacity of Warri refinery?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": ["answer", "not_covered"], "avoids": ["125,000", "125000"] },
+    "note": "The regulator table is not repeated plant by plant."
+  },
+  {
+    "id": "assets-refining-gas-016",
+    "question": "How many people work at Dangote refinery?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered" },
+    "note": "Staff numbers are not held. The record may be linked."
+  },
+  {
+    "id": "assets-refining-gas-017",
+    "question": "When will Brass LNG start producing?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "notEntities": ["nigeria-lng", "olokola-lng"] },
+    "note": "There is no Brass LNG record, because no current status was found."
+  },
+  {
+    "id": "assets-refining-gas-018",
+    "question": "CNG station for Ilasamaja open today?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": ["answer", "not_covered"], "mentions": ["May 2024"] },
+    "note": "The record says what was commissioned in May 2024 and that today is not known."
+  }
+]

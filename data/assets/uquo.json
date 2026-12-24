@@ -1,0 +1,47 @@
+{
+  "id": "uquo",
+  "name": "Uquo field",
+  "aliases": ["Uquo", "Uquo gas field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Uquo, Esit Eket, Akwa Ibom State",
+  "states": ["akwa-ibom"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Uquo town. The field itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [8.05868, 4.65832],
+  "operator": "Frontier Oil",
+  "status": "operating",
+  "statusAsOf": "2026-10-31",
+  "description": "A gas field in Akwa Ibom State. NUPRC lists Frontier Oil as operator, and Savannah Energy develops and sells the gas. Savannah’s update of 30 November 2026 reports a new well on stream since August 2026 and gas found in an exploration well at Uquo South.",
+  "evidence": [
+    {
+      "source": "savannah-update-2026-11",
+      "supports": "A new Uquo well on stream since August 2026 and gas found at Uquo South",
+      "date": "2026-10-31",
+      "locator": "Highlights"
+    },
+    {
+      "source": "savannah-nigeria",
+      "supports": "A gas field whose gas goes to customers through the Accugas network"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "The field, with Frontier Oil as operator",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 31"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Uquo town",
+      "locator": "Entry 2319695"
+    }
+  ],
+  "related": ["stubb-creek", "uquo-gas-plant", "accugas-pipeline-network"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

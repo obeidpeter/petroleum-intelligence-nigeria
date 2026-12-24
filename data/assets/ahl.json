@@ -1,0 +1,39 @@
+{
+  "id": "ahl",
+  "name": "AHL Gas Processing Plant expansion",
+  "aliases": ["AHL", "AHL plant", "AHL gas plant", "AHL Gas Processing Plant"],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Kwale area, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Kwale town. NNPC names Ohaji-Egbema in Imo and Kwale in Delta for three projects without saying which is where, so Kwale follows by elimination.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.43402, 5.70773],
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A gas plant whose expansion NNPC commissioned in May 2024 with two other gas projects. NMDPRA’s network report for 14 December 2026 lists AHL among the suppliers of the western gas network. The report does not name the plant itself.",
+  "evidence": [
+    {
+      "source": "nmdpra-gas-network-2026-12-14",
+      "supports": "Gas from AHL into the western network on 14 December 2026",
+      "date": "2026-12-14",
+      "locator": "Network suppliers table"
+    },
+    {
+      "source": "nnpc-three-gas-projects",
+      "supports": "Commissioning of the plant expansion in May 2024"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Kwale town",
+      "locator": "Entry 2332871"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

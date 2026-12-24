@@ -1,0 +1,43 @@
+{
+  "id": "licence-counts",
+  "title": "Oil and gas licences and leases by type and terrain",
+  "shortTitle": "Licences by type",
+  "group": "Licences",
+  "aliases": [
+    "number of licences",
+    "licence count",
+    "licences by terrain",
+    "oil licences",
+    "oil and gas leases",
+    "mining leases",
+    "prospecting licences"
+  ],
+  "source": "nuprc-concession-situation-report",
+  "description": "How many licences and leases for oil and gas NUPRC lists in Nigeria, by type and by where they lie: on land, on the continental shelf or in deep water.",
+  "method": "Each serial number in the register is one licence or lease. Licences that the register names only as the block another one was cut from are not counted.",
+  "notes": [
+    "The register gives no terrain for some exploration licences, and only “offshore” for the others.",
+    "Two sets of types exist side by side. The Petroleum Industry Act of 2021 brought in PEL, PPL and PML. OPL and OML are from the law before it.",
+    "The table is for one day, so it shows no trend."
+  ],
+  "lastRow": "total",
+  "columns": [
+    { "id": "type", "label": "Type of licence", "type": "text" },
+    { "id": "onshore", "label": "Onshore", "type": "number" },
+    { "id": "shelf", "label": "Continental shelf", "type": "number" },
+    { "id": "deep", "label": "Deep offshore", "type": "number" },
+    { "id": "open", "label": "Terrain not given in full", "type": "number" },
+    { "id": "all", "label": "All", "type": "number" }
+  ],
+  "rows": [
+    ["Petroleum exploration licences (PEL)", 0, 0, 0, 5, 5],
+    ["Petroleum prospecting licences (PPL)", 35, 39, 21, 0, 95],
+    ["Petroleum mining leases (PML)", 34, 21, 6, 0, 61],
+    ["Oil prospecting licences (OPL)", 5, 6, 3, 0, 14],
+    ["Oil mining leases (OML)", 57, 25, 12, 0, 94],
+    ["All licences and leases", 131, 91, 42, 5, 269]
+  ],
+  "release": "nuprc-licences-2026-11",
+  "asOf": "2026-11-01",
+  "checkedOn": "2026-12-23"
+}

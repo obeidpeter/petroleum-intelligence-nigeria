@@ -1,0 +1,25 @@
+{
+  "id": "cordis-cng-mother-station",
+  "title": "CORDIS: CNG mother and daughter station project (grant 719024)",
+  "shortLabel": "EU project on CNG mother stations",
+  "publisher": "Publications Office of the European Union",
+  "publisherId": "eu-publications-office",
+  "kind": "reference",
+  "url": "https://cordis.europa.eu/project/id/719024",
+  "published": "11 August 2022 (page last updated)",
+  "geography": "Europe",
+  "gaps": "A project summary written by the company that received the grant. Used only for how mother and daughter stations work.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "stated",
+    "statement": "Materials provided by beneficiaries receiving EU funding, including the project objectives shown on CORDIS factsheets, may only be used according to the terms and conditions applicable to the respective grant.",
+    "termsUrl": "https://cordis.europa.eu/about/legal",
+    "attribution": "Publications Office of the European Union",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "jetty",
+  "term": "Jetty",
+  "aliases": ["jetties", "fuel jetty", "petroleum jetty", "product jetty", "berth"],
+  "category": "business",
+  "definition": "A jetty is a structure at the water’s edge where ships tie up to load or discharge. A pipeline often carries the fuel from the jetty to a depot. NMDPRA lists jetties among the points where products change hands in bulk.",
+  "related": ["coastal-vessel", "depot", "wholesale-supply"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 157, wholesale points"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 7, row 6; Seventh Schedule, row 7(b), pipelines from jetty to depot"
+    }
+  ]
+}

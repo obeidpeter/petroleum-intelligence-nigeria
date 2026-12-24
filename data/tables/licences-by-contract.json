@@ -1,0 +1,38 @@
+{
+  "id": "licences-by-contract",
+  "title": "Oil and gas licences and leases by type of contract",
+  "shortTitle": "Licences by contract",
+  "group": "Licences",
+  "aliases": [
+    "contract types",
+    "sole risk licences",
+    "joint venture licences",
+    "production sharing licences"
+  ],
+  "source": "nuprc-concession-situation-report",
+  "description": "How many licences and leases for oil and gas are held at sole risk, in a joint venture or under a production sharing contract.",
+  "method": "Each serial number in the register is one licence or lease. Licences that the register names only as the block another one was cut from are not counted. The register prints SR, JVC and PSC and does not explain them. This site reads them as sole risk, joint venture and production sharing.",
+  "notes": [
+    "Mining leases of both kinds are counted together, because one of the counts would be so small that it points to single leases.",
+    "The register gives no type of contract for exploration licences."
+  ],
+  "lastRow": "total",
+  "columns": [
+    { "id": "type", "label": "Type of licence", "type": "text" },
+    { "id": "sole-risk", "label": "Sole risk (SR)", "type": "number" },
+    { "id": "joint-venture", "label": "Joint venture (JVC)", "type": "number" },
+    { "id": "production-sharing", "label": "Production sharing (PSC)", "type": "number" },
+    { "id": "open", "label": "No contract type given", "type": "number" },
+    { "id": "all", "label": "All", "type": "number" }
+  ],
+  "rows": [
+    ["Petroleum exploration licences (PEL)", 0, 0, 0, 5, 5],
+    ["Petroleum prospecting licences (PPL)", 84, 7, 4, 0, 95],
+    ["Oil prospecting licences (OPL)", 3, 0, 11, 0, 14],
+    ["Mining leases (PML and OML)", 56, 77, 22, 0, 155],
+    ["All licences and leases", 143, 84, 37, 5, 269]
+  ],
+  "release": "nuprc-licences-2026-11",
+  "asOf": "2026-11-01",
+  "checkedOn": "2026-12-23"
+}

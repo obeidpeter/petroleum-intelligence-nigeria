@@ -1,0 +1,454 @@
+{
+  "id": "lpg-distribution",
+  "name": "LPG distribution",
+  "aliases": [
+    "LPG business",
+    "LPG outlet",
+    "cooking gas business",
+    "cooking gas distribution",
+    "cooking gas shop",
+    "cooking gas retailer",
+    "Category D outlet",
+    "micro distribution centre",
+    "sell cooking gas",
+    "sell gas for cooking",
+    "gas shop",
+    "LPG shop",
+    "gas cylinder shop",
+    "LPG retail"
+  ],
+  "tier": "Higher capital",
+  "promise": "Find a small group of repeat buyers for cooking gas (LPG) first, and only then put money into a licensed shop.",
+  "sector": "Downstream",
+  "atlasTarget": [
+    "nipco-apapa-lpg-terminal",
+    "ardova-ijora-lpg-terminal",
+    "matrix-warri-terminal",
+    "butane-energy-lpg-plant-bauchi",
+    "butane-energy-lpg-plant-kaduna",
+    "butane-energy-lpg-plant-katsina",
+    "bonny",
+    "oredo-gas-plant"
+  ],
+  "startup": {
+    "low": 8000000,
+    "high": 25000000
+  },
+  "workingCapital": {
+    "low": 4000000,
+    "high": 12000000
+  },
+  "workingCapitalBasis": "₦2.5m–₦8m for the first gas and for the time between paying the supplier and being paid, plus ₦1.5m–₦4m for running costs and customers who pay late. Assumes a licensed Category D outlet in rented premises. Leaves out land purchase, a delivery fleet of your own, and the building of a filling plant with its engineering approvals.",
+  "costs": [
+    {
+      "id": "premises",
+      "label": "Premises and their fit-out, once the site is accepted",
+      "basis": "assumption",
+      "low": 2000000,
+      "high": 7000000
+    },
+    {
+      "id": "cylinders-and-storage",
+      "label": "Cylinders and storage equipment that meet the rules",
+      "basis": "assumption",
+      "low": 3000000,
+      "high": 10000000
+    },
+    {
+      "id": "training-and-safety",
+      "label": "Training, safety equipment and insurance",
+      "basis": "assumption",
+      "low": 1000000,
+      "high": 3000000
+    },
+    {
+      "id": "permitting-and-contingency",
+      "label": "Advice, permits and a reserve",
+      "basis": "assumption",
+      "low": 2000000,
+      "high": 5000000
+    },
+    {
+      "id": "name-reservation",
+      "label": "Company name reservation",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-1-small"
+      },
+      "step": "company-registration"
+    },
+    {
+      "id": "incorporation",
+      "label": "Registering a private company with share capital up to ₦1,000,000",
+      "basis": "statutory",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small",
+        "quantity": 1
+      },
+      "note": "The fee rises by the same amount for each further ₦1,000,000 of share capital, or part of it. The gazetted schedule has no start date. Confirm the total, with any stamp duty, on the payment page."
+    },
+    {
+      "id": "category-d-licence",
+      "label": "Category D licence, for up to 500 kilograms",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-4"
+      },
+      "note": "The same fee applies to a new licence and to a renewal."
+    },
+    {
+      "id": "certificate-of-registration",
+      "label": "Certificate of registration for one year",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-3",
+        "quantity": 1
+      },
+      "optional": true,
+      "note": "The schedule lists this certificate and the Category D licence apart, and does not say whether one applicant pays both. So the certificate is not in the sum. Ask NMDPRA before you pay. Two years cost ₦20,000."
+    },
+    {
+      "id": "spill-plan",
+      "label": "Spill or release contingency plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-2-downstream"
+      },
+      "optional": true,
+      "note": "Licence and permit holders send NMDPRA their current plan in the last three months of every year. The schedule charges this fee “as per requirement”, so ask whether NMDPRA charges it for each review.",
+      "step": "lpg-category-d"
+    },
+    {
+      "id": "environmental-monitoring",
+      "label": "Environmental compliance monitoring, four quarters",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-3-downstream",
+        "quantity": 4
+      },
+      "optional": true,
+      "note": "₦125,000 for each quarter. A facility “with recipient water body” pays ₦175,000. The schedule sets the charge for downstream facilities and names no exception for small ones. No document found says whom NMDPRA charges, so ask.",
+      "step": "lpg-category-d"
+    },
+    {
+      "id": "data-protection-ordinary",
+      "label": "Data protection registration, lowest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ordinary-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 200 and fewer than 1,000 people in six months. It is renewed every year."
+    },
+    {
+      "id": "data-protection-extra-high",
+      "label": "Data protection registration, middle level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "extra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one is for the data of more than 1,000 and fewer than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    },
+    {
+      "id": "data-protection-ultra-high",
+      "label": "Data protection registration, highest level",
+      "basis": "statutory",
+      "fee": {
+        "table": "ndpc-registration-2024",
+        "row": "ultra-high-level"
+      },
+      "optional": true,
+      "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
+    }
+  ],
+  "unconfirmed": [
+    {
+      "id": "remediation-fund",
+      "name": "environmental remediation fund",
+      "authority": "NMDPRA",
+      "yearly": {
+        "currency": "USD",
+        "low": 11680,
+        "high": 14600
+      },
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year. For a whole year that is about ₦16 million to ₦20 million, at the ₦1,365.05 to the dollar that NMDPRA’s fact sheet gives for November 2026.",
+      "link": "glossary/environmental-remediation-fund",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "November 2026, page 10"
+        }
+      ]
+    }
+  ],
+  "costNote": "The ranges are rough allowances of this site, not quotes. The allowance for advice and permits already holds the CAC and NMDPRA fees that every seller pays. It does not hold what applies only in some cases, such as data protection registration, and it does not hold the payment into the environmental remediation fund. NBS publishes what households pay for cooking gas. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too. Ask three licensed suppliers for their price with delivery, and ask NMDPRA for the invoice for your kind of outlet. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays.",
+  "steps": [
+    {
+      "id": "customers",
+      "title": "Customers and business model",
+      "text": "Independent restaurants, caterers and households nearby. They order again and again, and they need a seller who delivers on time."
+    },
+    {
+      "id": "validation",
+      "title": "Validate demand",
+      "text": "Ask ten nearby households and five food businesses how much gas they buy, how often a delivery does not come, and what they pay now. Get offers from three suppliers with delivery included. Compare the prices you hear with the linked reports of NBS and NMDPRA. Then work out what each kilogram leaves you: the price you collect, less the gas delivered to you and the cost of bringing it to the customer."
+    },
+    {
+      "id": "launch",
+      "title": "Prepare to launch",
+      "text": "There are two ways to begin. You can open a licensed Category D outlet of your own. Or a partner who holds the right licence stays the seller and delivers the gas, under an agreement with you. Compare the two. Before you sign a lease or take an order, ask NMDPRA to confirm in writing that the one you choose is allowed."
+    },
+    {
+      "id": "first-customer",
+      "title": "Pursue a first paid engagement",
+      "text": "Ask one restaurant to agree to regular orders, on the condition that you get your permissions. Settle how much it takes, when you deliver and at what price. Deliver only once the permissions are confirmed, and only in the way that they allow."
+    },
+    {
+      "id": "equipment",
+      "title": "Equipment, software and partners",
+      "text": "You need a contract with a licensed supplier of cooking gas, and approved partners for services. Ask what the premises and the equipment have to look like, and whether you may deliver cylinders or swap empty ones for full ones. Check every cylinder. The Standards Organisation of Nigeria (SON) gives a steel cylinder for cooking gas a life of 15 years and asks for it to be tested again (requalified) every five years. The metal has to show the maker, the country of origin, the test pressure, the empty weight, the registration number and the year of manufacture."
+    },
+    {
+      "id": "permits",
+      "title": "Permits and local content",
+      "text": "Register the company, get answers about the site in writing, then apply on NMDPRA’s portal for Category D and micro-scale outlets. The fee schedule covers outlets that hold up to 500 kilograms. A plant that fills cylinders needs approvals of its own. A distributor that sells to an unlicensed outlet faces a penalty, so a supplier may ask for your licence first. If you also work for oil and gas companies, check which Nigerian content documents the contract asks for."
+    },
+    {
+      "id": "safety",
+      "title": "Safety and operating responsibilities",
+      "text": "Ask NMDPRA and qualified advisers to confirm the rules for daily work, training, fire safety, emergencies, the state of cylinders and transport. Open only after the approvals and the inspection. Fill, store and carry gas only as far as the right licence allows. The Safety Regulations ask for a manager appointed in writing, trained staff, and a check of the fire equipment every month. Nobody may smoke in restricted areas. Report a death, serious injury, fire or explosion to NMDPRA within 24 hours. The Environmental Regulations set the same 24 hours for a gas release or spill. They also ask licence holders for a contingency plan in the last three months of every year, so ask how this applies to a small outlet. The Operations Regulations also ask for a compliance officer, and for notice of each appointment to NMDPRA within five working days."
+    },
+    {
+      "id": "intelligence",
+      "title": "Use the intelligence",
+      "text": "The map shows a few terminals, depots and plants for cooking gas, not all of them. Use it to see where gas is landed and stored in your part of the country. A mark does not show that a place is open or that it sells to you. Then phone suppliers for their price with delivery, and visit the area to see who buys and which premises are free. The NBS and NMDPRA reports with cooking gas prices are linked, and their prices are not shown."
+    }
+  ],
+  "permits": [
+    {
+      "id": "company-registration",
+      "title": "Company registration",
+      "authority": "CAC",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it.",
+      "order": 1,
+      "apply": "https://cac.gov.ng/services/company-registration",
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      },
+      "cites": [
+        {
+          "source": "cac"
+        },
+        {
+          "source": "cac-fees",
+          "locator": "Companies, items 1 and 4, page B625"
+        }
+      ]
+    },
+    {
+      "id": "site-requirements",
+      "title": "Site use, planning, fire and environment",
+      "authority": "NMDPRA and local authorities",
+      "text": "Before you put money into premises, get it in writing that you may sell gas there, and which planning, fire and environmental rules apply. Local rules differ by state and are not covered here.",
+      "order": 2,
+      "cites": [
+        {
+          "source": "lpg-safety"
+        }
+      ]
+    },
+    {
+      "id": "lpg-registration",
+      "title": "Certificate of registration, Category D and micro distribution centres",
+      "authority": "NMDPRA",
+      "text": "The fee schedule prices this certificate per year, with ₦20,000 for two years. It lists it apart from the Category D licence and does not say whether one applicant pays both. So this page leaves the certificate out of its sum. Ask NMDPRA, and check the invoice.",
+      "order": 3,
+      "optional": true,
+      "validity": "One or two years, by the fee paid",
+      "apply": "https://lpgretailer.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-3"
+      },
+      "cites": [
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 21, item 3, page B879"
+        },
+        {
+          "source": "lpg-category-d"
+        }
+      ]
+    },
+    {
+      "id": "lpg-category-d",
+      "title": "LPG Category D and micro-scale distribution licence",
+      "authority": "NMDPRA",
+      "text": "Apply on NMDPRA’s portal for Category D and micro-scale outlets. Use it to confirm which licence fits your plan, which licences your suppliers hold, and what each licence allows. The fee covers a new licence or a renewal for an outlet that holds no more than 500 kilograms. Nobody may sell cooking gas without a licence. The penalty can be up to ₦50,000,000, with the premises sealed.",
+      "order": 4,
+      "main": true,
+      "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires.",
+      "dates": ["nmdpra-licence-renewal"],
+      "apply": "https://lpgretailer.nmdpra.gov.ng/",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "second-21-4"
+      },
+      "cites": [
+        {
+          "source": "lpg-category-d"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 21, item 4, page B879"
+        },
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulation 3, page B2112, regulation 8(1)(h) and (i), page B2116, and Schedule, item 1, page B2174"
+        }
+      ]
+    },
+    {
+      "id": "safety-training",
+      "title": "Minimum industry safety training for staff (MISTDO)",
+      "authority": "NMDPRA, through its approved training centres",
+      "text": "The Safety Regulations require minimum industry safety training at a centre that NMDPRA has approved. NMDPRA says it applies to all operations staff in downstream facilities, that certificates from other centres are not recognised, and that the employer is responsible for compliance. Registration on the portal is free. The training centre sets the course fee.",
+      "order": 5,
+      "validity": "Generally two years. It can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
+      "apply": "https://mistdo.nmdpra.gov.ng/",
+      "cites": [
+        {
+          "source": "nmdpra-mistdo",
+          "locator": "General information and questions"
+        },
+        {
+          "source": "lpg-safety",
+          "locator": "Regulation 10(b) and (c), page B779"
+        }
+      ]
+    },
+    {
+      "id": "lpg-filling-plant",
+      "title": "LPG filling plant approval, only if you fill cylinders",
+      "authority": "NMDPRA",
+      "text": "A plant that fills cylinders needs separate approvals: a licence to establish, a licence to construct and a licence to operate.",
+      "order": 6,
+      "optional": true,
+      "apply": "https://ags.nmdpra.gov.ng/Home/",
+      "link": "business/lpg-refilling-plant",
+      "cites": [
+        {
+          "source": "lpg-plant"
+        },
+        {
+          "source": "nmdpra-fees-regulations-2024",
+          "locator": "Second Schedule, Table 16, page B877"
+        }
+      ]
+    },
+    {
+      "id": "nigerian-content",
+      "title": "Nigerian content documentation, only for industry contracts",
+      "authority": "NCDMB",
+      "text": "If you also work for oil and gas companies, check which Nigerian content documents the contract asks for.",
+      "order": 7,
+      "optional": true,
+      "cites": [
+        {
+          "source": "ncdmb-jqs"
+        }
+      ]
+    },
+    {
+      "id": "data-protection",
+      "title": "Registration with the Data Protection Commission",
+      "authority": "NDPC",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer addresses. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business. It also leaves out traders with fewer than 15 employees, or artisans, who keep no filing system of customer data beyond contacts and receipts. It is not clear whether that condition is for artisans only. It does not say whether a gas seller counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
+      "order": 8,
+      "optional": true,
+      "validity": "One year at the lowest level. The two higher levels register once.",
+      "apply": "https://services.ndpc.gov.ng/",
+      "fees": [
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ordinary-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "extra-high-level"
+        },
+        {
+          "table": "ndpc-registration-2024",
+          "row": "ultra-high-level"
+        }
+      ],
+      "cites": [
+        {
+          "source": "ndpc",
+          "locator": "Section 44"
+        },
+        {
+          "source": "ndpc-registration-notice-2024",
+          "locator": "Paragraphs 1 to 4"
+        },
+        {
+          "source": "ndpc-gaid-2025",
+          "locator": "Articles 9 and 10, and Schedule 10"
+        }
+      ]
+    }
+  ],
+  "dates": [
+    "nmdpra-remediation-fund-contribution",
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "data-protection-audit-return",
+    "data-protection-registration-renewal"
+  ],
+  "sources": [
+    "cac",
+    "cac-fees",
+    "lpg-category-d",
+    "nmdpra-fees-regulations-2024",
+    "nmdpra-operations-regulations-2025",
+    "lpg-plant",
+    "lpg-safety",
+    "nmdpra-mistdo",
+    "son-lpg-cylinder-notice",
+    "nbs-lpg",
+    "nmdpra-monthly-factsheet",
+    "ncdmb-jqs",
+    "nmdpra-environmental-regulations-2023",
+    "ndpc",
+    "ndpc-registration-notice-2024",
+    "ndpc-gaid-2025",
+    "nmdpra-remediation-fund-regulations-2023",
+    "pia-2021"
+  ],
+  "reviewedOn": "2026-12-23",
+  "stopIf": [
+    "No licensed supplier will put a delivered price in writing.",
+    "NMDPRA or the local authority will not accept the premises.",
+    "What customers pay now does not cover the delivered gas, your own deliveries and the rent.",
+    "You would have to store more than 500 kilograms, or fill cylinders, without the licence for it."
+  ]
+}

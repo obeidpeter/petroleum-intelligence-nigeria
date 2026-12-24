@@ -1,0 +1,85 @@
+{
+  "id": "pia-conversion",
+  "guide": "petroleum-industry-act",
+  "order": 9,
+  "title": "Old licences and leases (OPLs and OMLs) and conversion",
+  "aliases": ["convert an OML", "convert an OPL", "old OML", "old OPL"],
+  "summary": "Holders of oil prospecting licences and oil mining leases from before the Act could choose to convert to its terms. The last date for this was 16 February 2023. Those who did not convert keep their earlier terms until the title ends.",
+  "paragraphs": [
+    {
+      "text": "Before the Act, companies held oil prospecting licences (OPLs) and oil mining leases (OMLs) under the Petroleum Act. A holder could choose to convert these by contract into the new prospecting licences and mining leases. The contract had to be concluded by 16 February 2023, or by the date the old title expired if that came first.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 92(1) and (4)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 311(2)"
+        },
+        {
+          "source": "nuprc-conversion-regulations-2022",
+          "locator": "Regulation 16(1)"
+        }
+      ]
+    },
+    {
+      "text": "Holders who did not convert keep their earlier terms until the licence or lease ends, subject to some sections of the Act. The rules on decommissioning apply to them as well. If an old lease is renewed, the renewal is on the terms of the Act. The 2022 regulations ask for the application at least 12 months before the old lease expires. They also say that they do not apply to old titles that were not converted. Keeping to the 12 months is the safe course, but ask NUPRC whether they apply to your lease.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 92(6)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 303(1)"
+        },
+        {
+          "source": "pia-2021",
+          "locator": "Section 311(2)(d)"
+        },
+        {
+          "source": "nuprc-conversion-regulations-2022",
+          "locator": "Regulations 2(1)(b), 2(2) and 11(2)(a)"
+        }
+      ]
+    },
+    {
+      "text": "On conversion or renewal of an old mining lease, the holder names the areas it wants to keep. If these come to less than 40% of the lease, it can add areas up to 40%. The rest is given up.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 93(1), (2) and (4)"
+        }
+      ]
+    },
+    {
+      "text": "Areas that are producing or being developed become mining leases. The other areas that the holder keeps become prospecting licences.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 93(6)"
+        }
+      ]
+    },
+    {
+      "text": "A conversion contract also had to end all court and arbitration cases about the old title, and any stability guarantee from NNPC became void. Converted titles were placed under the fiscal terms of the Act, which are now in the Nigeria Tax Act. That Act also sets the petroleum profits tax, which titles that have not converted pay instead of hydrocarbon tax.",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 92(2) and (3)"
+        },
+        {
+          "source": "nigeria-tax-act-2025",
+          "locator": "Sections 65(1) and 89(1)"
+        }
+      ]
+    }
+  ],
+  "related": [
+    "guide/pia-relinquishment",
+    "guide/pia-marginal-fields",
+    "guide/pia-taxes-and-royalties"
+  ],
+  "reviewedOn": "2026-12-23"
+}

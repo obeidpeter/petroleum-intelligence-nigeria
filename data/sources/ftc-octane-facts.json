@@ -1,0 +1,24 @@
+{
+  "id": "ftc-octane-facts",
+  "title": "FTC Facts for Consumers: The Low-Down on High Octane Gasoline",
+  "shortLabel": "US FTC on octane",
+  "publisher": "United States Federal Trade Commission",
+  "publisherId": "us-ftc",
+  "kind": "reference",
+  "url": "https://www.govinfo.gov/content/pkg/GOVPUB-FT-PURL-LPS39101/pdf/GOVPUB-FT-PURL-LPS39101.pdf",
+  "published": "October 2003",
+  "geography": "United States",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules. The octane grades it lists are those sold in the United States.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-found",
+    "statement": "No reuse terms found. Page read: the two-page document itself, on govinfo.gov.",
+    "attribution": "United States Federal Trade Commission",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

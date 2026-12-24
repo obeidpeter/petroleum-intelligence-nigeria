@@ -1,0 +1,18 @@
+{
+  "id": "well-completion",
+  "term": "Well completion",
+  "aliases": ["completions", "well completions"],
+  "category": "production",
+  "definition": "The work done after drilling to make a well ready to produce or to inject. It opens a path from the reservoir to the surface and puts in the equipment that controls the flow.",
+  "related": ["development-well", "workover", "reservoir"],
+  "cites": [
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter W, well completion"
+    },
+    {
+      "source": "nsta-glossary",
+      "locator": "Completion"
+    }
+  ]
+}

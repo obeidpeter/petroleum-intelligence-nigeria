@@ -1,0 +1,31 @@
+{
+  "id": "olokola-lng",
+  "name": "Olokola LNG",
+  "aliases": ["OK LNG", "OKLNG", "Olokola", "Olokola liquefied natural gas project"],
+  "layer": "lng",
+  "sector": "Midstream",
+  "geography": "On the border of Ogun State and Ondo State",
+  "states": ["ogun", "ondo"],
+  "offshore": false,
+  "precision": "region",
+  "precisionNote": "Placed by hand on the coast at the border of Ogun and Ondo, where one source puts the free trade zone. No open source gives the position of the site.",
+  "location": {
+    "method": "region"
+  },
+  "point": [4.55, 6.33],
+  "status": "planned",
+  "statusAsOf": "2026-12-14",
+  "description": "A proposed LNG plant in the Olokola Free Trade Zone. NNPC and Renaissance signed a memorandum in December 2026 to move it forward, and aim for an investment decision in late 2028. The project began in 2005 and has stalled before.",
+  "evidence": [
+    {
+      "source": "nnpc-olokola-lng",
+      "supports": "The December 2026 memorandum and the target for an investment decision"
+    },
+    {
+      "source": "interfax-olokola-lng",
+      "supports": "The site on the border of Ogun and Ondo, and the start of the project in 2005"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23"
+}

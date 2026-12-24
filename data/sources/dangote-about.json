@@ -1,0 +1,24 @@
+{
+  "id": "dangote-about",
+  "title": "Dangote Petroleum Refinery: about us",
+  "shortLabel": "Dangote refinery profile",
+  "publisher": "Dangote Petroleum Refinery",
+  "publisherId": "dangote",
+  "kind": "reference",
+  "url": "https://refinery.dangote.com/about-us/",
+  "published": "No date shown on the page",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. The company states a different capacity from the regulator.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://refinery.dangote.com/, https://refinery.dangote.com/about-us/, https://refinery.dangote.com/investors-relations/, https://refinery.dangote.com/listing-page/, https://refinery.dangote.com/dangote-petroleum-refinery-ipo-officially-closed/, https://refinery.dangote.com/wp-sitemap-posts-page-1.xml, https://refinery.dangote.com/?s=terms. No copyright line or terms link was found in the rendered page.",
+    "attribution": "Dangote Petroleum Refinery",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

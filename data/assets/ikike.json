@@ -1,0 +1,28 @@
+{
+  "id": "ikike",
+  "name": "Ikike field",
+  "aliases": ["Ikike"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Offshore, in shallow water off the eastern Niger Delta",
+  "states": [],
+  "offshore": true,
+  "precision": "region",
+  "precisionNote": "Placed by hand north of the Amenam mark, as the operator describes. No open source gives the position of the field.",
+  "location": {
+    "method": "region"
+  },
+  "point": [7.5, 4.2],
+  "operator": "TotalEnergies EP Nigeria",
+  "status": "not-stated",
+  "description": "An offshore field in OML 99, north of Amenam and linked to it. TotalEnergies says that production began in July 2022. The page is undated, so the present state of the field is not shown.",
+  "evidence": [
+    {
+      "source": "totalenergies-nigeria-projects",
+      "supports": "A satellite field north of Amenam, tied in to it, in production since July 2022"
+    }
+  ],
+  "related": ["amenam-kpono"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

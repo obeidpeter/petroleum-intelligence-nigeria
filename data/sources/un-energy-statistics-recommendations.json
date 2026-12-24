@@ -1,0 +1,26 @@
+{
+  "id": "un-energy-statistics-recommendations",
+  "title": "International Recommendations for Energy Statistics (IRES)",
+  "shortLabel": "UN energy statistics manual",
+  "publisher": "United Nations Statistics Division",
+  "publisherId": "unsd",
+  "kind": "guidance",
+  "url": "https://unstats.un.org/unsd/energystats/methodology/documents/IRES-web.pdf",
+  "published": "2018",
+  "geography": "World",
+  "method": "Used for the meaning of terms and units only.",
+  "gaps": "General definitions for all countries. Nigerian reports may use a word in another way.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "The United Nations grants permission to Users to visit the Site and to download and copy the information, documents and materials (collectively, “Materials”) from the Site for the User’s personal, non-commercial use, without any right to resell or redistribute them or to compile or create derivative works therefrom",
+    "termsUrl": "https://www.un.org/en/about-us/terms-of-use",
+    "attribution": "United Nations Statistics Division, International Recommendations for Energy Statistics",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

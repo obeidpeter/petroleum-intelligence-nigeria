@@ -1,0 +1,68 @@
+.home-source {
+  margin-top: var(--s2);
+}
+.home-source a,
+.home-more a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.home-ask {
+  margin-top: var(--s3);
+}
+.home-newest {
+  padding-bottom: var(--s6);
+}
+.home-newest .key-figures {
+  margin-top: var(--s4);
+}
+.home-notes {
+  display: grid;
+  gap: var(--s1);
+  max-width: 54rem;
+  margin-top: var(--s3);
+}
+/* A narrow table has no trend lines, so there is nothing to explain about them. */
+@media (max-width: 62.499em) {
+  .home-with-trends {
+    display: none;
+  }
+}
+.home-no-chart {
+  margin-bottom: var(--s4);
+}
+.home-side-title {
+  margin-bottom: var(--s2);
+}
+.home-more {
+  margin-top: var(--s3);
+}
+.home-legend {
+  display: grid;
+  gap: var(--s3);
+}
+.home-map-name {
+  margin-bottom: var(--s2);
+  font-size: var(--t-note);
+}
+@media (min-width: 45em) and (max-width: 62.499em) {
+  .home-legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--s6);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .home-more a {
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+  /* The two links can stand one below the other, so each grows away from the other. */
+  .home-source .source > a {
+    padding-block: 26px 2px;
+    margin-block: -26px -2px;
+  }
+  .home-source > a {
+    padding-block: 2px 26px;
+    margin-block: -2px -26px;
+  }
+}

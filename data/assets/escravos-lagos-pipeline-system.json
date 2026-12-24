@@ -1,0 +1,56 @@
+{
+  "id": "escravos-lagos-pipeline-system",
+  "name": "Escravos–Lagos Pipeline System",
+  "aliases": ["ELPS", "Escravos-Lagos pipeline", "Escravos Lagos gas pipeline", "ELP"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Delta State to Lagos State",
+  "states": ["delta", "ondo", "ogun", "lagos"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line is a sketch through named places, not a surveyed route. Sources name Warri and Itoki. Ondo is listed because it lies between Delta and Ogun. The line may also cross Edo, which none of the listed sources confirms.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [4.5, 6.6],
+  "route": [
+    [5.18903, 5.61642],
+    [5.75006, 5.51737],
+    [5.2, 5.95],
+    [4.5, 6.6],
+    [3.28575, 6.71361],
+    [3.39467, 6.45407]
+  ],
+  "operator": "NNPC Gas Infrastructure Company",
+  "status": "operating",
+  "statusAsOf": "2025-12-29",
+  "description": "The gas pipeline system that carries gas from the western Niger Delta to Lagos, operated by NNPC Gas Infrastructure Company. A section near Warri was damaged by an explosion in December 2025, and NNPC reported full operation again on 29 December 2025. The West African Gas Pipeline joins it at Itoki in Ogun State.",
+  "evidence": [
+    {
+      "source": "nnpc-escravos-lagos-restored",
+      "supports": "Full operation again on 29 December 2025 after the explosion at Warri",
+      "date": "2025-12-29"
+    },
+    {
+      "source": "nnpc-escravos-lagos-breach",
+      "supports": "NNPC Gas Infrastructure Company as operator of the network",
+      "date": "2025-12-14"
+    },
+    {
+      "source": "wapco-wagp",
+      "supports": "The link with the West African Gas Pipeline at Itoki"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Positions of the Escravos airfield, Warri, Itoki and Lagos",
+      "locator": "Entry 13315949, 2319133, 2337007 and 2332459"
+    }
+  ],
+  "related": [
+    "west-african-gas-pipeline",
+    "odidi-warri-expansion-pipeline",
+    "escravos-odidi-pipeline"
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

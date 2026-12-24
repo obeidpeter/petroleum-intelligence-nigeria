@@ -1,0 +1,52 @@
+{
+  "id": "brass-river-oil-terminal",
+  "name": "Brass River Oil Terminal",
+  "aliases": ["Brass terminal", "Brass oil terminal", "Brass export terminal"],
+  "layer": "terminal",
+  "sector": "Midstream",
+  "geography": "Brass, Bayelsa State",
+  "states": ["bayelsa"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the terminal point named Brass in open place-name data. The site is not surveyed, and tankers load at sea.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "open-data-point"
+  },
+  "point": [6.23333, 4.3],
+  "operator": "Oando",
+  "status": "operating",
+  "statusAsOf": "2026-11-30",
+  "description": "A crude oil export terminal at Brass in Bayelsa State, held by a joint venture that includes NNPC Exploration and Production. Oando completed the purchase of its operator, the Nigerian Agip Oil Company, in August 2024. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "evidence": [
+    {
+      "source": "oil",
+      "supports": "Output reported for every month from January to November 2026",
+      "date": "2026-11-30",
+      "locator": "Page 1, row BRASS"
+    },
+    {
+      "source": "oando-naoc-acquisition",
+      "supports": "The purchase of the Nigerian Agip Oil Company, and the joint venture that holds the Brass River Oil Terminal",
+      "date": "2024-08-22"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Oando Energy listed against the Brass Blend stream",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 14"
+    },
+    {
+      "source": "nairametrics-terminals-2023",
+      "supports": "The terminal at Brass in Bayelsa State, with the Nigerian Agip Oil Company as operator in 2023"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of the terminal point named Brass",
+      "locator": "Entry 2346733"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23",
+  "related": ["nembe-crude-oil-export-terminal-ncoet-fso"]
+}

@@ -1,0 +1,59 @@
+.link-list li + li {
+  margin-top: 2px;
+}
+.link-list a {
+  display: inline-block;
+  padding-block: 3px;
+}
+/* As many columns as there is room for: one in the margin and on a phone, up to three on a page. */
+.link-list-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  column-gap: var(--s6);
+  border-top: 1px solid var(--rule);
+}
+/* Four stand two by two, and not three with one below them. */
+@supports selector(:has(a)) {
+  .link-list-steps:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(24rem, 34%)), 1fr));
+  }
+}
+.link-list-steps li {
+  border-bottom: 1px solid var(--rule);
+}
+.link-list-steps a {
+  display: block;
+  padding-block: 10px;
+  text-decoration: none;
+}
+.link-list-steps b {
+  display: block;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.link-list-steps a:hover b {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.link-list-steps small {
+  display: block;
+  color: var(--ink-2);
+}
+@media (min-width: 45em) {
+  .link-list-two {
+    columns: 2;
+    column-gap: var(--s6);
+  }
+  .link-list-two li {
+    break-inside: avoid;
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .link-list a {
+    padding-block: 12px;
+  }
+  .link-list-steps a {
+    padding-block: 12px;
+  }
+}

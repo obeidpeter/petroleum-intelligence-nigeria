@@ -1,0 +1,25 @@
+{
+  "id": "geonames-ng",
+  "title": "GeoNames, Nigeria extract",
+  "shortLabel": "GeoNames Nigeria",
+  "publisher": "GeoNames",
+  "publisherId": "geonames",
+  "kind": "geodata",
+  "url": "https://download.geonames.org/export/dump/NG.zip",
+  "published": "18 December 2026 (newest entry)",
+  "publishedOn": "2026-12-18",
+  "geography": "Nigeria",
+  "method": "Used for the position of towns and areas near a facility.",
+  "gaps": "Few petroleum sites, so most positions are of the nearest town or area.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "This work is licensed under a Creative Commons Attribution 4.0 License",
+    "termsUrl": "https://www.geonames.org/export/",
+    "licence": "CC BY 4.0",
+    "attribution": "GeoNames (www.geonames.org). Licensed CC BY 4.0.",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+}

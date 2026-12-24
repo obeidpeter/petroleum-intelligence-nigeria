@@ -1,0 +1,24 @@
+{
+  "id": "nuprc-licensing-guidelines-2026",
+  "title": "Nigeria 2026 licensing round guidelines",
+  "shortLabel": "2026 licensing guidelines",
+  "publisher": "Nigerian Upstream Petroleum Regulatory Commission",
+  "publisherId": "nuprc",
+  "kind": "guidance",
+  "url": "https://br2026.nuprc.gov.ng/media/swfliyt3/2026-guidelines-review-171226.pdf",
+  "catalogue": "https://br2026.nuprc.gov.ng/",
+  "published": "17 December 2026 (PDF created)",
+  "period": "2026 licensing round",
+  "geography": "Nigeria",
+  "method": "Dates come from Schedule A, block names and terrain from Schedule B, and fees from Schedule F. Bank details printed in Schedule F are left out.",
+  "gaps": "NUPRC can change the timetable. The guidelines give block names and terrain, not areas.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "The use of any part of the document as a quote or in any publication shall be acknowledged and or referenced.",
+    "attribution": "Nigerian Upstream Petroleum Regulatory Commission, 2026 Licensing Round Guidelines",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "active-rig",
+  "term": "Active rig",
+  "aliases": ["active rigs", "rig count", "rigs active", "working rig"],
+  "category": "production",
+  "definition": "A rig that is working at a well. The NUPRC lists count rigs that are drilling, completing, logging or working over wells. The files do not print a definition or the day of the count.",
+  "example": "In March 2026, 31 of 73 rigs were active. In February it was 22 of 72.",
+  "related": ["drilling-rig", "stacked-rig", "workover"],
+  "cites": [
+    {
+      "source": "nuprc-rig-disposition",
+      "locator": "Rig statistics and rig reports, January to March 2026"
+    }
+  ]
+}

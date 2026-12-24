@@ -1,0 +1,14 @@
+{
+  "id": "marginal-field",
+  "term": "Marginal field",
+  "aliases": ["marginal fields", "marginal oil field"],
+  "category": "licensing",
+  "definition": "A marginal field is a field or discovery that was declared marginal before 1 January 2021. In its section on marginal fields, the Petroleum Industry Act also counts discoveries that had lain idle for seven years when it took effect. It allows no new marginal fields. It gave producing marginal fields 18 months to convert to petroleum mining leases.",
+  "related": ["farm-in", "petroleum-mining-lease", "conversion"],
+  "cites": [
+    {
+      "source": "pia-2021",
+      "locator": "Sections 94 and 318"
+    }
+  ]
+}

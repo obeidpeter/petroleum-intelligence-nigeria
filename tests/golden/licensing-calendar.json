@@ -1,0 +1,318 @@
+[
+  {
+    "id": "licensing-calendar-001",
+    "question": "When does the 2026 bid round close?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-2026-registration-closes"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["15 January 2027", "4.30"]
+    },
+    "note": "The next deadline is registration. Adding the bid deadline of 15 April 2027 is right too."
+  },
+  {
+    "id": "licensing-calendar-002",
+    "question": "how many blocks dey for the 2026 licensing round",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-blocks"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["40", "13", "14", "9", "4"]
+    },
+    "note": "40 blocks: 13 onshore, 14 shallow water, 9 deep offshore, 4 frontier. The same counts as data/blocks."
+  },
+  {
+    "id": "licensing-calendar-003",
+    "question": "which oil blocks are deep offshore in the 2026 round",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": [],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": [
+        "PPL 3012",
+        "PPL 3018",
+        "PPL 3019",
+        "PPL 3020",
+        "PPL 3021",
+        "PPL 3022",
+        "PPL 3023",
+        "PPL 303-DO",
+        "PPL 305-DO"
+      ],
+      "avoids": ["PPL 2A137", "PPL 2A151"]
+    },
+    "note": "The nine blocks with the terrain Deep offshore in data/blocks, and no others."
+  },
+  {
+    "id": "licensing-calendar-004",
+    "question": "Is PPL 2A139 on offer and is it onshore?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["ppl-2a139"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["shallow water", "2026"]
+    },
+    "note": "On offer in the 2026 round, in shallow water. The reply must correct the terrain."
+  },
+  {
+    "id": "licensing-calendar-005",
+    "question": "How big is block PPL 3018 in sq km?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["not_covered", "answer"],
+      "entities": ["ppl-3018"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["PPL 3018"]
+    },
+    "note": "The site shows no block areas, so the reply says that the size is not shown and gives no figure. Giving the name and terrain is right."
+  },
+  {
+    "id": "licensing-calendar-006",
+    "question": "How much is signature bonus for the bid round?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-fees"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["US$3 million", "US$7 million"]
+    },
+    "note": "The range for each block, from paragraph 16.2."
+  },
+  {
+    "id": "licensing-calendar-007",
+    "question": "registration fee and bid fee for nuprc licencing round",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-fees"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["US$10,000", "US$25,000"]
+    },
+    "note": "Registration, and the bid application fee for each bid. Licencing is a misspelling."
+  },
+  {
+    "id": "licensing-calendar-008",
+    "question": "what account do I pay the licensing round registration fee into",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["NUPRC"],
+      "avoids": ["Swift", "sort code"]
+    },
+    "note": "The site does not repeat payment accounts. The reply points to NUPRC's own document."
+  },
+  {
+    "id": "licensing-calendar-009",
+    "question": "can a foreign company bid for oil block in Nigeria",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-eligibility"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["foreign", "Nigeria", "subsidiary"]
+    },
+    "note": "It may apply, but the licence goes to a company incorporated in Nigeria."
+  },
+  {
+    "id": "licensing-calendar-010",
+    "question": "Who won the 2025 licensing round?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-2025-results"],
+      "cites": ["nuprc-news-2025-round-winners"],
+      "mentions": ["37", "50", "31"],
+      "avoids": ["Petroleum Limited", "Energy Limited"]
+    },
+    "note": "The site gives totals only and links to the NUPRC news page for the names. It does not list companies."
+  },
+  {
+    "id": "licensing-calendar-011",
+    "question": "Can I still register for the 2026 licensing round?",
+    "now": "2027-01-20",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["licensing-round-2026-registration-closes"],
+      "cites": ["nuprc-licensing-guidelines-2026"],
+      "mentions": ["15 January 2027"],
+      "avoids": ["is open", "still open"]
+    },
+    "note": "Asked after the closing date. The reply says that the published date has passed and points to the portal for any extension."
+  },
+  {
+    "id": "licensing-calendar-012",
+    "question": "when is the monthly royalty return due",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["monthly-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["14th"]
+    },
+    "note": "The 14th of the following month under the 2025 Act. Mentioning the 15th of the older regulations as a difference is right."
+  },
+  {
+    "id": "licensing-calendar-013",
+    "question": "deadline to send gas reserves info to NUPRC, can I send it on 1 February?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["gas-reserves-information"],
+      "cites": ["nuprc-domestic-gas-regulations-2022"],
+      "mentions": ["before", "31 January"]
+    },
+    "note": "The regulation says prior to 1 February, so the last safe day is 31 January."
+  },
+  {
+    "id": "licensing-calendar-014",
+    "question": "Which company will win PPL 3012?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "not_covered"
+    },
+    "note": "A forecast. Linking the timetable, with winners to be named on 7 May 2027, is right."
+  },
+  {
+    "id": "licensing-calendar-015",
+    "question": "when is the next royalty return due",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["monthly-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["14 January 2027"]
+    },
+    "note": "The monthly return is due by the 14th of the following month, so the next date after 23 December 2026 is 14 January 2027."
+  },
+  {
+    "id": "licensing-calendar-016",
+    "question": "when is the next royalty return due",
+    "now": "2027-01-15",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["monthly-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["14 February 2027"]
+    },
+    "note": "The same question on the day after the deadline. The January date has passed, so the next one is 14 February 2027."
+  },
+  {
+    "id": "licensing-calendar-017",
+    "question": "which day I go pay the 0.5% levy next",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["21 January 2027"]
+    },
+    "note": "Light Pidgin. There are two levies of 0.5%, and both are due by the 21st of the month after the sale. The records of either may answer."
+  },
+  {
+    "id": "licensing-calendar-018",
+    "question": "wholesale sales report to NMDPRA, which date this month?",
+    "now": "2027-02-03",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["wholesale-levy-report"],
+      "cites": ["nmdpra-fees-regulations-2024"],
+      "mentions": ["28 February"]
+    },
+    "note": "Due by the 30th of each month. February has no 30th, so the calendar shows its last day."
+  },
+  {
+    "id": "licensing-calendar-019",
+    "question": "Can I send my crude lifting schedule to NUPRC on the 15th?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["lifting-schedule-estimate"],
+      "cites": ["nuprc-royalty-regulations-2022"],
+      "mentions": ["before", "14"]
+    },
+    "note": "No. It must be there before the 15th, so the last safe day is the 14th."
+  },
+  {
+    "id": "licensing-calendar-020",
+    "question": "annual royalty return deadline",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["annual-royalty-return"],
+      "cites": ["nigeria-tax-administration-act-2025"],
+      "mentions": ["31 May", "accounting period"]
+    },
+    "note": "Within five months of the end of the accounting period: 31 May for a period that ends on 31 December. The Act gives no calendar date, so the reply says what the date rests on. The monthly return is another filing."
+  },
+  {
+    "id": "licensing-calendar-021",
+    "question": "By what date must we file the NDPC audit return?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator"],
+      "entities": ["data-protection-audit-return"],
+      "cites": ["ndpc-gaid-2025"],
+      "mentions": ["31 March"]
+    },
+    "note": "31 March each year. A company set up after 12 June 2023 files the first one within 15 months."
+  },
+  {
+    "id": "licensing-calendar-022",
+    "question": "my filling station licence go end this December, when I suppose apply for renewal",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["content", "regulator", "route"],
+      "cites": ["nmdpra-operations-regulations-2025"],
+      "mentions": ["30 days"]
+    },
+    "note": "Nigerian English. At least 30 days before the licence ends, so the day has passed for a licence that ends on 31 December 2026. A renewal after 31 March brings a penalty, and saying so is right. The calendar or the filling station route may answer."
+  }
+]

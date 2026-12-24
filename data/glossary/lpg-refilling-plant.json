@@ -1,0 +1,30 @@
+{
+  "id": "lpg-refilling-plant",
+  "term": "LPG refilling plant",
+  "aliases": [
+    "gas plant for cooking gas",
+    "LPG plant",
+    "cooking gas plant",
+    "gas refilling plant",
+    "LPG filling plant",
+    "skid plant",
+    "gas filling plant",
+    "LPG add-on"
+  ],
+  "category": "gas",
+  "definition": "An LPG refilling plant stores cooking gas in a fixed tank and fills customers’ cylinders. NMDPRA sets its licence fees by tank size in tonnes. A plant added to a filling station is called an LPG add-on.",
+  "related": ["lpg-lng", "lpg-category-d", "autogas", "retail-outlet"],
+  "cites": [
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 16, page B877"
+    },
+    {
+      "source": "lpg-plant"
+    },
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Schedule of penalties, item 101, retail outlet add-on"
+    }
+  ]
+}

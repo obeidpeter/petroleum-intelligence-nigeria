@@ -1,0 +1,24 @@
+{
+  "id": "nmdpra-gas-network-2026-12-14",
+  "title": "NMDPRA national gas network daily report, 14 December 2026",
+  "shortLabel": "NMDPRA gas network report",
+  "publisher": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+  "publisherId": "nmdpra",
+  "kind": "statistics",
+  "url": "https://alps.blob.core.windows.net/nmdprawebsite/Natural%20Gas%20Report/Upload-253b83a0-0617-484b-a21e-02bcb130f360.pdf",
+  "catalogue": "https://www.nmdpra.gov.ng/OilGasData",
+  "published": "14 December 2026 (day of the report)",
+  "period": "14 December 2026",
+  "geography": "Nigeria, gas network",
+  "method": "Used to confirm the names of plants and pipelines on the network.",
+  "gaps": "One day only. The catalogue shows a different display date from the report date.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.nmdpra.gov.ng/ (rendered in a browser), https://nmdpra.gov.ng/OurMandate (rendered), https://nmdpra.gov.ng/data-policy (rendered), https://nmdpra.gov.ng/OilGasData (rendered), https://mdogisp.nmdpra.gov.ng/ (rendered), https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule. The rendered footer says only: \"Copyright © NMDPRA 2023. All rights reserved.\"",
+    "attribution": "Nigerian Midstream and Downstream Petroleum Regulatory Authority",
+    "decidedOn": "2026-12-23"
+  },
+  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+}

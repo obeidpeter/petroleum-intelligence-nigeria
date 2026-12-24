@@ -2,9 +2,59 @@
   "name": "petroleum-intelligence-nigeria",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "dev": "node scripts/dev.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "build": "node scripts/build.ts",
+    "dev": "node scripts/dev.ts",
+    "generate": "node scripts/generate.ts",
+    "gallery": "DEV_PAGES=tests/fixtures/pages node scripts/dev.ts",
+    "validate": "node scripts/validate.ts",
+    "import": "node scripts/import.ts",
+    "ground": "node scripts/ground.ts",
+    "ingest": "node scripts/generate.ts && node scripts/ingest.ts",
+    "due": "node scripts/due.ts",
+    "check:links": "node scripts/check-links.ts",
+    "check:releases": "node scripts/check-releases.ts",
+    "weekly": "node scripts/weekly.ts",
+    "smoke": "node scripts/smoke.ts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "npm run generate && eslint .",
+    "typecheck": "npm run generate && tsc && tsc -p src/web && tsc -p src/worker",
+    "test": "npm run build && npm run test:unit && npm run test:golden && npm run test:limits",
+    "test:unit": "npm run generate && node --test \"tests/*.test.mjs\" \"tests/unit/**/*.test.ts\"",
+    "test:golden": "npm run generate && node --test \"tests/golden/**/*.test.ts\"",
+    "test:limits": "npm run generate && node --test --test-concurrency=1 \"tests/limits/*.test.ts\"",
+    "test:e2e": "playwright test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:e2e"
+  },
+  "dependencies": {
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.20.8",
+    "css-select": "^7.0.0",
+    "domhandler": "^6.0.1",
+    "domutils": "^4.1.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "parse5": "^8.1.1",
+    "parse5-htmlparser2-tree-adapter": "^8.0.2",
+    "pdfjs-dist": "^6.5.438",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "world-atlas": "^2.0.2",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
   }
 }

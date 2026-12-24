@@ -1,0 +1,26 @@
+{
+  "id": "epa-gasoline-sulfur",
+  "title": "US EPA: Gasoline Sulfur",
+  "shortLabel": "US EPA on sulphur in petrol",
+  "publisher": "United States Environmental Protection Agency",
+  "publisherId": "us-epa",
+  "kind": "reference",
+  "url": "https://www.epa.gov/gasoline-standards/gasoline-sulfur",
+  "published": "11 December 2026 (last updated)",
+  "publishedOn": "2026-12-11",
+  "geography": "United States",
+  "gaps": "General meaning of the term only. It is not a Nigerian source and does not state Nigerian rules.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "stated",
+    "statement": "These documents may be freely distributed and used for non-commercial, scientific and educational purposes.",
+    "termsUrl": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers",
+    "attribution": "United States Environmental Protection Agency",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

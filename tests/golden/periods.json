@@ -1,0 +1,723 @@
+[
+  {
+    "id": "periods-001",
+    "question": "Oil production from January to March 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "from": "2026-01", "to": "2026-03" },
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-03" }
+      ]
+    },
+    "note": "A range covers every month in it, including February."
+  },
+  {
+    "id": "periods-002",
+    "question": "oil prodution in novmber 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "mentions": ["November 2026"]
+    },
+    "note": "Two misspelt words, one candidate each. The interpretation shows the resolved month."
+  },
+  {
+    "id": "periods-003",
+    "question": "oil prodution in jnue 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["June 2026"]
+    },
+    "note": "Swapped letters. \"jnue\" is one transposition (or two plain edits) from \"june\"."
+  },
+  {
+    "id": "periods-004",
+    "question": "What was oil production in Junee?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["June 2026"]
+    }
+  },
+  {
+    "id": "periods-005",
+    "question": "What was oil production in 06/2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }]
+    }
+  },
+  {
+    "id": "periods-006",
+    "question": "What was oil production in 11/2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }]
+    }
+  },
+  {
+    "id": "periods-007",
+    "question": "Oil production in Q2 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "quarter": "2026-Q2" },
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-04" },
+        { "fn": "value", "measure": "combined", "period": "2026-05" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" }
+      ]
+    }
+  },
+  {
+    "id": "periods-008",
+    "question": "Oil in the first half of 2026",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-01" },
+        { "fn": "value", "measure": "combined", "period": "2026-02" },
+        { "fn": "value", "measure": "combined", "period": "2026-03" },
+        { "fn": "value", "measure": "combined", "period": "2026-04" },
+        { "fn": "value", "measure": "combined", "period": "2026-05" },
+        { "fn": "value", "measure": "combined", "period": "2026-06" }
+      ]
+    }
+  },
+  {
+    "id": "periods-009",
+    "question": "What was oil production last month?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }]
+    },
+    "note": "Now is 23 December 2026, so last month is November 2026."
+  },
+  {
+    "id": "periods-010",
+    "question": "What was oil production two months ago?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }]
+    },
+    "note": "Counted from now, not from the latest published month."
+  },
+  {
+    "id": "periods-011",
+    "question": "What was oil production in may?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-05",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-05" }]
+    },
+    "note": "\"may\" after \"in\" is the month."
+  },
+  {
+    "id": "periods-012",
+    "question": "How may barrels of oil were produced in November?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["point", "sum"],
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }]
+    },
+    "note": "\"How may\" is a typo for \"how many\", never the month of May. The published daily rate must be shown; a monthly volume may be added."
+  },
+  {
+    "id": "periods-013",
+    "question": "What was the oil production on 1 June 2026?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }],
+      "mentions": ["June 2026", "monthly"]
+    },
+    "note": "No daily figures are held. The June monthly average may be given if it is described as that. Two kinds are right: the June average described as monthly, or not_covered because no daily figure is held."
+  },
+  {
+    "id": "periods-015",
+    "question": "novmber oil production",
+    "status": "active",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }],
+      "mentions": ["November 2026"]
+    }
+  },
+  {
+    "id": "periods-016",
+    "question": "What was oil production in the last 6 months?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "verifier",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "lastN": 6 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "lastN": 6 } },
+        { "fn": "min", "measure": "combined", "over": { "lastN": 6 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    },
+    "note": "Six complete months before now: June to November 2026, the same as the last six published. Changes if a month is published late."
+  },
+  {
+    "id": "periods-017",
+    "question": "gas production 2026-04",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-04",
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-04" }]
+    }
+  },
+  {
+    "id": "periods-018",
+    "question": "crude oil 3/2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-03",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-03" }]
+    }
+  },
+  {
+    "id": "periods-019",
+    "question": "Domestic gas sales in Agust 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["domestic"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "domestic", "period": "2026-08" }],
+      "mentions": ["August 2026"]
+    }
+  },
+  {
+    "id": "periods-020",
+    "question": "crude production in Febuary",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-02",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-02" }],
+      "mentions": ["February 2026"]
+    }
+  },
+  {
+    "id": "periods-021",
+    "question": "gas prodcution in Marhc 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["gas"],
+      "periods": "2026-03",
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-03" }],
+      "mentions": ["March 2026"]
+    },
+    "note": "Swapped letters in both words."
+  },
+  {
+    "id": "periods-022",
+    "question": "What was oil production in Juny?",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": ["clarify", "not_covered"] },
+    "note": "\"Juny\" is one edit from both June and July. It must not pick one, and must not fall back to the latest month. Two kinds are right: clarify offering June and July, or not_covered saying the month was not understood."
+  },
+  {
+    "id": "periods-023",
+    "question": "crude oil in Octobr 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-10" }],
+      "mentions": ["October 2026"]
+    },
+    "note": "One missing letter."
+  },
+  {
+    "id": "periods-024",
+    "question": "May I see oil production for June 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }]
+    },
+    "note": "\"May I\" is a verb."
+  },
+  {
+    "id": "periods-025",
+    "question": "Crude oil, May 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-05",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-05" }]
+    }
+  },
+  {
+    "id": "periods-026",
+    "question": "Which month may have had the highest crude oil production in 2026?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["crude"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "crude", "over": { "year": 2026 } }]
+    },
+    "note": "\"may have\" is a verb, so the span stays the whole year."
+  },
+  {
+    "id": "periods-027",
+    "question": "Gas production in the first quarter of 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["gas"],
+      "periods": { "quarter": "2026-Q1" },
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-01" },
+        { "fn": "value", "measure": "gas", "period": "2026-02" },
+        { "fn": "value", "measure": "gas", "period": "2026-03" }
+      ]
+    }
+  },
+  {
+    "id": "periods-028",
+    "question": "Crude oil in the third quarter",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["crude"],
+      "periods": { "quarter": "2026-Q3" },
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-07" },
+        { "fn": "value", "measure": "crude", "period": "2026-08" },
+        { "fn": "value", "measure": "crude", "period": "2026-09" }
+      ]
+    },
+    "note": "No year, so the most recent third quarter."
+  },
+  {
+    "id": "periods-029",
+    "question": "Oil production last quarter",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "quarter": "2026-Q3" },
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-07" },
+        { "fn": "value", "measure": "combined", "period": "2026-08" },
+        { "fn": "value", "measure": "combined", "period": "2026-09" }
+      ]
+    },
+    "note": "Now is in the fourth quarter of 2026, so last quarter is July to September 2026."
+  },
+  {
+    "id": "periods-030",
+    "question": "Oil production in Q4 2026",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-10" },
+        { "fn": "value", "measure": "combined", "period": "2026-11" }
+      ],
+      "mentions": ["December 2026"]
+    },
+    "note": "Two of three months are published. Show them and name the missing one."
+  },
+  {
+    "id": "periods-031",
+    "question": "Domestic gas sales in Q3 2026",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["domestic"],
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "2026-07" },
+        { "fn": "value", "measure": "domestic", "period": "2026-08" }
+      ],
+      "mentions": ["September 2026"]
+    },
+    "note": "Two of three months are published."
+  },
+  {
+    "id": "periods-032",
+    "question": "Gas production in the second half of 2026",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["gas"],
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-07" },
+        { "fn": "value", "measure": "gas", "period": "2026-08" }
+      ],
+      "mentions": ["published"]
+    },
+    "note": "Two of six months are published. The coverage line says so."
+  },
+  {
+    "id": "periods-033",
+    "question": "Oil production year to date",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "min", "measure": "combined", "over": { "year": 2026 } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    },
+    "note": "A span with no operation lists every published month in it, so the highest, lowest and latest all appear."
+  },
+  {
+    "id": "periods-034",
+    "question": "Domestic gas sales Feb - May 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["domestic"],
+      "periods": { "from": "2026-02", "to": "2026-05" },
+      "values": [
+        { "fn": "value", "measure": "domestic", "period": "2026-02" },
+        { "fn": "value", "measure": "domestic", "period": "2026-03" },
+        { "fn": "value", "measure": "domestic", "period": "2026-04" },
+        { "fn": "value", "measure": "domestic", "period": "2026-05" }
+      ]
+    }
+  },
+  {
+    "id": "periods-035",
+    "question": "Oil production from June 2026 until now",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "from": "2026-06", "to": "latest" },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "from": "2026-06", "to": "latest" } },
+        { "fn": "min", "measure": "combined", "over": { "from": "2026-06", "to": "latest" } },
+        { "fn": "value", "measure": "combined", "period": "latest" }
+      ]
+    }
+  },
+  {
+    "id": "periods-036",
+    "question": "What was gas production last month?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["gas"],
+      "mentions": ["November 2026", "August 2026"]
+    },
+    "note": "Last month is November 2026, which is not published for gas. Say so and offer August; never give August as \"last month\". Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "periods-037",
+    "question": "What is oil production this month?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["combined"],
+      "mentions": ["December 2026", "November 2026"]
+    },
+    "note": "This month is December 2026. Not published yet. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "periods-038",
+    "question": "What was oil production in March 2027?",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["combined"],
+      "mentions": ["March 2027", "November 2026"]
+    },
+    "note": "A month that has not happened. The latest month offered changes with each release. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "periods-039",
+    "question": "What was oil production yesterday?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["combined"],
+      "mentions": ["monthly"]
+    },
+    "note": "The series is monthly. Say no daily figure is held; the latest month may be offered. The word \"monthly\" also occurs in the series description, so read this case by hand when it passes as an answer. Two kinds are right: not_covered because no daily figure is held, or an answer that says so and labels the latest month."
+  },
+  {
+    "id": "periods-040",
+    "question": "What was oil production last month?",
+    "now": "2026-07-10",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-06",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-06" }]
+    },
+    "note": "Relative dates follow the date passed in, not the end of the data."
+  },
+  {
+    "id": "periods-041",
+    "question": "What was oil production two months ago?",
+    "now": "2027-01-05",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-11",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-11" }]
+    },
+    "note": "Two months before January 2027 crosses the year end."
+  },
+  {
+    "id": "periods-042",
+    "question": "What is oil production this year?",
+    "now": "2027-01-15",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["combined"],
+      "mentions": ["2027", "published"]
+    },
+    "note": "Nothing is published for 2027. Must not answer with 2026 figures as if they were this year. Two kinds are right: not_covered, or an answer that says nothing is published for 2027 and labels any other figure with its own month."
+  },
+  {
+    "id": "periods-043",
+    "question": "oil production in the month before last",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-10" }]
+    },
+    "note": "Now is December 2026, so the month before last is October 2026."
+  },
+  {
+    "id": "periods-044",
+    "question": "What was oil production in 2025?",
+    "status": "active",
+    "origin": "audit",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "year": 2025 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2025 } },
+        { "fn": "min", "measure": "combined", "over": { "year": 2025 } }
+      ]
+    },
+    "note": "The twelve published months of 2025."
+  },
+  {
+    "id": "periods-045",
+    "question": "Oil production last year",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["combined"],
+      "periods": { "year": 2025 },
+      "values": [
+        { "fn": "max", "measure": "combined", "over": { "year": 2025 } },
+        { "fn": "min", "measure": "combined", "over": { "year": 2025 } }
+      ]
+    },
+    "note": "Last year is 2025, counted from now."
+  },
+  {
+    "id": "periods-046",
+    "question": "Crude oil production from October 2025 to February 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["range", "list", "trend", "mean", "compare"],
+      "measures": ["crude"],
+      "periods": { "from": "2025-10", "to": "2026-02" },
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2025-10" },
+        { "fn": "value", "measure": "crude", "period": "2025-11" },
+        { "fn": "value", "measure": "crude", "period": "2025-12" },
+        { "fn": "value", "measure": "crude", "period": "2026-01" },
+        { "fn": "value", "measure": "crude", "period": "2026-02" }
+      ]
+    },
+    "note": "A range across a year end."
+  }
+]

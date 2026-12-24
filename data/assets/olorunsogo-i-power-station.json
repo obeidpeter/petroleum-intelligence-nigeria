@@ -1,0 +1,36 @@
+{
+  "id": "olorunsogo-i-power-station",
+  "name": "Olorunsogo I Power Station",
+  "aliases": ["Olorunsogo I", "Olorunsogo 1", "Olorunsogo Power Plc", "Papalanto power plant"],
+  "layer": "power",
+  "sector": "Power",
+  "geography": "Olorunsogo, Ogun State",
+  "states": ["ogun"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is a Wikidata point, which gives no origin for its position. It lies about 400 m from the point that GeoNames gives for Olorunsogo II.",
+  "location": {
+    "source": "wikidata",
+    "method": "open-data-point"
+  },
+  "point": [3.31453, 6.88183],
+  "operator": "Olorunsogo Power Plc",
+  "status": "operating",
+  "statusAsOf": "2026-06-30",
+  "description": "A gas-fired power station at Olorunsogo, licensed to Olorunsogo Power. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026.",
+  "evidence": [
+    {
+      "source": "nerc-q2-2026",
+      "supports": "On the national grid in the second quarter of 2026, listed as Olorunsogo_1",
+      "date": "2026-06-30",
+      "locator": "Section 2.1, Table 1"
+    },
+    {
+      "source": "nerc-licensees",
+      "supports": "Olorunsogo Power Plc as the licence holder, the site (Olorunsogo) and gas as the fuel"
+    }
+  ],
+  "related": ["olorunsogo-ii-power-station-nipp"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

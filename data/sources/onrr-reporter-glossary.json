@@ -1,0 +1,27 @@
+{
+  "id": "onrr-reporter-glossary",
+  "title": "Minerals Production Reporter Handbook, glossary",
+  "shortLabel": "ONRR reporting glossary",
+  "publisher": "Office of Natural Resources Revenue, United States",
+  "publisherId": "onrr",
+  "kind": "reference",
+  "url": "https://onrr.gov/document/MPRH-Glossary.pdf",
+  "published": "25 June 2020 (release 3.0)",
+  "publishedOn": "2020-06-25",
+  "geography": "United States",
+  "method": "Used for the meaning of terms only.",
+  "gaps": "Written for oil and gas companies that report to the United States government. Some meanings are narrower than in Nigeria.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "stated",
+    "statement": "Generally, materials produced by federal agencies are in the public domain and may be reproduced without permission. However, not all materials appearing on this web site are in the public domain.",
+    "termsUrl": "https://www.doi.gov/copyright",
+    "attribution": "Office of Natural Resources Revenue, U.S. Department of the Interior",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

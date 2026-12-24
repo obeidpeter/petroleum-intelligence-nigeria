@@ -1,0 +1,41 @@
+{
+  "id": "pinnacle-lekki-terminal",
+  "name": "Pinnacle Lekki terminal",
+  "aliases": ["Pinnacle Lekki", "Pinnacle Lekki depot", "Pinnacle Lekki storage terminal"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Lekki Free Zone, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the port of Lekki. The company page puts the terminal in the Lekki Free Zone and gives no position. The terminal itself is not surveyed.",
+  "location": {
+    "source": "wikidata",
+    "method": "nearest-town"
+  },
+  "point": [4.00925, 6.42746],
+  "operator": "Pinnacle Oil and Gas",
+  "capacity": {
+    "value": 1000000,
+    "unit": "m³",
+    "basis": "Storage as the operator estimates it, on the company’s undated page, as last read",
+    "asOf": "2026-12-23",
+    "source": "pinnacle-storage"
+  },
+  "status": "not-stated",
+  "description": "A fuel storage terminal of Pinnacle Oil and Gas in the Lekki Free Zone, built to work with the company’s offshore intake and offtake facility. The storage figure is the company’s own estimate on an undated page. The terminal is also listed in a regulator truck-out report of March 2023.",
+  "evidence": [
+    {
+      "source": "pinnacle-storage",
+      "supports": "The terminal, its place in the Lekki Free Zone and the estimated storage"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Listed as a depot that loaded petrol",
+      "date": "2023-03-15"
+    }
+  ],
+  "related": ["pinnacle-warri-terminal-and-jetty"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

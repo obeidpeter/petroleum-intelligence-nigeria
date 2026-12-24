@@ -1,0 +1,138 @@
+{
+  "id": "crude",
+  "name": "Crude oil only",
+  "shortName": "Crude oil",
+  "group": "Oil production",
+  "aliases": [
+    "crude",
+    "crude only",
+    "crude oil excluding condensate",
+    "crude oil production",
+    "crude output"
+  ],
+  "unit": "kb/d",
+  "quantity": "rate",
+  "frequency": "monthly",
+  "geography": "NG",
+  "grain": "national",
+  "source": "oil",
+  "description": "Crude oil produced in Nigeria, without condensate, as an average for each day of the month. The figure is national. OPEC quotas are for crude oil, so this is the series to set against them.",
+  "method": "The national daily average for crude oil that NUPRC prints in its monthly table. NUPRC heads the table for 2026 “provisional”, so the site marks those months as provisional. For 2025, NUPRC’s annual report later gave reconciled figures. This series is between 3.1% below and 0.4% above them in single months, and 1.5% below them for the year. The table of reconciled figures for 2025 has each month. For 2024 the report gives a figure for the year only, and this series is 2.2% above it.",
+  "partOf": "combined",
+  "display": {
+    "unit": "m b/d",
+    "divisor": 1000,
+    "digits": 3,
+    "order": 11,
+    "kpi": true,
+    "icon": "oil"
+  },
+  "cadence": { "lagDays": 13 },
+  "annual": [
+    {
+      "year": 2024,
+      "value": 1310.318,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 19, Table 11, reconciled"
+    },
+    {
+      "year": 2025,
+      "value": 1475.882,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 19, Table 11, reconciled"
+    }
+  ],
+  "observations": [
+    { "period": "2024-01", "value": 1426.574, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-02", "value": 1322.208, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-03", "value": 1230.518, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-04", "value": 1281.478, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-05", "value": 1251.494, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-06", "value": 1276.159, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-07", "value": 1306.657, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-08", "value": 1351.689, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-09", "value": 1324.293, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-10", "value": 1333.322, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-11", "value": 1485.656, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2024-12", "value": 1484.585, "status": "reported", "release": "nuprc-oil-2024" },
+    { "period": "2025-01", "value": 1538.697, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-02", "value": 1465.006, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-03", "value": 1400.783, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-04", "value": 1485.7, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-05", "value": 1452.941, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-06", "value": 1505.474, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-07", "value": 1507.418, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-08", "value": 1434.384, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-09", "value": 1389.808, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-10", "value": 1401.171, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-11", "value": 1436.005, "status": "reported", "release": "nuprc-oil-2025" },
+    { "period": "2025-12", "value": 1421.96, "status": "reported", "release": "nuprc-oil-2025" },
+    {
+      "period": "2026-01",
+      "value": 1459.24,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-02",
+      "value": 1313.69,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-03",
+      "value": 1382.84,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-04",
+      "value": 1488.54,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-05",
+      "value": 1530.35,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-06",
+      "value": 1555.22,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-07",
+      "value": 1505.25,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-08",
+      "value": 1500.19,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-09",
+      "value": 1529.79,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-10",
+      "value": 1513.43,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    {
+      "period": "2026-11",
+      "value": 1522.42,
+      "status": "provisional",
+      "release": "nuprc-oil-2026-11"
+    },
+    { "period": "2026-12", "value": null, "status": "not_yet_published" }
+  ]
+}

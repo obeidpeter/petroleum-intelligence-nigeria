@@ -1,0 +1,25 @@
+{
+  "id": "lpg-category-d",
+  "term": "LPG Category D",
+  "aliases": [
+    "Category D",
+    "cat D",
+    "category D licence",
+    "micro distribution centre",
+    "MDC",
+    "LPG retailer",
+    "gas retail shop"
+  ],
+  "category": "licensing",
+  "definition": "Category D is NMDPRA’s licence class for small shops that sell cooking gas. The fee schedule groups it with micro distribution centres and covers outlets that hold up to 500 kilograms. A plant that fills cylinders from a tank needs a different approval.",
+  "related": ["lpg-refilling-plant", "lpg-lng", "retail-outlet"],
+  "cites": [
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 21, page B879"
+    },
+    {
+      "source": "lpg-category-d"
+    }
+  ]
+}

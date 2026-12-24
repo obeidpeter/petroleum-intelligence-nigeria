@@ -1,0 +1,47 @@
+{
+  "id": "belema",
+  "name": "Belema field",
+  "aliases": ["Belema", "Belema oil field"],
+  "layer": "field",
+  "sector": "Upstream",
+  "geography": "Akuku Toru area, Rivers State",
+  "states": ["rivers"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "The mark is the centre of the Belema field outline in open data from 2014. It is not a surveyed point.",
+  "location": {
+    "source": "nowri-ogim-subset",
+    "method": "open-data-point"
+  },
+  "point": [6.64092, 4.40736],
+  "operator": "Renaissance Africa Energy",
+  "status": "operating",
+  "statusAsOf": "2026-12-01",
+  "description": "An oil field in OML 25, operated by Renaissance Africa Energy. The company says that production restarted on 16 January 2026, after a stop since 2017, and that the field was producing on 1 December 2026. Belemaoil, which NUPRC lists as a producer, is a separate company.",
+  "evidence": [
+    {
+      "source": "renaissance-output-award",
+      "supports": "OML 25, the restart on 16 January 2026 and present production"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "supports": "The Belema re-entry project of Renaissance, marked commissioned",
+      "date": "2025-12-31",
+      "locator": "Table 31, item 11"
+    },
+    {
+      "source": "nuprc-supply-forecast-2025-h1",
+      "supports": "Belemaoil as a separate company",
+      "date": "2024-12-29",
+      "locator": "Production forecast table, item 44"
+    },
+    {
+      "source": "nowri-ogim-subset",
+      "supports": "Position: the field outline named BELEMA",
+      "date": "2014-01-01",
+      "locator": "OGIM source reference 22, BELEMA"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

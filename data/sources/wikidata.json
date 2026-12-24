@@ -1,0 +1,27 @@
+{
+  "id": "wikidata",
+  "title": "Wikidata",
+  "shortLabel": "Wikidata",
+  "publisher": "Wikidata",
+  "publisherId": "wikidata",
+  "kind": "geodata",
+  "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+  "published": "No date: edited continuously",
+  "geography": "World",
+  "method": "Used for the position of some places and facilities.",
+  "gaps": "No pipeline routes. No positions for the Bonga or Agbami fields. Anyone can edit it, so positions are checked against another source.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero.",
+    "termsUrl": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+    "licence": "CC0 1.0",
+    "attribution": "Wikidata contributors. Released under CC0.",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "flaring-satellite",
+  "title": "Gas flared in Nigeria, estimated from satellite images",
+  "shortTitle": "Gas flaring seen by satellite",
+  "group": "Environment",
+  "aliases": [
+    "satellite flaring",
+    "satellite flaring estimates",
+    "world bank flaring",
+    "world bank gas flaring",
+    "flaring seen from space",
+    "gas flaring in billion cubic metres"
+  ],
+  "source": "wb-gas-flaring-catalog",
+  "description": "The gas burned in flares in Nigeria in a year, as the World Bank estimated it from the heat that a satellite saw. The estimate is a second view beside the volumes that are reported to the regulator, NUPRC.",
+  "method": "This site added the figures up from the World Bank’s list of single flares, one file for each year, and rounded them to four decimals. The total for 2020 equals the one that the World Bank printed. The file for 2021 prints none. The World Bank set the scale of its estimates with country figures from a data company, Cedigaz.",
+  "notes": [
+    "The World Bank’s catalogue also has files for 2017 to 2019, which are not loaded here. On 23 December 2026 it had none after 2021. The figures for each year are from the file of that year.",
+    "For 2021 the two views can be compared. NUPRC’s twelve monthly figures add up to 252,579 MMSCF, about 7.15 billion cubic metres. The satellite estimate is about 7% lower. NUPRC’s monthly files on this site start in 2021, so there is no comparison for 2020.",
+    "The two differ because they are not the same measure. The World Bank works out a volume from heat, and cloud hides flares: half of the Nigerian flares in the 2020 file had 95 clear views or fewer in the year. NUPRC’s figure is what is reported to it. Neither publisher explains the gap.",
+    "The World Bank’s own yearly reports leave out gas processing plants and refineries, so its printed totals can be slightly lower than these.",
+    "The flares column counts every flare on the World Bank’s list, also the few with a volume of zero."
+  ],
+  "columns": [
+    { "id": "year", "label": "Year", "type": "year" },
+    { "id": "total", "label": "Gas flared", "type": "number", "unit": "billion cubic metres" },
+    {
+      "id": "production",
+      "label": "At oil and gas production sites",
+      "type": "number",
+      "unit": "billion cubic metres"
+    },
+    {
+      "id": "plants",
+      "label": "At gas plants, LNG plants and refineries",
+      "type": "number",
+      "unit": "billion cubic metres"
+    },
+    { "id": "flares", "label": "Flares on the list", "type": "number" }
+  ],
+  "rows": [
+    [2020, 7.1961, 7.0965, 0.0996, 197],
+    [2021, 6.6375, 6.5477, 0.0898, 181]
+  ],
+  "release": "wb-gas-flaring-2021",
+  "rowReleases": ["wb-gas-flaring-2020", "wb-gas-flaring-2021"],
+  "covers": { "from": "2020-01", "to": "2021-12" },
+  "checkedOn": "2026-12-23"
+}

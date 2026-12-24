@@ -1,0 +1,38 @@
+{
+  "id": "hogl-honeywell-depot",
+  "name": "HOGL Energy depot",
+  "aliases": ["Honeywell depot", "HOGL depot", "HOGL Apapa depot", "Honeywell depot Apapa"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Marine Beach, Apapa, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at the middle of Marine Beach ward. NNPC names Marine Beach, Apapa, for the depot. The depot itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.36568, 6.45919],
+  "operator": "HOGL Energy",
+  "status": "not-stated",
+  "description": "A fuel depot of HOGL Energy, also called the Honeywell depot, at Marine Beach in Apapa. In May 2024 NNPC said that a tank farm fire at Marine Beach was at this depot and had been put out. It did not say whether this depot had started loading again.",
+  "evidence": [
+    {
+      "source": "nnpc-lagos-depot-fire",
+      "supports": "The owner, the place and the fire"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Listed as a depot that loaded petrol",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Listed as a depot that loaded petrol",
+      "date": "2023-01-20"
+    }
+  ],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

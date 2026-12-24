@@ -1,0 +1,16 @@
+{
+  "id": "2026-12-24-refineries-and-permit-renewals",
+  "date": "2026-12-24",
+  "kind": "correction",
+  "title": "Two refineries that are shut, renewals of permits, and places for each business",
+  "text": "The map showed the refineries at Port Harcourt and Warri as being restored. Both are now shown as not running. NMDPRA lists them as shut down since May 2025 and January 2025, and NNPC plans work on the sites for early 2027. Each business route now begins its dates with the renewal of the permits it needs, where a document gives a rule: the service permits of NMDPRA and NUPRC, the Nigerian Content Equipment Certificate, safety training and data protection. The service permit of NMDPRA (MDOGISP) has a glossary entry of its own. A business route now links to every kind of place on the map that matters to it. Until now most routes led to one place or one kind only. The table of reconciled oil figures for 2025 names both NUPRC documents that it compares.",
+  "links": [
+    "assets/port-harcourt",
+    "assets/warri-refinery",
+    "calendar/nmdpra-service-permit-renewal",
+    "calendar/nuprc-service-permit-renewal",
+    "glossary/midstream-downstream-service-permit",
+    "business",
+    "catalogue/oil-2025-reconciled"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "nedogas-kwale-gas-hub",
+  "name": "Kwale Gas Gathering hub",
+  "aliases": [
+    "KGG",
+    "KGG hub",
+    "Kwale gas gathering facility",
+    "Nedogas",
+    "Nedogas plant",
+    "Nedo gas plant"
+  ],
+  "layer": "processing",
+  "sector": "Midstream",
+  "geography": "Umusam and Ebendo, near Kwale, Delta State",
+  "states": ["delta"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Emu-Ebendo town. One mark stands for the hub at Umusam and the gas plant about 3 km away in the Ebendo field.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [6.35168, 5.67084],
+  "operator": "Nedogas Development Company",
+  "capacity": {
+    "value": 300,
+    "unit": "million standard cubic feet per day",
+    "basis": "Design capacity of the gathering hub, not of the gas plant, as NCDMB reports it",
+    "asOf": "2022-02-22",
+    "source": "ncdmb-kwale-gas-gathering"
+  },
+  "status": "operating",
+  "statusAsOf": "2026-12-14",
+  "description": "A hub that gathers gas from fields around Kwale and sends it into the OB3 pipeline, with a gas plant nearby. It belongs to Nedogas, a joint company of Xenergi and NCDMB. NMDPRA’s network report for 14 December 2026 lists Xenergi among the suppliers of the western gas network.",
+  "evidence": [
+    {
+      "source": "nmdpra-gas-network-2026-12-14",
+      "supports": "Gas from Xenergi into the western network on 14 December 2026",
+      "date": "2026-12-14",
+      "locator": "Network suppliers table"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "NEDO among the gas plants that produced condensate in January to November 2026",
+      "date": "2026-11-30",
+      "locator": "November 2026 issue, page 12"
+    },
+    {
+      "source": "ncdmb-kwale-gas-gathering",
+      "supports": "The hub, its capacity, its owners and the nearby gas plant"
+    },
+    {
+      "source": "geonames-ng",
+      "supports": "Position of Emu-Ebendo town",
+      "locator": "Entry 2343304"
+    }
+  ],
+  "related": ["ob3", "ebendo-obodeti"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

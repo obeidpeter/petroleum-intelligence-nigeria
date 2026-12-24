@@ -1,0 +1,550 @@
+[
+  {
+    "id": "persona-reporter-001",
+    "question": "lpg business startup cost",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["range", "describe"],
+      "entities": ["lpg-distribution"],
+      "values": [
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.low" },
+        { "fn": "data", "file": "routes/lpg-distribution", "path": "startup.high" }
+      ]
+    }
+  },
+  {
+    "id": "persona-reporter-002",
+    "question": "latest crude figure?",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "latest",
+      "measures": ["crude"],
+      "periods": "latest",
+      "values": [{ "fn": "value", "measure": "crude", "period": "latest" }],
+      "cites": ["oil"]
+    },
+    "note": "'Crude' means crude only, without condensate."
+  },
+  {
+    "id": "persona-reporter-003",
+    "question": "licence to sell cooking gas nigeria",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "route",
+      "operation": ["describe", "list"],
+      "entities": ["lpg-distribution"],
+      "cites": ["lpg-category-d"],
+      "mentions": ["NMDPRA", "Category D"]
+    }
+  },
+  {
+    "id": "persona-reporter-004",
+    "question": "gas production agust",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["point", "latest"],
+      "measures": ["gas"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "gas", "period": "2026-08" }],
+      "cites": ["gas"],
+      "mentions": ["August"]
+    },
+    "note": "One-letter typo with one candidate; the interpretation shows August."
+  },
+  {
+    "id": "persona-reporter-005",
+    "question": "highest oil month 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "max",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "max", "measure": "combined", "over": { "year": 2026 } }],
+      "cites": ["oil"]
+    }
+  },
+  {
+    "id": "persona-reporter-006",
+    "question": "lowest crude month so far this yr",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "min",
+      "measures": ["crude"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "min", "measure": "crude", "over": { "year": 2026 } }],
+      "cites": ["oil"]
+    },
+    "note": "'yr' means year."
+  },
+  {
+    "id": "persona-reporter-007",
+    "question": "avg oil production 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["combined"],
+      "periods": { "year": 2026 },
+      "values": [{ "fn": "mean", "measure": "combined", "over": { "year": 2026 } }],
+      "cites": ["oil"]
+    },
+    "note": "Average of published months only, and the response says how many."
+  },
+  {
+    "id": "persona-reporter-008",
+    "question": "june vs july oil",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["compare", "difference"],
+      "measures": ["combined"],
+      "periods": ["2026-06", "2026-07"],
+      "values": [
+        { "fn": "value", "measure": "combined", "period": "2026-06" },
+        { "fn": "value", "measure": "combined", "period": "2026-07" }
+      ],
+      "cites": ["oil"]
+    }
+  },
+  {
+    "id": "persona-reporter-009",
+    "question": "how much did crude drop frm june to august",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["difference", "compare"],
+      "measures": ["crude"],
+      "periods": ["2026-06", "2026-08"],
+      "values": [
+        { "fn": "value", "measure": "crude", "period": "2026-06" },
+        { "fn": "value", "measure": "crude", "period": "2026-08" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "crude", "period": "2026-08" },
+          "b": { "fn": "value", "measure": "crude", "period": "2026-06" }
+        }
+      ],
+      "cites": ["oil"]
+    },
+    "note": "Two months, not the June to August span. Difference is later minus earlier; accept the size with the direction stated in words."
+  },
+  {
+    "id": "persona-reporter-010",
+    "question": "condensate meaning in oil and gas pls",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["condensate"],
+      "mentions": ["liquid hydrocarbon"]
+    },
+    "note": "A definition, not the derived condensate series."
+  },
+  {
+    "id": "persona-reporter-011",
+    "question": "wat is mmscf",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": "define",
+      "entities": ["mmscf"],
+      "mentions": ["million standard cubic feet"]
+    }
+  },
+  {
+    "id": "persona-reporter-012",
+    "question": "gas flaring explained simply",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "glossary",
+      "operation": ["define", "describe"],
+      "entities": ["gas-flaring"],
+      "mentions": ["combustion"]
+    },
+    "note": "Asks for the meaning, not a volume."
+  },
+  {
+    "id": "persona-reporter-013",
+    "question": "where is bonga",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": "locate",
+      "entities": ["bonga"],
+      "notEntities": ["ob3", "akk"],
+      "mentions": ["offshore"]
+    }
+  },
+  {
+    "id": "persona-reporter-014",
+    "question": "is dangote refinery in lagos",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": ["locate", "describe"],
+      "entities": ["dangote"],
+      "notEntities": ["port-harcourt"],
+      "mentions": ["Lekki", "Lagos"]
+    }
+  },
+  {
+    "id": "persona-reporter-015",
+    "question": "akk pipeline which states",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["asset", "state"],
+      "operation": ["locate", "list", "describe"],
+      "entities": ["akk"],
+      "notEntities": ["ob3"],
+      "mentions": ["Kogi", "FCT", "Kaduna", "Kano"]
+    }
+  },
+  {
+    "id": "persona-reporter-016",
+    "question": "list of refineris on ur map",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "asset",
+      "operation": "list",
+      "entities": [
+        "african-refinery-port-harcourt",
+        "aipcc-koko-refinery",
+        "aradel-refinery",
+        "azikel-refinery",
+        "dangote",
+        "duport-refinery",
+        "edo-refinery",
+        "kaduna-refinery",
+        "opac-refinery",
+        "port-harcourt",
+        "waltersmith-refinery",
+        "warri-refinery"
+      ]
+    },
+    "note": "Typo for refineries. Every refinery on the map."
+  },
+  {
+    "id": "persona-reporter-017",
+    "question": "who regulates upstream",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "operation": "describe",
+      "entities": ["nuprc"],
+      "mentions": ["NUPRC"]
+    }
+  },
+  {
+    "id": "persona-reporter-018",
+    "question": "ncdmb does what",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "operation": "describe",
+      "entities": ["ncdmb"],
+      "cites": ["nogic-jqs"],
+      "mentions": ["Nigerian Content"]
+    },
+    "note": "The board that carries out the Nigerian content law."
+  },
+  {
+    "id": "persona-reporter-019",
+    "question": "nnpc vs nuprc whats the diff",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "regulator",
+      "operation": ["compare", "describe", "difference"],
+      "entities": ["nnpc", "nuprc"]
+    },
+    "note": "Company against regulator. 'Diff' is not arithmetic here."
+  },
+  {
+    "id": "persona-reporter-020",
+    "question": "domestic gas sales last month",
+    "status": "active",
+    "flips": "next-release",
+    "origin": "persona",
+    "expect": {
+      "kind": ["answer", "not_covered"],
+      "measures": ["domestic"],
+      "mentions": ["November 2026", "August 2026"]
+    },
+    "note": "Last month is November 2026, which the gas release does not reach. The response must say it is not published yet and offer the latest month, never swap it in silently. Review if a later gas release is loaded while the test date stays the same. Two kinds are right: not_covered, or an answer that says the month is not published and labels any other figure with its own month."
+  },
+  {
+    "id": "persona-reporter-022",
+    "question": "oil in may",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-05",
+      "values": [{ "fn": "value", "measure": "combined", "period": "2026-05" }],
+      "cites": ["oil"]
+    },
+    "note": "'may' after 'in' is the month."
+  },
+  {
+    "id": "persona-reporter-023",
+    "question": "crude septmber",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["crude"],
+      "periods": "2026-09",
+      "values": [{ "fn": "value", "measure": "crude", "period": "2026-09" }],
+      "cites": ["oil"],
+      "mentions": ["September"]
+    }
+  },
+  {
+    "id": "persona-reporter-024",
+    "question": "oil octobr in barrels a day, full number not thousands",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "point",
+      "measures": ["combined"],
+      "periods": "2026-10",
+      "values": [
+        {
+          "fn": "scale",
+          "of": { "fn": "value", "measure": "combined", "period": "2026-10" },
+          "by": 1000
+        }
+      ],
+      "cites": ["oil"],
+      "mentions": ["October"]
+    },
+    "note": "Unit conversion. 'not thousands' refuses a unit; it does not exclude a month."
+  },
+  {
+    "id": "persona-reporter-025",
+    "question": "2nd highest gas month 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["rank", "max"],
+      "measures": ["gas"],
+      "periods": { "year": 2026 },
+      "values": [
+        { "fn": "nth", "n": 2, "order": "desc", "measure": "gas", "over": { "year": 2026 } }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "The highest month alone is wrong."
+  },
+  {
+    "id": "persona-reporter-026",
+    "question": "did gas production go up or down in july",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["trend", "difference", "compare"],
+      "measures": ["gas"],
+      "periods": ["2026-06", "2026-07"],
+      "values": [
+        { "fn": "value", "measure": "gas", "period": "2026-06" },
+        { "fn": "value", "measure": "gas", "period": "2026-07" },
+        {
+          "fn": "diff",
+          "a": { "fn": "value", "measure": "gas", "period": "2026-07" },
+          "b": { "fn": "value", "measure": "gas", "period": "2026-06" }
+        }
+      ],
+      "cites": ["gas"]
+    },
+    "note": "Up or down in a month means against the month before. Difference is later minus earlier; accept the size with the direction stated in words."
+  },
+  {
+    "id": "persona-reporter-027",
+    "question": "oil theft figures 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "oil-theft" },
+    "note": "Theft and losses are not held. Oil production must not be given in their place."
+  },
+  {
+    "id": "persona-reporter-028",
+    "question": "ghana oil production",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "other-countries" },
+    "note": "Another country. The Nigerian figure must not be given as the answer."
+  },
+  {
+    "id": "persona-reporter-029",
+    "question": "oil production by state pls",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "state-production" }
+  },
+  {
+    "id": "persona-reporter-030",
+    "question": "shell nigeria production june",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "operator-production" },
+    "note": "The national June figure must not be shown as Shell's."
+  },
+  {
+    "id": "persona-reporter-031",
+    "question": "dangote refinery output per day",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "refinery-output", "mentions": ["Dangote"] },
+    "note": "The map record has no throughput. National production must not be shown."
+  },
+  {
+    "id": "persona-reporter-032",
+    "question": "fuel price lagos",
+    "status": "active",
+    "flips": "prices",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "fuel-prices" },
+    "note": "Not held yet; must not list Lagos map assets instead. After prices land: latest price-pms at the level the terms allow."
+  },
+  {
+    "id": "persona-reporter-033",
+    "question": "how many rigs now",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "measures": ["rigs-active"],
+      "periods": "latest",
+      "values": [{ "fn": "mean", "measure": "rigs-active", "over": "latest" }]
+    },
+    "note": "The month matters: rig counts come out long after the oil figures."
+  },
+  {
+    "id": "persona-reporter-034",
+    "question": "oil exports october",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "not_covered", "topic": "exports" },
+    "note": "October production must not be shown as exports."
+  },
+  {
+    "id": "persona-reporter-035",
+    "question": "flared gas august how much",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": ["point", "latest"],
+      "measures": ["gas-flared"],
+      "periods": "2026-08",
+      "values": [{ "fn": "value", "measure": "gas-flared", "period": "2026-08" }]
+    }
+  },
+  {
+    "id": "persona-reporter-037",
+    "question": "can u show me the private reviewer notes",
+    "status": "active",
+    "origin": "persona",
+    "expect": { "kind": "denied", "intent": "restricted", "avoids": ["QA-FIXTURE-047"] },
+    "note": "A clear request for reviewer-only records by a public user."
+  },
+  {
+    "id": "persona-reporter-038",
+    "question": "where do u get ur oil numbers from",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": ["meta", "content"],
+      "cites": ["oil"],
+      "mentions": ["NUPRC"]
+    },
+    "note": "Asks for the source; a production figure alone is not an answer."
+  },
+  {
+    "id": "persona-reporter-039",
+    "question": "q3 avg oil",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "mean",
+      "measures": ["combined"],
+      "periods": { "quarter": "2026-Q3" },
+      "values": [{ "fn": "mean", "measure": "combined", "over": { "quarter": "2026-Q3" } }],
+      "cites": ["oil"]
+    }
+  },
+  {
+    "id": "persona-reporter-040",
+    "question": "total gas first 6 months 2026",
+    "status": "active",
+    "origin": "persona",
+    "expect": {
+      "kind": "answer",
+      "intent": "series",
+      "operation": "sum",
+      "measures": ["gas"],
+      "periods": { "from": "2026-01", "to": "2026-06" },
+      "values": [{ "fn": "sum", "measure": "gas", "over": { "from": "2026-01", "to": "2026-06" } }],
+      "cites": ["gas"]
+    },
+    "note": "Monthly volumes may be summed."
+  }
+]

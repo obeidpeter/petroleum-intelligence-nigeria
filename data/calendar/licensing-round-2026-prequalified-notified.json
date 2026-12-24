@@ -1,0 +1,22 @@
+{
+  "id": "licensing-round-2026-prequalified-notified",
+  "title": "2026 licensing round: notice to prequalified applicants",
+  "kind": "licensing",
+  "date": "2027-02-01",
+  "deadline": "on",
+  "appliesTo": "Applicants",
+  "guide": ["licensing-round-timetable"],
+  "round": "2026",
+  "certainty": "expected",
+  "text": "NUPRC plans to tell applicants on this day whether they may bid. NUPRC can change the timetable.",
+  "cites": [
+    {
+      "source": "nuprc-licensing-guidelines-2026",
+      "locator": "Schedule A, item 2.5"
+    },
+    {
+      "source": "nuprc-news-2026-round-timetable"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

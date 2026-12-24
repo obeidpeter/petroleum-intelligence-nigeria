@@ -1,0 +1,26 @@
+{
+  "id": "eia-decree-1992",
+  "title": "Environmental Impact Assessment Decree, 1992 (No. 86 of 1992)",
+  "shortLabel": "Environmental Impact Assessment law",
+  "publisher": "Federal Government of Nigeria",
+  "publisherId": "ngr-federal-government",
+  "kind": "legal",
+  "url": "https://faolex.fao.org/docs/pdf/nig18378.pdf",
+  "published": "10 December 1992",
+  "publishedOn": "1992-12-10",
+  "geography": "Nigeria",
+  "gaps": "This is the 1992 text, held by FAOLEX. It is now cited as the Environmental Impact Assessment Act, Cap. E12. Later changes are not shown. The text is linked, not reproduced. This site describes it in its own words, which is not legal advice.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "link",
+    "status": "not-applicable",
+    "statement": "(b) official texts of a legislative or administrative nature as well as any official translations, except their compilations",
+    "termsUrl": "https://www.copyright.gov.ng/CopyrightAct/CopyrightAct2023FinalPublication1.pdf",
+    "attribution": "Federal Government of Nigeria, copy held by FAOLEX",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

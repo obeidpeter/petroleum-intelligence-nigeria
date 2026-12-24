@@ -1,0 +1,39 @@
+{
+  "id": "akk",
+  "name": "Ajaokuta–Kaduna–Kano pipeline",
+  "aliases": ["AKK", "AKK pipeline", "AKK gas pipeline", "Ajaokuta-Kaduna-Kano"],
+  "layer": "pipeline",
+  "sector": "Midstream",
+  "geography": "Kogi State to Kano State, through the Federal Capital Territory (FCT) and Kaduna State",
+  "states": ["kogi", "fct", "kaduna", "kano"],
+  "offshore": false,
+  "precision": "corridor",
+  "precisionNote": "The line links broad localities and is not the route of the pipeline. The drawn line also crosses parts of Nasarawa and Niger states, which the source does not mention.",
+  "location": {
+    "method": "sketch"
+  },
+  "point": [7.2, 9],
+  "status": "not-stated",
+  "description": "A gas pipeline from Ajaokuta to Kano whose sections are at different stages: NNPC says that first gas reached Abuja on 14 December 2026 and expects deliveries to Kaduna and Kano in 2027. For that reason this record gives no single status. NNPC also says that the main line to Kano has been completed, but the same release expects the whole pipeline to be completed in 2027. NMDPRA’s fact sheet for November 2026 counts the project as incomplete.",
+  "evidence": [
+    {
+      "source": "nnpc-akk-first-gas",
+      "supports": "First gas in Abuja on 14 December 2026, the completed main line, and the whole pipeline and deliveries to Kaduna and Kano expected in 2027"
+    },
+    {
+      "source": "nmdpra-monthly-factsheet",
+      "supports": "The project shown as incomplete in November 2026",
+      "date": "2026-11-30",
+      "locator": "Section G, major gas pipeline projects"
+    }
+  ],
+  "related": ["ajaokuta-small-lng", "gwagwalada-independent-power-plant"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-06-23",
+  "route": [
+    [6.7, 7.5],
+    [7.2, 9],
+    [7.5, 10.6],
+    [8.6, 12.1]
+  ]
+}

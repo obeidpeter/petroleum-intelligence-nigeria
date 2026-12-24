@@ -1,0 +1,30 @@
+{
+  "id": "shut-in",
+  "term": "Shut-in",
+  "aliases": [
+    "shut in",
+    "shutin",
+    "shut-in well",
+    "shut in well",
+    "shut-in production",
+    "shut-ins"
+  ],
+  "category": "production",
+  "definition": "Closing the valves of a well so that it stops producing for a time, for example for repairs, because a pipeline is down or because there is no market. Output that is held back this way is called shut-in production.",
+  "example": "NUPRC named well shut-ins for water management among the causes of lost output in September and October 2025.",
+  "related": ["deferred-production", "workover", "production-capacity"],
+  "cites": [
+    {
+      "source": "osha-oil-gas-glossary",
+      "locator": "Letter S, shut in"
+    },
+    {
+      "source": "onrr-reporter-glossary",
+      "locator": "Shut-in well"
+    },
+    {
+      "source": "nuprc-annual-report-2025",
+      "locator": "Section 2.3.3, table 14"
+    }
+  ]
+}

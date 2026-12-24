@@ -1,0 +1,24 @@
+{
+  "id": "other-countries",
+  "label": "Other countries",
+  "aliases": [
+    "foreign countries",
+    "other African countries",
+    "African producers",
+    "OPEC production",
+    "largest producer in Africa",
+    "world production",
+    "world oil production"
+  ],
+  "reason": "The site covers Nigeria only. JODI publishes oil figures for many countries.",
+  "nearest": [
+    {
+      "label": "JODI oil data downloads",
+      "to": "https://www.jodidata.org/oil/database/data-downloads.aspx"
+    },
+    {
+      "label": "Nigerian oil production",
+      "to": "explore/combined"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "decommissioning-fund-statement",
+  "title": "Decommissioning fund statement of accounts to NUPRC",
+  "kind": "filing",
+  "yearly": {
+    "day": 90
+  },
+  "deadline": "by",
+  "rule": "Within 90 days of the end of each calendar year",
+  "appliesTo": "Licensees and lessees",
+  "guide": ["pia-decommissioning"],
+  "certainty": "confirmed",
+  "text": "Licensees and lessees report their contributions to the fund for the year before, to NUPRC and to the Nigeria Revenue Service. Once NUPRC has approved the decommissioning plan, the yearly contribution must be paid before the statement is sent. A missed contribution can cost a penalty of one year’s contribution on top of the sum due, or the licence or lease. The 90 days end on 31 March, and in a leap year on 30 March.",
+  "cites": [
+    {
+      "source": "nuprc-decommissioning-regulations-2026",
+      "locator": "Regulations 20(5), 22 and 24(3)"
+    }
+  ],
+  "reviewedOn": "2026-12-23"
+}

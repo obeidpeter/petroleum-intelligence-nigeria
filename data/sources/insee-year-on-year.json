@@ -1,0 +1,28 @@
+{
+  "id": "insee-year-on-year",
+  "title": "INSEE definition: year-on-year change",
+  "shortLabel": "INSEE year-on-year change",
+  "publisher": "Institut national de la statistique et des études économiques",
+  "publisherId": "insee",
+  "kind": "reference",
+  "url": "https://www.insee.fr/en/metadonnees/definition/c1373",
+  "published": "10 August 2026 (page last updated)",
+  "publishedOn": "2026-08-10",
+  "geography": "France",
+  "method": "Used for the meaning of a term only.",
+  "gaps": "Explains the comparison in general and not for petroleum data.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "publish",
+    "status": "open-licence",
+    "statement": "This license allows free reuse, including for commercial purposes, provided that the source is mentioned",
+    "termsUrl": "https://www.insee.fr/en/information/2409130",
+    "licence": "Open Licence (Licence Ouverte)",
+    "attribution": "INSEE",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

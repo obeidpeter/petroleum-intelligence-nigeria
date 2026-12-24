@@ -1,0 +1,46 @@
+{
+  "id": "nipco-apapa-terminal",
+  "name": "NIPCO Apapa terminal",
+  "aliases": ["NIPCO depot", "NIPCO Apapa depot", "NIPCO tank farm", "NIPCO white oil terminal"],
+  "layer": "depot",
+  "sector": "Downstream",
+  "geography": "Dockyard Road, Apapa, Lagos State",
+  "states": ["lagos"],
+  "offshore": false,
+  "precision": "locality",
+  "precisionNote": "Placed at Apapa Quays. The company page gives Dockyard Road, Apapa, with access to the Apapa jetty, and no position. The terminal itself is not surveyed.",
+  "location": {
+    "source": "geonames-ng",
+    "method": "nearest-town"
+  },
+  "point": [3.38379, 6.4377],
+  "operator": "NIPCO",
+  "capacity": {
+    "value": 76,
+    "unit": "million litres",
+    "basis": "Nameplate storage on the company’s undated page, as last read. The page also shows 85 million litres",
+    "asOf": "2026-12-23",
+    "source": "nipco-depot"
+  },
+  "status": "not-stated",
+  "description": "A NIPCO storage terminal for petrol, diesel and kerosene, with a truck loading gantry and access to the Apapa jetty. The undated company page gives two storage figures: 76 million litres in the text and 85 million litres in its summary. The depot is also listed in regulator truck-out reports of January and March 2023.",
+  "evidence": [
+    {
+      "source": "nipco-depot",
+      "supports": "The terminal, its address, products and storage"
+    },
+    {
+      "source": "nmdpra-truckout-2023-03",
+      "supports": "Listed as a depot that loaded petrol",
+      "date": "2023-03-15"
+    },
+    {
+      "source": "nmdpra-truckout-2023-01",
+      "supports": "Listed as a depot that loaded petrol",
+      "date": "2023-01-20"
+    }
+  ],
+  "related": ["nipco-apapa-lpg-terminal"],
+  "lastVerified": "2026-12-23",
+  "reviewBy": "2027-12-23"
+}

@@ -1,0 +1,18 @@
+{
+  "id": "contingent-resources",
+  "term": "Contingent resources",
+  "aliases": ["2c", "2c resources", "contingent resource"],
+  "category": "production",
+  "definition": "Oil or gas that has been found and could be recovered, but is not counted as reserves because something still stands in the way, such as no market, no proven technology or too little evaluation.",
+  "related": ["reserves", "appraisal-well"],
+  "cites": [
+    {
+      "source": "nsta-glossary",
+      "locator": "Contingent resources"
+    },
+    {
+      "source": "nuprc-domestic-gas-regulations-2022",
+      "locator": "Regulation 9, low estimate marginal contingent resources"
+    }
+  ]
+}
