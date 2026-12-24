@@ -38,6 +38,7 @@ import {
   headline,
   isOrAre,
   listOf,
+  lowerFirst,
   monthText,
   measureInText,
   nameInText,
@@ -410,6 +411,10 @@ test('words for lists, figures and periods', () => {
     assert.equal(isOrAre(name), 'are', name);
   for (const name of ['crude oil', 'gross gas', 'petrol stock', 'gas to power', 'LPG supply'])
     assert.equal(isOrAre(name), 'is', name);
+  assert.deepEqual(
+    ['Mining lease', 'LPG refilling plant', 'National Data Repository', 'Gas', ''].map(lowerFirst),
+    ['mining lease', 'LPG refilling plant', 'National Data Repository', 'gas', ''],
+  );
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
   assert.equal(figure(87.9, 'US$/barrel', 2), 'US$87.90 a barrel');

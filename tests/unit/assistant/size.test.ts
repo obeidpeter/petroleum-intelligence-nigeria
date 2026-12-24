@@ -49,6 +49,8 @@ const budgets: Record<string, number> = {
   'taggers/measures': 17_000,
   'taggers/periods': 21_000,
   'intents/figure': 7_000,
+  // The guides, the calendar, the licence blocks and the tables. Each has its own way to answer.
+  'intents/content': 24_500,
 };
 
 test('no module takes the space of another one', async () => {

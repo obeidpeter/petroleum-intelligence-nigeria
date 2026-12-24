@@ -121,6 +121,7 @@ export const synonyms: Record<string, string> = {
 
   // Short forms in messages
   wat: 'what',
+  wen: 'when',
   wats: 'what is',
   whats: 'what is',
   whos: 'who is',

@@ -157,7 +157,7 @@ An event of the calendar has at most one of these:
 | `yearly`  | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February     |
 | `monthly` | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day |
 
-An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day.
+An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day, and `daysBetween()` how many days are left.
 
 ## What is checked between files
 

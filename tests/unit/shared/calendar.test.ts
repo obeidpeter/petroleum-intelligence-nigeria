@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nextDates } from '../../../src/shared/calendar.ts';
+import { addDays, daysBetween, nextDates } from '../../../src/shared/calendar.ts';
 
 const days = (...args: Parameters<typeof nextDates>) => nextDates(...args).map(({ date }) => date);
 
@@ -58,4 +58,17 @@ test('an event of several days counts until its last day', () => {
 
 test('an event with only a rule has no dates', () => {
   assert.deepEqual(nextDates({ deadline: 'by' }, '2026-12-23', 3), []);
+});
+
+test('adds days across the end of a month, a year and a February', () => {
+  assert.equal(addDays('2026-12-23', 30), '2027-01-22');
+  assert.equal(addDays('2027-01-01', -1), '2026-12-31');
+  assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(addDays('2027-02-28', 1), '2027-03-01');
+});
+
+test('counts the days that are left', () => {
+  assert.equal(daysBetween('2026-12-23', '2027-01-15'), 23);
+  assert.equal(daysBetween('2026-12-23', '2026-12-23'), 0);
+  assert.equal(daysBetween('2027-01-15', '2027-01-14'), -1);
 });
