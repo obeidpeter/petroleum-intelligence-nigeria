@@ -177,13 +177,14 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 From `siteData()`, the publications in `src/data/publish/` make the files under `/data/v1/`:
 
-| Address                                   | Holds                                                                                                                      |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `index.json`                              | Every series and table: name, unit, months, statuses, when the next month is expected, rule, credit and links to its files |
-| `series/<id>.json` and `tables/<id>.json` | The description, the figures, the sources and the files of the publisher that they are from                                |
-| `series/<id>.csv` and `tables/<id>.csv`   | The figures, with the notes and the source of each row                                                                     |
-| `map/ground.json`                         | The land, the sea and the states that a map draws, from `data/geo/ground.json`                                             |
-| `map/records.json`                        | Every facility: name, kind, place, how exact the place is, operator and status                                             |
+| Address                                                                 | Holds                                                                                                                      |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `index.json`                                                            | Every series and table: name, unit, months, statuses, when the next month is expected, rule, credit and links to its files |
+| `series/<id>.json` and `tables/<id>.json`                               | The description, the figures, the sources and the files of the publisher that they are from                                |
+| `series/<id>.csv` and `tables/<id>.csv`                                 | The figures, with the notes and the source of each row                                                                     |
+| `map/ground.json`                                                       | The land, the sea and the states that a map draws, from `data/geo/ground.json`                                             |
+| `map/records.json`                                                      | Every facility: name, kind, place, how exact the place is, operator and status                                             |
+| `calendar/all.ics`, `calendar/kinds/<kind>.ics` and `calendar/<id>.ics` | Every date, those of one kind, and one event, as iCalendar files. They change with the records and never with the clock    |
 
 A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `originOfTable()` gives the sources of a table, which are more than one when it repeats series. A row of its CSV file then names each source and file, separated by semicolons, and the earliest day of a check. The credit of `map/records.json` is for the places, which come from open geodata; the page of each facility names its other sources. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
 
