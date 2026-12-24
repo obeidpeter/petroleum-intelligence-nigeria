@@ -147,7 +147,7 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
   );
 };
 /** "Is the levy 1%", "is a lease 30 years": whatever number the text has, it is the answer. */
-const claim = new RegExp(
+const claiming = new RegExp(
   `^(?:is|are|does|do)\\b.* (?:\\d[\\d.]*|${small}) (percent|years?|months?|days?)$`,
 );
 /** For these an answer without a number, an amount or a date is none. */
@@ -180,7 +180,7 @@ const finalists = 40;
 /** "Oil" and "licence" stand everywhere. A word that weighs this much says which record is meant. */
 const telling = 2.5;
 /** So far ahead of the next record is one without such a word. */
-const lead = 0.25;
+const ahead = 0.25;
 /** What a sentence gains or loses by that. */
 const worth = {
   demand: 0.15,
@@ -318,7 +318,7 @@ export function search(
   const inBody = new Set(tokensOf(named.filter(({ value }) => value.kind === 'body')));
   const inManner = mannerOf(q);
   const asksForMeaning = asksMeaning(q);
-  const claimed = claim.exec(spoken)?.[1];
+  const claimed = claiming.exec(spoken)?.[1];
   const demand = !claimed ? demandOf(q) : claimed === 'percent' ? inPercent : asksHowLong;
   const isClaimed = (index: number) => !!claimed && index > tokens.length - 3;
   const isContent = (token: Token) =>
@@ -605,7 +605,7 @@ export function search(
     .map(([record, passage], at, all) => {
       const part = at || passage.part.role !== 'summary' ? undefined : behind(record, passage.text);
       const next = all[at + 1]?.[1].score ?? 0;
-      const isClear = passage.isClear || (!passage.missing.length && passage.score - next >= lead);
+      const isClear = passage.isClear || (!passage.missing.length && passage.score - next >= ahead);
       return { ...passage, isClear, ...(part ? { behind: part } : {}) };
     });
 }

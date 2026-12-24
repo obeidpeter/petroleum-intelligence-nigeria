@@ -3,7 +3,7 @@ import { monthsAskedFor } from '../../engine/index.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import { addMonths, formatPeriod, monthsBetween, wholeSpans } from '../../../shared/periods.ts';
-import { isYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
+import { asksYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
 import type { Group, Plan, Request } from './plan.ts';
 import { inOrder, shifted, sideWords, timeOf, type Time } from './words.ts';
 
@@ -75,7 +75,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       isCompared,
       claim,
       which,
-      isYesNo: isYesNo(q),
+      isYesNo: asksYesNo(q),
       percent: operations.some(({ value }) => value.percent),
       isRate: Boolean(difference?.against),
       chart,

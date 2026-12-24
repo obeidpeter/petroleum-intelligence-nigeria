@@ -36,7 +36,7 @@ const questionWords = phraseList<Word>([
   ['full form|meaning of?', 'meaning'],
 ]);
 
-const questions: Tagger = {
+const tagAsked: Tagger = {
   words: ['define', 'definition', 'meaning', 'caused', 'reason'],
 
   tag: (q, ctx) =>
@@ -57,7 +57,7 @@ const questions: Tagger = {
       return spans;
     }),
 };
-export default questions;
+export default tagAsked;
 
 interface Found {
   tokens: number[];

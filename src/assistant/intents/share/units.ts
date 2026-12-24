@@ -91,7 +91,7 @@ export function answerUnits(request: UnitRequest): Draft {
   const { months } = part;
   const [only, ...others] = months;
   const published = months.map((month) => point(part.view, month));
-  const found = published.filter((result) => result.value !== null);
+  const found = published.filter((it) => it.value !== null);
   const plain = headline(name, time);
   // "Per day" and "daily" name no unit of their own.
   const inUnit = unit.value.unit === undefined ? 'for an average day' : `in ${unit.surface}`;
@@ -127,7 +127,7 @@ export function answerUnits(request: UnitRequest): Draft {
       query: asked(ownOperation, published),
       blocks: [
         noSingleDays,
-        ...found.map((result) => prose('The average day', `${time}: ${textOf(result)}.`)),
+        ...found.map((it) => prose('The average day', `${time}: ${textOf(it)}.`)),
       ],
       results: published,
     };

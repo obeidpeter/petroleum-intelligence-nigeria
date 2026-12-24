@@ -88,7 +88,7 @@ function reasons(
 function finality(view: SeriesView, asked: readonly string[], isOneOfSeveral: boolean): string[] {
   const points = asked.flatMap((month) => view.points.get(month) ?? []);
   return (['provisional', 'revised'] as const).flatMap((status) => {
-    const months = points.filter((point) => point.status === status).map(({ month }) => month);
+    const months = points.filter((it) => it.status === status).map(({ month }) => month);
     if (!months.length) return [];
     const isPlural = months.length > 1 || (isOneOfSeveral && points.length === 1);
     const subject =

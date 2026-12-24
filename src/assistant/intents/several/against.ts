@@ -2,7 +2,7 @@
 // left of one without the other, or the highest of several.
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Block, Context, Draft } from '../../contract.ts';
-import { difference, isPartOf, ratio, wholeOf } from '../../engine/index.ts';
+import { subtract, isPartOf, ratio, wholeOf } from '../../engine/index.ts';
 import { calcOf, prose } from '../../respond/blocks.ts';
 import { figure, headline, listOf, textOf, capital, isOrAre } from '../../respond/words.ts';
 import {
@@ -117,7 +117,7 @@ export function versus(request: Request, ctx: Context): Draft {
     });
   }
 
-  const gap = difference(first.result, second.result);
+  const gap = subtract(first.result, second.result);
   const value = gap.value as number;
   const times = ratio(first.result, second.result);
   const isRatio = asks('ratio') && times.value !== null;

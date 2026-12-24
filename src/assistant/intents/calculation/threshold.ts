@@ -38,7 +38,7 @@ export function thresholdPart(
     blocks:
       of === 1
         ? [
-            ...basis.points.map((point) => statOf(view.measure, point)),
+            ...basis.points.map((it) => statOf(view.measure, it)),
             ...(note ? [prose('Compared with', note)] : []),
           ]
         : [

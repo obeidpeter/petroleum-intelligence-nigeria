@@ -31,9 +31,9 @@ import {
   stepsReply,
 } from './parts.ts';
 
-const vocabulary =
+const knownWords =
   'haulage calibration software lubricants customers renew renewal valid validity expire equipment';
-export default intentFrom(42, vocabulary.split(' '), routePlan);
+export default intentFrom(42, knownWords.split(' '), routePlan);
 
 type Reply = () => Draft | null;
 

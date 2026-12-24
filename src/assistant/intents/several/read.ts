@@ -5,7 +5,7 @@ import { namesQuantity } from '../../lexicon/roots.ts';
 import { spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
-import { isYesNo } from '../claims.ts';
+import { asksYesNo } from '../claims.ts';
 import { isAlike, partOf, type Part } from '../figures.ts';
 import { inWantedUnit } from '../wanted.ts';
 
@@ -125,7 +125,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       ...operations.map((span) => span.value),
       ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
     ],
-    isYesNo: isYesNo(q),
+    isYesNo: asksYesNo(q),
     uses: [
       ...named,
       ...periods,

@@ -127,7 +127,7 @@ export const openingVerb = ({ tokens }: TaggedQuestion): number[] =>
   auxiliary.test(tokens[0]?.text ?? '') ? [0] : [];
 
 /** "Did it rise", also after "please", a comma or another sentence. */
-export function isYesNo({ tokens }: TaggedQuestion): boolean {
+export function asksYesNo({ tokens }: TaggedQuestion): boolean {
   let isStart = true;
   return tokens.some(({ text, gap }) => {
     isStart ||= /[,.;:?!]/.test(gap);

@@ -9,7 +9,7 @@ import { totalUnit } from './totals.ts';
 const nothingPublished = 'There is no published figure for the months asked for.';
 
 /** A result without a figure, and why there is none. */
-const without = <Basis>(basis: Basis, refusal = nothingPublished) => ({
+const blank = <Basis>(basis: Basis, refusal = nothingPublished) => ({
   ...basis,
   value: null,
   refusal,
@@ -21,12 +21,12 @@ const sumOf = (values: readonly number[]) => values.reduce((total, value) => tot
 export function point(view: SeriesView, month: string): Calculation {
   const basis = collect(view, [month]);
   const [only] = basis.points;
-  return only ? { ...basis, value: only.value } : without(basis);
+  return only ? { ...basis, value: only.value } : blank(basis);
 }
 
 /** The latest published figure. */
 export const newest = (view: SeriesView): Calculation =>
-  view.latest ? point(view, view.latest) : without(collect(view, []));
+  view.latest ? point(view, view.latest) : blank(collect(view, []));
 
 // ---------- One of several months ----------
 
@@ -92,7 +92,7 @@ export function rank(
 export function mean(view: SeriesView, months: readonly string[]): Calculation {
   const basis = collect(view, months);
   const { points } = basis;
-  if (!points.length) return without(basis);
+  if (!points.length) return blank(basis);
   const weigh = (month: string) => (view.measure.quantity === 'rate' ? daysInMonth(month) : 1);
   const total = sumOf(points.map(({ month, value }) => value * weigh(month)));
   const value = withoutNoise(total / sumOf(points.map(({ month }) => weigh(month))));
@@ -129,9 +129,9 @@ export function sumVolume(view: SeriesView, months: readonly string[]): Calculat
   const basis = collect(view, months);
   const { points } = basis;
   const { quantity, unit } = view.measure;
-  if (!points.length) return without(basis);
+  if (!points.length) return blank(basis);
   const refusal = notAdded[quantity];
-  if (refusal) return without(basis, refusal);
+  if (refusal) return blank(basis, refusal);
   if (quantity === 'volume')
     return { ...basis, value: withoutNoise(sumOf(points.map(({ value }) => value))) };
   const total = totalUnit(unit);
@@ -258,12 +258,12 @@ export function compare(earlier: Calculation, later: Calculation): Change {
   const basis = joinAll(earlier, later);
   const refusal = mismatch(earlier, later);
   const [from, to] = [earlier.value, later.value];
-  if (refusal !== undefined || from === null || to === null) return without(basis, refusal);
+  if (refusal !== undefined || from === null || to === null) return blank(basis, refusal);
   return { ...basis, value: withoutNoise(to - from), ...changeBetween(from, to) };
 }
 
 /** The first minus the second, for example crude oil minus condensate in the same month. */
-export function difference(first: Calculation, second: Calculation): Calculation {
+export function subtract(first: Calculation, second: Calculation): Calculation {
   const { value, refusal, ...basis } = compare(second, first);
   return {
     ...joinAll(first, second),
@@ -283,7 +283,7 @@ export function addUp(results: readonly Calculation[]): Calculation {
   return others.reduce((sum, result): Calculation => {
     const basis = joinAll(sum, result);
     const refusal = mismatch(sum, result);
-    if (refusal !== undefined) return without(basis, refusal);
+    if (refusal !== undefined) return blank(basis, refusal);
     return { ...basis, value: withoutNoise((sum.value as number) + (result.value as number)) };
   }, first);
 }
@@ -297,7 +297,7 @@ export function ratio(
   const basis = { ...joinAll(first, second), unit: percent ? '%' : 'times', digits: 2 };
   const refusal =
     mismatch(first, second) ?? (second.value === 0 ? 'Nothing can be divided by zero.' : undefined);
-  if (refusal !== undefined) return without(basis, refusal);
+  if (refusal !== undefined) return blank(basis, refusal);
   const result = (first.value as number) / (second.value as number);
   return { ...basis, value: withoutNoise(percent ? result * 100 : result) };
 }
@@ -333,7 +333,7 @@ export function shareIn(
   const total = (view: SeriesView) =>
     sumOf(both.map((month) => (view.points.get(month) as Point).value * weigh(month)));
   const wholeTotal = total(whole);
-  if (!both.length || wholeTotal === 0) return without(basis);
+  if (!both.length || wholeTotal === 0) return blank(basis);
   return {
     ...basis,
     value: withoutNoise((total(part) / wholeTotal) * 100),

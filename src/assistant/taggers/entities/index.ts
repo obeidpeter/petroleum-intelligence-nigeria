@@ -15,7 +15,7 @@ const entityKinds: readonly EntityKind[] = [
   'body',
 ];
 
-const entities: Tagger = {
+const tagNames: Tagger = {
   tag(q, ctx) {
     const isName = checkerFor(q, ctx);
     const families = familiesIn(q, ctx).filter(({ tokens }) => isName(rangeOf(tokens)));
@@ -50,7 +50,7 @@ const entities: Tagger = {
       ? 'own'
       : undefined,
 };
-export default entities;
+export default tagNames;
 
 const rangeOf = (tokens: readonly number[]) => ({
   start: Math.min(...tokens),

@@ -44,7 +44,7 @@ export function limitFor(
   };
   if (!unit) {
     // The unit in which such a figure is possible at all: "1,500" is no 1,500 million barrels.
-    const values = [...view.points.values()].map((point) => point.value);
+    const values = [...view.points.values()].map((it) => it.value);
     const from = [own, display?.unit ?? '', 'barrels/d'].find((name) => {
       const inOwn = convert(value, name, own) ?? 0;
       return inOwn >= Math.min(...values) / 3 && inOwn <= Math.max(...values) * 3;

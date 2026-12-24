@@ -4,7 +4,7 @@ import test from 'node:test';
 import type { SeriesView } from '../../../src/assistant/contract.ts';
 import {
   countWords,
-  isYesNo,
+  asksYesNo,
   openingVerb,
   unitAskedFor,
   unitWords,
@@ -28,14 +28,14 @@ test('a question for a yes or a no begins with a verb', () => {
     'I read about rigs. Were there more in March?',
     'Hello, has crude gone up?',
   ])
-    assert.equal(isYesNo(read(text)), true, text);
+    assert.equal(asksYesNo(read(text)), true, text);
   for (const text of [
     'How much did oil production rise in June?',
     'What was oil production in June?',
     'oil production did rise in June',
     'by how much has gas production fallen',
   ])
-    assert.equal(isYesNo(read(text)), false, text);
+    assert.equal(asksYesNo(read(text)), false, text);
 });
 
 test('only a verb at the start is claimed, and never a name', () => {

@@ -69,7 +69,7 @@ export function checkPromise(
       results.some((result) =>
         period === undefined
           ? result.value === value
-          : result.points.some((point) => point.month === period && point.value === value),
+          : result.points.some((it) => it.month === period && it.value === value),
       ),
       `the figure "${block.label}" comes from no calculation`,
     );

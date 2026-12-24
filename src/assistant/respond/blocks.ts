@@ -61,8 +61,8 @@ export const statsOf = ({ measure, points }: SeriesView, months: readonly string
 /** The figures of some months under their names: "The highest month". */
 export const statsNamed = (view: SeriesView, months: Record<string, string | undefined>): Block[] =>
   Object.entries(months).flatMap(([name, month = '']) => {
-    const point = view.points.get(month);
-    return point ? [statOf(view.measure, point, `The ${name} month`)] : [];
+    const it = view.points.get(month);
+    return it ? [statOf(view.measure, it, `The ${name} month`)] : [];
   });
 
 /** A result that is not a published figure itself, with the words that explain it. */
@@ -217,10 +217,10 @@ export function workingOf(
   if (!formula) return [];
   const read = (id: string) => {
     const view = measures.get(id);
-    const point = view?.points.get(month);
-    if (!view || !point) throw new Error(`${name} has a figure for ${month}, but ${id} has none`);
+    const own = view?.points.get(month);
+    if (!view || !own) throw new Error(`${name} has a figure for ${month}, but ${id} has none`);
     const { unit, digits } = view.measure;
-    return { name: nameInText(view.measure), text: figure(point.value, unit, digits) };
+    return { name: nameInText(view.measure), text: figure(own.value, unit, digits) };
   };
   const [first, second] =
     formula.kind === 'share'

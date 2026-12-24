@@ -55,7 +55,7 @@ function readingsOf(all: readonly Time[], between: Between, today: Today): Readi
   for (const [index, time] of times.entries()) {
     const { start, end, opener, of } = time;
     const [first] = of as [Item];
-    const value = valueOf(times, index, between);
+    const value = valueAt(times, index, between);
     // "The two quarters" are the times before it, or the months of the last one.
     const before = times[index - 1]?.of;
     const months = before && lastOf(before.at(-1) as Item) + 1 - (before[0]?.first ?? 0);
@@ -81,7 +81,7 @@ function readingsOf(all: readonly Time[], between: Between, today: Today): Readi
 const onSides = /^(since|after|until|before)$/;
 const endOf = (first: Item, end: Item) => (end.text === 'S' ? shiftFrom(first, end) : end);
 
-function valueOf(times: readonly Time[], index: number, between: Between): PeriodValue {
+function valueAt(times: readonly Time[], index: number, between: Between): PeriodValue {
   const { start, opener = '', isOpen, of } = times[index] as Time;
   const [first, last] = of as [Item, Item?];
   const lost = of.find(({ text }) => text === 'X');

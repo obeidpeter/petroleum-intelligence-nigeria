@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   compare,
   describeAbsence,
-  difference,
+  subtract,
   newest,
   max,
   mean,
@@ -218,7 +218,7 @@ test('two results can be compared, subtracted and divided', () => {
   assert.deepEqual([change.value, change.direction, change.percent], [-100, 'down', -50]);
   assert.equal(compare(february, april).direction, 'unchanged');
   assert.deepEqual(change.used, ['2025-01', '2025-02']);
-  assert.equal(difference(february, january).value, 100);
+  assert.equal(subtract(february, january).value, 100);
   assert.equal(ratio(february, january).value, 2);
   assert.deepEqual(
     [ratio(january, february, { percent: true }).value, ratio(january, february).unit],
