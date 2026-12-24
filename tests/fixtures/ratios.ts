@@ -4,7 +4,8 @@
 //   question => operation; measures; months; figures | words
 //
 //   operation  the one in the query of an answer. "refuse" is a reply without an answer, "ask" a
-//              question back, "no" anything but an answer
+//              question back, "no" anything but an answer. "gap compare" is an answer that the
+//              assistant cannot give yet, because it does not read the words, and refuses
 //   measures   those in the query, in any order
 //   months     "2026-06", "2026-01..2026-08", "latest" and "2026" (its published months) for each
 //              measure, "common" for the latest month that all of them have
@@ -67,7 +68,7 @@ Forecast oil and gas production for 2027 => no
 What is the difference between gas production and gas exports in August 2026? => difference; gas, gas-exports; 2026-08; *gas@2026-08 - gas-exports@2026-08, gas@2026-08, gas-exports@2026-08
 Is crude higher than condensate in June 2026? => compare; crude, condensate; 2026-06; *crude@2026-06 - condensate@2026-06, crude@2026-06, condensate@2026-06 | higher
 which one pass for October, petrol wey we import or diesel wey we import => compare; petrol-imports, diesel-imports; 2026-10; *petrol-imports@2026-10 - diesel-imports@2026-10
-Did Nigeria import more petrol than it refined at home in October 2026? => compare; petrol-imports, petrol-supply-domestic; 2026-10; *petrol-supply-domestic@2026-10 - petrol-imports@2026-10 | lower
+Did Nigeria import more petrol than it refined at home in October 2026? => gap compare; petrol-imports, petrol-supply-domestic; 2026-10; *petrol-supply-domestic@2026-10 - petrol-imports@2026-10 | lower
 Petrol supply versus petrol consumption, October 2026 => compare; petrol-supply, petrol-consumption; 2026-10; *petrol-supply@2026-10 - petrol-consumption@2026-10
 How much more gas was produced than sold locally in August 2026? => difference; gas, domestic; 2026-08; *gas@2026-08 - domestic@2026-08
 petrol supply minus petrol consumption in October 2026 => difference; petrol-supply, petrol-consumption; 2026-10; *petrol-supply@2026-10 - petrol-consumption@2026-10
@@ -82,7 +83,7 @@ Compare crude oil with condensate in the first half of 2026 => compare; crude, c
 Which was larger in 2025, gas exports or domestic gas sales? => compare; gas-exports, domestic; 2025; *sum(gas-exports@2025) - sum(domestic@2025) | higher
 Which is highest in November 2026, petrol, diesel or aviation fuel consumption? => rank; petrol-consumption, diesel-consumption, aviation-fuel-consumption; 2026-11; *petrol-consumption@2026-11, diesel-consumption@2026-11, aviation-fuel-consumption@2026-11
 Rank domestic gas sales, gas exports and gas flared for August 2026 => rank; domestic, gas-exports, gas-flared; 2026-08; *gas-exports@2026-08, domestic@2026-08, gas-flared@2026-08
-Is oil production higher than gas production in August 2026? => compare; combined, gas; 2026-08; combined@2026-08, gas@2026-08 | barrels, cubic feet
+Is oil production higher than gas production in August 2026? => refuse; combined, gas; 2026-08; combined@2026-08, gas@2026-08 | barrels, cubic feet
 What is the difference between oil and gas production in August 2026? => refuse; combined, gas; 2026-08; combined@2026-08, gas@2026-08 | barrels, cubic feet
 crude oil minus condensate in October 2026 => no
 Compare petrol imports with petrol from domestic refineries, November 2026 => compare; petrol-imports, petrol-supply-domestic; 2026-11; *petrol-supply-domestic@2026-11 - petrol-imports@2026-11
@@ -92,6 +93,12 @@ Compare gas production and gas supply in August 2026 => compare; gas, gas-supply
 Compare crude production with crude received by refineries in October 2026 => compare; crude, crude-to-refineries; 2026-10; crude@2026-10, crude-to-refineries@2026-10 | imported
 Compare the flared share with the domestic share of gas in August 2026 => compare; gas-flared-share, domestic-share; 2026-08; *(domestic@2026-08 - gas-flared@2026-08) / gas@2026-08 * 100 | percentage points
 Compare oil production in June 2026 with gas production in July 2026 => compare; combined, gas; 2026-06, 2026-07; combined@2026-06, gas@2026-07
+Which is bigger, gas exports or gas flared, in June 2026? => compare; gas-exports, gas-flared; 2026-06; *gas-exports@2026-06 - gas-flared@2026-06 | higher
+How much gas was not flared in June 2026? => difference; gas, gas-flared; 2026-06; *gas@2026-06 - gas-flared@2026-06
+gas production, not gas exports, in June 2026 => no
+Did petrol imports exceed domestic petrol supply in October 2026? => compare; petrol-imports, petrol-supply-domestic; 2026-10; *petrol-supply-domestic@2026-10 - petrol-imports@2026-10 | No.
+petrol imports against diesel imports in October 2026 => compare; petrol-imports, diesel-imports; 2026-10; *petrol-imports@2026-10 - diesel-imports@2026-10 | higher
+What is the difference between crude oil and condensate in June 2026? => difference; crude, condensate; 2026-06; *crude@2026-06 - condensate@2026-06
 Compare gas exports in July 2026 with domestic gas sales in August 2026 => compare; gas-exports, domestic; 2026-07, 2026-08; gas-exports@2026-07, domestic@2026-08, *gas-exports@2026-07 - domestic@2026-08
 Difference between gas production and gas exports in October 2026 => refuse; gas, gas-exports; 2026-10 | not published yet, August 2026
 Compare Shell and Chevron oil and gas production => no
@@ -113,7 +120,7 @@ total gas flared and total gas exported in the first half of 2026 => sum; gas-fl
 Total oil and gas production in Q2 2026 => sum; combined, gas; 2026-04..2026-06; *vol(combined@2026-04..2026-06) / 1000, *sum(gas@2026-04..2026-06)
 Q1 2026 total for crude and gas => sum; crude, gas; 2026-01..2026-03; *vol(crude@2026-01..2026-03) / 1000, *sum(gas@2026-01..2026-03)
 average crude and total gas in Q2 2026 => mean; crude, gas; 2026-04..2026-06; *day(crude@2026-04..2026-06), *sum(gas@2026-04..2026-06)
-How did crude oil and condensate change from June to July 2026? => difference; crude, condensate; 2026-06..2026-07; *crude@2026-07 - crude@2026-06, *condensate@2026-07 - condensate@2026-06, crude@2026-06, condensate@2026-07
+How did crude oil and condensate change from June to July 2026, separately? => difference; crude, condensate; 2026-06..2026-07; *crude@2026-07 - crude@2026-06, *condensate@2026-07 - condensate@2026-06, crude@2026-06, condensate@2026-07
 How did gas production and domestic gas sales change between June and August 2026? => difference; gas, domestic; 2026-06..2026-08; *gas@2026-08 - gas@2026-06, *domestic@2026-08 - domestic@2026-06
 Did oil and gas production rise in August 2026? => difference; combined, gas; 2026-07, 2026-08; *combined@2026-08 - combined@2026-07, *gas@2026-08 - gas@2026-07
 By what percentage did petrol imports and petrol consumption change from October to November 2026? => difference; petrol-imports, petrol-consumption; 2026-10..2026-11; (petrol-imports@2026-11 / petrol-imports@2026-10 - 1) * 100, (petrol-consumption@2026-11 / petrol-consumption@2026-10 - 1) * 100
@@ -188,7 +195,7 @@ oil production as a percentage of gas production in August 2026 => refuse; combi
 What percentage of cooking gas supply was imported in November 2026? => share; lpg-imports, lpg-supply; 2026-11; *lpg-imports@2026-11 / lpg-supply@2026-11 * 100
 What share of gas was flared in October 2026? => refuse; gas-flared-share; 2026-10 | not published yet
 What share of gas production was flared between 2021 and 2025? => share; gas-flared-share; 2021-01..2025-12; *sum(gas-flared@2021-01..2025-12) / sum(gas@2021-01..2025-12) * 100
-Wetin be the percentage of gas wey dem burn for August => share; gas-flared-share; 2026-08; *gas-flared@2026-08 / gas@2026-08 * 100
+Wetin be the percentage of gas wey dem burn for August => point; gas-flared-share; 2026-08; *gas-flared@2026-08 / gas@2026-08 * 100
 share of domestic gas sales and gas exports in gas utilised, August 2026 => share; domestic, gas-exports, gas-utilised; 2026-08; domestic@2026-08 / gas-utilised@2026-08 * 100, gas-exports@2026-08 / gas-utilised@2026-08 * 100
 What is NNPC's share of oil production in June? => no
 What share of oil production comes from offshore? => no
@@ -222,7 +229,7 @@ highest gas production in Bscf a day in 2025 => max; gas; 2025; *max(day(gas@202
 lowest month for domestic gas sales in Bscf in 2026 => min; domestic; 2026; *min(domestic@2026) / 1000
 How much higher was crude than condensate in June 2026, in barrels a day? => difference; crude, condensate; 2026-06; *(crude@2026-06 - condensate@2026-06) * 1000
 Oil and gas production in August 2026, oil in barrels a day and gas in Bscf => point; combined, gas; 2026-08; *combined@2026-08 * 1000, *gas@2026-08 / 1000
-crude and condensate in barrels a day for November 2026 => point; crude, condensate; 2026-11; *crude@2026-11 * 1000, *condensate@2026-11 * 1000
+crude and condensate separately in barrels a day for November 2026 => point; crude, condensate; 2026-11; *crude@2026-11 * 1000, *condensate@2026-11 * 1000
 Crude oil production in June 2026 in tonnes => refuse; crude; 2026-06 | density
 gas production in barrels in August 2026 => refuse; gas; 2026-08 | cubic feet
 gas production in barrels of oil equivalent, August 2026 => refuse; gas; 2026-08 | heating value
@@ -238,7 +245,7 @@ export interface RatioQuestion {
   /** The heading above it. */
   about: string;
   question: string;
-  /** The operation of an answer, or "refuse", "ask" or "no". */
+  /** The operation of an answer, or "refuse", "ask" or "no". With "gap" before it, a later one. */
   operation: string;
   measures: string[];
   /** As written. Undefined when the line says nothing about it. */

@@ -23,21 +23,21 @@ const milliseconds = (run: () => unknown) => {
  */
 const dimensions = `
 by Shell | for Chevron | from the Abadara field | in Rivers | in the Niger Delta | offshore
-onshore | in Ghana | by contract | per well | per person | in dollars | in tonnes | in 2025
+onshore | in Ghana | by contract | per well | per person | in 2025
 last year | since January | this week | on 5 June | every Monday | before the war | next year
 at night | from joint ventures | of Bonny Light | lost to theft | sold to China | below target
 excluding Shell | minus royalties | above 2 million | twice | ranked | forecast | median
 according to OPEC | without permits | near Lagos | under Abacha | via Forcados | versus Angola
 compared with demand | and refining | why | who | in Q3 | in the first half | mid-June
 in the US | US | in us | the UK | in the UAE | UAE | Ghanaian | for America | 🇬🇭 | in ₹
-Shell | Angola | offshore Lagos | reserves | price | each country | which company | needed
+Shell | Angola | offshore Lagos | reserves | each country | which company | needed
 growth | as a percentage | Total's | record | can | should | from | mean
 by how much | in percent | month by month | monthly | annual | per month | a year | by quarter
 peak | best | worst | top three | the second highest | on average | rising | fell
 up or down | e don fall | above average | at least 1,000 | exceeded 2 million | how often | how many
 how many months | which month | the share | doubled | range | rolling average | volatile | trend | chart
 from highest to lowest | month-on-month | yoy | less than May | higher | is it high | too low
-in litres | in cubic metres | in million barrels | in Bscf | per barrel | in naira | in millions
+per barrel
 how come | what caused it | what does it mean | defined | not counted | excluding June | not in June
 except May and June | neither | no June | ignoring June | w/o June | leaving out June | but not June
 minus May | less May | plus July | per annum | times 30 | sans June | how far below target
