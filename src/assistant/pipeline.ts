@@ -9,6 +9,7 @@ import type {
   Draft,
   IntentModule,
   Option,
+  ParsedQuery,
   Role,
   Span,
   SpanType,
@@ -17,6 +18,7 @@ import type {
 } from './contract.ts';
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
+import { withoutAsides } from './intents/asides.ts';
 import intentFolders from './intents/index.gen.ts';
 import { afterStatement, firstOf, halvesOf, leftOut } from './intents/parts.ts';
 import { prose } from './respond/blocks.ts';
@@ -24,6 +26,7 @@ import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
+import { listOf } from './respond/words.ts';
 import taggerFolders from './taggers/index.gen.ts';
 import { tag } from './taggers/resolve.ts';
 import { spansOf, hasWord } from './taggers/span.ts';
@@ -87,8 +90,7 @@ export function trace(
   ctx: Context,
   { intents = allIntents }: TraceOptions = {},
 ): Trace {
-  const read = (own: string) => {
-    const q = readAndTag(own, ctx);
+  const read = (own: string, q = readAndTag(own, ctx)) => {
     const candidates = rankIntents(intents, q, ctx);
     return { q, candidates, verdict: arbitrate(candidates, q, ctx) };
   };
@@ -153,42 +155,70 @@ export function trace(
     return undefined;
   };
 
-  const { q, candidates, verdict } = read(text);
-  const reasons = spansOf(q, 'period').flatMap(({ value }) =>
-    'because' in value ? (value.because ?? []) : [],
-  );
-  const tried = verdict.draft ?? askWhichWord(q);
-  const options = tried?.options?.filter(works) ?? [];
-  const isOpen = tried?.kind === 'clarify' && options.length < 2;
-  // A request for what is not public gets no answer to any part of it. A text that has the words
-  // of "how much does it cost, and how long does it take" need not give the amount.
-  const isWhole =
-    tried?.kind === 'not_covered'
-      ? tried.query.intent === 'restricted'
-      : tried?.query.intent !== 'content' || !hasWord(q.tokens, /^(much|cost|fee)s?$/);
-  const isAnswered = tried && !isOpen && isWhole;
-  const isAboutFigures = (tried?.query.measures.length ?? 0) > 0;
-  const mayBeHalf =
-    !isAboutFigures && tried?.query.intent !== 'restricted' && spansOf(q, 'measure').length > 0;
-  const alone =
-    (isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q))) ??
-    (mayBeHalf ? oneHalf(q) : undefined);
-  const draft =
-    alone ??
-    (tried && !isOpen
-      ? { ...tried, ...(tried.options ? { options } : {}) }
-      : withoutAnswer(q, verdict, ctx));
-  const corrections = q.tokens.flatMap((token) => token.corrected ?? []);
+  /** The reply to a message, and how it came about. */
+  const settle = (message: string, tagged?: TaggedQuestion) => {
+    const { q, candidates, verdict } = read(message, tagged);
+    const reasons = spansOf(q, 'period').flatMap(({ value }) =>
+      'because' in value ? (value.because ?? []) : [],
+    );
+    const tried = verdict.draft ?? askWhichWord(q);
+    const options = tried?.options?.filter(works) ?? [];
+    const isOpen = tried?.kind === 'clarify' && options.length < 2;
+    // A request for what is not public gets no answer to any part of it. A text that has the words
+    // of "how much does it cost, and how long does it take" need not give the amount.
+    const isWhole =
+      tried?.kind === 'not_covered'
+        ? tried.query.intent === 'restricted'
+        : tried?.query.intent !== 'content' || !hasWord(q.tokens, /^(much|cost|fee)s?$/);
+    const isAnswered = Boolean(tried && !isOpen && isWhole);
+    const isAboutFigures = (tried?.query.measures.length ?? 0) > 0;
+    const mayBeHalf =
+      !isAboutFigures && tried?.query.intent !== 'restricted' && spansOf(q, 'measure').length > 0;
+    const alone =
+      (isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q))) ??
+      (mayBeHalf ? oneHalf(q) : undefined);
+    const draft =
+      alone ??
+      (tried && !isOpen
+        ? { ...tried, ...(tried.options ? { options } : {}) }
+        : withoutAnswer(q, verdict, ctx));
+    return {
+      question: q,
+      candidates,
+      verdict,
+      isSettled: isAnswered || alone !== undefined,
+      draft: { ...draft, reading: [draft.reading, ...reasons].join(' ') },
+      notUsed: alone ? [] : verdict.notUsed,
+      dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
+    };
+  };
+
+  /** "How many rigs were active in March? Asking for a friend." The remark is left aside. */
+  const tagged = readAndTag(text, ctx);
+  const aside = withoutAsides(tagged, ctx);
+  const inner = aside && settle(aside.question);
+  // Within a sentence, "for a report" says what a figure or a meaning is for, but it says which fee
+  // or which licence is asked for.
+  const isClear = (query: ParsedQuery) =>
+    !aside?.isInside ||
+    query.measures.length > 0 ||
+    /^(glossary|asset|state|meta)$/.test(query.intent);
+  const isWithout = inner?.isSettled && isClear(inner.draft.query);
+  const own = isWithout ? undefined : settle(text, tagged);
+  const { draft, notUsed, ...rest } = own ?? inner!;
+  const said = isWithout ? aside!.said : [];
+  const blocks = draft.blocks ?? [];
+  const leftAside = `${listOf(said.map((words) => `"${words}"`))} ${said.length > 1 ? 'were' : 'was'} not read as part of the question.`;
   return {
-    question: q,
-    candidates,
-    verdict,
+    question: tagged,
+    candidates: rest.candidates,
+    verdict: rest.verdict,
     response: respond(
-      { ...draft, reading: [draft.reading, ...reasons].join(' ') },
-      { corrections, notUsed: alone ? [] : verdict.notUsed },
+      { ...draft, blocks: said.length ? [...blocks, prose('Left aside', leftAside)] : blocks },
+      { corrections: tagged.tokens.flatMap(({ corrected }) => corrected ?? []), notUsed },
       ctx,
     ),
-    dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
+    dropped: rest.dropped,
   };
 }
 

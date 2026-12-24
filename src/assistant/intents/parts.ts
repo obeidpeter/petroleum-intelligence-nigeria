@@ -5,6 +5,7 @@ import { prose } from '../respond/blocks.ts';
 import { listOf } from '../respond/words.ts';
 import { namesQuantity } from '../lexicon/roots.ts';
 import { surfaceOf, hasWord } from '../taggers/span.ts';
+import { pointsAtPart } from './asides.ts';
 
 const joins = /^(and|also|then|plus|but)$/;
 const partStart =
@@ -63,6 +64,8 @@ const scolding = /^(nonsense|rubbish|useless|stupid|fools?|foolish|idiots?|mumu|
 const wishing = /^(happy|merry|blessed|prosperous|sorry|hello|hi|dear)$/;
 /** The state where somebody lives says nothing about what is asked after it. */
 const ofOneself = /^(i|we|my|our)$/;
+/** "I need it for Bonny" says which place is meant. "I own a station in Kaduna" does not. */
+const needing = /^(needs?|needed|wants?|wanted|it|that|this)$/;
 /** "My supervisor asked me to find how much …": the question starts without a full stop. */
 const asksFor =
   /\b(asked|told|sent|want(s|ed)?|need(s|ed)?|like|trying|here) ((me|us|you) )?to (find|know|get|check|ask|confirm|see|learn)( out)?( about)?$/;
@@ -113,6 +116,7 @@ export function afterStatement(
   const [before = [], last = []] = lastQuestion(q) ?? [];
   const spans = q.spans.filter(({ tokens }) => before.some(({ index }) => tokens.includes(index)));
   const isOwn = hasWord(before, ofOneself);
+  const isHome = isOwn && !hasWord(before, needing);
   const isNow = (own: readonly number[]) =>
     own.every((at) =>
       /^(today|now|currently|this|morning|week|happy|merry|new|year|month)$/.test(
@@ -128,10 +132,11 @@ export function afterStatement(
     !leans &&
     (hasWord(before, verbs) || hasWord(before, scolding) || wishing.test(before[0]!.text)) &&
     !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
+    !pointsAtPart(before) &&
     !spans.some(
       ({ type, value, optional, tokens }) =>
         (narrowing.test(type) && !optional && !isNow(tokens)) ||
-        (type === 'place' && !(isOwn && /^(state|town)$/.test(value.kind))) ||
+        (type === 'place' && !(isHome && /^(state|town)$/.test(value.kind))) ||
         (type === 'entity' && /^(body|asset|block)$/.test(value.kind)),
     )
     ? {

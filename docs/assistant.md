@@ -62,6 +62,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `intents/reply.ts`, `dates.ts`                         | What an answer from a text takes in of a question, and the day or month that a deadline is asked for    |
 | `src/shared/asset-words.ts`                            | How the status and the capacity of a map record are written                                             |
 | `intents/own-days.ts`, `time-range.ts`                 | What a day of the visitor means for a deadline, and a stretch of days such as "next week"               |
+| `intents/asides.ts`                                    | Remarks beside a question, such as "asking for a friend", see [Remarks](#remarks-beside-a-question)     |
 | `intents/left-over.ts`                                 | For `known/` and `worked/`: whether a word is left that would make it another question                  |
 | `intents/phrases.ts`                                   | Phrases that no tagger takes, such as "who runs" or "on land"                                           |
 | `intents/business.ts`                                  | Which business route a question means, and what its other words have in common with the records         |
@@ -488,7 +489,7 @@ NUPRC and the Central Bank both publish crude oil production. The assistant take
 
 When every intent was stopped, `pipeline.ts` asks the first question alone and puts the others under "Not answered here". It does so only when each part could stand on its own (`firstOf()`): "in Rivers, what was oil production" is one question. And it does not when another part is about figures too and gets no figure of its own. In "how much was crude, and how much was condensate by Shell", the last two words may be meant for both. A text never stands in for an amount: in "how much is the licence, and how long is it valid" the first question goes before a text that has the words of both.
 
-A message can also begin with a statement: "I am a student. How much gas was flared in 2025?" `afterStatement()` in `intents/parts.ts` finds the question behind it, and the reply says what it left aside. A statement has a verb, a greeting or an insult, and no word that limits the question. "Before tax. What was crude in June?" is stopped. After "I have a depot", a question without a figure is about the depot, so the statement is not left aside. `ofBusiness` in the same file lists the words of such a question, for example "licence" and "fee".
+A message can also begin with a statement that is no [remark](#remarks-beside-a-question): "Fuel is scarce here. How many days of petrol are in stock?" `afterStatement()` in `intents/parts.ts` finds the question behind it, and the reply says what it left aside. A statement has a verb, a greeting or an insult, and no word that limits the question. "Before tax. What was crude in June?" is stopped. After "I have a depot", a question without a figure is about the depot, so the statement is not left aside. `ofBusiness` in the same file lists the words of such a question, for example "licence" and "fee".
 
 "Price of oil in October, price of petrol too" has one half that the site can answer. `halvesOf()` cuts at each "and" or comma, and the pipeline answers the half with a figure and names the other one. It does so only when
 
@@ -496,6 +497,17 @@ A message can also begin with a statement: "I am a student. How much gas was fla
 - no word relates the two, such as "than", "total" or "without",
 - neither half begins with "in" or "by", or has a place or a body in the second half: these may be meant for both,
 - the message has at most 24 words, because each half is read as a question of its own.
+
+### Remarks beside a question
+
+"How many rigs were active in March? Asking for a friend." Who asks, what the answer is for and how much of a hurry it is do not say what is asked. `withoutAsides()` in `intents/asides.ts` takes such remarks off, `pipeline.ts` reads the question alone, and the reply names what it left aside.
+
+- **A remark has a sign**: somebody who needs, writes or argues about something, a thing such as a report or an exam, a hurry, a feeling. The lists are at the top of the file. A new word there needs an example in `asides.test.ts`.
+- **Every word of it is ordinary.** A number, a name, a place, a time that has passed, a word that limits ("only", "without") or one of the trade ("offshore", "stolen", "fee") may say which figure or which rule is meant. The words then stay in the question and stop the reply as before. So does everything after "I mean" or "my question is about".
+- **Within a sentence**, "for my report" is left aside only when the reply is about figures, a meaning, a place or the site. In "what do we pay for a late report" the report is the subject.
+- "It" after a remark may mean what the remark speaks of, so "My boss has a report. Who wrote it?" is not cut.
+
+A test puts remarks before and after questions of every kind and compares the reply with the one to the question alone.
 
 ### Several figures, each with its time
 
@@ -623,8 +635,8 @@ In a new process, preparing today's records takes 28 to 40 ms on the clock, and 
 
 Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
 
-**The code is much larger than it was meant to be.** The aim was 300 KB. It has 585 KB in the form of the worker, and 238 KB when compressed. The 32 folders of the modules have 2 to 25 KB each, 373 KB together, and what they share has 212 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
+**The code is much larger than it was meant to be.** The aim was 300 KB. It has 592 KB in the form of the worker, and 238 KB when compressed. The 32 folders of the modules have 2 to 25 KB each, 373 KB together, and what they share has 218 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
 The worker now shortens the names inside of functions (`minify` with `keepNames` in `scripts/lib/bundle.ts`). The names of the functions themselves stay in the error logs. Without this the assistant would have 725 KB. So a figure from before this change, such as the former limit of 610 KB, cannot be compared with one from today: in the same form, the assistant grew from 610 to 725 KB with the everyday sentences, the deadlines and the fees that are worked out.
 
-`size.test.ts` stops at what is reached: 586 KB for the whole, 21 KB for the folder of a module, and 25.5 KB for `intents/known/`, which is a table and grows by about 300 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `intents/known/table.ts` and `intents/business.ts` are the largest single files, with 23 and 17 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.
+`size.test.ts` stops a little above what is reached: 600 KB for the whole, 21 KB for the folder of a module, and 25.5 KB for `intents/known/`, which is a table and grows by about 300 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `intents/known/table.ts` and `intents/business.ts` are the largest single files, with 23 and 17 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.
