@@ -53,10 +53,11 @@ export function timesOf(
   events: readonly Event[],
   { from, to = aYearAfter(from) }: Omit<Span, 'most'>,
 ): EventTime[] {
-  const count = periodRange(from.slice(0, 7), to.slice(0, 7)).length;
+  const months = periodRange(from.slice(0, 7), to.slice(0, 7)).length;
+  const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4)) + 1;
   return events
     .flatMap((event) =>
-      nextDates(event, from, count)
+      nextDates(event, from, event.monthly ? months : years)
         .filter(({ date }) => date <= to)
         .map((when, index) => ({
           ...{ event, when, isLater: index > 0 },
