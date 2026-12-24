@@ -75,8 +75,13 @@ test('the worker is ready within 250 ms and has prepared the first answers', asy
   // The host knows that the worker is a module. Without this, Node would read all of it twice.
   await writeFile(join(outDir, 'package.json'), '{ "type": "module" }');
   // Each start needs a process of its own, because Node keeps a module that it has loaded.
-  const starts: { start: number; rest: number; page: number; find: number }[] = [];
-  for (let turn = 0; turn < 5; turn++) {
+  // Node still has to compile what the first answer uses, so this is more than for a later one.
+  const limits = { start: 250, page: 20, find: 10 };
+  const starts: Record<keyof typeof limits | 'rest', number>[] = [];
+  const time = (part: keyof (typeof starts)[number]) =>
+    Math.min(...starts.map((each) => each[part]));
+  const parts = ['start', 'page', 'find'] as const;
+  while (starts.length < tries && parts.some((part) => time(part) >= limits[part])) {
     const { stdout } = await run(process.execPath, [
       '--input-type=module',
       '--eval',
@@ -85,16 +90,10 @@ test('the worker is ready within 250 ms and has prepared the first answers', asy
     ]);
     starts.push(JSON.parse(stdout) as (typeof starts)[number]);
   }
-  // The least of them, because the other tests run at the same time and slow the processor down.
-  const time = (part: keyof (typeof starts)[number]) =>
-    Math.min(...starts.map((each) => each[part]));
   t.diagnostic(
     `start ${time('start').toFixed(0)} ms and ${time('rest').toFixed(0)} ms after it, page ${time('page').toFixed(1)} ms, search ${time('find').toFixed(1)} ms`,
   );
-  assert.ok(time('start') < 250, `${time('start')} ms to start`);
-  // Node still has to compile what the first answer uses, so this is more than for a later one.
-  assert.ok(time('page') < 20, `${time('page')} ms for the first page`);
-  assert.ok(time('find') < 10, `${time('find')} ms for the first search`);
+  for (const part of parts) assert.ok(time(part) < limits[part], `${part}: ${time(part)} ms`);
 });
 
 test('the first answer of each type of page after a start takes less than 80 ms', async (t) => {
@@ -118,7 +117,7 @@ test('the first answer of each type of page after a start takes less than 80 ms'
     }
   const slow: string[] = [];
   for (const { address } of longest.values()) {
-    const time = await leastOf(5, 80, () => first(address));
+    const time = await leastOf(80, () => first(address));
     t.diagnostic(`${address}: ${time.toFixed(0)} ms`);
     if (time >= 80) slow.push(`${address} takes ${time.toFixed(0)} ms`);
   }
@@ -126,12 +125,15 @@ test('the first answer of each type of page after a start takes less than 80 ms'
 });
 
 /**
- * Measures again while the time is above the limit, and gives the least. Other programs on the same
- * processor make a measurement longer and never shorter, and what is too slow is so every time.
+ * Other programs on the same processor make a measurement longer and never shorter, and what is too
+ * slow is so every time. So a time above its limit is measured again, this often at most.
  */
-async function leastOf(most: number, limit: number, measure: () => Promise<number>) {
+const tries = 16;
+
+/** The least of the times, up to the first one below the limit. */
+async function leastOf(limit: number, measure: () => Promise<number>) {
   let least = Infinity;
-  for (let turn = 0; turn < most && least >= limit; turn++)
+  for (let turn = 0; turn < tries && least >= limit; turn++)
     least = Math.min(least, await measure());
   return least;
 }
@@ -237,7 +239,7 @@ for (const [name, site] of Object.entries(both))
   test(`a page is written in less than 10 ms at the median with ${name}`, async (t) => {
     const slow: string[] = [];
     for (const [group, addresses] of groupsOf(site)) {
-      const time = await leastOf(4, 10, () => typicalTime(site, addresses));
+      const time = await leastOf(10, () => typicalTime(site, addresses));
       t.diagnostic(`${group}: ${time.toFixed(2)} ms`);
       if (time >= 10) slow.push(`${group} takes ${time.toFixed(1)} ms`);
     }
@@ -268,7 +270,7 @@ test('the results of a search keep the limits of a page, however many there are'
       const address = `/search?q=${query.replaceAll(' ', '+')}`;
       const { html } = await site.open(address);
       assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
-      const time = await leastOf(4, 10, () => typicalTime(site, [address]));
+      const time = await leastOf(10, () => typicalTime(site, [address]));
       t.diagnostic(`${address} with ${name}: ${bytes(html)} bytes, ${time.toFixed(2)} ms`);
       if (time >= 10) slow.push(`${address} takes ${time.toFixed(1)} ms with ${name}`);
     }

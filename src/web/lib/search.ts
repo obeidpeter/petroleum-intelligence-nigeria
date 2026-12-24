@@ -340,12 +340,15 @@ function rankOf(
 }
 
 /** True when the question has a whole name in it, and little beside it. */
-const isInside = (names: Prepared['names'], phrase: string, words: readonly Word[]) =>
-  names.some(({ text }) => {
-    if (!text.includes(' ') || !` ${phrase} `.includes(` ${text} `)) return false;
+function isInside(names: Prepared['names'], phrase: string, words: readonly Word[]): boolean {
+  // This runs for every name on the site. Nearly all of them end at the first look.
+  const isIn = (text: string) => phrase.includes(text) && ` ${phrase} `.includes(` ${text} `);
+  return names.some(({ text }) => {
+    if (!isIn(text) || !text.includes(' ')) return false;
     const covered = words.filter((word) => ` ${text} `.includes(` ${word.text} `)).length;
     return covered >= words.length / 2;
   });
+}
 
 /**
  * The entries with some of the words, for when none has all of them. A rare word says more than a
