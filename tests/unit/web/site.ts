@@ -13,7 +13,7 @@ import { parse } from 'parse5';
 import { adapter } from 'parse5-htmlparser2-tree-adapter';
 import { importModule, root } from '../../../scripts/lib/bundle.ts';
 import { contentTypes } from '../../../scripts/lib/static-files.ts';
-import { publicDataset, siteData } from '../../../src/data/dataset.ts';
+import { siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import type { ClientFiles } from '../../../src/shared/rendering.ts';
 import type { SiteData } from '../../../src/shared/types.ts';
@@ -53,7 +53,6 @@ export async function openSite({ data, published, today, extraPages }: SiteOptio
   );
   const { fetch } = createWorker({
     data: records,
-    dataset: publicDataset(files),
     files: (await publishedFiles(published ?? records)) satisfies StaticFiles,
     version: 'test',
     pages,

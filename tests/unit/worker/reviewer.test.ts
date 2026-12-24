@@ -80,7 +80,7 @@ test('the reviewer record and role are for a reviewer only', async () => {
     );
 });
 
-test('the assistant shows the reviewer record to a reviewer only', async () => {
+test('the assistant knows who is a reviewer, and gives the reviewer record to nobody', async () => {
   const answer = async (id: string) => {
     const response = await worker.fetch(
       new Request('https://site.example/api/ask', {
@@ -92,7 +92,7 @@ test('the assistant shows the reviewer record to a reviewer only', async () => {
     );
     return response.text();
   };
-  assert.match(await answer('ada'), /QA-FIXTURE-047/);
-  assert.match(await answer('grace'), /Reviewer permission required/);
-  assert.doesNotMatch(await answer('grace'), /QA-FIXTURE-047/);
+  assert.match(await answer('ada'), /"kind":"not_covered".*also for a reviewer/);
+  assert.match(await answer('grace'), /"kind":"denied"/);
+  for (const id of ['ada', 'grace']) assert.doesNotMatch(await answer(id), /QA-FIXTURE-047/);
 });

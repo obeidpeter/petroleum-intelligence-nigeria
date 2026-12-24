@@ -4,7 +4,7 @@ import { siteData } from '../../src/data/dataset.ts';
 import { validate } from '../../src/data/validate.ts';
 import type { Pages } from '../../src/shared/rendering.ts';
 import { createWorker, type Content } from '../../src/worker/router.ts';
-import { makeDataset, makeFiles } from './data.ts';
+import { makeFiles } from './data.ts';
 
 export const client = {
   firstPaint: '/assets/first-paint-1.js',
@@ -51,7 +51,6 @@ export const pages: Pages = {
 
 export const makeWorker = (changes: Partial<Content> = {}) =>
   createWorker({
-    dataset: makeDataset(),
     data: siteData(validate(makeFiles())),
     version: 'test',
     files: {},

@@ -2,32 +2,33 @@ import { failure } from './respond.ts';
 import type { Context } from './router.ts';
 
 /**
- * Answers a request that failed for a reason nobody planned for, and logs one line about it.
- * `route` is the address as the site names it, never as the visitor wrote it.
- *
- * The visitor gets a random id to quote and nothing else. The log line has the same id, the route
- * and the place in the code. It leaves out the error message, because a message can repeat a part
- * of the question, and everything that says who asked: address, headers and identity.
+ * Answers a request that failed for a reason nobody planned for, and logs one line about it. The
+ * visitor gets a random id to quote and nothing else. The log line has the same id.
  */
 export function reportError(error: unknown, context: Context, route: string): Response {
-  const requestId = crypto.randomUUID();
-  const { name, places } = describe(error);
-  console.error(
-    JSON.stringify({
-      event: 'request-failed',
-      requestId,
-      method: context.request.method,
-      route,
-      error: name,
-      places,
-    }),
-  );
+  const requestId = logError(error, context, route);
   const problem = {
     title: 'This page could not be made',
     message: 'Something went wrong on the server. Try again in a few minutes.',
     requestId,
   };
   return failure(context, problem, 500);
+}
+
+/**
+ * Logs one line about an error and returns the id in it. `route` is the address as the site names
+ * it, never as the visitor wrote it.
+ *
+ * The line has the route and the place in the code. It leaves out the error message, because a
+ * message can repeat a part of the question, and everything that says who asked: address, headers
+ * and identity.
+ */
+export function logError(error: unknown, { request }: Context, route: string): string {
+  const requestId = crypto.randomUUID();
+  const { name, places } = describe(error);
+  const line = { event: 'request-failed', requestId, method: request.method, route };
+  console.error(JSON.stringify({ ...line, error: name, places }));
+  return requestId;
 }
 
 /** The kind of error, and the innermost functions it came from as "name line:column". */

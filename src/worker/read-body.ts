@@ -2,16 +2,17 @@ import { Refusal } from './respond.ts';
 
 /**
  * Reads a request body that must be a JSON object of at most `maxBytes`. Throws a Refusal that
- * says what is wrong with anything else.
+ * says what is wrong with anything else. `tooLong` is what it says about a longer one.
  */
 export async function readJsonObject(
   request: Request,
   maxBytes: number,
+  tooLong?: string,
 ): Promise<Record<string, unknown>> {
   if (mediaType(request) !== 'application/json')
     throw new Refusal('Send the request as JSON, with the content type application/json.', 415);
 
-  const text = await readText(request, maxBytes);
+  const text = await readText(request, maxBytes, tooLong);
   if (!text.trim()) throw new Refusal('The request is empty. Send a JSON object.', 400);
   let value: unknown;
   try {
@@ -35,9 +36,12 @@ export async function readForm(request: Request, maxBytes: number): Promise<URLS
 const mediaType = (request: Request) =>
   request.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase();
 
-async function readText(request: Request, maxBytes: number): Promise<string> {
-  const tooLarge = () =>
-    new Refusal(`The request is too long. It may have ${maxBytes} bytes at most.`, 413);
+async function readText(
+  request: Request,
+  maxBytes: number,
+  tooLong = `The request is too long. It may have ${maxBytes} bytes at most.`,
+): Promise<string> {
+  const tooLarge = () => new Refusal(tooLong, 413);
   if (Number(request.headers.get('content-length')) > maxBytes) throw tooLarge();
 
   // The length may be missing or wrong, so the bytes are counted as well.

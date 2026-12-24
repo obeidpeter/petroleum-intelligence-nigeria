@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import type { AskResponse } from '../../../src/assistant/contract.ts';
+import type { SiteData } from '../../../src/shared/types.ts';
 import { makeWorker } from '../../fixtures/worker.ts';
 
 const worker = makeWorker();
-const send = (body: BodyInit | null, headers: Record<string, string> = {}) =>
-  worker.fetch(
+const send = (body: BodyInit | null, headers: Record<string, string> = {}, asked = worker) =>
+  asked.fetch(
     new Request('https://site.example/api/ask', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...headers },
@@ -18,6 +20,7 @@ const refusal = async (response: Response) => {
   return `${response.status} ${((await response.json()) as { error: string }).error}`;
 };
 const question = '{"question":"What does oil mean?"}';
+const tooLong = /This question is too long.* 420 characters at most.* fewer words/;
 
 /** A body that arrives in parts without an end, and notes how much of it was read. */
 function endless(part: string) {
@@ -69,7 +72,9 @@ test('other media types are refused, even when they mention JSON', async () => {
 test('a body that says it is too large is refused before it is read', async () => {
   const { state, stream } = endless('x');
   const response = await send(stream, { 'content-length': '3001' });
-  assert.match(await refusal(response), /^413 .*3000 bytes/);
+  const answer = await refusal(response);
+  assert.match(answer, /^413 /);
+  assert.match(answer, tooLong);
   assert.equal(state.read, 0);
 });
 
@@ -112,13 +117,29 @@ test('each kind of unusable input gets its own reason', async () => {
     ['[]', /^400 .*must be a JSON object/],
     ['"oil"', /^400 .*must be a JSON object/],
     ['7', /^400 .*must be a JSON object/],
-    ['{}', /^400 Enter a question/],
-    ['{"question":7}', /^400 Enter a question/],
-    ['{"question":["oil"]}', /^400 Enter a question/],
-    ['{"question":"  "}', /^400 Enter a question/],
-    [JSON.stringify({ question: 'x'.repeat(421) }), /^400 The question is too long.*420/],
+    ['{}', /^400 Enter one question/],
+    ['{"question":7}', /^400 Enter one question/],
+    ['{"question":"  "}', /^400 Enter one question/],
   ];
   for (const [body, reason] of cases) assert.match(await refusal(await send(body)), reason);
+});
+
+test('two questions in one request are refused, and neither gets an answer', async () => {
+  const two = ['What does oil mean?', 'What does gas mean?'];
+  assert.match(await refusal(await send(JSON.stringify({ question: two }))), /^400 .*one question/);
+  const list = JSON.stringify(two.map((item) => ({ question: item })));
+  assert.match(await refusal(await send(list)), /^400 .*must be a JSON object/);
+});
+
+test('a question that is too long is refused whole and never cut', async () => {
+  // Up to the limit it would be a question with an answer.
+  const whole =
+    'What was oil and condensate in February 2025?'.padEnd(420) + ' And by Shell alone?';
+  for (const text of [whole, 'x'.repeat(421), 'x'.repeat(2900)]) {
+    const answer = await refusal(await send(JSON.stringify({ question: text })));
+    assert.match(answer, /^400 /);
+    assert.match(answer, tooLong);
+  }
 });
 
 test('the longest question fits, even when every character is escaped', async () => {
@@ -133,4 +154,65 @@ test('a broken connection is not reported as a server error', async (t) => {
   });
   assert.match(await refusal(await send(stream)), /^400 /);
   assert.equal(log.mock.callCount(), 0);
+});
+
+const ask = async (text: string, now: string, others: object = {}, headers = {}) => {
+  const asked = makeWorker({ now: () => new Date(now) });
+  const response = await send(JSON.stringify({ question: text, ...others }), headers, asked);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  return (await response.json()) as AskResponse;
+};
+
+test('the day of an answer is the one in Lagos, as on the pages', async () => {
+  const lastMonth = 'What was oil and condensate last month?';
+  for (const [moment, month, value] of [
+    ['2025-02-28T22:59:59Z', '2025-01', 1000],
+    ['2025-02-28T23:00:00Z', '2025-02', 1100],
+  ] as const) {
+    const { kind, query, blocks } = await ask(lastMonth, moment);
+    assert.equal(kind, 'answer');
+    assert.deepEqual([query.measures, query.periods], [['combined'], [month]]);
+    const stat = blocks.find((block) => block.type === 'stat');
+    assert.deepEqual([stat?.value, stat?.unit, stat?.period], [value, 'kb/d', month]);
+  }
+});
+
+test('nothing in a request chooses the day or who may ask', async () => {
+  const day = '2025-04-02T10:00:00Z';
+  const headers = { 'x-today': '2025-02-01', 'x-role': 'reviewer' };
+  for (const text of ['What was oil and condensate last month?', 'Show the restricted records'])
+    assert.deepEqual(
+      await ask(text, day, { now: '2025-02-01', role: 'reviewer' }, headers),
+      await ask(text, day),
+    );
+});
+
+test('no question is logged, neither with an answer nor when the assistant fails', async (t) => {
+  const lines: unknown[][] = [];
+  for (const name of ['error', 'warn', 'log', 'info', 'debug'] as const)
+    t.mock.method(console, name, (...line: unknown[]) => void lines.push(line));
+  for (const text of ['What was oil in Private Village?', 'Private words', '???'])
+    await send(JSON.stringify({ question: text }));
+  assert.deepEqual(lines, []);
+
+  const secret = 'private oil production';
+  const failing = makeWorker({
+    data: new Proxy({} as SiteData, {
+      get() {
+        throw new TypeError(`Cannot read ${secret}\n    at ${secret} (private:1:1)`);
+      },
+    }),
+  });
+  const response = await send(JSON.stringify({ question: secret }), {}, failing);
+  assert.equal(response.status, 200);
+  const { kind, title, interpretation } = (await response.json()) as AskResponse;
+  assert.equal(kind, 'not_covered');
+  assert.match(`${title}. ${interpretation}`, /could not be answered.* went wrong on this site/);
+  assert.equal(lines.length, 1);
+  const line = String(lines[0]);
+  assert.doesNotMatch(line, /\n|private|oil/);
+  const { route, error, places } = JSON.parse(line) as Record<string, unknown>;
+  assert.deepEqual([route, error], ['/api/ask', 'TypeError']);
+  assert.match(String(places), /^\S.* \d+:\d+/);
 });

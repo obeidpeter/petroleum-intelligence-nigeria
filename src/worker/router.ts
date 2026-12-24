@@ -1,5 +1,5 @@
 import type { ClientFiles, Pages } from '../shared/rendering.ts';
-import type { Dataset, SiteData } from '../shared/types.ts';
+import type { SiteData } from '../shared/types.ts';
 import { ask } from './handlers/ask.ts';
 import { feed } from './handlers/feed.ts';
 import { find } from './handlers/find.ts';
@@ -21,9 +21,7 @@ export interface Env {
 
 /** What the worker serves. */
 export interface Content {
-  /** The records in the shape that the first assistant reads. */
-  dataset: Dataset;
-  /** Every record, for the pages. */
+  /** Every record, for the pages and the assistant. */
   data: SiteData;
   files: StaticFiles;
   /** A short hash of the built worker. */

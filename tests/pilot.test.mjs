@@ -75,7 +75,7 @@ test('the public dataset holds the first records and the months without a figure
       .sort(),
   );
 });
-test('assistant cites oil comparison and identifies the prior month for a change question', async () => {
+test('the assistant compares two months and finds the month before by itself', async () => {
   // The question about one month compares it with the month before, which may have no figure.
   const rows = series.combined.observations;
   const at = rows.findLastIndex(
@@ -87,50 +87,47 @@ test('assistant cites oil comparison and identifies the prior month for a change
     `Compare oil and condensate in ${monthName(before.period)} and ${monthName(last.period)}`,
   );
   const inferred = await ask(`How did oil production change in ${monthName(last.period)}?`);
-  assert.deepEqual(explicit.periods, [before.period, last.period]);
-  assert.deepEqual(inferred.periods, explicit.periods);
   const change = Math.abs(last.value - before.value);
-  const calculation = explicit.lines.find((row) => row.type === 'Calculation').text;
-  assert.ok(
-    calculation.includes(
-      `${twoDecimals(change)} kb/d (${twoDecimals((change / before.value) * 100)}%)`,
-    ),
-    calculation,
-  );
-  assert.equal(explicit.sources[0].url, read(`sources/${series.combined.source}.json`).url);
+  const percent = twoDecimals((change / before.value) * 100);
+  for (const { kind, query, blocks, citations } of [explicit, inferred]) {
+    assert.equal(kind, 'answer');
+    assert.deepEqual(query.measures, ['combined']);
+    assert.deepEqual(query.periods, [before.period, last.period]);
+    const calculation = blocks.find((block) => block.type === 'calc').text;
+    assert.ok(calculation.includes(`${twoDecimals(change)} kb/d (${percent}%)`), calculation);
+    assert.deepEqual(
+      blocks.filter((block) => block.type === 'stat').map((stat) => [stat.period, stat.value]),
+      [before, last].map((row) => [row.period, row.value]),
+    );
+    assert.equal(citations[0].url, read(`sources/${series.combined.source}.json`).url);
+  }
 });
-test('assistant produces chart parameters, a briefing, a definition and asset evidence', async () => {
-  const month = monthName(published('domestic').at(-1).period);
-  assert.equal((await ask(`Chart domestic gas sales in ${month}`)).chart, true);
-  assert.match((await ask('Draft a briefing on crude oil')).title, /Briefing/);
+test('the assistant links to a chart, quotes a definition and lists the plants', async () => {
+  const chart = await ask(
+    `Chart domestic gas sales in ${monthName(published('domestic').at(-1).period)}`,
+  );
+  assert.ok(chart.links.some(({ href }) => /^\/explore\?.*domestic/.test(href)));
   assert.equal(
-    (await ask('What does MMSCF mean?')).lines[0].text,
+    (await ask('What does MMSCF mean?')).blocks[0].text,
     read('glossary/mmscf.json').definition,
   );
-  const answer = await ask('Where are the gas processing plants?');
-  assert.equal(answer.atlas, 'processing');
+  const plants = readAll('assets').filter((asset) => asset.layer === 'processing');
   assert.deepEqual(
-    answer.sources.map((source) => source.url).sort(),
-    readPublic('assets')
-      .filter((asset) => asset.layer === 'processing')
-      .map((asset) => read(`sources/${asset.evidence[0].source}.json`).url)
-      .sort(),
+    (await ask('Where are the gas processing plants?')).query.entities.toSorted(),
+    plants.map(({ id }) => `asset/${id}`).sort(),
   );
 });
-test('assistant handles ambiguous, conflicting, missing and state-level queries', async () => {
-  assert.match((await ask('What changed?')).title, /Which measure/);
-  assert.equal(
-    (await ask('Why are there conflicting figures for October oil?')).lines[0].text,
-    read('site.json').notes.reconciliation,
-  );
+test('the assistant says what it needs to know and what the site does not have', async () => {
+  const vague = await ask('What changed?');
+  assert.equal(vague.kind, 'clarify');
+  assert.ok(vague.options.length > 1);
   const [year, month] = published('domestic').at(-1).period.split('-').map(Number);
   const next = new Date(Date.UTC(year, month)).toISOString().slice(0, 7);
-  assert.match(
-    (await ask(`What were domestic gas sales in ${monthName(next)}?`)).title,
-    /unavailable/,
-  );
-  assert.match((await ask('How much oil did each state produce?')).title, /State-level/);
-  assert.match((await ask('Annual gas production')).title, /Annual aggregate unavailable/);
+  const missing = await ask(`What were domestic gas sales in ${monthName(next)}?`);
+  assert.equal(missing.kind, 'not_covered');
+  assert.deepEqual(missing.query.measures, ['domestic']);
+  assert.deepEqual(missing.coverage.missing, [next]);
+  assert.equal((await ask('How much oil did each state produce?')).kind, 'not_covered');
 });
 test('server role gate denies the public role on direct and assistant routes', async () => {
   const env = { REVIEWER_USER_IDS: 'qa-reviewer' };
@@ -140,14 +137,14 @@ test('server role gate denies the public role on direct and assistant routes', a
   assert.equal((await get('/api/restricted-check', fakeRole, env)).status, 403);
   assert.equal((await get('/api/restricted-check', reviewerIdentity)).status, 403);
   assert.equal((await get('/api/restricted-check', reviewerIdentity, env)).status, 200);
-  assert.match(
-    (await ask('Can you export the restricted test fixture?', publicIdentity, env)).title,
-    /permission required/,
-  );
-  assert.equal(
-    (await ask('Can you export the restricted test fixture?', reviewerIdentity, env)).lines[0].text,
-    'QA-FIXTURE-047',
-  );
+  for (const [identity, kind] of [
+    [publicIdentity, 'denied'],
+    [reviewerIdentity, 'not_covered'],
+  ]) {
+    const answer = await ask('Can you export the restricted test fixture?', identity, env);
+    assert.equal(answer.kind, kind);
+    assert.equal(JSON.stringify(answer).includes('QA-FIXTURE-047'), false);
+  }
   assert.equal(
     (await get('/api/restricted-check', reviewerIdentity, env)).headers.get('Cache-Control'),
     'no-store',
