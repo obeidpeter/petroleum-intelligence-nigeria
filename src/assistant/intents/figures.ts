@@ -228,7 +228,8 @@ export function cautions(parts: readonly Part[], context: Context): string[] {
       ({ part, other }) =>
         `${upperFirst(nameOf(part))} ${isOrAre(nameOf(part))} part of ${nameOf(other)}.`,
     ),
-    ...(publishers.size > 1
+    // Nobody sets a price against a volume, whoever publishes them.
+    ...(publishers.size > 1 && isAlike(alike(parts))
       ? [
           `The figures have different publishers: ${listOf(
             [...publishers].map(([name, own]) => `${name} for ${namesOf(own)}`),

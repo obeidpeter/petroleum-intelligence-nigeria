@@ -205,8 +205,10 @@ test('a reader is told of a part in its whole and of different publishers', () =
   assert.deepEqual(cautions([part('gas-flared'), part('gas')], realContext), [
     'Gas flared is part of gross gas.',
   ]);
+  // Both are volumes of gas, one for a month and one for an average day.
   assert.match(
-    cautions([part('crude'), part('price-crude')], realContext).join(),
-    /^The figures have different publishers: NUPRC for crude oil and CBN for Bonny Light price\./,
+    cautions([part('gas-exports'), part('gas-supply')], realContext).join(),
+    /^The figures have different publishers: NUPRC for gas exports and NMDPRA for gas supply\./,
   );
+  assert.deepEqual(cautions([part('crude'), part('price-crude')], realContext), []);
 });
