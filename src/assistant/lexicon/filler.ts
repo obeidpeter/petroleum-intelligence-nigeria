@@ -17,6 +17,7 @@
 //   (figure)      another name for a figure, such as "data", must stand here
 //   (word)        any word of the same sentence must stand here. It is looked at for itself
 //   (before)      any word of the same sentence must stand before the phrase
+//   (way)         no exports "to" the country, and no imports "from" it
 //   (end)         the sentence, or the part of it up to a comma, ends here
 
 /** These may stand anywhere. */
@@ -60,8 +61,8 @@ export const freePhrases: readonly string[] = [
   'the|this|our whole|entire? country|nation',
   'nigeria|country as a whole',
   'all|whole over|of nigeria',
-  'from|to|by|across|within|inside nigeria',
-  'from|to|by|across|within|inside the|this|our whole|entire? country',
+  '(way) from|to|into|by|across|within|inside nigeria',
+  '(way) from|to|into|by|across|within|inside the|this|our whole|entire? country',
   'here in nigeria',
 
   // Other words for "the figure", and where it stands

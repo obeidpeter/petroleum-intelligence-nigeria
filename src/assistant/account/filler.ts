@@ -132,6 +132,12 @@ function match({ elements, opens }: Phrase, start: number, given: Given): Found 
     quantity: (index) => isUsed(index) && namesQuantity(tokens[index]?.text ?? ''),
     figure: (index) => figureWords.has(tokens[index]?.text ?? ''),
     word: (index) => index < tokens.length && !/[.;?!]/.test(tokens[index]?.gap ?? ''),
+    way: (index) => {
+      const isTrade = ({ text }: Token) => /^(ex|im)port/.test(text);
+      const trade = tokens.slice(0, index + 1).findLast(isTrade) ?? tokens.find(isTrade);
+      const wrong = { to: 'ex', from: 'im' }[tokens[index + 1]?.text as 'to'];
+      return !wrong || !trade?.text.startsWith(wrong);
+    },
     before: (index) => index >= 0 && !/[.;?!]/.test(tokens[index + 1]?.gap ?? ''),
     end: (index) => index >= tokens.length || endsPart(tokens[index]?.gap ?? ''),
   };

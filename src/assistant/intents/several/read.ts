@@ -80,7 +80,9 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   if (isAboutWords) return undefined;
 
   const minus = takenAway(asked, context);
-  if (!minus || minus.length > 1 || (minus.length && measures.length !== 1)) return undefined;
+  const isUnclear = minus?.some(({ value }) => value.ids.length > 1);
+  if (!minus || isUnclear || minus.length > 1 || (minus.length && measures.length !== 1))
+    return undefined;
 
   const named = [...measures, ...minus].sort((a, b) => a.start - b.start);
   const times = pair(named, periods);

@@ -173,7 +173,7 @@ function movement(
   percentFirst: boolean,
 ): Finding {
   const { view, months } = part;
-  const [from, to] = endsOf(part, against, context);
+  const [from, to] = endsOf(part, against, context, name === 'difference');
   const change = compare(from, to);
   const [a, b] = [from, to].map(({ asked }) => spanName(asked));
   const text = change.value === null ? '' : changeText(change, { percentFirst });
@@ -206,6 +206,7 @@ function endsOf(
   part: Part,
   against: OperationValue['against'],
   context: Context,
+  isGrowth: boolean,
 ): [Calculation, Calculation] {
   const { view, periods, months } = part;
   const summary = (own: readonly string[]) => summaryOf({ ...part, months: own }, context).result;
@@ -213,6 +214,16 @@ function endsOf(
   if (only?.value.form === 'span' && only.value.ends && !others.length) {
     const [first, last] = only.value.ends.map((end) => monthsAskedFor(end, view));
     if (first && last) return [summary(first), summary(last)];
+  }
+  // "Growth in 2025" is that on the year before, over the months that have a figure in both.
+  if (isGrowth && only?.value.form === 'span' && only.value.label && !others.length) {
+    const back = months.length;
+    const both = months.filter(
+      (month) => view.points.has(month) && view.points.has(addMonths(month, -back)),
+    );
+    return [both.map((month) => addMonths(month, -back)), both.length ? both : months].map(
+      summary,
+    ) as [Calculation, Calculation];
   }
   const [first, last = view.latest] = [months[0], months.at(-1)];
   if (last === undefined) return [latest(view), latest(view)];

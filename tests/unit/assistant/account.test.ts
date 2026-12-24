@@ -170,7 +170,7 @@ test('the same words are no phrase where they say something', () => {
 
 test('every phrase that may be left out is written correctly', () => {
   // A word with a hyphen would never be found, and neither would an unknown condition.
-  const part = /^(\((used|done|quantity|figure|word|before|end)\)|(\*|[a-z]+(\|[a-z]+)*)\??)$/;
+  const part = /^(\((used|done|quantity|figure|word|way|before|end)\)|(\*|[a-z]+(\|[a-z]+)*)\??)$/;
   for (const phrase of [...freePhrases, ...openingPhrases, ...figureRequests, ...figurePhrases])
     for (const item of phrase.split(' ')) assert.match(item, part, phrase);
 });

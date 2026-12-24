@@ -124,7 +124,7 @@ export function against(request: Request, context: Context): Draft {
   // The digits that both have: 7.917 and 5.9 are 2.0 apart.
   const digits = Math.min(first.result.digits, second.result.digits);
   const unit = gap.unit === '%' ? 'percentage points' : gap.unit;
-  const size = figure(isMinus ? value : Math.abs(value), unit, digits);
+  const size = figure(Math.abs(value), unit, digits);
   const [a, b] = [nameOf(first.part), nameOf(second.part)];
   const relation =
     value === 0 ? `the same as ${b}` : `${size} ${value > 0 ? 'higher' : 'lower'} than ${b}`;
@@ -136,7 +136,7 @@ export function against(request: Request, context: Context): Draft {
     title: isRatio
       ? `${subject}: ${resultText(times)} ${b}${other}`
       : isMinus
-        ? `${headline(`${a} minus ${b}`, when)}: ${size}`
+        ? `${headline(`${a} minus ${b}`, when)}: ${figure(value, unit, digits)}`
         : isDifference && !direction
           ? `${headline(`Difference between ${a} and ${b}`, when)}: ${size}`
           : `${isYesNo && direction ? (isSo ? 'Yes. ' : 'No. ') : ''}${subject}: ${relation}${other}`,
