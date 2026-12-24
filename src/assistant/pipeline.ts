@@ -115,6 +115,9 @@ export function trace(
   };
 
   const { question, candidates, verdict } = read(text);
+  const reasons = spansOf(question, 'period').flatMap(({ value }) =>
+    value.form === 'month' ? (value.because ?? []) : [],
+  );
   const tried = verdict.draft ?? askWhichWord(question);
   const options = tried?.options?.filter(works) ?? [];
   const isOpen = tried?.kind === 'clarify' && options.length < 2;
@@ -127,7 +130,11 @@ export function trace(
     question,
     candidates,
     verdict,
-    response: respond(draft, { corrections, notUsed: verdict.notUsed }, context),
+    response: respond(
+      { ...draft, reading: [draft.reading, ...reasons].join(' ') },
+      { corrections, notUsed: verdict.notUsed },
+      context,
+    ),
     dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
   };
 }

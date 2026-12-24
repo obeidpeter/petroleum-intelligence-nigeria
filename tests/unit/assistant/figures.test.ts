@@ -87,3 +87,16 @@ test('the growth of several figures in a year is that on the year before', () =>
     how did crude and gas production change from January to June 2026 => answer: January 2026 to June 2026
   `);
 });
+
+test('one figure in the month in which another one was highest or lowest', () => {
+  checkReplies(`
+    crude production in the month with the lowest oil price in 2025 => answer: [min price-crude 2025] | {crude 2025-12}
+    what were gas exports when gas production was highest in 2024 => answer: [max gas 2024]
+    in the month of the highest petrol imports in 2026, what was petrol consumption => answer: [max petrol-imports 2026]
+    how much gas was flared in the same month that gas production was lowest in 2022 => answer: [min gas 2022]
+    crude production in the month with the most active rigs in 2025 => answer: {crude 2025-06} | {crude 2025-07}
+    was crude production higher in june 2026 than in the month with the highest oil price in 2026 => not_covered
+    in which month were gas exports and gas flared highest in 2024 => answer: [max gas-exports 2024] | [max gas-flared 2024]
+    when were gas exports and domestic gas lowest in 2023 => answer: [min gas-exports 2023] | [min domestic 2023]
+  `);
+});

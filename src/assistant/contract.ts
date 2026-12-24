@@ -248,8 +248,11 @@ export type PeriodValue =
    * 12 for "up from the same month last year".
    */
   | { form: 'before-latest'; months: number }
-  /** One calendar month. `relative` is set for "last month" and the like, which count from today. */
-  | { form: 'month'; month: string; relative?: true }
+  /**
+   * One calendar month. `relative` is set for "last month" and the like, which count from today, and
+   * `because` says which month it is when another figure names it: "when the oil price was highest".
+   */
+  | { form: 'month'; month: string; relative?: true; because?: string }
   /**
    * Every month from the first to the last, whether published or not. `from: 'first'` starts at the
    * first published month, as in "until June", and `to: 'latest'` ends at the latest one. `label` is

@@ -37,7 +37,7 @@ export interface Request {
 }
 
 /** Calculations that need one measure, or that nobody offers. */
-const others = new Set<OperationValue['name']>([
+const notHere = new Set<OperationValue['name']>([
   'unsupported',
   'threshold',
   'largest-change',
@@ -66,7 +66,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const asked = askedIn(question);
   if (!asked) return undefined;
   const { measures, periods, operations, units, negations, ruledOut } = asked;
-  if (operations.some(({ value }) => others.has(value.name))) return undefined;
+  if (operations.some(({ value }) => notHere.has(value.name))) return undefined;
 
   // "What is the difference between crude oil and condensate" is about the words. With "production"
   // or a month it is about the figures.
@@ -133,7 +133,10 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ...ruledOut,
       ...countsBefore(question, [...named, ...units]),
       // "Which month is each for"
-      ...spansOf(question, 'question').filter(({ start }) => beside.includes(start)),
+      ...spansOf(question, 'question').filter(
+        ({ start, value }) =>
+          beside.includes(start) || (value.word === 'when' && extremesOnly(operations)),
+      ),
     ],
     words: [
       ...beside,
@@ -223,6 +226,10 @@ function inUnits(
   });
   return wanted.every((part) => part !== undefined) ? wanted : undefined;
 }
+
+/** The highest or lowest is asked for, and nothing else is to be worked out. */
+const extremesOnly = (operations: readonly Span<'operation'>[]) =>
+  operations.length > 0 && operations.every(({ value }) => /^(max|min|list)$/.test(value.name));
 
 /** "Rise" and "change" are about time. "The difference between" is about whatever is named twice. */
 const isMovement = ({ surface, value }: Span<'operation'>) =>

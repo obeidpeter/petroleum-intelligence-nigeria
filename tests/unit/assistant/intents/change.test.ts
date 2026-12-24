@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { AskResponse } from '../../../../src/assistant/contract.ts';
-import change from '../../../../src/assistant/intents/change/index.ts';
+import changeIntent from '../../../../src/assistant/intents/change/index.ts';
 import { trace } from '../../../../src/assistant/pipeline.ts';
 import { changeQuestionFor, nameInText } from '../../../../src/assistant/respond/words.ts';
 import { largeContext, realContext } from '../../../fixtures/assistant.ts';
@@ -22,7 +22,7 @@ const facts = readFacts(fileURLToPath(new URL('../../../../data', import.meta.ur
  * module, and is checked by the golden questions.
  */
 const ask = (question: string, context = changeContext) =>
-  trace(question, context, { intents: { change } }).response;
+  trace(question, context, { intents: { change: changeIntent } }).response;
 
 const monthNames =
   'January February March April May June July August September October November December'.split(

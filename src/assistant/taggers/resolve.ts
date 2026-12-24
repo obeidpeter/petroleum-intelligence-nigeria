@@ -1,5 +1,6 @@
 // The one place where overlapping spans are settled.
 import type { Context, Question, Span, SpanType, Tagger } from '../contract.ts';
+import { withNamedMonths } from './extreme-month.ts';
 import { judged, isPriced } from './judgement.ts';
 
 interface Tagged {
@@ -128,5 +129,6 @@ export function tag(question: Question, taggers: readonly Tagger[], context: Con
   const all = taggers.flatMap((tagger) =>
     tagger.tag(question, context).map((span) => ({ span, tagger })),
   );
-  return judged(resolveOverlaps(all, question, context), context);
+  const spans = judged(resolveOverlaps(all, question, context), context);
+  return withNamedMonths(question, spans, context);
 }
