@@ -33,7 +33,7 @@ export const longestTitle = 100;
 /** So many lines of a phone may stand between an answer and what a reader does with it. */
 const room = 18;
 
-export function arrange({ kind, title, query, blocks }: ReadAnswer): Arranged {
+export function arrange({ kind, title, query, blocks, links }: ReadAnswer): Arranged {
   const [start] = blocks;
   const text = start?.type === 'text' ? start : undefined;
   const figures = blocks.filter((block) => block.type === 'stat');
@@ -44,7 +44,10 @@ export function arrange({ kind, title, query, blocks }: ReadAnswer): Arranged {
 
   const sentences = text ? sentencesOf(text.text).filter((one) => !isSaid(title, one)) : [];
   const [first = '', ...rest] = sentences;
-  const names = query?.intent === 'glossary' || query?.intent === 'content';
+  // "Bunkering" is the name of the page that the answer leads to. "DPR no longer exists" says it all.
+  const names =
+    /^(glossary|content)$/.test(query?.intent ?? '') &&
+    links.some(({ label }) => label.toLowerCase().includes(title.toLowerCase()));
   const others = blocks.filter(
     (block) =>
       block !== text &&

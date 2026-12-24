@@ -65,13 +65,25 @@ test('a sentence is left out only when the title says all of it', () => {
 test('when the title names a term or a date, the first sentence is the answer', () => {
   const query = { intent: 'content', operation: 'describe', measures: [], periods: [] };
   const blocks = [text('Monthly return', 'Due by 5 May 2025. By the 5th of each month.')];
-  const answer = read({ title: 'Monthly return', query, blocks });
+  const links = [
+    { label: 'See the calendar event "Monthly return"', href: '/calendar' },
+    { label: 'See the glossary term "Barrel"', href: '/glossary/barrel' },
+  ];
+  const answer = read({ title: 'Monthly return', query, blocks, links });
   const { lead } = arrange(answer);
   assert.deepEqual([lead?.isAnswer, lead?.label], [true, '']);
   assert.equal(tellAnswer(answer), 'Monthly return. Due by 5 May 2025.');
   // A long sentence is read and not seen at a glance.
-  const long = read({ title: 'Barrel', query, blocks: [text('Definition', 'word '.repeat(40))] });
+  const long = read({
+    title: 'Barrel',
+    query,
+    blocks: [text('Definition', 'word '.repeat(40))],
+    links,
+  });
   assert.equal(arrange(long).lead?.isAnswer, false);
+  // The title is the answer already, so it stays the largest text.
+  const said = read({ title: 'The barrel is no longer used', query, blocks, links });
+  assert.equal(arrange(said).lead?.isAnswer, false);
 });
 
 test('what is short stands near the answer, and texts and long tables after the sources', () => {
