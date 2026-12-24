@@ -146,7 +146,6 @@ input:disabled {
 table {
   border-collapse: collapse;
   width: 100%;
-  font-variant-numeric: tabular-nums lining-nums;
 }
 caption {
   text-align: left;
@@ -183,8 +182,10 @@ tbody tr:last-child > * {
 tbody th {
   font-weight: 600;
 }
+/* Figures of one width stand below each other. In words they would draw hyphens far too wide. */
 .num {
   text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 th small {
   font-weight: 400;

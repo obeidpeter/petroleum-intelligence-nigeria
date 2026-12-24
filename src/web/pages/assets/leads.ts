@@ -1,6 +1,5 @@
 // What a record does not say, and where a reader can go from it. Both depend on the kind of the
 // facility: who reads about a depot wants something else than who reads about an oil field.
-import { formatCount } from '../../../shared/format.ts';
 import { gasLayers, mapTargets } from '../../../shared/links.ts';
 import type { MissingItem } from '../../components/missing/missing.tsx';
 import { linkLabel } from '../../lib/link-label.ts';
@@ -126,7 +125,7 @@ export function stepsFrom(site: Site, { id, layer, states }: Asset): Step[] {
           {
             to: `business/${route.id}`,
             label: `Read how to start in business around ${kind}`,
-            note: `${route.name}: ${formatCount(route.steps.length, 'step')}, with permits and fees`,
+            note: `${route.name}: licences and permits in their order, with fees and dates`,
           },
         ]
       : []),
