@@ -165,7 +165,7 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 - **The site search.** `src/web/lib/search.ts` ranks what `lib/entries.ts` lists: names first, then everyday words, then texts, and a word that is not there is read as the nearest one. The worker prepares this when it starts and not with the first search. `/search?q=` shows all results by kind, with the answer first when the words name one thing. `/api/find?q=` gives the first eight as JSON for the suggestions below the field. Without them the form still leads to the page.
 - **The feed.** `/feed.xml` has the records in `data/changes/` as Atom.
 - **Long addresses.** More than 4,000 characters get HTTP 414. A search field takes far fewer.
-- **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data`, `/assets` or `/.well-known` get JSON. So do file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
+- **Unknown addresses.** Visitors get the page `src/web/shell/not-found.tsx`. Paths under `/api`, `/data` or `/.well-known` get JSON, and so do file names under `/assets`, where the pages of the facilities are as well. Elsewhere it is the same for file names other than `.html` and `.htm`, unless the browser says that a person opened the address (`Sec-Fetch-Mode: navigate`).
 - **Health check.** `/healthz` gives `version`, a short hash of the built worker, and `dataCheckedOn`. Two builds of the same files have the same version, so it shows whether a build is live.
 - **Crawlers.** `public/robots.txt` asks all of them to stay away until the owner decides otherwise.
 

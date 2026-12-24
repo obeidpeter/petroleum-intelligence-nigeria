@@ -188,6 +188,9 @@ test('an unknown address gives a page to visitors and JSON to programs', async (
     '/__proto__',
     '/%',
     '//other.example/',
+    // The pages of the facilities are in the folder of the scripts.
+    '/assets/nope',
+    '/assets/nope/more',
   ]) {
     const response = await send(path);
     assert.equal(response.status, 404, path);

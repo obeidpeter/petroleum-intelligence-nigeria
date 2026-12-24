@@ -83,7 +83,10 @@ test('an id that no record has gives the page for that', async () => {
   for (const { paths } of pages)
     for (const path of paths.filter((pattern) => pattern.includes(':'))) {
       const address = path.replace(/:[^/]+/g, 'no-such-record');
-      assert.equal((await site.fetch(address)).status, 404, address);
+      const answer = await site.fetch(address);
+      assert.equal(answer.status, 404, address);
+      assert.match(answer.headers.get('content-type') ?? '', /^text\/html/, address);
+      assert.equal((await answer.text()).split('<h1').length, 2, address);
     }
 });
 
