@@ -12,6 +12,8 @@ import { hasWord, spansOf, wordsOf } from '../taggers/span.ts';
 
 /** With more names than this, the question is about how they go together. */
 const most = 2;
+/** Of the places in a state so many are named. */
+const mostPlaces = 6;
 
 type OnRecord = Required<Pick<Draft, 'title' | 'blocks' | 'cites'>>;
 
@@ -26,8 +28,17 @@ const tellers: Partial<
   },
   state(id, { data }) {
     const state = byId(data.states, id);
+    const places = data.assets.filter(({ states }) => states.includes(id));
+    const names = places.slice(0, mostPlaces).map(({ name }) => name);
+    const others = places.length - names.length;
+    const onMap = listOf([...names, ...(others ? [`${others} more`] : [])]);
     return (
-      state && { text: `The capital is ${state.capital}. The zone is ${zoneNames[state.zone]}.` }
+      state && {
+        text: [
+          `The capital is ${state.capital}. The zone is ${zoneNames[state.zone]}.`,
+          ...(names[0] ? [`On the map: ${onMap}.`] : []),
+        ].join(' '),
+      }
     );
   },
   term(id, { data }) {

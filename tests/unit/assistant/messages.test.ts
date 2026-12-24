@@ -327,7 +327,7 @@ test('of two changes the one that nobody can work out is named as well', () => {
 
 test('a refusal names the words once and gives a question that has an answer', () => {
   checkReplies(`
-    petrol supply in May 2026 for the red team => not_covered: ~did not understand "red team" | ~petrol supply in May 2026?
+    petrol supply in May 2026 for the red team => not_covered: ~could not use "red team" | ~petrol supply in May 2026?
     diesel imports for left handed people => not_covered: ~national figures by month | ~For example, ask
     blah blah wibble => not_covered: ~Please try other words
   `);

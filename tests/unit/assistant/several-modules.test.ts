@@ -35,7 +35,7 @@ const questions: Record<string, [intent: string, first: RegExp]> = {
   'In Rivers, what was oil production in March?': ['none', /not output by state/],
   'How much was crude in June 2026, and how much was condensate by Shell?': [
     'none',
-    /not understood/,
+    /No answer was found/,
   ],
 };
 
