@@ -364,7 +364,7 @@ export interface Business {
 
 /** Subjects of data/topics/ that belong to the intent about what the site does not cover. */
 const otherTopics =
-  /^(profitability|permit-timelines|other-business-routes|suppliers|funding|market-advice|jobs|crude-export-permit|licence-holders|people|imports|exports|demand|off-topic|other-countries)$/;
+  /^(profitability|permit-timelines|other-business-routes|suppliers|funding|market-advice|jobs|crude-export-permit|licence-holders|people|imports|exports|demand|off-topic|other-countries|emergency)$/;
 
 /** Terms of the glossary that are no permit of a business route. */
 const otherLicences = /^(permit-to-work|gas-distribution|(oil|petroleum)-\w+-(lease|licence))$/;

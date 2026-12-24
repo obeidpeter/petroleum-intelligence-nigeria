@@ -59,6 +59,14 @@ const facts =
 /** The special subject comes before the general one, which cannot use the same words again. */
 export const subjects: readonly Subject[] = [
   { id: 'off-topic', ways: [], always: true },
+  {
+    id: 'emergency',
+    ways: [
+      'leak|smell|burst|(on|caught) fire|tanker _1 burning|explode|explosion & my|our|house|kitchen|street|near|road|now|help|what (to|do|can|should)|who (do|to|can)',
+    ],
+    not: `spill|${law}|penalty|must|hour|test|methane|${aPermit}`,
+    always: true,
+  },
   // Nothing but a price is cheap, whatever else is said about the product.
   {
     id: 'fuel-prices',

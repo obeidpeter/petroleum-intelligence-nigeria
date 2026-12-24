@@ -208,3 +208,14 @@ test('the blocks for sale and the days left to register are those of the licensi
     how many days before registration closes => answer: registration closes
   `);
 });
+
+test('a leak or a fire gets a word of safety and no text about a fine', () => {
+  checkReplies(`
+    I can smell gas in my shop, what now => not_covered: emergency | ~call the emergency services
+    the cylinder in our kitchen is leaking => not_covered: emergency | !₦
+    a petrol tanker caught fire on the road near us => not_covered: emergency
+    the pipeline in our village leaks, who can I tell => not_covered: emergency | ~NOSDRA
+    how much is a leak test for my tanker => answer|not_covered: !emergency
+    must a company repair a gas leak => answer|not_covered: !emergency
+  `);
+});
