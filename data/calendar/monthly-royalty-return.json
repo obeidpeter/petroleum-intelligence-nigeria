@@ -1,6 +1,7 @@
 {
   "id": "monthly-royalty-return",
   "title": "Monthly royalty return",
+  "aliases": ["royalty return"],
   "kind": "filing",
   "monthly": {
     "day": 14

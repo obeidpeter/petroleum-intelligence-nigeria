@@ -58,6 +58,7 @@ Load it together with the complete monthly table of the same year. It fills `oil
 - `data/sources/nuprc-annual-report-<year>.json`
 - `data/tables/oil-<year>-reconciled.json`, copied from 2025 without its rows
 - the comparison with the reconciled figures in the `method` of both series, and in `data/guide/methods-oil.json`
+- `"ended": true` in the source of the annual report of the year before, because no newer issue of it will come. `npm run due` then stops asking for one
 
 The report for 2025 has the months in Table 13. The report for 2024 has no such table, so the extractor refuses it.
 

@@ -1,0 +1,73 @@
+// "Why is there no rig count for November 2025?" The reason is the note on the month. Without one,
+// the line on coverage says whether the publisher has the month yet.
+import { formatPeriod } from '../../../shared/periods.ts';
+import { account } from '../../account/index.ts';
+import type { Context, Draft, SeriesView, Span, TaggedQuestion } from '../../contract.ts';
+import { point } from '../../engine/index.ts';
+import { smallWords } from '../../lexicon/words.ts';
+import { latestMonth, prose } from '../../respond/blocks.ts';
+import { measureInText, capital } from '../../respond/words.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
+
+export interface MissingAsked {
+  view: SeriesView;
+  month: string;
+  uses: Span[];
+  words: number[];
+}
+
+const absent = /^(no|not|without|missing|blank|empty|absent|zero|unpublished)$/;
+const around = /^(count|value|table|published|yet|still|source|show|shows|give|gives)$/;
+
+/** Undefined when the month has a figure, or when a part of the question was not understood. */
+export function readMissing(q: TaggedQuestion, ctx: Context): MissingAsked | undefined {
+  const { spans, tokens } = q;
+  const [period, ...periods] = spansOf(q, 'period');
+  const measures = spansOf(q, 'measure');
+  const [id = '', ...others] = new Set(measures.flatMap(({ value }) => value.ids));
+  const view = ctx.measures.get(id);
+  const isAsked =
+    spans.some((span) => span.type === 'question' && span.value.word === 'why') &&
+    hasWord(tokens, absent);
+  if (!isAsked || !view || others.length || periods.length || period?.value.form !== 'month')
+    return undefined;
+  const { month } = period.value;
+  if (view.points.has(month)) return undefined;
+  const words = indexesOf(
+    tokens.filter(
+      ({ text }) =>
+        text === 'why' || [absent, around].some((it) => it.test(text)) || smallWords.has(text),
+    ),
+  );
+  const uses = spans.filter(
+    (span) =>
+      span.type === 'measure' ||
+      span.type === 'period' ||
+      span.tokens.every((index) => words.includes(index)),
+  );
+  return account(q, { uses, words }).blocking.length ? undefined : { view, month, uses, words };
+}
+
+/** Also for other questions about a month that has no figure, such as whether it was revised. */
+export function withoutFigure(view: SeriesView, month: string): Draft {
+  const { measure, latest = '' } = view;
+  const note = measure.months.find(({ period }) => period === month)?.note;
+  const subject = `${measureInText(measure)} in ${formatPeriod(month)}`;
+  return {
+    kind: 'not_covered',
+    title:
+      note || month <= latest
+        ? `No figure for ${subject}`
+        : `${capital(subject)} is not published yet`,
+    reading: `Why there is no figure for ${subject}.`,
+    query: {
+      intent: 'none',
+      operation: 'point',
+      measures: [measure.id],
+      periods: [month],
+      entities: [],
+    },
+    blocks: [...(note ? [prose('Why', note)] : []), latestMonth(view)],
+    results: [point(view, month)],
+  };
+}

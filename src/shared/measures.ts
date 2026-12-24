@@ -1,6 +1,7 @@
 // Every measure in one list: the series in data/, and the measures worked out from them. All have
 // the same shape, so nothing that shows or compares a measure needs to know which kind it is.
 import type { Entity } from './types.ts';
+import { unique } from './unique.ts';
 
 export type Series = Entity.Series;
 export type Quantity = Series['quantity'];
@@ -179,6 +180,25 @@ function decimalsIn(observations: Series['observations']): number {
   return Math.min(4, ...most);
 }
 
+/** One measure in percent of another, month by month. Both have to be in the same unit. */
+export const shareOf = (
+  part: Measure,
+  whole: Measure,
+  names: Pick<Measure, 'name' | 'shortName'>,
+): Measure =>
+  derive(
+    {
+      ...names,
+      id: `${part.id}/${whole.id}`,
+      aliases: [],
+      description: '',
+      formula: { kind: 'share', part: part.id, whole: whole.id },
+    },
+    part,
+    whole,
+    part.order,
+  );
+
 function derive(definition: Derived, first: Measure, second: Measure, order: number): Measure {
   const { formula } = definition;
   const others = new Map(second.months.map((month) => [month.period, month]));
@@ -222,8 +242,6 @@ function notesOf(
   const [note, revisionNote] = [join('note'), join('revisionNote')];
   return { ...(note ? { note } : {}), ...(revisionNote ? { revisionNote } : {}) };
 }
-
-const unique = (ids: readonly string[]) => [...new Set(ids)];
 
 const absent = (a: MeasureMonth, b: MeasureMonth): MonthStatus =>
   [a.status, b.status].includes('not_yet_published') ? 'not_yet_published' : 'missing';

@@ -113,3 +113,22 @@ export function quarterPeriods(quarter: string): string[] {
   const first = toPeriod(Number(quarter.slice(0, 4)), Number(quarter.slice(6)) * 3 - 2);
   return periodRange(first, addMonths(first, 2));
 }
+
+/**
+ * The name of whole years, halves and quarters, "2025", "H1 2026" and "Q2 2026", and otherwise the
+ * months as formatPeriods() writes them. The months must follow each other.
+ */
+export function spanName(months: readonly string[]): string {
+  const { length } = months;
+  const letter = { 3: 'Q', 6: 'H', 12: '' }[length];
+  if (letter === undefined) return formatPeriods(months);
+  const { year, month } = parsePeriod(months[0] as string);
+  if ((month - 1) % length) return formatPeriods(months);
+  return letter ? `${letter}${(month - 1) / length + 1} ${year}` : `${year}`;
+}
+
+/** Every whole quarter (3 months) or year (12 months) that these months lie in. */
+export function wholeSpans(months: readonly string[], length: 3 | 12): string[][] {
+  const starts = months.map((it) => addMonths(it, -((parsePeriod(it).month - 1) % length)));
+  return [...new Set(starts)].map((start) => periodRange(start, addMonths(start, length - 1)));
+}

@@ -9,8 +9,7 @@
     "crude oil and condensate",
     "crude and condensate",
     "crude plus condensate",
-    "liquids",
-    "total oil production"
+    "liquids"
   ],
   "unit": "kb/d",
   "quantity": "rate",

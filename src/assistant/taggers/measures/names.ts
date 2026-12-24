@@ -3,7 +3,9 @@ import { oncePer } from '../../../shared/once.ts';
 import type { Context } from '../../contract.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { bareProducts } from '../../lexicon/synonyms.ts';
+import { measureWords } from '../../lexicon/names.ts';
 import { linkingWords, smallWords } from '../../lexicon/words.ts';
+import { unique } from '../../../shared/unique.ts';
 
 /** A name as a set of words, for finding it in another order. */
 export interface LooseName {
@@ -21,6 +23,11 @@ export interface MeasureNames {
    * because they have too many words in them.
    */
   offered: ReadonlyMap<string, readonly string[]>;
+  /**
+   * The words of names that speak of a figure. The others need one of these beside them: "working
+   * rigs" are rigs, and nothing measures a refinery that is "working".
+   */
+  clear: ReadonlySet<string>;
   /** Measures by product words that stand for one on their own, such as "oil". */
   bare: ReadonlyMap<string, readonly string[]>;
   /** Puts ids in the order to offer them, and leaves out secondary ones when others are there. */
@@ -53,7 +60,10 @@ export const measureNames = oncePer(({ lexicon, measures }: Context): MeasureNam
     const roots = new Set(
       named
         .filter(
-          (word) => !smallWords.has(word) && !linkingWords.has(word) && !includingWords.has(word),
+          (word) =>
+            // "Gas to power plants" is a figure, and "gas power plants" are not.
+            word === 'to' ||
+            (!smallWords.has(word) && !linkingWords.has(word) && !includingWords.has(word)),
         )
         .map(rootOf),
     );
@@ -85,7 +95,7 @@ export const measureNames = oncePer(({ lexicon, measures }: Context): MeasureNam
   );
   const isSecondary = (id: string) => measures.get(id)?.measure.secondary ?? false;
   const sort = (ids: Iterable<string>) => {
-    const all = [...new Set(ids)].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+    const all = unique(ids).sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
     const main = all.filter((id) => !isSecondary(id));
     return main.length ? main : all;
   };
@@ -96,10 +106,14 @@ export const measureNames = oncePer(({ lexicon, measures }: Context): MeasureNam
       return ids ? [[word, sort(ids)] as const] : [];
     }),
   );
+  const clear = new Set([...measureWords(lexicon)].map(rootOf));
+  // A refinery is a place first, and the light of "Bonny Light" is not a product.
+  for (const { words } of lexicon.entries('layer')) clear.delete(rootOf(words.join(' ')));
+  for (const word of ['use', 'received', 'delivered', 'count', 'light']) clear.delete(word);
   const byWord = new Map<string, string[]>();
   for (const [id, own] of vocabulary)
     if (measures.get(id)?.measure.quantity !== 'share')
       for (const root of own) byWord.set(root, [...(byWord.get(root) ?? []), id]);
   const offered = new Map([...byWord].map(([root, ids]) => [root, sort(ids)]));
-  return { loose, vocabulary, offered, bare, sort };
+  return { loose, vocabulary, offered, clear, bare, sort };
 });

@@ -1,128 +1,136 @@
-// A small first version: it reads "latest" and single months. Everything else that looks like time
-// becomes an "unread" period, which stops an answer. The full version replaces this file and keeps
-// PeriodValue in contract.ts.
-import { addMonths, monthNames, toPeriod } from '../../../shared/periods.ts';
-import type { Context, Question, Span, Tagger, Token } from '../../contract.ts';
-import { looseTimeWords, timeWords } from '../../lexicon/words.ts';
-import { measureWords } from '../../lexicon/names.ts';
+// Which time a question is about. Months are read as "June 2026" or "last month", in every usual
+// spelling, and with everything that people say around them. What looks like time and cannot be
+// read becomes an "unread" period, which stops an answer about figures.
+//
+//   line.ts     writes the question as one line, in which every word of time has a short form
+//   rules.ts    says what the words mean, as patterns for that line
+//   years.ts    finds the year of a month that has none next to it
+//   months.ts   says what the engine calls the months
+//   this file   puts them together
+//
+// What each phrase means is listed in tests/unit/assistant/taggers/periods.phrases.ts.
+import { monthNames } from '../../../shared/periods.ts';
+import type { PeriodValue, Tagger } from '../../contract.ts';
 import { range, spanOf } from '../span.ts';
+import { readLine, rewrite, type Item, type Meaning, type Today } from './line.ts';
+import { lastOf, nameMonths, sideOf, spanBetween, unread, type Months } from './months.ts';
+import { comparing, rules } from './rules.ts';
+import { settleYears, type Between, type Time } from './years.ts';
 
-const latestWords = new Set(['latest', 'newest', 'current', 'currently', 'now']);
-/** 1 to 12 by name, by the first three letters, and by "sept". */
-const monthNumbers = new Map<string, number>([
-  ...monthNames.flatMap((name, index): [string, number][] => [
-    [name.toLowerCase(), index + 1],
-    [name.slice(0, 3).toLowerCase(), index + 1],
-  ]),
-  ['sept', 9],
-]);
-const isYear = ({ number }: Token) => number !== undefined && number >= 1900 && number < 2100;
+export default {
+  // Those that no other list has.
+  words: [...monthNames, 'onwards', 'between', 'preceding', 'corresponding'],
 
-const periods: Tagger = {
-  words: [...monthNames, 'latest', 'newest', 'current', 'currently', 'recent'],
-
-  tag(question, context) {
-    const { tokens } = question;
-    const spans: Span[] = [];
-    for (let at = 0; at < tokens.length;) {
-      const span =
-        readLatest(question, at) ??
-        readAll(question, at) ??
-        readNumericMonth(question, at) ??
-        readNamedMonth(question, at, context) ??
-        readUnknown(question, at, context);
-      if (span) spans.push(span);
-      at = span?.end ?? at + 1;
-    }
-    return spans;
+  tag(q, ctx) {
+    const [items, today] = readLine(q, ctx);
+    const line = rules.reduce<readonly Item[]>((left, rule) => rewrite(left, rule, today), items);
+    const between: Between = (start, end = Infinity) =>
+      line
+        .filter((item) => item.start >= start && item.start <= end)
+        .map((item) => item.gap + (item.start < end ? item.text : ''))
+        .join('')
+        .replace(/ the(?= )/g, '');
+    const times = line
+      .filter(({ text }) => /^[A-DF-Z]$/.test(text))
+      .map((item): Time => ({ ...item, of: item.of ?? [item] }));
+    return readingsOf(times, between, today).map(({ tokens, value }) =>
+      spanOf(q, 'period', tokens, value),
+    );
   },
-};
-export default periods;
+} satisfies Tagger;
 
-function readLatest(question: Question, at: number): Span | undefined {
-  const [word, next] = [question.tokens[at]?.text ?? '', question.tokens[at + 1]?.text];
-  const length = latestWords.has(word) ? 1 : word === 'most' && next === 'recent' ? 2 : 0;
-  return length
-    ? spanOf(question, 'period', range(at, at + length), { form: 'latest' })
-    : undefined;
+// ---------- From times to months ----------
+
+/** To see whether two values are the same. */
+const textOf = (value: PeriodValue) => JSON.stringify({ ...value, relative: 0 });
+
+interface Reading {
+  tokens: number[];
+  value: PeriodValue;
 }
 
-/** "On record" and "on records" are every published month. "Record" alone is the highest. */
-const readAll = (question: Question, at: number): Span | undefined =>
-  question.tokens[at]?.text === 'on' && /^records?$/.test(question.tokens[at + 1]?.text ?? '')
-    ? spanOf(question, 'period', range(at, at + 2), { form: 'all' })
-    : undefined;
-
-/** "2026-04", "4/2026" and "04/2026". */
-function readNumericMonth(question: Question, at: number): Span | undefined {
-  const [first, second, third] = question.tokens.slice(at, at + 3);
-  if (!first || !second || !/^[-/]$/.test(second.gap)) return undefined;
-  // "1-6-2026" and "2026-04-01" are days.
-  if (/^[-/]$/.test(third?.gap ?? '') || /^[-/]$/.test(first.gap)) return undefined;
-  const [year, month] = isYear(first) ? [first, second] : [second, first];
-  if (!isYear(year) || !/^(0?[1-9]|1[0-2])$/.test(month.text)) return undefined;
-  return monthSpan(question, at, at + 2, Number(year.text), Number(month.text));
+function readingsOf(all: readonly Time[], between: Between, today: Today): Reading[] {
+  const times = settleYears(all, between, today);
+  const result: Reading[] = [];
+  for (const [index, time] of times.entries()) {
+    const { start, end, opener, of } = time;
+    const [first] = of as [Item];
+    const value = valueAt(times, index, between);
+    // "The two quarters" are the times before it, or the months of the last one.
+    const before = times[index - 1]?.of;
+    const months = before && lastOf(before.at(-1) as Item) + 1 - (before[0]?.first ?? 0);
+    const { by = 0, size = 1 } = first;
+    const isBack = first.text === 'B' && !!months && [0, index, months / size].includes(by);
+    // "The figures from June": the word before says nothing about when.
+    const isOutside = opener === 'from' && /^(month|before-latest)$/.test(value.form);
+    const tokens = [
+      ...range(isOutside ? first.start : start, end),
+      ...of.flatMap(({ extra = [] }) => extra),
+    ];
+    // "Last month, November" is said twice.
+    const last = isBack
+      ? result.at(-1)
+      : result.find((other) => textOf(other.value) === textOf(value));
+    if (last) last.tokens.push(...tokens);
+    else result.push({ tokens, value });
+  }
+  return result;
 }
 
-function readNamedMonth(question: Question, at: number, { now }: Context): Span | undefined {
-  const token = question.tokens[at];
-  const month = monthNumbers.get(token?.text ?? '');
-  if (!token || !month || (month === 5 && isVerb(question, at))) return undefined;
-  const next = question.tokens[at + 1];
-  if (next && isYear(next)) return monthSpan(question, at, at + 2, Number(next.text), month);
-  // Without a year, the last month of that name that has begun.
-  const today = now.slice(0, 7);
-  const year = Number(today.slice(0, 4));
-  const period = toPeriod(year, month);
-  return spanOf(question, 'period', [at], {
-    form: 'month',
-    month: period > today ? addMonths(period, -12) : period,
-  });
+/** The words that open a time at one end. */
+const onSides = /^(since|after|until|before)$/;
+const endOf = (first: Item, end: Item) => (end.text === 'S' ? shiftFrom(first, end) : end);
+
+function valueAt(times: readonly Time[], index: number, between: Between): PeriodValue {
+  const { start, opener = '', isOpen, of } = times[index] as Time;
+  const [first, last] = of as [Item, Item?];
+  const lost = of.find(({ text }) => text === 'X');
+  if (lost) return lost.value as PeriodValue;
+  if (first.value) return last || onSides.test(opener) ? unread : first.value;
+  const before = between(0, start);
+  if (first.text === 'S' && !last) return shifted(times, index, before + opener);
+  if (first.first === undefined) return unread;
+  if (last?.value) return sideOf(first, 'since');
+  if (last) return spanBetween(first, endOf(first, last));
+  // "The figures from June" are those of June, and in "is July up from June" June is compared.
+  const isSource =
+    / (figure|data|number|report)s? $/.test(before) ||
+    (times.length > 1 && RegExp(` ${comparing} `).test(before));
+  const side = isOpen || (opener === 'from' && !isSource) ? 'since' : opener;
+  const own = nameMonths(first);
+  if (side === 'thru' && own.form === 'span')
+    return { ...own, because: `"Through" was read as the months of ${own.label} alone.` };
+  if (!onSides.test(side)) return own;
+  // "In 2026, after June" does not go on in 2027.
+  return first.extra ? unread : sideOf(first, side);
 }
 
-/** "May I see", "how may barrels" (for "many") and "may have been" are not the month. */
-function isVerb({ tokens }: Question, at: number): boolean {
-  const [before, after] = [tokens[at - 1]?.text ?? '', tokens[at + 1]?.text ?? ''];
-  return (
-    /^(how|what|which|who|where|when|why|i|we|you|it|they|this|that)$/.test(before) ||
-    /^(i|we|you|he|she|it|they|be|have|not|also|well)$/.test(after)
+/** So many months from another time. Nothing if their lengths do not fit: "June and the quarter before". */
+function shiftFrom(anchor: Months, { by = 0, size, length, first }: Meaning): Months | undefined {
+  const { first: own = 0, length: last = 1, name } = anchor;
+  if (size && size < 12 && size !== last) return undefined;
+  if (length) return { first: by < 0 ? own + by : own + last, length };
+  return { first: first ? first + (own % 12) : own + by, length: last, name };
+}
+
+/** What is counted from the time before it, or else from the one after it. */
+function shifted(times: readonly Time[], index: number, before: string): PeriodValue {
+  const shift = times[index]?.of[0] as Item;
+  const isAnchor = ({ of: [item] }: Time) => /[DWTVAX]/.test(item?.text ?? '');
+  const anchor = times.slice(0, index).findLast(isAnchor) ?? times.slice(index + 1).find(isAnchor);
+  const { by = 0, size = 1, length, first, alone } = shift;
+  // "Is oil up from the month before?" is about the latest month and the one before it.
+  const isCompared = / (than|from|against|versus|with|to|during|on)( in| for| of)* ?\w*$/.test(
+    before,
   );
-}
-
-const monthSpan = (question: Question, start: number, end: number, year: number, month: number) =>
-  // The site has no months before 2000 or after 2099.
-  spanOf(
-    question,
-    'period',
-    range(start, end),
-    year >= 2000 ? { form: 'month', month: toPeriod(year, month) } : { form: 'unread' },
-  );
-
-const isDateLike = (word: string) => /^(q[1-4]|h[12]|[1-4]q|(19|20)\d\ds?)$/.test(word);
-const isTime = (word: string) => timeWords.has(word) || isDateLike(word);
-
-function readUnknown(question: Question, at: number, context: Context): Span | undefined {
-  const token = question.tokens[at] as Token;
-  const before = question.tokens[at - 1]?.text ?? '';
-  // "Per day", "a day" and "daily" belong to a unit.
-  if (token.text === 'daily' || (token.text === 'day' && /^(per|a|each|every)$/.test(before)))
-    return undefined;
-  const isUnread =
-    token.candidates?.some((word) => isTime(word.toLowerCase())) ||
-    (looseTimeWords.has(token.text) ? isBesideDate(question, at, context) : isTime(token.text));
-  return isUnread ? spanOf(question, 'period', [at], { form: 'unread' }) : undefined;
-}
-
-/**
- * "Start", "first" and "months" are ordinary words in "how do I start" and "months of working
- * capital". They speak of a date next to one, next to each other, and next to a measure: "early
- * 2026", "last month", "first gas".
- */
-function isBesideDate({ tokens }: Question, at: number, { lexicon }: Context): boolean {
-  const near = [-1, 1].map((step) => {
-    let index = at + step;
-    while (/^(of|in|the)$/.test(tokens[index]?.text ?? '')) index += step;
-    return tokens[index]?.text ?? '';
-  });
-  return near.some((word) => isTime(word) || measureWords(lexicon).has(word));
+  if (anchor ? anchor.of[0]?.text === 'V' : isCompared)
+    return by < 0 && size !== 3 && !length && !first
+      ? { form: 'before-latest', months: -by }
+      : unread;
+  if (!anchor) return alone?.value ?? nameMonths(alone);
+  const [from, to] = [anchor.of[0], anchor.of.at(-1)] as [Item, Item];
+  if (from.first === undefined || to.first === undefined || anchor.isOpen) return unread;
+  // From its first to its last month, when it has two ends.
+  const months = from === to ? from : { first: from.first, length: lastOf(to) - from.first + 1 };
+  return nameMonths(shiftFrom(months, shift));
 }

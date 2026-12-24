@@ -3,6 +3,12 @@
   "guide": "petroleum-industry-act",
   "order": 11,
   "title": "Selling or transferring a licence or lease",
+  "aliases": [
+    "transfer of a licence",
+    "transfer of a lease",
+    "sale of an oil block",
+    "stake in an oil block"
+  ],
   "summary": "A prospecting licence or mining lease, or a share in one, cannot change hands without the written consent of the Minister. Taking control of the company that holds it counts as a transfer.",
   "paragraphs": [
     {

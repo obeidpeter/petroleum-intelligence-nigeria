@@ -1,6 +1,7 @@
 {
   "id": "data-protection-audit-return",
   "title": "Yearly data protection audit return to the NDPC",
+  "aliases": ["data protection audit return", "NDPC audit return", "data protection audit"],
   "kind": "filing",
   "yearly": "03-31",
   "deadline": "by",

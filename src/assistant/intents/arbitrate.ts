@@ -24,12 +24,12 @@ export interface Verdict {
 /** Every intent that wants the question, the best first. Equal scores go by priority, then name. */
 export function rankIntents(
   intents: Readonly<Record<string, IntentModule>>,
-  question: TaggedQuestion,
-  context: Context,
+  q: TaggedQuestion,
+  ctx: Context,
 ): Candidate[] {
   return Object.entries(intents)
     .flatMap(([name, intent]): Candidate[] => {
-      const score = intent.score(question, context);
+      const score = intent.score(q, ctx);
       if (score && !(score.score >= 0 && score.score <= 1))
         throw new RangeError(`The intent "${name}": a score of ${score.score} is not from 0 to 1`);
       return score && score.score >= floor ? [{ name, intent, score }] : [];
@@ -49,19 +49,20 @@ export function rankIntents(
  */
 export function arbitrate(
   candidates: readonly Candidate[],
-  question: TaggedQuestion,
-  context: Context,
+  q: TaggedQuestion,
+  ctx: Context,
 ): Verdict {
   let stopped: Verdict['stopped'];
   for (const candidate of candidates) {
-    const { intent, score } = candidate;
-    const draft = intent.run(question, context);
+    const { intent } = candidate;
+    const draft = intent.run(q, ctx);
     if (!draft) continue;
-    checkPromise(candidate.name, score, draft, question, context);
+    const score = { ...candidate.score, ...draft };
+    checkPromise(candidate.name, score, draft, q, ctx);
     const hasFigures = isAboutFigures(draft);
     const { uses, words = [] } = score;
     const isLoose = score.loose && !hasFigures && !stopped;
-    const own = account(question, { uses, words, ...(isLoose ? { loose: true } : {}) });
+    const own = account(q, { uses, words, ...(isLoose ? { loose: true } : {}) });
     // An answer, and a question back, would hide that something was not understood. So would a
     // refusal that speaks of a measure: "Shell's production in December" is not only missing
     // because December is. A refusal about nothing but a subject does not.

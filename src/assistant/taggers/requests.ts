@@ -1,5 +1,6 @@
 import type { Token } from '../contract.ts';
 import { politeWords } from '../lexicon/words.ts';
+import { hasWord } from './span.ts';
 
 /**
  * Whether "share" is a request here and not a part of something: "please share the figures", "can
@@ -10,7 +11,8 @@ export function asksToShare(tokens: readonly Token[], at: number): boolean {
   if (word?.text !== 'share' || after?.text === 'of') return false;
   if (!before || /[,.;:?!]/.test(word.gap)) return true;
   if (/^(you|to|and|kindly)$/.test(before.text) || politeWords.has(before.text)) return true;
-  if (after?.text === 'with') return true;
+  // "Compare the flared share with the domestic share" asks for no favour.
+  if (after?.text === 'with') return !hasWord(tokens.slice(0, at), /^compar/);
   return /^(me|us)$/.test(after?.text ?? '');
 }
 
@@ -20,3 +22,14 @@ export function asksToShare(tokens: readonly Token[], at: number): boolean {
  */
 export const isPartOfWhole = (tokens: readonly Token[], at: number): boolean =>
   !asksToShare(tokens, at) && !tokens[at - 1]?.possessive;
+
+/**
+ * Whether the words after "share of" name the whole: "exports as a share of gas utilised", "what
+ * share of gas utilised is exported". Elsewhere they can name the part: "the share of gas utilised".
+ * `end` is the index after them.
+ */
+export const isOfWhole = (tokens: readonly Token[], at: number, end: number): boolean => {
+  const word = (index: number) => tokens[index]?.text ?? '';
+  const isAs = word(at - 1) === 'as' || (word(at - 2) === 'as' && /^(a|the)$/.test(word(at - 1)));
+  return word(at + 1) === 'of' && (isAs || /^(is|are|was|were)$/.test(word(end)));
+};

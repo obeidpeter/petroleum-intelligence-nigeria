@@ -7,15 +7,20 @@
 //   3. where names overlap, the longest stays; equally long ones mean that the words are ambiguous
 //   4. words around a name that belong to it as well: "crude oil produced"
 //   5. "oil excluding condensate" is crude oil
-//   6. what is left of names, such as "production" alone, stands for every measure it could mean
-//   7. "share of gas sold locally" is the derived share, not its two parts
+//   6. words further away decide between two names: "from the Central Bank figures", see apart.ts
+//   7. what is left of names, such as "production" alone, stands for every measure it could mean
+//   8. "share of gas sold locally" is the derived share, not its two parts
 import type { Context, MeasureValue, Question, Span, Tagger, Token } from '../../contract.ts';
-import { rootOf } from '../../lexicon/roots.ts';
+import { formulas } from '../../engine/parts.ts';
+import { namesQuantity, rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
-import { operationWords, smallWords, timeWords } from '../../lexicon/words.ts';
+import { smallWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
-import { range, spanOf } from '../span.ts';
+import { range, spanOf, tokensOf } from '../span.ts';
+import { unique } from '../../../shared/unique.ts';
+import { decideApart } from './apart.ts';
 import { excludingWords, includingWords, measureNames, type MeasureNames } from './names.ts';
+import { addPartsOfNames } from './parts.ts';
 import { findShares, shareWords } from './shares.ts';
 
 /** Words that were taken for one measure, or for several when the name does not decide. */
@@ -33,28 +38,32 @@ export interface Reading {
 
 const confidence = { name: 1, loose: 0.9, id: 0.4, part: 0.4 };
 
-const measures: Tagger = {
+const measureTagger: Tagger = {
   words: ['separately', 'respectively', 'individually', 'share', 'proportion', 'percentage'],
 
-  tag(question, context) {
-    const names = measureNames(context);
-    const words = new Words(question);
-    const found = [...fullNames(question, context, names), ...looseNames(words, names)];
+  tag(q, ctx) {
+    const names = measureNames(ctx);
+    const words = new Words(q);
+    const found = [...fullNames(q, ctx, names), ...looseNames(words, names)].filter(
+      // findShares() knows whether the words after "share of" are the part or the whole.
+      ({ tokens: [at = 0] }) => !shareWords.has(words.text(at)) || words.text(at + 1) !== 'of',
+    );
     let readings = chooseLongest(splitJointNames(found, words), names);
     readings = mergeNeighbours(
       readings.map((reading) => extend(reading, readings, words, names)),
       words,
     );
-    readings = joinInAndExclusions(readings, words, context);
-    readings = findShares(addPartsOfNames(readings, words, names), words, context);
-    return readings.map((reading) => toSpan(question, reading));
+    readings = joinInAndExclusions(readings, words, ctx);
+    readings = decideApart(readings, words, names, q, ctx);
+    readings = findShares(addPartsOfNames(readings, words, names), words, ctx);
+    return readings.map((reading) => toSpan(q, reading));
   },
 };
-export default measures;
+export default measureTagger;
 
-function toSpan(question: Question, { ids, tokens, by }: Reading): Span<'measure'> {
+function toSpan(q: Question, { ids, tokens, by }: Reading): Span<'measure'> {
   const value: MeasureValue = { ids, ...(by === 'part' ? { partial: true } : {}) };
-  return spanOf(question, 'measure', tokens, value, { confidence: confidence[by] });
+  return spanOf(q, 'measure', tokens, value, { confidence: confidence[by] });
 }
 
 /** The words of a question by what they are to a measure. */
@@ -75,6 +84,15 @@ export class Words {
   }
 
   text = (index: number): string => this.tokens[index]?.text ?? '';
+
+  /** What a figure is about, or could be. */
+  isProduct = (index: number): boolean =>
+    /^(crude|oil|condensate|gas|petrol|diesel|fuel|lpg|aviation|kerosene|[cl]ng|ngl|bitumen|electricity)$/.test(
+      this.text(index),
+    );
+
+  /** What is measured about it: "production", "price". */
+  isQuantity = (index: number): boolean => namesQuantity(this.text(index));
 
   /** "Is" and "was": what follows says something about what stands before. */
   isVerb = (index: number): boolean => /^(is|are|was|were)$/.test(this.text(index));
@@ -98,12 +116,12 @@ const comparingWords = new Set(['most', 'least', 'more', 'less', 'highest', 'low
 
 // ---------- Names ----------
 
-function fullNames(question: Question, { lexicon }: Context, names: MeasureNames): Reading[] {
+function fullNames(q: Question, { lexicon }: Context, names: MeasureNames): Reading[] {
   const matches = lexicon
-    .find(question, ['measure'])
+    .find(q, ['measure'])
     .filter(({ start, end }) =>
       range(start, end).every(
-        (at) => question.tokens[at]?.text !== 'share' || isPartOfWhole(question.tokens, at),
+        (at) => q.tokens[at]?.text !== 'share' || isPartOfWhole(q.tokens, at),
       ),
     );
   const readings = matches.map(({ start, end, entries }): Reading => {
@@ -116,7 +134,7 @@ function fullNames(question: Question, { lexicon }: Context, names: MeasureNames
       by: byId ? 'id' : 'name',
     };
   });
-  question.tokens.forEach(({ text }, index) => {
+  q.tokens.forEach(({ text }, index) => {
     const ids = names.bare.get(text);
     const known = readings.find(({ tokens }) => tokens.length === 1 && tokens[0] === index);
     if (!ids || known?.by === 'name') return;
@@ -132,12 +150,14 @@ function looseNames(words: Words, names: MeasureNames): Reading[] {
   const readings: Reading[] = [];
   words.tokens.forEach((_, start) => {
     const root = words.roots[start] as string;
+    // "What share of gas production was associated gas" names the whole, and then the part.
+    const isShare = range(0, start).some((at) => shareWords.has(words.text(at)));
     for (const name of names.loose.get(root) ?? []) {
       const missing = new Set(name.roots);
       missing.delete(root);
       const tokens = [start];
       for (let at = start + 1; missing.size && at < words.tokens.length; at++) {
-        if (words.startsSentence(at)) break;
+        if (words.startsSentence(at) || (isShare && words.isVerb(at))) break;
         const phrase = phrases.get(at);
         if (phrase) {
           if (missing.delete('domestic')) tokens.push(...range(at, at + phrase));
@@ -174,22 +194,25 @@ const splittingWords = new Set(['separately', 'respectively', 'individually']);
  */
 function splitJointNames(readings: Reading[], words: Words): Reading[] {
   const splitter = words.tokens.findIndex((token) => splittingWords.has(token.text));
-  const result: Reading[] = [];
-  for (const reading of readings) {
-    const [first = 0, last = 0] = [reading.tokens[0], reading.tokens.at(-1)];
-    const middle = reading.tokens.find((at) => words.text(at) === 'and');
-    const isSplit = splitter >= 0 || words.text(first - 1) === 'between';
-    const named = (start: number, end: number) =>
-      readings.find(
-        (item) => item.by === 'name' && item.tokens[0] === start && item.tokens.at(-1) === end,
+  const named = readings
+    .filter(({ by }) => by === 'name')
+    .sort((a, b) => b.tokens.length - a.tokens.length);
+  return readings.filter(({ tokens }) => {
+    const middle = tokens.find((at) => words.text(at) === 'and') as number;
+    // "Crude oil and condensate" has the name "oil and condensate" in it, and that is split as well.
+    const left = named.find((item) => item.tokens.at(-1) === middle - 1);
+    const right = named.find((item) => item.tokens[0] === middle + 1);
+    if (!left || !right || left.ids.join() === right.ids.join()) return true;
+    const [start = 0] = left.tokens;
+    // "Between oil and condensate and crude oil" has its two sides already.
+    if (splitter < 0)
+      return (
+        words.text(start - 1) !== 'between' || words.text((tokens.at(-1) as number) + 1) === 'and'
       );
-    const [left, right] =
-      isSplit && middle !== undefined ? [named(first, middle - 1), named(middle + 1, last)] : [];
-    if (!left || !right || left.ids.join() === right.ids.join()) result.push(reading);
-    else if (splitter > last) right.tokens.push(splitter);
-    else if (splitter >= 0) left.tokens.unshift(splitter);
-  }
-  return result;
+    if (splitter > middle) right.tokens = unique([...right.tokens, splitter]);
+    else if (splitter < start) left.tokens.unshift(splitter);
+    return false;
+  });
 }
 
 /**
@@ -215,8 +238,15 @@ function chooseLongest(readings: Reading[], names: MeasureNames): Reading[] {
       rival.tokens.length === reading.tokens.length &&
       !reading.ids.some((id) => rival.ids.includes(id))
     ) {
-      rival.ids = names.sort([...rival.ids, ...reading.ids]);
-      rival.tokens = [...new Set([...rival.tokens, ...reading.tokens])].sort((a, b) => a - b);
+      // What is used in the country is used by the country: "domestic petrol consumption".
+      rival.ids = names
+        .sort([...rival.ids, ...reading.ids])
+        .filter(
+          (id, _, all) =>
+            !id.endsWith('supply-domestic') ||
+            !all.includes(id.replace('supply-domestic', 'consumption')),
+        );
+      rival.tokens = unique([...rival.tokens, ...reading.tokens]).sort((a, b) => a - b);
     }
   }
   return chosen;
@@ -234,7 +264,7 @@ function extend(
   const [id, ...others] = reading.ids;
   const vocabulary = names.vocabulary.get(id ?? '');
   if (!vocabulary || others.length) return reading;
-  const taken = new Set(all.flatMap((item) => item.tokens));
+  const taken = new Set(tokensOf(all));
   const isShare = reading.tokens.some((at) => shareWords.has(words.text(at)));
   const added: number[] = [];
   const walk = (from: number, step: 1 | -1) => {
@@ -283,14 +313,8 @@ function mergeNeighbours(readings: Reading[], words: Words): Reading[] {
  * Follows from the formula of a derived measure: condensate is the combined figure minus crude.
  * "Crude oil minus condensate" takes a part from another part, which is a calculation of its own.
  */
-function joinInAndExclusions(
-  readings: readonly Reading[],
-  words: Words,
-  { measures }: Context,
-): Reading[] {
-  const formulas = [...measures.values()].flatMap(({ measure: { id, formula } }) =>
-    formula?.kind === 'difference' ? [{ whole: formula.from, parts: [formula.minus, id] }] : [],
-  );
+function joinInAndExclusions(readings: readonly Reading[], words: Words, ctx: Context): Reading[] {
+  const made = formulas(ctx);
   const result: Reading[] = [];
   for (const reading of readings) {
     const before = result.at(-1);
@@ -301,12 +325,22 @@ function joinInAndExclusions(
       (at) =>
         !isNot(at) && (excludingWords.has(words.text(at)) || includingWords.has(words.text(at))),
     );
+    // "Compare crude with condensate" names two things.
+    const isCompared =
+      cue !== undefined &&
+      words.text(cue) === 'with' &&
+      range(0, cue).some((at) => /^compar/.test(words.text(at)) && words.sameSentence(at, cue));
+    // "June crude without May crude" leaves out a month and no product.
     const isJoined =
-      cue !== undefined && between.every((at) => at === cue || words.isPassable(at) || isNot(at));
+      cue !== undefined &&
+      !isCompared &&
+      between.every(
+        (at) => at === cue || isNot(at) || (words.isPassable(at) && words.text(at) !== 'may'),
+      );
     const [id, other] = [before?.ids.join(), reading.ids.join()];
     const meant = !isJoined
       ? undefined
-      : formulas.flatMap(({ whole, parts }) => {
+      : made.flatMap(({ whole, parts }) => {
           if (id !== whole && !parts.includes(id ?? '')) return [];
           if (other === undefined || !parts.includes(other)) return [];
           if (words.text(cue) === 'minus' && id !== whole) return [];
@@ -321,55 +355,4 @@ function joinInAndExclusions(
     } else result.push(reading);
   }
   return result;
-}
-
-// ---------- Parts of names ----------
-
-/**
- * "Export the figure for June" and "which one should I use" say what the visitor wants to do. No gas
- * is exported or used there.
- */
-const isRequest = (words: Words, index: number): boolean =>
-  ['export', 'use'].includes(words.text(index)) && (index === 0 || words.text(index - 1) === 'i');
-
-/**
- * Words that occur in names of measures and were not used yet: "production" alone, or "petrol". They
- * stand for every measure with that word, so that the visitor can be asked which one is meant. A
- * bare product next to such a word belongs to it: "cooking gas" is not gas production.
- */
-function addPartsOfNames(
-  readings: readonly Reading[],
-  words: Words,
-  names: MeasureNames,
-): Reading[] {
-  const isBare = (reading: Reading) => reading.bare && reading.tokens.length === 1;
-  // An id that nothing was added to, such as "domestic", is a part of a name like any other.
-  const named = readings.filter((reading) => reading.by !== 'id');
-  const taken = new Set(
-    named.filter((reading) => !isBare(reading)).flatMap((reading) => reading.tokens),
-  );
-  const bare = new Set(named.filter(isBare).flatMap((reading) => reading.tokens));
-  const parts: Reading[] = [];
-  words.tokens.forEach(({ text }, index) => {
-    const isOrdinary = [smallWords, operationWords, timeWords].some((list) => list.has(text));
-    if (taken.has(index) || isOrdinary || isRequest(words, index)) return;
-    const root = words.roots[index] as string;
-    const ids = names.offered.get(root);
-    if (!ids) return;
-    const before = parts.at(-1);
-    const both =
-      before?.tokens.at(-1) === index - 1 ? ids.filter((id) => before.ids.includes(id)) : [];
-    if (before && both.length) {
-      before.ids = both;
-      before.tokens.push(index);
-    } else parts.push({ ids: [...ids], tokens: [index], by: 'part' });
-  });
-  // A bare product without such a neighbour stays what it is.
-  const isAlone = ({ tokens }: Reading) => tokens.length === 1 && bare.has(tokens[0] as number);
-  const joined = parts.filter((part) => !isAlone(part));
-  const covered = new Set(joined.flatMap((part) => part.tokens));
-  return [
-    ...named.filter((reading) => !isBare(reading) || !covered.has(reading.tokens[0] as number)),
-    ...joined,
-  ];
 }

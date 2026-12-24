@@ -10,7 +10,12 @@
     "ship bunkering business",
     "crude oil trading",
     "petrochemical business",
-    "pipeline business"
+    "pipeline business",
+    "refinery business",
+    "gas processing plant business",
+    "oil trading business",
+    "small refinery",
+    "mini refinery"
   ],
   "reason": "The site has no step-by-step guide for this business. Only the routes on the business page are described.",
   "nearest": [

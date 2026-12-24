@@ -8,13 +8,14 @@ import type { Score, Span, SpanType, TaggedQuestion, Token } from '../contract.t
 import { otherNames } from '../lexicon/common-words.ts';
 import {
   linkingWords,
+  looseOperationWords,
   looseTimeWords,
   operationWords,
   politeWords,
   timeWords,
 } from '../lexicon/words.ts';
 import { hasOrdinaryCapitals, isInCapitals } from '../normalise/capitals.ts';
-import { surfaceOf } from '../taggers/span.ts';
+import { surfaceOf, tokensOf } from '../taggers/span.ts';
 import { findFiller } from './filler.ts';
 
 /** Why a word that was not used stops the answer. */
@@ -57,13 +58,13 @@ const mayOwn: readonly SpanType[] = ['period', 'place', 'entity', 'measure', 'to
 
 /** Works out what a question would lose if the intent with this score answered it. */
 export function account(
-  question: TaggedQuestion,
+  q: TaggedQuestion,
   { uses, words = [], loose }: Pick<Score, 'uses' | 'words' | 'loose'>,
 ): Account {
-  const { tokens, spans } = question;
+  const { tokens, spans } = q;
   const spansAt = byToken(spans);
   const usesAt = byToken(uses);
-  const used = new Set([...uses.flatMap((span) => span.tokens), ...words]);
+  const used = new Set([...tokensOf(uses), ...words]);
   /** What taggers found and the answer does not say. */
   const ignored = (index: number) =>
     spansAt(index).filter((span) => !span.optional && !span.transparent);
@@ -79,6 +80,7 @@ export function account(
     tokens,
     isOptional,
     isUsed: (index) => used.has(index),
+    isCalculated: ['measure', 'operation'].every((type) => uses.some((span) => span.type === type)),
     mayBeFiller: (token) =>
       (politeWords.has(token.text) || !isAcronym(token) || token.text === 'nigeria') &&
       (!token.possessive || /^(nigeria|country|nation)$/.test(token.text)),
@@ -111,7 +113,8 @@ export function account(
     if (isOptional(index)) return undefined;
     if (token.candidates?.some((word) => timeWords.has(word.toLowerCase()))) return 'time';
     if (timeWords.has(text)) return loose && looseTimeWords.has(text) ? null : 'time';
-    if (operationWords.has(text)) return 'operation';
+    if (operationWords.has(text))
+      return loose && looseOperationWords.has(text) ? null : 'operation';
     if (loose) return null;
     return spansAt(index).some((span) => span.transparent) ? 'dimension' : 'unknown';
   };
@@ -124,21 +127,21 @@ export function account(
       item.verdict = next.verdict;
   }
   return {
-    blocking: groups(judged.filter((item) => item.verdict)).map((items) => {
+    blocking: inGroups(judged.filter((item) => item.verdict)).map((items) => {
       const [first] = items.map((item) => item.token) as [Token];
       const last = items.at(-1)?.token.index ?? first.index;
       const own = tokens.slice(first.index, periodAfter(last)?.end ?? last + 1);
       const span = own.flatMap(({ index }) => spansAt(index)).find((item) => !item.optional);
       return {
         tokens: own,
-        surface: surfaceOf(question, own),
+        surface: surfaceOf(q, own),
         obstacle: items[0]?.verdict as Obstacle,
         ...(span ? { span } : {}),
       };
     }),
-    notUsed: groups(judged.filter((item) => item.verdict === null)).map((items) =>
+    notUsed: inGroups(judged.filter((item) => item.verdict === null)).map((items) =>
       surfaceOf(
-        question,
+        q,
         items.map((item) => item.token),
       ),
     ),
@@ -157,6 +160,8 @@ function byToken(spans: readonly Span[]): (index: number) => readonly Span[] {
   return (index) => found.get(index) ?? [];
 }
 
+const isPlainList = ({ value }: Span<'operation'>) => value.name === 'list' && !value.by;
+
 /** What stands in the way when nobody used these spans, which cover the same word. */
 function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
   if (own.some((span) => span.type === 'period' && span.value.form === 'unread')) return 'time';
@@ -167,12 +172,16 @@ function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
   const isOnly = (type: SpanType) =>
     loose ? own.some((span) => span.type === type) : own.every((span) => span.type === type);
   if (isOnly('period')) return 'time';
+  // "List the refineries" is answered without a list of its own. "By month" is not.
+  if (loose && own.every((span) => span.type === 'operation' && isPlainList(span))) return null;
   if (isOnly('operation')) return 'operation';
   return loose ? null : 'dimension';
 }
 
 /** Puts words together that stand side by side and were judged alike. */
-function groups<Item extends { token: Token; verdict: unknown }>(items: readonly Item[]): Item[][] {
+function inGroups<Item extends { token: Token; verdict: unknown }>(
+  items: readonly Item[],
+): Item[][] {
   const result: Item[][] = [];
   for (const item of items) {
     const group = result.at(-1);

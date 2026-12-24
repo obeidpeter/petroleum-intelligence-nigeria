@@ -2,25 +2,26 @@ import { formatPeriods } from '../../shared/periods.ts';
 import type { Calculation, Context, Coverage, SeriesView } from '../contract.ts';
 import { describeAbsence } from '../engine/index.ts';
 import { storedInputs } from './inputs.ts';
-import { listOf, upperFirst } from './words.ts';
+import { listOf, capital } from './words.ts';
+import { unique } from '../../shared/unique.ts';
 
 /**
  * How many of the figures asked for are published, which ones are not and why, and how final they
  * are. Worked out for each measure, because one can have a month that another does not have yet.
  */
-export function coverageOf(results: readonly Calculation[], context: Context): Coverage {
+export function coverageOf(results: readonly Calculation[], ctx: Context): Coverage {
   const asked = new Map<string, Set<string>>();
   for (const result of results)
     for (const id of result.measures)
       asked.set(id, new Set([...(asked.get(id) ?? []), ...result.asked]));
   const all = [...asked].flatMap(([id, months]) => {
-    const view = context.measures.get(id);
+    const view = ctx.measures.get(id);
     return view ? [{ view, asked: [...months].sort() }] : [];
   });
 
   const names = new Map<string, string[]>();
   for (const { view, asked: months } of all) {
-    const text = describe(view, months, all.length > 1, context);
+    const text = describe(view, months, all.length > 1, ctx);
     names.set(text, [...(names.get(text) ?? []), view.measure.name]);
   }
   const missing = all.flatMap(({ view, asked: months }) =>
@@ -34,7 +35,7 @@ export function coverageOf(results: readonly Calculation[], context: Context): C
       .join(' '),
     used: expected - missing.length,
     expected,
-    missing: [...new Set(missing)].sort(),
+    missing: unique(missing).sort(),
   };
 }
 
@@ -42,19 +43,19 @@ function describe(
   view: SeriesView,
   asked: readonly string[],
   isOneOfSeveral: boolean,
-  context: Context,
+  ctx: Context,
 ): string {
   const missing = asked.filter((month) => !view.points.has(month));
   return [
-    count(asked.length - missing.length, asked),
-    ...reasons(view, missing, context),
+    usedOf(asked.length - missing.length, asked),
+    ...reasons(view, missing, ctx),
     ...finality(view, asked, isOneOfSeveral),
   ]
     .filter(Boolean)
     .join(' ');
 }
 
-function count(used: number, asked: readonly string[]): string {
+function usedOf(used: number, asked: readonly string[]): string {
   const names = formatPeriods(asked);
   if (asked.length === 0) return 'No month was asked for.';
   if (asked.length === 1) return used ? `${names} is published.` : '';
@@ -87,13 +88,13 @@ function reasons(
 function finality(view: SeriesView, asked: readonly string[], isOneOfSeveral: boolean): string[] {
   const points = asked.flatMap((month) => view.points.get(month) ?? []);
   return (['provisional', 'revised'] as const).flatMap((status) => {
-    const months = points.filter((point) => point.status === status).map(({ month }) => month);
+    const months = points.filter((it) => it.status === status).map(({ month }) => month);
     if (!months.length) return [];
     const isPlural = months.length > 1 || (isOneOfSeveral && points.length === 1);
     const subject =
       months.length === points.length
         ? `The figure${isPlural ? 's are' : ' is'}`
-        : `${upperFirst(formatPeriods(months))} ${months.length > 1 ? 'are' : 'is'}`;
+        : `${capital(formatPeriods(months))} ${months.length > 1 ? 'are' : 'is'}`;
     return status === 'provisional'
       ? `${subject} provisional, so the source may still change ${isPlural ? 'them' : 'it'}.`
       : `${subject} revised from an earlier publication.`;

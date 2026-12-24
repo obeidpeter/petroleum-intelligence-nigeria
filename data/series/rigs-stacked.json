@@ -3,7 +3,7 @@
   "name": "Stacked rigs",
   "shortName": "Stacked rigs",
   "group": "Drilling",
-  "aliases": ["rigs in storage", "stacked rig count", "cold stacked rigs", "warm stacked rigs"],
+  "aliases": ["rigs in storage", "stacked rig count"],
   "unit": "rigs",
   "quantity": "count",
   "frequency": "monthly",

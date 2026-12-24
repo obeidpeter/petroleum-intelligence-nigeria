@@ -35,7 +35,7 @@ export const smallWords: ReadonlySet<string> = new Set([
     'is are was were be been being am do does did done have has had having can could would should',
     'may might must shall what which much many',
     'of for in on at to from with about as into and or also so then but',
-    'just only exactly really actually nigeria nigerian nigerians country nation national',
+    'just only exactly really actually still nigeria nigerian nigerians country nation national',
   ),
 ]);
 
@@ -75,20 +75,38 @@ export const looseTimeWords = set(
 
 export const timeWords: ReadonlySet<string> = new Set([...clearTimeWords, ...looseTimeWords]);
 
-/**
- * Words that ask for a calculation or a comparison. One that no tagger used stops every answer about
- * figures. The operations tagger has its own, longer list of what it understands.
- */
-export const operationWords = set(
-  'average mean median mode total sum add cumulative aggregate combine highest lowest higher lower',
-  'high low maximum minimum peak record top bottom best worst most least biggest smallest largest',
-  'greatest rank ranking compare compared comparison versus than against difference gap delta change',
-  'changed changes rise rises rose risen fall falls fell fallen increase increased decrease',
-  'decreased grow grew grown growth drop dropped decline declined up down trend trends chart graph',
-  'plot share proportion percent percentage ratio fraction deviation variance variation volatility',
-  'correlation correlate regression percentile quartile range double doubled halve exceed exceeded',
-  'above below under over more less fewer stable steady flat recover recovered index',
+/** Words that always ask for a calculation. One that nobody used stops every answer. */
+const clearOperationWords = set(
+  'average mean median total sum cumulative aggregate highest lowest higher lower biggest smallest',
+  'largest greatest ranking compare compared comparison versus difference trend trends proportion',
+  'ratio deviation variance variation volatility correlation correlate regression percentile',
+  'quartile double doubled halve exceed exceeded',
 );
+
+/**
+ * Words that ask for a calculation only in some places: "the minimum distance between stations",
+ * "top up a cylinder", "peak shaving", "a 0.5 percent levy". The operations tagger looks at the
+ * words around them. One that it left alone stops every answer with a figure, but no loose reply.
+ */
+export const looseOperationWords = set(
+  'mode add combine high low maximum minimum peak record top bottom best worst most least rank than',
+  'against gap delta change changed changes rise rises rose risen fall falls fell fallen increase',
+  'increased decrease decreased grow grew grown growth drop dropped decline declined up down chart',
+  'graph plot share percent percentage fraction range above below under over more less fewer stable',
+  'steady flat recover recovered index',
+);
+
+/** Words for a figure that goes up, and for one that goes down. For lists such as "in|on|at". */
+export const rise =
+  'rise|rises|rose|risen|increase|increases|increased|grow|grows|grew|grown|growth|climb|climbed|jump|jumped|surge|surged|spike|spiked|improve|improved|gain|gained';
+export const fall =
+  'fall|falls|fell|fallen|drop|drops|dropped|decrease|decreases|decreased|decline|declines|declined|reduce|reduced|reduction|shrink|shrank|shrunk|dip|dipped|slump|slumped|crash|crashed|plunged';
+
+/** The operations tagger has its own, longer list of what it understands. */
+export const operationWords: ReadonlySet<string> = new Set([
+  ...clearOperationWords,
+  ...looseOperationWords,
+]);
 
 /** Words that say how final a figure is. Every answer with a figure states its status. */
 export const statusWords = set(

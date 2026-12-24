@@ -1,6 +1,6 @@
 import type { Context } from '../../contract.ts';
-import { isPartOfWhole } from '../requests.ts';
-import { range } from '../span.ts';
+import { isOfWhole, isPartOfWhole } from '../requests.ts';
+import { range, tokensOf } from '../span.ts';
 import type { Reading, Words } from './index.ts';
 
 /** "Shares" is missing, because it means stocks. */
@@ -65,20 +65,25 @@ export function findShares(readings: Reading[], words: Words, { measures }: Cont
       reading.by !== 'part' &&
       reading.ids.length === 1 &&
       // "What percentage of domestic gas is produced" is a share of it, not its own share.
-      !(hasOf && words.isVerb((reading.tokens.at(-1) as number) + 1));
+      !isOfWhole(words.tokens, at, (reading.tokens.at(-1) as number) + 1);
+    // "The share of domestic gas sales in gas utilised" is not that in all gas.
+    const isInOther = (whole: string) =>
+      own.some((reading) => {
+        const [start = 0] = reading.tokens;
+        return start > at && words.text(start - 1) === 'in' && !names(reading, whole);
+      });
     const one = [isNextTo.before ? before : undefined, isNextTo.after ? after : undefined].flatMap(
       (part) =>
         shares
-          .filter((share) => isClear(part) && names(part, share.part))
+          .filter(
+            (share) =>
+              isClear(part) && names(part, share.part) && !(hasOf && isInOther(share.whole)),
+          )
           .map(({ id }) => ({ id, readings: [part as Reading] })),
     );
     const found = both[0] ?? one[0];
     if (!found) return;
-    const tokens = [
-      at,
-      ...(hasOf ? [at + 1] : []),
-      ...found.readings.flatMap((item) => item.tokens),
-    ];
+    const tokens = [at, ...(hasOf ? [at + 1] : []), ...tokensOf(found.readings)];
     result = [
       ...result.filter((reading) => !found.readings.includes(reading)),
       { ids: [found.id], tokens: tokens.sort((a, b) => a - b), by: 'loose' as const },

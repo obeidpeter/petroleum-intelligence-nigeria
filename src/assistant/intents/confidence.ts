@@ -1,14 +1,13 @@
-/** The steps for Score.score, so that intents written by different people can be compared. */
-export const confidence = {
-  /** The question names everything that this intent needs, in its own words. */
-  certain: 0.9,
-  /** The question fits, and one part of it was filled in, such as the latest month. */
-  likely: 0.7,
-  /** The question could be meant like this. */
-  possible: 0.5,
-  /** Only if nobody else wants it, such as a question back. */
-  weak: 0.3,
-} as const;
+// The steps for Score.score, so that intents written by different people can be compared.
+
+/** The question names everything that this intent needs, in its own words. */
+export const certain = 0.9;
+/** The question fits, and one part of it was filled in, such as the latest month. */
+export const likely = 0.7;
+/** The question could be meant like this. */
+export const possible = 0.5;
+/** Only if nobody else wants it, such as a question back. */
+export const weak = 0.3;
 
 /** Scores below this are ignored. */
 export const floor = 0.2;

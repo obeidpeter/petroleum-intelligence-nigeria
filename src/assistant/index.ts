@@ -1,6 +1,7 @@
 import type { SiteData } from '../shared/types.ts';
 import type { AskResponse, Role } from './contract.ts';
 import { contextFor, trace } from './pipeline.ts';
+import { noQuery } from './respond/blocks.ts';
 
 export interface AnswerOptions {
   /** Today, as YYYY-MM-DD. */
@@ -29,7 +30,7 @@ export function answer(
       kind: 'not_covered',
       title: 'That question could not be answered',
       interpretation: 'Something went wrong on this site, not in your question.',
-      query: { intent: 'none', operation: 'none', measures: [], periods: [], entities: [] },
+      query: noQuery,
       blocks: [],
       citations: [],
       links: [],

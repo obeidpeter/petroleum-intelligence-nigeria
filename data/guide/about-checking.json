@@ -3,6 +3,7 @@
   "guide": "about",
   "order": 4,
   "title": "How figures are checked",
+  "aliases": ["accuracy of the figures"],
   "summary": "Figures come from the publisher’s own file, are compared with its totals, and pass automatic checks.",
   "paragraphs": [
     {
