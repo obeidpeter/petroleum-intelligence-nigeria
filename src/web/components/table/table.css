@@ -150,6 +150,9 @@
     display: inline-block;
     margin-right: var(--s4);
   }
+  .table-brief tbody td .table-below {
+    margin-top: 2px;
+  }
   .table-brief td::before {
     content: none;
   }

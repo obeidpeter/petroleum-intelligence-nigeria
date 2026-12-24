@@ -1,5 +1,5 @@
 import type { GalleryEntry } from '../../gallery/entry.ts';
-import { factsheet, nuprcGas, nuprcOil, oil } from '../../gallery/examples.ts';
+import { factsheet, nuprcGas, nuprcOil, oil, rigs } from '../../gallery/examples.ts';
 import { formatNumber } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { YearCoverage } from '../average/average.tsx';
@@ -7,7 +7,11 @@ import { SourceLink } from '../source/source.tsx';
 import { sourceKinds, sourceUses } from '../../lib/labels.ts';
 import { StatusWord } from '../status/status.tsx';
 import { SiteLink } from '../link/site-link.tsx';
+import { MonthsStrip } from '../months/months.tsx';
+import { YearScale } from '../year-scale/year-scale.tsx';
 import { Table } from './table.tsx';
+
+const calendar = { from: '2024-01', to: '2026-12' };
 
 interface Year {
   year: string;
@@ -173,6 +177,32 @@ export default {
             },
             { head: 'Kind', small: true, oneLine: true, cell: ({ kind }) => sourceKinds[kind] },
             { head: 'Use', small: true, oneLine: true, cell: ({ use }) => sourceUses[use].label },
+          ]}
+        />
+      ),
+    },
+    {
+      name: 'Years in the head, above the months of each row',
+      content: (
+        <Table
+          caption="Months on record"
+          phones="brief"
+          rows={[
+            { id: 'combined', name: 'Oil and condensate', months: oil },
+            { id: 'rigs-active', name: 'Active rigs', months: rigs },
+          ]}
+          rowId={({ id }) => id}
+          columns={[
+            {
+              head: 'Measure',
+              cell: ({ id, name }) => <SiteLink to={`catalogue/${id}`}>{name}</SiteLink>,
+            },
+            {
+              head: 'Months on record',
+              headAs: <YearScale {...calendar} />,
+              cell: ({ months }) => <MonthsStrip months={months} {...calendar} />,
+              below: ({ months }) => `${months.length} months`,
+            },
           ]}
         />
       ),
