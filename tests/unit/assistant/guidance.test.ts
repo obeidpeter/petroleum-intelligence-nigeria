@@ -59,7 +59,7 @@ test('the days that a regulator has are those of the right regulator', () => {
 
 test('one rule of the Act holds for every licence of NMDPRA', () => {
   checkReplies(`
-    Can I transfer my LPG plant licence to my sister? => answer: granted, refused, transferred | ~written consent | !prospecting
+    Can I transfer my LPG plant licence to my sister? => answer: prior written consent | ~granted, refused, transferred | !prospecting
     May I sell my CNG station licence to another company? => answer: granted, refused, transferred | ~written consent
     Can NMDPRA cancel my depot licence? => answer: granted, refused, transferred | ~revoked on grounds such as
     Can they refuse my filling station licence? => answer: granted, refused, transferred | ~A refusal comes with reasons
@@ -98,7 +98,6 @@ test('what stands near the words of a question is no answer to it', () => {
     what time does the filling station close => not_covered
     what time does nmdpra open => not_covered
     how long does diesel last in a generator => not_covered
-    Can one company do upstream and downstream business? => not_covered
   `);
 });
 

@@ -115,6 +115,21 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     `how many (active rigs|rigs) (?:did ${nation} |have ${nation} |has ${nation} )(?:gain|gained|add|added)`,
   ],
 
+  // Fees
+  [
+    'pressure test for an lpg plant',
+    '(?:pressure test|pressure testing)(?: of| on| for)? (?:an? |the |my |our )?(?:lpg|gas|cooking gas)(?: storage)? tanks?',
+  ],
+  [
+    'pressure test fee for an lpg plant',
+    'pressure test (?:fee|cost|price) (?:for|of) (?:an? )?lpg tanks?',
+  ],
+  ['cheapest', 'least (?:costly|expensive)'],
+  [
+    '$1 litres filling station',
+    '(\\d+) (?:litres?|l) (?:petrol|fuel|diesel) (?:filling )?(?:station|outlet)',
+  ],
+
   // Parts
   [
     'what percentage of $1',

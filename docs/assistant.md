@@ -74,6 +74,8 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Shares, derived measures and other units                            | `intents/share/`                                              | 70       |
 | Comparison of months, change and trend                              | `intents/change/`                                             | 67       |
 | Several months of one measure: list, highest, ranks, average, total | `intents/calculation/`                                        | 65       |
+| Fees worked out for the size or the sum in the question             | `intents/worked/`                                             | 61       |
+| Questions in everyday words that one sentence of the site answers   | `intents/known/`                                              | 60       |
 | One figure                                                          | `intents/figure/`                                             | 50       |
 | Regulators, agencies and companies                                  | `intents/regulators/`                                         | 48       |
 | The site itself, its data and its limits                            | `intents/site/`                                               | 46       |
@@ -82,7 +84,8 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Business routes: penalties, conditions, "can I"                     | `intents/rules/`                                              | 43       |
 | Business routes: how to start, permits, how long they last, steps   | `intents/routes/`                                             | 42       |
 | Business routes: official fees, cost to start, quotes               | `intents/fees/`                                               | 41       |
-| Guide, calendar, blocks and tables                                  | `intents/content/`                                            | 35       |
+| The calendar and the state of the licensing round                   | `intents/calendar/`                                           | 36       |
+| Guide, blocks and tables, and events by the words of their text     | `intents/content/`                                            | 35       |
 | Glossary                                                            | `intents/glossary/`                                           | 30       |
 | Business routes: any other sentence that has the words              | `intents/wording/`                                            | 25       |
 | Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |

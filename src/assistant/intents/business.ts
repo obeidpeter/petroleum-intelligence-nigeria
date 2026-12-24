@@ -30,14 +30,20 @@ type Cite = NonNullable<Draft['cites']>[number];
 
 // ---------- Patterns over several words ----------
 
-/** The indexes of the words that a pattern matches. The words are joined by single spaces. */
-export function wordsLike({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: string): number[] {
+/** The words joined by single spaces, and where each one starts. */
+const joined = oncePer((tokens: TaggedQuestion['tokens']) => {
   let text = ' ';
   const starts = tokens.map((token) => {
     const start = text.length;
     text += `${token.text} `;
     return start;
   });
+  return { text, starts };
+});
+
+/** The indexes of the words that a pattern matches. The words are joined by single spaces. */
+export function wordsLike({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: string): number[] {
+  const { text, starts } = joined(tokens);
   return [...text.matchAll(compiled(pattern))].flatMap((match) =>
     indexesOf(
       tokens.filter((_, index) => {
@@ -78,8 +84,8 @@ export const quantitiesIn = (q: TaggedQuestion): Quantity[] =>
     };
   });
 
-export const has = (q: Pick<TaggedQuestion, 'tokens'>, pattern: string): boolean =>
-  wordsLike(q, pattern).length > 0;
+export const has = ({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: string): boolean =>
+  joined(tokens).text.search(compiled(pattern)) >= 0;
 
 // ---------- Words with the same meaning ----------
 
@@ -106,7 +112,7 @@ const meanings = [
   'near close distance far',
   'staff worker employee attendant',
   'train course',
-  'register registration',
+  'register registration incorporation incorporate',
   'dispense measure short',
   'gas lpg cooking',
   'cylinder bottle',
@@ -328,7 +334,7 @@ export const yearly = 'every year|yearly|annual(ly)?|each year|comes? back';
 /** "How much gas does a plant sell" asks for a quantity, and not for money. */
 const quantityAsked =
   'how much (cooking )?(gas|lpg|cng|petrol|diesel|fuel|oil|land|storage) (does|do|did|can|could|will|may|should|must)';
-export const asksForAmount = ({ q }: Business): boolean =>
+export const asksForAmount = ({ q }: Pick<Business, 'q'>): boolean =>
   (spansOf(q, 'question').some(({ value }) => /^how-much/.test(value.word)) &&
     !has(q, quantityAsked)) ||
   has(q, moneyWords);
@@ -431,7 +437,11 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   if (topics.some((id) => otherTopics.test(id) && !(isValidity && id === 'permit-timelines')))
     return undefined;
   // A figure for a month is never about a route.
-  if (spansOf(q, 'period').some(({ value }) => value.form !== 'latest' && !isLoose(value)))
+  const isGuide = has(q, '2023 (\\w+ ){0,2}guide|guide (\\w+ ){0,2}2023');
+  if (
+    !isGuide &&
+    spansOf(q, 'period').some(({ value }) => value.form !== 'latest' && !isLoose(value))
+  )
     return undefined;
   const places = spansOf(q, 'place');
   if (places.some(({ value }) => value.kind === 'country' && value.id !== 'nigeria'))

@@ -1,6 +1,7 @@
 // Finds the sentences of the business routes that answer a question about a rule, a penalty or a
 // condition: "can I lease the equipment", "how far from a school". Nothing is made up here: the
 // reply is what the route says, with the sentences around it that limit it.
+import { byId } from '../../../shared/by-id.ts';
 import { oncePer } from '../../../shared/once.ts';
 import type { SiteData } from '../../../shared/types.ts';
 import type { Draft } from '../../contract.ts';
@@ -14,7 +15,7 @@ export interface Passage {
   /** The title of the permit or step, or what else it is. */
   part: string;
   kind: 'permit' | 'step' | 'cost' | 'risk';
-  /** Who gives the permit. */
+  /** Who gives the permit, or charges the fee. */
   authority?: string;
   sentences: readonly { text: string; concepts: ReadonlySet<string> }[];
   /** Those of the sentences and of the title. */
@@ -59,9 +60,16 @@ const library = oncePer((data: SiteData): Library => {
         authority,
       })),
       ...route.steps.map(({ title, text }) => make('step', title, text)),
-      ...route.costs.flatMap(({ id, label, note }) =>
-        note ? { ...make('cost', label, note), concepts: read(`${id} ${label} ${note}`) } : [],
-      ),
+      ...route.costs.flatMap(({ id, label, note, fee }) => {
+        const authority = fee && byId(data.fees, fee.table)?.authority;
+        return note
+          ? {
+              ...make('cost', label, note),
+              concepts: read(`${id} ${label} ${note}`),
+              ...(authority ? { authority } : {}),
+            }
+          : [];
+      }),
       make('cost', 'Costs', route.costNote),
       ...(route.workingCapitalBasis
         ? [make('cost', 'Working capital', route.workingCapitalBasis)]
