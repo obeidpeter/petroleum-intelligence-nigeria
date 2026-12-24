@@ -517,6 +517,7 @@
       "text": "NCDMB calls this certificate one of the main requirements for taking part in contracting in the industry. The category for this work is Quality Control Inspection and Testing, and it asks for an ISO 9001:2015 certificate whose scope covers the tests. The equipment must be owned by the applicant: leased or borrowed equipment does not count. The service permit must cover the same work and have at least two months left. The company must apply itself: NCDMB does not accept applications made by agents. It asks for audited accounts, a tax clearance certificate, an NSITF certificate that matches the number of staff, and proof of payment for the equipment. The guidance notes give 15 working days for a complete application, and the service charter gives 30. Renewal can start 30 days before the certificate ends.",
       "order": 6,
       "validity": "One year",
+      "dates": ["nigerian-content-equipment-certificate-renewal"],
       "apply": "https://nogicjqs.gov.ng/",
       "fee": {
         "table": "ncdmb-sla-2026",

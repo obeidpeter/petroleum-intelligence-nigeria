@@ -1,0 +1,23 @@
+{
+  "id": "nigerian-content-equipment-certificate-renewal",
+  "title": "Nigerian Content Equipment Certificate: apply for renewal",
+  "kind": "filing",
+  "deadline": "before",
+  "rule": "In the last 30 days before the certificate ends",
+  "appliesTo": "Holders of a Nigerian Content Equipment Certificate (NCEC)",
+  "guide": ["pia-nigerian-content"],
+  "task": "renew",
+  "certainty": "confirmed",
+  "text": "The certificate holds for two years for manufacturing, for fabrication and construction, and for construction with moveable equipment. It holds for one year in the other five categories. NCDMB lets a company start the renewal 30 days before the end. The service permit from NUPRC or NMDPRA that goes with the application should still hold for two months, so renew the permit first. NCDMB plans 15 working days for a complete application in its guidance notes, and 30 working days in its service level agreement.",
+  "cites": [
+    {
+      "source": "ncdmb-equipment-certificate",
+      "locator": "Guidance notes, sections 2.0 and 5.0, the notes on the NUPRC permit for each category, and FAQ 17"
+    },
+    {
+      "source": "ncdmb-sla-2026",
+      "locator": "Item 15"
+    }
+  ],
+  "reviewedOn": "2026-12-24"
+}
