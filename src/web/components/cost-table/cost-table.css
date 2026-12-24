@@ -95,6 +95,10 @@
     padding-left: 14px;
   }
 }
+/* The whole row comes into view, with the line of the amount that stands above the place. */
+.cost-table tr :target {
+  scroll-margin-top: 2.5rem;
+}
 @supports selector(:has(a)) {
   .cost-table tr:has(:target) {
     background: var(--here-wash);
