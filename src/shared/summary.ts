@@ -12,7 +12,8 @@ import {
   monthsBetween,
 } from './periods.ts';
 import { hasFigure, type FigureMonth, type ShownMeasure, type ShownMonth } from './shown.ts';
-import { amountsInWords } from './words.ts';
+import { amountsInWords, explainUnit } from './words.ts';
+import { formatQuantity } from './format.ts';
 
 export interface Extreme {
   value: number;
@@ -132,13 +133,18 @@ export const describeNote = ({ periods, text }: MonthNote): string =>
 
 /**
  * What a line shows, for the sentence beside a chart: "Every month from August to November 2026 was
- * above the same month a year earlier. The lowest month was March 2024, with 1.44 million barrels a
- * day, and the highest was January 2025, with 1.74 million barrels a day."
+ * above the same month a year earlier. The lowest month was March 2024, with 1,438.13 kb/d, and the
+ * highest was January 2025, with 1,737.48 kb/d."
  */
 export function describeCourse(course: Course): string {
   const { measure, newest, lowest, highest } = course;
   if (!newest || !lowest || !highest) return 'No month has a figure.';
-  const [low = '', high = ''] = amountsInWords([lowest.value, highest.value], measure);
+  // A figure with a short unit is written as in the table and the chart beside the sentence, so that
+  // a reader finds it there. Rigs and dollars need no other words.
+  const ends = [lowest.value, highest.value];
+  const [low = '', high = ''] = explainUnit(measure)
+    ? ends.map((value) => formatQuantity(value, measure.unit, measure.digits))
+    : amountsInWords(ends, measure);
   if (lowest.value === highest.value)
     return lowest.periods.length > 1
       ? `Every month has the same figure, ${low}.`

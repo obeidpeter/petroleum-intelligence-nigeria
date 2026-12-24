@@ -33,12 +33,17 @@ interface Props {
   queryWith: (part: Partial<ExplorerValues>) => Query;
 }
 
-/** One month against another one, then all months as a chart or as a table. */
+/**
+ * The chart, then one month against another one. When the reader wants a table, or when there is
+ * nothing to draw, the comparison comes first, because it is what the first screen has room for.
+ */
 export function Figures(props: Props) {
-  const { title, measures, figures, range, compared, values, change, queryWith } = props;
+  const { title, measures, figures, range, compared, values, queryWith } = props;
   const { month, against, rows, lines } = compared;
+  const isDrawn = hasSomething(figures) && values.view === 'chart';
   return (
     <>
+      {isDrawn && <Drawing {...props} />}
       <Comparison
         rows={rows}
         month={month}
@@ -49,40 +54,45 @@ export function Figures(props: Props) {
       />
       <NewestOfEach {...props} />
       <NotesOnMonths measures={measures} months={[month, ...(against ? [against] : [])]} />
-      {!hasSomething(figures) ? (
-        <NothingToShow {...props} />
-      ) : values.view === 'table' ? (
+      {isDrawn && (
+        <ul class="explore-course" role="list">
+          {measures.map((measure, index) => (
+            <li key={measure.id}>
+              <LineKey line={lines[index] ?? 1} />
+              <b>{measure.shortName}.</b> {describeCourse(courseOf(measure, range))}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!hasSomething(figures) && <NothingToShow {...props} />}
+      {hasSomething(figures) && values.view === 'table' && (
         <MonthlyTable figures={figures} title={title} queryWith={queryWith} />
-      ) : (
-        <>
-          <div class="explore-chart">
-            <Chart
-              figures={figures}
-              label={title}
-              zero={Boolean(values.zero)}
-              onZero={(zero) => change({ zero: zero ? '1' : '' })}
-              month={month}
-              onMonth={(period) => change({ month: period })}
-              {...(against ? { compared: against } : {})}
-            />
-          </div>
-          <p class="explore-no-chart" data-without-script>
-            The chart needs JavaScript.{' '}
-            <SiteLink to="explore" query={queryWith({ view: 'table' })}>
-              The table has the same figures
-            </SiteLink>
-          </p>
-          <ul class="explore-course" role="list">
-            {measures.map((measure, index) => (
-              <li key={measure.id}>
-                <LineKey line={lines[index] ?? 1} />
-                <b>{measure.shortName}.</b> {describeCourse(courseOf(measure, range))}
-              </li>
-            ))}
-          </ul>
-        </>
       )}
     </>
+  );
+}
+
+/** A press on the chart chooses the month that the table below it compares. */
+function Drawing({ title, figures, compared, values, change, queryWith }: Props) {
+  const { month, against } = compared;
+  return (
+    <div class="explore-chart">
+      <Chart
+        figures={figures}
+        label={title}
+        zero={Boolean(values.zero)}
+        onZero={(zero) => change({ zero: zero ? '1' : '' })}
+        month={month}
+        onMonth={(period) => change({ month: period })}
+        {...(against ? { compared: against } : {})}
+      />
+      <p class="explore-no-chart" data-without-script>
+        The chart needs JavaScript.{' '}
+        <SiteLink to="explore" query={queryWith({ view: 'table' })}>
+          The table has the same figures
+        </SiteLink>
+      </p>
+    </div>
   );
 }
 

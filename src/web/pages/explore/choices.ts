@@ -10,6 +10,8 @@ export interface Choice {
   name: string;
   shortName: string;
   group: string;
+  /** Other words for it, in one text, for the field that finds a measure. */
+  words: string;
   /** What it means, in one sentence. */
   about: string;
   unit: string;
@@ -55,6 +57,7 @@ export const choicesOf = oncePer((site: Site): readonly Choice[] => {
     return [
       {
         ...{ id, name, shortName, group, unit, about: firstSentence(description) },
+        words: aliases.join(' '),
         ...{ first: first.period, last: last.period },
         ...(formula ? { from: [...new Set(seriesBehind(measure))] } : {}),
         terms: [entryFor([shortName, name, ...aliases]), entryFor([unit])].flat(),

@@ -12,6 +12,8 @@ interface Props {
   /** The measures, and how they are shown when it is not as published. */
   title: string;
   sources: readonly ChartSource[];
+  /** The day on which the page is read: YYYY-MM-DD. */
+  today: string;
   zero: boolean;
   compared?: string | undefined;
   /** The chosen measures. */
@@ -22,7 +24,8 @@ interface Props {
 }
 
 /** What is shown as a file, as an image, as a link and as a citation, and the full files. */
-export function TakeAway({ figures, title, sources, zero, compared, chosen, sizes, names }: Props) {
+export function TakeAway(props: Props) {
+  const { figures, title, sources, today, zero, compared, chosen, sizes, names } = props;
   const series = [...new Set(chosen.flatMap(({ id, from }) => from ?? [id]))];
   const isWorkedOut = chosen.some(({ from }) => from);
   return (
@@ -31,6 +34,7 @@ export function TakeAway({ figures, title, sources, zero, compared, chosen, size
         <ChartFiles
           figures={figures}
           title={title}
+          openedOn={today}
           sources={sources}
           zero={zero}
           {...(compared ? { compared } : {})}
@@ -40,7 +44,11 @@ export function TakeAway({ figures, title, sources, zero, compared, chosen, size
         </CopyButton>
       </div>
       <Fold summary="Cite these figures">
-        <Citation id="explore-citation" text={citeChart(figures, sources, title).join(' ')} />
+        <Citation
+          id="explore-citation"
+          text={citeChart(figures, sources, { title, openedOn: today }).join(' ')}
+          withAddress
+        />
       </Fold>
       <Fold summary="Full files, with every month on record">
         {isWorkedOut && (

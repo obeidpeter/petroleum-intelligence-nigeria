@@ -47,10 +47,33 @@ async function open(page: Page, query = '') {
   await page.goto(`/explore${query}`);
   await islandsAreReady(page);
 }
-/** On a phone the ways to show the figures fold behind one line. */
-async function openWays(page: Page) {
-  if (isPhone(page)) await page.getByRole('button', { name: /^Shown as / }).click();
+/** On a phone the months, and the ways to show the figures, fold behind one line each. */
+async function openMonths(page: Page) {
+  if (isPhone(page)) await page.locator('[aria-controls="explore-months"]').click();
 }
+async function openWays(page: Page) {
+  if (isPhone(page)) await page.locator('[aria-controls="explore-ways"]').click();
+}
+
+// ---------- The first screen ----------
+
+test('the chart stands on the first screen', async ({ page }) => {
+  const screens = isPhone(page)
+    ? [{ width: 390, height: 844 }]
+    : [
+        { width: 1440, height: 900 },
+        { width: 1024, height: 768 },
+        { width: 768, height: 1024 },
+      ];
+  for (const { width, height } of screens) {
+    await page.setViewportSize({ width, height });
+    await open(page);
+    const plot = await page.getByRole('slider').boundingBox();
+    // More than half of the plot is in view, and the newest figures above it.
+    expect((plot?.y ?? height) + (plot?.height ?? 0) / 2, `${width} px`).toBeLessThan(height);
+    await expect(page.locator('.chart-month').first()).toBeInViewport();
+  }
+});
 
 // ---------- Choosing ----------
 
@@ -82,13 +105,65 @@ test('four measures are the most, and taking one out makes room', async ({ page 
   await picker(page).click();
   await box(page, longest).check();
   await expect(page.getByText(/^4 are chosen, and more do not fit/)).toBeVisible();
-  await expect(page.locator('.explore-picker input:enabled')).toHaveCount(4);
+  await expect(page.locator('.explore-picker [name="s"]:enabled')).toHaveCount(4);
   await box(page, crude).uncheck();
-  await expect(page.locator('.explore-picker input:disabled')).toHaveCount(0);
+  await expect(page.locator('.explore-picker [name="s"]:disabled')).toHaveCount(0);
   // Escape closes the list and gives the focus back.
   await page.keyboard.press('Escape');
   await expect(box(page, crude)).toBeHidden();
   await expect(picker(page)).toBeFocused();
+});
+
+test('a word finds a measure, and its meaning comes when it is asked for', async ({ page }) => {
+  await open(page);
+  await picker(page).click();
+  const boxes = page.locator('.explore-picker input[type="checkbox"]');
+  const every = await boxes.count();
+  await page.getByLabel('Find a measure').fill('rig');
+  await expect(page.getByText(`of ${every} measures`)).toBeVisible();
+  await expect(box(page, rigs)).toBeVisible();
+  await expect(box(page, oil)).toHaveCount(0);
+  // Enter finds nothing more, and it does not send the form or close the list.
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/explore');
+  await box(page, rigs).check();
+  await expect(chosen(page).getByRole('listitem')).toHaveCount(3);
+  const meaning = page.locator('.explore-groups .field-check', {
+    has: page.locator(`[value="${rigs.id}"]`),
+  });
+  const lines = await meaning.locator('small').count();
+  await page.getByRole('button', { name: 'Say what each one means' }).click();
+  await expect(meaning.locator('small')).toHaveCount(lines + 1);
+  await page.getByLabel('Find a measure').fill('zzz');
+  await expect(page.getByText('No measure has these words.')).toBeVisible();
+  await page.getByLabel('Find a measure').fill('');
+  await expect(boxes).toHaveCount(every);
+});
+
+test('choosing with the keyboard never puts the box under the bar at the end', async ({ page }) => {
+  await open(page);
+  await picker(page).click();
+  const bar = page.locator('.explore-panel-end');
+  const last = page.locator('.explore-picker input[type="checkbox"]:not(:checked)');
+  for (const time of [3, 4]) {
+    // The box that is nearest above the bar is the one that a new row above the list would push.
+    const edge = (await bar.boundingBox())?.y ?? 0;
+    const tops = await last.evaluateAll((all) => all.map((one) => one.getBoundingClientRect()));
+    const index = tops.reduce(
+      (best, { bottom }, at) => (bottom < edge && bottom > (tops[best]?.bottom ?? 0) ? at : best),
+      tops.findIndex(({ bottom }) => bottom < edge && bottom > 0),
+    );
+    const next = last.nth(index);
+    const value = await next.getAttribute('value');
+    await next.press('Space');
+    await expect(page.getByText(new RegExp(`^${time} (of 4|are) chosen`))).toBeVisible();
+    const focused = page.locator(`.explore-picker input[value="${value}"]`);
+    await expect(focused).toBeFocused();
+    const own = await focused.boundingBox();
+    expect((own?.y ?? 0) + (own?.height ?? 0)).toBeLessThanOrEqual(
+      (await bar.boundingBox())?.y ?? 0,
+    );
+  }
 });
 
 test('figures that do not arrive are named, and can be asked for again', async ({
@@ -101,7 +176,7 @@ test('figures that do not arrive are named, and can be asked for again', async (
   await picker(page).click();
   await box(page, rigs).check();
   await page.keyboard.press('Escape');
-  await expect(page.getByText(`${rigs.name} did not load.`)).toBeVisible();
+  await expect(page.getByText(`${rigs.shortName} did not load.`)).toBeVisible();
   // The figures that are here stay.
   await expect(compared(page).getByRole('link', { name: oil.shortName })).toBeVisible();
   await page.unroute(address);
@@ -144,7 +219,9 @@ test('a link of the page can still be opened in another tab', async ({ page, con
 
 test('the newest months can be chosen in one step, and every month again', async ({ page }) => {
   await open(page, `?s=${oil.id}`);
+  await openMonths(page);
   const months = known(oil);
+  await expect(page.getByRole('link', { name: '24 months' })).toBeVisible();
   await page.getByRole('link', { name: '12 months' }).click();
   await expect(page.locator('#figures')).toContainText(nameOf(months.at(-12)).split(' ')[0] ?? '');
   await expect(page.getByLabel('From', { exact: true })).toHaveValue(months.at(-12) ?? '');
@@ -156,6 +233,7 @@ test('the newest months can be chosen in one step, and every month again', async
 
 test('a first month after the last one is said, and one press swaps them', async ({ page }) => {
   await open(page, `?s=${oil.id}`);
+  await openMonths(page);
   const months = known(oil);
   await page.getByLabel('To', { exact: true }).selectOption(months[2] ?? '');
   await page.getByLabel('From', { exact: true }).selectOption(months[8] ?? '');
@@ -235,6 +313,7 @@ test('the file, the link and the citation are for what is shown', async ({ page,
   await page.getByText('Cite these figures').click();
   await page.getByRole('button', { name: 'Copy the citation' }).click();
   await expect.poll(copied).toContain(nameOf(from).split(' ')[0]);
+  expect(await copied()).toMatch(/As shown by [^,]+, opened on \d+ \w+ \d{4}\. http/);
 });
 
 test('the full file of a measure that was added has its name', async ({ page }) => {
@@ -245,7 +324,7 @@ test('the full file of a measure that was added has its name', async ({ page }) 
   await page.getByText('Full files, with every month on record').click();
   const [file] = await Promise.all([
     page.waitForEvent('download'),
-    page.locator('.downloads').getByRole('link', { name: rigs.name }).first().click(),
+    page.locator('.downloads').getByRole('link', { name: rigs.shortName }).first().click(),
   ]);
   expect(file.suggestedFilename()).toBe(`${rigs.id}.csv`);
 });
@@ -271,7 +350,7 @@ test('without a script the form chooses measures, months and the table', async (
   await expect(chosen(page).getByRole('listitem')).toHaveCount(2);
   await expect(compared(page).getByRole('link', { name: rigs.shortName })).toBeVisible();
   await page.getByText('Table', { exact: true }).click();
-  await page.locator('.explore-ways').getByRole('button', { name: 'Show the figures' }).click();
+  await page.locator('#explore-ways').getByRole('button', { name: 'Show the figures' }).click();
   await expect(page).toHaveURL(/view=table/);
   await expect(page.locator('.chart-table tbody tr').first()).toBeVisible();
   await expect(page.locator('.yearly tbody tr').first()).toBeVisible();
