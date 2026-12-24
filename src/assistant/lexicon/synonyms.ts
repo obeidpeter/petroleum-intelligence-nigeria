@@ -5,58 +5,65 @@
 // in some places belongs to a tagger, which can look at the words around it. A misspelt word needs
 // no entry: lexicon/spelling.ts reads it.
 
-/** Short forms with an apostrophe. "'s" after any other word shows an owner. */
-export const contractions: Record<string, string> = {
-  "what's": 'what is',
-  "who's": 'who is',
-  "where's": 'where is',
-  "when's": 'when is',
-  "how's": 'how is',
-  "that's": 'that is',
-  "there's": 'there is',
-  "here's": 'here is',
-  "it's": 'it is',
-  "he's": 'he is',
-  "she's": 'she is',
-  "let's": 'let us',
-  "i'm": 'i am',
-  "i'd": 'i would',
-  "i'll": 'i will',
-  "i've": 'i have',
-  "you're": 'you are',
-  "you've": 'you have',
-  "we're": 'we are',
-  "we've": 'we have',
-  "we'd": 'we would',
-  "they're": 'they are',
-  "they've": 'they have',
-  "can't": 'can not',
-  "won't": 'will not',
-  "don't": 'do not',
-  "doesn't": 'does not',
-  "didn't": 'did not',
-  "isn't": 'is not',
-  "aren't": 'are not',
-  "wasn't": 'was not',
-  "weren't": 'were not',
-  "hasn't": 'has not',
-  "haven't": 'have not',
-  "couldn't": 'could not',
-  "shouldn't": 'should not',
-  "wouldn't": 'would not',
-};
+/**
+ * Short forms with an apostrophe. "'s" after any other word shows an owner. This table and the next
+ * are looked up with any word a visitor writes, and a plain object has one for "constructor".
+ */
+export const contractions = new Map(
+  Object.entries({
+    "what's": 'what is',
+    "who's": 'who is',
+    "where's": 'where is',
+    "when's": 'when is',
+    "how's": 'how is',
+    "that's": 'that is',
+    "there's": 'there is',
+    "here's": 'here is',
+    "it's": 'it is',
+    "he's": 'he is',
+    "she's": 'she is',
+    "let's": 'let us',
+    "i'm": 'i am',
+    "i'd": 'i would',
+    "i'll": 'i will',
+    "i've": 'i have',
+    "you're": 'you are',
+    "you've": 'you have',
+    "we're": 'we are',
+    "we've": 'we have',
+    "we'd": 'we would',
+    "they're": 'they are',
+    "they've": 'they have',
+    "can't": 'can not',
+    "won't": 'will not',
+    "don't": 'do not',
+    "doesn't": 'does not',
+    "didn't": 'did not',
+    "isn't": 'is not',
+    "aren't": 'are not',
+    "wasn't": 'was not',
+    "weren't": 'were not',
+    "hasn't": 'has not',
+    "haven't": 'have not',
+    "couldn't": 'could not',
+    "shouldn't": 'should not',
+    "wouldn't": 'would not',
+  }),
+);
 
 /** Signs that are read as a word. */
-export const signWords: Record<string, string> = {
-  '%': 'percent',
-  '&': 'and',
-  '+': 'plus',
-  '₦': 'naira',
-  $: 'dollars',
-  '€': 'euros',
-  '£': 'pounds',
-  '🇳🇬': 'nigeria',
-};
+export const signWords = new Map(
+  Object.entries({
+    '%': 'percent',
+    '&': 'and',
+    '+': 'plus',
+    '₦': 'naira',
+    $: 'dollars',
+    '€': 'euros',
+    '£': 'pounds',
+    '🇳🇬': 'nigeria',
+  }),
+);
 
 /**
  * Signs that change what is asked and that the assistant has no word for: other currencies and

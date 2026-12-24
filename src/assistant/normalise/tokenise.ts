@@ -56,8 +56,8 @@ export function tokenise(original: string): Token[] {
 
   for (const piece of joinDigitsAndLetters(plain.text)) {
     const { text } = piece;
-    const sign = signWords[text];
-    const contraction = contractions[text];
+    const sign = signWords.get(text);
+    const contraction = contractions.get(text);
     const owner = /^(.+)'s$/.exec(text)?.[1];
     if (sign) add(piece, [sign]);
     else if (contraction) add(piece, contraction.split(' '));

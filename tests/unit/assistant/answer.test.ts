@@ -5,7 +5,7 @@ import type { AskResponse, IntentModule } from '../../../src/assistant/contract.
 import { answer } from '../../../src/assistant/index.ts';
 import allIntents from '../../../src/assistant/intents/index.gen.ts';
 import { contextFor, trace } from '../../../src/assistant/pipeline.ts';
-import { largeContext, largeData, today } from '../../fixtures/assistant.ts';
+import { largeContext, largeData, realContext, today } from '../../fixtures/assistant.ts';
 
 const ask = (question: string) => answer(largeData, question, { now: today });
 const text = (response: AskResponse) => JSON.stringify(response);
@@ -318,4 +318,19 @@ test('getting ready for a dataset of the expected size is fast', () => {
     milliseconds(() => contextFor({ ...largeData }, today)),
   );
   assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
+});
+
+test('no word breaks the assistant, not even one that every object in JavaScript has', () => {
+  const words = [Object, Array, String, Function, Map]
+    .flatMap(({ prototype }) => Object.getOwnPropertyNames(prototype))
+    .concat('__proto__', 'prototype', 'undefined', 'null', 'NaN', 'true');
+  for (const word of new Set(words))
+    for (const question of [
+      word,
+      `what is ${word}?`,
+      `${word}'s oil production in June 2026`,
+      `oil production per ${word} in 5 ${word}`,
+    ])
+      for (const context of [largeContext, realContext])
+        assert.ok(answer(context.data, question, { now: today }).title, question);
 });
