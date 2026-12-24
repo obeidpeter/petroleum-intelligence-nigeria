@@ -103,6 +103,7 @@ function head(props: Props) {
 export default {
   id: 'states',
   paths: ['/states', '/states/:id'],
+  within: 'map',
   load(request) {
     const { site, params } = request;
     if (!params['id']) return { page: 'list', ...loadList(request) };

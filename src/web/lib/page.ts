@@ -1,5 +1,5 @@
 import type { ComponentType } from 'preact';
-import type { Query } from '../../shared/links.ts';
+import type { PageName, Query } from '../../shared/links.ts';
 import type { ResultKind } from './result-kinds.ts';
 import type { Search } from './search.ts';
 import type { Site } from './site.ts';
@@ -15,6 +15,8 @@ export interface PageModule<Props> {
    * that is reached in another way.
    */
   nav?: { order: number; place: 'bar' | 'menu' };
+  /** The page in the header that this one belongs to. The header marks it. */
+  within?: PageName;
   /**
    * Works out what the page shows, and nothing more: the props of an island are sent to the
    * browser. It reads no clock and gives the same result for the same request.

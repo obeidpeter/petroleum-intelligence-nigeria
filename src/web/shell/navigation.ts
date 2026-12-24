@@ -1,4 +1,4 @@
-import { isPageName, linkAddress } from '../../shared/links.ts';
+import { isPageName, linkAddress, type PageName } from '../../shared/links.ts';
 import { pageLabels } from '../lib/labels.ts';
 import type { PageModule } from '../lib/page.ts';
 
@@ -12,10 +12,14 @@ export interface NavigationItem {
   current?: 'page' | 'true';
 }
 
-/** The pages with a place in the navigation, in order. `path` is the address of this page. */
+/**
+ * The pages with a place in the navigation, in order. `path` is the address of this page, and
+ * `within` the page in the header that it belongs to when its address does not tell.
+ */
 export function navigationFor(
   pages: readonly Pick<PageModule<never>, 'id' | 'nav' | 'paths'>[],
   path: string,
+  within?: PageName,
 ): NavigationItem[] {
   return pages
     .flatMap(({ id, nav, paths: [start = '/'] }) => (nav ? { ...nav, id, start } : []))
@@ -26,7 +30,7 @@ export function navigationFor(
       place,
       ...(path === start
         ? { current: 'page' as const }
-        : path.startsWith(`${start}/`)
+        : path.startsWith(`${start}/`) || id === within
           ? { current: 'true' as const }
           : {}),
     }));
@@ -44,9 +48,13 @@ export interface FooterLink {
 }
 
 const footerLinks: readonly FooterLink[] = [
-  { label: pageLabels.about.full, to: 'about' },
-  { label: pageLabels.sources.full, to: 'sources' },
+  // The pages that have no place in the header come first.
+  { label: pageLabels.catalogue.full, to: 'catalogue' },
+  { label: pageLabels.states.full, to: 'states' },
+  { label: pageLabels.fees.full, to: 'fees' },
   { label: pageLabels.changes.full, to: 'changes' },
+  { label: pageLabels.sources.full, to: 'sources' },
+  { label: pageLabels.about.full, to: 'about' },
   { label: 'Corrections', to: 'guide/about-corrections' },
 ];
 

@@ -31,6 +31,11 @@ test('the page itself and the page above it are marked', () => {
   assert.deepEqual(current('/'), []);
 });
 
+test('a page with another address can belong to one in the header', () => {
+  const [, , map] = navigationFor(pages, '/assets/one', 'map').toReversed();
+  assert.deepEqual(map, { label: 'Map', to: 'map', place: 'bar', current: 'true' });
+});
+
 test('a page in the navigation has its name in the list of labels', () => {
   const page = { id: 'nowhere', paths: ['/nowhere'], nav: { order: 1, place: 'menu' as const } };
   assert.throws(() => navigationFor([page], '/'), /labels\.ts has no name for the page nowhere/);
@@ -44,5 +49,5 @@ test('the footer leads only to pages that exist', () => {
     links('/about').map(({ to }) => to),
     ['about', 'guide/about-corrections'],
   );
-  assert.equal(links('/about', '/sources', '/changes').length, 4);
+  assert.equal(links('/about', '/sources', '/changes', '/states').length, 5);
 });

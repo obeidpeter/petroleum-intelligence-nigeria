@@ -183,7 +183,7 @@ function write(
   { url, data, now, files }: Visit,
   { title, description }: { title: string; description: string },
   content: ComponentChildren,
-  { id = '', isWide }: Partial<PageModule<object>> = {},
+  { id = '', within, isWide }: Partial<PageModule<object>> = {},
 ): string {
   const { firstPaint, main, islands } = files;
   const own = files.pageStyles[id];
@@ -196,7 +196,7 @@ function write(
           title={title}
           description={description}
           files={{ firstPaint, styles, main }}
-          navigation={navigationFor(pages, url.pathname)}
+          navigation={navigationFor(pages, url.pathname, within)}
           canSearch={canSearch()}
           footerLinks={footerLinksFor(exists)}
           today={dateInLagos(now)}

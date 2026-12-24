@@ -176,6 +176,7 @@ function head({ name, layer, status, statusAsOf, geography, description }: Asset
 export default {
   id: 'assets',
   paths: ['/assets', '/assets/:id'],
+  within: 'map',
   load,
   head,
   component: AssetPage,

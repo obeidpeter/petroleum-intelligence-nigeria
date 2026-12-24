@@ -78,6 +78,7 @@ function loadDataset(request: PageRequest, id: string): Props | NotFound {
 export default {
   id: 'catalogue',
   paths: ['/catalogue', '/catalogue/:id'],
+  within: 'sources',
   load(request) {
     const { id } = request.params;
     return id ? loadDataset(request, id) : { page: 'list', ...loadList(request) };
