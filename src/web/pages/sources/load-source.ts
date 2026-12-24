@@ -8,7 +8,7 @@ import type { SourceRule } from '../../components/terms/terms.tsx';
 import { listedSource } from '../../lib/cites.ts';
 import { linkStates, recordLabels, sourceKinds } from '../../lib/labels.ts';
 import { NotFound } from '../../lib/page.ts';
-import type { Citation, Site } from '../../lib/site.ts';
+import type { Citation, RecordOf, Site } from '../../lib/site.ts';
 import { supportsOf } from './list.ts';
 
 export interface SourceProps {
@@ -19,7 +19,8 @@ export interface SourceProps {
   /** "Published 14 December 2026", or what is known about its date. */
   dated: string;
   period?: string;
-  readOn: string;
+  /** Left out when the address gave nothing on the day of the check. */
+  readOn?: string;
   url: string;
   /** "nuprc.gov.ng" */
   host: string;
@@ -39,7 +40,8 @@ export interface SourceProps {
   /** Its area, its units and how often a new one comes. */
   facts: { term: string; value: string }[];
   rule: SourceRule;
-  citation: string;
+  /** Left out for a document that was not read. */
+  citation?: string;
   files: PublisherFile[];
   /** How many more documents of this publisher there are. */
   siblings: number;
@@ -69,7 +71,7 @@ export function loadSource(site: Site, id: string): SourceProps | NotFound {
     kind: sourceKinds[kind],
     dated: listedSource(site, { source: id }).dated ?? '',
     ...(period ? { period } : {}),
-    readOn: checkedOn,
+    ...(wasRead(source) ? { readOn: checkedOn } : {}),
     host: new URL(url).hostname.replace(/^www\./, ''),
     ...(catalogue && catalogue !== url ? { catalogue } : {}),
     link: [linkStates[source.link.status], source.link.note].filter(Boolean).join(' '),
@@ -92,7 +94,9 @@ export function loadSource(site: Site, id: string): SourceProps | NotFound {
       ...fact('Newer issues', source.ended ? 'No newer issue comes under this title' : ''),
     ],
     rule: ruleOf(source),
-    citation: formatCitation({ publisher, title, url, readOn: checkedOn }),
+    ...(wasRead(source)
+      ? { citation: formatCitation({ publisher, title, url, readOn: checkedOn }) }
+      : {}),
     files: newestFirst(site.releases.filter((release) => release.source === id)).map((release) =>
       publisherFile(release),
     ),
@@ -100,6 +104,10 @@ export function loadSource(site: Site, id: string): SourceProps | NotFound {
     ...(first ? { dataset: { to: first.to, label: first.label } } : {}),
   };
 }
+
+/** An address that gave nothing on the day of the check was not read that day either. */
+const wasRead = ({ link, checkedOn }: RecordOf<'sources'>) =>
+  link.status === 'ok' || link.status === 'by-hand' || link.checkedOn > checkedOn;
 
 /** The records by their kind, each once with all of its places in the source. */
 function groupSupports(citations: readonly Citation[]): SourceProps['supports'] {

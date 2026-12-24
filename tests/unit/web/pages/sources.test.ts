@@ -207,6 +207,25 @@ test('an address that no longer works is not the first thing to press', async ()
   assert.equal(page.all('main .button-main').length, 0);
 });
 
+test('a document that gave nothing on the day of the check is not called read', async () => {
+  const [first, ...others] = sources;
+  assert.ok(first);
+  const { checkedOn } = first;
+  const open = async (changed: SiteData['sources'][number]) => {
+    const opened = await openSite({ data: { ...site.data, sources: [changed, ...others] } });
+    return (await opened.open(`/sources/${first.id}`)).text('main');
+  };
+  const link = { ...first.link, status: 'unreachable' as const, checkedOn };
+  assert.doesNotMatch(
+    await open({ ...first, link }),
+    /Read for this site|\(read on|Copy the citation/,
+  );
+  // It was read earlier, and only the last check of the address failed.
+  const read = await open({ ...first, checkedOn: '2024-01-01', link });
+  assert.match(read, /Read for this site/);
+  assert.match(read, /\(read on 1 January 2024\)/);
+});
+
 test('the internal note on the terms reaches no page', () => {
   for (const { id, terms } of sources) {
     const page = pageOf(id);

@@ -32,7 +32,7 @@ export const SourcePage = (props: SourceProps) => {
                 { term: 'Kind', value: kind },
                 { term: 'Date', value: dated },
                 ...(period ? [{ term: 'Covers', value: period }] : []),
-                { term: 'Read for this site', value: formatDate(readOn) },
+                ...(readOn ? [{ term: 'Read for this site', value: formatDate(readOn) }] : []),
                 { term: linkDay.term, value: formatDate(linkDay.day) },
                 { term: 'What this site does with it', value: rule.use },
               ]}
@@ -93,10 +93,10 @@ export const SourcePage = (props: SourceProps) => {
           />
         </Section>
       )}
-      <Section id="terms" title="Terms and citation">
+      <Section id="terms" title={citation ? 'Terms and citation' : 'Terms'}>
         <div class="flow">
           <Terms rules={[rule]} />
-          <Citation id="source-citation" text={citation} />
+          {citation && <Citation id="source-citation" text={citation} />}
         </div>
       </Section>
       <Next {...props} />
