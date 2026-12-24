@@ -1,9 +1,13 @@
 // The figures of the measures that a reader chooses. The page brings those of the measures that it
 // was opened with, and the others come from /data/v1/shown/ when they are chosen.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { oncePer } from '../../../shared/once.ts';
 import { packedFile, unpackMeasure, type PackedMeasure } from '../../../shared/packed.ts';
 import type { ShownMeasure } from '../../../shared/shown.ts';
 import { fetchJson } from '../../lib/fetch-json.ts';
+
+/** The worker gets the same measures with every request for them. */
+const unpackOnce = oncePer(unpackMeasure);
 
 interface Loaded {
   /** The chosen measures that are here, in the order in which they were chosen. */
@@ -17,7 +21,7 @@ interface Loaded {
 
 export function useMeasures(own: readonly PackedMeasure[], chosen: readonly string[]): Loaded {
   const [known, setKnown] = useState(
-    () => new Map(own.map((packed) => [packed.id, unpackMeasure(packed)])),
+    () => new Map(own.map((packed) => [packed.id, unpackOnce(packed)])),
   );
   const [failed, setFailed] = useState<readonly string[]>([]);
   const asked = useRef(new Set<string>());
