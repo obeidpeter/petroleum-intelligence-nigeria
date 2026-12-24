@@ -4,7 +4,7 @@
 import { statusNames } from '../../../shared/asset-words.ts';
 import type { Context, Span } from '../../contract.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf } from '../../taggers/span.ts';
 import type { Reader } from '../phrases.ts';
 import { isJoint, isTold, matters, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
 
@@ -26,7 +26,8 @@ const statuses: readonly (readonly [words: string, meant: string])[] = [
   ['(under|in) construction|being (built|constructed)', 'under-construction'],
   ['planned|proposed', 'planned'],
   ['(under|in|being) re~', 'rehabilitation'],
-  ['idle|shut( down)?|closed|stopped|down', 'idle'],
+  // One that is being restored is shut as well.
+  ['idle|shut( down)?|closed|stopped|down', 'idle rehabilitation'],
 ];
 
 const anyFacility =
@@ -43,7 +44,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
   // "What is a refinery" asks for a meaning, "who owns NNPC" is not about the map, and "does your
   // map show every depot" is about this site.
   if (
-    /^ (what|define|explain) ((is|be) an? |are L $|.* (mean|stand))|who.* B|by nigeria |^ (is|are|do|does) .*(all|every|full|exact) /.test(
+    /^ (what|define|explain) ((is|be) an? |are L $|.* (mean|stand))|who.* B|by nigeria |^ (is|are|do|does) (?!all .*(shut|closed|idle|down|work|run|operat)).*(all|every|full|exact) /.test(
       text,
     )
   )
@@ -124,7 +125,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
         tests.push((asset) => isTold(pattern, asset));
         loose.push(surface);
       }
-    reader.add(tokens.map(({ index }) => index));
+    reader.add(indexesOf(tokens));
   }
   const named = [...towns, ...(loose[0] ? [`“${loose.join(' ')}”`] : [])];
   if (named[0]) said.push(`whose record names ${listOf(named)}`);
@@ -151,7 +152,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
     /** Those that also have the status. */
     found: scope.filter(({ status }) => !meant || meant.includes(status)),
     /** The statuses asked for, in words. */
-    status: meant.includes('idle ')
+    status: meant.includes('idle planned')
       ? 'not operating'
       : meant &&
         meant

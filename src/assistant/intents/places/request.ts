@@ -3,6 +3,7 @@
 // speaks of the grid. A word that is nowhere is one that the record does not answer.
 import type { Reader } from '../phrases.ts';
 import { isJoint, isTold, matters, patternOf, type Asset } from './facts.ts';
+import { indexesOf } from '../../taggers/span.ts';
 
 export type Facet = 'location' | 'status' | 'operator' | 'capacity' | 'dates' | 'details';
 
@@ -90,7 +91,7 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
       isJoint(text) || light.test(text) ? [] : isKnown(text) ? text : own.toLowerCase(),
     );
     if (words.every(isKnown)) {
-      reader.add(tokens.map(({ index }) => index));
+      reader.add(indexesOf(tokens));
       told.push(...words);
     } else missing.push(surface);
   }
