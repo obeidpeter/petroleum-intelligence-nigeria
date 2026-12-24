@@ -191,3 +191,20 @@ test('a sentence about another regulator or without the limiting word is no answ
     can one firm hold both an upstream and a downstream licence => not_covered|answer: !MDOGISP
   `);
 });
+
+test('up on last year and down from last year set this year against the last one', () => {
+  checkReplies(`
+    is condensate up on last year => answer: Condensate, average for 2025 | and 2026
+    is gas production down from last year => answer: for 2025 | and 2026
+    did condensate go up last year => answer: 2024 and 2025
+  `);
+});
+
+test('the blocks for sale and the days left to register are those of the licensing round', () => {
+  checkReplies(`
+    how many blocks are up for sale => answer: licensing round
+    which oil blocks are for sale in nigeria => answer: licensing round
+    how many days do we have left to register for block bidding => answer: registration closes
+    how many days before registration closes => answer: registration closes
+  `);
+});

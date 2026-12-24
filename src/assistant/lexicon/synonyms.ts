@@ -139,6 +139,13 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'to power plant: to power station',
   'to power plants: to power stations, to the power stations',
 
+  // "Crude is up on last year" sets this year against the last one
+  'higher than last: up on last, up from last',
+  'lower than last: down on last, down from last',
+  'licensing round: oil block bidding, block bidding',
+  'on offer: up for sale',
+  'blocks on offer: blocks for sale, blocks are for sale, block dey for sale',
+
   // "Rigs active, on standby and stacked" is a list of three
   'standby: on standby',
 
