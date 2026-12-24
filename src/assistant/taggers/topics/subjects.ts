@@ -143,7 +143,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       `(how|too) long|how many (working )?(day|week|month)|how (soon|quick*|fast)|slow|time to get|how much longer|pending|when _4 (come out|ready|approve)|delay & ${aPermit}|approve|registration|register`,
     ],
-    not: `last|valid|expire|(have|has|had) to|must|deadline|renew|hold|until|till|notice|${law}`,
+    not: `last|valid|expire|decide|(have|has|had) to|must|deadline|renew|hold|until|till|notice|${law}`,
     always: true,
   },
   {

@@ -45,14 +45,14 @@ export function replyingWith(
  * its words mean goes first.
  */
 export const stepFor = (
-  { score, record, isClear }: Passage,
+  { score, record, isClear, missing, said }: Passage,
   q: TaggedQuestion,
 ): number | undefined =>
   score >= 0.84
     ? isNameOf(q, record)
       ? confidence.certain
       : confidence.likely
-    : score >= 0.62 && isClear
+    : score >= 0.62 && (isClear || (score >= 0.74 && !missing.length && said.length > 3))
       ? confidence.possible
       : undefined;
 

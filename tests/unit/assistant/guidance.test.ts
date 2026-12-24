@@ -136,3 +136,28 @@ test('the guides are asked in other words than they use', () => {
     how long does it take to drill a well => not_covered
   `);
 });
+
+test('a number that the visitor puts forward is met with the number of the text', () => {
+  checkReplies(`
+    is the host community contribution 5% => answer: ~3% of what the company actually spent | !Up to 5% can go
+    is a permit valid for 2 years => answer: ~one year after the date | !penalty
+    is a mining lease 30 years => answer: ~up to 20 years
+    is the development levy 6% => answer: ~4% on the assessable profits
+    does a filling station licence last 5 years => answer: ~31 December of the year of issue
+    is oil production up 5% => not_covered
+  `);
+});
+
+test('silence, a refusal and an appeal have the rule of the regulator that is named', () => {
+  checkReplies(`
+    nmdpra never replied to my application for a gas plant => answer: ~do not start work because of its silence | !180 days
+    within how many days must nmdpra decide on a permit => answer: ~The Authority | ~90 days | !Commission has
+    within how many days must nuprc decide on a permit => answer: ~the Commission has 90 days
+    how long will the authority take to decide => answer: ~90 days | !30 days to say
+    how long does nmdpra have to answer a transfer request => answer: ~30 days to say
+    Can I challenge a refusal in court => answer: ~Federal High Court
+    Can I get my money back if NMDPRA refuses my licence => answer: not refunded
+    what is the fine for filing the petroleum tax return late => answer: ~₦10,000,000
+    how long does it take NMDPRA to issue a licence => not_covered: No figures on actual waiting times
+  `);
+});

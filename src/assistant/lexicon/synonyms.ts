@@ -65,6 +65,7 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   // Everyday Nigerian English and light Pidgin, and short forms in messages
   'what: wetin, wat',
   'what is: wetin be, wetin dey, wats, whats',
+  'fee refund: fee back, fees back, money back',
   'please: abeg, abegi, biko, ejo, pls, plz, plse',
   'nigeria: naija, 9ja, naijas',
   'is: dey',

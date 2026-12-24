@@ -185,7 +185,7 @@ const isWhat = (token?: Token) => /^(what|which)$/.test(token?.text ?? '');
 
 /** Words that ask about a date. */
 const timing =
-  /^(when|deadline|deadlines|due|date|day|days|next|last|latest|still|open|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
+  /^(when|long|deadline|deadlines|due|date|day|days|next|last|latest|still|open|yet|now|until|till|before|after|by|will|left|time|month|this|today|soon|early|late|start|end|ends)$/;
 
 /** "Royalty return" is monthly and yearly. Both are shown, unless a word of the question decides. */
 function sharedNames(q: TaggedQuestion, { record }: Passage): readonly string[] | undefined {

@@ -65,14 +65,15 @@ const isCount = /^(two|three|four|five|six)$/;
 const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [/\b(what time|(opening|working|closing) (hours|time))\b/, /\d ?[ap]\.?m\b/],
   [
-    /\bhow long (do|does|can|will|has|have) (nuprc|nmdpra|ncdmb|(the |a )?(\w+ )?(commission|authority|minister|regulator)) (have|take|got|get)\b/,
+    /\bhow (long|many (\w+ )?days) (do|does|can|will|has|have|must|may) (nuprc|nmdpra|ncdmb|(the |a )?(\w+ )?(commission|authority|minister|regulator)) (have|take|got|get|decide)\b/,
     daysToDecide,
   ],
   // "They did not answer in 90 days, is it approved": what their silence means.
   [
-    /\b(not|no|without( an?)?|never) (answer|repl|respon|decision)|\bsilen(t|ce)\b/,
-    /\bcounts? as\b|\bsilence\b/,
+    /\b(not|no|without( an?)?|never) (answer|repl|respon|deci)|\b(silen(t|ce)|quiet)\b/,
+    /\bcounts? as\b|\bsilence\b|\bwithout an answer\b/,
   ],
+  [/\bwhen (is|are|can|may) .*\b(not|no)\b/, /\b(unless|except)\b/],
   [/\bdays (left|until|till|to|before|remaining)\b/, isAhead],
   [
     /\bhow (long|soon|often|early|late|far)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
@@ -143,6 +144,10 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
       : undefined)
   );
 };
+/** "Is the levy 1%", "is a lease 30 years": whatever number the text has, it is the answer. */
+const claim = new RegExp(
+  `^(?:is|are|does|do)\\b.* (?:\\d[\\d.]*|${small}) (percent|years?|months?|days?)$`,
+);
 /** For these an answer without a number, an amount or a date is none. */
 const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
   /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*(pay|cost))\b|\bpenalt|\bpercent|\bwho (can|may) (hold|have|own|get)\b|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
@@ -309,12 +314,15 @@ export function search(
   );
   const inManner = mannerOf(q);
   const asksForMeaning = asksMeaning(q);
-  const demand = demandOf(q);
+  const claimed = claim.exec(spoken)?.[1];
+  const demand = !claimed ? demandOf(q) : claimed === 'percent' ? inPercent : asksHowLong;
+  const isClaimed = (index: number) => !!claimed && index > tokens.length - 3;
   const isContent = (token: Token) =>
     // "How much does it cost to submit two bids": the amount is that of one.
     !(demand === amounts && isCount.test(token.text)) &&
     !(token.text === 'oil' && /^blocks?$/.test(tokens[token.index + 1]?.text ?? '')) &&
     !inManner.has(token.index) &&
+    !isClaimed(token.index) &&
     !(tokens[token.index + 1]?.text === 'of' && token.text === 'share') &&
     !(asksForMeaning && /^(activit(y|ies)|operations?|sector|industry)$/.test(token.text)) &&
     (saysSomething(token) ||
@@ -328,8 +336,10 @@ export function search(
       .filter((stems) => stems.length);
   // "Can I transfer my depot licence": the Act has one rule for all that the Authority licenses.
   const isForAll =
-    /\blicen[cs]e/.test(spoken) &&
-    /\b(transfer|revoke|cancel|refuse|((sell|give|share|lend) (\w+ ){1,4}licen[cs]e))/.test(spoken);
+    /\b(licen[cs]e|application|permit)/.test(spoken) &&
+    /\b(transfer|revoke|cancel|refuse|reject|appeal|challenge|deci|repl(y|ied)|answer|((sell|give|share|lend) (\w+ ){1,4}licen[cs]e))/.test(
+      spoken,
+    );
   // What a block costs is the bonus, and not a report about it.
   const isBlock = demand === amounts && /\bblocks?\b/.test(spoken) && !/\bbid/.test(spoken);
   const words = tokens.filter(isContent).map(({ index, text }) => {
@@ -337,6 +347,7 @@ export function search(
     const isLicensed = isForAll && licensed.test(text);
     // "Sell my licence" is no sale of gas.
     if (isForAll && /^(sell|give|share|lend)$/.test(text)) stem = 'transf';
+    if (isForAll && /^permits?$/.test(text)) stem = stemOf('licence');
     if (isBlock && /^(cost|price|buy|money|worth)/.test(text)) stem = 'bonus';
     const isSubject =
       isAskedFor(index) || (isForAll && /^(transf|revok|cancel|refus|withdr)/.test(stem));
@@ -436,7 +447,7 @@ export function search(
     (tokens[0]?.text === 'what' && !demand && !words.some(({ index }) => index < firstName));
   const asksIfAllowed = tokens.some(({ text }) => /^(can|may|must|allowed)$/.test(text));
   const isYesNo = /^(does|do|is|are|will|can)$/.test(tokens[0]?.text ?? '');
-  const mustMeet = isStrict(q);
+  const mustMeet = !!claimed || isStrict(q);
   const asked = new Set(tokens.map(({ text }) => stemOf(text)));
   /**
    * "Does the tax apply to gas" is best answered by "it does not apply to natural gas", and "do gas
@@ -513,6 +524,10 @@ export function search(
             ? worth.days
             : worth.demand) -
       (isOther(text) ? worth.actor : 0) -
+      // The days for a transfer are not those for a new licence.
+      ((isForAll || demand === daysToDecide) && !/\btransf/.test(spoken) && item.all.has('transf')
+        ? worth.actor
+        : 0) -
       // A penalty is no cost.
       (isCost && /\bpenalt/.test(text) ? worth.actor : 0) +
       (demand === inPercent ? worth.rates * (text.match(/\d%/g)?.length ?? 0) : 0) +
@@ -551,11 +566,12 @@ export function search(
       rest: [...item.sentences.slice(0, from), ...item.sentences.slice(at + 1)].join(' '),
       score: final,
       said: those(said),
-      near: those(nearby),
+      near: [...those(nearby), ...tokens.flatMap(({ index }) => (isClaimed(index) ? [index] : []))],
       titled: those(inTitle),
       missing,
       isOpen:
         (demand === allows && !isMet && record.kind !== 'event') ||
+        (demand === daysToDecide && isOther(text)) ||
         (mustMeet &&
           ((!isMet && !isShare) ||
             // The amount in the sentence before may be that of another thing.

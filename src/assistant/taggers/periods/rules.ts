@@ -258,7 +258,8 @@ export const rules: readonly Rule[] = [
     }),
   ),
   read(
-    `(month|quarter) before last|{last|past|latest|most recent|last last|this|current|next|${prior}|following|recent|coming} ((N#|{few|several|recent}) )?(month|quarter|half|year|decade)`,
+    // "Does a licence last 5 years" asks how long.
+    `(?<!\\b(licen[cs]e|permit|lease|approval|certificate|it|they)s? )((month|quarter) before last|{last|past|latest|most recent|last last|this|current|next|${prior}|following|recent|coming} ((N#|{few|several|recent}) )?(month|quarter|half|year|decade))`,
     ([text, lead = '', isVague], today) => {
       const { number, count, size, length } = amountIn(text);
       const by = leads[lead];

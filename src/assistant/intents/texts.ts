@@ -50,7 +50,8 @@ const hasOwnName =
 /** "The Minister chairs it", "the same share" and "the other 13" cannot be understood without the sentence before. */
 export function leansBack(sentence: string): boolean {
   if (opensWithReference.test(sentence)) return true;
-  if (/\b(also|the same|the other \w+|later (is|are))\b/.test(sentence)) return true;
+  if (/^\w+ \w+ then\b|\b(also|the same|the other \w+|later (is|are))\b/.test(sentence))
+    return true;
   const [, before] = /^(.*?)\b(?:it|them)\b/.exec(sentence) ?? [];
   return before !== undefined && !hasOwnName.test(before);
 }

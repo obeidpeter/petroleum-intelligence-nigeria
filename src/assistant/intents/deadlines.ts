@@ -53,7 +53,7 @@ const asksDate =
   /\b(when|deadline|due|last day|too late|late|in time|on time|still|by what date|how (long|many days|much time) .*(until|till|before|to|left)|days left)\b/;
 /** What it costs to be late. */
 export const asksPenalty = /\b(what (go )?happens?|penalt(y|ies)|fined?|sanctions?|punishment)\b/;
-export const saysPenalty = /\bcosts a further|\bpenalt|\bfine\b/;
+export const saysPenalty = /\bcosts (a further|₦)|\bpenalt|\bfine\b/;
 const asksIfInTime = /^(can|could|may|is it|am|if|do) /;
 /** Another day in the life of a thing. */
 const isOtherDay =

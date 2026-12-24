@@ -167,6 +167,8 @@ export const conceptsIn = (text: string, isFuel = !/lubricant/i.test(text)): Set
   const plain = text
     .toLowerCase()
     .replace(/(\d),(?=\d{3})/g, '$1')
+    // "2% of revenue" is no answer to "2 years".
+    .replace(/(\d)%/g, '$1percent')
     // A registration of staff, and no insurance of the business.
     .replace('social insurance trust fund', 'nsitf');
   // "Less than" in a text is no answer to "cheaper than".
@@ -419,8 +421,9 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   if (places.some(({ value }) => value.kind === 'country' && value.id !== 'nigeria'))
     return undefined;
   const named = routesIn(q, ctx);
-  // Who regulates something, and what became of the DPR, are questions about the bodies.
-  if (has(q, `regulat(?:e[sd]?|ing|ors?)${named.length ? '' : '|dpr'}`)) return undefined;
+  // Who regulates something, what became of the DPR and how a regulator decides are about the bodies.
+  if (has(q, `regulat(?:e[sd]?|ing|ors?)|decided?|appeal${named.length ? '' : '|dpr'}`))
+    return undefined;
   // "Permit to work" and "petroleum mining lease" are terms of their own, and no permits of a route.
   if (
     !named.length &&
