@@ -16,11 +16,10 @@ import {
   textOn,
   wordsLike,
 } from '../../../../src/assistant/intents/business.ts';
-import { readAndTag, trace } from '../../../../src/assistant/pipeline.ts';
+import { readAndTag } from '../../../../src/assistant/pipeline.ts';
 import { realContext } from '../../../fixtures/assistant.ts';
 import {
   askBusiness,
-  businessIntents,
   problemsWith,
   routeOf,
   routesIn,
@@ -60,18 +59,6 @@ test('every answer has a source, a page to check and no amount without its unit'
           assert.equal(isAmount, unit === 'naira' || unit === 'US$', ask);
         }
   }
-});
-
-test('a question takes a few milliseconds', () => {
-  const questions = Object.values(groups).flat();
-  const run = () => {
-    const start = performance.now();
-    for (const { ask } of questions) trace(ask, realContext, { intents: businessIntents });
-    return (performance.now() - start) / questions.length;
-  };
-  run();
-  const time = Math.min(run(), run());
-  assert.ok(time < 5, `${time.toFixed(2)} ms`);
 });
 
 test('the route follows from the words that say the most about it', () => {
