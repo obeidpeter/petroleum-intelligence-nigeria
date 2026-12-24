@@ -60,7 +60,7 @@ const firstRecords = {
   month: '2026-01',
   series: ['combined', 'crude', 'domestic', 'gas'],
   routes: ['gas-logistics-software', 'oilfield-equipment-maintenance', 'lpg-distribution'],
-  sources: ['oil', 'gas', 'oil-october', 'mpr', 'nuprc', 'nmdpra', 'neiti', 'nbs', 'nnpc', 'gis'],
+  sources: ['oil', 'gas', 'oil-october', 'mpr', 'nuprc', 'nmdpra', 'neiti', 'nnpc', 'gis'],
   assets: ['bonga', 'akk', 'ob3', 'anoh', 'ahl', 'bonny', 'dangote', 'port-harcourt'],
   glossary: [
     'condensate',

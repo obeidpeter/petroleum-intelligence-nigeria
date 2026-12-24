@@ -54,6 +54,8 @@ A fee, a penalty, a minimum or a deadline in a law or a public notice is a rule 
 
 `terms.statement` holds the publisher's own words, or what was read without finding any. It is a note for the next check. Readers see the text that `src/shared/terms.ts` makes from the policy and the status, and the publisher's words only when they allow something. With the status `stated`, leave out the list of pages read, because readers see the whole statement.
 
+`published` starts with the date, and says in brackets what it is the date of when that is not the publication: “6 July 2026 (PDF created)”. A page without a date has “No date shown on the page”. How often an issue comes goes into `frequency`, and anything a reader has to know into `gaps`.
+
 `"ended": true` says that no newer issue will come under this record: the publisher has stopped, or the next one has a record of its own, such as the annual report of the next year. `npm run due` then stops asking for a newer version of the tables from it.
 
 Only a statement with the status `stated` is in the worker. The build leaves out the others, so no page can show them.
@@ -176,7 +178,7 @@ An event without any of them needs a `rule`, which says in words how the date is
 
 - **References.** Every id, fee row and site link names a record that exists. Two records of a kind share no name or alias.
 - **Use.** Something cites every source and refers to every fee row.
-- **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name.
+- **Sources.** Two sources do not share an address, and one `publisherId` has one publisher name. `published` starts with the day in `publishedOn`.
 - **Terms.** Series, tables, fee tables and capacities come from a source that allows figures, and blocks from one that allows single rows. A series or a table from an `aggregates` source has no name, row or heading for a single state, map record, block or licence. The checks find these names in any spelling and inside a longer text. They know a company only when its name ends in Ltd, Plc or Limited, or when a map record has it, so a person still has to look for company names.
 - **Figures.** A series has at least one figure. Every month from the first to the last is listed, in order and once; a month without a figure has the value `null`. None before the newest figure is `not_yet_published`. No figure is for a month after `checkedOn` in `site.json`. A part, such as crude oil, is never larger than the series in its `partOf`. A figure that differs by more than 40% from the one before it, and by more than `smallChange`, needs a `note`. Every figure names its release, and the release covers the month. A series in `awaitingRelease` may go without until one of its figures names one. Each series has its own place in `display.order`, and those of a group stand together.
 - **Units.** `src/data/checks/units.ts` lists the units of series, each with its `quantity`, the ways to show it, and a size that no national figure reaches. A series in a new unit needs an entry there.

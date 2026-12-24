@@ -7,11 +7,11 @@
   "kind": "statistics",
   "url": "https://www.nuprc.gov.ng/upload/nuprc_reports/annual-financial-operational-performance-reports_2024_Annual_Financial_Operation_1781450523338.pdf",
   "catalogue": "https://www.nuprc.gov.ng/reports/annual-financial-operational-performance-reports",
-  "published": "Catalogue date 30 June 2025",
+  "published": "30 June 2025 (date in the catalogue)",
   "publishedOn": "2025-06-30",
   "period": "January to December 2024",
   "geography": "Nigeria, national",
-  "units": "Barrels and MMSCF",
+  "units": "Barrels, and million standard cubic feet of gas (MMSCF)",
   "method": "Used to check the monthly files and to write notes on differences.",
   "gaps": "Reconciled figures can differ from the monthly files. Monthly gas tables give production and flaring only.",
   "frequency": "Yearly",
@@ -23,5 +23,8 @@
     "attribution": "Nigerian Upstream Petroleum Regulatory Commission",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "by-hand", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "by-hand",
+    "checkedOn": "2026-12-23"
+  }
 }

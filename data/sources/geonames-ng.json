@@ -6,7 +6,7 @@
   "publisherId": "geonames",
   "kind": "geodata",
   "url": "https://download.geonames.org/export/dump/NG.zip",
-  "published": "Newest entry dated 18 December 2026",
+  "published": "18 December 2026 (newest entry)",
   "publishedOn": "2026-12-18",
   "geography": "Nigeria",
   "method": "Used for the position of towns and areas near a facility.",

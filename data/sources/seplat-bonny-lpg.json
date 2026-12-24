@@ -8,7 +8,6 @@
   "url": "https://seplatpetroleum.com/news-media/news/seplat-energy-lifts-first-domestic-cooking-gas-lpg-boosts-nigeria-s-energy-security/",
   "published": "18 August 2025",
   "publishedOn": "2025-08-18",
-  "period": "August 2025 first domestic LPG supply",
   "geography": "Nigeria",
   "gaps": "A company announcement. It does not show how the site is running today.",
   "checkedOn": "2026-12-23",
@@ -19,5 +18,8 @@
     "attribution": "Seplat Energy",
     "decidedOn": "2026-12-23"
   },
-  "link": { "status": "ok", "checkedOn": "2026-12-23" }
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
 }

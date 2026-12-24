@@ -6,9 +6,9 @@
   "publisherId": "nmdpra",
   "kind": "fees",
   "url": "https://mdogisp.nmdpra.gov.ng/Home/FeeSchedule",
-  "published": "Web page as of 23 December 2026",
+  "published": "23 December 2026 (web page, as read)",
   "gaps": "Fees of licences for facilities are not in it, nor the cost of preparing an application. The invoice of NMDPRA decides what a permit costs.",
-  "coverage": "General, major and specialised midstream and downstream service permit categories",
+  "coverage": "Fees of service permits for midstream and downstream work, by category",
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "aggregates",

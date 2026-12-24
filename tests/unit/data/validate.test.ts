@@ -416,6 +416,16 @@ const faults: Fault[] = [
     registry((source) => (source.url = 'https://www.publisher.example/oil/#page=2')),
     /sources\/registry\.json, url: is also the address of "oil"/,
   ],
+  [
+    'a source with two dates',
+    registry((source) => (source.publishedOn = '2025-04-02')),
+    /sources\/registry\.json, published: starts with another day than publishedOn, 2 April 2025/,
+  ],
+  [
+    'a source with a day in words only',
+    registry((source) => (source.published = '2 April 2025')),
+    /sources\/registry\.json, published: is a day; add publishedOn/,
+  ],
 
   // Terms
   [

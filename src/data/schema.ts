@@ -200,8 +200,11 @@ export const sourceSchema = z.strictObject({
   url,
   /** The page that lists this document and its later versions. */
   catalogue: optional(url),
-  /** The publication date in words. publishedOn is the same as a date, when there is one. */
-  published: text,
+  /**
+   * The date first, and in brackets what it is the date of: "6 July 2026 (PDF created)". A list of
+   * documents shows it on one line. publishedOn is the same day.
+   */
+  published: text.max(90, 'is too long: give the date, and put the rest in frequency or gaps'),
   publishedOn: optional(date),
   period: optional(text),
   geography: optional(text),
