@@ -114,7 +114,7 @@ const goesOn =
 /**
  * The passages that have the concepts, the best first. `routes` limits the search, and between two
  * that fit alike the words that named the route decide: "Category D", "tanker". The other words of
- * the question, `hints`, count a little.
+ * the question, `hints`, count a little. `focus` is what "which" asks for: "which portal".
  */
 export function search(
   data: SiteData,
@@ -122,6 +122,7 @@ export function search(
   routes: readonly Route[],
   names: readonly string[],
   hints: readonly string[],
+  focus?: RegExp,
 ): Found[] {
   const { passages, repeated, weight } = library(data);
   const wanted = unique(asked);
@@ -135,8 +136,8 @@ export function search(
     .filter(({ route }) => !routes.length || routes.includes(route))
     .flatMap((passage) => {
       const share = sizeOf(passage.concepts, wanted) / total;
-      const sizes = passage.sentences.map(({ concepts }) =>
-        sizeOf(concepts, wanted) ? sizeOf(concepts, every) : 0,
+      const sizes = passage.sentences.map(({ text, concepts }) =>
+        sizeOf(concepts, wanted) ? sizeOf(concepts, every) + (focus?.test(text) ? total : 0) : 0,
       );
       const top = Math.max(0, ...sizes);
       if (share < 0.5 || !top) return [];

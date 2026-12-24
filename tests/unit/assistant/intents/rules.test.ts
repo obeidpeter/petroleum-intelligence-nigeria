@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { penaltiesIn, search } from '../../../../src/assistant/intents/rules/passages.ts';
+import { trace } from '../../../../src/assistant/pipeline.ts';
 import { realContext } from '../../../fixtures/assistant.ts';
 import { askBusiness, businessIntents, routeOf } from '../../../fixtures/business-answers.ts';
 
@@ -91,4 +92,17 @@ test('the words that name the route decide between texts that fit alike', () => 
   assert.ok(best?.passage.route === route);
   assert.ok(best.text.includes(best.best));
   assert.deepEqual(search(realContext.data, ['zebra'], [route], [], []), []);
+});
+
+test('the sentence about what "which" asks for is the answer', () => {
+  assert.match(ask('Which portal do I use for a filling station licence?').title, /portal/);
+});
+
+test('a word that names another business is not passed over', () => {
+  // The inspection is of the station. Counting cars that pass the site is no answer.
+  const { kind } = trace(
+    'What must a filling station have on site to pass the inspection?',
+    realContext,
+  ).response;
+  assert.equal(kind, 'not_covered');
 });

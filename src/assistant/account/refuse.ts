@@ -44,12 +44,15 @@ const measuresIn = (q: TaggedQuestion): string[] =>
     ),
   );
 
-/** A figure, a month or a calculation that was read. It may not go with the rest of the question. */
-const isRead = ({ span }: LeftOver): boolean =>
+/**
+ * A figure, a month, a name or a calculation that was read. It may not go with the rest of the
+ * question. Beside a figure, the name of a company or of a site is what the figure lacks.
+ */
+const isRead = ({ span }: LeftOver, isFigure: boolean): boolean =>
   (span?.type === 'measure' && !span.value.partial) ||
   (span?.type === 'period' && span.value.form !== 'unread') ||
   (span?.type === 'operation' && span.value.name !== 'unsupported') ||
-  (span?.type === 'entity' && span.value.kind === 'term');
+  (span?.type === 'entity' && (!isFigure || span.value.kind === 'term'));
 
 /**
  * For a question with words that no answer takes into account. `lacking` is the name of a figure that
@@ -63,7 +66,7 @@ export function refuse(
 ): Draft {
   const measures = measuresIn(q);
   const isLacking = lacking !== undefined && !measures.length;
-  const strange = all.filter((item) => !isRead(item));
+  const strange = all.filter((item) => !isRead(item, measures.length > 0));
   const blocking = strange.length ? strange : all;
   // "Yesterday", "5 June", "this week": understood, but the figures are monthly.
   const days = measures.length ? blocking.filter(dayIn) : [];

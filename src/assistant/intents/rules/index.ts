@@ -1,5 +1,6 @@
 // What the texts of the business routes say about a rule: a penalty, a condition, a deadline, who
 // must do something. The reply is the text itself with the sentences that limit it.
+import { rootOf } from '../../lexicon/roots.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { listOf } from '../../respond/words.ts';
 import {
@@ -182,7 +183,10 @@ function rulePlan(biz: Business): Plan | undefined {
     q,
     `how (?:much|long|soon|often)(?: is)?|how(?= (?:far|near|close))|how many (?=times|years|days|hours)|why|when|still|counts?|know|enough|more than|less than|above|over|below|another|between|minimum|(?:new |another )owner|${asking}`,
   );
-  const rest = biz.rest(claimed);
+  // In "what does a station need for the inspection" the inspection is no name of another business.
+  const isOwn = (item: (typeof named)[number]) => !route || item.route === route;
+  const strange = new Set(named.flatMap((item) => (isOwn(item) ? [] : item.tokens)));
+  const rest = biz.rest(claimed, isOwn);
   const quantity = quantitiesIn(q).find(({ unit }) => /^(tonnes|kilograms|litres)$/.test(unit));
   quantity?.tokens.forEach((at, index) =>
     index ? rest.delete(at) : rest.set(at, quantityOf(quantity.unit)),
@@ -200,12 +204,16 @@ function rulePlan(biz: Business): Plan | undefined {
   const asked = [...rest.values()];
   const isLength = asked.includes(conceptOf('valid'));
   const isAnswer = answersTo(q);
+  const noun = q.tokens.find(
+    ({ index }, at) => rest.has(index) && /^(which|what)$/.test(q.tokens[at - 1]?.text ?? ''),
+  );
   const all = search(
     ctx.data,
     asked,
     route ? [route] : named.map((item) => item.route),
     names,
     others,
+    noun && new RegExp(`\\b${rootOf(noun.text)}`, 'i'),
   ).filter(
     ({ text, best, isCondition, passage: { authority, part } }) =>
       isAnswer(best) &&
@@ -252,7 +260,12 @@ function rulePlan(biz: Business): Plan | undefined {
       // A text of one route is a poor answer to a question that names none.
       left ? weak : !named.length ? possible : isAmount ? certain : likely,
       'a rule in the texts of the routes',
-      [...words, ...claimed, ...covered, ...(quantity?.tokens ?? [])],
+      [
+        ...words.filter((at) => !strange.has(at)),
+        ...claimed,
+        ...covered,
+        ...(quantity?.tokens ?? []),
+      ],
       true,
     ),
     draft: () => {
