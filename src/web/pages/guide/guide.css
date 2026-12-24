@@ -1,0 +1,73 @@
+.guide-contents {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
+  gap: 0 var(--s4);
+  max-width: 46rem;
+}
+.guide-contents a {
+  display: inline-block;
+  padding-block: 4px;
+}
+
+.guide-sections > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0 var(--s3);
+  padding-block: 6px;
+  border-bottom: 1px solid var(--rule);
+  break-inside: avoid;
+}
+.guide-sections dt {
+  grid-row: 1 / span 20;
+  font-variant-numeric: tabular-nums;
+}
+.guide-sections dd {
+  grid-column: 2;
+  font-size: var(--t-note);
+}
+.guide-sections dd a {
+  display: inline-block;
+  padding-block: 3px;
+}
+
+.guide-text {
+  padding-block: var(--s3);
+}
+.guide-figures > div + div {
+  margin-top: var(--s3);
+}
+.guide-fees + .guide-fees {
+  margin-top: var(--s5);
+}
+.guide-fees > .note {
+  padding-top: var(--s2);
+}
+.guide-after-list {
+  padding-top: var(--s5);
+}
+.guide-fees + .pager {
+  margin-top: var(--s5);
+}
+@media (min-width: 62.5em) {
+  .guide-sections {
+    columns: 2;
+    column-gap: var(--s6);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .guide-contents a {
+    padding-block: 10px;
+  }
+  .guide-sections dd a {
+    padding-block: 10px;
+  }
+  .guide-sections dt {
+    padding-block: 9px;
+  }
+}
+@media print {
+  .guide-contents,
+  .guide-all {
+    display: none;
+  }
+}
