@@ -357,8 +357,10 @@ form + .answer-reading {
   }
 }
 /* A stacked row leaves out an amount that does not exist. Older browsers show the dash. */
-@media (max-width: 44.999em) {
-  .answer-table .table-absent:has(.answer-none) {
-    display: none;
+@supports selector(:has(*)) {
+  @media (max-width: 44.999em) {
+    .answer-table .table-absent:has(.answer-none) {
+      display: none;
+    }
   }
 }
