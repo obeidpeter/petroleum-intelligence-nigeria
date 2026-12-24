@@ -20,13 +20,28 @@ export interface Column<Row> {
   absent?: string;
 }
 
-interface Props<Row> {
+/** Rows that belong together, such as the facilities of one kind. */
+export interface RowGroup<Row> {
+  /** Different for every element of the page. A link can lead to it. */
+  id: string;
+  /** Stands above the rows, over all columns. */
+  title: ComponentChildren;
+  rows: readonly Row[];
+}
+
+type Props<Row> = Look<Row> &
+  (
+    | { rows: readonly Row[]; groups?: undefined }
+    /** In place of the rows, for a table in parts. The columns stay in line through all of them. */
+    | { rows?: undefined; groups: readonly RowGroup<Row>[] }
+  );
+
+interface Look<Row> {
   /** What the table holds. It is always there for screen readers. */
   caption: string;
   showCaption?: boolean;
   /** The first one names the row. */
   columns: readonly [Column<Row>, ...Column<Row>[]];
-  rows: readonly Row[];
   /** A text that no other row has. */
   rowId: (row: Row) => string;
   /**
@@ -48,7 +63,8 @@ export function Table<Row>({
   caption,
   showCaption,
   columns,
-  rows,
+  rows = [],
+  groups,
   rowId,
   phones = 'scroll',
   tight,
@@ -117,10 +133,22 @@ export function Table<Row>({
           ))}
         </tr>
       </thead>
-      <tbody role={role('rowgroup')}>
-        {rows.map((row) => toRow(row))}
-        {sum !== undefined && toRow(sum, true)}
-      </tbody>
+      {groups?.map(({ id, title, rows: own }) => (
+        <tbody role={role('rowgroup')} class="table-part" id={id} key={id}>
+          <tr role={role('row')} class="table-group">
+            <th scope="rowgroup" role={role('rowheader')} colspan={columns.length}>
+              {title}
+            </th>
+          </tr>
+          {own.map((row) => toRow(row))}
+        </tbody>
+      ))}
+      {(!groups || sum !== undefined) && (
+        <tbody role={role('rowgroup')}>
+          {rows.map((row) => toRow(row))}
+          {sum !== undefined && toRow(sum, true)}
+        </tbody>
+      )}
     </table>
   );
   if (stacks) return table;

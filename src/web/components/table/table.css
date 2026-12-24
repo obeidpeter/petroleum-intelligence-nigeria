@@ -28,6 +28,16 @@
   padding-left: 14px;
   box-shadow: inset 4px 0 0 var(--here);
 }
+/* The name of a group is larger than the names of its rows, and stands closer to them. */
+.table .table-group > th {
+  padding-top: var(--s5);
+  padding-bottom: var(--s2);
+  border-bottom-color: var(--ink);
+  font-size: var(--t-lede);
+}
+.table thead + .table-part .table-group > th {
+  padding-top: var(--s4);
+}
 .table .table-sum > * {
   border-top: 1px solid var(--ink);
   border-bottom: 3px double var(--ink);
@@ -85,11 +95,26 @@
   .table-stack tr:last-child {
     border-bottom-color: var(--ink);
   }
+  .table-stack .table-part {
+    border-top: 0;
+  }
+  .table-stack .table-group {
+    padding-block: var(--s5) var(--s2);
+    border-bottom-color: var(--ink);
+  }
+  .table-stack thead + .table-part > .table-group {
+    padding-top: 0;
+  }
   .table-stack tbody tr > * {
     display: block;
     padding: 0;
     border: 0;
     text-align: left;
+  }
+  .table-stack .table-group > th,
+  .table-stack thead + .table-part .table-group > th {
+    padding: 0;
+    border: 0;
   }
   .table-stack tbody td {
     display: grid;
@@ -152,6 +177,10 @@
   }
   .table-brief td::before {
     content: none;
+  }
+  /* The value above it is no part of a grid here. */
+  .table-brief tbody .table-below {
+    margin-top: 2px;
   }
   .table-brief tbody .table-absent {
     display: none;
