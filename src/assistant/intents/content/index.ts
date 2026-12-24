@@ -2,6 +2,7 @@
 import type { TaggedQuestion } from '../../contract.ts';
 import { eventsSpokenOf } from '../deadlines.ts';
 import { passagesFor, type Passage } from '../passages.ts';
+import { isAboutGoods } from '../business.ts';
 import { possible } from '../confidence.ts';
 import { noQuery } from '../../respond/blocks.ts';
 import { lowerFirst } from '../../respond/words.ts';
@@ -14,7 +15,7 @@ import { tablesReply } from './tables.ts';
 
 export default replyingWith(35, (q, ctx) => {
   const exact = blocksReply(q, ctx) ?? tablesReply(q, ctx) ?? agendaReply(q, ctx);
-  if (exact || isForOthers(q) || asksForFigure(q)) return exact;
+  if (exact || isForOthers(q) || asksForFigure(q) || isAboutGoods(q)) return exact;
   const spoken = eventsSpokenOf(q, ctx.now);
   const about = spoken.length && eventReply(q, undefined, spoken, ctx);
   if (about) return about;

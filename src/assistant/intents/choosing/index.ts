@@ -20,7 +20,7 @@ import {
 import { certain, likely } from '../confidence.ts';
 import { compareRoutes, listRoutes, rankRoutes, withinBudget } from './replies.ts';
 
-export default intentFrom(44, [], (business) => choosing(business) ?? costBasis(business));
+export default intentFrom(44, [], (biz) => choosing(biz) ?? costBasis(biz));
 
 type Reply = () => Draft | null;
 
@@ -36,8 +36,8 @@ const extremes = {
   min: 'least|lowest|smallest|cheapest|fewest',
 };
 
-function choosing(business: Business): Plan | undefined {
-  const { q, ctx, named, words } = business;
+function choosing(biz: Business): Plan | undefined {
+  const { q, ctx, named, words } = biz;
   const all = ctx.data.routes;
   const budget = /share capital/.test(q.original)
     ? undefined
@@ -45,7 +45,7 @@ function choosing(business: Business): Plan | undefined {
   const operations = spansOf(q, 'operation').map(({ value }) => value);
   const pick = (names: RegExp) => operations.find(({ name }) => names.test(name));
   const plan = (reason: string, draft: Reply): Plan => ({
-    score: scoreFor(business, certain, reason, [
+    score: scoreFor(biz, certain, reason, [
       ...words,
       ...wordsLike(q, `${costWords}|${allRoutes}`),
       ...(budget?.tokens ?? []),
@@ -59,17 +59,17 @@ function choosing(business: Business): Plan | undefined {
   // "What does the 8 million cover" asks what the amount is made of.
   const isContent = has(q, 'what (\\w+ ){1,5}(covers?|includes?)');
   if (budget && !isContent && (isAll || some.length || !named.length))
-    return plan('a budget', () => withinBudget(some.length ? some : all, budget.value, business));
+    return plan('a budget', () => withinBudget(some.length ? some : all, budget.value, biz));
   const [unread] = Object.entries(extremes).filter(([, pattern]) => has(q, pattern));
   const extreme: { name: string; order?: string; place?: number } | undefined =
     pick(/^(min|max|rank)$/) ?? (unread && { name: unread[0] });
   if (some.length > 1 && !extreme?.place) {
     const name = pick(/^(compare|difference|min|max|rank)$/)?.name;
     // "A gas shop and a filling station, how much do I need?"
-    const isBoth = asksForAmount(business) && has(q, 'start|open|set ?up|capital|business');
+    const isBoth = asksForAmount(biz) && has(q, 'start|open|set ?up|capital|business');
     if (!name && !isBoth && !has(q, 'or|versus|better|compare|between')) return undefined;
     const operation = name === 'min' || name === 'max' || name === 'difference' ? name : 'compare';
-    return plan('several routes', () => compareRoutes(some, operation, business));
+    return plan('several routes', () => compareRoutes(some, operation, biz));
   }
   if (some.length) return undefined;
   if (extreme && (isAll || has(q, 'start'))) {
@@ -81,16 +81,16 @@ function choosing(business: Business): Plan | undefined {
         isLowest ? 'lowest' : 'highest',
         place,
         has(q, 'working capital') ? 'of working capital' : 'to start',
-        business,
+        biz,
       ),
     );
   }
-  return isAll ? listed(business) : undefined;
+  return isAll ? listed(biz) : undefined;
 }
 
 /** "Which upstream routes are there", "which routes need an NCDMB certificate". */
-function listed(business: Business): Plan {
-  const { q, ctx, authorities, words } = business;
+function listed(biz: Business): Plan {
+  const { q, ctx, authorities, words } = biz;
   const sector = /\b(up|down)stream\b/i.exec(q.original)?.[0].toLowerCase();
   const isGas = !sector && has(q, 'gas') && !has(q, 'oil');
   const without = '(no|without)( a)? total( costs?)?';
@@ -116,12 +116,12 @@ function listed(business: Business): Plan {
   // The list has what each route costs. "The most" or "less than" would be lost in it.
   const claimed = `${allRoutes}|${without}|costs?|how much|cover|describe|on|site|page|website|available|list|how many|show|is|different${authorities.length ? '|certificates?|permits?|licences?|registration' : ''}`;
   return {
-    score: scoreFor(business, certain, 'a list of routes', [...words, ...wordsLike(q, claimed)]),
+    score: scoreFor(biz, certain, 'a list of routes', [...words, ...wordsLike(q, claimed)]),
     draft: () =>
       listRoutes(
         routes,
         what,
-        business,
+        biz,
         authorities.length && !isWithout
           ? (route) =>
               own(route)
@@ -133,8 +133,8 @@ function listed(business: Business): Plan {
 }
 
 /** "Are these costs official?" */
-function costBasis(business: Business): Plan | undefined {
-  const { q, ctx, words, named } = business;
+function costBasis(biz: Business): Plan | undefined {
+  const { q, ctx, words, named } = biz;
   const about = '(business |start ?up )?(costs?|figures|prices|amounts|estimates?|numbers)|put';
   const asks = '(real )?quotes?|official|estimates?|guess\\w*|accurate|real|come from';
   const guide = ctx.data.guide.find(({ id }) => id === 'methods-business-routes');
@@ -142,7 +142,7 @@ function costBasis(business: Business): Plan | undefined {
     return undefined;
   const claimed = `${about}|${asks}|just|allowances?|where|based on|exact|calculated|get`;
   return {
-    score: scoreFor(business, likely, 'what the costs are based on', [
+    score: scoreFor(biz, likely, 'what the costs are based on', [
       ...words,
       ...wordsLike(q, claimed),
     ]),
@@ -160,7 +160,7 @@ function costBasis(business: Business): Plan | undefined {
             { label: 'See all business routes', to: 'business' },
           ],
         },
-        business,
+        biz,
       ),
       reading: 'What the costs of the business routes are based on.',
     }),

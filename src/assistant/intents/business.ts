@@ -241,7 +241,7 @@ const everyday: readonly (readonly [route: string, weight: 4 | 2 | 1, words: str
     [
       'lpg-distribution',
       2,
-      '(lpg|cooking gas|(?<! and | or )gas) (shops?|outlets?|sellers?|retailers?|business|distribut\\w+)|cat(egory)? d',
+      '(lpg|cooking gas|(?<! and | or )gas) (shops?|outlets?|sellers?|retailers?|business|distribut\\w+)|sell(ing)? gas(?! (abroad|to|without|for (cars|export)))|cat(egory)? d',
     ],
     ['lpg-distribution', 1, 'lpg|cooking gas|(gas )?cylinders?'],
     [
@@ -308,7 +308,7 @@ const regulators = /^(nmdpra|nuprc|ncdmb|cac|ndpc|son|frsc|naddc|dpr|commission|
  */
 export const plainWords = [
   'e(?= (fit|go|is|be|get|take) )|(some|any|every)(body|one)|persons?|people|brother|sister|friends?|partner|small|new|own',
-  'want(s|ing)?|wan|wish|like|plan(ning)?|hope|intend|interested|need(s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(in|around) (my|our|this|the) (area|town|village|city|street)|(in|for|on) (my|a|the) (cars?|vehicles?|bus|buses|taxis?|keke)',
+  'want(s|ing)?|wan|wish|like|plan(ning)?|hope|intend|interested|need(s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(in|around|for) (my|our|this|the) (area|town|village|city|street)|(on|for) (the )?road|(in|for|on) (my|a|the) (cars?|vehicles?|bus|buses|taxis?|keke)',
   'start(s|ed|ing)?|begin(s|ning)?|open(s|ing)?|set(ting)?|setup|up|run(ning)?|launch|becom(e|ing)|enter(ing)?|establish|build(ing)?|create|owning|operat(e|ing)|buy|sell(ing)?|retail(ing)?|apply(ing)?',
   'business(es)?|shops?|outlets?|compan(y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|upstream|small scale',
 ].join('|');
@@ -377,7 +377,7 @@ export interface Plan {
 export function intentFrom(
   priority: number,
   words: readonly string[],
-  plan: (business: Business) => Plan | undefined,
+  plan: (biz: Business) => Plan | undefined,
 ): IntentModule {
   const plans = oncePer((q: TaggedQuestion) => ({
     byContext: new WeakMap<Context, { plan: Plan | undefined }>(),
@@ -387,8 +387,8 @@ export function intentFrom(
     const { byContext } = plans(q);
     let known = byContext.get(ctx);
     if (!known) {
-      const business = read(q, ctx);
-      byContext.set(ctx, (known = { plan: business && plan(business) }));
+      const biz = read(q, ctx);
+      byContext.set(ctx, (known = { plan: biz && plan(biz) }));
     }
     return known.plan;
   };
@@ -399,6 +399,18 @@ export function intentFrom(
     run: (q, ctx) => planFor(q, ctx)?.draft() ?? null,
   };
 }
+
+/**
+ * How long petrol, a station or a tanker lasts, and what a truck of petrol costs: a question about
+ * goods, and no text of a licence. Only the licence itself and a gas cylinder have a rule.
+ */
+export const isAboutGoods = (q: TaggedQuestion): boolean =>
+  has(q, 'how much (is|for) (an?|one|\\d+|the) \\w+ of (petrol|diesel|fuel|gas|kerosene)') ||
+  (has(q, 'how (long|many) .*lasts?|finish(ed)?') &&
+    !has(
+      q,
+      'it|\\w*[cr]ation|cat(egory)? \\w|lt[eco]|cylinders?|lease|term|rights?|round|licen[cs]es?|permits?|approvals?|certificates?|papers?|documents?|\\w*ogisp',
+    ));
 
 /** Undefined for a subject that the site does not cover, another country, or a figure by month. */
 function read(q: TaggedQuestion, ctx: Context): Business | undefined {
@@ -411,6 +423,7 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
     !has(q, 'refund\\w*|fees?|costs?')
   )
     return undefined;
+  if (isAboutGoods(q)) return undefined;
   const topics = spansOf(q, 'topic').flatMap(({ value }) => value.ids);
   const isValidity = has(q, 'finish|expires?|lasts?|valid|ends?|renew\\w*');
   if (topics.some((id) => otherTopics.test(id) && !(isValidity && id === 'permit-timelines')))
@@ -558,7 +571,7 @@ interface Reply {
 export function replyAbout(
   about: Route | readonly Route[],
   { title, part, operation = 'describe', blocks, cites, links = [], entities = [] }: Reply,
-  business: Business,
+  biz: Business,
 ): Draft {
   const routes = [about].flat();
   const [route] = routes;
@@ -576,16 +589,16 @@ export function replyAbout(
       entities: unique([
         ...routes.map(({ id }) => `route/${id}`),
         // Those that the question names.
-        ...business.authorities.map((name) => `body/${name.toLowerCase()}`),
+        ...biz.authorities.map((name) => `body/${name.toLowerCase()}`),
         ...entities,
       ]),
     },
     blocks: [
       ...blocks,
       ...textOn(
-        business.place ?? '',
-        business.place &&
-          `Nothing here is only about ${business.place}. Local planning, building and fire rules differ by state and are not covered.`,
+        biz.place ?? '',
+        biz.place &&
+          `Nothing here is only about ${biz.place}. Local planning, building and fire rules differ by state and are not covered.`,
       ),
     ],
     cites,
@@ -783,12 +796,12 @@ export const ownAdvice = (route: Route, text: string): Blocks =>
 
 /** "How much is the licence to operate?": of what? */
 export const askWhichBusiness = (
-  business: Business,
+  biz: Business,
   routes: readonly Route[],
   claimed: readonly number[],
   what: string,
 ): Plan => ({
-  score: scoreFor(business, weak, 'a licence of what', [...business.words, ...claimed]),
+  score: scoreFor(biz, weak, 'a licence of what', [...biz.words, ...claimed]),
   draft: () => ({
     kind: 'clarify',
     title: 'For which business?',
@@ -796,7 +809,7 @@ export const askWhichBusiness = (
     query: { ...noQuery, intent: 'route' },
     options: routes.map(({ name, aliases }) => ({
       label: name,
-      question: `${business.q.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,
+      question: `${biz.q.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,
     })),
   }),
 });

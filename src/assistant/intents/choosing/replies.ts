@@ -64,7 +64,7 @@ const toAll = { label: 'See all business routes', to: 'business' };
 export function listRoutes(
   routes: Routes,
   what: string,
-  business: Business,
+  biz: Business,
   noteOf: (route: Route) => string = ({ startup, tier }) =>
     startup ? `${money(startup)} to start` : tier.toLowerCase(),
 ): Draft | null {
@@ -87,7 +87,7 @@ export function listRoutes(
             ],
             cites: citesFor(routes),
           },
-          business,
+          biz,
         ),
         reading: `The business routes on this site${what}.`,
         links: [toAll],
@@ -101,7 +101,7 @@ export function rankRoutes(
   from: 'lowest' | 'highest',
   place: number,
   amount: Amount,
-  business: Business,
+  biz: Business,
 ): Draft | null {
   const costed = sorted(routes, amount);
   if (from === 'highest') costed.reverse();
@@ -122,7 +122,7 @@ export function rankRoutes(
       cites: citesFor(costed),
       links: [toAll],
     },
-    business,
+    biz,
   );
   return {
     ...draft,
@@ -131,7 +131,7 @@ export function rankRoutes(
 }
 
 /** Whether a sum covers the start and the working capital of each route. */
-export function withinBudget(routes: Routes, budget: number, business: Business): Draft {
+export function withinBudget(routes: Routes, budget: number, biz: Business): Draft {
   const [, , both] = amounts;
   const costed = sorted(routes, both);
   const [first] = routes;
@@ -174,7 +174,7 @@ export function withinBudget(routes: Routes, budget: number, business: Business)
         ],
         cites: citesFor(costed.length ? costed : routes),
       },
-      business,
+      biz,
     ),
     reading: `${routes.length > 3 ? 'All business routes' : listOf(routes.map(({ name }) => name))}, with a budget of ${sum}.`,
   };
@@ -184,7 +184,7 @@ export function withinBudget(routes: Routes, budget: number, business: Business)
 export function compareRoutes(
   routes: Routes,
   operation: Extract<Operation, 'compare' | 'difference' | 'min' | 'max'>,
-  business: Business,
+  biz: Business,
 ): Draft {
   const costed = sorted(routes, 'to start');
   const others = routes.filter((route) => !isCosted(route));
@@ -235,6 +235,6 @@ export function compareRoutes(
       ],
       cites: citesFor(routes),
     },
-    business,
+    biz,
   );
 }

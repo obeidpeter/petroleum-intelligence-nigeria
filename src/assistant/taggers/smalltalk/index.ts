@@ -110,7 +110,9 @@ const smalltalk: Tagger = {
         if (act === 'capabilities') return isLast(q, end);
         // "Oil production rose in June. Why?" is a whole question.
         if (act === 'followup')
-          return isLast(q, end) && tokens.slice(0, at).every(({ text }) => address.test(text));
+          return [...tokens.slice(0, at), ...tokens.slice(end)].every(({ text }) =>
+            address.test(text),
+          );
         return isClear || isComplete(q, end, complete);
       });
       if (!phrase) {

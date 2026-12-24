@@ -88,8 +88,8 @@ const notNeeded = '(not|without) (need|have)(ed|ing)?|not (required|necessary)|u
 const startWords = 'steps?|requirements?|involved|mean|road|one|two|guide|into|process|procedure';
 type Option = Plan & { left: number };
 
-function routePlan(business: Business): Plan | undefined {
-  const { q, route, words, open, named, authorities } = business;
+function routePlan(biz: Business): Plan | undefined {
+  const { q, route, words, open, named, authorities } = biz;
   // A penalty is told by rules/, and an amount by fees/, but for that of a renewal.
   if (has(open, 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sanctions?|number of'))
     return undefined;
@@ -100,33 +100,34 @@ function routePlan(business: Business): Plan | undefined {
     more: readonly number[] = [],
   ): Option => {
     const claimed = [...wordsLike(open, `${claims}|${asking}`), ...more];
-    const left = business.rest(claimed).size;
+    const left = biz.rest(claimed).size;
     const score = left ? possible : certain;
-    return { left, score: scoreFor(business, score, reason, [...words, ...claimed], true), draft };
+    return { left, score: scoreFor(biz, score, reason, [...words, ...claimed], true), draft };
   };
-  const permits = route ? permitsOf(route, business) : [];
-  if (asksForAmount(business)) {
+  const permits = route ? permitsOf(route, biz) : [];
+  if (asksForAmount(biz)) {
     const cost =
       route &&
       has(open, `renew\\w*|${yearly}`) &&
-      renewals(route, namedBy(open, permits), business, true);
+      renewals(route, namedBy(open, permits), biz, true);
     return cost
       ? option('what a renewal costs', `${renewWords}|${permitWords}`, () => cost)
       : undefined;
   }
   // "How long to build a station" is about the work, and no text says it.
   const isRenewal =
-    has(open, renewal) && !has(open, 'how long( \\w+){0,4} (build|construct|finish building)');
+    has(open, renewal) &&
+    !has(open, 'how long( \\w+){0,4} (build|construct|finish building)|cylinders? last');
   const options = route ? aboutOne(route) : [];
-  const found = options.find(({ left }) => !left) ?? namedPermit(business, permits, isRenewal);
+  const found = options.find(({ left }) => !left) ?? namedPermit(biz, permits, isRenewal);
   if (found) return found;
   if (has(open, 'how (many|much|far|often|long|soon)|why')) return undefined;
   const [best] = options.toSorted((a, b) => a.left - b.left);
-  return best && best.left <= 3 && business.isNamed ? best : undefined;
+  return best && best.left <= 3 && biz.isNamed ? best : undefined;
 
   function aboutOne(route: Route): Option[] {
     const [asked, more, step = ''] = askedParts.find(([pattern]) => has(open, pattern)) ?? [];
-    const sites = sitesIn(business, route);
+    const sites = sitesIn(biz, route);
     const from = namedBy(open, permitsFrom(permits, sites?.authorities ?? authorities));
     const own = from.length ? from : permits;
     const isPermit = has(open, permitWords);
@@ -142,27 +143,26 @@ function routePlan(business: Business): Plan | undefined {
     // filling stations" for something else.
     // And "what does FRSC do for tankers" asks about the body.
     const isRole = authorities.length > 0 && has(q, 'do|does|roles?|duty|duties');
-    const isName = !isRule && !isRole && !business.place && named.some(({ weight }) => weight > 1);
+    const isName = !isRule && !isRole && !biz.place && named.some(({ weight }) => weight > 1);
     // "A workshop that converts cars" says again what the route is called.
     const name = conceptsIn([route.name, ...route.aliases].join(' '));
-    const again = () =>
-      [...business.rest()].flatMap(([at, concept]) => (name.has(concept) ? [at] : []));
+    const again = () => [...biz.rest()].flatMap(([at, concept]) => (name.has(concept) ? [at] : []));
     return [
       ...(asked
         ? [
             option('a part of a route', `${asked}|${more}`, () =>
               step === 'categories'
-                ? categories(route, business)
+                ? categories(route, biz)
                 : step === 'local content'
-                  ? permitsReply(route, permitsFrom(route.permits, ['NCDMB']), business)
-                  : stepsReply(route, [step], business),
+                  ? permitsReply(route, permitsFrom(route.permits, ['NCDMB']), biz)
+                  : stepsReply(route, [step], biz),
             ),
           ]
         : []),
       ...(isRenewal
         ? [
             option('how long permits last', `${renewWords}|${permitWords}`, () =>
-              renewals(route, own, business),
+              renewals(route, own, biz),
             ),
           ]
         : isGiver || isPermit
@@ -172,16 +172,16 @@ function routePlan(business: Business): Plan | undefined {
                 `${permitWords}|${notNeeded}`,
                 () =>
                   !isRule && has(q, notNeeded)
-                    ? conditionalPermits(route, permits, business)
+                    ? conditionalPermits(route, permits, biz)
                     : isGiver
-                      ? giver(route, permits, business)
-                      : permitsReply(route, own, business),
+                      ? giver(route, permits, biz)
+                      : permitsReply(route, own, biz),
                 sites?.tokens,
               ),
             ]
           : []),
       ...(isStart || isName
-        ? [option('how to start', startWords, () => describe(route, business), again())].filter(
+        ? [option('how to start', startWords, () => describe(route, biz), again())].filter(
             ({ left }) => isStart || !left,
           )
         : []),
@@ -229,30 +229,30 @@ function sitesIn({ q }: Business, { permits }: Route) {
 }
 
 /** "How long does a licence to operate last": several businesses have one, each with its own rule. */
-function whichBusiness(business: Business, claimed: readonly number[]): Plan | undefined {
-  const { q, ctx } = business;
+function whichBusiness(biz: Business, claimed: readonly number[]): Plan | undefined {
+  const { q, ctx } = biz;
   const name = permitName(q);
   const routes = ctx.data.routes.filter(({ permits }) =>
     permits.some(({ title, validity }) => name && validity && title.toLowerCase().includes(name)),
   );
   const own = wordsLike(q, name ?? '');
-  return routes.length > 1 && !business.rest([...claimed, ...own]).size
-    ? askWhichBusiness(business, routes, [...claimed, ...own], 'How long it lasts')
+  return routes.length > 1 && !biz.rest([...claimed, ...own]).size
+    ? askWhichBusiness(biz, routes, [...claimed, ...own], 'How long it lasts')
     : undefined;
 }
 
 /** "Do I need an environmental assessment", "how long does the SON registration last". */
-function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan | undefined {
-  const { q, ctx, route, words, authorities } = business;
+function namedPermit(biz: Business, own: Permits, isRenewal: boolean): Plan | undefined {
+  const { q, ctx, route, words, authorities } = biz;
   const claimed = wordsLike(
     q,
     `${asking}|${permitWords}|${isRenewal ? renewWords : 'only|without|sell|both|together'}`,
   );
   // "Certificate" and "registration" belong to the name of a permit as well.
-  const rest = business.rest(claimed);
+  const rest = biz.rest(claimed);
   const concepts = [...rest.values()];
   if (isRenewal && !route) {
-    const several = whichBusiness(business, claimed);
+    const several = whichBusiness(biz, claimed);
     if (several) return several;
   }
   const isOwnBody = authorities.some((name) => !/^(NMDPRA|NUPRC)$/.test(name));
@@ -273,13 +273,13 @@ function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan
     if (permits.length && permits.length <= 3)
       return {
         score: scoreFor(
-          business,
+          biz,
           certain,
           'a permit by its name',
           [...words, ...claimed, ...rest.keys()],
           true,
         ),
-        draft: () => (isRenewal ? renewals : permitsReply)(candidate, permits, business),
+        draft: () => (isRenewal ? renewals : permitsReply)(candidate, permits, biz),
       };
   }
   return undefined;

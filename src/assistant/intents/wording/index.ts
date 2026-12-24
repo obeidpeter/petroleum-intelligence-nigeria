@@ -5,7 +5,7 @@ import type { Context, TaggedQuestion } from '../../contract.ts';
 import { recordHeadline, capital } from '../../respond/words.ts';
 import { prose } from '../../respond/blocks.ts';
 import { spansOf } from '../../taggers/span.ts';
-import { inText, textCites, titleFrom, sentencesIn } from '../business.ts';
+import { isAboutGoods, inText, textCites, titleFrom, sentencesIn } from '../business.ts';
 import { weak } from '../confidence.ts';
 import { linesOf, sayFee } from '../fee-lines.ts';
 import { partsOf } from '../parts.ts';
@@ -52,6 +52,7 @@ export const wordedIn = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>
 export default replyingWith(25, (q, ctx) => {
   if (
     asksForFigure(q) ||
+    isAboutGoods(q) ||
     spansOf(q, 'measure').some(({ value }) => !value.partial) ||
     // Of two questions one alone may have an answer.
     partsOf(q).length > 1

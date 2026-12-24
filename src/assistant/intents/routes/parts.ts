@@ -81,8 +81,8 @@ const inOrder = (permits: Permits, isShort = false): Blocks =>
 
 const citesOf = (permits: Permits) => permits.flatMap(({ cites }) => cites);
 
-export function describe(route: Route, business: Business): Draft {
-  const permits = permitsOf(route, business);
+export function describe(route: Route, biz: Business): Draft {
+  const permits = permitsOf(route, biz);
   const { name, startup, workingCapital, promise, choices, costNote, steps } = route;
   const [reason] = sentencesIn(costNote).filter((item) => /^No total/.test(item));
   return replyAbout(
@@ -108,18 +108,18 @@ export function describe(route: Route, business: Business): Draft {
       ],
       cites: citesOf(permits),
     },
-    business,
+    biz,
   );
 }
 
 /** The permits of a route in their order, or those that the question names. */
-export function permitsReply(route: Route, permits: Permits, business: Business): Draft {
+export function permitsReply(route: Route, permits: Permits, biz: Business): Draft {
   const [only, another] = permits;
   const main = permits.filter(isMain);
   const cites = citesOf(permits);
   if (only && !another) {
     const { title, authority, text, validity } = only;
-    const fees = linesOf(business.ctx.data).flatMap(({ fee, permit, label, route: { id } }) =>
+    const fees = linesOf(biz.ctx.data).flatMap(({ fee, permit, label, route: { id } }) =>
       fee && id === route.id && permit === only ? [`${capital(label)}: ${sayFee(fee)}.`] : [],
     );
     return replyAbout(
@@ -134,7 +134,7 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
         ],
         cites,
       },
-      business,
+      biz,
     );
   }
   // "Does a tanker need FRSC registration" is about two permits, and not about the whole order.
@@ -155,12 +155,12 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
       ],
       cites,
     },
-    business,
+    biz,
   );
 }
 
 /** "Which permits do I not need": the texts say what is needed, and what only on a condition. */
-export function conditionalPermits(route: Route, permits: Permits, business: Business): Draft {
+export function conditionalPermits(route: Route, permits: Permits, biz: Business): Draft {
   const only = permits.filter(isConditional);
   return replyAbout(
     route,
@@ -177,23 +177,23 @@ export function conditionalPermits(route: Route, permits: Permits, business: Bus
       ],
       cites: citesOf(permits),
     },
-    business,
+    biz,
   );
 }
 
 /** Who gives the main licences of a route. */
-export function giver(route: Route, permits: Permits, business: Business): Draft | null {
+export function giver(route: Route, permits: Permits, biz: Business): Draft | null {
   const main = permits.filter(isMain);
   const bodies = bodiesOf(main);
   // "Who approves truck calibration" is about the permit whose title says so.
-  const words = business.q.tokens.map(({ text }) => conceptOf(text));
+  const words = biz.q.tokens.map(({ text }) => conceptOf(text));
   const fit = ({ title }: Permit) => {
     const own = conceptsIn(title);
     return words.filter((word) => own.has(word)).length;
   };
   const [best] = permits.toSorted((a, b) => fit(b) - fit(a));
   if (best && main.every((permit) => fit(permit) + 1 < fit(best)))
-    return permitsReply(route, [best], business);
+    return permitsReply(route, [best], biz);
   return main.length
     ? replyAbout(
         route,
@@ -212,14 +212,14 @@ export function giver(route: Route, permits: Permits, business: Business): Draft
           cites: citesOf(main),
           entities: bodies.map((name) => `body/${name.toLowerCase()}`),
         },
-        business,
+        biz,
       )
     : null;
 }
 
 /** Which category of a service permit fits: what each regulator lists where. */
-export function categories(route: Route, business: Business): Draft | null {
-  const { authorities } = business;
+export function categories(route: Route, biz: Business): Draft | null {
+  const { authorities } = biz;
   const about = dependsOn(
     route.choices?.filter(
       ({ label }) => !authorities.length || authorities.some((name) => label.includes(name)),
@@ -245,7 +245,7 @@ export function categories(route: Route, business: Business): Draft | null {
           ],
           cites: citesOf(own),
         },
-        business,
+        biz,
       )
     : null;
 }
@@ -269,7 +269,7 @@ const renewalSentences = (text: string): string[] =>
 export function renewals(
   route: Route,
   permits: Permits,
-  business: Business,
+  biz: Business,
   isCost = false,
 ): Draft | null {
   const lasting = permits.filter(({ validity }) => validity);
@@ -298,7 +298,7 @@ export function renewals(
       blocks: isCost ? [...back, ...long] : [...long, ...back],
       cites: citesOf(lasting),
     },
-    business,
+    biz,
   );
 }
 
@@ -306,7 +306,7 @@ export function renewals(
 export function stepsReply(
   route: Route,
   ids: readonly string[],
-  business: Business,
+  biz: Business,
   operation: Operation = 'describe',
 ): Draft | null {
   const { stopIf = [] } = route;
@@ -327,6 +327,6 @@ export function stepsReply(
       ],
       cites: textCites(route, text),
     },
-    business,
+    biz,
   );
 }

@@ -29,15 +29,14 @@ import { certain, likely, possible, weak } from '../confidence.ts';
 import { penaltiesIn, search } from './passages.ts';
 import { unique } from '../../taggers/span.ts';
 
-export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business) => {
-  const { open } = business;
-  if (has(open, penaltyWords)) return penalties(business);
+export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (biz) => {
+  const { open } = biz;
+  if (has(open, penaltyWords)) return penalties(biz);
   // "What happens if I bury a tank without approval" has the penalty as its answer, when one fits.
-  const consequence = has(open, 'what (happens )?if') ? penalties(business) : undefined;
+  const consequence = has(open, 'what (happens )?if') ? penalties(biz) : undefined;
   if (consequence?.isExact) return consequence;
   return (
-    (!asksForAmount(business) || has(open, amountMatters) ? rulePlan(business) : undefined) ??
-    unsaid(business)
+    (!asksForAmount(biz) || has(open, amountMatters) ? rulePlan(biz) : undefined) ?? unsaid(biz)
   );
 });
 
@@ -45,19 +44,19 @@ export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business)
  * "What security deposit does the gas logistics route need?" A requirement that no text of the route
  * speaks of. That is no proof that there is none, so the reply says where to ask.
  */
-function unsaid(business: Business): Plan | undefined {
-  const { q, route, words } = business;
+function unsaid(biz: Business): Plan | undefined {
+  const { q, route, words } = biz;
   const limits = 'restrict\\w*|allowed|permitted|banned|forbidden';
   if (!route || !has(q, `needs?|needed|requires?d?|${limits}`)) return undefined;
   const claimed = wordsLike(q, `${limits}|${asking}`);
-  const rest = [...business.rest(claimed).keys()];
+  const rest = [...biz.rest(claimed).keys()];
   const [first = 0] = rest;
   // "What deposit does it need" names the thing. "I want to supply boots, what do I need" does not.
   const isAsked = has(q, limits) || /^(what|which|any|an?)$/.test(q.tokens[first - 1]?.text ?? '');
   if (!rest.length || rest.length > 3 || !isAsked) return undefined;
   const subject = rest.map((at) => q.tokens[at]?.surface).join(' ');
   return {
-    score: scoreFor(business, possible, 'a rule that no text of the route has', [
+    score: scoreFor(biz, possible, 'a rule that no text of the route has', [
       ...words,
       ...claimed,
       ...rest,
@@ -73,7 +72,7 @@ function unsaid(business: Business): Plan | undefined {
           ),
           cites: permitCites(route),
         },
-        business,
+        biz,
       ),
       kind: 'not_covered',
     }),
@@ -97,13 +96,13 @@ const vague = new Set(
  * A penalty belongs to one act, so the act has to be in the same words. When none fits, all of the
  * penalties of the route are listed with their acts, and none stands in the title.
  */
-function penalties(business: Business): (Plan & { isExact: boolean }) | undefined {
-  const { q, ctx, named, route, words } = business;
+function penalties(biz: Business): (Plan & { isExact: boolean }) | undefined {
+  const { q, ctx, named, route, words } = biz;
   const claimed = wordsLike(
     q,
     `${penaltyWords}|(?:what )?(?:happens )?if|not|how much(?: is)?|pay|naira|amount|caught|${asking}`,
   );
-  const rest = business.rest(claimed);
+  const rest = biz.rest(claimed);
   const acts = wordsLike(q, '(sell|build|operat|run|import)(e|n?ing)?').map((at) =>
     conceptOf(q.tokens[at]?.text ?? ''),
   );
@@ -122,7 +121,7 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
   return {
     isExact,
     score: scoreFor(
-      business,
+      biz,
       isExact || !rest.size ? certain : possible,
       'penalties',
       [...words, ...claimed, ...covered],
@@ -140,15 +139,15 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
           ),
           cites: cites.length ? cites : about.flatMap((item) => permitCites(item)),
         },
-        business,
+        biz,
       ),
   };
 }
 
 /** What the texts say about a rule. All of what was asked has to stand in the reply. */
-function rulePlan(business: Business): Plan | undefined {
-  const { q, open, ctx, named, route, words, isNamed, authorities } = business;
-  const isAmount = asksForAmount(business);
+function rulePlan(biz: Business): Plan | undefined {
+  const { q, open, ctx, named, route, words, isNamed, authorities } = biz;
+  const isAmount = asksForAmount(biz);
   // A word such as "cylinder" names a route when nothing else does, but the answer is about it.
   const isWeak = named.length > 0 && named.every(({ weight }) => weight < 2);
   // A count of something is a figure, and none of these texts has one.
@@ -166,7 +165,7 @@ function rulePlan(business: Business): Plan | undefined {
     q,
     `how (?:much|long|soon|often)(?: is)?|how(?= (?:far|near|close))|how many (?=times|years|days|hours)|why|when|still|counts?|know|enough|more than|less than|above|over|below|another|between|minimum|(?:new |another )owner|${asking}`,
   );
-  const rest = business.rest(claimed);
+  const rest = biz.rest(claimed);
   const quantity = quantitiesIn(q).find(({ unit }) => /^(tonnes|kilograms|litres)$/.test(unit));
   quantity?.tokens.forEach((at, index) =>
     index ? rest.delete(at) : rest.set(at, quantityOf(quantity.unit)),
@@ -224,7 +223,7 @@ function rulePlan(business: Business): Plan | undefined {
   const compared = quantity && limitIn(quantity, told);
   return {
     score: scoreFor(
-      business,
+      biz,
       // A text of one route is a poor answer to a question that names none.
       left ? weak : !named.length ? possible : isAmount ? certain : likely,
       'a rule in the texts of the routes',
@@ -253,7 +252,7 @@ function rulePlan(business: Business): Plan | undefined {
           ],
           cites: cites.length ? cites : textCites(about, told),
         },
-        business,
+        biz,
       );
     },
   };
