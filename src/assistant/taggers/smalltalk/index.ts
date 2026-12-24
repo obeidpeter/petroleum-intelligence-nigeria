@@ -48,7 +48,7 @@ const talk = phraseList<Talk>(
     capabilities:
       'what can|could you do|answer|help, what can|could you do|help|assist for|me with?, ' +
       'what can|could you do for me, what else? can you tell me, ' +
-      'what you can|fit do|answer|tell for? me?, what can|fit you do, what you sabi do?, ' +
+      'what you can|fit do|answer|tell for? me?, what can|fit you do, what do you know do?, ' +
       'what do you do|know|cover|offer, what is your name|job|work|purpose, ' +
       'what|who are|is you, what else? can|may|should|fit i|we ask you? here?, ' +
       'what i|we can|fit ask you? here?, ' +

@@ -29,7 +29,7 @@ const questions: Record<string, [intent: string, first: RegExp]> = {
   // A figure or something else that has the same words.
   'When is the next deadline for a gas flaring report?': ['content', /flaring report to NUPRC/],
   'How much gas goes to power stations?': ['series', /^Gas to power plants/],
-  'How much gas do power plants get?': ['none', /not understood/],
+  'How much gas do power plants get?': ['series', /^Gas to power plants/],
   // Two questions in one message.
   'What was oil production in March, and can I export it?': ['series', /March 2026/],
   'In Rivers, what was oil production in March?': ['none', /not output by state/],

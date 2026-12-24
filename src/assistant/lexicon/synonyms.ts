@@ -75,6 +75,8 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'that: sey, wey, dat',
   'this: dis',
   'inside: for inside',
+  'please: make i know',
+  'do you know: you sabi',
   // Yoruba for "word" or "matter", put before the subject of a question
   'about: oro, abt',
   'when: wen',
@@ -143,6 +145,21 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'flare: burn off',
   'flared: burnt off, burned off',
   'gas flared: gas dem burn, gas wey dem burn, gas wey dem dey burn, gas wey we burn, gas wey we dey burn',
+  'gas flared: gas burnt, gas burned',
+  'gas did we flare: gas did we burn, gas did nigeria burn',
+  'gas does nigeria flare: gas do we burn, gas does nigeria burn',
+
+  // What people call the figures of the fuel market
+  ...['petrol', 'diesel'].flatMap((fuel) => [
+    `${fuel} consumed: ${fuel} used`,
+    `${fuel} does nigeria consume: ${fuel} does nigeria use, ${fuel} do nigerians use, ${fuel} do we use, ${fuel} do people use`,
+    `${fuel} do we have in stock: ${fuel} do we have left, ${fuel} are left, ${fuel} left, ${fuel} remain, ${fuel} is left`,
+  ]),
+  'gas sold locally: gas sold in nigeria',
+  'to power plants: do power plants get, do power plants use, do power plants receive',
+  'what was the oil price: how much did oil sell for, how much was oil sold for',
+  'oil is produced: oil comes out',
+  'crude is produced: crude comes out',
   'export: sell abroad',
   'exported: sold abroad',
 
