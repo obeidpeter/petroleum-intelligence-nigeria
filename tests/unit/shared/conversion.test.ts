@@ -8,6 +8,7 @@ import {
   perDay,
   readableUnit,
   readUnit,
+  unitInWords,
   whyNotConverted,
 } from '../../../src/shared/conversion.ts';
 
@@ -129,5 +130,19 @@ test('a converted figure keeps about four digits', () => {
   assert.deepEqual(
     [1.71674, 0.0271, 55.38, 1_716_740, 254.76, 0].map(digitsFor),
     [3, 4, 2, 0, 1, 0],
+  );
+});
+
+test('a unit is written out for readers who do not know its abbreviation', () => {
+  assert.deepEqual(
+    ['m b/d', 'kb/d', 'Bscf/d', 'MMSCF', 'million litres a day', 'rigs'].map(unitInWords),
+    [
+      'million barrels a day',
+      'thousand barrels a day',
+      'billion cubic feet a day',
+      'million cubic feet',
+      'million litres a day',
+      'rigs',
+    ],
   );
 });

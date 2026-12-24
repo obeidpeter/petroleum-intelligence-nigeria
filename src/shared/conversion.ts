@@ -96,6 +96,12 @@ function splitRate(text: string): [unit: string, per: string | undefined] {
   return unit === undefined ? [text, undefined] : [unit, day ? 'day' : other];
 }
 
+/** "Million barrels a day" for "m b/d", and "billion cubic feet a day" for "Bscf/d". */
+export function unitInWords(unit: string): string {
+  const [whole, per] = splitRate(unit);
+  return short[unit] ?? (short[whole] && per === 'day' ? `${short[whole]} a day` : unit);
+}
+
 /** The name of the unit without a scale: "barrels" for kb/d. */
 const baseOf = ({ dimension, substance, name, size }: UnitMeaning): string | undefined =>
   Object.entries(bases).find(
