@@ -177,6 +177,10 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   'export: sell abroad',
   'exported: sold abroad',
 
+  // The fee for a company, and not the fee of a company for the licensing round
+  'much is cac registration: much to register a company',
+  'cost of cac registration: cost to register a company, cost to register a business',
+
   // "On my own website"
   'my: my own',
   'our: our own',

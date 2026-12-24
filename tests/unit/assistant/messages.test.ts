@@ -219,3 +219,11 @@ test('a leak or a fire gets a word of safety and no text about a fine', () => {
     must a company repair a gas leak => answer|not_covered: !emergency
   `);
 });
+
+test('the cost of registering a company is that of the companies registry', () => {
+  checkReplies(`
+    how much does it cost to register a company in nigeria => answer: Company registration | ₦10,000 per
+    how much to register a company for a filling station => answer: ₦
+    how much is the registration fee for the licensing round => answer: ~US$10,000
+  `);
+});
