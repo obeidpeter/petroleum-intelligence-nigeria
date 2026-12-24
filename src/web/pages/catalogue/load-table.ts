@@ -20,6 +20,8 @@ export interface TableProps extends DatasetText, DatasetFiles {
   columns: { head: string; number: boolean }[];
   /** As they are shown. Null where the source gives no figure. */
   rows: (string | null)[][];
+  /** The total or the average of the rows. It is not among them. */
+  last?: { kind: 'total' | 'average'; row: (string | null)[] };
   /** What each short unit in the heads means. */
   units: string[];
   notes: string[];
@@ -29,7 +31,7 @@ export interface TableProps extends DatasetText, DatasetFiles {
 
 /** The page of a table, or what may be said when its terms allow a link only. */
 export function loadTable({ site, fileSize }: PageRequest, table: Table): TableProps | DatasetText {
-  const { id, title, shortTitle, covers, asOf, checkedOn, columns, rows, notes } = table;
+  const { id, title, shortTitle, covers, asOf, checkedOn, columns, rows, lastRow, notes } = table;
   const origin = originOfTable(site, table);
   const text = textOf(site, table, { name: title, shortName: shortTitle }, origin);
   if (isLinkOnly(site, origin.sources)) return text;
@@ -41,6 +43,7 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
       rows.map((row) => row[at]),
     ),
   );
+  const written = rows.map((row) => writers.map((write, at) => write(row[at] ?? null)));
   const units = new Set(columns.flatMap(({ unit }) => unit ?? []));
   return {
     ...text,
@@ -52,7 +55,8 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
       head: unit ? `${label}, ${unit}` : label,
       number: type === 'number' || type === 'share',
     })),
-    rows: rows.map((row) => writers.map((write, at) => write(row[at] ?? null))),
+    rows: lastRow ? written.slice(0, -1) : written,
+    ...(lastRow && { last: { kind: lastRow, row: written.at(-1) ?? [] } }),
     units: [...units].flatMap((unit) =>
       spellOutUnit(unit) === unit ? [] : `${unit} is ${spellOutUnit(unit)}.`,
     ),

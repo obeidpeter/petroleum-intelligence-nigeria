@@ -18,8 +18,9 @@
   "notes": [
     "The register gives no terrain for some exploration licences, and only “offshore” for the others.",
     "Two sets of types exist side by side. The Petroleum Industry Act of 2021 brought in PEL, PPL and PML. OPL and OML are from the law before it.",
-    "This is one edition of the register, so it shows no trend."
+    "The table is for one day, so it shows no trend."
   ],
+  "lastRow": "total",
   "columns": [
     { "id": "type", "label": "Type of licence", "type": "text" },
     { "id": "onshore", "label": "Onshore", "type": "number" },

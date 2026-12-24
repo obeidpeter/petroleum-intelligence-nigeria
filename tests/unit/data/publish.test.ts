@@ -208,6 +208,12 @@ test('a CSV file says where each figure is from', () => {
       '',
     ].join('\r\n'),
   );
+  const summed = makePublished();
+  Object.assign(summed.tables[0]!, { lastRow: 'total', notes: ['Counted by hand.'] });
+  assert.match(
+    publishFiles(summed).get('/data/v1/tables/gas-buyers.csv') ?? '',
+    /"60","2025-03-01","Counted by hand\."[^\n]*\n[^\n]*"","2025-03-01","This row is the total of the rows above\. Counted by hand\."/,
+  );
   const years = makePublished();
   delete years.tables[0]!.asOf;
   Object.assign(years.tables[0]!, {

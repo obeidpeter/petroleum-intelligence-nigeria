@@ -11,6 +11,7 @@
     "The columns headed “monthly table” come from NUPRC’s production table for 2025, not from the annual report. The site lists that table as a source of its own, “NUPRC oil production, January to December 2025”.",
     "The monthly table gives 36.0% more condensate for the year than the annual report, 1.5% less crude oil and 1.7% more in total. The documents read do not explain the gap."
   ],
+  "lastRow": "average",
   "columns": [
     { "id": "month", "label": "Month", "type": "text" },
     {

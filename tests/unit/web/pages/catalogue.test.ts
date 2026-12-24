@@ -250,7 +250,7 @@ test('the page of a derived measure names its formula and links to both of its m
 // ---------- A table ----------
 
 test('a table is shown whole, with every note', async () => {
-  for (const { id, title, columns, rows, notes } of tables) {
+  for (const { id, title, columns, rows, lastRow, notes } of tables) {
     const page = await site.open(`/catalogue/${id}`);
     assert.equal(page.text('h1'), title);
     const heads = page.all('#table thead th').map((head) => page.text(head));
@@ -269,6 +269,13 @@ test('a table is shown whole, with every note', async () => {
       }
     }
     for (const note of notes) assert.ok(page.text('#table').includes(note), note);
+    // A total or an average is set apart, and it is not counted with the rows.
+    assert.deepEqual(page.all('#table tr.table-sum'), lastRow ? shown.slice(-1) : [], id);
+    if (lastRow)
+      assert.match(
+        page.text('#table .sec-head p'),
+        new RegExp(`^\\S+ rows and their ${lastRow}, `),
+      );
   }
 });
 

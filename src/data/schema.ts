@@ -655,6 +655,8 @@ export const tableSchema = z
       .min(2),
     /** Null where the source gives no figure. */
     rows: z.array(z.array(z.union([text, z.number(), z.null()]))).min(1),
+    /** Set when the last row is the total of the rows above it, or their average. */
+    lastRow: optional(z.enum(['total', 'average'])),
     checkedOn: date,
   })
   .refine(({ asOf, covers }) => (asOf === undefined) !== (covers === undefined), {

@@ -135,6 +135,13 @@ const withTable =
     files['releases/oil-2025.json'] ??= release;
     withRecord('tables', table)(edit)(files);
   };
+/** The table with one column of numbers, the last of them marked. */
+const withLastRow = (lastRow: NonNullable<Entity.Table['lastRow']>, counts: number[]) =>
+  withTable({
+    lastRow,
+    columns: [table.columns[0]!, { id: 'count', label: 'Number', type: 'number' }],
+    rows: counts.map((count, index) => [`Type ${index}`, count]),
+  });
 /** Makes a table by month, with the figures of a series, from two releases. */
 function byMonth(item: Entity.Table) {
   delete item.asOf;
@@ -918,6 +925,17 @@ const faults: Fault[] = [
     withTable((item) => (item.columns[1]!.series = 'crude')),
     /columns\[1\]\.series: needs rows that are named by months/,
   ],
+  [
+    'a total that does not add up',
+    withLastRow('total', [10, 20, 31]),
+    /lastRow: the rows of "count" add up to 30, and the last one says 31/,
+  ],
+  [
+    'an average that is above every row',
+    withLastRow('average', [10, 20, 21]),
+    /lastRow: the average 21 of "count" is not between the rows above it/,
+  ],
+  ['a total of one row', withLastRow('total', [10, 10]), /lastRow: needs two rows above the total/],
 
   // Releases
   [

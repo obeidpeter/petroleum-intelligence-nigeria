@@ -5,12 +5,12 @@
   "group": "Oil production",
   "aliases": ["NUPRC, CBN and JODI compared", "JODI crude oil production", "JODI Nigeria"],
   "source": "jodi-oil-nigeria",
-  "description": "Crude oil production in Nigeria, without condensate, from the regulator NUPRC and the Central Bank of Nigeria side by side, and the difference between NUPRC and the Joint Organisations Data Initiative (JODI). There is one row for each month from January 2024 to October 2026.",
+  "description": "Crude oil production in Nigeria, without condensate, from the regulator NUPRC and the Central Bank of Nigeria side by side, and the difference between NUPRC and the Joint Organisations Data Initiative (JODI). There is one row for each month since January 2024.",
   "method": "The figures of NUPRC and the Central Bank are not changed. NUPRC printed barrels a day in 2024 and 2025, shown here in thousands, and thousand barrels a day in 2026. The Central Bank prints million barrels a day with two decimals, so 1.4 stands for 1.40. The last column is JODI’s figure less NUPRC’s, so a minus sign means that JODI is lower. JODI gives whole thousands of barrels a day.",
   "notes": [
     "The three are not independent. The Central Bank credits NUPRC for its production chart, and JODI takes the Nigerian figures from OPEC, to which Nigeria reports. That they agree shows that the same figures were passed on, not that they are right.",
-    "The figure of the Central Bank equals the one of NUPRC, rounded, in all 34 months.",
-    "JODI is within 0.5 thousand barrels a day of NUPRC in all 12 months of 2025 and in 9 of 10 months of 2026, but in only 4 of 12 months of 2024. The largest gap is 24.34, in July 2024. The cause was not found.",
+    "From January 2024 to October 2026 the figure of the Central Bank is the one of NUPRC, rounded, in every month.",
+    "In 2024 JODI is up to 24.34 thousand barrels a day away from NUPRC, and only four months are within 0.5. The cause was not found. From January 2025 to October 2026 every month is within 0.5, except September 2026 with 4.21.",
     "JODI’s own monthly figures are not shown, because its terms reserve all rights. They are in the files on its website."
   ],
   "columns": [
