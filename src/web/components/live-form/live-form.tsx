@@ -30,7 +30,11 @@ interface Props {
   purpose?: Purpose;
   /** The id of the element that holds the results. It stands outside of the form. */
   results: string;
-  /** The address of the page with the list, from linkAddress(). It answers the form. */
+  /**
+   * The address of the page with the list, from linkAddress(). It answers the form. A form far below
+   * the top names its part of the page, linkAddress('licensing', {}, 'blocks'). Without scripts the
+   * reader comes back to it, and so does everybody who gets the address.
+   */
   action: string;
   /** What the form is for: "Filter the glossary". Screen readers say it. */
   label: string;

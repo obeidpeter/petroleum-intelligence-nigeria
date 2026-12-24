@@ -235,7 +235,7 @@ It fills its place, so give the place a height, and `height: auto` on paper. `sh
 
 ## Lists that follow the reader
 
-`LiveForm` is a form that asks for the same page with other values. `load()` does the filtering, so the list works without a script and there is none to write. The list stands in the element whose id is `results`. Give the whole count, such as "12 of 169 terms", say with `Empty` why nothing is there, and offer one way out. `chosen` has what is chosen in words. It is printed with the list, because the fields are not. If an island on the same page keeps values in the address, name them in `keep`.
+`LiveForm` is a form that asks for the same page with other values. `load()` does the filtering, so the list works without a script and there is none to write. The list stands in the element whose id is `results`. Give the whole count, such as "12 of 169 terms", say with `Empty` why nothing is there, and offer one way out. `chosen` has what is chosen in words. It is printed with the list, because the fields are not. A form far below the top names its part of the page in `action`, `linkAddress('licensing', {}, 'blocks')`, so that readers come back to it. If an island on the same page keeps values in the address, name them in `keep`.
 
 Only the list, the count and the notices are put in place. What else depends on a filter, such as a sentence above the list, goes into the element with the results.
 

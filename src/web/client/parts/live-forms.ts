@@ -53,11 +53,14 @@ function withKept(address: string, form: HTMLFormElement, opened: URLSearchParam
     const shown = value === opened.get(name) ? read : value;
     if (shown) searchParams.append(name, shown);
   }
-  return pathname + toText(searchParams) + valuesOfIslands();
+  return pathname + toText(searchParams) + behindAddress(form);
 }
 
 /** What an island keeps behind the "#", such as "#quotes=land:5". A place on the page goes. */
 const valuesOfIslands = () => (location.hash.includes('=') ? location.hash : '');
+
+/** What stands behind the address: the values of an island, or the part of the page with the form. */
+const behindAddress = (form: HTMLFormElement) => valuesOfIslands() || new URL(form.action).hash;
 
 function toText(query: URLSearchParams): string {
   const text = query.toString().replace(/%2C/g, ',');
@@ -167,7 +170,7 @@ function startForm(form: HTMLFormElement) {
   form.addEventListener('click', ({ target }) => {
     // The link back to the start opens the page again. What an island keeps behind the "#" stays.
     const link = target instanceof Element && target.closest('a');
-    if (link && part('clear')?.contains(link)) link.hash = valuesOfIslands();
+    if (link && part('clear')?.contains(link)) link.hash = behindAddress(form);
   });
   form.addEventListener('submit', (event) => {
     // After a failure the browser opens the address itself, which says what is wrong.

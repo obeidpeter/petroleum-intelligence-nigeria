@@ -31,7 +31,7 @@ export function Button({ main, pressed, needsScript, type = 'button', ...rest }:
 }
 
 type Target =
-  | { to: string; query?: Query }
+  | { to: string; query?: Query; place?: string }
   | { href: string }
   /** A file of this site, which the browser saves. */
   | { file: `/${string}` };
