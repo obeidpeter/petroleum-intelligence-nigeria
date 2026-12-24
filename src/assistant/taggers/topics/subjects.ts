@@ -193,7 +193,10 @@ export const subjects: readonly Subject[] = [
   },
   {
     id: 'forecasts',
-    ways: ['(who|which _1 company) (will|go) win & <licence>|block|round|bid'],
+    ways: [
+      '(who|which _1 company) (will|go) win & <licence>|block|round|bid',
+      '(when|will) _1 (nigeria|we|the country|the government) _1 (stop|end|become|be able)',
+    ],
     always: true,
   },
   {

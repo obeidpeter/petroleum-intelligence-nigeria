@@ -150,7 +150,8 @@ function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
     (has(recentWords, oneOf('far')) &&
       (hasData || /\b(when|updated?|far|stops?|ends?)\b/.test(text)) &&
       // "The month that just ended" asks for its figure.
-      !/\bended\b/.test(text))
+      // And "when will Nigeria stop flaring" is not about the file.
+      !/\bended\b|\b(will|should|must|to) (\w+ ){0,3}(stop|end)\b/.test(text))
   )
     replies.push({
       knows: asksStart ? [startWords] : [recentWords, monthWords],

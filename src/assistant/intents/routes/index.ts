@@ -184,7 +184,8 @@ function routePlan(biz: Business): Plan | undefined {
           : []),
       ...(isStart || isName
         ? [option('how to start', startWords, () => describe(route, biz), again())].filter(
-            ({ left }) => isStart || !left,
+            // "Can a foreigner own a filling station" is not answered by how to start one.
+            ({ left }) => !left || (isStart && !isRule),
           )
         : []),
     ];

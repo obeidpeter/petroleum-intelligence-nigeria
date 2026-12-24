@@ -94,3 +94,17 @@ test('a sentence whose halves belong together is not cut', () => {
     what is condensate and what is crude oil => answer: Condensate | ~Not answered here
   `);
 });
+
+test('a sentence with the same words is no answer to another kind of question', () => {
+  checkReplies(`
+    how long does it take to construct a filling station => not_covered: !prison
+    how often do inspectors come to a depot => not_covered
+    how many workers are in the oil and gas industry => not_covered
+    can a tourist own a petrol station => not_covered
+    does Nigeria import crude oil from abroad => not_covered
+    what is the penalty for hoarding diesel => not_covered: !₦
+    when will the country stop importing petrol => not_covered: past months
+    will Nigeria end gas flaring by 2030 => not_covered: past months
+    when does the data end => answer: runs to
+  `);
+});

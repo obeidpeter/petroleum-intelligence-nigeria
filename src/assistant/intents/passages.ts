@@ -49,7 +49,12 @@ const asksHowLong = new RegExp(
 );
 /** "Up to one year in prison" is not how long a permit lasts. */
 const tellsHowLong =
-  /(?=.*\b(years?|months?|weeks?|days?|december)\b).*\b(lasts?|valid|validity|periods?|ends?|expires?|renew(ed|al)?|terms?)\b/i;
+  /(?=.*\b(years?|months?|weeks?|days?|december)\b).*\b(lasts?|life|valid|validity|periods?|ends?|expires?|renew(ed|al)?|terms?)\b/i;
+const takesSoLong = new RegExp(
+  `^(?!.*\\b(prison|jail)\\b).*\\b(\\d+|${small})( [a-z]+)? (hour|day|week|month|year)s?\\b`,
+);
+const isRepeated =
+  /\b(once|twice|times|every|yearly|annual(ly)?|monthly|weekly|daily|quarterly|(a|each) (year|quarter|month|week|day|time))\b/i;
 const asksWhen = new RegExp(
   `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
 );
@@ -81,6 +86,17 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [/\bwhen (is|are|can|may) .*\b(not|no)\b/, /\b(unless|except)\b/],
   [/\bdays (left|until|till|to|before|remaining)\b/, isAhead],
   [/\bhow long\b.*\b(last|lasts|valid)$/, tellsHowLong],
+  [/\bhow long\b.*\btakes?\b/, takesSoLong],
+  [/\bhow often\b/, isRepeated],
+  [
+    /\bhow many ([a-z-]+ )?(people|workers?|staff|persons|jobs)\b/,
+    /\d[\d,.]* (people|workers|staff|persons|jobs)\b/,
+  ],
+  // "Does Nigeria import crude" asks what the country does, and not what somebody may do.
+  [
+    /^(do|does|did|is) (nigeria|the country) (\w+ )?(import|export|refin|buy|sell|produc|suppl)/,
+    /\bnigeria\b/i,
+  ],
   [
     /\bhow (long|soon|often|early|late|far)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
     asksHowLong,
@@ -150,13 +166,19 @@ const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefine
       : undefined)
   );
 };
+/** Whether a sentence is of the kind that a question asks for: a time for "how long". */
+export function answersTo(q: TaggedQuestion): (sentence: string) => boolean {
+  const demand = isStrict(q) ? demandOf(q) : undefined;
+  return (sentence) => !demand || demand.test(sentence);
+}
+
 /** "Is the levy 1%", "is a lease 30 years": whatever number the text has, it is the answer. */
 const claiming = new RegExp(
   `^(?:is|are|does|do)\\b.* (?:\\d[\\d.]*|${small}) (percent|years?|months?|days?)$`,
 );
 /** For these an answer without a number, an amount or a date is none. */
 const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
-  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*(pay|cost))\b|\bpenalt|\bpercent|\bwho (can|may) (hold|have|own|get)\b|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
+  /\bhow (many|much|long|soon|often|big|large)\b|^(do|does|did|is) (nigeria|the country) (\w+ )?(import|export|refin|buy|sell|produc|suppl)|^(\w+ )?when\b|\bwhat (time|(do|does|will|must) .*(pay|cost))\b|\bpenalt|\bpercent|\bwho (can|may) (hold|have|own|get)\b|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
     wordsOf({ tokens }),
   );
 
@@ -429,6 +451,13 @@ export function search(
     }
   }
 
+  // "Can a foreigner own a station": a text without the foreigner is about somebody else.
+  const [first, article, second] = tokens;
+  const whoMay =
+    /^(can|may|could)$/.test(first?.text ?? '') &&
+    !/^(i|we|you|it|they|one|somebody|anyone)$/.test(article?.text ?? '')
+      ? (/^(a|an|the)$/.test(article?.text ?? '') ? second : article)?.index
+      : undefined;
   const isCost = demand === amounts && !/\b(penalt|fine|punish)/.test(spoken);
   /** An event has its date in a field and not in its text. */
   const isDated =
@@ -581,6 +610,7 @@ export function search(
       missing,
       isOpen:
         (demand === allows && !isMet && record.kind !== 'event') ||
+        words.some(({ index }, at) => index === whoMay && !inName.has(index) && !nearby[at]) ||
         (demand === daysToDecide && isOther(text)) ||
         (mustMeet &&
           ((!isMet && !isShare) ||

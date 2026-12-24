@@ -27,6 +27,7 @@ import {
   conceptsIn,
 } from '../business.ts';
 import { certain, likely, possible, weak } from '../confidence.ts';
+import { answersTo } from '../passages.ts';
 import { penaltiesIn, search } from './passages.ts';
 import { unique } from '../../../shared/unique.ts';
 
@@ -153,7 +154,7 @@ const lastsLong = (asked: readonly string[], title: string, sentence: string): b
   const concepts = conceptsIn(`${title} ${sentence} valid`);
   return (
     /\b(years?|months?|weeks?|days?|december)\b/i.test(sentence) &&
-    (/\b(lasts?|valid)\b/.test(sentence) || asked.every((concept) => concepts.has(concept)))
+    (/\b(lasts?|valid|life)\b/.test(sentence) || asked.every((concept) => concepts.has(concept)))
   );
 };
 
@@ -196,6 +197,7 @@ function rulePlan(biz: Business): Plan | undefined {
   );
   const asked = [...rest.values()];
   const isLength = asked.includes(conceptOf('valid'));
+  const isAnswer = answersTo(q);
   const all = search(
     ctx.data,
     asked,
@@ -204,6 +206,7 @@ function rulePlan(biz: Business): Plan | undefined {
     others,
   ).filter(
     ({ text, best, isCondition, passage: { authority, part } }) =>
+      isAnswer(best) &&
       (!isLength || lastsLong(asked, `${part} ${authority}`, best)) &&
       // "The fire service will not accept the site" is a reason not to start, and no fact that
       // "will the fire service accept my site" asks for.
