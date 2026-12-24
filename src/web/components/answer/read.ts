@@ -182,6 +182,7 @@ function readColumn(json: unknown): Column[] {
 
 function readCell(json: unknown): string | number | null {
   if (typeof json === 'number' && Number.isFinite(json)) return json;
+  if (typeof json === 'string') return json.trim() || null;
   return wordsIn(json).join(', ') || null;
 }
 
@@ -263,9 +264,14 @@ function textBlock(label: string, words: readonly string[]): ReadBlock[] {
 
 /** Names of fields that say how to draw something, or name it for a program. */
 const forPrograms = /^(type|kind|id|key|url|href|src|icon|style|class|colou?r|digits)$/i;
-/** An id, an address or a version, such as "asset/bonga", "https://…" and "v2.1". */
+/**
+ * An id, an address or a version, such as "asset/bonga", "https://…" and "v2.1". Words that only
+ * look a little like one are shown: "non-associated", "kb/d", "12.5".
+ */
 const isCode = (text: string): boolean =>
-  /^(https?:|\/|#)/.test(text) || /^[a-z0-9]+([-_/.:][A-Za-z0-9]+)+$/.test(text);
+  /^(https?:|\/|#)/.test(text) ||
+  /^[a-z]{4,}\/[a-z]{4,}(-[a-z0-9]+)*$/.test(text) ||
+  (/^[a-z][a-z0-9]*([-_/.:][A-Za-z0-9]+)+$/.test(text) && /[\d_:]/.test(text));
 
 /** Everything that a value says, one text for each line. What stands side by side stays together. */
 function wordsIn(json: unknown): string[] {

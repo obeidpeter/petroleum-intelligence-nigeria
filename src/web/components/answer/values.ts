@@ -38,5 +38,5 @@ export function writeCell(cell: Cell, { kind, unit = '', digits }: Column): stri
   if (cell === null) return null;
   if (typeof cell === 'number')
     return kind === 'month' ? String(cell) : writeValue(cell, isSign(unit) ? unit : '', digits);
-  return kind === 'month' && isPeriod(cell) ? formatPeriod(cell) : cell;
+  return isPeriod(cell) ? formatPeriod(cell) : cell;
 }

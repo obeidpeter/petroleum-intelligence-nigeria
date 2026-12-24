@@ -1,0 +1,14 @@
+import { hasFigure, shownMeasures } from '../../../shared/shown.ts';
+import { nameInText } from '../../../shared/words.ts';
+import type { Choice } from './reading.ts';
+
+/** Every measure that has a figure, group by group. */
+export const choicesOf = (data: Parameters<typeof shownMeasures>[0]): Choice[] =>
+  [...shownMeasures(data).values()].flatMap((measure) => {
+    const { id, name, group, months } = measure;
+    const figures = months.filter(hasFigure);
+    const [first] = figures;
+    const last = figures.at(-1);
+    if (!first || !last) return [];
+    return [{ id, name, inText: nameInText(measure), group, from: first.period, to: last.period }];
+  });

@@ -7,27 +7,14 @@
 // paragraph, and the examples follow it. Once there is an answer, the question and the answer fill
 // that screen: how it was read, the working and the sources come below them.
 import { longestQuestion, tooLongQuestion } from '../../../shared/asking.ts';
-import { hasFigure, shownMeasures } from '../../../shared/shown.ts';
-import { nameInText } from '../../../shared/words.ts';
 import { readAnswer } from '../../components/answer/read.ts';
 import { entriesOf } from '../../lib/entries.ts';
 import type { PageModule, PageRequest } from '../../lib/page.ts';
-import type { Site } from '../../lib/site.ts';
 import { toTitle } from '../../lib/text.ts';
 import { AskPage, type AskProps } from './ask.tsx';
+import { choicesOf } from './choices.ts';
 import { examplesOf } from './examples.ts';
-import { questionOf, readingIn, type Choice } from './reading.ts';
-
-/** Every measure that has a figure, group by group. */
-export const choicesOf = (site: Site): Choice[] =>
-  [...shownMeasures(site).values()].flatMap((measure) => {
-    const { id, name, group, months } = measure;
-    const figures = months.filter(hasFigure);
-    const [first] = figures;
-    const last = figures.at(-1);
-    if (!first || !last) return [];
-    return [{ id, name, inText: nameInText(measure), group, from: first.period, to: last.period }];
-  });
+import { questionOf, readingIn } from './reading.ts';
 
 function load({ site, today, form, ask }: PageRequest): AskProps {
   const choices = choicesOf(site);
