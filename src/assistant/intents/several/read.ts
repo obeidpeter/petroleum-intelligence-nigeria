@@ -35,6 +35,8 @@ export interface Request {
   limited: string | undefined;
   /** Shares of one part in another, which a comparison of the two shows anyway. */
   shares: string[];
+  /** "Imports minus supply". "Without" says that one is in the other. */
+  isPlainMinus: boolean;
   uses: Span[];
   words: number[];
 }
@@ -86,6 +88,13 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     return undefined;
 
   const named = [...measures, ...minus].sort((a, b) => a.start - b.start);
+  // "When was flaring highest, and what were exports" asks for the highest of only one.
+  const at = q.tokens.findIndex(
+    ({ index, text }) => /^(what|how)$/.test(text) && q.tokens[index - 1]?.text === 'and',
+  );
+  const isBehind = ({ start }: Span) => start > at;
+  if (at > 0 && operations[0] && !operations.some(isBehind) && !named.every(isBehind))
+    if (named.some(isBehind)) return undefined;
   const times = pairUp(named, periods);
   const parts = times && partsOf(named, times, ctx);
   if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
@@ -126,6 +135,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
     ],
     isYesNo: asksYesNo(q),
+    isPlainMinus: negations.some(({ surface }) => /^(minus|less)\b/i.test(surface)),
     uses: [
       ...named,
       ...periods,

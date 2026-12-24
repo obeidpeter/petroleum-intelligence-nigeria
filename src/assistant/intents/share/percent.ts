@@ -18,6 +18,7 @@ import {
   compare,
   isPartOf,
   max,
+  mean,
   min,
   monthsAskedFor,
   point,
@@ -100,8 +101,14 @@ export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undef
     pair = isBackwards ? [second, first] : [first, second];
   }
   const [part, whole] = pair;
-  if (!part || !whole) return undefined;
+  if (!part || !whole || part === whole) return undefined;
   const months = monthsOf(part, whole, periods);
+  // "What share of the gas of 2025 was flared in December" has a time for each of the two, and "as a
+  // percentage of last year" names nothing that the year is of.
+  const times = periods.map(({ value }) => monthsAskedFor(value, whole).length);
+  const isUneven = new Set(times).size > 1;
+  if (isUneven || (!second && cue && periods.some(({ start }) => isAt(q, cue.end, start))))
+    return undefined;
   if (own && months.length < 2) return undefined;
   const partOfQuestion = (view: SeriesView): Part => ({
     id: view.measure.id,
@@ -118,6 +125,10 @@ export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undef
     words,
   };
 }
+
+/** "Of" and a time: "as a percentage of last year". */
+const isAt = ({ tokens }: TaggedQuestion, of: number, start: number) =>
+  tokens[of]?.text === 'of' && tokens.slice(of + 1, start).every(({ text }) => text === 'the');
 
 /** "Gas supply goes to power plants": the words for "gas to power plants" that are not used yet. */
 function restOfName(
@@ -152,8 +163,14 @@ function monthsOf(
   periods: readonly Span<'period'>[],
 ): string[] {
   const both = latestOfAll([part, whole]);
+  // "The last six months" are those that both have.
+  const shared = part.months.filter((month) => whole.points.has(month));
   const months = periods.flatMap(({ value }) =>
-    value.form === 'latest' && both ? [both] : monthsAskedFor(value, whole),
+    value.form === 'last'
+      ? shared.slice(-value.count)
+      : value.form === 'latest' && both
+        ? [both]
+        : monthsAskedFor(value, whole),
   );
   return unique(periods.length ? months : both ? [both] : []).sort();
 }
@@ -299,12 +316,15 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
 
   const isSeveral = total.used.length > 1;
   /** "Gas exports (92,410.74 MMSCF)", or "gas exports (942,743.24 MMSCF in total)". */
-  const say = (one: Part) =>
-    `${nameOf(one)} (${
-      isSeveral
-        ? `${textOf(sumVolume(one.view, total.used))} in total`
-        : textOf(point(one.view, total.used[0] ?? ''))
-    })`;
+  const say = (one: Part) => {
+    const sum = sumVolume(one.view, total.used);
+    // Prices, counts and days of stock have an average and no total.
+    const several =
+      sum.value === null
+        ? `${textOf(mean(one.view, total.used))} on average`
+        : `${textOf(sum)} in total`;
+    return `${nameOf(one)} (${isSeveral ? several : textOf(point(one.view, total.used[0] ?? ''))})`;
+  };
   const working = calcOf(
     'How it is worked out',
     `This site divides ${say(part)} by ${say(whole)}: ${textOf(total)}.`,

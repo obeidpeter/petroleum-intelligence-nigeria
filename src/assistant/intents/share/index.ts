@@ -4,6 +4,7 @@ import type { Context, Draft, IntentModule, Score, Span, TaggedQuestion } from '
 import { certain, likely } from '../confidence.ts';
 import { answerParts, readParts } from './parts.ts';
 import { answerShare, readShare } from './percent.ts';
+import { answerTimes, readTimes } from './times.ts';
 import { answerUnits, readUnits } from './units.ts';
 
 interface Reading {
@@ -30,6 +31,14 @@ function read(q: TaggedQuestion, ctx: Context): Reading | undefined {
       reason: `the parts of ${parts.whole.measure.id}`,
       hasTime: parts.periods.length > 0,
       reply: () => answerParts(parts, ctx),
+    };
+  const times = readTimes(q, ctx);
+  if (times)
+    return {
+      ...times,
+      reason: `${times.part.id} at one time in percent of another`,
+      hasTime: true,
+      reply: () => answerTimes(times, ctx),
     };
   const share = readShare(q, ctx);
   if (share)

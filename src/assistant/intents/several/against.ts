@@ -28,17 +28,25 @@ import type { Request } from './read.ts';
 import { sideBySide } from './side.ts';
 
 export function versus(request: Request, ctx: Context): Draft {
-  const { operations, isYesNo, task } = request;
+  const { operations, isYesNo, task, isPlainMinus } = request;
   const asks = (...names: string[]) => operations.some(({ name }) => names.includes(name));
   const isMinus = task === 'minus';
   // Crude oil is counted without condensate, so there is nothing to take away.
   const [one, two] = request.parts;
-  if (isMinus && one && two && wholeOf([one.id, two.id], ctx)) {
-    const summary = summaryOf(one, ctx);
+  // Imports and local supply have a difference. Condensate is only what the whole has beside crude
+  // oil, so "crude oil minus condensate" is a mistake.
+  const hasDifference = isPlainMinus && !two?.view.measure.formula;
+  if (isMinus && !hasDifference && one && two && wholeOf([one.id, two.id], ctx)) {
+    const summary = summaryOf(one, ctx, undefined, asks('sum') ? 'sum' : undefined);
+    const { result, by } = summary;
+    const subject = headline(`${summaryWord[by]} ${nameOf(one)}`.trim(), titleTime([one]) ?? '');
+    const isFound = !isPlainMinus && result.value !== null;
     return replyOf([one], ctx, {
-      kind: 'not_covered',
-      title: `Nothing to take away: the figure for ${nameOf(one)} has no ${nameOf(two)} in it`,
-      reading: headline(namesOf([one, two], 'minus'), timeOf(one)),
+      kind: isFound ? 'answer' : 'not_covered',
+      title: isFound
+        ? `${subject}, which has no ${nameOf(two)} in it: ${textOf(result)}`
+        : `Nothing to take away: the figure for ${nameOf(one)} has no ${nameOf(two)} in it`,
+      reading: headline(namesOf([one, two], isPlainMinus ? 'minus' : 'without'), timeOf(one)),
       operation: 'point',
       blocks: [
         prose('Why', `The source counts ${namesOf([one, two])} apart from each other.`),

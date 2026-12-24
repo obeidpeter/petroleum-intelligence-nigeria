@@ -35,13 +35,22 @@ function valueOf(id: string, time: string): number {
   return quantity === 'volume' ? sum : sum / own.reduce((all, [month]) => all + weight(month), 0);
 }
 
-/** "crude 2024-11", "max crude 2025", "crude 2025 - crude 2024", "crude 2025 * 365 / 1000". */
+/** The months of a time from the highest figure, or from the lowest. */
+const inOrder = (which: string, id: string, time: string) =>
+  figuresOf(id, time).toSorted(([, a], [, b]) => (which === 'max' ? b - a : a - b));
+
+/**
+ * "crude 2024-11", "max crude 2025", "crude 2025 - crude 2024", "crude 2025 * 365 / 1000", and crude
+ * in the month with the lowest price, "crude@min price-crude 2025".
+ */
 function evaluate(text: string): number {
   const [first = '', ...rest] = text.split(/ ([-*/]) /);
   const one = (part: string): number => {
     const [a = '', b = '', c] = part.split(' ');
     if (!b) return Number(a);
     if (c === undefined) return valueOf(a, b);
+    const [id = '', which] = a.split('@');
+    if (which) return valueOf(id, inOrder(which, b, c)[0]?.[0] ?? '');
     const own = figuresOf(b, c).map(([, value]) => value);
     return a === 'max' ? Math.max(...own) : Math.min(...own);
   };
@@ -55,9 +64,8 @@ function evaluate(text: string): number {
 
 /** The month with the highest or lowest figure: "max crude 2025". */
 function monthOf(text: string): string {
-  const [which, id = '', time = ''] = text.split(' ');
-  const own = figuresOf(id, time).toSorted(([, a], [, b]) => (which === 'max' ? b - a : a - b));
-  const [year, month] = (own[0]?.[0] ?? '').split('-');
+  const [which = '', id = '', time = ''] = text.split(' ');
+  const [year, month] = (inOrder(which, id, time)[0]?.[0] ?? '').split('-');
   return `${names[Number(month) - 1]} ${year}`;
 }
 

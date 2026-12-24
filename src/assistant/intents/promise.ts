@@ -89,7 +89,15 @@ export function checkPromise(
           span.value.form === 'unread' ? [] : monthsAskedFor(span.value, view),
         ),
       );
-      const all = monthsAskedFor(value, view).filter((month) => !without.has(month));
+      // "The last six months" of two measures may be the last ones that both have.
+      const shared = view.months.filter((month) =>
+        query.measures.every((other) => measures.get(other)?.points.has(month)),
+      );
+      const own = monthsAskedFor(value, view);
+      const isShared = value.form === 'last' && !own.every((month) => asked.has(month));
+      const all = (isShared ? shared.slice(-value.count) : own).filter(
+        (month) => !without.has(month),
+      );
       const ends =
         value.form === 'span' && value.ends
           ? value.ends.flatMap((end) => monthsAskedFor(end, view))
