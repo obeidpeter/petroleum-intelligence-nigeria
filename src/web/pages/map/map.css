@@ -132,10 +132,14 @@
   flex: none;
 }
 .map-path > li:last-child {
+  display: flex;
   flex: 0 1 auto;
+  align-items: baseline;
   min-width: 0;
-  overflow: hidden;
   font-weight: 600;
+}
+.map-path > li:last-child > [aria-current] {
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 .map-path > li + li::before {

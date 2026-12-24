@@ -318,9 +318,7 @@ export default function Atlas({
                 <li>
                   <span aria-current="location" tabindex={-1}>
                     Nigeria
-                    {!values.at && (
-                      <span class="map-on-phone">: the coast and the Niger Delta</span>
-                    )}
+                    {!values.at && <span class="map-on-phone">: coast and Niger Delta</span>}
                   </span>
                 </li>
               )}
