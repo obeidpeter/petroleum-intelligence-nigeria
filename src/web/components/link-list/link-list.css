@@ -12,7 +12,7 @@
   column-gap: var(--s6);
   border-top: 1px solid var(--rule);
 }
-/* Four stand two by two, and not three with one below them, where the browser knows :has(). */
+/* Four stand two by two, and not three with one below them. */
 @supports selector(:has(a)) {
   .link-list-steps:has(> :nth-child(4):last-child) {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, max(24rem, 34%)), 1fr));
