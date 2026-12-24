@@ -1,6 +1,7 @@
 import { isQuestion } from '../../../shared/asking.ts';
 import { formatNumber } from '../../../shared/format.ts';
 import { AskThis } from '../../components/ask-form/ask-form.tsx';
+import { ButtonRow, LinkButton } from '../../components/button/button.tsx';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { SiteLink } from '../../components/link/site-link.tsx';
 import { AddressNotice } from '../../components/notice/notice.tsx';
@@ -10,11 +11,14 @@ import {
   NamedThing,
   NotCovered,
   ResultGroup,
+  ResultList,
   type NamedThingProps,
   type NotCoveredProps,
   type ResultGroupProps,
+  type ResultProps,
 } from '../../components/search-results/search-results.tsx';
 import { Section } from '../../components/section/section.tsx';
+import type { Query } from '../../../shared/links.ts';
 import type { QueryNotice } from '../../lib/query.ts';
 import { examples } from './examples.ts';
 
@@ -25,7 +29,19 @@ export interface SearchProps {
   found?: Found;
 }
 
+/** The facilities of one kind with one status, for words such as "working refineries". */
+interface StatusListProps {
+  title: string;
+  /** How many there are, and how many others with which status. */
+  says: string;
+  results: readonly ResultProps[];
+  total: number;
+  /** What the map and its list show for the same words. */
+  query: Query;
+}
+
 interface Found {
+  byStatus?: StatusListProps;
   /** The words after a spelling mistake was corrected. */
   readAs?: string;
   /** What the word was taken for, when that is not plain. */
@@ -69,6 +85,7 @@ export const SearchPage = ({ q, notices, found }: SearchProps) => (
 
 const Findings = ({ q, ...found }: { q: string } & Found) => (
   <>
+    {found.byStatus && <StatusList {...found.byStatus} />}
     {found.things.map((thing, index) => (
       <NamedThing {...thing} id={`named-${index + 1}`} key={thing.name} />
     ))}
@@ -86,10 +103,26 @@ const NotCoveredList = ({ id, subjects }: { id: string } & Pick<Found, 'subjects
   </>
 );
 
+const StatusList = ({ title, says, results, total, query }: StatusListProps) => (
+  <Section id="by-status" title={title} intro={says}>
+    <div class="flow">
+      {results.length > 0 && <ResultList results={results} />}
+      <ButtonRow>
+        <LinkButton to="assets" query={query}>
+          {total > results.length ? `All ${total} as a list` : 'As a list'}
+        </LinkButton>
+        <LinkButton to="map" query={query}>
+          On the map
+        </LinkButton>
+      </ButtonRow>
+    </div>
+  </Section>
+);
+
 /** Everything that has the words and is not named by them. */
 function Results({ q, ...found }: { q: string } & Found) {
   const { partly, kind, groups, total, similar } = found;
-  const isFirst = !found.things.length && !found.subjects.length;
+  const isFirst = !found.things.length && !found.subjects.length && !found.byStatus;
   const title = !isFirst ? 'Other matches' : total ? 'Results' : `Nothing found for “${q}”`;
   return (
     <Section

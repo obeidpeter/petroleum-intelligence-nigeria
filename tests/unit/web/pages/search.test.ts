@@ -2,6 +2,7 @@
 // only test builds have, so that every record is found although its page may not be built yet.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { statusText } from '../../../../src/shared/asset-words.ts';
 import { nextDates } from '../../../../src/shared/calendar.ts';
 import { latestPeriod } from '../../../../src/shared/freshness.ts';
 import { formatDateRange, formatQuantity } from '../../../../src/shared/format.ts';
@@ -201,6 +202,81 @@ test('the examples on the page without words each name one thing', async () => {
   }
 });
 
+// ---------- A kind of facility and a status ----------
+
+test('words for a kind of facility and a status list the facilities, and count the others', async () => {
+  const working = ['which refineries work', 'working refineries', 'refineries still running'];
+  const shut = ['refineries that are not working', 'shut refineries', 'refineries that don’t work'];
+  const named = {
+    ...Object.fromEntries(working.map((words) => [words, ['refinery', 'operating']])),
+    ...Object.fromEntries(shut.map((words) => [words, ['refinery', 'idle']])),
+    'power stations under construction': ['power', 'under-construction'],
+    'planned LNG plants': ['lng', 'planned'],
+    'active oil fields': ['field', 'operating'],
+    'terminals operating in Rivers State': ['terminal', 'operating', 'rivers'],
+  };
+  for (const [words, [layer = '', status = '', state]] of Object.entries(named)) {
+    const page = await search(words);
+    const all = data.assets.filter(
+      (asset) => asset.layer === layer && (!state || asset.states.includes(state)),
+    );
+    const found = all.filter((asset) => asset.status === status);
+    assert.ok(found.length > 0 && found.length < 30, words);
+    assert.equal(first(page).attribs['id'], 'by-status', words);
+    const list = page.all('#by-status li');
+    assert.equal(list.length, Math.min(found.length, 12), words);
+    for (const item of list) {
+      const name = page.text(page.one('a', item));
+      const asset = found.find((each) => each.name === name);
+      assert.ok(asset, `${words}: ${name}`);
+      assert.ok(page.text(item).includes(statusText(asset)), page.text(item));
+    }
+    const says = page.text('#by-status .sec-head p');
+    if (found.length < all.length)
+      assert.ok(says.startsWith(`${found.length} of the ${all.length} `), says);
+    else assert.ok(says.startsWith(`All ${all.length} `), says);
+    // The map and its list show the same ones.
+    for (const link of page.all('#by-status .button')) {
+      const { searchParams } = new URL(link.attribs['href'] ?? '', 'https://site.example');
+      assert.deepEqual(
+        ['layers', 'status', 'state'].map((name) => searchParams.get(name)),
+        [layer, status, state ?? null],
+        words,
+      );
+    }
+  }
+});
+
+test('without a facility that has the status, it is said what is known', async () => {
+  const says = async (words: string) => {
+    const page = await search(words);
+    page.none('#by-status li', words);
+    return page.text('#by-status .sec-head p');
+  };
+  assert.equal(
+    await says('working refineries in Kaduna'),
+    'The only refinery on the map in Kaduna is reported as not running.',
+  );
+  // For most depots the sources do not say whether they run, and that is not a "no".
+  assert.match(await says('which depots are open'), /for \d+ the sources state no status\.$/);
+});
+
+test('who wants to open or run a facility gets no list of the ones that run', async () => {
+  for (const words of ['open a depot', 'how to run a gas plant', 'refinery operations', 'refinery'])
+    (await search(words)).none('#by-status', words);
+});
+
+test('every place says its status', async () => {
+  const page = await search('refinery', 'place');
+  const items = page.all('#results li');
+  assert.ok(items.length > 10);
+  for (const item of items) {
+    const id = page.one('a', item).attribs['href']?.split('/').at(-1) ?? '';
+    const asset = find(data.assets, id);
+    assert.ok(page.text(item).includes(statusText(asset)), page.text(item));
+  }
+});
+
 // ---------- The other results ----------
 
 test('the results stand by kind, each kind with its count and a link to all', async () => {
@@ -251,7 +327,7 @@ test('a corrected spelling and a part of the words are said', async () => {
 test('a subject that is not on this site is named, with the closest that is', async () => {
   const subject = data.topics.find(({ aliases }) => aliases.includes('petrol price'));
   assert.ok(subject);
-  for (const words of ['petrol price', 'jobs in NNPC', 'weather']) {
+  for (const words of ['petrol price', 'petrol price today', 'jobs in NNPC', 'weather']) {
     const page = await search(words);
     assert.match(titles(page)[0] ?? '', /^Not on this site: /, words);
     assert.ok(page.all('.button', first(page)).length, words);
@@ -286,8 +362,7 @@ test('the words can go on to the assistant, in the body of a form and in no addr
   const words = await search('petrol price');
   assert.deepEqual(offers(words), ['petrol price']);
   assert.equal(words.all('main .top form[method="post"]').length, 0);
-  for (const page of [asked, words])
-    assert.deepEqual(page.all('main a[href*="/ask?"], main a[href*="/ask#"]'), []);
+  for (const page of [asked, words]) page.none('main a[href*="/ask?"], main a[href*="/ask#"]');
 });
 
 // ---------- The address ----------

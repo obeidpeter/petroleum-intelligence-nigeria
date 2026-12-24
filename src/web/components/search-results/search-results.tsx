@@ -159,6 +159,14 @@ const Result = ({ name, to, query, text, figure, about, mark }: ResultProps) => 
   </li>
 );
 
+export const ResultList = ({ results }: { results: readonly ResultProps[] }) => (
+  <ul class="search-results" role="list">
+    {results.map((result, index) => (
+      <Result {...result} key={index} />
+    ))}
+  </ul>
+);
+
 export interface ResultGroupProps {
   /** What the results are: "Terms". */
   title: string;
@@ -179,11 +187,7 @@ export function ResultGroup({ title, results, total, all }: ResultGroupProps) {
         {title}, {isPart && `${results.length} of `}
         {count}
       </h3>
-      <ul class="search-results" role="list">
-        {results.map((result, index) => (
-          <Result {...result} key={index} />
-        ))}
-      </ul>
+      <ResultList results={results} />
       {isPart && all && (
         <LinkButton
           to={all.to}

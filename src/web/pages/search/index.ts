@@ -4,9 +4,11 @@ import type { PageModule, PageRequest, SearchEntry } from '../../lib/page.ts';
 import { readQuery } from '../../lib/query.ts';
 import { resultKinds, type ResultKind } from '../../lib/result-kinds.ts';
 import { listNames } from '../../lib/search.ts';
+import type { Site } from '../../lib/site.ts';
 import { shorten, toDescription, toTitle } from '../../lib/text.ts';
 import { simplify } from '../../lib/words.ts';
 import { notCovered, thingsOf } from './answers.ts';
+import { byStatus } from './by-status.ts';
 import { countWanted } from './excerpt.ts';
 import { kindId, kindOf, parameters } from './parameters.ts';
 import { toResult } from './results.ts';
@@ -15,6 +17,8 @@ import { SearchPage, type SearchProps } from './search.tsx';
 const most = {
   /** Things that the words name. More of them would be a list, and that follows anyway. */
   named: 3,
+  /** Facilities with the status that the words ask for. */
+  withStatus: 12,
   /** Subjects that this site does not have and that the words are only a part of. */
   notCovered: 2,
   /** Results of one kind among the others, and on the page of that kind. */
@@ -51,12 +55,16 @@ function load({ site, query, today, find }: PageRequest): SearchProps {
   const meaning = Object.hasOwn(everydayMeanings, asked) && things.length > 0;
   const nothing = !things.length && !others.length;
   const subjects = kind ? [] : entries.filter(isSubject);
-  // Where nothing else was found, a subject that only has the words is still the best answer.
-  const isMeant = (entry: SearchEntry) => nothing || entries.indexOf(entry) < named;
+  // Where nothing else was found, a subject that only has the words is still the best answer. So is
+  // one that comes before everything else that has a part of them: "petrol price today".
+  const isMeant = (entry: SearchEntry) =>
+    nothing || entries.indexOf(entry) < named || (partly && entry === entries[0]);
+  const list = kind ? undefined : statusList(site, q);
   return {
     q,
     notices,
     found: {
+      ...(list ? { byStatus: list } : {}),
       ...(readAs ? { readAs } : {}),
       ...(meaning ? { meaning: everydayMeanings[asked] } : {}),
       partly,
@@ -86,6 +94,30 @@ function load({ site, query, today, find }: PageRequest): SearchProps {
   };
 }
 
+/** The facilities for words such as "working refineries". */
+function statusList(site: Site, typed: string): NonNullable<SearchProps['found']>['byStatus'] {
+  const answer = byStatus(site, typed);
+  if (!answer) return undefined;
+  const { title, says, layer, state, status, found } = answer;
+  const entries = new Map(entriesOf(site, 'assets').map((entry) => [entry.to, entry]));
+  const shown = found.slice(0, most.withStatus);
+  return {
+    title,
+    says,
+    results: shown.flatMap(({ id }) => {
+      const entry = entries.get(`assets/${id}`);
+      return entry ? toResult(site, entry, []) : [];
+    }),
+    total: found.length,
+    // Without one that has the status, the list of all of them says how each of them is.
+    query: {
+      layers: layer.id,
+      ...(state ? { state: state.id } : {}),
+      ...(found.length ? { status } : {}),
+    },
+  };
+}
+
 /**
  * True when the names of an entry have all the words. A single word has to be in the first name,
  * because the others are phrases, such as "offshore jobs".
@@ -109,7 +141,7 @@ export default {
         description:
           'Finds figures, facilities, states, permits, fees, dates, terms and guides by name, also with a small spelling mistake.',
       };
-    const { kind, things, subjects, total } = found;
+    const { byStatus: list, kind, things, subjects, total } = found;
     const [thing] = things;
     const [subject] = subjects;
     return {
@@ -118,11 +150,13 @@ export default {
         kind ? `: search results, ${kind.toLowerCase()}` : ': search results',
       ),
       description: toDescription(
-        thing
-          ? `${thing.name}: ${thing.text}`
-          : subject
-            ? `Not on this site: ${subject.subject}. ${subject.reason}`
-            : `Search results on this site for “${q}”: ${total || 'none'}.`,
+        list
+          ? `${list.title}. ${list.says}`
+          : thing
+            ? `${thing.name}: ${thing.text}`
+            : subject
+              ? `Not on this site: ${subject.subject}. ${subject.reason}`
+              : `Search results on this site for “${q}”: ${total || 'none'}.`,
       ),
     };
   },

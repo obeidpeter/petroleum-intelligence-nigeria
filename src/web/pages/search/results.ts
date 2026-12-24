@@ -3,7 +3,7 @@
 import { formatPeriodSpan } from '../../../shared/periods.ts';
 import { hasFigure, shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import type { MarkProps } from '../../components/layer-shape/layer-shape.tsx';
-import { isApproximate, shapeState } from '../../components/layer-shape/shapes.ts';
+import { describeStatus, isApproximate, shapeState } from '../../components/layer-shape/shapes.ts';
 import type { NewestFigure, ResultProps } from '../../components/search-results/search-results.tsx';
 import type { SearchEntry } from '../../lib/page.ts';
 import type { ResultKind } from '../../lib/result-kinds.ts';
@@ -41,12 +41,15 @@ const brief: readonly ResultKind[] = ['Place', 'Source', 'Licensing block', 'Map
 export function toResult(site: Site, entry: SearchEntry, wanted: readonly string[]): ResultProps {
   const { kind, name, aliases, to, query, text, more = [] } = entry;
   const isBrief = brief.includes(kind);
+  const asset = kind === 'Place' ? site.get('assets', recordId(entry)) : undefined;
+  // A mark says the status by its form alone, and nobody can search for a form.
+  const about = asset ? `${text}. ${describeStatus(asset.status, asset.statusAsOf)}` : text;
   // A figure shows its newest value instead of its description.
   const shown = isBrief || kind === 'Figure' ? '' : beginning(text);
 
   // The reader sees why this is a result: from the name, from how the text begins, or from the
   // sentence with the words. Another name that fits is reason enough.
-  const visible = [name, ...aliases, isBrief ? text : shown].join(' ');
+  const visible = [name, ...aliases, isBrief ? about : shown].join(' ');
   const missing = wanted.filter((word) => !countWanted(visible, [word]));
   const sentence = missing.length
     ? sentenceWith(isBrief ? more : [text, ...more], missing)
@@ -55,14 +58,13 @@ export function toResult(site: Site, entry: SearchEntry, wanted: readonly string
 
   const measure = kind === 'Figure' ? measureOf(site, entry) : undefined;
   const figure = measure && newestFigure(measure);
-  const asset = kind === 'Place' ? site.get('assets', recordId(entry)) : undefined;
   return {
     name,
     to,
     ...(query ? { query } : {}),
     ...(words ? { text: markWords(words, wanted) } : {}),
     ...(figure ? { figure: { ...figure, months: monthsOf(measure, figure.period) } } : {}),
-    ...(isBrief ? { about: text } : {}),
+    ...(isBrief ? { about } : {}),
     ...(asset ? { mark: markOf(site, asset) } : {}),
   };
 }
