@@ -1,5 +1,6 @@
 // <button data-copy="#citation"> copies the text of an element, <button data-copy="address"> the
-// address of the page. With data-with-address the text ends with the address, as a citation should.
+// address of the page. With data-with-address the text ends with the address, as a citation should,
+// or with the address that the attribute names.
 // The result is written into the element with role="status" beside the button, or into a new one.
 // data-say replaces the word "Copied.".
 export default function startCopyButtons(): void {
@@ -20,7 +21,9 @@ async function copy(button: HTMLElement) {
     const text =
       from === 'address' ? location.href : document.querySelector(from)?.textContent?.trim();
     if (!text) throw new RangeError(`Nothing to copy at ${from}`);
-    const address = 'withAddress' in button.dataset ? ` ${location.href}` : '';
+    const { withAddress } = button.dataset;
+    const own = withAddress ? new URL(withAddress, location.href) : location;
+    const address = withAddress === undefined ? '' : ` ${own.href}`;
     await navigator.clipboard.writeText(text + address);
   } catch (error) {
     console.warn(error);

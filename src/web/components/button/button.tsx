@@ -72,8 +72,8 @@ interface CopyProps {
   from: `#${string}` | 'address';
   /** The sentence that is shown and read out afterwards. */
   said?: string;
-  /** True for a text that should end with the address of the page. */
-  withAddress?: boolean;
+  /** True for a text that should end with the address of the page, or another address of this site. */
+  withAddress?: boolean | string;
   children: ComponentChildren;
 }
 
@@ -85,7 +85,7 @@ export const CopyButton = ({ from, said = 'Copied.', withAddress, children }: Co
       class="button"
       data-copy={from}
       data-say={said}
-      data-with-address={withAddress ? '' : undefined}
+      data-with-address={withAddress === true ? '' : withAddress || undefined}
     >
       {children}
     </button>
