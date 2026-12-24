@@ -5,7 +5,9 @@ import type { AskResponse } from '../../../../src/assistant/contract.ts';
 import { addMonths, formatPeriod } from '../../../../src/shared/periods.ts';
 import {
   changeReading,
+  describeFit,
   fieldsOf,
+  fitReading,
   questionOf,
   readingIn,
   readingOf,
@@ -13,18 +15,19 @@ import {
   type Reading,
 } from '../../../../src/web/pages/ask/reading.ts';
 
-const choice = (id: string, from: string, to: string): Choice => ({
+const choice = (id: string, from: string, to: string, hasTotal = true): Choice => ({
   id,
   name: `Name of ${id}`,
   inText: `name of ${id}`,
   group: id === 'c' ? 'Gas' : 'Oil',
   from,
   to,
+  hasTotal,
 });
 const choices = [
   choice('a', '2024-01', '2026-06'),
   choice('b', '2025-03', '2025-09'),
-  choice('c', '2024-01', '2024-12'),
+  choice('c', '2024-01', '2024-12', false),
 ];
 const query = (
   operation: AskResponse['query']['operation'],
@@ -82,21 +85,55 @@ test('a comparison follows the month that it is made with', () => {
   assert.deepEqual(other, { measure: 'a', month: '2025-02', against: '' });
 });
 
-test('another measure keeps the months as far as it has them', () => {
-  const span: Reading = { measure: 'a', show: 'max', from: '2024-01', to: '2026-06' };
-  assert.deepEqual(changeReading(span, 'measure', 'b', choices), {
-    measure: 'b',
-    show: 'max',
-    from: '2025-03',
-    to: '2025-09',
-  });
-  const month: Reading = { measure: 'a', month: '2026-06', against: '2026-01' };
-  assert.deepEqual(changeReading(month, 'measure', 'c', choices), {
-    measure: 'c',
-    month: '2024-12',
-    against: '',
-  });
-  assert.equal(changeReading(month, 'measure', 'unknown', choices), month);
+test('another measure shows the months that it has, and says when they are others', () => {
+  const span: Reading = { measure: 'b', show: 'max', from: '2024-01', to: '2026-06' };
+  assert.deepEqual(fitReading(span, choices), { ...span, from: '2025-03', to: '2025-09' });
+  assert.match(describeFit(span, choices), /name of b .*March 2025 to September 2025/);
+
+  const month: Reading = { measure: 'c', month: '2026-06', against: '2026-01' };
+  assert.deepEqual(fitReading(month, choices), { ...month, month: '2024-12', against: '' });
+  assert.match(describeFit(month, choices), /no figure .*June 2026.* December 2024 is the newest/);
+  assert.match(
+    describeFit({ measure: 'b', month: '2024-01', against: '' }, choices),
+    /January 2024.* March 2025 is the first/,
+  );
+  assert.match(
+    describeFit({ measure: 'b', month: '2025-09', against: '2024-01' }, choices),
+    /January 2024 to compare with/,
+  );
+  // Nothing changes and nothing is said when the measure has all of it.
+  for (const reading of [
+    { measure: 'a', month: '2026-06', against: 'year' },
+    { measure: 'a', show: 'sum', from: '2024-01', to: '2026-06' },
+  ] satisfies Reading[]) {
+    assert.deepEqual(fitReading(reading, choices), reading);
+    assert.equal(describeFit(reading, choices), '');
+  }
+});
+
+test('a look at another measure does not lose the month that a reader has chosen', () => {
+  const start: Reading = { measure: 'a', month: '2026-06', against: '' };
+  let reading: Reading = start;
+  // An arrow key goes through the measures one by one.
+  for (const measure of ['b', 'c', 'a'])
+    reading = changeReading(reading, 'measure', measure, choices);
+  assert.deepEqual(reading, start);
+  assert.deepEqual(fitReading(reading, choices), start);
+  assert.equal(changeReading(start, 'measure', 'unknown', choices), start);
+});
+
+test('a measure that cannot be added up shows the average instead of the total', () => {
+  const total: Reading = { measure: 'a', show: 'sum', from: '2024-02', to: '2024-08' };
+  const next = changeReading(total, 'measure', 'c', choices);
+  assert.deepEqual(fitReading(next, choices), { ...next, show: 'mean' });
+  assert.match(describeFit(next, choices), /cannot be added up.* average/);
+  assert.deepEqual(changeReading(next, 'measure', 'a', choices), total);
+  const offers = (reading: Reading) =>
+    fieldsOf(reading, choices)
+      .find(({ name }) => name === 'show')
+      ?.options.flatMap((option) => ('value' in option ? option.value : []));
+  assert.ok(offers({ ...total, show: 'each' })?.includes('sum'));
+  assert.ok(!offers(fitReading(next, choices))?.includes('sum'));
 });
 
 test('a span never ends before it begins', () => {

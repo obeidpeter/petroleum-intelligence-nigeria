@@ -21,10 +21,12 @@ export interface Choice {
   /** The first and the last month with a figure. */
   from: string;
   to: string;
+  /** False for a price, a share or a count: adding them up says nothing. */
+  hasTotal: boolean;
 }
 
 const shows = {
-  each: 'Every month',
+  each: 'All months',
   mean: 'Average',
   max: 'Highest month',
   min: 'Lowest month',
@@ -112,7 +114,11 @@ export function questionOf(reading: Reading, choices: readonly Choice[]): string
   }
 }
 
-/** The reading after a field was changed. Every other field keeps its value where it can. */
+/**
+ * What the reader wants to see after a field was changed. Every other field keeps its value, also a
+ * month that another measure does not have: fitReading() finds what can be shown. So a reader who
+ * looks at one measure after the other comes back to the month that they began with.
+ */
 export function changeReading(
   reading: Reading,
   name: string,
@@ -120,24 +126,55 @@ export function changeReading(
   choices: readonly Choice[],
 ): Reading {
   const next = { ...reading, [name]: value } as Reading;
-  const choice = choices.find(({ id }) => id === next.measure);
-  if (!choice) return reading;
-  if (name === 'measure') {
-    // Another measure can begin later or end earlier.
-    const inside = (month: string) =>
-      month < choice.from ? choice.from : month > choice.to ? choice.to : month;
-    if ('month' in next) {
-      const month = inside(next.month);
-      const against = isPeriod(next.against) ? inside(next.against) : next.against;
-      return { ...next, month, against: against === month ? '' : against };
-    }
-    return { ...next, from: inside(next.from), to: inside(next.to) };
-  }
+  if (!choices.some(({ id }) => id === next.measure)) return reading;
   if ('month' in next) return next.against === next.month ? { ...next, against: '' } : next;
   // The field that was not touched gives way.
   if (next.from > next.to)
     return name === 'from' ? { ...next, to: value } : { ...next, from: value };
   return next;
+}
+
+/** The nearest reading that the measure has figures for. */
+export function fitReading(reading: Reading, choices: readonly Choice[]): Reading {
+  const choice = choices.find(({ id }) => id === reading.measure);
+  if (!choice) return reading;
+  const { from, to, hasTotal } = choice;
+  const inside = (month: string) => (month < from ? from : month > to ? to : month);
+  if ('month' in reading) {
+    const month = inside(reading.month);
+    const against = isPeriod(reading.against) ? inside(reading.against) : reading.against;
+    return { ...reading, month, against: against === month ? '' : against };
+  }
+  const show = reading.show === 'sum' && !hasTotal ? 'mean' : reading.show;
+  return { ...reading, show, from: inside(reading.from), to: inside(reading.to) };
+}
+
+/** Says what fitReading() had to change, or nothing when the measure has all that was wanted. */
+export function describeFit(reading: Reading, choices: readonly Choice[]): string {
+  const choice = choices.find(({ id }) => id === reading.measure);
+  if (!choice) return '';
+  const { inText, from, to, hasTotal } = choice;
+  const isOutside = (month: string) => isPeriod(month) && (month < from || month > to);
+  if ('month' in reading) {
+    const { month, against } = reading;
+    if (isOutside(month))
+      return `There is no figure for ${inText} in ${formatPeriod(month)}. ${
+        month > to
+          ? `${formatPeriod(to)} is the newest month.`
+          : `${formatPeriod(from)} is the first month.`
+      }`;
+    return isOutside(against)
+      ? `There is no figure for ${inText} in ${formatPeriod(against)} to compare with.`
+      : '';
+  }
+  return [
+    ...(reading.show === 'sum' && !hasTotal
+      ? [`The figures for ${inText} cannot be added up, so this is the average.`]
+      : []),
+    ...(isOutside(reading.from) || isOutside(reading.to)
+      ? [`The figures for ${inText} run from ${formatPeriod(from)} to ${formatPeriod(to)}.`]
+      : []),
+  ].join(' ');
 }
 
 /** The same from the fields of a form that was sent without a script. */
@@ -200,8 +237,10 @@ export function fieldsOf(reading: Reading, choices: readonly Choice[]): ChangeFi
     ];
   }
   const { show, from, to } = reading;
-  // A price or a number of rigs has no total, so it is offered only where somebody has asked for it.
-  const offered = (Object.keys(shows) as Show[]).filter((it) => it !== 'sum' || show === 'sum');
+  // A total that does not exist stands there only where somebody has asked for it.
+  const offered = (Object.keys(shows) as Show[]).filter(
+    (it) => it !== 'sum' || choice.hasTotal || show === 'sum',
+  );
   return [
     measure,
     {
