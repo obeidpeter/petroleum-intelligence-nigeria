@@ -67,7 +67,7 @@ test('the worker takes less than 5 MiB', async () => {
   assert.ok(length < 5 * 1024 * 1024, `${length} bytes`);
 });
 
-/** With these the search finds the records of every page, also of those that are not built yet. */
+/** The gallery and the other pages that only test builds have. */
 const extraPages = 'tests/fixtures/pages';
 
 /** Milliseconds of the processor. A start has to leave no work to the page that comes first. */

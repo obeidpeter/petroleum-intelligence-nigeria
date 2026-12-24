@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import test from 'node:test';
 import type { ChildNode, ParentNode } from 'domhandler';
 import { listStyles, root } from '../../../scripts/lib/bundle.ts';
-import { linkAddress, parseSiteLink } from '../../../src/shared/links.ts';
+import { kindsOn, linkAddress, pageNames } from '../../../src/shared/links.ts';
+import { listMeasures } from '../../../src/shared/measures.ts';
 import { oncePer } from '../../../src/shared/once.ts';
-import { placesOf } from './places.ts';
 import { openSite, origin, textOf, type Element, type Page, type Site } from './site.ts';
 
 const extraPages = 'tests/fixtures/pages';
@@ -322,18 +322,6 @@ const textOfScript = (script: Element) =>
 
 // ---------- Links ----------
 
-/** Pages of src/shared/links.ts that other pages link to already and that are not built yet. */
-const awaited = new Set<string>();
-
-/** The name of the page at an address, when it is one that nobody has built. */
-function awaitedPage(path: string): string | undefined {
-  const [, name = ''] = path.split('/');
-  // The one page that stands below another.
-  if (path === linkAddress('fees'))
-    return site.pages.pages.some(({ paths }) => paths.includes(path)) ? undefined : 'fees';
-  return parseSiteLink(name) && !site.pages.findPage(`/${name}`) ? name : undefined;
-}
-
 const targets = new Map<string, Promise<{ status: number; type: string; ids: Set<string> }>>();
 function target(address: string) {
   let known = targets.get(address);
@@ -349,8 +337,27 @@ function target(address: string) {
   return known;
 }
 
+/** The names after a "?" that hold the ids of records, such as "/map asset", with these ids. */
+function idsInQueries({ data }: Site): Map<string, Set<string>> {
+  const known = new Map<string, Set<string>>();
+  for (const page of pageNames)
+    for (const kind of kindsOn(page)) {
+      // The explorer also shows the measures that are worked out from two series.
+      const records = kind === 'series' ? listMeasures(data) : data[kind];
+      for (const { id } of records) {
+        const { pathname, searchParams } = new URL(linkAddress(`${page}/${id}`), origin);
+        for (const [name, value] of searchParams) {
+          const key = `${pathname} ${name}`;
+          known.set(key, (known.get(key) ?? new Set()).add(value));
+        }
+      }
+    }
+  return known;
+}
+
 test('every link inside the site leads to a page, a file or a place that exists', async () => {
-  const leadsToRecord = placesOf(site.data);
+  const idsIn = idsInQueries(site);
+  assert.ok(idsIn.size > 1);
   const problems = new Set<string>();
   const checked = new Set<string>();
   for (const [address, page] of opened)
@@ -360,21 +367,25 @@ test('every link inside the site leads to a page, a file or a place that exists'
       checked.add(url.href);
       const { status, ids } = await target(url.pathname + url.search);
       const id = decodeURIComponent(url.hash.slice(1));
-      const missing = awaitedPage(url.pathname);
-      if (missing) awaited.add(missing);
-      // Without the page, the record that it is to show can be looked for all the same.
-      if (missing && !leadsToRecord(url)) problems.add(`${address}: ${url.href} names no record`);
-      else if (missing) continue;
-      else if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
+      for (const [name, value] of url.searchParams) {
+        const ids = idsIn.get(`${url.pathname} ${name}`);
+        // The explorer without a measure has "?s=none".
+        if (ids && value !== 'none' && !value.split(',').every((own) => ids.has(own)))
+          problems.add(`${address}: ${url.href} names no record`);
+      }
+      if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
       // "#main" leads to the part of the page after the header.
       else if (id && !ids.has(id)) problems.add(`${address}: ${url.href} has no such place`);
     }
   assert.deepEqual([...problems], []);
 });
 
-test('every page that a link names is built', (t) => {
-  if (awaited.size) t.todo(`Not built yet: ${[...awaited].sort().join(', ')}`);
-  assert.ok(true);
+test('every page that a link can name is built', () => {
+  const missing = pageNames.filter((name) => {
+    const link = kindsOn(name).length ? `${name}/x` : name;
+    return !site.pages.findPage(linkAddress(link).replace(/[?#].*/, ''));
+  });
+  assert.deepEqual(missing, []);
 });
 
 test('what the search finds has an address that exists, with its place on the page', async () => {
@@ -383,7 +394,6 @@ test('what the search finds has an address that exists, with its place on the pa
   assert.ok(entries.length);
   for (const { kind, name, to, query } of entries) {
     const url = new URL(linkAddress(to, query), origin);
-    if (awaitedPage(url.pathname)) continue;
     const { status, ids } = await target(url.pathname + url.search);
     const id = url.hash.slice(1);
     if (status !== 200 || (id && !ids.has(id)))
