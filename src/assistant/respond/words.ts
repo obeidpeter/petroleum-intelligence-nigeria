@@ -23,6 +23,10 @@ export const nameInText = ({ shortName }: Pick<Measure, 'shortName'>): string =>
 
 export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
+/** "Oil or gas field" as it stands inside a sentence. "LNG plant" keeps its capitals. */
+export const lowerFirst = (text: string): string =>
+  text.replace(/^\p{Lu}(?!\p{Lu})/u, (letter) => letter.toLowerCase());
+
 /** "1,687.71 kb/d", "38.2%", "17 rigs". */
 export const figure = (value: number, unit: string, digits: number): string =>
   `${formatNumber(value, digits)}${unit === '%' ? '' : ' '}${unit}`;

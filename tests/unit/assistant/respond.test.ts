@@ -10,6 +10,7 @@ import {
   inDisplayUnit,
   monthsTable,
   statOf,
+  textBlock,
   workingOf,
 } from '../../../src/assistant/respond/blocks.ts';
 import {
@@ -17,6 +18,7 @@ import {
   figure,
   headline,
   listOf,
+  lowerFirst,
   nameInText,
   operationHeadline,
   periodText,
@@ -353,6 +355,21 @@ test('words for lists, figures and periods', () => {
     questionFor(crude.measure, '2026-06'),
     'What is the figure for crude oil only in June 2026?',
   );
+});
+
+test('a label inside a sentence starts small, unless it is an abbreviation', () => {
+  assert.equal(lowerFirst('Oil or gas field'), 'oil or gas field');
+  assert.equal(lowerFirst('LNG plant'), 'LNG plant');
+  assert.equal(lowerFirst(''), '');
+});
+
+test('a block has the sentences that there are, and none is no block', () => {
+  assert.deepEqual(textBlock('Note', 'It is planned.', undefined, false, 'It is offshore.'), {
+    type: 'text',
+    label: 'Note',
+    text: 'It is planned. It is offshore.',
+  });
+  assert.ok(!textBlock('Note', undefined, '', false));
 });
 
 test('a change names its direction and its size', () => {
