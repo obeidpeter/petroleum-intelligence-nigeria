@@ -53,6 +53,7 @@ export const meaningfulSigns =
 export const attachedUnits: ReadonlySet<string> = new Set(
   [
     'kg kgs kb mb bn m k t l km bpd bopd kbpd mbpd naira percent',
+    'mt ton tons tonne tonnes ltr ltrs litre litres bbl bbls barrels mw mscf mmscf mmscfd bcf tcf',
     'day days week weeks wks month months mths mnths quarter quarters qtrs year years yrs',
   ].flatMap((line) => line.split(' ')),
 );

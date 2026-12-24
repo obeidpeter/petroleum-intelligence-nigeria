@@ -13,7 +13,7 @@ interface Part {
 /** Words for a unit, with the name that src/shared/conversion.ts has for it. */
 const unitNames: Record<string, string> = {
   'barrel|barrels|bbl|bbls|stb': 'barrels',
-  'litre|litres|ltr|ltrs': 'litres',
+  'litre|litres|ltr|ltrs|l': 'litres',
   'gallon|gallons': 'gallons',
   'cubic metre|cubic metres|cubic meter|cubic meters|cubic m|m3|cbm': 'cubic metres',
   'cubic foot|cubic feet|cubic ft|standard cubic foot|standard cubic feet|cf|scf': 'cubic feet',
