@@ -64,7 +64,7 @@ export function nth(
   return { ...basis, value: found.value, months: equal.map((item) => item.month) };
 }
 
-export interface Ranking extends Calculation {
+export interface Ranking extends Placed {
   /** The first few months in order of size. */
   ranked: readonly Point[];
 }
@@ -92,10 +92,13 @@ export function mean(view: SeriesView, months: readonly string[]): Calculation {
   if (!points.length) return { ...basis, value: null, refusal: nothingPublished };
   const weigh = (month: string) => (view.measure.quantity === 'rate' ? daysInMonth(month) : 1);
   const total = sum(points.map(({ month, value }) => value * weigh(month)));
+  const value = withoutNoise(total / sum(points.map(({ month }) => weigh(month))));
+  // Decimals behind a long number would look more exact than the source is.
+  const decimals = value >= 100_000 ? 0 : view.measure.quantity === 'count' ? 1 : 2;
   return {
     ...basis,
-    value: withoutNoise(total / sum(points.map(({ month }) => weigh(month)))),
-    digits: Math.max(basis.digits, view.measure.quantity === 'count' ? 1 : 2),
+    value,
+    digits: Math.max(basis.digits, decimals),
     notes:
       points.length < 2
         ? []
