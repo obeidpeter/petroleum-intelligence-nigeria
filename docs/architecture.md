@@ -53,7 +53,7 @@ A page is a folder with an `index.ts`, whose default export has the type `PageMo
 2. `load()` gets the records, the ids and the query from the address, and today's date in Lagos. It returns what the page shows, a `NotFound`, or a `Redirect`. It reads no clock, so a test can open the page on any day.
 3. `head()` gives the title and the description, and `component` draws the page.
 4. `addresses()` lists every address, and `examples()` some with a query. The tests open all of them, so a new page is tested without a line in a test.
-5. With `nav` the page appears in the navigation, and with `search()` in the site search.
+5. With `nav` the page appears in the header, or `within` names the page there that it belongs to. With `search()` its records are in the site search.
 
 All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, because a start may take longer than an answer.
 
@@ -62,7 +62,7 @@ Rules:
 - **Links.** `SiteLink` takes a link as the data writes it, such as `glossary/condensate`. `ExternalLink` shows plain text when an address is not safe to open. Lint refuses `<a>` everywhere else. Only `src/shared/links.ts` knows where a page is, and `lib/labels.ts` how it is called.
 - **The query.** A page lists its parameters with `readQuery()` from `lib/query.ts`. It gives a value for each, and a notice for each value that it had to replace. The page shows them with `AddressNotice`.
 - **HTML.** Never write HTML strings. JSX escapes every value, and lint refuses `innerHTML` and the like. The `style` attribute is refused too, because the security policy blocks it: use a class, or an attribute in SVG.
-- **Styles.** The build joins `styles/tokens.css`, `styles/base.css`, then the `.css` files of `components/`, `shell/` and `pages/` in alphabetical order. No file imports a stylesheet. Every class starts with the name of its file, so the order between components does not matter. A page has one file, named after its folder. The breakpoints are 45, 62.5, 80 and 90em, and colours stand only in the tokens. `tests/unit/web/styles.test.ts` checks this.
+- **Styles.** The build joins `styles/tokens.css`, `styles/base.css`, then the `.css` files of `components/` and `shell/` in alphabetical order, into one stylesheet for every page. A page has at most one file of its own, named after its folder, which only that page loads after the first. So a class of one page has no effect on another. No file imports a stylesheet. Every class starts with the name of its file, so the order between components does not matter. The breakpoints are 45, 62.5, 80 and 90em, and colours stand only in the tokens. `tests/unit/web/styles.test.ts` checks this.
 - **Components have a gallery.** A file `<name>.gallery.tsx` beside a component shows it in every state. `npm run gallery` serves them all at `/gallery`, a page that only test builds have. The browser tests open it like any other page, so a component is tested in both themes before a page uses it.
 - **Calculations** go into `.ts` files without page elements, so that unit tests can import them. What the assistant needs as well goes into `src/shared/`.
 
@@ -87,7 +87,7 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 
 ### Figures, charts and maps
 
-- **One form of each measure.** `shownMeasures()` in `src/shared/shown.ts` gives every measure in the unit and with the digits that all pages use. The charts, the tables, the search and the sentences start from it. `words.ts`, `summary.ts`, `coverage.ts` and `parts.ts` beside it say in words what several pages say.
+- **One form of each measure.** `shownMeasures()` in `src/shared/shown.ts` gives every measure in the unit and with the digits that all pages use, also the ones that the site works out from others, which `src/shared/measures.ts` defines. The charts, the tables, the search and the sentences start from it. `words.ts`, `summary.ts`, `coverage.ts` and `parts.ts` beside it say in words what several pages say.
 - **Charts.** `chartProps()` runs in the worker and picks the months, the statuses and the sources, which are the props of the island `chart/chart`. The worker writes the readout and the table, and the script draws the lines. The same shapes make the image that a reader saves.
 - **Maps.** The worker draws the first view as part of the page. The script then loads `/data/v1/map/ground.json` and `records.json`, once for all maps of a page, and draws on. When they do not arrive, the picture stays.
 - **What each costs.** A page loads the script of a chart or a map only when it has one, and with `when="visible"` only when the reader comes near. The build prints the sizes.
@@ -127,6 +127,7 @@ The oldest supported browsers are Chrome and Edge 93, Firefox 92 and Safari 15.4
 - `tests/unit/web/site.ts` opens an address in Node as the worker would and gives the page to query. Tests of a page are in `tests/unit/web/pages/<name>.test.ts` and pass a fixed day.
 - `tests/unit/web/every-address.test.ts` opens every address of the site: headings, titles, ids, links, parameters, classes, forgotten values, and elements that a browser would nest in another way.
 - `tests/e2e/every-page.spec.ts` opens one address for each pattern in a browser: accessibility in both themes, 320 px and large text, the security policy, no JavaScript.
+- `tests/unit/web/one-site.test.ts` compares pages with each other: the newest figure of a measure is the same wherever it stands.
 - `tests/fixtures/pages/` has pages that only test builds contain. They show the frame at work and fail on purpose, so the tests of the frame depend on no real page.
 - Expected values come from `data/` and never from the code under test.
 
@@ -177,18 +178,19 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 From `siteData()`, the publications in `src/data/publish/` make the files under `/data/v1/`:
 
-| Address                                                                 | Holds                                                                                                                      |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `index.json`                                                            | Every series and table: name, unit, months, statuses, when the next month is expected, rule, credit and links to its files |
-| `series/<id>.json` and `tables/<id>.json`                               | The description, the figures, the sources and the files of the publisher that they are from                                |
-| `series/<id>.csv` and `tables/<id>.csv`                                 | The figures, with the notes and the source of each row                                                                     |
-| `shown/<id>.json`                                                       | Each measure as the pages show it, also one that the site works out, in the short form of `src/shared/packed.ts`           |
-| `map/ground.json`                                                       | The land, the sea and the states that a map draws, from `data/geo/ground.json`                                             |
-| `map/records.json`                                                      | Every facility: name, kind, place, how exact the place is, operator and status                                             |
-| `map/records/<id>.json`                                                 | What the record of one facility says beyond that: its description, the day of its status, its capacity and its sources     |
-| `calendar/all.ics`, `calendar/kinds/<kind>.ics` and `calendar/<id>.ics` | Every date, those of one kind, and one event, as iCalendar files. They change with the records and never with the clock    |
+| Address                                                                 | Holds                                                                                                                                                                   |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.json`                                                            | Every series, every measure that the site works out and every table: name, unit, months, statuses, when the next month is expected, rule, credit and links to its files |
+| `series/<id>.json` and `tables/<id>.json`                               | The description, the figures, the sources and the files of the publisher that they are from                                                                             |
+| `series/<id>.csv` and `tables/<id>.csv`                                 | The figures, with the notes and the source of each row                                                                                                                  |
+| `derived/<id>.json` and `derived/<id>.csv`                              | A measure that the site works out, such as condensate: the formula, the figures, and the sources and files of the series it is made from                                |
+| `shown/<id>.json`                                                       | Each measure as the pages show it, also one that the site works out, in the short form of `src/shared/packed.ts`                                                        |
+| `map/ground.json`                                                       | The land, the sea and the states that a map draws, from `data/geo/ground.json`                                                                                          |
+| `map/records.json`                                                      | Every facility: name, kind, place, how exact the place is, operator and status                                                                                          |
+| `map/records/<id>.json`                                                 | What the record of one facility says beyond that: its description, the day of its status, its capacity and its sources                                                  |
+| `calendar/all.ics`, `calendar/kinds/<kind>.ics` and `calendar/<id>.ics` | Every date, those of one kind, and one event, as iCalendar files. They change with the records and never with the clock                                                 |
 
-A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `src/shared/origins.ts` says which source and file a figure comes from, for the files and the pages. `originOfTable()` gives the sources of a table, which are more than one when it repeats series. A row of its CSV file then names each source and file, separated by semicolons, and the earliest day of a check. The credit of `map/records.json` is for the places, which come from open geodata; the file and the page of each facility name its other sources. The only figure in the file of a facility is its capacity, so the credit there is for that. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
+A file with figures takes its credit from `creditFor()`, which stops the build when the terms of a source do not allow the figures. `src/shared/origins.ts` says which source and file a figure comes from, for the files and the pages, and `originOfDerived()` there says it for a figure that is worked out from several. `originOfTable()` gives the sources of a table, which are more than one when it repeats series. A row of its CSV file then names each source and file, separated by semicolons, and the earliest day of a check. The credit of `map/records.json` is for the places, which come from open geodata; the file and the page of each facility name its other sources. The only figure in the file of a facility is its capacity, so the credit there is for that. `series` and `tables` give national figures. A publication with one row for each company, place, licence or incident asks for `'rows'`. The build refuses a JSON file without a credit and a rule. A file without figures says so with `"credit": null`.
 
 `src/shared/csv.ts` writes every CSV file, also those that a page makes. They are UTF-8 and start with a byte order mark, without which Excel shows signs such as ₦ wrongly. A program may have to skip the mark: Python reads such a file with the encoding `utf-8-sig`. A text that a spreadsheet would run as a formula starts with an apostrophe.
 

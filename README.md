@@ -6,6 +6,24 @@ This is a pilot. It asks search engines to stay away until its owner decides oth
 
 This repository is public. Never commit secrets, internal data or files downloaded from a publisher. The code has no licence yet. What may be reused of the data depends on each publisher; see [docs/data-terms.md](docs/data-terms.md).
 
+## What is on it
+
+| Address                                            | What a reader finds                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/`                                                | The newest national figures, what changed, the next dates and the ways in            |
+| `/explore`                                         | Up to four measures over time, as values, an index or changes, with files and images |
+| `/map`, `/states`, `/assets/<facility>`            | Facilities on a map and as a list, a page for each state and for each facility       |
+| `/business`, `/business/<route>`, `/business/fees` | What a business needs: permits in order, costs, dates and the official fees          |
+| `/licensing`                                       | The licensing round: the blocks, the dates and what the documents ask for            |
+| `/calendar`                                        | Dates in the law and announced ones, also as files for a calendar program            |
+| `/guide`, `/glossary`                              | The Petroleum Industry Act in plain words, and the terms                             |
+| `/sources`, `/catalogue`                           | Every source with its limits, and every measure and table with all months and files  |
+| `/changes`, `/about`, `/search`                    | What changed, how the site works, and everything that the words name                 |
+
+A page for questions, `/ask`, does not exist yet, although the start page, the search and the page about this site link to it already. The assistant answers at `/api/ask`.
+
+## Where to read on
+
 | Page                                         | For                                                                  |
 | -------------------------------------------- | -------------------------------------------------------------------- |
 | This page                                    | Running the site, refreshing the figures, and who may see what       |
@@ -40,7 +58,7 @@ The code is TypeScript. Node runs the scripts and tests directly, and esbuild bu
 - `tests/golden/` holds questions for the assistant with the answers they need. `npm run test:golden` asks them and prints the accuracy. [docs/assistant.md](docs/assistant.md) describes the new assistant, which is being built next to the one in use.
 - Files in an optional `public/` folder are served as they are, at the same path.
 
-`npm run due` lists what needs a person: figures to load, dates to confirm and records to review. `npm run check:links` checks the links in `data/`, `npm run check:releases` compares the publishers' files with their records, and `npm run smoke -- <address>` checks a published copy of the site. The first three run every Monday on GitHub, which keeps the result in an issue. [docs/maintenance.md](docs/maintenance.md) says what to do with it.
+`npm run due` lists what needs a person: figures to load, dates to confirm and records to review. `npm run check:links` checks the links in `data/`, `npm run check:releases` compares the publishers' files with their records, and `npm run smoke -- <address>` checks a published copy of the site with a page of every kind. The first three run every Monday on GitHub, which keeps the result in an issue. [docs/maintenance.md](docs/maintenance.md) says what to do with it.
 
 The build first checks everything in `data/`: the form of each file, the references between files, the terms of each source, the figures, the positions on the map and the sums in the business routes. Any problem stops the build, and all problems are listed with their file and field. `npm run validate` runs only this check. The output is `dist/server/index.js` and `dist/.openai/hosting.json`. Source maps go to `.cache/sourcemaps/` and are not published.
 
@@ -75,7 +93,7 @@ The build first checks everything in `data/`: the form of each file, the referen
 
    `series` is the name of a file in `data/series/`, and `release` the name of the record of the publisher's file in `data/releases/`, which you write first. If a published figure changes, add `revisionNote` with the reason. If a figure differs by more than 40% from the one before it, add `note` with the explanation. `checkedOn` may not lie in the future. The command prints each change. If anything is wrong, it lists every problem and changes no file.
 
-4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may: a new month changes what a few of them expect, and what the first assistant takes a month without a year to mean. [tests/golden/README.md](tests/golden/README.md) says what to do then. Try the filters, downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
+4. Review the change list and Git diff. Compare values and units against the original table. Run `npm run check`. The unit and browser tests take their expected values from `data/`, so they need no edits. The golden questions may: a new month changes what a few of them expect, and what the first assistant takes a month without a year to mean. [tests/golden/README.md](tests/golden/README.md) says what to do then. Look at the start page, the explorer and the page of each measure in the catalogue, and try the downloads and the assistant. Keep superseded snapshots in Git. An editor approves correct sources, differences and disclosures before publishing the new revision through Sites.
 5. Check the files in `data/assets/` and `data/routes/` when `npm run due` lists them. Verify the geographic precision of an asset and move its `lastVerified` and `reviewBy` dates. Review regulator guidance and dated quotes before changing cost or permit assumptions.
 
 ## Permissions and AI
