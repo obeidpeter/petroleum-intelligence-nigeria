@@ -50,7 +50,9 @@ test('the address of the facilities without a name leads to their list', async (
 
 test('the name of a facility in a list is easy to press on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const address of ['/map?view=list', `/states/${best.states[0]}`]) {
+  // The record with the most to say can be at sea, and then it has no state.
+  const [state] = assets.flatMap(({ states }) => states);
+  for (const address of ['/map?view=list', `/states/${state}`]) {
     await page.goto(address);
     const names = page.locator('main th .layer-shape a');
     expect(await names.count(), address).toBeGreaterThan(0);
