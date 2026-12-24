@@ -67,6 +67,29 @@ test('the worker takes less than 5 MiB', async () => {
   assert.ok(length < 5 * 1024 * 1024, `${length} bytes`);
 });
 
+test('the worker holds less than 80 MB after every page and many questions', async (t) => {
+  const questions = (await real.open('/ask'))
+    .all('main button[name="q"]')
+    .map(({ attribs }) => attribs['value'] ?? '');
+  assert.ok(questions.length > 1);
+  const list = join(folder, 'addresses.json');
+  const addresses = [...groupsOf(real).values()].flat();
+  await writeFile(list, JSON.stringify({ addresses, questions }));
+  const { stdout } = await run(process.execPath, [
+    '--expose-gc',
+    // The host stops a worker at 128 MB, and the rubbish between two collections counts as well.
+    '--max-old-space-size=110',
+    '--input-type=module',
+    '--eval',
+    memoryAfter,
+    pathToFileURL(join(folder, 'out/server/index.js')).href,
+    list,
+  ]);
+  const megabytes = Number(stdout) / 1024 / 1024;
+  t.diagnostic(`${megabytes.toFixed(1)} MB after ${addresses.length} addresses`);
+  assert.ok(megabytes > 10 && megabytes < 80, `${megabytes.toFixed(1)} MB`);
+});
+
 /** The gallery and the other pages that only test builds have. */
 const extraPages = 'tests/fixtures/pages';
 
@@ -203,6 +226,32 @@ const firstAnswers = `
   });
   const ask = await time(async () => ({ kind } = JSON.parse(await open('/api/ask', question))));
   console.log(JSON.stringify({ start, rest, page, find, warmUp, ask, kind }));
+`;
+
+/** The memory that a worker keeps when it has written every page and answered questions. */
+const memoryAfter = `
+  import { readFile } from 'node:fs/promises';
+  const { default: worker } = await import(process.argv[1]);
+  const { addresses, questions } = JSON.parse(await readFile(process.argv[2], 'utf8'));
+  const later = [];
+  const lifetime = { waitUntil: (work) => later.push(work) };
+  const open = async (path, init) => {
+    const request = new Request('https://site.example' + path, init);
+    const response = await worker.fetch(request, {}, lifetime);
+    if (response.status !== 200) throw new Error(path + ' gives HTTP ' + response.status);
+    await response.arrayBuffer();
+  };
+  for (const address of addresses) await open(address);
+  await Promise.all(later);
+  for (let turn = 0; turn < 200; turn++)
+    await open('/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      // Each question is another one, so that no answer is kept from before.
+      body: JSON.stringify({ question: questions[turn % questions.length] + ' ' + turn }),
+    });
+  gc();
+  console.log(process.memoryUsage().heapUsed);
 `;
 
 // ---------- Every page, also with twice as many records ----------
