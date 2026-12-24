@@ -24,7 +24,7 @@
   "capacity": {
     "value": 10000,
     "unit": "barrels per day",
-    "basis": "Capacity on an undated company page, read on this date",
+    "basis": "Capacity from a company page without a date",
     "asOf": "2026-12-23",
     "source": "opac-home"
   },

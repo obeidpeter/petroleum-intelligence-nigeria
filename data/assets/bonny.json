@@ -18,7 +18,7 @@
   "capacity": {
     "value": 115000,
     "unit": "barrels per day",
-    "basis": "Natural gas liquids through two trains, on an undated company page read on this date",
+    "basis": "Natural gas liquids through two trains, from a company page without a date",
     "asOf": "2026-12-23",
     "source": "seplat-bonny-river-terminal"
   },

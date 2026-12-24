@@ -23,7 +23,7 @@
   "capacity": {
     "value": 700000,
     "unit": "barrels per day",
-    "basis": "Crude distillation capacity on an undated company page, read on this date",
+    "basis": "Crude distillation capacity, from a company page without a date",
     "asOf": "2026-12-23",
     "source": "dangote-about"
   },

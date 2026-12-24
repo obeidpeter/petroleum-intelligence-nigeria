@@ -1,7 +1,7 @@
 {
   "id": "cbn-crude-oil-price",
   "title": "CBN table of crude oil prices (Bonny Light) and production, monthly",
-  "shortLabel": "CBN Bonny Light price",
+  "shortLabel": "CBN crude oil table",
   "publisher": "Central Bank of Nigeria",
   "publisherId": "cbn",
   "kind": "statistics",
