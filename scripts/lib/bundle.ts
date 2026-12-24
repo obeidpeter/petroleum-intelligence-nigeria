@@ -203,9 +203,9 @@ async function bundleWorker(modules: Record<string, esbuild.OnLoadResult>) {
     entryPoints: { index: 'src/worker/index.ts' },
     outdir: 'server',
     platform: 'neutral',
-    // Function names stay readable in the host's error logs.
-    minifySyntax: true,
-    minifyWhitespace: true,
+    // The code has short names. Each function keeps its own one for the host's error logs.
+    minify: true,
+    keepNames: true,
     plugins: [
       {
         name: 'virtual-modules',

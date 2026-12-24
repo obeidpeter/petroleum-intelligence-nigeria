@@ -17,8 +17,8 @@ async function bundle() {
     target: 'es2022',
     charset: 'utf8',
     platform: 'neutral',
-    minifySyntax: true,
-    minifyWhitespace: true,
+    minify: true,
+    keepNames: true,
   });
   return {
     bytes: outputFiles[0]?.contents.length ?? 0,
@@ -33,7 +33,8 @@ test('the assistant needs nothing but itself and src/shared', async () => {
     /^src\/(assistant|shared)\//.test(path) && !/\/legacy\//.test(path);
   const strays = Object.entries(inputs).flatMap(([path, { imports }]) =>
     imports
-      .filter((item) => isOwn(path) && !isOwn(item.path))
+      // The runtime is what esbuild itself adds to keep the names of functions.
+      .filter((item) => isOwn(path) && !isOwn(item.path) && item.path !== '<runtime>')
       .map((item) => `${path} imports ${item.path}`),
   );
   assert.deepEqual(strays, []);
