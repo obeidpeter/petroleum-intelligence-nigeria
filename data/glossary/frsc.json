@@ -1,0 +1,17 @@
+{
+  "id": "frsc",
+  "term": "Federal Road Safety Corps",
+  "aliases": ["FRSC", "road safety corps"],
+  "category": "institutions",
+  "definition": "FRSC is the federal corps for safety on the roads. Transport operators whose vehicles cross state lines have to set up a safety unit under its rules, and FRSC certifies their fleets. It also checks tankers at depots before they load.",
+  "related": ["truck-out", "depot"],
+  "cites": [
+    {
+      "source": "frsc-rtsss",
+      "locator": "Legal framework, Section 198(1)"
+    },
+    {
+      "source": "nan-safe-to-load-2026"
+    }
+  ]
+}

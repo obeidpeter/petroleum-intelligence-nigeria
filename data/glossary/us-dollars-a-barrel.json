@@ -1,0 +1,26 @@
+{
+  "id": "us-dollars-a-barrel",
+  "term": "US dollars a barrel",
+  "aliases": [
+    "US$/barrel",
+    "US$/bbl",
+    "USD/bbl",
+    "$/bbl",
+    "dollars a barrel",
+    "dollars per barrel",
+    "US dollars per barrel"
+  ],
+  "category": "units",
+  "definition": "The price of one barrel of oil, which is about 159 litres, in US dollars. The Central Bank of Nigeria gives the monthly price of Bonny Light this way.",
+  "example": "In October 2026 the Central Bank’s price of Bonny Light was US$127.27 a barrel.",
+  "related": ["barrel", "bonny-light", "fiscal-oil-price"],
+  "cites": [
+    {
+      "source": "cbn-crude-oil-price"
+    },
+    {
+      "source": "un-energy-statistics-recommendations",
+      "locator": "Paragraph 4.12"
+    }
+  ]
+}

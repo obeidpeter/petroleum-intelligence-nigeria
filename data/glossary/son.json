@@ -1,0 +1,21 @@
+{
+  "id": "son",
+  "term": "Standards Organisation of Nigeria",
+  "aliases": ["SON"],
+  "category": "institutions",
+  "definition": "SON develops standards for products in Nigeria and certifies products against them. Its MANCAP certificate is for products made in Nigeria. Its SONCAP certificate is for regulated products that are imported.",
+  "related": ["lubricants", "cng"],
+  "cites": [
+    {
+      "source": "son-mancap-faq",
+      "locator": "What is MANCAP"
+    },
+    {
+      "source": "son-soncap-faq",
+      "locator": "What is SONCAP?"
+    },
+    {
+      "source": "son-cng-standards-2024"
+    }
+  ]
+}
