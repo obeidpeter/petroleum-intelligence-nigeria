@@ -1,0 +1,8 @@
+{
+  "id": "2026-12-24-new-site",
+  "date": "2026-12-24",
+  "kind": "site",
+  "title": "A page for every figure, place and business",
+  "text": "This site began as one page with four monthly figures, eight places on a map and three businesses. Now each figure has its own page with every month on record, and the explorer puts up to four of them side by side. The map shows refineries, terminals, pipelines, fields and more, and every state has a page. Ten businesses have a guide with permits, official fees and dates. The Petroleum Industry Act is explained topic by topic, with a glossary and a calendar of what is due. Each page names its sources, and all figures can be downloaded.",
+  "links": ["explore", "catalogue", "map", "states", "business", "guide", "glossary", "calendar"]
+}
