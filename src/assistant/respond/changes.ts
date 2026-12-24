@@ -15,15 +15,7 @@ import {
   type Step,
 } from '../engine/index.ts';
 import { calcOf, textBlock } from './blocks.ts';
-import { changeText, figure, listOf, resultText } from './words.ts';
-
-/** "June" next to "July 2026", and "June 2025" next to "July 2026". */
-export const monthBeside = (month: string, other: string): string =>
-  formatPeriod(month).slice(0, month.slice(0, 4) === other.slice(0, 4) ? -5 : undefined);
-
-/** "June to July 2026", "June 2025 to June 2026". */
-export const fromTo = (from: string, to: string): string =>
-  `${monthBeside(from, to)} to ${formatPeriod(to)}`;
+import { changeText, figure, fromTo, listOf, resultText } from './words.ts';
 
 /** A change with its words. That of a percentage is in points, so that nobody takes it for a share. */
 export const changeCalc = (label: string, text: string, change: Change): Block =>

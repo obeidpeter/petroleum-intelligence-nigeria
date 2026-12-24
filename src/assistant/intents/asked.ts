@@ -115,9 +115,3 @@ export const linksBefore = (
   words: readonly string[],
 ): number[] =>
   spans.map((span) => span.start - 1).filter((at) => words.includes(tokens[at]?.text ?? ''));
-
-/** "Is crude higher than condensate?" wants a yes or a no. */
-export const isYesOrNo = ({ tokens }: TaggedQuestion): boolean =>
-  /^(is|are|was|were|did|does|do|has|have|had)$/.test(
-    tokens.find(({ text }) => !/^(and|so|please|abeg|hello|hi|or)$/.test(text))?.text ?? '',
-  );

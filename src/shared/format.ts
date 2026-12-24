@@ -1,5 +1,18 @@
-export const formatNumber = (value: number, digits = 2): string =>
-  value.toLocaleString('en-NG', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+// Making a format takes far longer than using it, so each is made once.
+const numberFormats = new Map<number, Intl.NumberFormat>();
+let longDate: Intl.DateTimeFormat | undefined;
+
+export function formatNumber(value: number, digits = 2): string {
+  const known = numberFormats.get(digits);
+  const format =
+    known ??
+    new Intl.NumberFormat('en-NG', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  if (!known) numberFormats.set(digits, format);
+  return format.format(value);
+}
 
 const smallNumbers = 'no one two three four five six seven eight nine ten'.split(' ');
 
@@ -9,7 +22,9 @@ export const formatCount = (count: number, noun: string): string =>
 
 /** "23 December 2026" for "2026-12-23". Throws a RangeError when the text is not a date. */
 export const formatDate = (date: string): string =>
-  new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+  (longDate ??= new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })).format(
+    new Date(date),
+  );
 
 export type Currency = 'NGN' | 'USD';
 const currencySigns: Record<Currency, string> = { NGN: '₦', USD: 'US$' };

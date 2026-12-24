@@ -28,7 +28,7 @@ import type { Request } from './read.ts';
 import { sideBySide } from './side.ts';
 
 export function against(request: Request, context: Context): Draft {
-  const { operations, isYesOrNo, task } = request;
+  const { operations, isYesNo, task } = request;
   const asks = (...names: string[]) => operations.some(({ name }) => names.includes(name));
   const isMinus = task === 'minus';
   // Crude oil is counted without condensate, so there is nothing to take away.
@@ -97,7 +97,7 @@ export function against(request: Request, context: Context): Draft {
     (a, b) => ((b.result.value as number) - (a.result.value as number)) * (isLowest ? -1 : 1),
   );
   // "Which is higher, exports or supply?" is answered by the name of the higher one.
-  const isWhich = !isYesOrNo && (asks('max') || asks('min') || (asks('compare') && direction));
+  const isWhich = !isYesNo && (asks('max') || asks('min') || (asks('compare') && direction));
   const [first, second, ...rest] = (isWhich ? inOrder : summaries) as [
     Summary,
     Summary,
@@ -139,7 +139,7 @@ export function against(request: Request, context: Context): Draft {
         ? `${headline(`${a} minus ${b}`, when)}: ${size}`
         : isDifference && !direction
           ? `${headline(`Difference between ${a} and ${b}`, when)}: ${size}`
-          : `${isYesOrNo && direction ? (isSo ? 'Yes. ' : 'No. ') : ''}${subject}: ${relation}${other}`,
+          : `${isYesNo && direction ? (isSo ? 'Yes. ' : 'No. ') : ''}${subject}: ${relation}${other}`,
     reading,
     operation,
     blocks: [

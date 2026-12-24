@@ -1,6 +1,6 @@
 // The parts of one route: how to start, the permits in order, how long they last, and the steps.
 import type { Draft, Operation } from '../../contract.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
 import { formatMoneyRange } from '../../../shared/format.ts';
 import {
   allowances,
@@ -9,7 +9,6 @@ import {
   helpOf,
   listOn,
   inText,
-  lowerFirst,
   ownAdvice,
   permitsFrom,
   replyAbout,

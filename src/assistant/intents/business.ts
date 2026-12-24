@@ -15,7 +15,7 @@ import type {
 } from '../contract.ts';
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
-import { recordHeadline } from '../respond/words.ts';
+import { lowerFirst, recordHeadline } from '../respond/words.ts';
 import { spansOf } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
 
@@ -655,8 +655,6 @@ export const permitsFrom = (permits: Permits, authorities: readonly string[]): P
     ({ authority }) => !authorities.length || authorities.some((name) => authority.includes(name)),
   );
 
-export const lowerFirst = (text: string): string =>
-  /^\p{Lu}\p{Ll}/u.test(text) ? text[0]?.toLowerCase() + text.slice(1) : text;
 /** For a title inside a sentence. A name such as "Nigerian Content Equipment Certificate" stays. */
 export const inText = (title: string): string =>
   /.[ -]\p{Lu}\p{Ll}/u.test(title) ? title : lowerFirst(title);

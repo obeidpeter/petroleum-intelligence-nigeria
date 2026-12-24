@@ -1,8 +1,7 @@
 // A question back, when the question leaves open which figure or which months are meant. Every
 // choice is a complete question that the assistant understands.
 import type { Context, Draft, SeriesView } from '../../contract.ts';
-import { fromTo } from '../../respond/changes.ts';
-import { changeQuestionFor, listOf, nameInText, upperFirst } from '../../respond/words.ts';
+import { changeQuestionFor, fromTo, listOf, nameInText, upperFirst } from '../../respond/words.ts';
 import type { Measure } from '../../../shared/measures.ts';
 import { addMonths, formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';

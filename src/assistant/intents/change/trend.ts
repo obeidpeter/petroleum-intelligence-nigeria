@@ -6,14 +6,13 @@ import { statsOf } from '../../respond/blocks.ts';
 import {
   changeBlocks,
   countText,
-  fromTo,
   judged,
   lengthNote,
   movement,
   stepsTable,
   totalBlock,
 } from '../../respond/changes.ts';
-import { changeText, listOf } from '../../respond/words.ts';
+import { changeText, fromTo, listOf } from '../../respond/words.ts';
 import { addMonths, formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type { PlanOf, Request } from './plan.ts';
 import { missing, replyFor } from './say.ts';

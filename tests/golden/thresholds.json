@@ -6,7 +6,7 @@
   },
   "new": {
     "minimumCases": 892,
-    "minimumAccuracy": 0.227,
+    "minimumAccuracy": 0.998,
     "maximumSilentWrong": 0
   },
   "one-file": {

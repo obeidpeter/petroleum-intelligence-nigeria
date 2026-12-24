@@ -50,7 +50,7 @@ export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '
  * plant" and "National Data Repository".
  */
 export const lowerFirst = (text: string): string =>
-  /^\p{Lu}(?=[\p{Ll}-]*(?: \P{Lu}| \p{Lu}{2}| ?$))/u.test(text)
+  /^\p{Lu}(?=[\p{Ll}-]*(?:,| \P{Lu}| \p{Lu}{2}| ?$))/u.test(text)
     ? (text[0]?.toLowerCase() ?? '') + text.slice(1)
     : text;
 
@@ -194,9 +194,13 @@ export const stateText = (name: string): string =>
 export const headline = (subject: string, period: string): string =>
   `${upperFirst(subject)}${period ? `, ${period}` : ''}`;
 
-/** "June to August 2026" and "December 2025 to January 2026", also for two months side by side. */
+/** "June" next to "July 2026", and "June 2025" next to "July 2026". */
+export const monthBeside = (month: string, other: string): string =>
+  formatPeriod(month).slice(0, month.slice(0, 4) === other.slice(0, 4) ? -5 : undefined);
+
+/** "June to July 2026", "June 2025 to June 2026". */
 export const fromTo = (from: string, to: string): string =>
-  `${from.slice(0, 4) === to.slice(0, 4) ? formatPeriod(from).slice(0, -5) : formatPeriod(from)} to ${formatPeriod(to)}`;
+  `${monthBeside(from, to)} to ${formatPeriod(to)}`;
 
 const operationNames: Record<Exclude<OperationValue['name'], 'unsupported'>, string> = {
   compare: 'Comparison of',

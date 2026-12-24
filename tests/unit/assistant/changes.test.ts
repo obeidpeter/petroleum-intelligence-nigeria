@@ -9,10 +9,8 @@ import {
   dailyChange,
   differenceText,
   extremes,
-  fromTo,
   judged,
   lengthNote,
-  monthBeside,
   movement,
   overTime,
   percentBlock,
@@ -20,6 +18,7 @@ import {
   timesTable,
   totalBlock,
 } from '../../../src/assistant/respond/changes.ts';
+import { fromTo, monthBeside } from '../../../src/assistant/respond/words.ts';
 import { periodRange } from '../../../src/shared/periods.ts';
 import { makeView } from '../../fixtures/view.ts';
 

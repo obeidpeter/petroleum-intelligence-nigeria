@@ -8,16 +8,21 @@ import {
   dailyChange,
   differenceText,
   extremes,
-  fromTo,
   judged,
   lengthNote,
-  monthBeside,
   overTime,
   percentBlock,
   timesTable,
   totalBlock,
 } from '../../respond/changes.ts';
-import { changeText, listOf, resultText, upperFirst } from '../../respond/words.ts';
+import {
+  changeText,
+  fromTo,
+  listOf,
+  monthBeside,
+  resultText,
+  upperFirst,
+} from '../../respond/words.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Group, PlanOf, Request } from './plan.ts';
 import { missing, replyFor } from './say.ts';

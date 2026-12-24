@@ -2,7 +2,8 @@
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
 import { wholeOf } from '../../engine/index.ts';
 import { spansOf } from '../../taggers/span.ts';
-import { askedIn, countsBefore, isYesOrNo, linksBefore, phrasesIn, takenAway } from '../asked.ts';
+import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
+import { isYesNo } from '../claims.ts';
 import { isAlike, partOf, type Part } from '../figures.ts';
 import { inWantedUnit } from '../wanted.ts';
 
@@ -27,7 +28,7 @@ export interface Request {
   task: Task;
   parts: OwnPart[];
   operations: OperationValue[];
-  isYesOrNo: boolean;
+  isYesNo: boolean;
   /** Shares of one part in another, which a comparison of the two shows anyway. */
   shares: string[];
   uses: Span[];
@@ -108,7 +109,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       ...operations.map((span) => span.value),
       ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
     ],
-    isYesOrNo: isYesOrNo(question),
+    isYesNo: isYesNo(question),
     uses: [
       ...named,
       ...periods,

@@ -4,7 +4,6 @@ import test from 'node:test';
 import {
   askedIn,
   countsBefore,
-  isYesOrNo,
   linksBefore,
   phrasesIn,
   takenAway,
@@ -85,8 +84,6 @@ test('small words count only where they belong to a figure', () => {
   assert.equal(linksBefore(question, units, ['to', 'into']).length, 1);
   assert.equal(linksBefore(question, units, ['from']).length, 0);
   assert.equal(phrasesIn(question, ['crude oil', 'oil price']).length, 2);
-  assert.equal(isYesOrNo(read('So is crude higher than condensate?')), true);
-  assert.equal(isYesOrNo(read('Which is higher, crude or condensate?')), false);
 });
 
 const oil = makeView('rate', 'kb/d', '2025-01', [1000, 1100, 1200], 'oil');
