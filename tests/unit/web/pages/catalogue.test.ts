@@ -11,8 +11,9 @@ import { openSite, type Page } from '../site.ts';
 const site = await openSite();
 const { series, tables, sources, balances, releases } = site.data;
 const list = await site.open('/catalogue');
+const shown = shownMeasures(site.data);
 /** The measures that the site works out from the series. */
-const derived = [...shownMeasures(site.data).values()].flatMap((measure) =>
+const derived = [...shown.values()].flatMap((measure) =>
   measure.formula ? [{ ...measure, formula: measure.formula }] : [],
 );
 
@@ -41,11 +42,11 @@ test('every series and table has a row with its source, its newest month and its
     list.all('.catalogue-list tbody tr').length,
     series.length + derived.length + tables.length,
   );
-  for (const { id, name, source } of series) {
+  for (const { id, shortName, source } of series) {
     const [row] = list.all(`.catalogue-list tr:has(th > a[href="/catalogue/${id}"])`);
     assert.ok(row, id);
     const text = list.text(row);
-    assert.ok(text.startsWith(name), text);
+    assert.ok(text.startsWith(shortName), text);
     assert.ok(text.includes(sourceOf(source).shortLabel), text);
     assert.ok(text.includes(formatPeriod(newestOf(id), 'short')), text);
     for (const format of ['csv', 'json'])
@@ -115,11 +116,13 @@ test('the list says which files are for whom and offers itself as a file', () =>
 test('the page of a series says what is counted and shows the newest figure and the files', async () => {
   for (const item of series) {
     const page = await site.open(`/catalogue/${item.id}`);
-    assert.equal(page.text('h1'), item.name);
-    assert.ok(item.description.startsWith(page.text('.lede')), item.id);
-    const said = [page.text('.lede'), ...page.all('#method .prose').map((p) => page.text(p))];
+    assert.equal(page.text('h1'), item.shortName);
+    // The first sentence stands at the top, and the section about the method has all of it.
+    const lede = page.text('.lede');
+    assert.ok(item.description.startsWith(lede), item.id);
+    const said = page.all('#method .prose').map((p) => page.text(p));
     assert.equal(
-      said.join(' '),
+      (lede === item.description ? [lede, ...said] : said).join(' '),
       [item.description, item.method ?? ''].join(' ').replace(/\s+/g, ' ').trim(),
     );
     const top = page.text('.catalogue-newest');
@@ -147,6 +150,13 @@ test('every month has a block, however far back the record goes', async () => {
   assert.ok(monthsBetween(first, last) >= reported - 1);
 });
 
+/** The row of a month in the table with both official figures. Empty when there is no such table. */
+const reconciledIn = (page: Page, period: string): string =>
+  page
+    .all('#reconciled tbody tr')
+    .map((row) => page.text(row))
+    .find((row) => row.startsWith(formatPeriod(period, 'short'))) ?? '';
+
 test('every note and every replaced figure is there, with the figure that stands now', async () => {
   for (const item of series) {
     const page = await site.open(`/catalogue/${item.id}`);
@@ -156,21 +166,72 @@ test('every note and every replaced figure is there, with the figure that stands
         [revisionNote, '#revisions'],
       ] as const) {
         if (!text) continue;
+        // One table says it in place of twelve notes that differ only in their figures.
+        const both = reconciledIn(page, period);
+        if (both && !page.all('#notes').some((own) => page.text(own).includes(text))) {
+          const named = text.match(/[\d.,]*\d(?= kb\/d)/g) ?? [];
+          assert.ok(named.length, text);
+          for (const figure of named) assert.ok(both.includes(figure), `${both} without ${figure}`);
+          continue;
+        }
         // Months with the same note share a row, unless something else is noted between them.
         const figures = page
           .all(`${place} tbody tr`)
           .filter((row) => page.text(row).includes(text.replace(/\s+/g, ' ')))
           .map((row) => page.text(page.all('td', row)[0] ?? 'td'));
         assert.ok(figures.length, `${item.id} ${period}: ${text}`);
-        // A figure of the record, and not the daily average that the chart shows.
+        // The volume of the record, and not the daily average that the chart shows.
+        const { factor = 1 } = shown.get(item.id)?.printed ?? {};
         if (value !== null)
           assert.ok(
-            figures.some((figure) => shows(figure, value)),
+            figures.some((figure) => shows(figure, value * factor)),
             `${item.id} ${period}: ${figures.join()}`,
           );
       }
     }
   }
+});
+
+test('both official figures of each month stand in one table, with the average of the year', async () => {
+  const table = tables.find(({ id }) => id === 'oil-2025-reconciled');
+  assert.ok(table);
+  const place = (column: string) => table.columns.findIndex(({ id }) => id === column);
+  for (const [id, column] of [
+    ['combined', 'total'],
+    ['crude', 'crude'],
+    ['condensate', 'condensate'],
+  ] as const) {
+    const page = await site.open(`/catalogue/${id}`);
+    const rows = page.all('#reconciled tbody tr, #reconciled tfoot tr');
+    assert.equal(rows.length, table.rows.length, id);
+    for (const [index, record] of table.rows.entries()) {
+      const said = page
+        .all('th, td', rows[index])
+        .map((cell) => page.text(cell))
+        .join(' ');
+      for (const set of ['monthly', 'reconciled']) {
+        const figure = record[place(`${column}-${set}`)];
+        assert.ok(typeof figure === 'number' && shows(said, figure), `${id} ${record[0]}: ${said}`);
+      }
+    }
+    assert.ok(linksIn(page, '#reconciled').includes(`/catalogue/${table.id}`), id);
+    // Twelve notes that differ only in their figures would say the same once more.
+    const notes = page.all('#notes').map((own) => page.text(own));
+    assert.ok(!notes.some((text) => text.includes('After reconciliation')), id);
+  }
+});
+
+test('a table says which of its columns comes from which file', async () => {
+  const page = await site.open('/catalogue/oil-2025-reconciled');
+  const files = page.all('#publisher-files tbody tr').map((row) => page.text(row));
+  const own = (words: string) => files.find((text) => text.includes(words)) ?? '';
+  const [monthly, report] = [own('oil production, January to December 2025'), own('annual report')];
+  assert.match(monthly, /“Oil and condensate, monthly table”/);
+  assert.doesNotMatch(monthly, /reconciled”/);
+  assert.match(report, /“Oil and condensate, reconciled”/);
+  assert.doesNotMatch(report, /monthly table”/);
+  for (const source of ['nuprc-annual-report-2025', 'nuprc-oil-2025'])
+    assert.ok(linksIn(page, 'main').includes(`/sources/${source}`), source);
 });
 
 test('gas is shown as a daily average, and the volumes of the publisher stand below it', async () => {

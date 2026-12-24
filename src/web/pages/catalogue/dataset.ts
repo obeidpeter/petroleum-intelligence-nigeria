@@ -27,7 +27,7 @@ export interface DatasetText {
   group: string;
   /** What is counted, in a sentence. */
   lede: string;
-  /** The rest of the description, then the method. */
+  /** The description from its beginning when it is longer than the lede, then the method. */
   method: TextPart[][];
   methods: Method[];
   sources: NamedSources;
@@ -58,12 +58,13 @@ export function textOf(
 ): DatasetText {
   const { id, group, description, method, source } = dataset;
   const lede = firstSentence(description);
-  const rest = description.slice(lede.length).trim();
+  // The whole of it, because the middle of a text says little to a reader who came to this heading.
+  const isLonger = description.length > lede.length;
   return {
     ...{ id, ...names, group, lede },
     method: linkTerms(
       site,
-      [rest, method ?? ''].filter((text) => text),
+      [isLonger ? description : '', method ?? ''].filter((text) => text),
     ),
     methods: methodsOf(site, dataset),
     sources: nameSources(site, source, sources),

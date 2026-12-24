@@ -7,11 +7,12 @@ import { formatPeriod, formatPeriods, formatPeriodSpan } from '../../../shared/p
 import { hasFigure, shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import { describeCourse, summarise, type MonthNote } from '../../../shared/summary.ts';
 import { spellOutUnit } from '../../../shared/units.ts';
-import { explainUnit } from '../../../shared/words.ts';
+import { explainPrinted, explainUnit } from '../../../shared/words.ts';
 import type { ChartIslandProps } from '../../components/chart/chart.island.tsx';
 import { chartProps } from '../../components/chart/chart-props.ts';
 import { newestFirst, publisherFile } from '../../components/publisher-files/files.ts';
 import type { PageRequest } from '../../lib/page.ts';
+import { reconciledFigures, type Pair, type Reconciled } from '../../lib/reconciled.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 import { calendarsFor, type Calendar } from './calendar.ts';
 import { citationOf, textOf, type DatasetFiles, type DatasetText } from './dataset.ts';
@@ -54,6 +55,9 @@ export interface SeriesProps extends DatasetText, DatasetFiles {
   derived: Related[];
   /** The tables that have this series in a column. */
   tables: Related[];
+  /** The other official figures for the months of a year, when a table on record has them. */
+  reconciled?: ReconciledProps;
+  /** What is said about single months, except what the table above says already. */
   notes: NoteRow[];
   revisions: NoteRow[];
   /** The unit of the figures in the two lists. */
@@ -68,6 +72,26 @@ export interface Volume {
   status: MonthStatus;
 }
 
+/** Figures as they were published month by month, and as a later report has them. */
+export interface ReconciledProps {
+  table: { id: string; title: string };
+  /** The report, and the months for which it has figures. */
+  report: string;
+  span: string;
+  unit: string;
+  /** The measures of the columns: this one, and one that its notes name. */
+  names: string[];
+  /** A row for each month, then one for the whole year. */
+  rows: ReconciledRow[];
+}
+
+export interface ReconciledRow {
+  when: string;
+  isYear: boolean;
+  /** For each measure the figure of this site and the other one, as text. */
+  pairs: { here?: string; after?: string }[];
+}
+
 export interface NoteRow {
   months: string;
   /** The figure that the publisher prints, or why there is none. */
@@ -80,9 +104,9 @@ export interface NoteRow {
 /** The page of a series, or what may be said when its terms allow a link only. */
 export function loadSeries(request: PageRequest, series: Series): SeriesProps | DatasetText {
   const { site } = request;
-  const { id, name, shortName, partOf } = series;
+  const { id, shortName: name, partOf } = series;
   const origin = originOfSeries(site, series);
-  const text = textOf(site, series, { name, shortName }, origin);
+  const text = textOf(site, series, { name, shortName: name }, origin);
   const measure = shownMeasures(site).get(id);
   if (!measure || isLinkOnly(site, origin.sources)) return text;
   return {
@@ -107,14 +131,14 @@ export function loadDerived(
   measure: DerivedMeasure,
 ): SeriesProps | DatasetText {
   const { site } = request;
-  const { id, name, shortName, group, description, formula } = measure;
+  const { id, name, group, description, formula } = measure;
   const origin = originOfDerived(site, id);
   const [from, other] = relatedTo(site, inputsOf(formula)) as [Related, Related];
   const [source = ''] = origin.sources;
   const text = textOf(
     site,
     { id, group, description, source, partOf: from.id },
-    { name, shortName },
+    { name, shortName: name },
     origin,
   );
   if (isLinkOnly(site, origin.sources)) return text;
@@ -138,7 +162,14 @@ function figuresOf(
 ) {
   const { id, name } = measure;
   const summary = summarise(measure, today);
-  const { newest, freshness, notes } = summary;
+  const { newest, freshness } = summary;
+  const reconciled = reconciledFigures(site).get(id);
+  const told = new Set(reconciled?.told);
+  const notes = summary.notes.flatMap((note) => {
+    const periods =
+      note.kind === 'note' ? note.periods.filter((own) => !told.has(own)) : note.periods;
+    return periods.length ? [{ ...note, periods }] : [];
+  });
   const months = measure.months.map(({ period, status }) => ({ period, status }));
   const withFigures = measure.months.filter(hasFigure);
   const [first, last] = [measure.months[0]?.period, measure.months.at(-1)?.period];
@@ -183,6 +214,7 @@ function figuresOf(
         .filter(({ formula }) => formula && inputsOf(formula).includes(id))
         .map((other) => other.id),
     ),
+    ...(reconciled ? { reconciled: toReconciled(name, reconciled) } : {}),
     notes: rowsOf(measure, notes, 'note'),
     revisions: rowsOf(measure, notes, 'revision'),
     noteUnit: (published ?? measure).unit,
@@ -190,9 +222,35 @@ function figuresOf(
   };
 }
 
+function toReconciled(name: string, figures: Reconciled): ReconciledProps {
+  const { table, report, unit, digits, months, years, beside } = figures;
+  const toPair = (pair: Pair | undefined) => ({
+    ...(typeof pair?.here === 'number' ? { here: formatNumber(pair.here, digits) } : {}),
+    ...(typeof pair?.after === 'number' ? { after: formatNumber(pair.after, digits) } : {}),
+  });
+  const periods = [...months.keys()];
+  return {
+    ...{ table, report, unit },
+    span: formatPeriodSpan(periods[0] ?? '', periods.at(-1) ?? ''),
+    names: [name, ...(beside ? [beside.name] : [])],
+    rows: [
+      ...periods.map((period) => ({
+        when: formatPeriod(period, 'short'),
+        isYear: false,
+        pairs: [months.get(period), ...(beside ? [beside.months.get(period)] : [])].map(toPair),
+      })),
+      ...[...years.keys()].map((year) => ({
+        when: `Year ${year}`,
+        isYear: true,
+        pairs: [years.get(year), ...(beside ? [beside.years.get(year)] : [])].map(toPair),
+      })),
+    ],
+  };
+}
+
 /** "Bscf/d is …", and the volume that stands behind the newest daily average. */
 function describeUnits(measure: ShownMeasure): string[] {
-  const { published, months } = measure;
+  const { published, printed, months } = measure;
   const newest = months.filter(hasFigure).at(-1);
   const explained = explainUnit(measure);
   return [
@@ -202,6 +260,7 @@ function describeUnits(measure: ShownMeasure): string[] {
           `The publisher prints the volume: ${formatQuantity(newest.published, published.unit, published.digits)} (${spellOutUnit(published.unit)}) in ${formatPeriod(newest.period)}.`,
         ]
       : []),
+    ...(printed ? [explainPrinted(measure) ?? ''] : []),
   ];
 }
 

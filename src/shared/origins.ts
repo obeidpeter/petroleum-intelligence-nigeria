@@ -1,6 +1,7 @@
 // Where the figures of a series or a table are from: its sources, and the files of the publishers
 // that were read. The pages and the published files both take it from here, so they name the same.
 import { seriesBehind } from './measures.ts';
+import { formatPeriod } from './periods.ts';
 import { shownMeasures } from './shown.ts';
 import type { DeepReadonly, Entity, SiteData } from './types.ts';
 
@@ -59,11 +60,14 @@ export function originOfTable(
   data: Records,
   { source, release, rowReleases = [], columns, rows }: Omit<Table, 'id'>,
 ): Origin {
-  const months = new Set(rows.map(([name]) => name));
+  // A row names its month as "2025-01" or as "January 2025".
+  const names = new Set(rows.map(([name]) => name));
   const beside = columns.flatMap(({ series: id }) => {
     const series = data.series.find((item) => item.id === id);
     if (!series) return [];
-    const observations = series.observations.filter(({ period }) => months.has(period));
+    const observations = series.observations.filter(
+      ({ period }) => names.has(period) || names.has(formatPeriod(period)),
+    );
     return [originOfSeries(data, { source: series.source, observations })];
   });
   return joinOrigins([...beside, originOf(data, source, [release, ...rowReleases])]);
