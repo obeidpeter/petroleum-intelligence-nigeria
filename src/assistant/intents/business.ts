@@ -1,6 +1,7 @@
 // What questions about business routes, permits and fees have in common: which route they mean, the
 // words that say nothing more, and which source stands behind a sentence. The intents in choosing/,
 // rules/, routes/ and fees/ all read a question here, so that they agree on what it is about.
+import { byId } from '../../shared/by-id.ts';
 import { oncePer } from '../../shared/once.ts';
 import type { Entity } from '../../shared/types.ts';
 import { account } from '../account/index.ts';
@@ -284,7 +285,7 @@ function routesIn(q: TaggedQuestion, { data }: Context): NamedRoute[] {
       (at) => !named.some((item) => item.weight > weight && item.tokens.includes(at)),
     );
     if (!tokens.length) continue;
-    const known = named.find((item) => item.id === id);
+    const known = byId(named, id);
     if (known) {
       known.tokens.push(...tokens);
       known.weight = Math.max(known.weight, weight);
@@ -292,7 +293,7 @@ function routesIn(q: TaggedQuestion, { data }: Context): NamedRoute[] {
   }
   return named
     .flatMap(({ id, ...rest }) => {
-      const route = data.routes.find((item) => item.id === id);
+      const route = byId(data.routes, id);
       return route ? { route, ...rest } : [];
     })
     .sort((a, b) => Math.min(...a.tokens) - Math.min(...b.tokens));
@@ -472,7 +473,7 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   const best = Math.max(0, ...named.map(({ weight }) => weight));
   const leading = named.filter(({ weight }) => weight === best);
   const isService = wordsLike(q, servicePermit);
-  const service = ctx.data.routes.find(({ id }) => id === 'upstream-service-company');
+  const service = byId(ctx.data.routes, 'upstream-service-company');
   const bodies = namesOfKind(q, 'body');
   const namesOf = (isName: (item: NamedRoute) => boolean = () => true) =>
     tokensOf(named.filter(isName));

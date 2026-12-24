@@ -1,4 +1,5 @@
 // How the replies about the figures are put together, and what several of them say.
+import { byId } from '../../../shared/by-id.ts';
 import { formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type {
   Calculation,
@@ -94,7 +95,7 @@ export const subjectOf = ({ measure }: SeriesView, time = ''): string =>
 
 /** The rows of a table by the id of the column. Empty when the site does not have the table. */
 export function rowsOf(id: string, { data }: Context): Record<string, Cell>[] {
-  const table = data.tables.find((item) => item.id === id);
+  const table = byId(data.tables, id);
   return (table?.rows ?? []).map((row) =>
     Object.fromEntries(
       table?.columns.map((column, index) => [column.id, row[index] ?? null]) ?? [],

@@ -1,6 +1,7 @@
 // What stands anywhere in the texts of the business routes, by the words that people use: "rebrand a
 // station", "short measure". The intents about fees, permits and rules know what their words mean
 // and come first. This one knows only that a sentence has them.
+import { byId } from '../../../shared/by-id.ts';
 import type { Context, TaggedQuestion } from '../../contract.ts';
 import { recordHeadline, capital } from '../../respond/words.ts';
 import { prose } from '../../respond/blocks.ts';
@@ -62,7 +63,7 @@ export default replyingWith(25, (q, ctx) => {
     return undefined;
   const passages = wordedIn(q, ctx);
   const [best] = passages;
-  const route = ctx.data.routes.find(({ id }) => id === best?.record.id);
+  const route = byId(ctx.data.routes, best?.record.id);
   if (!best || !route || !stepFor(best, q)) return undefined;
   const { near, said, titled, missing } = best;
   // Nothing here knows what a word means. So the sentence or its names have all of them, and it

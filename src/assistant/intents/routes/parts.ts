@@ -1,4 +1,5 @@
 // The parts of one route: how to start, the permits in order, how long they last, and the steps.
+import { byId } from '../../../shared/by-id.ts';
 import { wordsOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import type { Draft, Operation } from '../../contract.ts';
@@ -140,7 +141,7 @@ export function permitsReply(route: Route, permits: Permits, biz: Business): Dra
   }
   // "Does a tanker need FRSC registration" is about two permits, and not about the whole order.
   const isPart = !main.length && permits.length <= 3;
-  const overview = route.steps.find(({ id }) => id === 'permits');
+  const overview = byId(route.steps, 'permits');
   return replyAbout(
     route,
     {
@@ -311,7 +312,7 @@ export function stepsReply(
   operation: Operation = 'describe',
 ): Draft | null {
   const { stopIf = [] } = route;
-  const steps = ids.flatMap((id) => route.steps.find((item) => item.id === id) ?? []);
+  const steps = ids.flatMap((id) => byId(route.steps, id) ?? []);
   const isRisks = ids.includes('risks') && stopIf.length > 0;
   if (!steps.length && !isRisks) return null;
   const text = isRisks ? stopIf.join(' ') : steps.map((step) => step.text).join(' ');

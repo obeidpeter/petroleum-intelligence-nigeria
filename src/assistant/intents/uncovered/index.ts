@@ -1,6 +1,7 @@
 // What the site has nothing on, from data/topics/: the reason, and the nearest thing it has. A
 // refusal names no figure that could be taken for the answer. Why a figure changed is in causes.ts,
 // and why a month has none in missing.ts.
+import { byId } from '../../../shared/by-id.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { formatPeriod, formatPeriods, periodRange } from '../../../shared/periods.ts';
 import type { Entity } from '../../../shared/types.ts';
@@ -153,7 +154,7 @@ const assetsIn = (q: TaggedQuestion, { data }: Context): Entity.Asset[] =>
   spansOf(q, 'entity')
     .filter(({ value }) => value.kind === 'asset' && value.ids.length === 1)
     .slice(0, 2)
-    .flatMap(({ value }) => data.assets.find(({ id }) => id === value.ids[0]) ?? []);
+    .flatMap(({ value }) => byId(data.assets, value.ids[0]) ?? []);
 
 const licence = /\b(OML|OPL|PML|PPL) \d+/g;
 const onDay = /\b(\d{1,2} )?([A-Z][a-z]+ )?(19|20)\d\d\b/g;

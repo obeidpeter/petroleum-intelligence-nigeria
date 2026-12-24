@@ -1,5 +1,6 @@
 // What a record says, together with the sources that say it and the page that shows it. An intent
 // names the text by its address, so that every sentence it repeats has its place in a source.
+import { byId } from '../../shared/by-id.ts';
 import { formatMoney } from '../../shared/format.ts';
 import type { NamedKindId } from '../../shared/kinds.ts';
 import type { Context, Draft, DraftBlock, ParsedQuery } from '../contract.ts';
@@ -140,7 +141,7 @@ type Found = (Pick<Quote, 'label' | 'text' | 'cites'> & { apply?: string | undef
 
 const readers = {
   guide(id: string, part: string | undefined, { data }: Context): Found {
-    const section = data.guide.find((item) => item.id === id);
+    const section = byId(data.guide, id);
     const all = section?.paragraphs ?? [];
     const paragraphs = part === undefined ? all : all.slice(Number(part), Number(part) + 1);
     const text = part === undefined ? section?.summary : paragraphs[0]?.text;
@@ -153,12 +154,12 @@ const readers = {
       : undefined;
   },
   term(id: string, _part: string | undefined, { data }: Context): Found {
-    const term = data.glossary.find((item) => item.id === id);
+    const term = byId(data.glossary, id);
     return term && { label: term.term, text: term.definition, cites: term.cites };
   },
   route(id: string, part: string | undefined, { data }: Context): Found {
-    const route = data.routes.find((item) => item.id === id);
-    const permit = route?.permits.find((item) => item.id === part);
+    const route = byId(data.routes, id);
+    const permit = byId(route?.permits ?? [], part);
     return (
       permit && {
         // The text says "the department" or "the Council", so the label has to say which one.
@@ -170,7 +171,7 @@ const readers = {
     );
   },
   sources(id: string, _part: string | undefined, { data }: Context): Found {
-    const source = data.sources.find((item) => item.id === id);
+    const source = byId(data.sources, id);
     return (
       source && {
         label: 'Document',
@@ -181,7 +182,7 @@ const readers = {
     );
   },
   fees(id: string, part: string | undefined, { data }: Context): Found {
-    const table = data.fees.find((item) => item.id === id);
+    const table = byId(data.fees, id);
     const row = table?.rows[Number(part)];
     if (!table || !row) return undefined;
     const amount = row.amount === null ? 'no amount' : formatMoney(row.amount, row.currency);

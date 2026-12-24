@@ -1,5 +1,6 @@
 // "Why did gas production fall in July?" The site has no causes of its own. It says what happened,
 // which may be the opposite, and what the publisher gives as the reason, if it gives one.
+import { byId } from '../../../shared/by-id.ts';
 import {
   addMonths,
   daysInMonth,
@@ -200,7 +201,7 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
     point(view, to),
   ]) as [Calculation, Calculation];
   const change = compare(earlier, later);
-  const topic = ctx.data.topics.find(({ id }) => id === 'causes');
+  const topic = byId(ctx.data.topics, 'causes');
   const query: ParsedQuery = {
     intent: 'none',
     operation: 'difference',

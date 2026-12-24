@@ -1,6 +1,7 @@
 // The only place that makes an AskResponse. An intent hands over a draft. What every answer needs,
 // such as its sources, how complete the figures are and the notes on them, is added or insisted on
 // here, so no intent can forget it.
+import { byId } from '../../shared/by-id.ts';
 import { linkAddress } from '../../shared/links.ts';
 import { isPeriod } from '../../shared/periods.ts';
 import type {
@@ -135,7 +136,7 @@ function citationsFor(draft: Draft, { data, measures }: Context, demand: Demand)
   }
   for (const { source, locator } of draft.cites ?? []) cite(source, locator);
   return [...cited].flatMap(([id, locators]) => {
-    const source = data.sources.find((item) => item.id === id);
+    const source = byId(data.sources, id);
     demand(source !== undefined, `there is no source "${id}"`);
     if (!source) return [];
     const { title, url, checkedOn } = source;

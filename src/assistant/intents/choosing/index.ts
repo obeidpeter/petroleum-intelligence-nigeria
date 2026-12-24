@@ -1,6 +1,7 @@
 // Questions about several business routes: which there are, what a sum of money covers, the cheapest,
 // two side by side, and what the costs on this site are based on. A question about one route is
 // answered by routes/, fees/ and rules/.
+import { byId } from '../../../shared/by-id.ts';
 import type { Draft } from '../../contract.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
@@ -138,7 +139,7 @@ function costBasis(biz: Business): Plan | undefined {
   const { q, ctx, words, named } = biz;
   const about = '(business |start ?up )?(costs?|figures|prices|amounts|estimates?|numbers)|put';
   const asks = '(real )?quotes?|official|estimates?|guess\\w*|accurate|real|come from';
-  const guide = ctx.data.guide.find(({ id }) => id === 'methods-business-routes');
+  const guide = byId(ctx.data.guide, 'methods-business-routes');
   if (named.length || !guide || !has(q, 'costs?|estimates?|amounts') || !has(q, asks))
     return undefined;
   const claimed = `${about}|${asks}|just|allowances?|where|based on|exact|calculated|get`;

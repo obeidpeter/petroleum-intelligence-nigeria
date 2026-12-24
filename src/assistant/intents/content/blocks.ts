@@ -1,5 +1,6 @@
 // The blocks of the licensing round: how many there are, which ones, and where one of them lies.
 // The list has no size, no state, no basin and no bidder. So every word has to be understood.
+import { byId } from '../../../shared/by-id.ts';
 import type { Context, Draft, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { listOf, lowerFirst, recordHeadline, capital } from '../../respond/words.ts';
@@ -61,7 +62,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
 
   const { round } = example;
   const cites = unique(blocks.map(({ source }) => source)).map((source) => ({ source }));
-  const section = guide.find(({ id }) => id === 'licensing-round-blocks');
+  const section = byId(guide, 'licensing-round-blocks');
   const reply = (
     entities: string[],
     operation: Draft['query']['operation'],

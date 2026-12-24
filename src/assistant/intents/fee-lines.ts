@@ -1,5 +1,6 @@
 // Every amount that the business routes know, as lines that a question can pick from: rows of an
 // official schedule, planning allowances, and costs that need a quote.
+import { byId } from '../../shared/by-id.ts';
 import { formatMoney } from '../../shared/format.ts';
 import { findFee, sameFee, type FeeName } from '../../shared/costs.ts';
 import { oncePer } from '../../shared/once.ts';
@@ -52,7 +53,7 @@ const isExtra = ({ row }: FeeName) => /-(?:processing|service-charge)$/.test(row
 export const linesOf = oncePer((data: SiteData): readonly Line[] =>
   data.routes.flatMap((route) => {
     const feeOf = (name: FeeName): Fee | undefined => {
-      const table = data.fees.find(({ id }) => id === name.table);
+      const table = byId(data.fees, name.table);
       const row = findFee(data.fees, name);
       if (!table || !row) return undefined;
       const extra = extraOf(table, row);

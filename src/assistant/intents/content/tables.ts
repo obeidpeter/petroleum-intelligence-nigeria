@@ -1,5 +1,6 @@
 // The tables of data/tables/: how many licences there are, and what the World Bank saw from space.
 // A table answers only for its own rows and columns, so every word has to be understood.
+import { byId } from '../../../shared/by-id.ts';
 import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { figure, listOf, lowerFirst, recordHeadline } from '../../respond/words.ts';
@@ -133,7 +134,7 @@ function licencesReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
   const name = (row: Row) => lowerFirst(String(row[0]));
   const what = asked.length ? listOf(asked.map(name)) : 'licences and leases for oil and gas';
   const how = contract
-    ? ` are listed as ${lowerFirst(table.columns.find(({ id }) => id === contract[0])?.label ?? '')}`
+    ? ` are listed as ${lowerFirst(byId(table.columns, contract[0])?.label ?? '')}`
     : columns.length
       ? ` ${listOf(columns.map((it) => it![1]))}`
       : '';
@@ -245,7 +246,7 @@ function yearReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
       : /\bflares\b/.test(words)
         ? 'flares'
         : 'total';
-  const { label = '', unit = '' } = table.columns.find(({ id }) => id === column) ?? {};
+  const { label = '', unit = '' } = byId(table.columns, column) ?? {};
   const value = Number(cellOf(table, row, column));
   const months = cellOf(table, row, 'months');
   const amount = figure(value, unit || 'flares', String(value).split('.')[1]?.length ?? 0);

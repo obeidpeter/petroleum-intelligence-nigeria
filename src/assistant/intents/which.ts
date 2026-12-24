@@ -1,4 +1,5 @@
 // The question back when it is not clear which figure is meant. The same for every intent.
+import { byId } from '../../shared/by-id.ts';
 import type { Measure } from '../../shared/measures.ts';
 import type { Draft, Option, ParsedQuery, Span } from '../contract.ts';
 import { listOf, nameInText } from '../respond/words.ts';
@@ -16,7 +17,7 @@ export function offeredFor(
 ): Measure[] {
   const headlines = all.filter((item) => item.display?.kpi);
   const offered = measure
-    ? measure.value.ids.flatMap((id) => all.find((item) => item.id === id) ?? [])
+    ? measure.value.ids.flatMap((id) => byId(all, id) ?? [])
     : headlines.length > 1
       ? headlines
       : [...all];
