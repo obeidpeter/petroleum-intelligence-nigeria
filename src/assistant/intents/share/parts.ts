@@ -12,8 +12,8 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { compositionsOf, isPartOf, share, type Composition } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
-import { headline, listOf, nameInText, textOf, upperFirst } from '../../respond/words.ts';
+import { prose } from '../../respond/blocks.ts';
+import { headline, listOf, nameInText, textOf, capital } from '../../respond/words.ts';
 import { askedIn } from '../asked.ts';
 import {
   figureBlocks,
@@ -27,6 +27,7 @@ import {
   titleTime,
   type Part,
 } from '../figures.ts';
+import { unique } from '../../taggers/span.ts';
 
 /** One way to divide a figure. */
 interface Way extends Composition {
@@ -85,7 +86,7 @@ function waysOf({ measure: { id } }: SeriesView, ctx: Context): Way[] {
 export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context): Draft {
   const { measure } = whole;
   const viewOf = (id: string) => ctx.measures.get(id) as SeriesView;
-  const ids = [...new Set(ways.flatMap(({ parts }) => parts))];
+  const ids = unique(ways.flatMap(({ parts }) => parts));
   // Without a time, it is the latest month in which every part has a figure.
   const complete = periods.length ? undefined : latestOfAll([whole, ...ids.map(viewOf)]);
   const { months } = complete ? { months: [complete] } : partOf(whole, periods);
@@ -109,7 +110,7 @@ export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context
       kind: 'not_covered',
       title: isPublished ? `No breakdown of ${name}` : headline(`No figure for ${name}`, time),
       blocks: [
-        ...(ids.length ? [] : [textBlock('Why', `The source gives ${name} without its parts.`)]),
+        ...(ids.length ? [] : [prose('Why', `The source gives ${name} without its parts.`)]),
         ...figureBlocks([total]),
       ],
       results: [total.result],
@@ -165,8 +166,8 @@ export function answerParts({ whole, ways, periods }: PartsRequest, ctx: Context
   );
   const results: Calculation[] = [total.result, ...[...rows.values()].map(({ result }) => result)];
   return reply({
-    title: `${upperFirst(headline(name, titleTime([own]) ?? time))}: ${listOf(said)}`,
-    blocks: [...tables, ...(notes.length ? [textBlock('What to know', notes.join(' '))] : [])],
+    title: `${capital(headline(name, titleTime([own]) ?? time))}: ${listOf(said)}`,
+    blocks: [...tables, ...(notes.length ? [prose('What to know', notes.join(' '))] : [])],
     results,
   });
 }

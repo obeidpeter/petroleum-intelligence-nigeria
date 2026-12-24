@@ -3,7 +3,8 @@
 import { formatPeriods } from '../../shared/periods.ts';
 import type { Block, Calculation, Context, SeriesView } from '../contract.ts';
 import { storedInputs } from './inputs.ts';
-import { textBlock } from './blocks.ts';
+import { prose } from './blocks.ts';
+import { unique } from '../taggers/span.ts';
 
 /** More notes than this are not read by anybody. */
 const mostShown = 4;
@@ -54,7 +55,7 @@ export function notesOn(
       texts.push(
         texts.length ? countOf(others, 'more ', 'these') : countOf(others, '', 'the other'),
       );
-    return texts.length ? [textBlock(label, texts.join(' '))] : [];
+    return texts.length ? [prose(label, texts.join(' '))] : [];
   });
 }
 
@@ -63,9 +64,9 @@ export function methodOf(results: readonly Calculation[], { measures }: Context)
   const ids = viewsIn(results, measures).flatMap(({ view }) =>
     storedInputs(view.measure.id, measures),
   );
-  const methods = [...new Set(ids)].flatMap((id) => measures.get(id)?.measure.method ?? []);
-  const texts = [...new Set([...methods, ...results.flatMap((result) => result.notes)])];
-  return texts.length ? [textBlock('Method', texts.join(' '))] : [];
+  const methods = unique(ids).flatMap((id) => measures.get(id)?.measure.method ?? []);
+  const texts = unique([...methods, ...results.flatMap((result) => result.notes)]);
+  return texts.length ? [prose('Method', texts.join(' '))] : [];
 }
 
 /**
@@ -76,10 +77,10 @@ function viewsIn(
   results: readonly Calculation[],
   measures: Context['measures'],
 ): { view: SeriesView; months: string[]; main: ReadonlySet<string> }[] {
-  return [...new Set(results.flatMap((result) => result.measures))].flatMap((id) => {
+  return unique(results.flatMap((result) => result.measures)).flatMap((id) => {
     const view = measures.get(id);
     const own = results.filter((result) => result.measures.includes(id));
-    const months = [...new Set(own.flatMap(({ used }) => used))].sort();
+    const months = unique(own.flatMap(({ used }) => used)).sort();
     const main = new Set(own.flatMap(({ used, months: these = used }) => these));
     return view ? [{ view, months, main }] : [];
   });

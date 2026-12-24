@@ -2,7 +2,8 @@ import { formatPeriods } from '../../shared/periods.ts';
 import type { Calculation, Context, Coverage, SeriesView } from '../contract.ts';
 import { describeAbsence } from '../engine/index.ts';
 import { storedInputs } from './inputs.ts';
-import { listOf, upperFirst } from './words.ts';
+import { listOf, capital } from './words.ts';
+import { unique } from '../taggers/span.ts';
 
 /**
  * How many of the figures asked for are published, which ones are not and why, and how final they
@@ -34,7 +35,7 @@ export function coverageOf(results: readonly Calculation[], ctx: Context): Cover
       .join(' '),
     used: expected - missing.length,
     expected,
-    missing: [...new Set(missing)].sort(),
+    missing: unique(missing).sort(),
   };
 }
 
@@ -93,7 +94,7 @@ function finality(view: SeriesView, asked: readonly string[], isOneOfSeveral: bo
     const subject =
       months.length === points.length
         ? `The figure${isPlural ? 's are' : ' is'}`
-        : `${upperFirst(formatPeriods(months))} ${months.length > 1 ? 'are' : 'is'}`;
+        : `${capital(formatPeriods(months))} ${months.length > 1 ? 'are' : 'is'}`;
     return status === 'provisional'
       ? `${subject} provisional, so the source may still change ${isPlural ? 'them' : 'it'}.`
       : `${subject} revised from an earlier publication.`;

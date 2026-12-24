@@ -3,6 +3,7 @@
 // depends on who asks. And nothing but a price can be cheap: "the cheapest month for gas exports" is
 // not the one with the lowest.
 import type { Context, OperationValue, Question, Span } from '../contract.ts';
+import { hasWord } from './span.ts';
 
 export const costing = /^(cheap(er|est)?|expensive|pricey|costl(y|ier|iest)|dear(er|est))$/;
 const judging = /\b(best|better|wors\w+|improv\w+)\b/i;
@@ -23,7 +24,7 @@ const isPrice = (id: string, { measures }: Context) =>
 
 /** False for a figure that is no price, in a question about what is cheap. */
 export const isPriced = (span: Span, { tokens }: Question, ctx: Context): boolean =>
-  idsOf(span).every((id) => isPrice(id, ctx)) || !tokens.some(({ text }) => costing.test(text));
+  idsOf(span).every((id) => isPrice(id, ctx)) || !hasWord(tokens, costing);
 
 /** The spans, with the calculations as they are meant for the figures in the question. */
 export function judged(spans: readonly Span[], ctx: Context): Span[] {

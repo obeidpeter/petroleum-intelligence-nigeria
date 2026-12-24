@@ -14,8 +14,9 @@ import {
   type Change,
   type Step,
 } from '../engine/index.ts';
-import { calcOf, textBlock } from './blocks.ts';
+import { calcOf, prose } from './blocks.ts';
 import { changeText, figure, fromTo, listOf, textOf } from './words.ts';
+import { unique } from '../taggers/span.ts';
 
 /** A change with its words. That of a percentage is in points, so that nobody takes it for a share. */
 export const changeCalc = (label: string, text: string, change: Change): Block =>
@@ -65,7 +66,7 @@ export function judged(
 export function percentBlock({ percent, unit }: Change, earlier: string, later: string): Block[] {
   if (unit === '%') return [];
   if (percent === undefined || percent === null)
-    return [textBlock('In percent', `${earlier} was 0, so there is no percentage.`)];
+    return [prose('In percent', `${earlier} was 0, so there is no percentage.`)];
   if (!percent) return [];
   const size = figure(Math.abs(percent), '%', 2);
   const text = `${later} was ${size} ${percent < 0 ? 'lower' : 'higher'} than ${earlier}.`;
@@ -98,7 +99,7 @@ export function dailyChange(
 export const lengthNote = ({ measure }: SeriesView, months: readonly string[]): Block[] =>
   measure.quantity === 'volume' && months.length > 2
     ? [
-        textBlock(
+        prose(
           'Length of the months',
           'These are volumes of whole months. At the same pace, a month of 31 days has more than one of 28 or 30.',
         ),
@@ -161,14 +162,16 @@ export const stepsTable = (label: string, view: SeriesView, list: readonly Step[
 /** The figures by month, or the average of every year where the months are too many to read. */
 export function overTime(view: SeriesView, months: readonly string[]): Block {
   const { first = '', latest = '', points } = view;
-  const shown = [...new Set(months)].sort().filter((month) => month >= first && month <= latest);
+  const shown = unique(months)
+    .sort()
+    .filter((month) => month >= first && month <= latest);
   if (shown.length <= 24)
     return timesTable(
       'By month',
       view,
       shown.map((name) => ({ name, value: points.get(name)?.value ?? null })),
     );
-  const years = [...new Set(shown.map((month) => month.slice(0, 4)))];
+  const years = unique(shown.map((month) => month.slice(0, 4)));
   return timesTable(
     'Monthly average of each year',
     view,
@@ -208,7 +211,7 @@ export function movement(view: SeriesView, months: readonly string[]): Block[] {
   const text = `From one published month to the next it went ${countText(points.length - 1, rises, falls)}.${recent}`;
   return [
     ...extremes(view, months),
-    textBlock('Ups and downs', text),
+    prose('Ups and downs', text),
     table,
     ...lengthNote(view, months),
   ];

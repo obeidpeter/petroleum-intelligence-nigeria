@@ -1,4 +1,5 @@
 import type { Calculation, Point, PublishedStatus, SeriesView } from '../contract.ts';
+import { unique } from '../taggers/span.ts';
 
 const statusOrder: readonly PublishedStatus[] = ['reported', 'revised', 'provisional'];
 
@@ -10,7 +11,7 @@ export function collect(
   { measure, points }: SeriesView,
   months: readonly string[],
 ): Omit<Calculation, 'value'> {
-  const asked = [...new Set(months)].sort();
+  const asked = unique(months).sort();
   const found = asked.flatMap((month) => points.get(month) ?? []);
   return {
     measures: [measure.id],
@@ -27,12 +28,10 @@ export function collect(
 
 /** The same for a result that is worked out from two others. */
 export function joinAll(a: Calculation, b: Calculation): Omit<Calculation, 'value'> {
-  const months = (key: 'asked' | 'used' | 'missing') => [...new Set([...a[key], ...b[key]])].sort();
-  const points = [...new Set([...a.points, ...b.points])].sort((x, y) =>
-    x.month < y.month ? -1 : 1,
-  );
+  const months = (key: 'asked' | 'used' | 'missing') => unique([...a[key], ...b[key]]).sort();
+  const points = unique([...a.points, ...b.points]).sort((x, y) => (x.month < y.month ? -1 : 1));
   return {
-    measures: [...new Set([...a.measures, ...b.measures])],
+    measures: unique([...a.measures, ...b.measures]),
     unit: a.unit,
     digits: Math.max(a.digits, b.digits),
     asked: months('asked'),
@@ -40,6 +39,6 @@ export function joinAll(a: Calculation, b: Calculation): Omit<Calculation, 'valu
     missing: months('missing'),
     points,
     statuses: statusesOf(points),
-    notes: [...new Set([...a.notes, ...b.notes])],
+    notes: unique([...a.notes, ...b.notes]),
   };
 }

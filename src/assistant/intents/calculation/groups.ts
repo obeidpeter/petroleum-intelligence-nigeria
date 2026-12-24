@@ -13,16 +13,9 @@ import {
   sumVolume,
   type Group,
 } from '../../engine/index.ts';
-import { calcOf, columnOf, textBlock } from '../../respond/blocks.ts';
+import { calcOf, columnOf, prose } from '../../respond/blocks.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
-import {
-  averageText,
-  groupText,
-  listOf,
-  placeText,
-  textOf,
-  upperFirst,
-} from '../../respond/words.ts';
+import { averageText, groupText, listOf, placeText, textOf, capital } from '../../respond/words.ts';
 import { totalPart, type Part } from './parts.ts';
 import type { Request } from './read.ts';
 
@@ -101,9 +94,9 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
     type: 'table',
     label: by ? `By ${by}` : 'Each of them',
     columns: [
-      { label: by ? upperFirst(by) : 'Months' },
+      { label: by ? capital(by) : 'Months' },
       ...(isMonths ? [{ label: 'Month', kind: 'month' as const }] : []),
-      column(upperFirst(isMonths ? order : kind), all[0]?.result),
+      column(capital(isMonths ? order : kind), all[0]?.result),
       ...(totals.length ? [column('Total', totals[0])] : []),
     ],
     rows: all.map(({ name, month, value }, index): Cell[] => [
@@ -132,14 +125,14 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
       text: listOf(best.map(({ text }) => text)),
       blocks: [
         calcOf(
-          upperFirst(noun),
+          capital(noun),
           `Compared by the ${kind} of each ${by ?? 'time'}, ${whole.length} in all.`,
           first.result,
         ),
         ...all
           .filter((item) => !whole.includes(item))
           .map((item) =>
-            textBlock(
+            prose(
               `Without ${item.group.label}`,
               `Only ${item.result.used.length} of its ${item.group.size} months are published. Its ${kind} so far is ${item.amount}${bySize(order)(item, first) < 0 ? `, which is ${order === 'highest' ? 'higher' : 'lower'}` : ''}.`,
             ),

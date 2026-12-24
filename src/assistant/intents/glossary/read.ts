@@ -4,7 +4,7 @@ import type { Context, Lexicon, TaggedQuestion, Token } from '../../contract.ts'
 import { oncePer } from '../../../shared/once.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { breaks } from '../../taggers/phrases.ts';
-import { range, namesOfKind, indexesOf } from '../../taggers/span.ts';
+import { range, namesOfKind, indexesOf, hasWord } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { asksMeaning, mannerOf } from '../passages.ts';
 
@@ -83,7 +83,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request {
     }
   // "The difference between crude oil and condensate": "oil and condensate" is the name of a guide,
   // and hides both terms.
-  if (tokens.some(({ text: word }) => /^differ/.test(word)))
+  if (hasWord(tokens, /^differ/))
     for (const { index } of tokens.filter((token) => joints.test(token.text))) {
       const beside = [3, 2, 1].map((length) => [
         range(index - length, index),

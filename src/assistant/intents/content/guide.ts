@@ -6,7 +6,7 @@ import { listOf, recordHeadline } from '../../respond/words.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Passage } from '../passages.ts';
 import type { Cite, Part, TextRecord } from '../texts.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { blocksOf, contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 
 export function guideReply(q: TaggedQuestion, passage: Passage, ctx: Context): Reply | undefined {
@@ -43,16 +43,14 @@ export function guideReply(q: TaggedQuestion, passage: Passage, ctx: Context): R
         ...draft,
         ...(passed.length
           ? [
-              textBlock(
+              prose(
                 'What has passed',
                 `Today is ${formatDate(ctx.now)}, so ${listOf(passed)} ${passed.length > 1 ? 'have' : 'has'} passed.`,
               ),
             ]
           : []),
-        ...(behind?.part ? [textBlock('In detail', behind.part.sentences.join(' '))] : []),
-        ...(!behind && wantsYes && summary
-          ? [textBlock('In short', summary.sentences.join(' '))]
-          : []),
+        ...(behind?.part ? [prose('In detail', behind.part.sentences.join(' '))] : []),
+        ...(!behind && wantsYes && summary ? [prose('In short', summary.sentences.join(' '))] : []),
       ],
       cites: behind ? behind.cites : part.cites,
       links: [link],

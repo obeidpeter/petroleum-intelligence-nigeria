@@ -15,6 +15,7 @@ import { attachedUnits } from '../../lexicon/synonyms.ts';
 import { numberIn, placeIn } from '../numbers.ts';
 import { figureWords } from '../../lexicon/words.ts';
 import { countOf, type Months } from './months.ts';
+import { hasWord } from '../span.ts';
 
 /** What the rules make of words. */
 export interface Meaning extends Months {
@@ -190,9 +191,7 @@ export function readLine({ tokens }: Question, { lexicon, now }: Context): [Item
   }
   const month = countOf(now.slice(0, 7));
   // "Is the December figure out yet?" is about the month that is not over, not one a year back.
-  const isAwaited = tokens.some(({ text }) =>
-    /^(yet|still|unpublished|unreleased|awaited|pending)$/.test(text),
-  );
+  const isAwaited = hasWord(tokens, /^(yet|still|unpublished|unreleased|awaited|pending)$/);
   const measures = measureWords(lexicon);
   return [
     items,

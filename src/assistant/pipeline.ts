@@ -19,14 +19,14 @@ import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import intentFolders from './intents/index.gen.ts';
 import { afterStatement, firstOf, leftOut } from './intents/parts.ts';
-import { textBlock } from './respond/blocks.ts';
+import { prose } from './respond/blocks.ts';
 import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
 import taggerFolders from './taggers/index.gen.ts';
 import { tag } from './taggers/resolve.ts';
-import { spansOf } from './taggers/span.ts';
+import { spansOf, hasWord } from './taggers/span.ts';
 
 const allIntents: Readonly<Record<string, IntentModule>> = intentFolders;
 const taggers: readonly Tagger[] = Object.values(taggerFolders);
@@ -106,7 +106,7 @@ export function trace(
       const { q: tagged, verdict: own } = read(other);
       const isAboutFigures =
         tagged.spans.some(({ type }) => figureSpans.has(type)) ||
-        tagged.tokens.some(({ text }) => /^(each|those|these|them)$/.test(text));
+        hasWord(tagged.tokens, /^(each|those|these|them)$/);
       const isAnswered = own.draft?.kind === 'answer' && own.draft.query.measures.length > 0;
       return isAboutFigures && !isAnswered;
     };
@@ -125,7 +125,7 @@ export function trace(
           ...draft,
           blocks: [
             ...(draft.blocks ?? []),
-            textBlock('Left aside', `"${said}" stands before the question and was not read.`),
+            prose('Left aside', `"${said}" stands before the question and was not read.`),
           ],
         }
       : undefined;

@@ -2,7 +2,7 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft, Operation } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
-import { statOf, textBlock } from '../../respond/blocks.ts';
+import { statOf, prose } from '../../respond/blocks.ts';
 import { headline, textOf } from '../../respond/words.ts';
 import {
   byMonth,
@@ -74,7 +74,7 @@ export function sideBySide(
     reading,
     operation,
     blocks: [
-      ...(why ? [textBlock('Different units', why)] : []),
+      ...(why ? [prose('Different units', why)] : []),
       ...(isList
         ? [
             ...(isShort ? figures.map(summaryBlock) : []),

@@ -8,7 +8,7 @@ import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
 
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { terrainsIn } from './blocks.ts';
@@ -45,10 +45,7 @@ function replyFrom(
       title,
       reading: `${recordHeadline(table.title, 'table')}.`,
       query: contentQuery([`table/${table.id}`]),
-      blocks: [
-        ...blocks,
-        ...(table.notes.length ? [textBlock('Notes', table.notes.join(' '))] : []),
-      ],
+      blocks: [...blocks, ...(table.notes.length ? [prose('Notes', table.notes.join(' '))] : [])],
       cites: [{ source: table.source }],
       links: [linkToRecord('table', table.id, ctx) ?? []].flat(),
     },
@@ -148,14 +145,14 @@ function licencesReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
     q,
     table,
     [
-      textBlock(
+      prose(
         'Answer',
         `${total()} ${what}${how}, in ${register(table)}.${contract ? ` That is of ${total(['all'])} in all.` : ''}`,
       ),
       ...(parts.length
-        ? [textBlock('By type', `${listOf(parts.map((row) => `${valueOf(row)} ${name(row)}`))}.`)]
+        ? [prose('By type', `${listOf(parts.map((row) => `${valueOf(row)} ${name(row)}`))}.`)]
         : []),
-      ...(contract && table.method ? [textBlock('How they are counted', table.method)] : []),
+      ...(contract && table.method ? [prose('How they are counted', table.method)] : []),
     ],
     ctx,
     { title: `${total()} ${what}${how}` },
@@ -189,10 +186,10 @@ function expiryReply(q: TaggedQuestion, asked: string, ctx: Context): Reply | un
     q,
     table,
     [
-      textBlock('Answer', `${row[1]} licences and leases ${when}, in ${register(table)}.`),
+      prose('Answer', `${row[1]} licences and leases ${when}, in ${register(table)}.`),
       ...(isGroup
         ? [
-            textBlock(
+            prose(
               'Why a group',
               `The table counts these years together and has no count for ${year} alone.`,
             ),
@@ -234,7 +231,7 @@ function yearReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
       q,
       table,
       [
-        textBlock(
+        prose(
           'Why',
           `The table has ${listOf(table.rows.map(([it]) => String(it)))}, and no figure for ${year}.`,
         ),
@@ -256,8 +253,8 @@ function yearReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
     q,
     table,
     [
-      textBlock('Answer', `${label}, ${months ? `${String(months)} ` : ''}${row[0]}: ${amount}.`),
-      textBlock('What it covers', table.description),
+      prose('Answer', `${label}, ${months ? `${String(months)} ` : ''}${row[0]}: ${amount}.`),
+      prose('What it covers', table.description),
     ],
     ctx,
     { title: `${table.shortTitle}, ${row[0]}: ${amount}` },
@@ -297,7 +294,7 @@ function wholeTable(q: TaggedQuestion, ctx: Context): Reply | undefined {
           ),
         ),
       },
-      textBlock('What it shows', table.description),
+      prose('What it shows', table.description),
     ],
     ctx,
   );

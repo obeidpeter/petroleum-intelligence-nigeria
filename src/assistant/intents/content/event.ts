@@ -1,13 +1,13 @@
 // One event of the calendar: when it is next due, how many days are left, and what the date rests on.
-import { wordsOf, indexesOf } from '../../taggers/span.ts';
+import { wordsOf, indexesOf, hasWord } from '../../taggers/span.ts';
 import type { Context, DraftBlock, TaggedQuestion, Token } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
-import { listOf, recordHeadline, sentencesOf, upperFirst } from '../../respond/words.ts';
+import { listOf, recordHeadline, sentencesOf, capital } from '../../respond/words.ts';
 import { addDays, daysBetween, nextDates } from '../../../shared/calendar.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 import { type Passage } from '../passages.ts';
 import { askedTime, dayInText } from '../dates.ts';
@@ -43,7 +43,7 @@ function sayWhen(
   const passed = isPassed ? before : undefined;
   if (!next) {
     const [only] = nextDates(event, event.date ?? now);
-    if (only) return `${upperFirst(whenText(event, only))}. That day has passed.`;
+    if (only) return `${capital(whenText(event, only))}. That day has passed.`;
     return `${event.rule ?? 'The rule names no day'}. So no date is shown here.`;
   }
   if (wantsEnd && next.endDate)
@@ -55,7 +55,7 @@ function sayWhen(
       ? `starts ${inDays(daysBetween(now, next.date))}`
       : `ends ${inDays(daysBetween(now, next.endDate))}`
     : inDays(daysBetween(now, next.lastSafeDay));
-  const main = upperFirst(`${verb} ${day}, ${next.endDate ? `which ${left}` : left}.`.trim());
+  const main = capital(`${verb} ${day}, ${next.endDate ? `which ${left}` : left}.`.trim());
   if (!passed || wantsNext) return main;
   return `This year’s day, ${formatDate(passed.date)}, has passed. The next one: ${main[0]?.toLowerCase()}${main.slice(1)}`;
 }
@@ -97,14 +97,15 @@ export function eventReply(
   // What lies behind is not in the calendar.
   const isPast = !!passage && /^when (was|were|did)\b/.test(wordsOf(q));
   /** "How do I change the name on my licence" asks for no date, so words in common are chance. */
-  const isAboutTime = tokens.some(({ text }) => timing.test(text));
+  const isAboutTime = hasWord(tokens, timing);
   if (!first || !taken || isPast || (year && isOtherYear)) return undefined;
   /** "How long does a licence last": a date that has the word "licence" in it is no length. */
   const isLength = /\bhow long .*\b(lasts?|valid)\b/.test(wordsOf(q));
   if ((!isAboutTime || isLength) && !isNamed) return undefined;
   const wantsNext = tokens.some(({ text }) => text === 'next');
-  const wantsEnd = tokens.some(({ text }) =>
-    /^(due|deadline|last|latest|by|ends?|closes?|closing|until|till)$/.test(text),
+  const wantsEnd = hasWord(
+    tokens,
+    /^(due|deadline|last|latest|by|ends?|closes?|closing|until|till)$/,
   );
   /** "When does a licence end", "at what time": the text says it, and the date is another one. */
   const verb = tokens.find(
@@ -121,8 +122,7 @@ export function eventReply(
   const penaltyIn = ({ text }: Entity.Event) =>
     sentencesOf(text).find((sentence) => saysPenalty.test(sentence));
   if (isPenalty && !events.every(penaltyIn)) return undefined;
-  const wantsWho =
-    tokens[0]?.text === 'who' || tokens.some(({ text }) => /^(who|whom)$/.test(text));
+  const wantsWho = tokens[0]?.text === 'who' || hasWord(tokens, /^(who|whom)$/);
 
   const blocksFor = (event: Entity.Event): DraftBlock[] => {
     const own = ownDeadline(event, wordsOf(q), asked, now);
@@ -147,10 +147,7 @@ export function eventReply(
         : [['When', when] as const, ['Who it applies to', who] as const]),
       ['What it is about', event.text] as const,
     ];
-    return [
-      textBlock(event.title, label![1]),
-      ...lines.map(([name, text]) => textBlock(name, text)),
-    ];
+    return [prose(event.title, label![1]), ...lines.map(([name, text]) => prose(name, text))];
   };
   const titles = events.map(({ title }) => title);
   return {

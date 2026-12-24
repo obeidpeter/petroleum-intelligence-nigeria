@@ -2,6 +2,7 @@
 import type { Context, Question, Span, SpanType, Tagger } from '../contract.ts';
 import { withNamedMonths } from './extreme-month.ts';
 import { judged, isPriced } from './judgement.ts';
+import { unique } from './span.ts';
 
 interface Tagged {
   span: Span;
@@ -95,13 +96,12 @@ function rivalsOf(all: readonly Tagged[]): (item: Tagged) => Tagged[] {
       if (own) own.push(item);
       else byToken.set(token, [item]);
     }
-  return (item) => [
-    ...new Set(
+  return (item) =>
+    unique(
       item.span.tokens.flatMap((token) =>
         (byToken.get(token) ?? []).filter(({ span }) => span !== item.span),
       ),
-    ),
-  ];
+    );
 }
 
 const isGuess = (span: Span) => span.type === 'measure' && span.value.partial === true;

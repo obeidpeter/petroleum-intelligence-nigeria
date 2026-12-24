@@ -6,10 +6,10 @@ import { formatPeriod, formatPeriods, periodRange } from '../../../shared/period
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, IntentModule, Span, TaggedQuestion } from '../../contract.ts';
 import { otherNames } from '../../lexicon/common-words.ts';
-import { textBlock, noQuery } from '../../respond/blocks.ts';
+import { prose, noQuery } from '../../respond/blocks.ts';
 import { linksToNamed, nameFor } from '../../respond/links.ts';
-import { sentencesOf, stateText, upperFirst } from '../../respond/words.ts';
-import { spansOf, tokensOf, indexesOf } from '../../taggers/span.ts';
+import { sentencesOf, stateText, capital } from '../../respond/words.ts';
+import { spansOf, tokensOf, indexesOf, unique } from '../../taggers/span.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
 import { passagesFor } from '../passages.ts';
@@ -76,7 +76,7 @@ function topicsIn(q: TaggedQuestion, ctx: Context): Entity.Topic[] {
   const found = spansOf(q, 'topic').flatMap(({ value }) => value.ids);
   const ids = found.length || !asksForCause(q) ? found : ['causes'];
   const all = ids.includes('causes') ? [...ids, ...narrowed(q, ctx)] : ids;
-  return [...new Set(all)].flatMap((id) => ctx.data.topics.find((it) => it.id === id) ?? []);
+  return unique(all).flatMap((id) => ctx.data.topics.find((it) => it.id === id) ?? []);
 }
 
 /** "Why did Shell's production fall?" has two reasons not to be answered. */
@@ -139,10 +139,8 @@ function refuse(topics: readonly Entity.Topic[], q: TaggedQuestion, ctx: Context
       topic: first.id,
     },
     blocks: [
-      ...ordered.map((topic) =>
-        textBlock(topics.length > 1 ? labelOf(topic) : 'Why', topic.reason),
-      ),
-      ...assets.map((asset) => textBlock(asset.name, factsOf(asset))),
+      ...ordered.map((topic) => prose(topics.length > 1 ? labelOf(topic) : 'Why', topic.reason)),
+      ...assets.map((asset) => prose(asset.name, factsOf(asset))),
       ...notAnswered(q, wordsAbout(q)),
     ],
     links: [...topics.flatMap(({ nearest }) => nearest), ...linksToNamed(q, ctx)],
@@ -189,14 +187,14 @@ function detailsOf(q: TaggedQuestion, ctx: Context): string {
     if (value.form !== 'span' || value.from === 'first' || value.to === 'latest') return [];
     return value.label ?? formatPeriods(periodRange(value.from, value.to));
   });
-  return [...new Set([...known, ...months])].join(', ');
+  return unique([...known, ...months]).join(', ');
 }
 
 function nameIn(span: Span, ctx: Context): string | undefined {
   if (span.type === 'place') {
     const { kind, id } = span.value;
     const state = kind === 'state' ? nameFor(`state/${id}`, ctx) : undefined;
-    return state === undefined ? upperFirst(span.surface) : stateText(state);
+    return state === undefined ? capital(span.surface) : stateText(state);
   }
   if (span.type !== 'entity' || span.confidence < 0.5) return undefined;
   const { kind, ids } = span.value;

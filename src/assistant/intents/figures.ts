@@ -13,8 +13,9 @@ import type {
   Span,
 } from '../contract.ts';
 import { isPartOf, latest, monthsAskedFor, overall, point, viewIn } from '../engine/index.ts';
-import { calcOf, statOf, textBlock, viewsTable } from '../respond/blocks.ts';
-import { isOrAre, listOf, nameInText, textOf, upperFirst } from '../respond/words.ts';
+import { calcOf, statOf, prose, viewsTable } from '../respond/blocks.ts';
+import { isOrAre, listOf, nameInText, textOf, capital } from '../respond/words.ts';
+import { unique } from '../taggers/span.ts';
 
 /** One part of a question: a measure with its months. */
 export interface Part {
@@ -34,7 +35,7 @@ export function partOf(view: SeriesView, periods: readonly Span<'period'>[]): Pa
   const months = periods.length
     ? periods.flatMap(({ value }) => monthsAskedFor(value, view))
     : [view.latest ?? []].flat();
-  return { id: view.measure.id, view, periods, months: [...new Set(months)].sort() };
+  return { id: view.measure.id, view, periods, months: unique(months).sort() };
 }
 
 export const nameOf = ({ view }: Pick<Part, 'view'>): string => nameInText(view.measure);
@@ -77,7 +78,7 @@ export function titleOf(items: readonly { part: Part; text: string }[]): string 
   const list = listOf(
     items.map(({ part, text }) => `${nameOf(part)} ${text}${time ? '' : ` (${timeOf(part)})`}`),
   );
-  return upperFirst(time ? `${time}: ${list}` : list);
+  return capital(time ? `${time}: ${list}` : list);
 }
 
 /** The months with a figure, and single months that were asked for and have none. */
@@ -122,7 +123,7 @@ export function replyOf(
   return {
     kind,
     title,
-    reading: `${upperFirst(reading)}.`,
+    reading: `${capital(reading)}.`,
     query: queryOf(operation, parts, results),
     blocks: [
       ...blocks,
@@ -171,7 +172,7 @@ export function summaryBlock({ part: { view, months }, result, by }: Summary): B
   const text = result.value === null ? result.refusal : `${textOf(result)}${rhythm(view, by)}`;
   const time = formatPeriods(result.used.length ? result.used : months);
   return calcOf(
-    upperFirst(`${summaryWord[by]} ${nameInText(view.measure)}`.trim()),
+    capital(`${summaryWord[by]} ${nameInText(view.measure)}`.trim()),
     `${time}: ${text?.replace(/\.$/, '')}.`,
     result,
   );
@@ -190,7 +191,7 @@ export function missingBlocks(parts: readonly Part[]): Block[] {
       : '';
     return `There is no figure for ${nameOf(part)} in ${formatPeriods(months)}.${last}`;
   });
-  return lines.length ? [textBlock('Not published', lines.join(' '))] : [];
+  return lines.length ? [prose('Not published', lines.join(' '))] : [];
 }
 
 /** The figures that exist, or why there is no total of them, and which ones do not exist. */
@@ -222,7 +223,7 @@ export function cautions(parts: readonly Part[], ctx: Context): string[] {
   return [
     ...nested.map(
       ({ part, other }) =>
-        `${upperFirst(nameOf(part))} ${isOrAre(nameOf(part))} part of ${nameOf(other)}.`,
+        `${capital(nameOf(part))} ${isOrAre(nameOf(part))} part of ${nameOf(other)}.`,
     ),
     // Nobody sets a price against a volume, whoever publishes them.
     ...(publishers.size > 1 && isAlike(alike(parts))
@@ -249,12 +250,12 @@ export const cautionBlocks = (parts: readonly Part[], ctx: Context): Block[] => 
   const lines = cautions(parts, ctx);
   const kept = parts.flatMap((part) =>
     part.refusal
-      ? [`${upperFirst(nameOf(part))} is given in ${part.view.measure.unit}. ${part.refusal}`]
+      ? [`${capital(nameOf(part))} is given in ${part.view.measure.unit}. ${part.refusal}`]
       : [],
   );
   return [
-    ...(kept.length ? [textBlock('Why it is in another unit', kept.join(' '))] : []),
-    ...(lines.length ? [textBlock('How to compare them', lines.join(' '))] : []),
+    ...(kept.length ? [prose('Why it is in another unit', kept.join(' '))] : []),
+    ...(lines.length ? [prose('How to compare them', lines.join(' '))] : []),
   ];
 };
 
@@ -321,7 +322,7 @@ const plainUnits: Readonly<Record<string, string>> = {
 
 /** "Oil and condensate is in thousand barrels a day and gross gas in million cubic feet a month." */
 export const unitsOf = (parts: readonly Part[]): string =>
-  `${upperFirst(
+  `${capital(
     listOf(
       parts.map(({ view: { measure } }) => {
         const name = nameInText(measure);

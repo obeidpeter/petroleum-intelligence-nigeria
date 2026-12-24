@@ -2,14 +2,14 @@
 import type { Context, Draft, DraftBlock } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 
 export const termOf = (id: string, { data }: Context): Entity.Term | undefined =>
   data.glossary.find((term) => term.id === id);
 
 /** The definition, and the example in a block of its own. */
 export const entryOf = ({ term, definition, example }: Entity.Term, label = term): DraftBlock[] => [
-  textBlock(label, definition),
+  prose(label, definition),
   ...(example ? [{ type: 'text' as const, label: 'Example', text: example }] : []),
 ];
 

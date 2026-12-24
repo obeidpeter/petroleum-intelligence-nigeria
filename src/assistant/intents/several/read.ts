@@ -2,7 +2,7 @@
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
 import { isPartOf, wholeOf } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
-import { spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
+import { spansOf, surfaceOf, wordsOf, unique } from '../../taggers/span.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
 import { isYesNo } from '../claims.ts';
 import { isAlike, partOf, type Part } from '../figures.ts';
@@ -197,7 +197,7 @@ function partsOf(
       const view = measures.get(id);
       if (!view) continue;
       const own = parts.get(id);
-      const periods = [...new Set([...(own?.periods ?? []), ...(times.get(span) ?? [])])];
+      const periods = unique([...(own?.periods ?? []), ...(times.get(span) ?? [])]);
       parts.set(id, { ...partOf(view, periods), operations: [] });
     }
   return [...parts.values()];

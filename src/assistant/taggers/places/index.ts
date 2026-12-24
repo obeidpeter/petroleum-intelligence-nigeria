@@ -8,7 +8,7 @@ import { nameChecker } from '../../lexicon/senses.ts';
 import { townsOf } from '../../lexicon/towns.ts';
 import { hasOrdinaryCapitals } from '../../normalise/capitals.ts';
 import { follows, longestNames } from '../names.ts';
-import { range, spanOf } from '../span.ts';
+import { range, spanOf, hasWord } from '../span.ts';
 
 /** What stands in the text, and the place. A place can have several names. */
 interface Named {
@@ -170,7 +170,7 @@ const continents = new Set(['africa', 'asia', 'europe', 'south-america']);
  */
 function abroad({ tokens }: Question, found: readonly Named[]): Named[] {
   const isAbroad =
-    tokens.some(({ text }) => trade.test(text)) ||
+    hasWord(tokens, trade) ||
     // "Does Niger buy petrol from Nigeria" names two countries.
     tokens.some(
       ({ text }, at) => text === 'nigeria' && /^(from|to|with)$/.test(tokens[at - 1]?.text ?? ''),

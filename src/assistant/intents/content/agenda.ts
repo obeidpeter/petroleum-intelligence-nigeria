@@ -6,11 +6,11 @@ import { formatCount, formatDate } from '../../../shared/format.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { contentQuery, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { askedTime, comingUp, type AskedTime } from '../dates.ts';
-import { indexesOf } from '../../taggers/span.ts';
+import { indexesOf, hasWord } from '../../taggers/span.ts';
 
 /** With any other word the question is about something that a list of dates does not say. */
 const listWords =
@@ -29,14 +29,12 @@ export function agendaReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   const isPlain = tokens.every(
     ({ index, text }) => isAsking(text) || listWords.test(text) || asked?.words.includes(index),
   );
-  if (!isPlain || !tokens.some(({ text }) => listSubject.test(text))) return undefined;
-  const isAhead = tokens.some(({ text }) =>
-    /^(coming|upcoming|next|deadlines|calendar)$/.test(text),
-  );
+  if (!isPlain || !hasWord(tokens, listSubject)) return undefined;
+  const isAhead = hasWord(tokens, /^(coming|upcoming|next|deadlines|calendar)$/);
   const time = asked ?? (isAhead ? comingUp(now) : undefined);
   if (!time || time.to < now) return undefined;
   const from = time.from < now ? now : time.from;
-  const kinds = kindsAsked.find(([words]) => tokens.some(({ text }) => words.test(text)))?.[1];
+  const kinds = kindsAsked.find(([words]) => hasWord(tokens, words))?.[1];
   const found = data.calendar
     .filter(({ kind }) => !kinds || kinds.includes(kind))
     .flatMap((event) =>
@@ -75,7 +73,7 @@ export function agendaReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
             to: linkToRecord('event', event.id, ctx)?.to,
           })),
         },
-        textBlock(
+        prose(
           'What is not in this list',
           'Dates that run from an event of your own, such as a sale or the end of a licence, and deadlines that this site has not recorded.',
         ),

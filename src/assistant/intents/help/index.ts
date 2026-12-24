@@ -11,7 +11,7 @@ import { questionFor } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { isUnderstood } from '../subject-words.ts';
 import { possible } from '../confidence.ts';
-import { noQuery, textBlock } from '../../respond/blocks.ts';
+import { noQuery, prose } from '../../respond/blocks.ts';
 
 type Act = SmalltalkValue['act'];
 
@@ -49,7 +49,7 @@ const help: IntentModule = {
       reading,
       query: { ...noQuery, intent: 'meta' },
       blocks: [
-        textBlock(
+        prose(
           'What this assistant knows',
           'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
         ),

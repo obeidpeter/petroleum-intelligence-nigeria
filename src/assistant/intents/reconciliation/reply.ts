@@ -10,7 +10,7 @@ import type {
   SeriesView,
 } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { measureInText } from '../../respond/words.ts';
 import { paragraphOf, type Explained } from './passages.ts';
 
@@ -58,7 +58,7 @@ export function replyTo(parts: Parts, ctx: Context): Draft {
     },
     blocks: [
       ...blocks,
-      ...paragraphs.map((paragraph) => textBlock('From the guide to the figures', paragraph.text)),
+      ...paragraphs.map((paragraph) => prose('From the guide to the figures', paragraph.text)),
     ],
     results,
     cites: [

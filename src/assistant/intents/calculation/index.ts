@@ -15,7 +15,7 @@ import {
   noSingleDays,
   statOf,
   statsNamed,
-  textBlock,
+  prose,
   viewTable,
 } from '../../respond/blocks.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
@@ -115,10 +115,10 @@ function allOf(request: Request, view: SeriesView, ctx: Context): Part {
                   last: points.at(-1)?.month,
                 }),
                 ...(groupedPart({ ...request, by: 'year' }, view, ctx)?.blocks ?? []),
-                textBlock('Every month', 'Ask for one year to see its months.'),
+                prose('Every month', 'Ask for one year to see its months.'),
               ]
             : [
-                textBlock(
+                prose(
                   'Lowest and highest',
                   `From ${placedText(view, lowest)} to ${placedText(view, highest)}.`,
                 ),
@@ -143,7 +143,7 @@ function placeOf(month: string, { tasks, months }: Request, view: SeriesView): P
       ...own.map((item) => statOf(view.measure, item)),
       ...(others.length
         ? [
-            textBlock(
+            prose(
               place === 1 ? 'With the same figure' : `The ${order}`,
               `${textOf(result)} in ${formatPeriods(others)}.`,
             ),
@@ -209,7 +209,7 @@ function draftOf(parts: readonly Part[], request: Request, view: SeriesView): Dr
       ...base,
       kind: 'not_covered',
       title: `${headline(measure.name, when)}: ${isSum ? 'no total' : 'no such month'}`,
-      blocks: [textBlock('Why', refusal), ...(isSum ? average(view, months).blocks : [])],
+      blocks: [prose('Why', refusal), ...(isSum ? average(view, months).blocks : [])],
       results: [...results, ...average(view, months).results],
     };
   }
@@ -226,7 +226,7 @@ function draftOf(parts: readonly Part[], request: Request, view: SeriesView): Dr
         ? [viewTable('By month', view, months)]
         : []),
       ...(isDaily ? [noSingleDays] : []),
-      textBlock('What it covers', measure.description),
+      prose('What it covers', measure.description),
     ],
     results,
   };

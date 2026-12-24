@@ -5,6 +5,7 @@ import { oncePer } from '../../../shared/once.ts';
 import type { SiteData } from '../../../shared/types.ts';
 import type { Draft } from '../../contract.ts';
 import { conceptsIn, namedIn, sentencesIn, type Route } from '../business.ts';
+import { unique } from '../../taggers/span.ts';
 
 type Cites = NonNullable<Draft['cites']>;
 
@@ -115,8 +116,8 @@ export function search(
   hints: readonly string[],
 ): Found[] {
   const { passages, repeated, weight } = library(data);
-  const wanted = [...new Set(asked)];
-  const every = [...new Set([...asked, ...names])];
+  const wanted = unique(asked);
+  const every = unique([...asked, ...names]);
   const sizeOf = (concepts: ReadonlySet<string>, of: readonly string[]) =>
     of.reduce((sum, concept) => sum + (concepts.has(concept) ? weight(concept) : 0), 0);
   const total = sizeOf(new Set(wanted), wanted);

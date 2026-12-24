@@ -2,6 +2,7 @@
 //   'thank you very? much?'   a word with "?" may be missing
 //   'go|goes up'              one of these words
 import type { Question } from '../contract.ts';
+import { unique } from './span.ts';
 
 export interface Phrase<Meaning> {
   /** The index after the last word. */
@@ -35,7 +36,7 @@ export function phraseList<Meaning>(
   for (const list of byFirst.values()) list.sort((a, b) => b.words.length - a.words.length);
 
   return {
-    words: [...new Set(lines.flatMap(([text]) => text.match(/[^\s|?]+/g) ?? []))],
+    words: unique(lines.flatMap(([text]) => text.match(/[^\s|?]+/g) ?? [])),
     find({ tokens }, at, fits = () => true) {
       const fitting = byFirst.get(tokens[at]?.text ?? '') ?? [];
       for (const { words, meaning } of fitting) {

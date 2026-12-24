@@ -1,6 +1,6 @@
 // "What is the difference between X and Y", "is X the same as Y", "is it X or Y": both definitions.
 import type { Context } from '../../contract.ts';
-import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
+import { listOf, lowerFirst, capital } from '../../respond/words.ts';
 import { spansOf, indexesOf } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
@@ -8,7 +8,7 @@ import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
 import { twoTerms, type Request } from './read.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 
 /** The parts of the industry, which a visitor asks to choose between. */
 const sectors = /^(upstream|midstream|downstream)$/;
@@ -38,7 +38,7 @@ export function compareReply(request: Request, ctx: Context): Reply | undefined 
     entries.map(
       ({ term }, at) =>
         // "Petrol (PMS) and diesel (AGO)". An entry for two terms gets the name that was asked for.
-        [others.length && / and /.test(term) ? upperFirst(terms[at]!.surfaces[0]!) : term].map(
+        [others.length && / and /.test(term) ? capital(terms[at]!.surfaces[0]!) : term].map(
           (name) => (at ? lowerFirst(name) : name),
         )[0]!,
     ),
@@ -65,9 +65,9 @@ export function compareReply(request: Request, ctx: Context): Reply | undefined 
         ? `Which part of the industry ${lowerFirst(first.term)} belongs to, from the glossary.`
         : others.length
           ? `What ${lowerFirst(title)} mean, from the glossary.`
-          : `${upperFirst(listOf(surfaces))}, which the glossary explains in one entry.`,
+          : `${capital(listOf(surfaces))}, which the glossary explains in one entry.`,
       blocks: sector
-        ? [textBlock('Answer', sector), ...shown.flatMap((entry) => entryOf(entry).slice(0, 1))]
+        ? [prose('Answer', sector), ...shown.flatMap((entry) => entryOf(entry).slice(0, 1))]
         : entries.flatMap((entry) => entryOf(entry)),
     }),
   };

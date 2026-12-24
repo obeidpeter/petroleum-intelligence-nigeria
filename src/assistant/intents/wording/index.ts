@@ -2,8 +2,8 @@
 // station", "short measure". The intents about fees, permits and rules know what their words mean
 // and come first. This one knows only that a sentence has them.
 import type { Context, TaggedQuestion } from '../../contract.ts';
-import { recordHeadline, upperFirst } from '../../respond/words.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { recordHeadline, capital } from '../../respond/words.ts';
+import { prose } from '../../respond/blocks.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { inText, textCites, titleFrom, sentencesIn } from '../business.ts';
 import { weak } from '../confidence.ts';
@@ -34,7 +34,7 @@ const library = libraryOf(({ data }) =>
         .map(({ label, fee, cost: { note = '' } = {} }) =>
           make(
             label,
-            fee ? `${upperFirst(label)}: ${sayFee(fee)}. ${note}`.trim() : note,
+            fee ? `${capital(label)}: ${sayFee(fee)}. ${note}`.trim() : note,
             fee ? [{ source: fee.table.source, locator: fee.row.locator }] : [],
           ),
         ),
@@ -91,7 +91,7 @@ export default replyingWith(25, (q, ctx) => {
       title: (alike.length === 1 && titleFrom(sentencesIn(best.text).at(-1) ?? '')) || heading,
       reading: `${heading}.`,
       query: contentQuery([`route/${route.id}`]),
-      blocks: alike.map((it) => textBlock(upperFirst(it.record.name), withLimits(it))),
+      blocks: alike.map((it) => prose(capital(it.record.name), withLimits(it))),
       cites: cites.length ? cites : textCites(route, text),
       links: [{ label: `See the business route "${route.name}"`, to: `business/${route.id}` }],
     },

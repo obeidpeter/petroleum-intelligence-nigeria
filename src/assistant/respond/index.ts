@@ -18,6 +18,7 @@ import { storedInputs } from './inputs.ts';
 import { leadsSomewhere, linkToRecord, nameFor } from './links.ts';
 import { methodOf, notesOn } from './notes.ts';
 import { listOf } from './words.ts';
+import { unique } from '../taggers/span.ts';
 
 /** A draft that breaks a rule. This is a mistake in an intent, never in a question. */
 export class DraftError extends Error {}
@@ -79,9 +80,9 @@ export function respond(draft: Draft, reading: Reading, ctx: Context): AskRespon
     interpretation: [draft.reading, ...remarks(reading)].join(' '),
     query: {
       ...query,
-      periods: [...new Set(query.periods)].sort(),
-      measures: [...new Set(query.measures)],
-      entities: [...new Set(query.entities)],
+      periods: unique(query.periods).sort(),
+      measures: unique(query.measures),
+      entities: unique(query.entities),
     },
     blocks,
     ...(coverage ? { coverage } : {}),

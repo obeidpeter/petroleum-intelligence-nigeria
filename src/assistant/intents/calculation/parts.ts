@@ -15,7 +15,7 @@ import {
   dailyLine,
   placesTable,
   statsNamed,
-  textBlock,
+  prose,
   workingOf,
 } from '../../respond/blocks.ts';
 import { changeCalc, differenceText } from '../../respond/changes.ts';
@@ -189,7 +189,7 @@ function ranking(view: SeriesView, months: readonly string[], task: OperationVal
     text: texts.length > 3 ? `from ${texts[0]} to ${texts.at(-1)}` : listOf(texts),
     blocks: [
       placesTable('In order', view.measure, ranked.slice(0, longestTable)),
-      ...(note ? [textBlock('Not in the table', note)] : []),
+      ...(note ? [prose('Not in the table', note)] : []),
     ],
     results: [{ ...result, months: isAll ? result.months : ranked.map(({ month }) => month) }],
   };

@@ -15,11 +15,11 @@ import type {
 } from '../contract.ts';
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
-import { lowerFirst, recordHeadline, upperFirst } from '../respond/words.ts';
+import { lowerFirst, recordHeadline, capital } from '../respond/words.ts';
 import { weak } from './confidence.ts';
-import { spansOf, namesOfKind, indexesOf, tokensOf } from '../taggers/span.ts';
+import { spansOf, namesOfKind, indexesOf, tokensOf, unique } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
-import { noQuery, textBlock } from '../respond/blocks.ts';
+import { noQuery, prose } from '../respond/blocks.ts';
 
 export type Route = Entity.Route;
 export type Permit = Route['permits'][number];
@@ -573,14 +573,12 @@ export function replyAbout(
       operation,
       measures: [],
       periods: [],
-      entities: [
-        ...new Set([
-          ...routes.map(({ id }) => `route/${id}`),
-          // Those that the question names.
-          ...business.authorities.map((name) => `body/${name.toLowerCase()}`),
-          ...entities,
-        ]),
-      ],
+      entities: unique([
+        ...routes.map(({ id }) => `route/${id}`),
+        // Those that the question names.
+        ...business.authorities.map((name) => `body/${name.toLowerCase()}`),
+        ...entities,
+      ]),
     },
     blocks: [
       ...blocks,
@@ -692,7 +690,7 @@ export const sentencesWith = (text: string, fits: (sentence: string) => boolean)
  * statement begins, and never before a condition. The whole of it follows below the title.
  */
 export function titleFrom(sentence: string): string | undefined {
-  const all = upperFirst(
+  const all = capital(
     sentence
       .replace(/^[^:.]{5,40}: (?=the |a )/, '')
       // What the sentence adds to the one before it is no part of an answer that stands alone.
@@ -745,7 +743,7 @@ export type Blocks = NonNullable<Draft['blocks']>;
 
 /** A text or a list under its label. Nothing when it is empty. */
 export const textOn = (label: string, text: string | undefined): Blocks =>
-  text ? [textBlock(label, text)] : [];
+  text ? [prose(label, text)] : [];
 export const listOn = (label: string, items: readonly string[]): Blocks =>
   items.length ? [{ type: 'list', label, items: items.map((text) => ({ text })) }] : [];
 

@@ -9,7 +9,7 @@ import type {
   Span,
   TaggedQuestion,
 } from '../contract.ts';
-import { spansOf } from '../taggers/span.ts';
+import { spansOf, unique } from '../taggers/span.ts';
 
 /** What people mostly mean by a name. A kind that is not in the list comes last. */
 const usual: readonly EntityKind[] = [
@@ -45,7 +45,7 @@ function orderOfKinds(q: TaggedQuestion, name: Span<'entity'>): EntityKind[] {
   const asked = isDefinition(q, name)
     ? ['meaning' as const]
     : spansOf(q, 'question').map((span) => span.value.word);
-  return [...new Set([...asked.flatMap((word) => preferred[word] ?? []), ...usual])];
+  return unique([...asked.flatMap((word) => preferred[word] ?? []), ...usual]);
 }
 
 /**

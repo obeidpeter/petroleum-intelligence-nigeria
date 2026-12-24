@@ -2,10 +2,10 @@
 // The list has no size, no state, no basin and no bidder. So every word has to be understood.
 import type { Context, Draft, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
-import { listOf, lowerFirst, recordHeadline, upperFirst } from '../../respond/words.ts';
-import { namesOfKind, tokensOf } from '../../taggers/span.ts';
+import { listOf, lowerFirst, recordHeadline, capital } from '../../respond/words.ts';
+import { namesOfKind, tokensOf, hasWord, unique } from '../../taggers/span.ts';
 import { certain } from '../confidence.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 
@@ -33,7 +33,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   const word = (index: number) => tokens[index]?.text ?? '';
   const named = namesOfKind(q, 'block');
   const inName = new Set(tokensOf(named));
-  const speaksOfBlocks = tokens.some(({ text }) => /^blocks?$/.test(text));
+  const speaksOfBlocks = hasWord(tokens, /^blocks?$/);
   /** "PPL 261", which is no block of the round. */
   const other = tokens.find(
     ({ index, text }) =>
@@ -44,7 +44,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   if (!speaksOfBlocks && !named.length && !other) return undefined;
 
   const asked = terrainsIn(q);
-  const isSize = tokens.some(({ text }) => sizeWords.test(text));
+  const isSize = hasWord(tokens, sizeWords);
   const understood = tokens.filter(
     ({ index, text }) =>
       (isAsking(text) && text !== 'should') ||
@@ -59,7 +59,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   if (understood.length < tokens.length) return undefined;
 
   const { round } = example;
-  const cites = [...new Set(blocks.map(({ source }) => source))].map((source) => ({ source }));
+  const cites = unique(blocks.map(({ source }) => source)).map((source) => ({ source }));
   const section = guide.find(({ id }) => id === 'licensing-round-blocks');
   const reply = (
     entities: string[],
@@ -90,7 +90,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
       title: `${name} is not on offer`,
       reading: `${name}, in the list of blocks of the ${round} licensing round.`,
       blocks: [
-        textBlock(
+        prose(
           'Answer',
           `${name} is not among the ${blocks.length} blocks that NUPRC offers in the ${round} round.`,
         ),
@@ -112,8 +112,8 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
         title: names,
         reading: `${recordHeadline(names, records.length > 1 ? 'licensing blocks' : 'licensing block')}.`,
         blocks: isSize
-          ? [textBlock('Answer', noSize), textBlock('What is known', about.join(' '))]
-          : [textBlock('Answer', about.join(' '))],
+          ? [prose('Answer', noSize), prose('What is known', about.join(' '))]
+          : [prose('Answer', about.join(' '))],
       },
     );
   }
@@ -135,7 +135,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
       ? `${found.length} blocks: ${asCounts}.`
       : `${found.length} of the ${blocks.length} blocks are ${counts.map(({ terrain }) => counted[terrain]).join()}.`;
   const lists = counts.map(({ terrain, count }) =>
-    textBlock(
+    prose(
       `${terrain}, ${count} blocks`,
       `${listOf(found.filter((block) => block.terrain === terrain).map((block) => block.name))}.`,
     ),
@@ -145,9 +145,9 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   const doubt = section?.paragraphs.find(({ text }) => text.includes('no frontier blocks'));
   return reply(section ? [`guide/${section.id}`] : [], 'list', {
     title: `Blocks of the ${round} licensing round`,
-    reading: `${upperFirst(asked.terrains.length ? listOf(wanted.map((it) => it.toLowerCase())) : 'all')} blocks on offer in the ${round} licensing round.`,
+    reading: `${capital(asked.terrains.length ? listOf(wanted.map((it) => it.toLowerCase())) : 'all')} blocks on offer in the ${round} licensing round.`,
     blocks: [
-      textBlock(
+      prose(
         'Answer',
         extreme && most
           ? `${isMost ? 'Most' : 'The fewest'} blocks are ${counted[most.terrain]}: ${most.count} of ${blocks.length}. ${sum}`
@@ -156,14 +156,14 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
       ...lists,
       ...(isOnLand
         ? [
-            textBlock(
+            prose(
               'Frontier areas',
               'The guidelines count frontier blocks apart. They are not in this number, although frontier areas are on land too.',
             ),
           ]
         : []),
       ...(doubt && asked.terrains.includes('Frontier')
-        ? [textBlock('The documents differ', doubt.text)]
+        ? [prose('The documents differ', doubt.text)]
         : []),
     ],
   });

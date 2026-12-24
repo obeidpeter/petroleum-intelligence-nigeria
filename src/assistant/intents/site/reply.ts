@@ -2,7 +2,8 @@
 import type { Context, Draft, DraftBlock, ParsedQuery, SeriesView } from '../../contract.ts';
 import { answerFrom, type Frame } from '../../respond/quote.ts';
 import type { Words } from '../subject-words.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
+import { unique } from '../../taggers/span.ts';
 
 export interface SiteReply extends Omit<Frame, 'query'> {
   /** The words it understands besides those about the site. */
@@ -20,7 +21,7 @@ export function draftOf(reply: SiteReply, ctx: Context): Draft | null {
   return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, ctx);
 }
 
-export const siteBlock = (label: string, text: string): DraftBlock => textBlock(label, text);
+export const siteBlock = (label: string, text: string): DraftBlock => prose(label, text);
 
 export const sourceOf = (id: string, { data }: Context) =>
   data.sources.find((source) => source.id === id);
@@ -32,9 +33,8 @@ export function publisherOf(id: string, ctx: Context): string {
 }
 
 /** Each publisher once. */
-export const publishersOf = (ids: readonly string[], ctx: Context): string[] => [
-  ...new Set(ids.map((id) => publisherOf(id, ctx))),
-];
+export const publishersOf = (ids: readonly string[], ctx: Context): string[] =>
+  unique(ids.map((id) => publisherOf(id, ctx)));
 
 export const citing = (ids: readonly string[]) => ids.map((source) => ({ source }));
 
@@ -63,4 +63,4 @@ export const sourceIn = ({ measure, points, latest }: View): string =>
   points.get(latest)?.sources[0] ?? measure.sources[0] ?? '';
 
 /** The documents behind the main figures. */
-export const mainSources = (ctx: Context): string[] => [...new Set(mainViews(ctx).map(sourceIn))];
+export const mainSources = (ctx: Context): string[] => unique(mainViews(ctx).map(sourceIn));

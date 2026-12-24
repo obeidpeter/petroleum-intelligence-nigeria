@@ -1,7 +1,7 @@
 // The parts of one route: how to start, the permits in order, how long they last, and the steps.
-import { wordsOf } from '../../taggers/span.ts';
+import { wordsOf, unique } from '../../taggers/span.ts';
 import type { Draft, Operation } from '../../contract.ts';
-import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
+import { listOf, lowerFirst, capital } from '../../respond/words.ts';
 import { formatMoneyRange } from '../../../shared/format.ts';
 import {
   allowances,
@@ -43,17 +43,16 @@ const isMain = (permit: Permit) =>
   /licen[cs]e|service permit|accreditation as/i.test(permit.title) &&
   /^(NMDPRA|NUPRC|NADDC)/.test(permit.authority);
 
-const bodiesOf = (permits: Permits) => [
-  ...new Set(permits.map(({ authority }) => authority.split(/,| and /)[0] ?? '')),
-];
-const withoutVariant = ({ title }: Permit) => upperFirst(title.replace(/^\w+: /, ''));
+const bodiesOf = (permits: Permits) =>
+  unique(permits.map(({ authority }) => authority.split(/,| and /)[0] ?? ''));
+const withoutVariant = ({ title }: Permit) => capital(title.replace(/^\w+: /, ''));
 
 /** "Licence to establish (LTE) and licence to operate (LTO), from NMDPRA". */
 function bodyNames(permits: Permits): string {
   const [body, another] = bodiesOf(permits);
   return another
     ? listOf(permits.map((permit) => `${withoutVariant(permit)} from ${bodiesOf([permit])[0]}`))
-    : `${upperFirst(listOf(permits.map((permit) => inText(withoutVariant(permit)))))}, from ${body}`;
+    : `${capital(listOf(permits.map((permit) => inText(withoutVariant(permit)))))}, from ${body}`;
 }
 
 /** What the permits or the fees depend on. */
@@ -121,7 +120,7 @@ export function permitsReply(route: Route, permits: Permits, business: Business)
   if (only && !another) {
     const { title, authority, text, validity } = only;
     const fees = linesOf(business.ctx.data).flatMap(({ fee, permit, label, route: { id } }) =>
-      fee && id === route.id && permit === only ? [`${upperFirst(label)}: ${sayFee(fee)}.`] : [],
+      fee && id === route.id && permit === only ? [`${capital(label)}: ${sayFee(fee)}.`] : [],
     );
     return replyAbout(
       route,
@@ -286,7 +285,7 @@ export function renewals(
     : last &&
       `${withoutVariant(last)}: ${lowerFirst(sentencesIn(last.validity ?? '')[0] ?? '').replace(/, and ask.*/, '')}`;
   if (!lasting.length || (isCost && !title)) return null;
-  const back = textOn('What comes back', [...new Set(notes)].slice(0, 5).join(' '));
+  const back = textOn('What comes back', unique(notes).slice(0, 5).join(' '));
   const long = listOn(
     'How long it lasts',
     lasting.map((permit) => `${permit.title}: ${permit.validity}`),

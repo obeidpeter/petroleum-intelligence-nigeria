@@ -6,8 +6,8 @@ import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
 import { latest, point } from '../../engine/index.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { quote } from '../../respond/quote.ts';
-import { listOf, nameInText, upperFirst } from '../../respond/words.ts';
-import { spansOf, tokensOf } from '../../taggers/span.ts';
+import { listOf, nameInText, capital } from '../../respond/words.ts';
+import { spansOf, tokensOf, unique } from '../../taggers/span.ts';
 import { oneOf, saidIn, type Said } from '../subject-words.ts';
 import {
   asView,
@@ -87,17 +87,15 @@ const aFile = (what: string) => ({
 export function aboutFigures(q: TaggedQuestion, ctx: Context): SiteReply[] {
   const measured = spansOf(q, 'measure');
   if (!measured.length) return aboutSite(saidIn(q), ctx);
-  const views = [
-    ...new Set(
-      measured.map(({ value: { ids } }) =>
-        asView(
-          ctx.measures.get(
-            ids.includes('combined') ? 'combined' : ids.length === 1 ? (ids[0] ?? '') : '',
-          ),
+  const views = unique(
+    measured.map(({ value: { ids } }) =>
+      asView(
+        ctx.measures.get(
+          ids.includes('combined') ? 'combined' : ids.length === 1 ? (ids[0] ?? '') : '',
         ),
       ),
     ),
-  ];
+  );
   const [view, other, ...more] = views;
   if (!view || more.length || (views.length === 2 && !other)) return [];
   // The words of the name are not looked at: "gas exports" does not ask for a file.
@@ -213,7 +211,7 @@ function twoFigures({ has }: Said, one: View, other: View, ctx: Context): SiteRe
   return [
     {
       knows: [later, recentWords, oneOf('new than pass more less late run not far as')],
-      title: `${upperFirst(spokenName(early))} stops at ${formatPeriod(early.latest)} and ${spokenName(late)} at ${formatPeriod(late.latest)}, because their files come out at different times`,
+      title: `${capital(spokenName(early))} stops at ${formatPeriod(early.latest)} and ${spokenName(late)} at ${formatPeriod(late.latest)}, because their files come out at different times`,
       reading: `The latest month of ${nameInText(early.measure)} and of ${nameInText(late.measure)}.`,
       after: ids.flatMap((id) => releases(id, ctx)),
       links: [early, late].flatMap(({ measure }) => linkToRecord('measure', measure.id, ctx) ?? []),
@@ -297,7 +295,7 @@ function aboutSite({ text, has }: Said, ctx: Context): SiteReply[] {
   if (has(fileWords))
     replies.push({ ...aFile('Each series and each table is in a CSV file'), cites });
   if (origin.test(text) && !/\bget this\b/.test(text) && has(oneOf('source'), dataWords)) {
-    const all = [...new Set(data.series.map(({ source }) => source))];
+    const all = unique(data.series.map(({ source }) => source));
     const prices = quote('about-reuse/3', ctx);
     replies.push({
       knows: [originWords],

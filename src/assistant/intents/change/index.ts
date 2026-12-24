@@ -3,7 +3,7 @@
 // visitor thinks. The reply says what the figures did, and never why.
 import type { Context, Draft, IntentModule, SeriesView } from '../../contract.ts';
 import { sumVolume, viewIn } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { nameInText } from '../../respond/words.ts';
 import { fullUnit, whyNotConverted } from '../../../shared/conversion.ts';
 import { certain, likely, weak } from '../confidence.ts';
@@ -66,11 +66,11 @@ const changeIntent: IntentModule = {
     if (!chart || draft.kind !== 'answer') return draft;
     // The assistant draws nothing. The page of the measure does.
     const where = `The assistant answers in words and figures. For a chart, follow the link to ${nameInText(measure)} by month.`;
-    return { ...draft, blocks: [...(draft.blocks ?? []), textBlock('Chart', where)] };
+    return { ...draft, blocks: [...(draft.blocks ?? []), prose('Chart', where)] };
 
     /** What was asked for does not exist. The closest answer comes under its own name. */
     function instead(closest: Draft, what: string, why: string): Draft {
-      const blocks = [textBlock('Why', why), textBlock('What there is', `${closest.title}.`)];
+      const blocks = [prose('Why', why), prose('What there is', `${closest.title}.`)];
       return { ...closest, kind: 'not_covered', title: `${measure.name}: ${what}`, blocks };
     }
   },

@@ -20,15 +20,8 @@ import {
   rank,
   trend,
 } from '../../engine/index.ts';
-import { calcOf, statOf, textBlock } from '../../respond/blocks.ts';
-import {
-  changeText,
-  headline,
-  listOf,
-  textOf,
-  sayResult,
-  upperFirst,
-} from '../../respond/words.ts';
+import { calcOf, statOf, prose } from '../../respond/blocks.ts';
+import { changeText, headline, listOf, textOf, sayResult, capital } from '../../respond/words.ts';
 import {
   byMonth,
   missingBlocks,
@@ -44,6 +37,7 @@ import {
   type Part,
 } from '../figures.ts';
 import type { Request } from './read.ts';
+import { unique } from '../../taggers/span.ts';
 
 /** What one calculation says about one measure. */
 interface Finding {
@@ -70,10 +64,10 @@ export function forEach({ parts, operations }: Request, ctx: Context): Draft | n
   );
   if (!findings.length) return null;
   const results = findings.flatMap((finding) => finding.results);
-  const months = [...new Set(results.flatMap((result) => result.asked))].sort();
+  const months = unique(results.flatMap((result) => result.asked)).sort();
   const names = namesOf(parts);
   const when = titleTime(parts) ?? '';
-  const words = [...new Set(findings.map(({ word }) => word))];
+  const words = unique(findings.map(({ word }) => word));
   const missing = new Set<Part>(
     parts.filter(({ view }) => !months.some((month) => view.points.has(month))),
   );
@@ -97,7 +91,7 @@ export function forEach({ parts, operations }: Request, ctx: Context): Draft | n
   return replyOf(parts, ctx, {
     kind: shown.length ? 'answer' : 'not_covered',
     title: shown.length
-      ? upperFirst([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
+      ? capital([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
       : headline(`No result for ${names}`, when),
     reading: headline(`${listOf(words).toLowerCase()}: ${names}`, when || formatPeriods(months)),
     operation: findings[0]?.name ?? 'list',
@@ -143,10 +137,10 @@ function work(
     );
     return {
       ...own,
-      word: upperFirst(order),
+      word: capital(order),
       results: [result],
       text: list[0] ?? '',
-      blocks: list.length ? [textBlock(upperFirst(nameOf(part)), `${listOf(list)}.`)] : [],
+      blocks: list.length ? [prose(capital(nameOf(part)), `${listOf(list)}.`)] : [],
     };
   }
   if (name === 'mean' || name === 'sum') {

@@ -1,7 +1,7 @@
 // A question back, when the question leaves open which figure or which months are meant. Every
 // choice is a complete question that the assistant understands.
 import type { Context, Draft, SeriesView } from '../../contract.ts';
-import { changeQuestionFor, fromTo, listOf, nameInText, upperFirst } from '../../respond/words.ts';
+import { changeQuestionFor, fromTo, listOf, nameInText, capital } from '../../respond/words.ts';
 import type { Measure } from '../../../shared/measures.ts';
 import { addMonths, formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
@@ -21,7 +21,7 @@ export function askWhen({ measure, latest = '' }: SeriesView, asked?: string): D
   return {
     kind: 'clarify',
     title: 'Compared with what?',
-    reading: `${upperFirst(nameInText(measure))}, but the question does not say what to compare ${asked ? formatPeriod(asked) : 'it'} with.`,
+    reading: `${capital(nameInText(measure))}, but the question does not say what to compare ${asked ? formatPeriod(asked) : 'it'} with.`,
     query: askQuery,
     options: others.map(([label, other]) => ({
       label: `${formatPeriod(month)} and ${label}`,

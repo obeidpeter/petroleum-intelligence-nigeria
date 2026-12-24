@@ -15,7 +15,7 @@ import { namesQuantity, rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
-import { range, spanOf, tokensOf } from '../span.ts';
+import { range, spanOf, tokensOf, unique } from '../span.ts';
 import { decideApart } from './apart.ts';
 import { excludingWords, includingWords, measureNames, type MeasureNames } from './names.ts';
 import { addPartsOfNames } from './parts.ts';
@@ -207,7 +207,7 @@ function splitJointNames(readings: Reading[], words: Words): Reading[] {
       return (
         words.text(start - 1) !== 'between' || words.text((tokens.at(-1) as number) + 1) === 'and'
       );
-    if (splitter > middle) right.tokens = [...new Set([...right.tokens, splitter])];
+    if (splitter > middle) right.tokens = unique([...right.tokens, splitter]);
     else if (splitter < start) left.tokens.unshift(splitter);
     return false;
   });
@@ -244,7 +244,7 @@ function chooseLongest(readings: Reading[], names: MeasureNames): Reading[] {
             !id.endsWith('supply-domestic') ||
             !all.includes(id.replace('supply-domestic', 'consumption')),
         );
-      rival.tokens = [...new Set([...rival.tokens, ...reading.tokens])].sort((a, b) => a - b);
+      rival.tokens = unique([...rival.tokens, ...reading.tokens]).sort((a, b) => a - b);
     }
   }
   return chosen;

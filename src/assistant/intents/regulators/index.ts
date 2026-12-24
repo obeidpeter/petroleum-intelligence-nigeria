@@ -3,7 +3,7 @@
 // over from which, and what a body does not do.
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { allPhrases } from '../../taggers/phrases.ts';
-import { range, spansOf, tokensOf } from '../../taggers/span.ts';
+import { range, spansOf, tokensOf, unique } from '../../taggers/span.ts';
 import { firstUnderstood, saidIn, smallWords } from '../subject-words.ts';
 import { certain } from '../confidence.ts';
 import { activities } from './duties.ts';
@@ -30,8 +30,8 @@ function lookUpIn(q: TaggedQuestion, ctx: Context) {
   const asked: Asked = {
     ctx,
     said,
-    bodies: [...new Set(named.map(({ body }) => body))],
-    duties: [...new Set(found.map(({ meaning }) => meaning))],
+    bodies: unique(named.map(({ body }) => body)),
+    duties: unique(found.map(({ meaning }) => meaning)),
     homes: homes.map(({ surface }) => surface),
     isDenied: denials.length > 0 || /\bnot?\b/.test(said.text),
   };
@@ -46,7 +46,7 @@ function lookUpIn(q: TaggedQuestion, ctx: Context) {
     score,
     reason: 'which body does what',
     uses: [],
-    words: [...new Set([...tokens, ...said.places(smallWords, ...knows)])],
+    words: unique([...tokens, ...said.places(smallWords, ...knows)]),
   }));
 }
 

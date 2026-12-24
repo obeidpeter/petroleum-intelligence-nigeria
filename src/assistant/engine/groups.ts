@@ -3,6 +3,7 @@ import { quarterOf } from '../../shared/periods.ts';
 import type { Calculation, Context, PeriodValue, SeriesView } from '../contract.ts';
 import { mean, share, sumVolume } from './calculate.ts';
 import { totalIn } from './units.ts';
+import { unique } from '../taggers/span.ts';
 
 /** A quarter, a year, or any other time with a name. */
 export interface Group {
@@ -18,7 +19,7 @@ export interface Group {
 export function groupsBy(by: 'quarter' | 'year', months: readonly string[]): Group[] {
   const labelOf = (month: string) =>
     by === 'year' ? month.slice(0, 4) : quarterOf(month).split('-').reverse().join(' ');
-  return [...new Set(months.map(labelOf))].map((label) => ({
+  return unique(months.map(labelOf)).map((label) => ({
     label,
     months: months.filter((month) => labelOf(month) === label),
     size: by === 'year' ? 12 : 3,

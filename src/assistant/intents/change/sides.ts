@@ -1,7 +1,7 @@
 // Replies that set months, years or quarters against each other.
 import type { Block, Calculation, Context, Draft, SeriesView } from '../../contract.ts';
 import { collect, compare, overall, point, trend } from '../../engine/index.ts';
-import { calcOf, statOf, textBlock, workingsOf } from '../../respond/blocks.ts';
+import { calcOf, statOf, prose, workingsOf } from '../../respond/blocks.ts';
 import {
   changeBlock,
   changeCalc,
@@ -15,14 +15,7 @@ import {
   timesTable,
   totalBlock,
 } from '../../respond/changes.ts';
-import {
-  changeText,
-  fromTo,
-  listOf,
-  monthBeside,
-  textOf,
-  upperFirst,
-} from '../../respond/words.ts';
+import { changeText, fromTo, listOf, monthBeside, textOf, capital } from '../../respond/words.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Group, PlanOf, Request } from './plan.ts';
 import { missingText, replyFor } from './say.ts';
@@ -89,7 +82,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
             request,
             { operation, periods, results: whole },
             known.map(({ name, result }) =>
-              textBlock(areMonths ? name : `${name}, ${kind}`, `${textOf(result)}.`),
+              prose(areMonths ? name : `${name}, ${kind}`, `${textOf(result)}.`),
             ),
           )
         : undefined,
@@ -100,7 +93,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
 function figureOf({ measure }: SeriesView, { name, months, result }: Side, kind: string): Block {
   const [first] = result.points;
   if (months.length === 1 && first) return statOf(measure, first);
-  const label = name.includes(kind) ? upperFirst(name) : `${name}, ${kind}`;
+  const label = name.includes(kind) ? capital(name) : `${name}, ${kind}`;
   return calcOf(label, `${formatPeriods(result.used)}: ${textOf(result)}.`, result);
 }
 
@@ -149,7 +142,7 @@ export function twoTimes(
       changeCalc(
         'Change',
         isBeside
-          ? `${upperFirst(own.name)} was ${differenceText(change)} ${rise.value ? 'than' : 'as'} ${other.name}.`
+          ? `${capital(own.name)} was ${differenceText(change)} ${rise.value ? 'than' : 'as'} ${other.name}.`
           : `${from.name} to ${to.name}: ${changeText(change)}.`,
         change,
       ),

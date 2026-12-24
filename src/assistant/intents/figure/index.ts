@@ -20,12 +20,12 @@ import {
   inDisplayUnit,
   latestMonth,
   statOf,
-  textBlock,
+  prose,
   workingOf,
 } from '../../respond/blocks.ts';
 import { headline, nameInText, questionFor, textOf } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
-import { spansOf, indexesOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
 import { countWords, refuted, settledView, unitWords } from '../claims.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
@@ -70,7 +70,7 @@ const figureIntent: IntentModule = {
     if (!view) return askWhichMeasure(request, ctx);
     const draft = answer(view, request, ctx);
     // "The volume of petrol in stock"
-    const isVolume = q.tokens.some(({ text }) => /^volumes?$/.test(text));
+    const isVolume = hasWord(q.tokens, /^volumes?$/);
     return isVolume && view.measure.unit === 'days'
       ? { ...draft, title: `No volume is published. ${draft.title}` }
       : draft;
@@ -190,7 +190,7 @@ function answer(view: SeriesView, { period, total }: Request, ctx: Context): Dra
         ? [calcOf('In the whole month', `Over the month this is ${textOf(volume)}.`, volume)]
         : []),
       ...workingOf(measure, month, ctx),
-      textBlock('What it covers', measure.description),
+      prose('What it covers', measure.description),
     ],
     results: [result, ...(volume ? [volume] : [])],
   };
@@ -235,7 +235,7 @@ const alsoFrom = ({ measure }: SeriesView, month = '', { measures }: Context): B
         points.has(month),
     )
     .map((other) =>
-      textBlock(
+      prose(
         'From another publisher',
         `The site has a figure for this month under “${other.measure.name}”. Ask: ${questionFor(other.measure, month)}`,
       ),
@@ -256,7 +256,7 @@ function askWhichMeasure({ measure, period }: Request, { measures }: Context): D
       title: 'No figure with that name',
       reading: `"${measure.surface}" is not the name of a figure on this site.`,
       query: askQuery,
-      blocks: [textBlock('The closest figure', `${only.name}. Ask: ${questionFor(only, month)}`)],
+      blocks: [prose('The closest figure', `${only.name}. Ask: ${questionFor(only, month)}`)],
       links: [{ label: `See ${nameInText(only)} by month`, to: `explore/${only.id}` }],
     };
   return askWhichOf(

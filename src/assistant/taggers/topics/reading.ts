@@ -10,7 +10,7 @@ import { otherNames } from '../../lexicon/common-words.ts';
 import { splitName } from '../../lexicon/names.ts';
 import { smallWords, timeWords } from '../../lexicon/words.ts';
 import placeTag from '../places/index.ts';
-import { range } from '../span.ts';
+import { range, unique } from '../span.ts';
 
 export interface Sentence {
   text: string;
@@ -83,7 +83,7 @@ function findNames(q: Question, ctx: Context): Marked[] {
   const assets = ctx.lexicon.find(q, ['asset']).map(({ start, end, entries }) => ({
     start,
     end,
-    marks: [...new Set(entries.map(({ id }) => layers.get(id) ?? ''))],
+    marks: unique(entries.map(({ id }) => layers.get(id) ?? '')),
     isRecord: true as const,
   }));
   const found: Marked[] = assets.filter(

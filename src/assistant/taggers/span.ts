@@ -74,6 +74,11 @@ export const tokensOf = <T = number>(spans: readonly { tokens: readonly T[] }[])
 export const indexesOf = (tokens: readonly { index: number }[]): number[] =>
   tokens.map(({ index }) => index);
 
+export const unique = <Item>(items?: Iterable<Item>): Item[] => [...new Set(items)];
+
+export const hasWord = (tokens: readonly { text: string }[], pattern: RegExp): boolean =>
+  tokens.some(({ text }) => pattern.test(text));
+
 /** The words of a question, joined by single spaces, for a pattern over several of them. */
 export const wordsOf = ({ tokens }: Pick<Question, 'tokens'>): string =>
   tokens.map(({ text }) => text).join(' ');

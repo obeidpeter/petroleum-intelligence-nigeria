@@ -16,6 +16,7 @@ import type {
 } from '../contract.ts';
 import { latest, mean, viewIn } from '../engine/index.ts';
 import { figure, nameInText, textOf } from './words.ts';
+import { unique } from '../taggers/span.ts';
 
 /** For a reply that has no figure and is about no record. */
 export const noQuery: ParsedQuery = {
@@ -32,7 +33,7 @@ export type Maybe<Item> = Item | false | undefined | '';
 /** A block of the sentences that there are, or none. */
 export function sentencesBlock(label: string, ...sentences: Maybe<string>[]): Maybe<DraftBlock> {
   const text = sentences.filter(Boolean).join(' ');
-  return text && textBlock(label, text);
+  return text && prose(label, text);
 }
 
 /** The large figure of an answer: one published month. */
@@ -76,13 +77,13 @@ export function calcOf(label: string, text: string, result: Calculation): Block 
   };
 }
 
-export const textBlock = (label: string, text: string): Block => ({ type: 'text', label, text });
+export const prose = (label: string, text: string): Block => ({ type: 'text', label, text });
 
 /** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
 export function latestMonth(view: SeriesView): Block {
   return view.latest
-    ? textBlock('Latest published month', `${formatPeriod(view.latest)}: ${textOf(latest(view))}.`)
-    : textBlock('Why', 'No month of this measure is published yet.');
+    ? prose('Latest published month', `${formatPeriod(view.latest)}: ${textOf(latest(view))}.`)
+    : prose('Why', 'No month of this measure is published yet.');
 }
 
 /** A month in the unit of the headline figures: "1,687.71 kb/d is 1.688 m b/d." */
@@ -106,7 +107,7 @@ export function inDisplayUnit({ unit, display }: Measure, { month, value }: Poin
 }
 
 /** For "the highest daily production", which could mean the best single day. */
-export const noSingleDays = textBlock(
+export const noSingleDays = prose(
   'Days',
   'The source gives the average day of each month, and no single days.',
 );
@@ -178,7 +179,7 @@ export function monthsTable(
   { measures }: Context,
 ): Block {
   const months = results.flatMap((result) => result.asked);
-  const ids = [...new Set(results.flatMap((result) => result.measures))];
+  const ids = unique(results.flatMap((result) => result.measures));
   return viewsTable(
     label,
     ids.flatMap((id) => measures.get(id) ?? []),
@@ -195,7 +196,7 @@ export const viewsTable = (
   type: 'table',
   label,
   columns: [{ label: 'Month', kind: 'month' }, ...views.map(({ measure }) => columnOf(measure))],
-  rows: [...new Set(months)]
+  rows: unique(months)
     .sort()
     .map((month): Cell[] => [
       month,
@@ -223,7 +224,7 @@ export function workingOf(
       : [read(formula.from), read(formula.minus)];
   const sign = formula.kind === 'share' ? 'divided by' : 'minus';
   return [
-    textBlock(
+    prose(
       'How it is worked out',
       `The source does not publish this figure. It is ${first.name} (${first.text}) ${sign} ${second.name} (${second.text}).`,
     ),

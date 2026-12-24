@@ -1,9 +1,9 @@
 // A message can ask for two things: "What was oil production in June, and who is the minister?" An
 // intent that answers one of them uses this to name the other as not answered.
 import type { Block, Draft, Question, TaggedQuestion, Token } from '../contract.ts';
-import { textBlock } from '../respond/blocks.ts';
+import { prose } from '../respond/blocks.ts';
 import { listOf } from '../respond/words.ts';
-import { surfaceOf } from '../taggers/span.ts';
+import { surfaceOf, hasWord } from '../taggers/span.ts';
 
 const joins = /^(and|also|then|plus|but)$/;
 const partStart =
@@ -70,9 +70,7 @@ export function afterStatement(q: TaggedQuestion): { said: string; question: str
     before.length &&
     /[.!]/.test(first.gap) &&
     partStart.test(first.text) &&
-    !last!.some(({ text }) =>
-      /^(it|its|that|this|they|them|their|one|those|there|we|our|us|my|then)$/.test(text),
-    ) &&
+    !hasWord(last!, /^(it|its|that|this|they|them|their|one|those|there|we|our|us|my|then)$/) &&
     !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
     !spans.some(
       ({ type, value }) =>
@@ -102,7 +100,7 @@ export function notAnswered(
 }
 
 export const leftOut = (questions: readonly string[]): Block =>
-  textBlock(
+  prose(
     'Not answered here',
     `${listOf(questions.map((text) => `"${text}"`))}. Ask ${questions.length > 1 ? 'each of these' : 'this'} on its own.`,
   );

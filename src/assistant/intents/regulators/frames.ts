@@ -3,7 +3,7 @@
 import type { Body, Context, Draft, DraftBlock, Operation } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { answerFrom } from '../../respond/quote.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import {
   asking,
   versusWords,
@@ -17,7 +17,7 @@ import { certain, likely } from '../confidence.ts';
 import { general, licences, trade, type Duty } from './duties.ts';
 import { bodiesIn, roles, sentenceAbout, shortName } from './roles.ts';
 import { statements, type Statement } from './statements.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 
 export interface Asked {
   ctx: Context;
@@ -100,8 +100,8 @@ function aboutDuties({ said, duties, homes, isDenied }: Asked, body?: Body): Rep
     from: about.map(({ from }) => from).join(' ') + (isOwner ? '' : ` ${termOf(body)}`),
     after: place
       ? [
-          textBlock(
-            upperFirst(place.trim()),
+          prose(
+            capital(place.trim()),
             'The body is the same in every state. Planning, fire and other local rules differ and are not covered here.',
           ),
         ]
@@ -166,7 +166,7 @@ const describe: Reader = ({ said: { text }, bodies: [body, second], duties, isDe
   const verdict = /^(nuprc|nmdpra)$/.test(body.id) ? 'Yes. ' : 'No. ';
   const own = `${termOf(body)} ${isRegulator ? 'pia-overview/2' : (role.from ?? '')}`;
   const [title, verb, from = own] = isDenied
-    ? [`${upperFirst(name)} does not ${does}`, 'does not do', reasons]
+    ? [`${capital(name)} does not ${does}`, 'does not do', reasons]
     : isName
       ? [
           `${name} stands for ${role.stands ?? body.name.replace(' (former)', '')}`,

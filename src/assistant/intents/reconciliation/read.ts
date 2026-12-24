@@ -6,7 +6,7 @@ import { account } from '../../account/index.ts';
 import type { Context, Draft, Score, TaggedQuestion } from '../../contract.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { linksToNamed } from '../../respond/links.ts';
-import { spansOf, wordsOf, tokensOf, indexesOf } from '../../taggers/span.ts';
+import { spansOf, wordsOf, tokensOf, indexesOf, unique } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { certain, likely, possible } from '../confidence.ts';
 import { differ, isBank, overview, bothIn } from './differ.ts';
@@ -76,7 +76,7 @@ export function readRequest(
   const amounts = amountsIn(q, tokensOf(periods));
   const [amount, another, ...more] = amounts;
   const measures = spansOf(q, 'measure');
-  const ids = [...new Set(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)))];
+  const ids = unique(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)));
   // "Did Nigeria produce 1.7 million barrels a day" is about oil and condensate.
   const isBarrels = readUnit(amount?.unit ?? '')?.substance === 'liquid';
   const [id, ...others] = ids.length || !isBarrels ? ids : ['combined'];

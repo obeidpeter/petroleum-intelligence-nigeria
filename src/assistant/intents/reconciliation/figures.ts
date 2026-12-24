@@ -7,8 +7,8 @@ import { isWithin } from '../../../shared/tolerance.ts';
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
 import { add, point, viewIn } from '../../engine/index.ts';
-import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
-import { figure, listOf, textOf, upperFirst } from '../../respond/words.ts';
+import { monthsTable, statOf, prose } from '../../respond/blocks.ts';
+import { figure, listOf, textOf, capital } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
 import { also, passagesOn } from './passages.ts';
 import { monthsOf, replyTo, subjectOf } from './reply.ts';
@@ -52,18 +52,16 @@ export function claimIn(
   const answer = textOf(point(asked, month));
   return replyTo(
     {
-      title: `${verdict}. ${upperFirst(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
+      title: `${verdict}. ${capital(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
       reading: `Whether ${subjectOf(view, month)}${month === view.latest ? ', the latest published month,' : ''} was ${said}.`,
       views: [view],
       months: [month],
       blocks: [
         statOf(measure, own),
-        ...(asked === view
-          ? []
-          : [textBlock('In the unit asked for', `${published} is ${answer}.`)]),
+        ...(asked === view ? [] : [prose('In the unit asked for', `${published} is ${answer}.`)]),
         ...(measure.quantity === 'rate' && amount.unit && !isDaily(amount.unit)
           ? [
-              textBlock(
+              prose(
                 'How the amount was read',
                 `The published figure is an average for each day, so ${figure(amount.value, amount.unit, amount.decimals)} is read as an amount a day.`,
               ),
@@ -97,7 +95,7 @@ export function equal(
     {
       title: `${verdict}. ${written} is ${answer}`,
       reading: `Whether ${written} and ${figure(second.value, to, second.decimals)} are the same.`,
-      blocks: [textBlock('The same amount', `${written} = ${answer}`)],
+      blocks: [prose('The same amount', `${written} = ${answer}`)],
       cites: terms.flatMap(({ cites }) => cites.slice(0, 2)),
       links,
     },
@@ -127,7 +125,7 @@ export function statusOf(
   const now = isMonth && only && isSo && isRevised ? `. It is now ${textOf(only)}` : '';
   return replyTo(
     {
-      title: `${upperFirst(subjectOf(view))}: ${formatPeriods(months)} ${months.length > 1 ? 'are' : 'is'} ${isSo ? '' : 'not marked as '}${wanted}${now}`,
+      title: `${capital(subjectOf(view))}: ${formatPeriods(months)} ${months.length > 1 ? 'are' : 'is'} ${isSo ? '' : 'not marked as '}${wanted}${now}`,
       reading: `Which figures for ${subjectOf(view, time)} are ${wanted}.`,
       operation: isMonth ? 'describe' : 'list',
       views: [view],
@@ -167,7 +165,7 @@ export function balance(
       views,
       months: [month],
       blocks: [
-        textBlock(
+        prose(
           'The sum',
           `The parts come to ${textOf(sum)}, and the source gives ${textOf(given)} for ${subjectOf(whole)}.${isEqual ? '' : ` ${note} The publisher does not explain it. This site shows each figure as printed.`}`,
         ),

@@ -7,6 +7,7 @@ import { monthsAskedFor, type Change, type Group } from '../engine/index.ts';
 import { formatPeriod, formatPeriods } from '../../shared/periods.ts';
 import { isActivity } from '../lexicon/roots.ts';
 import { quantityWords } from '../lexicon/words.ts';
+import { unique } from '../taggers/span.ts';
 
 /** "a", "a and b", "a, b and c", and "oil and condensate, and gas". */
 export function listOf(items: readonly string[], joint = 'and'): string {
@@ -43,7 +44,7 @@ export function measureInText(measure: Pick<Measure, 'name' | 'shortName' | 'gro
 /** The sentences of a note or a paragraph from the data, each with its full stop. */
 export const sentencesOf = (text: string): string[] => text.split(/(?<=\.) (?=\p{Lu})/u);
 
-export const upperFirst = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
+export const capital = (text: string): string => (text[0]?.toUpperCase() ?? '') + text.slice(1);
 
 /**
  * For a label in the middle of a sentence: "mining lease" and "domestic LPG", but "LPG refilling
@@ -180,7 +181,7 @@ export function periodsText(
   view: SeriesView,
 ): string {
   const monthsOf = (values: typeof periods) =>
-    formatPeriods([...new Set(values.flatMap((value) => monthsAskedFor(value, view)))].sort());
+    formatPeriods(unique(values.flatMap((value) => monthsAskedFor(value, view))).sort());
   const text = periods.every((period) => period?.form === 'month')
     ? monthsOf(periods)
     : listOf(periods.map((period) => periodText(period, monthsAskedFor(period, view), view)));
@@ -193,7 +194,7 @@ export const stateText = (name: string): string =>
 
 /** "Oil and condensate, November 2026." The first line of almost every answer about figures. */
 export const headline = (subject: string, period: string): string =>
-  `${upperFirst(subject)}${period ? `, ${period}` : ''}`;
+  `${capital(subject)}${period ? `, ${period}` : ''}`;
 
 /** "June" next to "July 2026", and "June 2025" next to "July 2026". */
 export const monthBeside = (month: string, other: string): string =>

@@ -27,6 +27,7 @@ import {
 } from '../business.ts';
 import { certain, likely, possible, weak } from '../confidence.ts';
 import { penaltiesIn, search } from './passages.ts';
+import { unique } from '../../taggers/span.ts';
 
 export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business) => {
   const { open } = business;
@@ -68,7 +69,7 @@ function unsaid(business: Business): Plan | undefined {
           title: `${route.name}: nothing here about “${subject}”`,
           blocks: textOn(
             'What this means',
-            `The texts of this route do not speak of it. That does not mean that there is no rule. Ask ${listOf([...new Set(route.permits.map(({ authority }) => authority))].slice(0, 2), 'or')} before you decide.`,
+            `The texts of this route do not speak of it. That does not mean that there is no rule. Ask ${listOf(unique(route.permits.map(({ authority }) => authority)).slice(0, 2), 'or')} before you decide.`,
           ),
           cites: permitCites(route),
         },
@@ -114,7 +115,7 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
   const shown = isExact ? fitting : all;
   const [first, another] = shown;
   if (!first || (!isExact && !routes.length)) return undefined;
-  const about = [...new Set(shown.map((item) => item.route))];
+  const about = unique(shown.map((item) => item.route));
   const covered = isExact ? [...rest.keys()] : [];
   const cites = shown.flatMap((item) => item.cites);
   const title = another ? undefined : titleFrom(sentencesIn(first.text).at(-1) ?? '');
@@ -133,9 +134,10 @@ function penalties(business: Business): (Plan & { isExact: boolean }) | undefine
         {
           ...(title ? { title } : {}),
           part: isExact ? 'penalties for this' : 'penalties, by what they are for',
-          blocks: listOn(isExact ? 'Penalties' : 'Every penalty in the text of this route', [
-            ...new Set(shown.map((item) => `${item.part}: ${item.text}`)),
-          ]),
+          blocks: listOn(
+            isExact ? 'Penalties' : 'Every penalty in the text of this route',
+            unique(shown.map((item) => `${item.part}: ${item.text}`)),
+          ),
           cites: cites.length ? cites : about.flatMap((item) => permitCites(item)),
         },
         business,

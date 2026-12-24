@@ -2,8 +2,8 @@
 import { monthNames } from '../../../shared/periods.ts';
 import type { Context, Draft, SeriesView } from '../../contract.ts';
 import { latest, mean, point, sumVolume } from '../../engine/index.ts';
-import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
-import { figure, listOf, textOf, upperFirst } from '../../respond/words.ts';
+import { monthsTable, statOf, prose } from '../../respond/blocks.ts';
+import { figure, listOf, textOf, capital } from '../../respond/words.ts';
 import {
   also,
   explained,
@@ -102,7 +102,7 @@ export function differ(asked: Differing, ctx: Context): Draft {
             ...(isKnown || isDoubtful
               ? []
               : [
-                  textBlock(
+                  prose(
                     'What is known',
                     'This site has no other official figure for this time, and no note on a mistake. That does not prove that the figure is right.',
                   ),
@@ -110,7 +110,7 @@ export function differ(asked: Differing, ctx: Context): Draft {
             ...(result.value === null
               ? []
               : [
-                  textBlock(
+                  prose(
                     'Which figure this site uses',
                     `The monthly table: ${textOf(result)}${found ? '' : time ? `, the ${isVolume ? 'total' : 'average'} for ${time}` : inTime(view.latest ?? '')}.`,
                   ),
@@ -165,7 +165,7 @@ function withBanks({ time, from, isChoice }: Differing, ctx: Context): Draft {
               views.flatMap((view) => months.map((month) => point(view, month))),
               ctx,
             ),
-            textBlock(
+            prose(
               'Which figure this site uses',
               'The oil figures on this site are those of NUPRC.',
             ),
@@ -187,7 +187,7 @@ export function bothIn(item: Explained, ctx: Context): Draft | null {
   const results = views.map((view) => point(view, month));
   return replyTo(
     {
-      title: `${upperFirst(names)} are different measures`,
+      title: `${capital(names)} are different measures`,
       reading: `Why ${names} differ.`,
       views,
       months: [month],
@@ -213,7 +213,7 @@ export function overview(ctx: Context): Draft {
   );
   const list = [
     ...items.map((item) => ({ text: `${item.name}: ${saidIn(item, ctx)}.` })),
-    ...(reports ? [{ text: `${upperFirst(subjectOf(gas))}: ${reports}` }] : []),
+    ...(reports ? [{ text: `${capital(subjectOf(gas))}: ${reports}` }] : []),
   ];
   return { ...draft, blocks: [{ type: 'list', label: 'Differences', items: list }] };
 }

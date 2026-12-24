@@ -19,6 +19,7 @@ import {
   type Plan,
 } from './facts.ts';
 import { requests, readRequest, type Facet, type Request } from './request.ts';
+import { unique } from '../../taggers/span.ts';
 
 /** What one record says to one part of a question. */
 interface Reply {
@@ -37,7 +38,7 @@ export function aboutRecords(
   named: readonly (readonly Asset[])[],
   ctx: Context,
 ): Plan {
-  const all = [...new Set(named.flat())];
+  const all = unique(named.flat());
   const request = readRequest(reader, all, named.length > 1);
   const { facets, missing, told, isCompared } = request;
   // "The Butane Energy plant commissioned in August 2026" fits one of three plants.

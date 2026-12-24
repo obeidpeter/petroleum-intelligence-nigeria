@@ -2,7 +2,7 @@
 // some routes have a total. The others are named as such, and never as cheaper or dearer.
 import { formatCount, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Draft, Operation } from '../../contract.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import {
   allowances,
   namedIn,
@@ -73,7 +73,7 @@ export function listRoutes(
         ...replyAbout(
           routes,
           {
-            title: `${upperFirst(formatCount(routes.length, 'business route'))}${what}`,
+            title: `${capital(formatCount(routes.length, 'business route'))}${what}`,
             operation: 'list',
             blocks: [
               {

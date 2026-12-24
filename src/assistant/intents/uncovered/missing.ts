@@ -5,9 +5,9 @@ import { account } from '../../account/index.ts';
 import type { Context, Draft, SeriesView, Span, TaggedQuestion } from '../../contract.ts';
 import { point } from '../../engine/index.ts';
 import { smallWords } from '../../lexicon/words.ts';
-import { latestMonth, textBlock } from '../../respond/blocks.ts';
-import { measureInText, upperFirst } from '../../respond/words.ts';
-import { spansOf, indexesOf } from '../../taggers/span.ts';
+import { latestMonth, prose } from '../../respond/blocks.ts';
+import { measureInText, capital } from '../../respond/words.ts';
+import { spansOf, indexesOf, hasWord } from '../../taggers/span.ts';
 
 export interface MissingAsked {
   view: SeriesView;
@@ -28,7 +28,7 @@ export function readMissing(q: TaggedQuestion, ctx: Context): MissingAsked | und
   const view = ctx.measures.get(id);
   const isAsked =
     spans.some((span) => span.type === 'question' && span.value.word === 'why') &&
-    tokens.some(({ text }) => absent.test(text));
+    hasWord(tokens, absent);
   if (!isAsked || !view || others.length || periods.length || period?.value.form !== 'month')
     return undefined;
   const { month } = period.value;
@@ -58,7 +58,7 @@ export function withoutFigure(view: SeriesView, month: string): Draft {
     title:
       note || month <= latest
         ? `No figure for ${subject}`
-        : `${upperFirst(subject)} is not published yet`,
+        : `${capital(subject)} is not published yet`,
     reading: `Why there is no figure for ${subject}.`,
     query: {
       intent: 'none',
@@ -67,7 +67,7 @@ export function withoutFigure(view: SeriesView, month: string): Draft {
       periods: [month],
       entities: [],
     },
-    blocks: [...(note ? [textBlock('Why', note)] : []), latestMonth(view)],
+    blocks: [...(note ? [prose('Why', note)] : []), latestMonth(view)],
     results: [point(view, month)],
   };
 }

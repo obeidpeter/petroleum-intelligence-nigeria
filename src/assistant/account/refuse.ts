@@ -11,9 +11,9 @@ import type {
 } from '../contract.ts';
 import { linksToNamed } from '../respond/links.ts';
 import { listOf, nameInText, noFigureFor, questionFor } from '../respond/words.ts';
-import { spansOf, surfaceOf, indexesOf, tokensOf } from '../taggers/span.ts';
+import { spansOf, surfaceOf, indexesOf, tokensOf, unique } from '../taggers/span.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
-import { noQuery, textBlock } from '../respond/blocks.ts';
+import { noQuery, prose } from '../respond/blocks.ts';
 
 type Explain = (words: string) => string;
 const explanations: Record<Obstacle, Explain> = {
@@ -27,7 +27,6 @@ const priceOrStock =
   'A product without a word such as "production" or "sales" could mean its price or what is left in the ground.';
 
 const quote = (words: string) => `"${words}"`;
-const unique = <Item>(items: readonly Item[]) => [...new Set(items)];
 
 const emptyQuery = (measures: string[] = []): ParsedQuery => ({
   ...noQuery,
@@ -159,7 +158,7 @@ function understood(
     .filter((span) => span.type === 'measure' || span.type === 'period')
     .filter((span) => !span.tokens.some((token) => lost.has(token)))
     .map(({ surface }) => quote(surface));
-  return names.length ? [textBlock('What was understood', `${listOf(unique(names))}.`)] : [];
+  return names.length ? [prose('What was understood', `${listOf(unique(names))}.`)] : [];
 }
 
 /** `month` is the one in which a day of the question lies. */
@@ -175,7 +174,7 @@ function whatToAsk(
   const example =
     month && !another ? [`For the whole month, ask "${questionFor(only, month)}"`] : [];
   return [
-    textBlock(
+    prose(
       'What you can ask',
       [`The site has national figures by month for ${names}.`, ...example].join(' '),
     ),
@@ -221,7 +220,7 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
     reading: `This site has no answer that fits ${quote(surfaceOf(q, words))}.`,
     query: emptyQuery(measures),
     blocks: [
-      textBlock(
+      prose(
         'Why',
         known.length
           ? `The assistant knows ${listOf(unique(known.map(({ surface }) => quote(surface))))}, but has no single answer for the question.`

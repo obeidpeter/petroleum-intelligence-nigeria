@@ -13,14 +13,8 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { max, mean, min, point, sumVolume } from '../../engine/index.ts';
-import { calcOf, noSingleDays, statOf, textBlock, viewsTable } from '../../respond/blocks.ts';
-import {
-  headline,
-  nameInText,
-  operationHeadline,
-  textOf,
-  upperFirst,
-} from '../../respond/words.ts';
+import { calcOf, noSingleDays, statOf, prose, viewsTable } from '../../respond/blocks.ts';
+import { headline, nameInText, operationHeadline, textOf, capital } from '../../respond/words.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn } from '../asked.ts';
 import {
   missingBlocks,
@@ -31,6 +25,7 @@ import {
   type Part,
 } from '../figures.ts';
 import { inWantedUnit, type Wanted } from '../wanted.ts';
+import { unique } from '../../taggers/span.ts';
 
 type Name = 'mean' | 'sum' | 'max' | 'min';
 
@@ -109,7 +104,7 @@ export function answerUnits(request: UnitRequest): Draft {
       kind: 'not_covered',
       title: wanted.view
         ? `No figure for ${name}, ${time}`
-        : `${upperFirst(name)} cannot be given in ${unit.value.unit ?? unit.surface}`,
+        : `${capital(name)} cannot be given in ${unit.value.unit ?? unit.surface}`,
       reading,
       query: asked(ownOperation, published),
       blocks: [
@@ -132,7 +127,7 @@ export function answerUnits(request: UnitRequest): Draft {
       query: asked(ownOperation, published),
       blocks: [
         noSingleDays,
-        ...found.map((result) => textBlock('The average day', `${time}: ${textOf(result)}.`)),
+        ...found.map((result) => prose('The average day', `${time}: ${textOf(result)}.`)),
       ],
       results: published,
     };
@@ -145,7 +140,7 @@ export function answerUnits(request: UnitRequest): Draft {
   const other = main === volume ? view : volume;
   const table = (label: string): Block[] =>
     others.length && months.length <= 24
-      ? [viewsTable(label, isSame && !volume ? [main] : [...new Set([main, part.view])], months)]
+      ? [viewsTable(label, isSame && !volume ? [main] : unique([main, part.view]), months)]
       : [];
 
   // Several months of an amount are added up: "how many barrels in 2025".
@@ -220,7 +215,7 @@ export function answerUnits(request: UnitRequest): Draft {
           ]
         : []),
       ...publishedBlocks(part.view, month, main.measure.unit),
-      textBlock('What it covers', measure.description),
+      prose('What it covers', measure.description),
     ],
     results: [...results, ...published],
   };

@@ -13,8 +13,8 @@ import type {
   Token,
 } from '../contract.ts';
 import { namesQuantity } from '../lexicon/roots.ts';
-import { textBlock } from '../respond/blocks.ts';
-import { spansOf, wordsOf, namesOfKind, tokensOf, indexesOf } from '../taggers/span.ts';
+import { prose } from '../respond/blocks.ts';
+import { spansOf, wordsOf, namesOfKind, tokensOf, indexesOf, hasWord } from '../taggers/span.ts';
 import { certain, likely, possible } from './confidence.ts';
 import { asksMeaning, asksWho, type Passage } from './passages.ts';
 import type { TextRecord } from './texts.ts';
@@ -118,7 +118,7 @@ export function figureNamed(q: TaggedQuestion): Token[] | undefined {
   return periods.some(({ value }) => /^(month|span)$/.test(value.form)) &&
     named.some(({ text }) => namesQuantity(text)) &&
     named.every(isNamed) &&
-    !tokens.some(({ text }) => asksDay.test(text)) &&
+    !hasWord(tokens, asksDay) &&
     !spansOf(q, 'question').some(({ value }) => /^(meaning|why|who|when)$/.test(value.word))
     ? named
     : undefined;
@@ -155,7 +155,7 @@ export function asksForFigure(q: TaggedQuestion): boolean {
     // "Oil production 2026 mmscf": the year stands before a unit and is no period there.
     tokens.some((token) => isOutside(token) && /^(19|20)\d\d$/.test(token.text));
   // "How much gas must a producer supply" asks for a rule.
-  const isRule = tokens.some(({ text }) => /^(must|may|can|should|allowed|required)$/.test(text));
+  const isRule = hasWord(tokens, /^(must|may|can|should|allowed|required)$/);
   const start = tokens.findIndex(saysSomething);
   const isAmount = measures.some(({ tokens: own }) => {
     const first = Math.min(...own);
@@ -285,6 +285,6 @@ export const wholeQuestion = ({ tokens, spans }: TaggedQuestion) => ({
 
 /** The part that answers, and then the rest of its paragraph, so that no condition is lost. */
 export const blocksOf = ({ text, rest }: Passage, label: string, more: string): DraftBlock[] => [
-  textBlock(label, text),
-  ...(rest ? [textBlock(more, rest)] : []),
+  prose(label, text),
+  ...(rest ? [prose(more, rest)] : []),
 ];

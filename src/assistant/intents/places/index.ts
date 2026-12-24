@@ -2,7 +2,7 @@
 // stands in data/assets, with the day on which the source said it.
 import { oncePer } from '../../../shared/once.ts';
 import type { Context, IntentModule, Span, TaggedQuestion } from '../../contract.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, hasWord } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { readerOf, type Reader } from '../phrases.ts';
 import { speaksOf, type Asset, type Plan } from './facts.ts';
@@ -54,7 +54,7 @@ function makePlan(q: TaggedQuestion, ctx: Context): Plan | null {
   const isCompany =
     L.length > 0 &&
     A.every(({ tokens }) => tokens.length === 1) &&
-    q.tokens.some(({ text }) => /^(operat|own|run|manag|by$)/.test(text));
+    hasWord(q.tokens, /^(operat|own|run|manag|by$)/);
   if (A.length && !isCompany) {
     const reader = readerOf(q, { A, P, B });
     const named = A.map(({ value }) => ctx.data.assets.filter(({ id }) => value.ids.includes(id)));

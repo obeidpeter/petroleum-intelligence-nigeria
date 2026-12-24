@@ -1,6 +1,6 @@
 import type { Context, OperationValue, SeriesView, TaggedQuestion } from '../../contract.ts';
 import { monthsAskedFor } from '../../engine/index.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, unique } from '../../taggers/span.ts';
 import { addMonths, formatPeriod, monthsBetween, wholeSpans } from '../../../shared/periods.ts';
 import { isYesNo, openingVerb, unitAskedFor, unitWords, wordBefore } from '../claims.ts';
 import type { Group, Plan, Request } from './plan.ts';
@@ -23,7 +23,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
   const asking = spansOf(q, 'question');
   const measures = spansOf(q, 'measure');
   const periods = spansOf(q, 'period');
-  const ids = [...new Set(measures.flatMap(({ value }) => value.ids))];
+  const ids = unique(measures.flatMap(({ value }) => value.ids));
   // Two figures that are both clear are for the intent about several measures.
   const isClear = ids.length === 1 && !measures.some(({ value }) => value.partial);
   if (

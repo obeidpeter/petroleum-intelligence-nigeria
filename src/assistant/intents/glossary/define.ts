@@ -1,7 +1,7 @@
 // "What is X", "meaning of X", "X explained": the definition, when X is all that the question names.
 import type { Context, Token } from '../../contract.ts';
 import { listOf, recordHeadline } from '../../respond/words.ts';
-import { spansOf, tokensOf, indexesOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf, indexesOf, hasWord } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain, possible } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
@@ -32,7 +32,7 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
   const isKind =
     /^(is|are)$/.test(tokens[0]?.text ?? '') &&
     terms[0]?.tokens[0] === 1 &&
-    [...phrase, ...tail].some(({ text }) => kindWords.test(text));
+    hasWord([...phrase, ...tail], kindWords);
   /** "Overriding" in "an overriding royalty interest": then the name is that of something else. */
   const isOther = (token: Token) =>
     says(token) &&

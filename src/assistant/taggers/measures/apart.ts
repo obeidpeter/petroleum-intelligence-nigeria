@@ -3,7 +3,7 @@
 import type { Context, Question } from '../../contract.ts';
 import { rootOf } from '../../lexicon/roots.ts';
 import { costing } from '../judgement.ts';
-import { range } from '../span.ts';
+import { range, unique } from '../span.ts';
 import type { Reading, Words } from './index.ts';
 import type { MeasureNames } from './names.ts';
 
@@ -133,7 +133,7 @@ function inMoney(
   });
   const [best] = found.sort((a, b) => b.tokens.length - a.tokens.length);
   if (!best) return readings;
-  const tokens = [...new Set(best.tokens)].sort((a, b) => a - b);
+  const tokens = unique(best.tokens).sort((a, b) => a - b);
   return [
     ...readings.filter((it) => !it.tokens.some((index) => tokens.includes(index))),
     { ...best, tokens },

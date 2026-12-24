@@ -4,7 +4,7 @@
 // one, and a word that nothing speaks of counts against the answer.
 import { oncePer } from '../../shared/once.ts';
 import type { Context, EntityValue, TaggedQuestion, Token } from '../contract.ts';
-import { spansOf, wordsOf, indexesOf, tokensOf } from '../taggers/span.ts';
+import { spansOf, wordsOf, indexesOf, tokensOf, hasWord } from '../taggers/span.ts';
 import { anyMonth, askedTime, dayInText } from './dates.ts';
 import { namedRecords } from './named.ts';
 import { library, union, type Indexed, type Part, type TextRecord } from './texts.ts';
@@ -391,11 +391,7 @@ export function search(
   for (const record of texts) {
     // A section whose title speaks of leases is about the upstream.
     const isUpstream = record.names.has(stemOf('lease'));
-    if (
-      !among(record) ||
-      (isForAll && isUpstream && tokens.some(({ text }) => licensed.test(text)))
-    )
-      continue;
+    if (!among(record) || (isForAll && isUpstream && hasWord(tokens, licensed))) continue;
     const anywhere = values(record.all);
     if (sumOf(anywhere) < least) continue;
     const inTitle = values(record.names);
@@ -431,7 +427,7 @@ export function search(
     ]),
   );
   const isPast = /\bwhen (did|was|were)\b/.test(wordsOf({ tokens }));
-  const wantsNow = tokens.some(({ text }) => asksNow.test(text));
+  const wantsNow = hasWord(tokens, asksNow);
   /** Words that stand side by side: "exploration licence" is not "exploration and appraisal". */
   const pairs = words.flatMap(({ index }, at) =>
     words[at + 1]?.index === index + 1
@@ -443,7 +439,7 @@ export function search(
   const isDefinition =
     asksForMeaning ||
     (tokens[0]?.text === 'what' && !demand && !words.some(({ index }) => index < firstName));
-  const asksIfAllowed = tokens.some(({ text }) => /^(can|may|must|allowed)$/.test(text));
+  const asksIfAllowed = hasWord(tokens, /^(can|may|must|allowed)$/);
   const isYesNo = /^(does|do|is|are|will|can)$/.test(tokens[0]?.text ?? '');
   const mustMeet = !!claimed || isStrict(q);
   const asked = new Set(tokens.map(({ text }) => stemOf(text)));

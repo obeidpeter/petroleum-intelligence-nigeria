@@ -28,16 +28,16 @@ import {
   point,
   type Direction,
 } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import {
   changeText,
   fromTo,
   measureInText,
   textOf,
   sentencesOf,
-  upperFirst,
+  capital,
 } from '../../respond/words.ts';
-import { spansOf, indexesOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf, hasWord, unique } from '../../taggers/span.ts';
 
 /** A change that the question names, with every word of the question taken into account. */
 export interface ChangeAsked {
@@ -79,7 +79,7 @@ const isAboutFigures =
 /** Whether a question that no topic was found in still asks why a figure changed. */
 export const asksForCause = ({ spans, tokens }: TaggedQuestion): boolean =>
   spans.some(isWhy) &&
-  !tokens.some(({ text: word }) => isAboutFigures.test(word)) &&
+  !hasWord(tokens, isAboutFigures) &&
   spans.some(({ type }) => type === 'measure') &&
   spans.some(isChange);
 
@@ -148,7 +148,7 @@ function yearsOf(
   { tokens }: TaggedQuestion,
 ): [string, string] | undefined {
   const only = other ? undefined : yearIn(one?.value);
-  if (only && tokens.some(({ text: word }) => /^(higher|lower|more|less)$/.test(word)))
+  if (only && hasWord(tokens, /^(higher|lower|more|less)$/))
     return [String(Number(only) - 1), only];
   const ends = other
     ? [one?.value, other.value]
@@ -215,7 +215,7 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
       title: `No figure for ${name} in ${formatPeriods(change.missing)}`,
       query: { ...query, ...(topic ? { topic: topic.id } : {}) },
       blocks: [
-        textBlock(
+        prose(
           'Why',
           `Without it there is no change to explain. ${notesOnMissing(view, change.missing)}`.trim(),
         ),
@@ -224,9 +224,9 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
 
   const isNext = addMonths(from, 1) === to;
   const place = isNext ? `in ${formatPeriod(to)}` : `from ${fromTo(from, to)}`;
-  const said = `${upperFirst(name)} ${verbs[direction]} ${place}`;
+  const said = `${capital(name)} ${verbs[direction]} ${place}`;
   const happened = [
-    textBlock(
+    prose(
       'What happened',
       `From ${textOf(point(view, from))} in ${formatPeriod(from)} to ${textOf(point(view, to))} in ${formatPeriod(to)}: ${changeText(change)}.${extremeNote(asked)}`,
     ),
@@ -243,7 +243,7 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
       title: `${said}. ${why.replace(/\.$/, '')}`,
       reading,
       query: { ...query, intent: 'series' },
-      blocks: [textBlock('What the records say', note), ...happened],
+      blocks: [prose('What the records say', note), ...happened],
       results: [change],
     };
   const denial = claimed && denials[claimed][isComparison ? 'comparison' : 'change'];
@@ -251,13 +251,13 @@ export function explainChange(asked: ChangeAsked, ctx: Context): Draft {
     ...refused,
     title: isWrong
       ? isComparison
-        ? `${upperFirst(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}. It ${verbs[direction]}`
-        : `${upperFirst(name)} ${denial} ${place}. It ${verbs[direction]}`
+        ? `${capital(name)} ${denial} in ${formatPeriod(to)} than in ${formatPeriod(from)}. It ${verbs[direction]}`
+        : `${capital(name)} ${denial} ${place}. It ${verbs[direction]}`
       : level && level !== direction
         ? `This site has no reason for the level of ${name} in ${formatPeriod(to)}`
         : `${said}. ${note && /gives no reason/.test(note) ? 'The source gives no reason' : 'This site has no reason for it'}`,
     query: { ...query, ...(topic ? { topic: topic.id } : {}) },
-    blocks: [...happened, ...(topic ? [textBlock('Why', reasonFor(topic.reason, asked))] : [])],
+    blocks: [...happened, ...(topic ? [prose('Why', reasonFor(topic.reason, asked))] : [])],
     links: (topic?.nearest ?? []).filter(
       ({ to: link, label }) => isAbout(label, asked) && /^sources\//.test(link),
     ),
@@ -298,13 +298,13 @@ function explainYears(asked: ChangeAsked, years: readonly [string, string], ctx:
     blocks: [
       ...(direction
         ? [
-            textBlock(
+            prose(
               'What happened',
               `The average was ${textOf(earlier)} for ${first} and ${textOf(later)} for ${second}: ${changeText(change)}.`,
             ),
           ]
         : []),
-      ...(topic ? [textBlock('Why', reasonFor(topic.reason, asked))] : []),
+      ...(topic ? [prose('Why', reasonFor(topic.reason, asked))] : []),
     ],
     results: [change],
   };
@@ -330,7 +330,7 @@ const notesOnMissing = ({ measure }: SeriesView, missing: readonly string[]): st
   const notes = measure.months.flatMap(({ period, note }) =>
     note && missing.includes(period) ? note : [],
   );
-  return [...new Set(notes)].join(' ');
+  return unique(notes).join(' ');
 };
 
 /** Whether the month that is called low is the lowest of its year. */
@@ -356,7 +356,7 @@ function perDay({ view, from, to }: ChangeAsked, direction: Direction): DraftBlo
   const change = compare(daily(from), daily(to));
   const isSame = change.direction === direction;
   return [
-    textBlock(
+    prose(
       'Per day',
       `${formatPeriod(from)} has ${a} days and ${formatPeriod(to)} has ${b}. Per day, the figure went from ${textOf(daily(from))} to ${textOf(daily(to))}: ${changeText(change)}.${isSame ? '' : ` So the number of days explains why the month as a whole ${verbs[direction]}.`}`,
     ),
@@ -371,7 +371,7 @@ function yearly({ view, year }: ChangeAsked): DraftBlock[] {
   ) as [Calculation, Calculation];
   if (earlier.missing.length || own.missing.length) return [];
   return [
-    textBlock(
+    prose(
       'The year before',
       `The average for ${year} was ${textOf(own)}, against ${textOf(earlier)} for ${Number(year) - 1}: ${changeText(compare(earlier, own))}.`,
     ),

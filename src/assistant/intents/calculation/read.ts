@@ -11,7 +11,7 @@ import type {
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
-import { spansOf, tokensOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf, hasWord, unique } from '../../taggers/span.ts';
 import { areListed, countWords, monthWords, refuted, settledView, unitWords } from '../claims.ts';
 
 /** One time in the question. */
@@ -127,7 +127,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     if (value.name !== 'rank' || value.count || value.place) return value;
     // "The best and the worst months" are two, and not the best one and a whole ranking.
     if (others.length > 1) return { name: value.order === 'lowest' ? 'min' : 'max' };
-    const isAll = isMonthly || tokens.some(({ text }) => inOrder.test(text));
+    const isAll = isMonthly || hasWord(tokens, inOrder);
     return isAll ? value : { ...value, count: 3 };
   });
 
@@ -206,7 +206,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     months: view ? monthsAskedFor(value, view).filter((month) => !gone.includes(month)) : [],
   }));
   const all = times.flatMap((time) => time.months);
-  const months = [...new Set(all)].sort();
+  const months = unique(all).sort();
   // Two times that share months, such as "Q1" and "2026": one of them was meant otherwise.
   if (view && (all.length > months.length || (month && values.length && !months.includes(month))))
     return undefined;

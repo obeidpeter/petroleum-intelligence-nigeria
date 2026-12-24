@@ -2,7 +2,7 @@
 import { formatCount } from '../../shared/format.ts';
 import type { Measure } from '../../shared/measures.ts';
 import type { OperationValue, PeriodValue } from '../contract.ts';
-import { amountText, listOf, nameInText, placeText, upperFirst, whenText } from './words.ts';
+import { amountText, listOf, nameInText, placeText, capital, whenText } from './words.ts';
 
 export interface Asked {
   periods: readonly PeriodValue[];
@@ -38,7 +38,7 @@ export function questionAbout(
   const name = nameInText(measure);
   const end = `${when[0] && ` ${when[0]}`}${when[1] && ` without ${when[1]}`}`;
   const [task, ...others] = tasks;
-  if (!task) return by ? `${upperFirst(name)} by ${by}${end}` : `What was ${name}${end}?`;
+  if (!task) return by ? `${capital(name)} by ${by}${end}` : `What was ${name}${end}?`;
   const isNamed = tasks.every((item) => /^(max|min|mean|sum)$/.test(item.name));
   if (by ? others.length || /^(range|threshold)$/.test(task.name) : others.length && !isNamed)
     return undefined;

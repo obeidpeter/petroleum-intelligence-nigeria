@@ -3,8 +3,8 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Block, Context, Draft } from '../../contract.ts';
 import { difference, isPartOf, ratio, wholeOf } from '../../engine/index.ts';
-import { calcOf, textBlock } from '../../respond/blocks.ts';
-import { figure, headline, listOf, textOf, upperFirst, isOrAre } from '../../respond/words.ts';
+import { calcOf, prose } from '../../respond/blocks.ts';
+import { figure, headline, listOf, textOf, capital, isOrAre } from '../../respond/words.ts';
 import {
   alike,
   commonTime,
@@ -41,7 +41,7 @@ export function versus(request: Request, ctx: Context): Draft {
       reading: headline(namesOf([one, two], 'minus'), timeOf(one)),
       operation: 'point',
       blocks: [
-        textBlock('Why', `The source counts ${namesOf([one, two])} apart from each other.`),
+        prose('Why', `The source counts ${namesOf([one, two])} apart from each other.`),
         ...figureBlocks([summary]),
       ],
       results: [summary.result],
@@ -144,13 +144,13 @@ export function versus(request: Request, ctx: Context): Draft {
     operation,
     blocks: [
       ...[first, second].map(summaryBlock),
-      calcOf('Difference', `${upperFirst(a)} ${isOrAre(a)} ${relation}.`, {
+      calcOf('Difference', `${capital(a)} ${isOrAre(a)} ${relation}.`, {
         ...gap,
         digits,
         value: Math.abs(value),
       }),
       ...(isRatio
-        ? [calcOf('How many times', `${upperFirst(a)} ${isOrAre(a)} ${textOf(times)} ${b}.`, times)]
+        ? [calcOf('How many times', `${capital(a)} ${isOrAre(a)} ${textOf(times)} ${b}.`, times)]
         : []),
       ...shareOfWhole(first, second, ctx),
       // Figures that were put into another unit to compare them, as the source has them.
@@ -176,7 +176,7 @@ function shareOfWhole(first: Summary, second: Summary, ctx: Context): Block[] {
   const share = ratio(part.result, whole.result, { percent: true });
   if (share.value === null || !isPartOf(part.part.id, whole.part.id, ctx)) return [];
   const name = nameOf(part.part);
-  const text = `${upperFirst(name)} ${isOrAre(name)} ${textOf(share)} of ${nameOf(whole.part)}.`;
+  const text = `${capital(name)} ${isOrAre(name)} ${textOf(share)} of ${nameOf(whole.part)}.`;
   return [calcOf('As a share', text, share)];
 }
 

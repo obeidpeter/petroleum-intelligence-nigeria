@@ -1,10 +1,10 @@
 // Amounts in the business routes: official fees by size, class or category, the cost of a whole
 // route, and one cost of it. Every amount says what it is: a fee, our allowance, or a quote to ask
 // for. Where it depends on a choice that the question leaves open, all of them are shown.
-import { range, wordsOf } from '../../taggers/span.ts';
+import { range, wordsOf, unique } from '../../taggers/span.ts';
 import { formatDate, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Cell, Draft } from '../../contract.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import {
   limitIn,
   allowances,
@@ -144,7 +144,7 @@ function officialFees(business: Business): Plan | undefined {
   lines = distinct(lines);
   if (!lines.length) return undefined;
   if (!route && !authorities.length) {
-    const routes = [...new Set(lines.map((line) => line.route))];
+    const routes = unique(lines.map((line) => line.route));
     if (stage.length && !wanted.length && !isShare)
       return routes.length > 1 ? askWhichBusiness(business, routes, claimed, 'The fee') : undefined;
     if (lines.length > 3) return undefined;
@@ -337,20 +337,20 @@ function rangeOf(lines: readonly Charged[]): string {
  * size, class or category: from the fee of one licence to that of another would mean nothing.
  */
 function titleOf(lines: readonly Charged[], { route, authorities }: Business): string {
-  if (lines.every(isFree)) return `${listOf(lines.map(({ label }) => upperFirst(label)))}: no fee`;
+  if (lines.every(isFree)) return `${listOf(lines.map(({ label }) => capital(label)))}: no fee`;
   // What is paid only in a further case stands in the table.
   const usual = lines.filter(({ cost, label }) => !cost?.optional && !/only if/.test(label));
   const main = usual.length ? usual : lines;
   if (main.length <= 3) {
     const say = main.length > 1 ? sayShort : sayFee;
-    const names = main.map(({ label }) => upperFirst(label.replaceAll(': ', ', ')).split(', '));
+    const names = main.map(({ label }) => capital(label.replaceAll(': ', ', ')).split(', '));
     const [head = ''] = names[0] ?? [];
     const isOne = names.length > 1 && names.every(([first]) => first === head);
     return `${isOne ? `${head}: ` : ''}${main
       .map(({ fee }, at) => `${names[at]?.slice(isOne ? 1 : 0).join(', ')}: ${say(fee)}`)
       .join('; ')}`;
   }
-  const [choice, another] = [...new Set(main.map(({ cost }) => cost?.when?.choice))];
+  const [choice, another] = unique(main.map(({ cost }) => cost?.when?.choice));
   const [charged] = main.filter(({ fee }) => fee.extra);
   const extra = charged ? `, before the ${extraName(charged.fee)}` : '';
   return `${route?.name ?? listOf(authorities)}: ${
@@ -370,7 +370,7 @@ function feeTable(lines: readonly Charged[]): Blocks {
     ({ fee: { row } }: Charged) =>
       row.currency === currency ? row.amount : undefined;
   const all: readonly (readonly [string, string, (line: Charged) => Cell | undefined])[] = [
-    ['For', '', ({ label }) => upperFirst(label)],
+    ['For', '', ({ label }) => capital(label)],
     ['Fee', 'naira', inCurrency('NGN')],
     ['Fee in dollars', 'US$', inCurrency('USD')],
     [isService ? 'Service charge' : 'Processing fee', 'naira', ({ fee }) => fee.extra?.amount],
@@ -382,9 +382,7 @@ function feeTable(lines: readonly Charged[]): Blocks {
     {
       type: 'table',
       // "NMDPRA", from "Nigerian Midstream and Downstream … Authority (NMDPRA)".
-      label: `Official fees of ${listOf([
-        ...new Set(lines.map(({ authority }) => /\((\w+)\)/.exec(authority)?.[1] ?? authority)),
-      ])}`,
+      label: `Official fees of ${listOf(unique(lines.map(({ authority }) => /\((\w+)\)/.exec(authority)?.[1] ?? authority)))}`,
       columns: columns.map(([label, unit]) =>
         unit ? { label, kind: 'number', unit, digits } : { label },
       ),
@@ -466,7 +464,7 @@ function workedOut(lines: readonly Charged[], { value: size, unit }: Quantity) {
   return result(
     isShare
       ? `Registering a company with ${say(size)} of share capital`
-      : `${upperFirst(line!.label.replace(/ of one \w+/, ''))}, ${surface} ${counted[unit] ?? 'MMSCFD'}`,
+      : `${capital(line!.label.replace(/ of one \w+/, ''))}, ${surface} ${counted[unit] ?? 'MMSCFD'}`,
     units * row.amount,
     `${units.toLocaleString('en-NG')} × ${say(row.amount)}`,
   );
@@ -486,7 +484,7 @@ function sizeNote(lines: readonly Charged[], size: Quantity): string {
 function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
   const isFew = lines.length <= 3;
   const choices = new Set(lines.map(({ cost }) => cost?.when?.choice));
-  const permits = [...new Set(lines.flatMap(({ permit }) => permit ?? []))];
+  const permits = unique(lines.flatMap(({ permit }) => permit ?? []));
   const notes = [
     ...(isFew ? lines.flatMap(({ cost, fee }) => [cost?.note, fee.row.note]) : []),
     ...permits.flatMap(({ text }) =>
@@ -497,7 +495,7 @@ function notesOn(lines: readonly Charged[], { route }: Business): Blocks {
     ),
     ...(route?.choices ?? []).filter(({ id }) => !isFew && choices.has(id)).flatMap(helpOf),
   ].flatMap((text) => sentencesIn(text ?? ''));
-  const text = [...new Set(notes)]
+  const text = unique(notes)
     .map((item) => item.replace(', so two years are counted', ''))
     // The page counts an example, and says which fees it shows. The table here has others.
     .filter((item) => item && !/^Assumes |^The fees? shown|The example /.test(item))
@@ -538,7 +536,7 @@ function wholeOrPart(business: Business, route: Route): Plan | undefined {
     score: scoreFor(business, certain, reason, [...business.words, ...claimed, ...rest.keys()]),
     draft,
   });
-  if (!wanted.length) return planFor('what a route costs', () => capital(route, business));
+  if (!wanted.length) return planFor('what a route costs', () => startingMoney(route, business));
   const parts = linesOf(ctx.data).filter(
     (line) =>
       line.route === route && !line.fee && wanted.every((concept) => line.concepts.has(concept)),
@@ -592,7 +590,7 @@ const noteOf = ({ costNote }: Route) =>
 const costCites = (route: Route) =>
   textCites(route, `${route.costNote} ${route.workingCapitalBasis ?? ''}`);
 
-function capital(route: Route, business: Business): Draft {
+function startingMoney(route: Route, business: Business): Draft {
   const { name, startup, workingCapital, costs, workingCapitalBasis } = route;
   const { q } = business;
   if (!startup || !workingCapital) return withoutTotal(route, business);

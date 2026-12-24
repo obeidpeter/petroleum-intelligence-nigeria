@@ -3,8 +3,8 @@
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft } from '../../contract.ts';
 import { add, isPartOf, point, wholeOf } from '../../engine/index.ts';
-import { calcOf, textBlock } from '../../respond/blocks.ts';
-import { headline, textOf, upperFirst } from '../../respond/words.ts';
+import { calcOf, prose } from '../../respond/blocks.ts';
+import { headline, textOf, capital } from '../../respond/words.ts';
 import {
   commonTime,
   figureBlocks,
@@ -52,7 +52,7 @@ export function together(request: Request, ctx: Context): Draft {
       kind: 'not_covered',
       title: headline(`${whole ? 'No complete total' : 'No total'} for ${names}`, time ?? ''),
       blocks: [
-        ...(whole && lacking.length ? [] : [textBlock('Why', whyNoSum(parts, ctx))]),
+        ...(whole && lacking.length ? [] : [prose('Why', whyNoSum(parts, ctx))]),
         ...figures,
       ],
       results,
@@ -71,11 +71,11 @@ export function together(request: Request, ctx: Context): Draft {
     blocks: [
       calcOf(
         'Together',
-        `${upperFirst(summaries.map(saySum).join(' plus '))} is ${textOf(sum)}.`,
+        `${capital(summaries.map(saySum).join(' plus '))} is ${textOf(sum)}.`,
         sum,
       ),
       ...figures,
-      textBlock(
+      prose(
         'What the sum is',
         whole.isComplete
           ? `These are all the parts of ${wholeName}${isPublished ? `, which the source gives as ${textOf(published)}` : ''}.${notes.join('')}`
@@ -95,7 +95,7 @@ function whyNoSum(parts: readonly Part[], ctx: Context): string {
   for (const part of parts)
     for (const other of parts)
       if (isPartOf(part.id, other.id, ctx))
-        return `${upperFirst(nameOf(other))} already includes ${nameOf(part)}, so a sum would count it twice.`;
+        return `${capital(nameOf(other))} already includes ${nameOf(part)}, so a sum would count it twice.`;
   if (/price|share|days/.test(parts[0]?.view.measure.quantity ?? ''))
     return 'Prices, percentages and days of stock have no sum.';
   return 'No source gives these as separate parts of one total.';

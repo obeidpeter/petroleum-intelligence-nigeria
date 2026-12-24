@@ -2,7 +2,7 @@
 // two side by side, and what the costs on this site are based on. A question about one route is
 // answered by routes/, fees/ and rules/.
 import type { Draft } from '../../contract.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, unique } from '../../taggers/span.ts';
 import {
   asksForAmount,
   has,
@@ -54,7 +54,7 @@ function choosing(business: Business): Plan | undefined {
   });
   const strong = named.filter(({ weight }) => weight > 1);
   // Next to two clear names a short one counts as well: "the software business and the LPG one".
-  const some = [...new Set((strong.length === 1 ? strong : named).map(({ route }) => route))];
+  const some = unique((strong.length === 1 ? strong : named).map(({ route }) => route));
   const isAll = has(q, allRoutes);
   // "What does the 8 million cover" asks what the amount is made of.
   const isContent = has(q, 'what (\\w+ ){1,5}(covers?|includes?)');

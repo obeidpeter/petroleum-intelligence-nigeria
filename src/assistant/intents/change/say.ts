@@ -1,7 +1,7 @@
 // What the replies about change have in common.
 import type { Block, Calculation, Draft, SeriesView } from '../../contract.ts';
 import { compare, point } from '../../engine/index.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { prose } from '../../respond/blocks.ts';
 import { changeBlock } from '../../respond/changes.ts';
 import { headline, operationHeadline } from '../../respond/words.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
@@ -36,7 +36,7 @@ export function replyFor(
       periods: periods.filter((month) => view.points.has(month)),
       entities: [],
     },
-    blocks: [...blocks, textBlock('What it covers', measure.description)],
+    blocks: [...blocks, prose('What it covers', measure.description)],
     results,
   };
 }

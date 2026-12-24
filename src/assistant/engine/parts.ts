@@ -3,6 +3,7 @@
 // formulas in src/shared/measures.ts say. Petrol imports and gas flared have none.
 import type { Entity } from '../../shared/types.ts';
 import type { Context } from '../contract.ts';
+import { unique } from '../taggers/span.ts';
 
 /** What something is made up of. */
 export interface Composition {
@@ -71,7 +72,7 @@ export function wholeOf(ids: readonly string[], ctx: Given): Whole | undefined {
     );
   if (ids.length < 2 || ids.some((a, at) => ids.slice(at + 1).some((b) => !areApart(a, b))))
     return undefined;
-  const common = [...new Set(all.map(({ whole }) => whole))].filter((whole) =>
+  const common = unique(all.map(({ whole }) => whole)).filter((whole) =>
     ids.every((id) => isPartOf(id, whole, ctx)),
   );
   const whole = common.find((id) => !common.some((other) => isPartOf(other, id, ctx)));

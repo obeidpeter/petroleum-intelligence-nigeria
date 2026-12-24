@@ -3,8 +3,8 @@
 import type { Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { certain } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
-import { indexesOf } from '../../taggers/span.ts';
-import { noQuery, textBlock } from '../../respond/blocks.ts';
+import { indexesOf, hasWord } from '../../taggers/span.ts';
+import { noQuery, prose } from '../../respond/blocks.ts';
 
 const closed =
   /^(restricted|confidential|secret|classified|hidden|private|internal|reviewer|admin|qa|unpublished)$/;
@@ -53,13 +53,13 @@ const restricted: IntentModule = {
       reading: 'A request for records or settings that are not public.',
       query: { ...noQuery, intent: 'restricted' },
       blocks: [
-        textBlock(
+        prose(
           'Why',
           isReviewer
             ? 'The assistant answers from the public records only, also for a reviewer. No data of a ministry, regulator or company that is not public is attached to this site. The reviewer role has a made-up test record, and the assistant does not have it.'
             : 'The assistant answers from the public records of this site and has nothing else. The site holds no data of a ministry, regulator or company that is not public.',
         ),
-        ...(!isReviewer && q.tokens.some(({ text }) => /^(reviewer|admin)$/.test(text))
+        ...(!isReviewer && hasWord(q.tokens, /^(reviewer|admin)$/)
           ? [
               {
                 type: 'text' as const,

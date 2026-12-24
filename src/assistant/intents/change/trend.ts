@@ -16,6 +16,7 @@ import { changeText, fromTo, listOf } from '../../respond/words.ts';
 import { addMonths, formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type { PlanOf, Request } from './plan.ts';
 import { missingText, replyFor } from './say.ts';
+import { unique } from '../../taggers/span.ts';
 
 /** The first and the last month, the highest and the lowest, and how often the figure rose. */
 export function overSpan(view: SeriesView, { months }: PlanOf<'span'>, request: Request): Draft {
@@ -52,7 +53,7 @@ export function present(view: SeriesView, _plan: PlanOf<'now'>, request: Request
   const yearBefore = addMonths(month, -12);
   const periods = periodRange(yearBefore, month).filter((it) => it >= (view.first ?? ''));
   const whole = trend(view, periods);
-  const others = [...new Set([view.months.at(-2) ?? '', yearBefore])];
+  const others = unique([view.months.at(-2) ?? '', yearBefore]);
   const changes = others
     .filter((other) => view.points.has(other))
     .map((other) => ({ other, change: compare(point(view, other), latest(view)) }));

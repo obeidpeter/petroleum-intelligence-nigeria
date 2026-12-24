@@ -8,7 +8,7 @@ import { rootOf } from '../../lexicon/roots.ts';
 import { linkingWords } from '../../lexicon/words.ts';
 import type { Maybe } from '../../respond/blocks.ts';
 import { linkToRecord, nameFor } from '../../respond/links.ts';
-import { listOf, upperFirst } from '../../respond/words.ts';
+import { listOf, capital } from '../../respond/words.ts';
 import { certain } from '../confidence.ts';
 import type { Reader } from '../phrases.ts';
 
@@ -38,7 +38,7 @@ export const runBy = ({ operator }: Asset): string =>
 
 /** For a line in a list, and for a question about nothing in particular. */
 export const inShort = (asset: Asset): string =>
-  `${asset.geography}. ${statusText(asset)}. ${upperFirst(runBy(asset))}.`;
+  `${asset.geography}. ${statusText(asset)}. ${capital(runBy(asset))}.`;
 
 /** Everything that a record says about its subject. */
 const textOf = oncePer((asset: Asset) =>
@@ -85,7 +85,7 @@ export const speaksOf = (text: string, name: string): boolean =>
 
 /** The names of places in a list. The id of one that is no state is its name in words. */
 export const placesOf = (ids: readonly string[], ctx: Context): string =>
-  listOf(ids.map((id) => nameFor(`state/${id}`, ctx) ?? id.split('-').map(upperFirst).join(' ')));
+  listOf(ids.map((id) => nameFor(`state/${id}`, ctx) ?? id.split('-').map(capital).join(' ')));
 
 export const idsOf = (assets: readonly Asset[]): string[] => assets.map(({ id }) => `asset/${id}`);
 

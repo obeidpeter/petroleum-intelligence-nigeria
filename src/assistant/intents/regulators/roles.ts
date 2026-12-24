@@ -1,6 +1,7 @@
 // The bodies that the site can say something about: what each one does, what it does not do, and how
 // to register with it. The addresses are those of respond/quote.ts, and a test checks them all.
 import type { Body, Context } from '../../contract.ts';
+import { unique } from '../../taggers/span.ts';
 
 export interface Role {
   /** Completes a sentence that starts with the name, for a body without a definition. */
@@ -93,15 +94,14 @@ export const shortName = ({ id }: Body): string =>
   id === 'mpr' ? 'the petroleum ministry' : id.toUpperCase();
 
 /** The ids of the bodies that a sentence of this module names. */
-export const bodiesIn = (sentence: string): string[] => [
-  ...new Set(
+export const bodiesIn = (sentence: string): string[] =>
+  unique(
     sentence
       .replace(/petroleum ministry|minist\w+ of petroleum/gi, 'MPR')
       .match(/\b[A-Z]{3,6}\b/g)
       ?.map((name) => name.toLowerCase())
       .filter((id) => Object.hasOwn(roles, id)),
-  ),
-];
+  );
 
 /** What a body is and does, in one sentence: from the glossary, or from the table above. */
 export function sentenceAbout({ id, name, term }: Body, { data }: Context): string {

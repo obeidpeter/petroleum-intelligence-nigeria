@@ -25,8 +25,8 @@ import {
   sumVolume,
   viewOf,
 } from '../../engine/index.ts';
-import { calcOf, statOf, viewsTable, textBlock } from '../../respond/blocks.ts';
-import { changeText, headline, nameInText, textOf, upperFirst } from '../../respond/words.ts';
+import { calcOf, statOf, viewsTable, prose } from '../../respond/blocks.ts';
+import { changeText, headline, nameInText, textOf, capital } from '../../respond/words.ts';
 import { askedIn, phrasesIn } from '../asked.ts';
 import {
   alike,
@@ -39,6 +39,7 @@ import {
   unitsOf,
   type Part,
 } from '../figures.ts';
+import { unique } from '../../taggers/span.ts';
 
 export interface ShareRequest {
   /** What is divided, and what it is divided by. */
@@ -154,7 +155,7 @@ function monthsOf(
   const months = periods.flatMap(({ value }) =>
     value.form === 'latest' && both ? [both] : monthsAskedFor(value, whole),
   );
-  return [...new Set(periods.length ? months : both ? [both] : [])].sort();
+  return unique(periods.length ? months : both ? [both] : []).sort();
 }
 
 export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
@@ -163,7 +164,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
   const { months } = request.part;
   const time = titleTime([request.part]) ?? '';
   const subject = own ? nameInText(own.measure) : `${nameOf(part)} as a share of ${nameOf(whole)}`;
-  const name = upperFirst(subject);
+  const name = capital(subject);
   /** Every figure behind the shares. The sources and the coverage come from them. */
   const behind = [request.part, request.whole].map(({ view }): Calculation => ({
     ...collect(view, months),
@@ -202,7 +203,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
       headline(subject, time),
       'share',
       [
-        textBlock('Why', reason),
+        prose('Why', reason),
         ...[request.part, request.whole].flatMap(({ view }) =>
           months.length > 1
             ? []
@@ -224,7 +225,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
       headline(subject, time),
       'share',
       [
-        textBlock(
+        prose(
           'Latest published month',
           last
             ? `${formatPeriods([last])}: ${textOf(point(monthly, last))}.`
@@ -247,7 +248,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
           {
             type: 'text' as const,
             label: 'Not a part of it',
-            text: `${upperFirst(nameOf(part))} is not a part of ${nameOf(whole)}. The percentage only says how large one is next to the other.`,
+            text: `${capital(nameOf(part))} is not a part of ${nameOf(whole)}. The percentage only says how large one is next to the other.`,
           },
         ]),
     ...cautionBlocks([part, whole], ctx).filter(() => !isPart),
@@ -325,5 +326,5 @@ function whyNoShare(part: Part, whole: Part, ctx: Context): string | undefined {
     return `${unitsOf([part, whole])}, so one is no percentage of the other.`;
   const [first, second] = [part, whole].map(({ view }) => publisherOf(view, ctx));
   if (first === second) return undefined;
-  return `${upperFirst(nameOf(part))} comes from ${first} and ${nameOf(whole)} from ${second}. They may count in different ways, so a percentage could mislead. ${upperFirst(nameOf(part))}: ${part.view.measure.description}`;
+  return `${capital(nameOf(part))} comes from ${first} and ${nameOf(whole)} from ${second}. They may count in different ways, so a percentage could mislead. ${capital(nameOf(part))}: ${part.view.measure.description}`;
 }
