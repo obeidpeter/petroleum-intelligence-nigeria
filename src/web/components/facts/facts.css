@@ -42,7 +42,7 @@
 @media (max-width: 62.499em) {
   .side .facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(9.375rem, 100%), 1fr));
     column-gap: var(--s4);
   }
   .side .facts > div,
