@@ -3,6 +3,8 @@
  * with the table and lie on the shade when there is nothing more on that side.
  */
 .table-scroll {
+  /* Holds the words for screen readers in its cells, which would widen the page otherwise. */
+  position: relative;
   overflow-x: auto;
   background:
     linear-gradient(to right, var(--paper) 45%, transparent) 0 0 / 32px 100% no-repeat local,
