@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from '../scripts/lib/bundle.ts';
 import { publicScope } from './fixtures/public-scope.ts';
+import { loadCases } from './golden/lib/cases.ts';
+import { loadAssistant } from './golden/subject.ts';
 
 // A build of its own, because dist/ may be absent or older than the code.
 const output = mkdtempSync(join(tmpdir(), 'pilot-'));
@@ -149,4 +151,18 @@ test('server role gate denies the public role on direct and assistant routes', a
     (await get('/api/restricted-check', reviewerIdentity, env)).headers.get('Cache-Control'),
     'no-store',
   );
+});
+
+// Nothing gets lost when the code is made smaller, and nothing when an answer is sent as text.
+test('the built worker gives the same answers as the source', async (t) => {
+  const answer = await loadAssistant();
+  t.mock.timers.enable({ apis: ['Date'] });
+  const different = [];
+  for (const { cases } of loadCases('tests/golden'))
+    for (const { id, question, now: day = '2026-12-23' } of cases) {
+      t.mock.timers.setTime(Date.parse(`${day}T12:00:00Z`));
+      const expected = JSON.parse(JSON.stringify(answer(question, day)));
+      if (JSON.stringify(await ask(question)) !== JSON.stringify(expected)) different.push(id);
+    }
+  assert.deepEqual(different, []);
 });
