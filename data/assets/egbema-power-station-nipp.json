@@ -18,12 +18,12 @@
   "capacity": {
     "value": 380.7,
     "unit": "MW",
-    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 338 MW net. The sources conflict on whether the plant is finished",
+    "basis": "ISO rating on the company’s undated page, as last read. The page also gives 338 MW net",
     "asOf": "2026-12-23",
     "source": "ndphc-egbema"
   },
   "status": "not-stated",
-  "description": "A gas power plant with three turbines, a project of the Niger Delta Power Holding Company (NDPHC). The sources conflict: an undated company page calls it fully operational, but in September 2024 the company said that it was still to be completed. It is not among the plants that the electricity regulator, NERC, lists on the national grid for the second quarter of 2026.",
+  "description": "A gas power plant with three turbines whose sources disagree on whether it is finished. An undated page of its owner, the Niger Delta Power Holding Company (NDPHC), calls it fully operational, but in September 2024 the company said that it was still to be completed. It is not among the plants that the electricity regulator, NERC, lists on the national grid for the second quarter of 2026.",
   "evidence": [
     {
       "source": "ndphc-egbema",
