@@ -92,6 +92,12 @@
 .map-list .message-empty {
   margin-right: var(--s4);
 }
+/* a link on a line of its own */
+.map-link > a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
 .map-table-link {
   padding: var(--s3) var(--s4) var(--s4) 8px;
 }
@@ -248,8 +254,22 @@
     display: none;
   }
 }
-/* The button beside the title of the boxes is as high as a finger, so the title is too. */
+/* What can be pressed is as high as a finger. The title beside the button of the boxes is too. */
 @media (max-width: 62.499em), (pointer: coarse) {
+  .map-link > a {
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .map-path a,
+  .map-path span {
+    padding-block: 12px;
+  }
+  .map-links {
+    margin-block: -9px;
+  }
+  .map-links a {
+    padding-block: 11px;
+  }
   .map-layers {
     padding-top: 0;
   }
@@ -289,11 +309,7 @@
     border: 0;
   }
   .map-bar {
-    padding: 2px var(--gutter);
-  }
-  .map-path a,
-  .map-path span {
-    padding-block: 7px;
+    padding: 0 var(--gutter);
   }
   .map-views {
     display: none;

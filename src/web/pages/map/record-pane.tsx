@@ -179,7 +179,7 @@ export const SummaryPane = ({ listing, state, isNarrowed, heading }: SummaryProp
           {countWords(listing.found)} {isNarrowed ? 'here fit the filters' : 'on record'}. A state
           with few records may still have facilities that no public source describes.
         </p>
-        <p>
+        <p class="map-link">
           <SiteLink to={`states/${state.id}`}>Open the page for {state.name}</SiteLink>
         </p>
       </>

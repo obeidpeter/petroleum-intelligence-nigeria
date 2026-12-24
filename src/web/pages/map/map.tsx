@@ -45,7 +45,7 @@ const About = ({ credit }: { credit?: string }) => (
           good enough for navigation, digging or a search of land.
         </p>
         {credit && <p>{credit}</p>}
-        <p>
+        <p class="map-link">
           <SiteLink to="guide/methods-map">How the records are chosen and checked</SiteLink>
         </p>
       </div>

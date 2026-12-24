@@ -90,7 +90,7 @@ export const TablePage = ({
     <div id="map-facilities" class="map-table">
       {rows.length ? (
         <>
-          <p>
+          <p class="map-link">
             <SiteLink to="map" query={filters}>
               Show {found === 1 ? 'it' : 'them'} on the map
             </SiteLink>

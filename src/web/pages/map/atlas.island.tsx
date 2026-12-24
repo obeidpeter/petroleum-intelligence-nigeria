@@ -259,7 +259,7 @@ export default function Atlas({
           {listing.rows.length ? (
             <>
               {names}
-              <p class="map-table-link">
+              <p class="map-link map-table-link">
                 <SiteLink to="assets" query={filters}>
                   Show the list as a table
                 </SiteLink>
