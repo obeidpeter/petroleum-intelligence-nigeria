@@ -20,7 +20,7 @@
     {
       "id": "permit-category",
       "label": "Category of the NMDPRA service permit",
-      "help": "Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks before you pay.",
+      "help": "Both NMDPRA guides name petroleum product haulage under Major, and list “Bulk Haulage” under Specialised without explaining the difference. Ask NMDPRA which one covers your trucks before you pay.",
       "pick": "one",
       "options": [
         {
@@ -228,7 +228,7 @@
       "note": "Ask the depot and the local branch which dues are paid there, and ask for a receipt."
     }
   ],
-  "costNote": "No total is given, because the price of a truck depends on its size, age and condition, and running costs depend on the route. The haulier earns a transport fee and does not have to buy the product. A company that buys products to supply outlets or other customers needs a distribution licence, and the fee is ₦0.50 for each litre. NMDPRA fees are not refundable.",
+  "costNote": "No total is given, because the price of a truck depends on its size, age and condition, and running costs depend on the route. The haulier earns a transport fee and does not have to buy the product. NMDPRA fees are not refundable.",
   "steps": [
     {
       "id": "customers",
@@ -453,7 +453,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as driver records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a haulier counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as driver records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a haulier counts as a trader or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 8,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",

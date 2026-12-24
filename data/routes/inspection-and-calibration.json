@@ -320,7 +320,7 @@
     {
       "id": "permits",
       "title": "Permits and local content",
-      "text": "NUPRC lists all its calibration services, non-destructive testing and the certification of valves, meters and lifting equipment as Specialised. It lists integrity tests of storage tanks and truck tanks as Major. In the NMDPRA PDF guide, Major covers integrity tests of storage tanks and truck tanks, and calibration of the underground tanks of filling stations, truck tankers and laboratory equipment. It lists non-destructive testing twice, as a Major laboratory service and as a Specialised inspection service. The two 2023 NMDPRA guidelines also disagree. The PDF guide lists tanks above ground in Major and petroleum storage tanks in Specialised, so it does not settle which one a depot tank is. It puts custody transfer equipment and relief valves in Specialised. The Word edition puts petroleum storage tanks, custody transfer equipment and relief valves in Major. Ask NMDPRA in writing which one applies before paying."
+      "text": "NUPRC lists all its calibration services, non-destructive testing and the certification of valves, meters and lifting equipment as Specialised. It lists integrity tests of storage tanks and truck tanks as Major. NMDPRA has two guidelines of 2023, and they disagree on depot tanks, custody transfer equipment and relief valves. The step for the NMDPRA permit says what each one lists. Ask NMDPRA in writing which category applies before paying."
     },
     {
       "id": "safety",
@@ -338,7 +338,7 @@
       "id": "company-registration",
       "title": "Company registration",
       "authority": "CAC",
-      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration, tank tests or maintenance, so plan to register a company.",
+      "text": "Reserve a name, then register the company. The fee is ₦10,000 for each ₦1,000,000 of share capital, or part of it. Both regulators ask for a certificate of incorporation, the memorandum and articles, a current tax clearance certificate and proof of registration with the Nigeria Social Insurance Trust Fund. A business name is not accepted for the Specialised category. In the Major category both guides accept it only for some services, such as legal work, architecture, accounting and QA/QC. Neither names calibration or tank tests, so plan to register a company.",
       "order": 1,
       "apply": "https://icrp.cac.gov.ng/",
       "fee": {
@@ -535,7 +535,7 @@
       "id": "data-protection",
       "title": "Registration with the Data Protection Commission",
       "authority": "NDPC",
-      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
+      "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. The Nigeria Data Protection Act gives such an organisation six months to register. The notice leaves out traders with fewer than 15 employees, and traders and artisans of any size who do not pass personal data on to others as a trade or business. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. Ask the Commission whether you have to register, and at which of the three levels.",
       "order": 7,
       "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
