@@ -142,12 +142,20 @@ function toIndex(items: readonly Prepared[]): Index {
   };
 }
 
-const namesOf = (items: readonly Prepared[]): ReadonlyMap<string, string> =>
-  new Map(
-    items.flatMap(({ entry, names }) =>
-      names.map(({ text }, at) => [text, at ? (entry.aliases[at - 1] ?? '') : entry.name] as const),
-    ),
-  );
+/**
+ * Each simple form as an entry writes it. "Condensate" and "condensates" have the same one, and the
+ * name of an entry is kept before another name, in whatever order the pages come.
+ */
+function namesOf(items: readonly Prepared[]): ReadonlyMap<string, string> {
+  const names = new Map<string, string>();
+  const keep = (text: string | undefined, written: string | undefined) => {
+    if (text && written && !names.has(text)) names.set(text, written);
+  };
+  for (const item of items) keep(item.names[0]?.text, item.entry.name);
+  for (const { entry, names: own } of items)
+    entry.aliases.forEach((alias, at) => keep(own[at + 1]?.text, alias));
+  return names;
+}
 
 /** Everything that has these words, the best first. */
 function look(phrase: string, { items, vocabulary }: Index) {
