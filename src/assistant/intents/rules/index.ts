@@ -24,6 +24,7 @@ import {
   wordsLike,
   type Business,
   type Plan,
+  conceptsIn,
 } from '../business.ts';
 import { certain, likely, possible, weak } from '../confidence.ts';
 import { penaltiesIn, search } from './passages.ts';
@@ -144,6 +145,18 @@ function penalties(biz: Business): (Plan & { isExact: boolean }) | undefined {
   };
 }
 
+/**
+ * How long something lasts is said of what the title names. In "how long does a depot licence last"
+ * a check at the depot is no licence.
+ */
+const lastsLong = (asked: readonly string[], title: string, sentence: string): boolean => {
+  const concepts = conceptsIn(`${title} ${sentence} valid`);
+  return (
+    /\b(years?|months?|weeks?|days?|december)\b/i.test(sentence) &&
+    (/\b(lasts?|valid)\b/.test(sentence) || asked.every((concept) => concepts.has(concept)))
+  );
+};
+
 /** What the texts say about a rule. All of what was asked has to stand in the reply. */
 function rulePlan(biz: Business): Plan | undefined {
   const { q, open, ctx, named, route, words, isNamed, authorities } = biz;
@@ -181,14 +194,17 @@ function rulePlan(biz: Business): Plan | undefined {
   const others = q.tokens.flatMap(({ index, text }) =>
     rest.has(index) || smallWords.has(text) ? [] : conceptAt(index),
   );
+  const asked = [...rest.values()];
+  const isLength = asked.includes(conceptOf('valid'));
   const all = search(
     ctx.data,
-    [...rest.values()],
+    asked,
     route ? [route] : named.map((item) => item.route),
     names,
     others,
   ).filter(
-    ({ text, isCondition, passage: { authority } }) =>
+    ({ text, best, isCondition, passage: { authority, part } }) =>
+      (!isLength || lastsLong(asked, `${part} ${authority}`, best)) &&
       // "The fire service will not accept the site" is a reason not to start, and no fact that
       // "will the fire service accept my site" asks for.
       (!isCondition || !has(q, asksForFact)) &&

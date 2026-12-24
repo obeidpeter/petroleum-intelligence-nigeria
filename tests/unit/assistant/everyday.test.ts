@@ -62,6 +62,8 @@ test('what people say of themselves is left aside, and what limits the question 
     how much crude did our refineries get in May 2026 => answer: {crude-to-refineries 2026-05}
     crude production minus what the refineries took in May 2026 => answer: Crude oil minus crude to refineries, May 2026
     how much gas is remaining in our cylinder => not_covered: !retail
+    We have a jetty. What does the permit cost? => not_covered
+    I have a depot. What is condensate? => answer: Condensate
     hello sir, how much diesel was imported in May 2026 => answer: {diesel-imports 2026-05}
     our editor wants the crude figure for May 2026 => answer: {crude 2026-05}
     I live in Delta State. How much oil does it produce? => not_covered

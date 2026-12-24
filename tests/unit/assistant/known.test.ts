@@ -52,6 +52,20 @@ test('rules for stations are found in everyday words', () => {
   `);
 });
 
+test('how long a licence lasts is told by a sentence about that licence', () => {
+  checkReplies(`
+    how long is a refinery licence valid => answer: ends on 31 December
+    when does the permit for a jetty expire => answer: ends on 31 December
+    We own a depot. How long is the licence good for? => answer: ends on 31 December
+    how long does a payment to NUPRC for a permit stay valid => answer: 12 months
+    how long does the NMDPRA service permit last => answer: one year
+    how long does a mining lease last => answer: ~20 years
+    how long does a marginal field licence last => not_covered
+    how long does it take to get a depot licence => not_covered
+    how long is a depot licence to construct valid => not_covered
+  `);
+});
+
 test('what stands in one sentence of a fee note is found', () => {
   checkReplies(`
     What does NMDPRA take for a site audit? => answer|not_covered: ~₦40,000

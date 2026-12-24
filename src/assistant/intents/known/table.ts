@@ -193,6 +193,17 @@ export const known: readonly Known[] = [
       'Midstream and downstream work each need a company of their own, unless NMDPRA approves one for both',
   },
   {
+    at: 'guide/pia-midstream-downstream-licences',
+    says: ['A licence ends on 31 December', 'An application to renew is due'],
+    ask: [
+      'licen[cs]es?|permits?',
+      'how long|how many (years|months)|when|which (day|date)',
+      'last|valid|ends?|expires?|run out|good for',
+      '(?<!oil |gas )(depots?|refiner(y|ies)|jett(y|ies)|storage terminals?|gas plants?|blending plants?|processing plants?|nmdpra)',
+    ],
+    not: 'service permit|m?d?ogisp|construct\\w*|establish|build|take|get|issue|lpg|payments?|pay|paid|fees?|trucks?|driver|tankers?',
+  },
+  {
     at: 'route/filling-station',
     says: [
       'A licence to establish does not allow building',

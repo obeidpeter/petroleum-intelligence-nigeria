@@ -47,6 +47,9 @@ const small = 'one|two|three|four|five|six|seven|eight|nine|ten|twelve';
 const asksHowLong = new RegExp(
   `\\b(\\d+|${small}|once|every)( [a-z]+)? (hour|day|week|month|year|quarter)s?\\b`,
 );
+/** "Up to one year in prison" is not how long a permit lasts. */
+const tellsHowLong =
+  /(?=.*\b(years?|months?|weeks?|days?|december)\b).*\b(lasts?|valid|validity|periods?|ends?|expires?|renew(ed|al)?|terms?)\b/i;
 const asksWhen = new RegExp(
   `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
 );
@@ -77,6 +80,7 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   ],
   [/\bwhen (is|are|can|may) .*\b(not|no)\b/, /\b(unless|except)\b/],
   [/\bdays (left|until|till|to|before|remaining)\b/, isAhead],
+  [/\bhow long\b.*\b(last|lasts|valid)$/, tellsHowLong],
   [
     /\bhow (long|soon|often|early|late|far)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
     asksHowLong,
@@ -428,7 +432,11 @@ export function search(
   const isCost = demand === amounts && !/\b(penalt|fine|punish)/.test(spoken);
   /** An event has its date in a field and not in its text. */
   const isDated =
-    demand === asksWhen || demand === asksHowLong || demand === dayInText || demand === isAhead;
+    demand === asksWhen ||
+    demand === asksHowLong ||
+    demand === tellsHowLong ||
+    demand === dayInText ||
+    demand === isAhead;
   const names = new Set(
     spansOf(q, 'entity').flatMap(({ value }) => [
       ...value.ids.map((id) => `${value.kind}/${id}`),

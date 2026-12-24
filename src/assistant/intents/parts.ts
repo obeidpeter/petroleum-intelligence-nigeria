@@ -99,6 +99,10 @@ function lastQuestion(q: TaggedQuestion): readonly [Token[], Token[]] | undefine
     : undefined;
 }
 
+/** After "I have a jetty", a question with one of these is about the jetty. */
+const ofBusiness =
+  /^(licen[cs]es?|permits?|approvals?|fees?|lev(y|ies)|certificates?|registration|renew(al)?|requirements?|documents?|penalt(y|ies)|fines?|rules?|inspections?|insurance|tax(es)?)$/;
+
 /**
  * "Fuel is scarce here. How many days of petrol are in stock?" as what is said and what is asked.
  * Undefined when the question leans on what was said, or that could narrow it down.
@@ -133,7 +137,10 @@ export function afterStatement(
     ? {
         said: surfaceIn(q, before),
         question: surfaceIn(q, last),
-        isOnBusiness: spans.some(({ type, value }) => type === 'entity' && value.kind === 'route'),
+        isOnBusiness:
+          spans.some(({ type, value }) => type === 'entity' && value.kind === 'route') ||
+          (hasWord(last, ofBusiness) &&
+            spans.some(({ type }) => type === 'entity' || type === 'topic')),
       }
     : undefined;
 }
