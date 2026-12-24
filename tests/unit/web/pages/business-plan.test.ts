@@ -7,6 +7,7 @@ import { root } from '../../../../scripts/lib/bundle.ts';
 import { loadData } from '../../../../src/data/load.ts';
 import { addUp, findFee, partnerOf, startOptions } from '../../../../src/shared/costs.ts';
 import {
+  assumptionsOf,
   planOf,
   type Line,
   type Plan,
@@ -150,8 +151,12 @@ test('of every fee it is said whether it comes back every year', () => {
     const paidAgain = later.again.map(({ line }) => line);
     const said = [...later.yearly, ...paidAgain, ...later.open].map(({ id }) => id);
     isOnce(said, where);
-    for (const { id, amount } of law)
+    for (const { id, amount, fee } of law) {
       if (amount?.high !== 0) assert.ok(said.includes(id), `${where} ${id}`);
+      // A company is registered once. A question about that would only cost the reader time.
+      if (fee?.table.startsWith('cac-'))
+        assert.ok(!later.open.some((line) => line.id === id), `${where} ${id}`);
+    }
     assert.deepEqual(later.totals, addUp(later.yearly), where);
     const rowOf = ({ fee }: Line) => fee && findFee(fees, fee);
     for (const line of [...later.yearly, ...later.optional]) {
@@ -185,6 +190,27 @@ test('a later year has the fee for a renewal, for as many steps of storage as th
     ['second-13-3b-t1', undefined, 100_000],
     ['second-13-3b-t2', 2, 10_000],
   ]);
+});
+
+test('a sum names the sizes that it was worked out for', () => {
+  const says = (label: string) => assumptionsOf([{ label }]);
+  assert.deepEqual(says('Registering a private company with share capital up to ₦1,000,000'), [
+    'share capital up to ₦1,000,000',
+  ]);
+  assert.deepEqual(says('Calibration authorisation for two storage tanks'), ['two storage tanks']);
+  assert.deepEqual(says('Further storage, example of 60,000 litres in all'), [
+    '60,000 litres in all',
+  ]);
+  assert.deepEqual(says('Licence to operate for two years'), []);
+  assert.deepEqual(says('Company name reservation'), []);
+  // Every example in the records is named.
+  forEveryPlan(({ law }, _, where) => {
+    const said = assumptionsOf(law).join(' ');
+    for (const { label } of law) {
+      const [, example] = label.split('example of ');
+      if (example) assert.ok(said.includes(example), where);
+    }
+  });
 });
 
 test('a licence for two years costs half of it in each later year', () => {

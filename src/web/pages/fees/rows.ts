@@ -1,30 +1,30 @@
-// Every row of the fee tables as the page shows it, with the words and amounts it is found by.
-import {
-  addUp,
-  costAmount,
-  findFee,
-  partnerOf,
-  sameFee,
-  type Amount,
-  type FeeName,
-} from '../../../shared/costs.ts';
-import { formatMoneyRange } from '../../../shared/format.ts';
+// Every fee as the page shows it, with the words and amounts it is found by. A schedule prints the
+// processing or service charge of a fee as a row of its own. Here it stands with the fee.
+import { findFee, partnerOf, sameFee, type Amount } from '../../../shared/costs.ts';
+import { formatMoney } from '../../../shared/format.ts';
 import { oncePer } from '../../../shared/once.ts';
-import { upperFirst } from '../../../shared/words.ts';
-import { feePlace } from '../../lib/fees.ts';
+import { everydayWords } from '../../lib/everyday-words.ts';
+import { feePlace, printedBeside, toWords, writeRate } from '../../lib/fees.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
-import { toWords } from './matching.ts';
+import type { Payer } from './matching.ts';
 
 type FeeTable = RecordOf<'fees'>;
 type FeeRow = FeeTable['rows'][number];
 
-export interface Fee {
-  /** The id of the row on the page. */
+interface Price {
+  /** Where a link leads that names this row of the schedule. */
   place: string;
-  item: string;
   amount: Amount | undefined;
-  /** The words of the schedule, when they say more than the amount. */
+  /** "for each 2,500 litres", when the amount is a rate. */
+  rate?: string;
+  /** What the schedule prints beside the amount, when it says more. */
   printed?: string;
+}
+
+export interface Fee extends Price {
+  item: string;
+  /** The processing or service charge that is paid with it: "processing fee". */
+  charge?: Price & { what: string };
   /** Where it stands in the document, as the record writes it. */
   locator: string;
   /** What to know about it, a sentence each. */
@@ -56,7 +56,8 @@ interface Listed {
   group: string;
   fee: Fee;
   words: ReadonlySet<string>;
-  payers: readonly string[];
+  payers: readonly Payer[];
+  others: readonly string[];
 }
 
 /** "NMDPRA" for "Nigerian Midstream and ... Regulatory Authority (NMDPRA)". */
@@ -71,9 +72,15 @@ export const authoritiesOf = oncePer((site: Site): readonly string[] => {
   return [...counts].sort((a, b) => b[1] - a[1]).map(([authority]) => authority);
 });
 
-/** Every row, in the order of the page: by authority, then as the schedules have them. */
+/** Every fee, in the order of the page: by authority, then as the schedules have them. */
 export const feesOf = oncePer((site: Site): readonly Listed[] => {
   const payers = payersOf(site);
+  const names = new Map(
+    site.routes.map(({ id, name, aliases }): [string, Payer] => [
+      `business/${id}`,
+      { name, others: [...aliases, ...(everydayWords[`business/${id}`] ?? [])] },
+    ]),
+  );
   const order = authoritiesOf(site);
   return [...site.fees]
     .sort(
@@ -81,25 +88,45 @@ export const feesOf = oncePer((site: Site): readonly Listed[] => {
         order.indexOf(a.authority) - order.indexOf(b.authority) || b.rows.length - a.rows.length,
     )
     .flatMap((schedule) =>
-      schedule.rows.map((row) => {
-        const place = feePlace({ table: schedule.id, row: row.id });
-        const fee = toFee(site, schedule, row, payers.get(place) ?? []);
-        const { item, group, printed, locator, per = '' } = row;
-        const texts = [item, group, printed, locator, per, schedule.title, schedule.authority];
+      schedule.rows.flatMap((row) => {
+        const charge = chargeOf(schedule, row, site);
+        if (charge === 'is-one') return [];
+        const rows = [row, ...(charge ? [charge] : [])];
+        const businesses = new Map(
+          rows
+            .flatMap(({ id }) => payers.get(feePlace({ table: schedule.id, row: id })) ?? [])
+            .map((business) => [business.to, business]),
+        );
+        const fee = toFee(site, schedule, row, charge, [...businesses.values()]);
+        const texts = rows.flatMap(({ item, group, printed, locator, per = '', amount }) => [
+          ...[item, group, printed, locator, per],
+          amount === null ? '' : String(amount),
+        ]);
         return {
           schedule,
-          group,
+          group: row.group,
           fee,
           words: new Set(
-            toWords(
-              [...texts, ...fee.notes, row.amount === null ? '' : String(row.amount)].join(' '),
-            ),
+            toWords([...texts, ...fee.notes, schedule.title, schedule.authority].join(' ')),
           ),
-          payers: fee.businesses.map(({ label }) => label),
+          payers: fee.businesses.flatMap(({ to }) => names.get(to) ?? []),
+          others: everydayWords[`fees/${schedule.id}`] ?? [],
         };
       }),
     );
 });
+
+/** The charge that is paid with a row, or the news that the row is such a charge itself. */
+function chargeOf(
+  { id: table, rows }: FeeTable,
+  { id: row }: FeeRow,
+  { fees }: Site,
+): FeeRow | 'is-one' | undefined {
+  const partner = partnerOf({ table, row }, fees);
+  // The id of the charge is the longer one of the two.
+  if (partner && partner.row.length < row.length) return 'is-one';
+  return rows.find(({ id }) => id === partner?.row);
+}
 
 /** The same rows by their schedule and its parts. */
 export function toSchedules(fees: readonly Listed[]): Schedule[] {
@@ -125,56 +152,52 @@ function toFee(
   { fees }: Site,
   schedule: FeeTable,
   row: FeeRow,
+  charge: FeeRow | undefined,
   businesses: Fee['businesses'],
 ): Fee {
-  const { id, item, printed, locator, note, everyYear, again } = row;
-  const name = { table: schedule.id, row: id };
-  const together = togetherWith(name, fees);
+  const { item, locator, note, everyYear, again } = row;
+  const what = charge && (/, ([^,]+)$/.exec(charge.item)?.[1] ?? 'charge');
+  const isTold = (words: string) => note?.includes(words) ?? false;
   return {
-    place: feePlace(name),
+    ...toPrice(schedule, row),
     item,
-    amount: amountOf(name, fees),
-    ...(saysMore(printed) ? { printed } : {}),
     locator,
+    ...(charge ? { charge: { ...toPrice(schedule, charge), what: what ?? '' } } : {}),
     notes: [
       ...(note ? [note] : []),
-      ...(together ? [together] : []),
-      ...(everyYear === 'same-fee' && !note?.includes('every year')
-        ? ['Comes back every year.']
-        : []),
+      ...(charge?.note && !isTold(charge.note) ? [charge.note] : []),
+      ...(charge ? sumOf(row, charge, what ?? '') : []),
+      ...(everyYear === 'same-fee' && !isTold('every year') ? ['Comes back every year.'] : []),
       ...(typeof everyYear === 'object'
         ? [`Later years have a fee of their own: ${findFee(fees, everyYear)?.item}.`]
         : []),
       ...(again ? [again] : []),
+      // Mostly in the same words as the fee.
+      ...(charge?.again && !again?.includes(charge.again) ? [charge.again] : []),
     ],
     businesses,
   };
 }
 
-const amountOf = (fee: FeeName, fees: Site['fees']) =>
-  costAmount({ id: fee.row, label: fee.row, basis: 'statutory', fee }, fees);
-
-/** "NGN 250,000" is only the amount. "NGN 10,000 per tank" says what it is for as well. */
-const saysMore = (printed: string) => !/^(NGN|USD|₦|N)?\s*\d[\d,.]*$/.test(printed);
-
-/** What a fee comes to with the processing or service charge that is paid with it. */
-function togetherWith(fee: FeeName, fees: Site['fees']): string | undefined {
-  const charge = partnerOf(fee, fees);
-  // Each pair is told once, beside the fee. The id of the charge is the longer one.
-  if (!charge || charge.row.length < fee.row.length) return undefined;
-  const [own, other] = [fee, charge].map((name) => findFee(fees, name));
-  if (!own || !other) return undefined;
-  const what = /, ([^,]+)$/.exec(other.item)?.[1] ?? 'charge';
-  const amounts = [fee, charge].map((name) => amountOf(name, fees));
-  const [sum, ...more] = addUp(amounts.flatMap((amount) => (amount ? { amount } : [])));
-  // A rate can only be added once the reader knows how much there is of it.
-  const isSum = sum && !more.length && [own, other].every(({ per }) => per === undefined);
-  return isSum
-    ? `With the ${what} it comes to ${formatMoneyRange(sum)}.`
-    : `${upperFirst(startsWithVowel(what) ? 'an' : 'a')} ${what} is paid with it.`;
+function toPrice({ id: table }: FeeTable, row: FeeRow): Price {
+  const { id, amount, currency, per } = row;
+  const printed = printedBeside(row);
+  return {
+    place: feePlace({ table, row: id }),
+    amount: amount === null ? undefined : { currency, low: amount, high: amount },
+    ...(per ? { rate: writeRate(per) } : {}),
+    ...(printed ? { printed } : {}),
+  };
 }
 
-const startsWithVowel = (word: string) => /^[aeiou]/i.test(word);
+/** What both come to. A rate can only be added once the reader knows how much there is of it. */
+function sumOf(row: FeeRow, charge: FeeRow, what: string): string[] {
+  const isRate = ({ per }: FeeRow) => per !== undefined && writeRate(per) !== writeRate('year');
+  if (row.per !== charge.per || isRate(row) || row.currency !== charge.currency) return [];
+  if (row.amount === null || charge.amount === null) return [];
+  const sum = formatMoney(row.amount + charge.amount, row.currency);
+  return [`With the ${what} it comes to ${sum}${row.per ? ' a year' : ''}.`];
+}
 
 /**
  * The businesses that pay each row, by its place on the page: at the start, or in each later year

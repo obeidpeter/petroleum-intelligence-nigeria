@@ -4,20 +4,25 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { startOptions, type Picked } from '../../../../src/shared/costs.ts';
 import { formatMoneyRange } from '../../../../src/shared/format.ts';
+import { linkAddress } from '../../../../src/shared/links.ts';
 import { planOf, type Plan, type Route } from '../../../../src/web/pages/business/plan.ts';
+import { yearlyRate } from '../../../../src/web/pages/business/unconfirmed.ts';
 import { tasksOf } from '../../../../src/web/pages/business/tasks.ts';
 import { openSite, origin, type Element, type Page } from '../site.ts';
 import { everyPick } from './picks.ts';
 
 const site = await openSite();
-const { routes, fees, calendar } = site.data;
+const { routes, fees, calendar, glossary } = site.data;
 
 /** Text without spaces: the page parts long texts of a record into paragraphs. */
 const letters = (text: string) => text.replace(/\s+/g, '');
 
-/** What a reader sees without opening anything. Only the longer lists of terms may be closed. */
+/**
+ * What a reader sees without opening anything. Only the longer lists of terms may be closed, and on
+ * a phone the help of a choice.
+ */
 function visibleText(page: Page, selector = 'main'): string {
-  assert.equal(page.all('main details:not(#terms details)').length, 0);
+  assert.equal(page.all('main details:not(#terms details, .business-choice details)').length, 0);
   return letters(page.text(selector));
 }
 
@@ -98,22 +103,30 @@ test('the steps, the sums and the texts follow every choice together', async () 
       const step = page.one(`.steps > [id="${permit.id}"]`);
       assert.ok(letters(page.text(step)).includes(letters(permit.text)), permit.id);
       if (permit.validity) assert.ok(page.text(step).includes(permit.validity), permit.id);
-      const amounts = texts(page, '.steps-fee .amount', step);
+      const amounts = texts(page, '.steps-fee .amount, .steps-elsewhere', step);
       assert.equal(amounts.length, Math.max(1, lines.length), `${address} ${permit.id}`);
       lines.forEach(({ amount }, index) => {
         if (amount) assert.equal(amounts[index], formatMoneyRange(amount));
       });
-      if (!lines.length) assert.deepEqual(amounts, ['No fee found']);
+      if (lines.length) continue;
+      const other = permit.link?.startsWith('business/') && linkAddress(permit.link);
+      const link = page.all('.steps-elsewhere a', step)[0]?.attribs['href'];
+      assert.equal(link ?? false, other ?? false, `${address} ${permit.id}`);
+      const isTraining = /centre sets the course fee/.test(permit.text);
+      if (!other)
+        assert.deepEqual(amounts, [isTraining ? 'Set by the training centre' : 'No fee found']);
     }
 
     const [law] = page.all('#first-year .cost-table');
     assert.ok(law);
     const rows = page.all('tr:has(> td)', law);
     const totals = plan.lawTotals.map(formatMoneyRange);
-    const lines = [...plan.law, undefined, ...plan.optional];
+    const unconfirmed = page.all('#first-year a[href^="/glossary/"]').length ? [null] : [];
+    const lines = [...plan.law, undefined, ...unconfirmed, ...plan.optional];
     assert.equal(rows.length, lines.length, address);
     rows.forEach((row, index) => {
       const line = lines[index];
+      if (line === null) return;
       const amount = page.text(page.one('td.num', row));
       if (!line) {
         assert.deepEqual(amount, totals.join('and '), address);
@@ -179,10 +192,10 @@ test('every cost to be quoted has a field, says whom to ask, and is missing from
 });
 
 test('of every fee the page says whether it comes back every year', async () => {
-  await onEveryPlan((page, { later }, _, address) => {
+  await onEveryPlan((page, { later, steps }, _, address) => {
     const shown = visibleText(page, '#later-years');
     const again = later.again.map(({ line }) => line);
-    for (const { label } of [...later.yearly, ...again, ...later.optional, ...later.open])
+    for (const { label } of [...later.yearly, ...again, ...later.optional])
       assert.ok(shown.includes(letters(label)), `${address} ${label}`);
     // The words of the documents stand once, however many fees they are about.
     const said = texts(page, '#later-years .business-again li');
@@ -193,8 +206,15 @@ test('of every fee the page says whether it comes back every year', async () => 
         `${address} ${line.id}`,
       );
     assert.equal(said.length, new Set(later.again.map(({ text }) => text)).size, address);
+    // The rest is a question, unless the permit itself says how long it holds.
+    const asked = later.open.filter(({ id, label }) => {
+      const step = steps.find(({ lines }) => lines.some((line) => line.id === id));
+      const { validity } = step?.permit ?? {};
+      assert.ok(shown.includes(letters(validity ?? label)), `${address} ${label}`);
+      return !validity;
+    });
     const asks = page.all('#later-years .business-open li').length;
-    assert.equal(asks, later.open.length, address);
+    assert.equal(asks, asked.length, address);
     if (asks) assert.match(shown, /Askwhetherthesecomebackeveryyear/);
     const [sum] = page.all('#later-years .cost-table-sum');
     assert.equal(sum !== undefined, later.yearly.length > 0, address);
@@ -294,11 +314,12 @@ test('the dates of a route stand in their order, each once', async () => {
   for (const { id, dates = [] } of routes) {
     const page = await site.open(`/business/${id}`);
     const shown = page.all('#dates .dated-list > li').map(({ attribs }) => attribs['id']);
-    assert.deepEqual([...shown].sort(), [...dates].sort());
+    const renewals = shown.filter((other) => other?.startsWith('renew-'));
+    assert.deepEqual([...shown].sort(), [...dates, ...renewals].sort());
     const fixed = calendar.filter((event) => dates.includes(event.id) && !event.date);
     // One that only a rule sets has no place among the days.
     const days = texts(page, '#dates .dated-list-away').length;
-    assert.ok(days >= shown.length - fixed.length);
+    assert.ok(days >= shown.length - fixed.length - renewals.length);
   }
 });
 
@@ -316,9 +337,41 @@ test('the licences at the top lead to their steps', async () => {
 test('the page says at its top that it is no advice, who decides and when it was reviewed', async () => {
   for (const { id, permits } of routes) {
     const page = await site.open(`/business/${id}`);
-    const about = page.text('.top .side');
+    const about = page.text('.business-answer .side');
     assert.match(about, /General information, not legal advice\. .+ which licence fits a plan\./);
     assert.match(about, /Reviewed \d/);
     assert.ok(permits.some(({ main, authority }) => main && about.includes(authority)));
   }
+});
+
+// ---------- The remediation fund ----------
+
+test('a payment that the law asks for and nobody has confirmed stands beside every sum', async () => {
+  const fund = 'nmdpra-remediation-fund-contribution';
+  const term = glossary.find(({ id }) => id === 'environmental-remediation-fund');
+  assert.ok(term);
+  const year = yearlyRate(term.definition);
+  assert.ok(year, 'the glossary no longer says what a day costs');
+  const amount = formatMoneyRange(year);
+  const inNote = /US\$([\d,]+) to US\$([\d,]+) a year/;
+  let count = 0;
+  await onEveryPlan((page, plan, route, address) => {
+    const hasLicence = plan.main.some(({ title }) => /\blicen[cs]e/i.test(title));
+    const [shown] = page.all('.business-left-out');
+    if (!route.dates?.includes(fund) || !hasLicence) {
+      assert.equal(shown, undefined, address);
+      return;
+    }
+    count += 1;
+    assert.ok(shown, address);
+    assert.match(page.text(shown), /Not in the sum: .+ has not confirmed whether NMDPRA/);
+    for (const part of ['.business-left-out', '#first-year', '#later-years'])
+      assert.ok(page.text(part).includes(amount), `${address} ${part}`);
+    // The sums themselves stay without it.
+    assert.deepEqual(texts(page, '.business-total'), plan.lawTotals.map(formatMoneyRange));
+    // A record that works out the same payment comes to the same amount.
+    const own = inNote.exec(route.costNote);
+    if (own) assert.equal(amount, `US$${own[1]} to US$${own[2]}`, address);
+  });
+  assert.ok(count > 5);
 });

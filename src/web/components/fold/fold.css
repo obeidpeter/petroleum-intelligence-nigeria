@@ -38,6 +38,21 @@
     padding-top: 0;
   }
 }
+@supports selector(::details-content) {
+  @media (min-width: 45em) {
+    .fold-phone-closed > .fold-summary {
+      display: none;
+    }
+    .fold-phone-closed > .fold-content {
+      padding-top: 0;
+    }
+    .fold-phone-closed::details-content {
+      display: block;
+      height: auto;
+      content-visibility: visible;
+    }
+  }
+}
 @media print {
   .fold-summary::before {
     display: none;

@@ -93,7 +93,8 @@ export const LiveForm = ({
       <Button type="submit" data-without-script>
         {texts[purpose].button}
       </Button>
-      <p role="status" data-live-part="count">
+      {/* The page of a choice begins with its result, so there it is only read out. */}
+      <p role="status" class={purpose === 'choices' ? 'sr' : undefined} data-live-part="count">
         {count}
       </p>
       <span data-live-part="clear">

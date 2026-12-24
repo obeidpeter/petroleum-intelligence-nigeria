@@ -24,9 +24,12 @@ export class Refusal extends Error {
   }
 }
 
-/** Folders that only programs ask for, also when the address is written a little wrong. */
-export const isMachineFolder = (path: string): boolean =>
-  /^\/+(?:api|data|assets|\.well-known)(?:\/|%2f|$)/i.test(path);
+/**
+ * True for addresses that only programs ask for, also when they are written a little wrong. Below
+ * /assets there are scripts and styles, which end like a file, and the pages of the facilities.
+ */
+export const isForPrograms = (path: string): boolean =>
+  /^\/+(?:api|data|\.well-known)(?:\/|%2f|$)|^\/+assets(?:\/|%2f).*\.\w+$/i.test(path);
 
 /** True when a browser opens the address for a person. Safari says so in Accept only, up to 16.3. */
 export const isOpened = (request: Request): boolean =>
@@ -41,7 +44,7 @@ export function failure(
   headers: Record<string, string> = {},
 ): Response {
   const { message, requestId } = problem;
-  if (isOpened(request) && !isMachineFolder(url.pathname))
+  if (isOpened(request) && !isForPrograms(url.pathname))
     try {
       const page = pages.renderProblem(url, data, now(), { files: client }, problem);
       return html(page, status, headers);

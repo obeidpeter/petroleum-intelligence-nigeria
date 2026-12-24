@@ -1,6 +1,13 @@
-import { formatCount, formatDate, formatList, formatLocator } from '../../../shared/format.ts';
+import {
+  formatCount,
+  formatDate,
+  formatList,
+  formatLocator,
+  formatMoneyRange,
+} from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { upperFirst } from '../../../shared/words.ts';
+import { Amount } from '../../components/amount/amount.tsx';
 import { LinkButton } from '../../components/button/button.tsx';
 import { CostTable, type CostRow } from '../../components/cost-table/cost-table.tsx';
 import { Facts } from '../../components/facts/facts.tsx';
@@ -37,6 +44,8 @@ export interface FeesProps {
   notices: readonly QueryNotice[];
   /** The words that were looked for, when a spelling mistake was corrected. */
   readAs: string | undefined;
+  /** The businesses that somebody meant with another name for them. */
+  meant: readonly { to: string; label: string }[];
   /** How many fees there are now, and without the filters. */
   count: number;
   total: number;
@@ -144,14 +153,45 @@ export function FeesPage(props: FeesProps) {
 
 /** What the filters change. */
 function Results(props: FeesProps) {
-  const { q, readAs, schedules, businesses } = props;
+  const { q, readAs, meant, schedules, businesses } = props;
   if (!schedules.length) return <NothingFound {...props} />;
   return (
     <>
-      {readAs && (
+      {(readAs || meant.length > 0) && (
         <p class="fees-hint">
-          No fee has “{q}”. These are for “{readAs}”.
+          {readAs && (
+            <>
+              No fee has “{q}”. These are for “{readAs}”.{' '}
+            </>
+          )}
+          {meant.length > 0 && (
+            <>
+              Every fee is here for:{' '}
+              {meant.map(({ to, label }, index) => (
+                <>
+                  {index > 0 && ', '}
+                  <SiteLink to={to}>{label}</SiteLink>
+                </>
+              ))}
+              .
+            </>
+          )}
         </p>
+      )}
+      {schedules.length > 1 && (
+        <nav class="fees-schedules" aria-label="Schedules">
+          <ul role="list">
+            {schedules.map(({ id, title, authority, groups }) => (
+              <li key={id}>
+                <JumpLink to={id}>{shorten(title)}</JumpLink>{' '}
+                <small>
+                  {!shorten(title).includes(authority.name) && `${authority.name}, `}
+                  {countIn(groups)}
+                </small>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
       {schedules.map((schedule) => (
         <ScheduleSection {...schedule} all={businesses} key={schedule.id} />
@@ -159,6 +199,12 @@ function Results(props: FeesProps) {
     </>
   );
 }
+
+/** "Midstream and Downstream Petroleum Fees Regulations", without the year and the number. */
+const shorten = (title: string) => title.split(/[,:(]/)[0]?.trim() ?? title;
+
+const countIn = (groups: Schedule['groups']) =>
+  groups.reduce((sum, { fees }) => sum + fees.length, 0);
 
 const NothingFound = ({
   q,
@@ -207,7 +253,7 @@ const ScheduleSection = ({
   retrievedOn,
   all,
 }: ShownSchedule & { all: number }) => {
-  const count = groups.reduce((sum, { fees }) => sum + fees.length, 0);
+  const count = countIn(groups);
   const { name, full, to } = authority;
   return (
     <Section
@@ -274,28 +320,44 @@ function placeIn(title: string, locator: string): string {
   return upperFirst(locator.startsWith(table) ? locator.slice(table.length) : locator);
 }
 
-const toRow = (
-  { place, item, amount, printed, locator, notes, businesses }: Fee,
-  all: number,
-  showsPlace: boolean,
-): CostRow => ({
-  id: place,
-  label: <JumpLink to={place}>{item}</JumpLink>,
-  note: [showsPlace && `${upperFirst(formatLocator(locator))}.`, ...notes]
-    .filter(Boolean)
-    .join(' '),
+const toRow = (fee: Fee, all: number, showsPlace: boolean): CostRow => {
+  const { place, item, locator, notes, businesses } = fee;
+  const where = showsPlace && `${upperFirst(formatLocator(locator))}.`;
+  return {
+    id: place,
+    label: <JumpLink to={place}>{item}</JumpLink>,
+    note: [where, ...notes].filter(Boolean).join(' '),
+    amount: { field: <Price {...fee} /> },
+    source: businesses.length > 0 && (
+      <div class="fees-payers">
+        {/* A phone does not show the heads of the columns. */}
+        <span class="fees-payers-label">Paid by</span>
+        <Payers businesses={businesses} all={all} />
+      </div>
+    ),
+  };
+};
+
+/** "US$1 for each 2,500 litres", with what else the schedule prints and the charge below it. */
+const Price = ({ amount, rate, printed, charge }: Fee) => {
   // "No Fees" is what the schedule says, and it is clearer than a zero.
-  amount:
-    amount?.high === 0 ? { field: <span class="amount">{printed}</span> } : (amount ?? 'depends'),
-  per: amount?.high === 0 ? undefined : printed,
-  source: businesses.length > 0 && (
-    <div class="fees-payers">
-      {/* A phone does not show the heads of the columns. */}
-      <span class="fees-payers-label">Paid by</span>
-      <Payers businesses={businesses} all={all} />
-    </div>
-  ),
-});
+  if (amount?.high === 0) return <span class="amount">{printed}</span>;
+  return (
+    <>
+      <Amount amount={amount ?? 'depends'} />
+      {amount && rate && ` ${rate}`}
+      {printed && <small>{printed}</small>}
+      {charge && (
+        <small id={charge.place}>
+          {'and '}
+          <b>{charge.amount ? formatMoneyRange(charge.amount) : charge.printed}</b>
+          {charge.rate && ` ${charge.rate}`}, {charge.what}
+          {charge.amount && charge.printed && <>, printed as “{charge.printed}”</>}
+        </small>
+      )}
+    </>
+  );
+};
 
 /** More names than this would make a row higher than its neighbours. */
 const mostNames = 3;

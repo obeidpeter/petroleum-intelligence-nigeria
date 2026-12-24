@@ -14,6 +14,8 @@ interface Props<Name extends keyof Islands> {
   props: ComponentProps<Islands[Name]>;
   /** "visible" waits until the reader comes near. Use it for everything below the first screen. */
   when: 'now' | 'visible';
+  /** The start of a "#" in the address that this part reads. With it the part starts at once. */
+  reads?: `#${string}`;
   class?: string;
 }
 
@@ -22,7 +24,13 @@ interface Props<Name extends keyof Islands> {
  * src/web/client/islands.ts finds it, loads its script and draws it again with the same props.
  * docs/architecture.md has the rules for such parts. An island is not used inside another one.
  */
-export function Island<Name extends keyof Islands>({ of, props, when, ...look }: Props<Name>) {
+export function Island<Name extends keyof Islands>({
+  of,
+  props,
+  when,
+  reads,
+  ...look
+}: Props<Name>) {
   const name = String(of);
   const Part = (islands as unknown as Record<string, ComponentType<object> | undefined>)[name];
   const scripts = useContext(IslandScripts)[name] ?? [];
@@ -30,7 +38,7 @@ export function Island<Name extends keyof Islands>({ of, props, when, ...look }:
   const given = props as object;
   return (
     <>
-      <div {...look} data-island={name} data-when={when}>
+      <div {...look} data-island={name} data-when={when} data-reads={reads}>
         <Part {...given} />
       </div>
       {/* eslint-disable-next-line no-restricted-syntax -- toScriptText() escapes the text */}

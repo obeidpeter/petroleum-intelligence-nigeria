@@ -97,7 +97,61 @@ test('the worker is ready within 250 ms and has prepared the first answers', asy
   assert.ok(time('find') < 10, `${time('find')} ms for the first search`);
 });
 
+test('the first answer of each type of page after a start takes less than 80 ms', async (t) => {
+  const file = pathToFileURL(join(folder, 'complete/server/index.js')).href;
+  const first = async (address: string) => {
+    const { stdout } = await run(process.execPath, [
+      '--input-type=module',
+      '--eval',
+      firstPage,
+      file,
+      address,
+    ]);
+    return Number(stdout);
+  };
+  const longest = new Map<string, { address: string; size: number }>();
+  for (const { addresses } of real.pages.listPages(real.data))
+    for (const address of addresses) {
+      const pattern = real.pages.findPage(address)?.pattern ?? '';
+      const size = bytes((await real.open(address)).html);
+      if (size > (longest.get(pattern)?.size ?? 0)) longest.set(pattern, { address, size });
+    }
+  const slow: string[] = [];
+  for (const { address } of longest.values()) {
+    const time = await leastOf(5, 80, () => first(address));
+    t.diagnostic(`${address}: ${time.toFixed(0)} ms`);
+    if (time >= 80) slow.push(`${address} takes ${time.toFixed(0)} ms`);
+  }
+  assert.deepEqual(slow, []);
+});
+
+/**
+ * Measures again while the time is above the limit, and gives the least. Other programs on the same
+ * processor make a measurement longer and never shorter, and what is too slow is so every time.
+ */
+async function leastOf(most: number, limit: number, measure: () => Promise<number>) {
+  let least = Infinity;
+  for (let turn = 0; turn < most && least >= limit; turn++)
+    least = Math.min(least, await measure());
+  return least;
+}
+
 const run = promisify(execFile);
+/**
+ * The time of the processor for one page, in a worker that has only answered whether it is there.
+ * Node loads its own parts for requests with that.
+ */
+const firstPage = `
+  const { default: worker } = await import(process.argv[1]);
+  const open = async (path) =>
+    (await worker.fetch(new Request('https://site.example' + path))).arrayBuffer();
+  await open('/healthz');
+  await new Promise((done) => setTimeout(done, 100));
+  const start = process.cpuUsage();
+  await open(process.argv[2]);
+  const { user, system } = process.cpuUsage(start);
+  console.log((user + system) / 1000);
+`;
 /** The time of the processor for the start of a worker, its first page and its first search. */
 const firstAnswers = `
   const time = async (task) => {
@@ -164,6 +218,18 @@ async function processorTime(task: () => Promise<unknown>): Promise<number> {
   return (user + system) / 1000;
 }
 
+/** What an address takes at the median, after a start that does not count. */
+async function typicalTime(site: Site, addresses: readonly string[]): Promise<number> {
+  const times: number[] = [];
+  // Every address once, or a few of them several times.
+  for (let turn = 0; turn < Math.max(40, addresses.length); turn++) {
+    const address = addresses[turn % addresses.length] ?? '';
+    const time = await processorTime(async () => send(await site.fetch(address)));
+    if (turn >= 10) times.push(time);
+  }
+  return median(times);
+}
+
 /** Reads an answer as the host does, which passes the bytes on and makes no text of them again. */
 const send = (response: Response) => response.arrayBuffer();
 
@@ -171,14 +237,7 @@ for (const [name, site] of Object.entries(both))
   test(`a page is written in less than 10 ms at the median with ${name}`, async (t) => {
     const slow: string[] = [];
     for (const [group, addresses] of groupsOf(site)) {
-      const times: number[] = [];
-      // Every address once, or a few of them several times, after a start that does not count.
-      for (let turn = 0; turn < Math.max(40, addresses.length); turn++) {
-        const address = addresses[turn % addresses.length] ?? '';
-        const time = await processorTime(async () => send(await site.fetch(address)));
-        if (turn >= 10) times.push(time);
-      }
-      const time = median(times);
+      const time = await leastOf(4, 10, () => typicalTime(site, addresses));
       t.diagnostic(`${group}: ${time.toFixed(2)} ms`);
       if (time >= 10) slow.push(`${group} takes ${time.toFixed(1)} ms`);
     }
@@ -191,18 +250,25 @@ test('the results of a search keep the limits of a page, however many there are'
   const slow: string[] = [];
   // Words that stand in very many texts, and one that has to be corrected.
   const queries = ['gas', 'oil', 'licence', 'a', 'nigeria', 'gas&kind=place', 'oil&kind=term'];
+  // As long as a question can be, with words that are everywhere and words that are nowhere.
+  const questions = [
+    'which companies own the pipeline between escravos lagos warri and ibadan depot',
+    'how much oil did nigeria produce in october compared with last year november',
+    'zebra umbrella quantum violin teapot marble lantern orchid',
+  ];
   for (const [name, { data }] of Object.entries(both)) {
     const site = await openSite({ extraPages, data });
-    for (const query of [...queries, 'gas&kind=source', 'condesate', 'gas plant in rivers']) {
+    for (const query of [
+      ...queries,
+      ...questions,
+      'gas&kind=source',
+      'condesate',
+      'gas plant in rivers',
+    ]) {
       const address = `/search?q=${query.replaceAll(' ', '+')}`;
       const { html } = await site.open(address);
       assert.ok(bytes(html) < 200 * kilobyte, `${address} takes ${bytes(html)} bytes`);
-      const times: number[] = [];
-      for (let turn = 0; turn < 40; turn++) {
-        const time = await processorTime(async () => send(await site.fetch(address)));
-        if (turn >= 10) times.push(time);
-      }
-      const time = median(times);
+      const time = await leastOf(4, 10, () => typicalTime(site, [address]));
       t.diagnostic(`${address} with ${name}: ${bytes(html)} bytes, ${time.toFixed(2)} ms`);
       if (time >= 10) slow.push(`${address} takes ${time.toFixed(1)} ms with ${name}`);
     }

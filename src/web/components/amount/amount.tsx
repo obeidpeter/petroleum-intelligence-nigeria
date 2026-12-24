@@ -9,6 +9,8 @@ export type NoAmount =
   | 'not-found'
   /** A state or local authority sets it. */
   | 'local'
+  /** Each training centre has its own price. */
+  | 'centre'
   /** The amount depends on something that the note explains. */
   | 'depends';
 
@@ -16,6 +18,7 @@ const words: Record<NoAmount, string> = {
   quote: 'To be quoted',
   'not-found': 'No fee found',
   local: 'Set locally',
+  centre: 'Set by the training centre',
   depends: 'It depends',
 };
 

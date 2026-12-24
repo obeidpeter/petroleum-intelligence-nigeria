@@ -54,8 +54,8 @@
 .live-form-choices .live-form-foot {
   flex: 1 1 100%;
   justify-content: flex-start;
+  min-height: 0;
   row-gap: var(--s1);
-  margin-top: var(--s2);
   font-size: var(--t-note);
 }
 @media (max-width: 44.999em) {

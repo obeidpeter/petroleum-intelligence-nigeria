@@ -3,7 +3,7 @@
 import type { Findings } from '../../shared/rendering.ts';
 import type { SearchEntry } from './page.ts';
 import { resultKinds, type ResultKind } from './result-kinds.ts';
-import { closest, likeness, pairsOf } from './spelling.ts';
+import { closest, makeAlike, type Alike } from './spelling.ts';
 import { firstCharacters } from './text.ts';
 import { simplify, tellingWords } from './words.ts';
 
@@ -51,9 +51,16 @@ interface Wanted {
 
 interface Word {
   text: string;
-  /** True when longer words that begin like it count too, because the reader is still typing. */
-  open: boolean;
+  /** Where each entry has it, in the bits of `where`. */
+  found: Uint8Array;
+  /**
+   * The bits that count for this word. While the reader is still typing it, or when no text has it,
+   * longer words that begin like it count too.
+   */
+  loose: { inNames: number; inAll: number };
 }
+
+const where = { inNames: 1, beginsInNames: 2, inAll: 4, beginsInAll: 8 };
 
 /** Longer questions are cut here, so that nobody can keep the worker busy. */
 const most = { letters: 100, words: 12 };
@@ -89,7 +96,7 @@ export function makeSearch(entries: readonly SearchEntry[]): Search {
     return index;
   };
   /** Made for the first reader who finds nothing. */
-  let pairs: (readonly [name: string, pairs: Set<string>])[] | undefined;
+  let alike: Alike | undefined;
 
   function search(words: string, { kind, most: count = Infinity }: Options = {}): Found {
     const written = readWords(words);
@@ -113,13 +120,8 @@ export function makeSearch(entries: readonly SearchEntry[]): Search {
   }
 
   function similar(words: string, count: number): string[] {
-    const written = pairsOf(readWords(words));
-    pairs ??= [...all.names()].map(([text, name]) => [name, pairsOf(text)] as const);
-    const alike = pairs
-      .map(([name, own]) => ({ name, likeness: likeness(written, own) }))
-      .filter((item) => item.likeness >= 0.45)
-      .sort((a, b) => b.likeness - a.likeness);
-    return alike.slice(0, count).map(({ name }) => name);
+    alike ??= makeAlike(all.names());
+    return alike(readWords(words), count);
   }
 
   return Object.assign(search, { similar });
@@ -128,6 +130,7 @@ export function makeSearch(entries: readonly SearchEntry[]): Search {
 /** Entries that are searched together, with their words and names. */
 interface Index {
   items: readonly Prepared[];
+  shelf: Shelf;
   vocabulary: Vocabulary;
   /** Each name as it is written, by its simple form. Made for the first question that needs it. */
   names: () => ReadonlyMap<string, string>;
@@ -135,10 +138,67 @@ interface Index {
 
 function toIndex(items: readonly Prepared[]): Index {
   let names: ReadonlyMap<string, string> | undefined;
+  const shelf = toShelf(items);
   return {
     items,
-    vocabulary: makeVocabulary(items),
+    shelf,
+    vocabulary: makeVocabulary(items, shelf.text),
     names: () => (names ??= namesOf(items)),
+  };
+}
+
+/** The texts of all entries as one, because a single look through it is fast. */
+interface Shelf {
+  text: string;
+  /** Where the names of each entry end, and where all of its text ends. */
+  ends: readonly { names: number; all: number }[];
+}
+
+function toShelf(items: readonly Prepared[]): Shelf {
+  let end = 0;
+  return {
+    text: items.map(({ inAll }) => inAll).join(''),
+    ends: items.map(({ inNames, inAll }) => {
+      const start = end;
+      end += inAll.length;
+      return { names: start + inNames.length, all: end };
+    }),
+  };
+}
+
+/** Marks every entry that has a word, or a longer one that begins like it. */
+function mark({ text, ends }: Shelf, word: string): Uint8Array {
+  const found = new Uint8Array(ends.length);
+  let entry = 0;
+  // Without the space before it, because nothing is slower to look for than a space.
+  for (let at = text.indexOf(word); at >= 0;) {
+    const isWord = text[at + word.length] === ' ';
+    let next = at + 1;
+    // Two letters begin too many words to say anything.
+    if (text[at - 1] === ' ' && (isWord || word.length > 2)) {
+      while (at >= (ends[entry]?.all ?? Infinity)) entry++;
+      const { names, all } = ends[entry] ?? { names: 0, all: Infinity };
+      const bits = isWord ? where.inAll | where.beginsInAll : where.beginsInAll;
+      // The bits for the names are the ones before those for all texts.
+      found[entry] = (found[entry] ?? 0) | bits | (at < names ? bits >> 2 : 0);
+      // The names stand first, so nothing after the word itself says more.
+      if (isWord) next = all;
+    }
+    at = text.indexOf(word, next);
+  }
+  return found;
+}
+
+/** Finds a word in every entry. */
+function findWord(text: string, isLast: boolean, { shelf }: Index): Word {
+  const found = mark(shelf, text);
+  const isOpen = text.length > 2 && (isLast || !found.some((bits) => bits & where.inAll));
+  return {
+    text,
+    found,
+    loose: isOpen
+      ? { inNames: where.beginsInNames, inAll: where.beginsInAll }
+      : { inNames: where.inNames, inAll: where.inAll },
   };
 }
 
@@ -158,18 +218,16 @@ function namesOf(items: readonly Prepared[]): ReadonlyMap<string, string> {
 }
 
 /** Everything that has these words, the best first. */
-function look(phrase: string, { items, vocabulary }: Index) {
+function look(phrase: string, index: Index) {
+  const { items } = index;
   const written = phrase.split(' ');
   const telling = tellingWords(written);
   const wanted: Wanted = {
     phrase,
     tight: [written.join(''), telling.join('')],
-    words: telling.map((text) => ({
-      text,
-      open: text.length > 2 && (text === written.at(-1) || !vocabulary.has(text)),
-    })),
+    words: telling.map((text) => findWord(text, text === written.at(-1), index)),
   };
-  const found = rankAll(items, (item) => rankOf(item, wanted));
+  const found = rankAll(items, (item, at) => rankOf(item, at, wanted));
   if (!found.some(({ rank }) => rank !== ranks.insideQuestion))
     return { phrase, wanted, partly: true, found: findSome(items, wanted) };
   // Once an entry has the word itself, the longer words in other texts are something else.
@@ -218,12 +276,13 @@ const kinds = Object.keys(resultKinds);
  */
 function rankAll(
   items: readonly Prepared[],
-  rank: (item: Prepared) => number | undefined,
+  rank: (item: Prepared, at: number) => number | undefined,
 ): Ranked[] {
-  const ranked = items.flatMap((item) => {
-    const own = rank(item);
-    return own === undefined ? [] : [{ item, rank: own }];
-  });
+  const ranked: Ranked[] = [];
+  for (const [at, item] of items.entries()) {
+    const own = rank(item, at);
+    if (own !== undefined) ranked.push({ item, rank: own });
+  }
   const length = ({ item }: Ranked) => item.names[0]?.text.length ?? 0;
   return ranked.sort(
     (a, b) =>
@@ -235,8 +294,12 @@ function rankAll(
   );
 }
 
-function rankOf(item: Prepared, { phrase, tight, words }: Wanted): number | undefined {
-  const { entry, names, inNames, inAll } = item;
+function rankOf(
+  { entry, names }: Prepared,
+  at: number,
+  { phrase, tight, words }: Wanted,
+): number | undefined {
+  const has = ({ found }: Word, bit: number) => ((found[at] ?? 0) & bit) !== 0;
   const same = names.findIndex((name) => tight.includes(name.tight));
   if (same >= 0) {
     if (entry.kind === 'Source') return ranks.sameDocument;
@@ -249,7 +312,7 @@ function rankOf(item: Prepared, { phrase, tight, words }: Wanted): number | unde
     return names[0]?.text.startsWith(phrase) ? ranks.nameBeginsLoosely : undefined;
   const begins = names.findIndex(({ text }) => text.startsWith(`${phrase} `));
   if (begins >= 0) return begins ? ranks.aliasBegins : ranks.nameBegins;
-  if (words.every((word) => hasWord(inNames, word))) return ranks.inNames;
+  if (words.every((word) => has(word, where.inNames))) return ranks.inNames;
 
   // "gasfla" begins "gas flaring" while it is typed without its space.
   const [first = ''] = tight;
@@ -258,23 +321,19 @@ function rankOf(item: Prepared, { phrase, tight, words }: Wanted): number | unde
   );
   if (beginsLoosely >= 0) return beginsLoosely ? ranks.aliasBeginsLoosely : ranks.nameBeginsLoosely;
   if (words.length > 1 && isInside(names, phrase, words)) return ranks.insideQuestion;
-  if (words.every((word) => hasLoosely(inNames, word))) return ranks.inNamesLoosely;
+  if (words.every((word) => has(word, word.loose.inNames))) return ranks.inNamesLoosely;
 
-  const share = words.filter((word) => hasLoosely(inNames, word)).length / words.length;
-  if (words.every((word) => hasWord(inAll, word))) return ranks.inTexts - share;
-  if (words.every((word) => hasLoosely(inAll, word))) return ranks.inTextsLoosely - share;
-  return undefined;
+  if (!words.every((word) => has(word, word.loose.inAll))) return undefined;
+  const share = words.filter((word) => has(word, word.loose.inNames)).length / words.length;
+  const isExact = words.every((word) => has(word, where.inAll));
+  return (isExact ? ranks.inTexts : ranks.inTextsLoosely) - share;
 }
-
-const hasWord = (text: string, word: Word) => text.includes(` ${word.text} `);
-const hasLoosely = (text: string, word: Word) =>
-  word.open ? text.includes(` ${word.text}`) : hasWord(text, word);
 
 /** True when the question has a whole name in it, and little beside it. */
 const isInside = (names: Prepared['names'], phrase: string, words: readonly Word[]) =>
   names.some(({ text }) => {
     if (!text.includes(' ') || !` ${phrase} `.includes(` ${text} `)) return false;
-    const covered = words.filter((word) => hasWord(` ${text} `, word)).length;
+    const covered = words.filter((word) => ` ${text} `.includes(` ${word.text} `)).length;
     return covered >= words.length / 2;
   });
 
@@ -285,16 +344,19 @@ const isInside = (names: Prepared['names'], phrase: string, words: readonly Word
 function findSome(items: readonly Prepared[], { phrase, words }: Wanted): Ranked[] {
   if (words.length < 2) return [];
   const weights = words.map((word) => {
-    const count = items.filter(({ inAll }) => hasLoosely(inAll, word)).length;
+    const count = word.found.reduce((sum, bits) => sum + (bits & word.loose.inAll ? 1 : 0), 0);
     return { word, weight: count && Math.log(1 + items.length / count) };
   });
   const total = weights.reduce((sum, { weight }) => sum + weight, 0);
   if (!total) return [];
-  const share = (text: string) =>
-    weights.reduce((sum, { word, weight }) => sum + (hasLoosely(text, word) ? weight : 0), 0) /
-    total;
-  return rankAll(items, ({ names, inNames, inAll }) => {
-    const [named, any] = [share(inNames), share(inAll)];
+  const share = (at: number, part: keyof Word['loose']) =>
+    weights.reduce(
+      (sum, { word: { found, loose }, weight }) =>
+        sum + ((found[at] ?? 0) & loose[part] ? weight : 0),
+      0,
+    ) / total;
+  return rankAll(items, ({ names }, at) => {
+    const [named, any] = [share(at, 'inNames'), share(at, 'inAll')];
     // Below every other rank, so that nothing here counts as a name.
     if (isInside(names, phrase, words)) return 18 - named - any;
     return named >= 0.4 || any >= 0.6 ? 20 - named - any : undefined;
@@ -312,16 +374,15 @@ interface Vocabulary {
 }
 
 /** The words of all entries. A list of them is made only for the first word that is not there. */
-function makeVocabulary(items: readonly Prepared[]): Vocabulary {
-  // The words of the names come first: of two equally close spellings, a name is meant.
-  const text = [...items.map(({ inNames }) => inNames), ...items.map(({ inAll }) => inAll)].join(
-    '',
-  );
+function makeVocabulary(items: readonly Prepared[], text: string): Vocabulary {
   let words: ReadonlySet<string> | undefined;
+  // The words of the names come first: of two equally close spellings, a name is meant.
+  const listWords = () =>
+    new Set([...items.flatMap(({ inNames }) => inNames.split(' ')), ...text.split(' ')]);
   return {
-    has: (word) => text.includes(` ${word} `),
+    has: (word) => words?.has(word) ?? text.includes(` ${word} `),
     hasBeginning: (word) => text.includes(` ${word}`),
-    closest: (word) => closest(word, (words ??= new Set(text.split(' ')))),
+    closest: (word) => closest(word, (words ??= listWords())),
   };
 }
 

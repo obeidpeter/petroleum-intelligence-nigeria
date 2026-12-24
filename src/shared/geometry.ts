@@ -94,6 +94,7 @@ export function cutRing(ring: Line, [minX, minY, maxX, maxY]: Box): Line {
   ];
   return sides.reduce<Line>((line, [axis, limit, keeps]) => {
     const isKept = (point: Point) => (point[axis] - limit) * keeps >= 0;
+    if (line.every(isKept)) return line;
     const cut: Point[] = [];
     let before = line[line.length - 1];
     for (const point of line) {

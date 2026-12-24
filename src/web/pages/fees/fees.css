@@ -2,6 +2,21 @@
 .fees-hint {
   padding-block: var(--s2);
 }
+/* the schedules that the filters leave, above the first of them */
+.fees-schedules ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s5);
+  padding-bottom: var(--s4);
+}
+.fees-schedules a {
+  display: inline-block;
+  padding-block: 4px;
+}
+.fees-schedules small {
+  color: var(--ink-2);
+  white-space: nowrap;
+}
 /* a list that opens inside of a cell, without the line that closes a wide one */
 .fees-payers .fold-summary {
   min-height: 0;
@@ -28,6 +43,15 @@
   }
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  .fees-schedules li {
+    display: flex;
+    gap: var(--s2);
+    align-items: baseline;
+  }
+  .fees-schedules a {
+    min-width: 24px;
+    padding-block: 11px;
+  }
   .fees-payers > a {
     display: inline-block;
     padding-block: 12px;

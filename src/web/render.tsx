@@ -30,11 +30,12 @@ export const listEntries = (data: SiteData): SearchEntry[] =>
 const searchOf = oncePer((data: SiteData) => makeSearch(listEntries(data)));
 
 /**
- * Works out what every page needs, such as the words of the search. The worker does it when it
- * starts, because the time for one answer is much shorter.
+ * Works out what every page needs, such as the words of the search, and what takes a page long the
+ * first time. The worker does it when it starts, because the time for one answer is much shorter.
  */
 export function prepare(data: SiteData): void {
   searchOf(data);
+  for (const page of pages) page.prepare?.(siteOf(data));
 }
 
 /** Every address of each type of page, and some with a query, for the tests. */

@@ -46,7 +46,7 @@ export interface Ground {
 /** Makes the ground ready, once for each file. */
 export const readGround = oncePer((file: MapGround): Ground => {
   const units = file.unitsPerDegree;
-  const arcs = file.arcs.map(readLine);
+  const arcs = linesOf(file).arcs.map(({ line }) => line);
   const toDegrees = ([x, y]: Point): Point => [x / units, y / units];
   return {
     units,
@@ -83,6 +83,29 @@ export const readGround = oncePer((file: MapGround): Ground => {
         joinArcs(outerArcs(file), arcs).map((ring) => simplify(ring, units * 0.03).map(toDegrees)),
       ),
     ),
+  };
+});
+
+interface MeasuredLine {
+  line: Line;
+  box: Box;
+}
+
+/** Every line of a file, read once for the map and for the pictures. */
+const linesOf = oncePer((file: MapGround) => {
+  const read = (text: string): MeasuredLine => {
+    const line = readLine(text);
+    return { line, box: boxOf(line) };
+  };
+  return {
+    arcs: file.arcs.map(read),
+    beyond: file.beyond.map(read),
+    borders: file.borders.map(read),
+    sea: [...file.sea]
+      .sort((a, b) => b.km - a.km)
+      .map(({ km, outline }) => ({ km, line: read(outline) })),
+    /** The lines for each grid that a picture has asked for. */
+    simplified: new Map<number, Map<MeasuredLine, Line>>(),
   };
 });
 
@@ -158,33 +181,24 @@ export interface GroundPicture {
   chosen?: string;
 }
 
-/** What several pictures have in common: every line without the points that nobody would see. */
-const simplified = oncePer((file: MapGround) => {
-  const byGrid = new Map<number, ReturnType<typeof simplifyGround>>();
-  return (grid: number) => {
-    const known = byGrid.get(grid) ?? simplifyGround(file, grid);
-    byGrid.set(grid, known);
-    return known;
-  };
-});
+/** What several pictures have in common: a line without the points that nobody would see. */
+function simplifyFor(file: MapGround, measured: MeasuredLine, grid: number): Line {
+  const { simplified } = linesOf(file);
+  const lines = simplified.get(grid) ?? new Map<MeasuredLine, Line>();
+  simplified.set(grid, lines);
+  const known =
+    lines.get(measured) ??
+    simplify(measured.line, grid * 0.8).map(([x, y]): Point => [x / grid, y / grid]);
+  lines.set(measured, known);
+  return known;
+}
 
-function simplifyGround(file: MapGround, grid: number) {
-  const ready = (text: string): Line =>
-    simplify(readLine(text), grid * 0.8).map(([x, y]) => [x / grid, y / grid]);
-  const arcs = file.arcs.map(ready);
+/** The arcs round the country, and the ones between two states. */
+const partsOf = oncePer((file: MapGround) => {
   const outer = outerArcs(file);
   const known = new Set(outer.map((arc) => (arc < 0 ? ~arc : arc)));
-  return {
-    arcs,
-    country: joinArcs(outer, arcs),
-    inner: arcs.filter((_, index) => !known.has(index)),
-    beyond: file.beyond.map(ready),
-    borders: file.borders.map(ready),
-    sea: [...file.sea]
-      .sort((a, b) => b.km - a.km)
-      .map(({ km, outline }) => ({ km, line: ready(outline) })),
-  };
-}
+  return { outer, inner: linesOf(file).arcs.filter((_, index) => !known.has(index)) };
+});
 
 /**
  * The part of the ground inside a box in degrees, in steps of `grid` units. `more` is how much
@@ -204,7 +218,6 @@ export function drawPicture(
     chosen?: string | undefined;
   },
 ): GroundPicture {
-  const { arcs, country, inner, beyond, borders, sea } = simplified(file)(grid);
   const steps = file.unitsPerDegree / grid;
   const [left, top, right, bottom] = box.map((value) => value * steps) as unknown as Box;
   const [width, height] = [right - left, bottom - top];
@@ -214,26 +227,38 @@ export function drawPicture(
     right + width * more[0],
     bottom + height * more[1],
   ];
+  const { arcs, beyond, borders, sea } = linesOf(file);
+  const { outer, inner } = partsOf(file);
+  const aroundInFile = around.map((value) => value * grid) as unknown as Box;
+  const isNear = ({ box: own }: MeasuredLine) => doMeet(own, aroundInFile);
+  const ready = (line: MeasuredLine) => simplifyFor(file, line, grid);
+  // A line that stays outside of the picture is as good as a straight one between its ends.
+  const short = ({ line }: MeasuredLine): Line =>
+    [line[0], line.at(-1)].flatMap((point): Point[] =>
+      point ? [[point[0] / grid, point[1] / grid]] : [],
+    );
+  const own = arcs.map((arc) => (isNear(arc) ? ready(arc) : short(arc)));
   const closed = (rings: readonly Line[]) =>
     rings
       .map((ring) => cutRing(ring, around))
       .filter((ring) => ring.length > 2)
       .map((ring) => toPath(writeLine(ring), true))
       .join('');
-  const open = (lines: readonly Line[]) =>
+  const open = (lines: readonly MeasuredLine[]) =>
     lines
-      .filter((line) => line.length > 1 && doMeet(boxOf(line), around))
-      .map((line) => toPath(writeLine(line), false))
+      .filter((line) => line.line.length > 1 && isNear(line))
+      .map((line) => toPath(writeLine(ready(line)), false))
       .join('');
+  const near = (lines: readonly MeasuredLine[]) => closed(lines.filter(isNear).map(ready));
   const state = file.states.find(({ id }) => id === chosen);
   return {
     box: windowOf(box, steps),
-    sea: sea.map(({ km, line }) => ({ km, path: closed([line]) })),
-    beyond: closed(beyond),
+    sea: sea.map(({ km, line }) => ({ km, path: near([line]) })),
+    beyond: near(beyond),
     borders: open(borders),
-    country: closed(country),
+    country: closed(joinArcs(outer, own)),
     states: open(inner),
-    ...(state ? { chosen: closed(state.border.map((parts) => joinRing(parts, arcs))) } : {}),
+    ...(state ? { chosen: closed(state.border.map((parts) => joinRing(parts, own))) } : {}),
   };
 }
 

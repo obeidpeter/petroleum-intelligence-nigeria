@@ -158,6 +158,21 @@ function laterYears(law: readonly Line[], optional: readonly Line[], fees: Fees)
   };
 }
 
+/**
+ * The size that a sum is worked out for, from the names of its costs: "share capital up to
+ * ₦1,000,000", "two storage tanks", "60,000 litres in all".
+ */
+export const assumptionsOf = (lines: readonly Pick<Line, 'label'>[]): string[] => [
+  ...new Set(
+    lines.flatMap(
+      ({ label }) =>
+        /(?:\b(?:with|for|of) (?=share capital up to |(?:one|two) (?!years?\b))|\bexample of )(.+)$/.exec(
+          label,
+        )?.[1] ?? [],
+    ),
+  ),
+];
+
 /** What a line costs in each later year, or nothing when no document says that it comes back. */
 function yearlyLine(line: Line, fees: Fees): Line | undefined {
   const row = line.fee && findFee(fees, line.fee);

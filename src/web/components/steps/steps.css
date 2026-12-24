@@ -73,3 +73,12 @@
     break-inside: avoid;
   }
 }
+/* where the fees stand on the page of another business */
+.steps-elsewhere > a {
+  display: inline-block;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .steps-elsewhere > a {
+    padding-block: 10px;
+  }
+}

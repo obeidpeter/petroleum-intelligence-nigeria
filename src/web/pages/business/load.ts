@@ -4,7 +4,7 @@ import { findFee } from '../../../shared/costs.ts';
 import { formatLocator } from '../../../shared/format.ts';
 import { gasLayers } from '../../../shared/links.ts';
 import { oncePer } from '../../../shared/once.ts';
-import { stillMap } from '../../components/map/maps.ts';
+import { recordsMap } from '../../components/map/maps.ts';
 import type { Still } from '../../components/map/still.ts';
 import { authorityOf } from '../../lib/authorities.ts';
 import { citedSource } from '../../lib/cites.ts';
@@ -17,9 +17,10 @@ import type { Site } from '../../lib/site.ts';
 import { termsOn } from '../../lib/uses.ts';
 import type { HubProps } from './hub.tsx';
 import { inWords, parametersOf } from './parameters.ts';
-import { grantorsOf, planOf, type Line, type Plan, type Route } from './plan.ts';
+import { assumptionsOf, grantorsOf, planOf, type Line, type Plan, type Route } from './plan.ts';
 import type { CostLine, RouteProps } from './route.tsx';
-import { tasksOf } from './tasks.ts';
+import { openingOf, tasksOf } from './tasks.ts';
+import { unconfirmedOf } from './unconfirmed.ts';
 
 // ---------- All businesses ----------
 
@@ -59,10 +60,15 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
   // This one stands beside the map.
   const onPlaces = ({ id }: Route['steps'][number]) => id === 'intelligence';
   const { later } = plan;
+  /** What is paid once a permit has run out is told by how long it holds. */
+  const holdsFor = (line: Line) =>
+    plan.steps.find(({ lines }) => lines.some(({ id }) => id === line.id))?.permit.validity;
+  const unconfirmed = unconfirmedOf(site, route, plan);
 
   return {
     id: route.id,
     name: route.name,
+    opening: openingOf(route),
     promise: route.promise,
     reviewedOn: route.reviewedOn,
     choices: route.choices ?? [],
@@ -74,6 +80,8 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
     authorities: plan.authorities.map((name) => authorityOf(site, name)),
     deciders: grantorsOf(route.permits.filter(({ main }) => main)),
     totals: plan.lawTotals,
+    ...(unconfirmed ? { unconfirmed } : {}),
+    assumptions: { firstYear: assumptionsOf(plan.law), later: assumptionsOf(later.yearly) },
     steps: stepsOf(site, plan),
     unplaced: plan.unplaced,
     feeTables: feeTablesOf(site, [...plan.law, ...plan.optional]),
@@ -85,10 +93,12 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
       totals: later.totals,
       optional: later.optional.map(show),
       again: togetherAgain(later.again),
-      open: later.open.map(show),
+      open: later.open.filter((line) => !holdsFor(line)).map(show),
     },
-    validity: plan.main.flatMap(({ id, title, validity }) =>
-      validity ? [{ id, title, validity }] : [],
+    validity: plan.steps.flatMap(({ permit: { id, title, main, validity }, lines }) =>
+      validity && (main || lines.some((line) => later.open.some((open) => open.id === line.id)))
+        ? [{ id, title, validity }]
+        : [],
     ),
     allowances: plan.estimates.length
       ? {
@@ -102,7 +112,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
     stopIf: route.stopIf ?? [],
     advice: route.steps.filter((step) => !onPlaces(step)),
     documents: documentsOf(site, route),
-    dates: datesOf(site, route, today),
+    dates: [...datesOf(site, route, today), ...renewalsOf(site, route)],
     today,
     terms: termsOn(site, `business/${route.id}`).map(({ id, term }) => ({
       to: `glossary/${id}`,
@@ -132,7 +142,15 @@ function stepsOf(site: Site, { steps }: Plan): RouteProps['steps'] {
       permit,
       authority,
       lines,
-      ...(link ? { link: { to: link, label: linkLabel(site, link) } } : {}),
+      // Another business has the fees of a step that has none here.
+      ...(link
+        ? {
+            [link.startsWith('business/') && !lines.length ? 'elsewhere' : 'link']: {
+              to: link,
+              label: linkLabel(site, link),
+            },
+          }
+        : {}),
       sources: permit.cites.map((cite) => citedSource(site, cite)),
     };
   });
@@ -187,42 +205,60 @@ function datesOf(site: Site, { dates = [] }: Route, today: string) {
   return items.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).map(({ item }) => item);
 }
 
+/**
+ * A permit that ends a year after its issue has no day in the calendar, because each has its own.
+ * What the permit itself says about that stands with the dates.
+ */
+const renewalsOf = (site: Site, { permits }: Route): RouteProps['dates'] =>
+  permits
+    .filter(({ main, validity }) => main && validity?.includes('anniversary'))
+    .map(({ id, title, validity, cites }) => ({
+      id: `renew-${id}`,
+      when: 'Before the anniversary of its issue date',
+      title: `Renewal: ${title}`,
+      note: validity,
+      sources: cites.map((cite) => citedSource(site, cite)),
+    }));
+
 interface Places {
   /** What the map link leads to: "map/depot". */
   to: string;
-  /** What is marked, with how many records of it there are. */
-  marked: { to: string; label: string; count?: number }[];
-  still: Still;
+  /** What is marked: one record, or each kind with how many of it there are. */
+  marked: { to: string; label: string; note?: string | number }[];
+  /** Left out for a place or two, which a list names better than a map. */
+  still?: Still;
 }
+
+/** With fewer places than this, a map would be empty ground with a mark on it. */
+const leastOnMap = 3;
 
 /** The places that a route sends its reader to: one record, one layer, or several. */
 function placesOf(site: Site, target: string): Places {
-  const record = site.find('assets', target);
-  if (record)
-    return {
-      to: `map/${target}`,
-      marked: [{ to: `assets/${target}`, label: record.name }],
-      still: stillMap(site, {
-        label: `Map of Nigeria with ${record.name}`,
-        show: 'nigeria',
-        only: [target],
-      }),
-    };
   const wanted = target === 'all' ? undefined : target === 'gas' ? gasLayers : [target];
   const layers = site.layers.filter(({ id }) => !wanted || wanted.includes(id));
   const shown = assetsByLayer(site);
-  const only = layers.flatMap(({ id }) => shown.get(id) ?? []);
+  const ids = site.find('assets', target)
+    ? [target]
+    : layers.flatMap(({ id }) => shown.get(id) ?? []);
+  const to = `map/${target}`;
+  if (ids.length < leastOnMap)
+    return {
+      to,
+      marked: ids.map((id) => {
+        const { name, geography } = site.get('assets', id);
+        return { to: `assets/${id}`, label: name, note: geography };
+      }),
+    };
   return {
-    to: `map/${target}`,
+    to,
     marked: layers.map(({ id, label }) => ({
       to: `map/${id}`,
       label,
-      count: shown.get(id)?.length ?? 0,
+      note: shown.get(id)?.length ?? 0,
     })),
-    still: stillMap(site, {
-      label: `Map of Nigeria with the facilities on record: ${layers.map(({ label }) => label).join(', ')}`,
-      show: 'nigeria',
-      ...(wanted ? { only } : {}),
+    still: recordsMap(site, {
+      label: `Map with the facilities on record: ${layers.map(({ label }) => label).join(', ')}`,
+      ids,
     }),
   };
 }

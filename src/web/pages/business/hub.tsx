@@ -106,7 +106,7 @@ export const HubPage = ({ groups, businesses, regulators, feesFrom, checkedOn }:
             head: 'Main licence or permit',
             // One below the other: a company can need one of them or all, and the route says which.
             cell: ({ licences }) => (
-              <ul role="list">
+              <ul class="business-licences" role="list">
                 {licences.map((licence) => (
                   <li key={licence}>{licence}</li>
                 ))}
