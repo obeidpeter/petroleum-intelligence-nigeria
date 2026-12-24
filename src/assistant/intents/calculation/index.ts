@@ -11,6 +11,7 @@ import { formatPeriod, formatPeriods } from '../../../shared/periods.ts';
 import type { Context, Draft, IntentModule, ParsedQuery, SeriesView } from '../../contract.ts';
 import { collect, overall, range, rank } from '../../engine/index.ts';
 import {
+  covers,
   latestMonth,
   noSingleDays,
   statOf,
@@ -226,7 +227,7 @@ function draftOf(parts: readonly Part[], request: Request, view: SeriesView): Dr
         ? [viewTable('By month', view, months)]
         : []),
       ...(isDaily ? [noSingleDays] : []),
-      prose('What it covers', measure.description),
+      covers(measure),
     ],
     results,
   };

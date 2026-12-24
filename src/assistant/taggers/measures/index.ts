@@ -11,6 +11,7 @@
 //   7. what is left of names, such as "production" alone, stands for every measure it could mean
 //   8. "share of gas sold locally" is the derived share, not its two parts
 import type { Context, MeasureValue, Question, Span, Tagger, Token } from '../../contract.ts';
+import { formulas } from '../../engine/parts.ts';
 import { namesQuantity, rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
 import { smallWords } from '../../lexicon/words.ts';
@@ -312,14 +313,8 @@ function mergeNeighbours(readings: Reading[], words: Words): Reading[] {
  * Follows from the formula of a derived measure: condensate is the combined figure minus crude.
  * "Crude oil minus condensate" takes a part from another part, which is a calculation of its own.
  */
-function joinInAndExclusions(
-  readings: readonly Reading[],
-  words: Words,
-  { measures }: Context,
-): Reading[] {
-  const formulas = [...measures.values()].flatMap(({ measure: { id, formula } }) =>
-    formula?.kind === 'difference' ? [{ whole: formula.from, parts: [formula.minus, id] }] : [],
-  );
+function joinInAndExclusions(readings: readonly Reading[], words: Words, ctx: Context): Reading[] {
+  const made = formulas(ctx);
   const result: Reading[] = [];
   for (const reading of readings) {
     const before = result.at(-1);
@@ -345,7 +340,7 @@ function joinInAndExclusions(
     const [id, other] = [before?.ids.join(), reading.ids.join()];
     const meant = !isJoined
       ? undefined
-      : formulas.flatMap(({ whole, parts }) => {
+      : made.flatMap(({ whole, parts }) => {
           if (id !== whole && !parts.includes(id ?? '')) return [];
           if (other === undefined || !parts.includes(other)) return [];
           if (words.text(cue) === 'minus' && id !== whole) return [];

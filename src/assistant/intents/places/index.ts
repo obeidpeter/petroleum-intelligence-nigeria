@@ -2,7 +2,7 @@
 // stands in data/assets, with the day on which the source said it.
 import { oncePer } from '../../../shared/once.ts';
 import type { Context, IntentModule, Span, TaggedQuestion } from '../../contract.ts';
-import { spansOf, hasWord } from '../../taggers/span.ts';
+import { namesOfKind, spansOf, hasWord } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { readerOf, type Reader } from '../phrases.ts';
 import { speaksOf, type Asset, type Plan } from './facts.ts';
@@ -27,10 +27,9 @@ function makePlan(q: TaggedQuestion, ctx: Context): Plan | null {
     .join();
   if (/why|how-much-is/.test(asked)) return null;
 
-  const ofKind = (kind: string) => spansOf(q, 'entity').filter(({ value }) => value.kind === kind);
   // "Who runs Egbin" is about the plant, and Egbin is a company as well.
   const best = namedRecords(q, ctx);
-  const A = ofKind('asset').filter(({ start }) =>
+  const A = namesOfKind(q, 'asset').filter(({ start }) =>
     best.some((it) => it.start === start && /asset|body/.test(it.value.kind)),
   );
   // "All refineries but not Dangote" is about the others.
@@ -38,8 +37,8 @@ function makePlan(q: TaggedQuestion, ctx: Context): Plan | null {
     spansOf(q, 'polarity').some(({ value }) => A.some(({ start }) => value.negates.includes(start)))
   )
     return null;
-  const L = ofKind('layer');
-  const B = ofKind('body').filter(({ start }) => !A.some((it) => it.start === start));
+  const L = namesOfKind(q, 'layer');
+  const B = namesOfKind(q, 'body').filter(({ start }) => !A.some((it) => it.start === start));
   const P = spansOf(q, 'place');
 
   // A subject that the site does not cover is for the intent that says why. "LNG projects" is a

@@ -3,12 +3,12 @@
 import type { Context, DraftBlock, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { figure, listOf, lowerFirst, recordHeadline } from '../../respond/words.ts';
-import { spansOf, wordsOf } from '../../taggers/span.ts';
+import { namesOfKind, spansOf, wordsOf } from '../../taggers/span.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
 
-import { prose } from '../../respond/blocks.ts';
+import { covers, prose } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { terrainsIn } from './blocks.ts';
@@ -254,7 +254,7 @@ function yearReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
     table,
     [
       prose('Answer', `${label}, ${months ? `${String(months)} ` : ''}${row[0]}: ${amount}.`),
-      prose('What it covers', table.description),
+      covers(table),
     ],
     ctx,
     { title: `${table.shortTitle}, ${row[0]}: ${amount}` },
@@ -265,7 +265,7 @@ function yearReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
 
 /** "Licences by contract type": the name of a table and nothing else. */
 function wholeTable(q: TaggedQuestion, ctx: Context): Reply | undefined {
-  const [named, ...others] = spansOf(q, 'entity').filter(({ value }) => value.kind === 'table');
+  const [named, ...others] = namesOfKind(q, 'table');
   const [id, ...more] = named?.value.ids ?? [];
   const table = tableOf(id, ctx);
   if (!named || !table || others.length || more.length) return undefined;

@@ -16,6 +16,7 @@ import { newest, point, sumVolume } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
 import { figureWords, politeWords, statusWords } from '../../lexicon/words.ts';
 import {
+  covers,
   calcOf,
   inDisplayUnit,
   latestMonth,
@@ -190,7 +191,7 @@ function answer(view: SeriesView, { period, total }: Request, ctx: Context): Dra
         ? [calcOf('In the whole month', `Over the month this is ${textOf(volume)}.`, volume)]
         : []),
       ...workingOf(measure, month, ctx),
-      prose('What it covers', measure.description),
+      covers(measure),
     ],
     results: [result, ...(volume ? [volume] : [])],
   };

@@ -79,6 +79,10 @@ export function calcOf(label: string, text: string, result: Calculation): Block 
 
 export const prose = (label: string, text: string): Block => ({ type: 'text', label, text });
 
+/** What a measure or a table is about, in the words of the data. */
+export const covers = ({ description }: { description: string }): Block =>
+  prose('What it covers', description);
+
 /** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
 export function latestMonth(view: SeriesView): Block {
   return view.latest

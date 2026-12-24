@@ -21,19 +21,22 @@ type Given = Pick<Context, 'data' | 'measures'>;
 export const compositionsOf = (whole: string, ctx: Given): Composition[] =>
   compositions(ctx).filter((item) => item.whole === whole);
 
-function compositions({ data, measures }: Given): Composition[] {
-  const formulas = [...measures.values()].flatMap(({ measure: { id, formula } }): Composition[] =>
+/** Condensate is the combined figure minus crude oil, so the two of them make up the whole. */
+export const formulas = ({ measures }: Pick<Context, 'measures'>): Composition[] =>
+  [...measures.values()].flatMap(({ measure: { id, formula } }) =>
     formula?.kind === 'difference'
       ? [{ whole: formula.from, parts: [formula.minus, id], exceptions: [] }]
       : [],
   );
+
+function compositions({ data, measures }: Given): Composition[] {
   const balances = data.balances.map(({ total, parts, title, exceptions }) => ({
     whole: total,
     parts,
     title,
     exceptions,
   }));
-  return [...formulas, ...balances].filter(({ whole, parts }) =>
+  return [...formulas({ measures }), ...balances].filter(({ whole, parts }) =>
     [whole, ...parts].every((id) => measures.has(id)),
   );
 }

@@ -13,7 +13,7 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { max, mean, min, point, sumVolume } from '../../engine/index.ts';
-import { calcOf, noSingleDays, statOf, prose, viewsTable } from '../../respond/blocks.ts';
+import { covers, calcOf, noSingleDays, statOf, prose, viewsTable } from '../../respond/blocks.ts';
 import { headline, nameInText, operationHeadline, textOf, capital } from '../../respond/words.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn } from '../asked.ts';
 import {
@@ -215,7 +215,7 @@ export function answerUnits(request: UnitRequest): Draft {
           ]
         : []),
       ...publishedBlocks(part.view, month, main.measure.unit),
-      prose('What it covers', measure.description),
+      covers(measure),
     ],
     results: [...results, ...published],
   };
