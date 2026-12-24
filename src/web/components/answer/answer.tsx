@@ -112,7 +112,7 @@ export function Answer({ id, question, answer, note, change, state, skip, onAsk,
             {citations.length > 0 && (
               <>
                 <AnswerSources citations={citations} />
-                <div class="answer-copy">
+                <div>
                   <CopyButton
                     from={`#${id}-citation`}
                     said="Answer and sources copied."
@@ -179,7 +179,7 @@ export function Answer({ id, question, answer, note, change, state, skip, onAsk,
       {(interpretation || change) && (
         <div class="answer-reading">
           {(interpretation || state) && (
-            <p class={state ? 'answer-read answer-read-busy' : 'answer-read'}>
+            <p class={state && 'answer-read-busy'}>
               {state && <span>{state}</span>}
               {interpretation && (
                 <span>
