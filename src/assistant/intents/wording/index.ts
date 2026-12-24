@@ -2,6 +2,7 @@
 // station", "short measure". The intents about fees, permits and rules know what their words mean
 // and come first. This one knows only that a sentence has them.
 import { byId } from '../../../shared/by-id.ts';
+import { oncePer } from '../../../shared/once.ts';
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { recordHeadline, capital } from '../../respond/words.ts';
 import { prose } from '../../respond/blocks.ts';
@@ -51,9 +52,12 @@ const library = libraryOf(({ data }) =>
 export const isCondition = ({ record, part, text }: Passage): boolean =>
   record.name === risk && part.sentences[0] === text;
 
-/** The best sentence of each record, for the reply and for tests. */
+const wordedInOnce = oncePer((q: TaggedQuestion) =>
+  oncePer((ctx: Context) => search(q, ctx, () => true, library(ctx))),
+);
+/** The best sentence of each record. A refusal looks for the closest one again, so it is kept. */
 export const wordedIn = (q: TaggedQuestion, ctx: Context): readonly Passage[] =>
-  search(q, ctx, () => true, library(ctx));
+  wordedInOnce(q)(ctx);
 
 export default {
   priority: 25,
