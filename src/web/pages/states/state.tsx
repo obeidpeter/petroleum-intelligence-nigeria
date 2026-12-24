@@ -181,15 +181,17 @@ const MapOf = ({ id, inText, count, kinds, map, forms }: StateProps) => (
           sideLabel: 'The marks on the map, with the number of each',
           side: (
             <>
-              <LayerCounts
-                layers={kinds.map(({ layer, count: own }) => ({
-                  id: layer.id,
-                  shape: layer.shape,
-                  group: layer.group,
-                  name: <JumpLink to={`kind-${layer.id}`}>{layer.label}</JumpLink>,
-                  count: own,
-                }))}
-              />
+              <div id="kinds">
+                <LayerCounts
+                  layers={kinds.map(({ layer, count: own }) => ({
+                    id: layer.id,
+                    shape: layer.shape,
+                    group: layer.group,
+                    name: <JumpLink to={`kind-${layer.id}`}>{layer.label}</JumpLink>,
+                    count: own,
+                  }))}
+                />
+              </div>
               <ShapeLegend counts={forms} />
             </>
           ),
@@ -221,7 +223,7 @@ const Facilities = ({ id, inText, count, kinds, shared }: StateProps) => (
             in other states too, and {shared === 1 ? 'counts' : 'count'} in each.
           </p>
         )}
-        <p>
+        <p class="states-alone">
           <SiteLink to="guide/methods-map">What a record needs</SiteLink>
         </p>
       </div>

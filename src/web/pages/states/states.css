@@ -25,6 +25,13 @@
   display: inline-block;
   padding-block: 4px;
 }
+/* The lines around the link stay where they are. */
+.states-alone a,
+.states-facilities th > .layer-shape a {
+  display: inline-block;
+  padding-block: 4px;
+  margin-block: -4px;
+}
 .states-list {
   margin-top: var(--s4);
 }
@@ -37,5 +44,14 @@
 @media (max-width: 44.999em), (pointer: coarse) {
   .states-link a {
     padding-block: 12px;
+  }
+  .states-alone a {
+    padding-block: 14px;
+    margin-block: -14px;
+  }
+  /* What the facility is stands right below. */
+  .states-facilities th > .layer-shape a {
+    padding-block: 18px 4px;
+    margin-block: -18px -4px;
   }
 }

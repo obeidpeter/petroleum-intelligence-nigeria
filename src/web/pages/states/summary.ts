@@ -61,7 +61,8 @@ const most = 3;
 
 /**
  * "6 oil and gas fields", "6 gas power plants" and "14 others", the largest number first. Each has
- * the id of the place on the page of the state where they stand.
+ * the id of the place on the page of the state where they stand. The others have the counts of all
+ * kinds there.
  */
 export function describeKinds({ count, kinds }: Summary): { text: string; place: string }[] {
   const largest = [...kinds].sort((a, b) => b.records.length - a.records.length);
@@ -70,6 +71,6 @@ export function describeKinds({ count, kinds }: Summary): { text: string; place:
   const rest = count - named.reduce((sum, { records }) => sum + records.length, 0);
   return [
     ...named.map((kind) => ({ text: countInText(kind), place: `kind-${kind.layer.id}` })),
-    ...(rest ? [{ text: `${rest} ${rest === 1 ? 'other' : 'others'}`, place: 'facilities' }] : []),
+    ...(rest ? [{ text: `${rest} ${rest === 1 ? 'other' : 'others'}`, place: 'kinds' }] : []),
   ];
 }

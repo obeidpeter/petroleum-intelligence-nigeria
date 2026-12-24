@@ -63,15 +63,17 @@ export const StatesPage = (props: ListProps) => {
               The {onLand} facilities on land are counted where they lie. {shared} of them lie in
               several states, such as a long pipeline, and count in each.
             </p>
-            <p>
-              {atSea} more stand at sea, and lie in no state.{' '}
+            <p>{atSea} more stand at sea, and lie in no state.</p>
+            <p class="states-alone">
               <SiteLink to="assets" query={{ q: 'offshore' }}>
-                Look for “offshore” in the list
+                Look for “offshore” in the list of facilities
               </SiteLink>
             </p>
             <p>
               A state without a record can still have facilities. This site has only what a
-              published source supports with a name and a place.{' '}
+              published source supports with a name and a place.
+            </p>
+            <p class="states-alone">
               <SiteLink to="guide/methods-map">What a record needs</SiteLink>
             </p>
           </div>
