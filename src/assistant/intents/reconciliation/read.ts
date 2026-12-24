@@ -6,7 +6,7 @@ import { account } from '../../account/index.ts';
 import type { Context, Draft, Score, TaggedQuestion } from '../../contract.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { linksToNamed } from '../../respond/links.ts';
-import { spansOf, wordsOf } from '../../taggers/span.ts';
+import { spansOf, wordsOf, tokensOf, indexesOf } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { certain, likely, possible } from '../confidence.ts';
 import { differ, isBank, overview, bothIn } from './differ.ts';
@@ -73,10 +73,7 @@ export function readRequest(
   const isYesNo = /^(is|are|was|were|do|does|did|has|have) /.test(text);
   const allows = (names: string) =>
     spansOf(q, 'operation').every(({ value }) => says(names, value.name));
-  const amounts = amountsIn(
-    q,
-    periods.flatMap((span) => span.tokens),
-  );
+  const amounts = amountsIn(q, tokensOf(periods));
   const [amount, another, ...more] = amounts;
   const measures = spansOf(q, 'measure');
   const ids = [...new Set(measures.flatMap(({ value }) => (value.partial ? [] : value.ids)))];
@@ -96,16 +93,16 @@ export function readRequest(
   let score: number = certain;
   const run = find();
   if (!run) return undefined;
-  const words = tokens
-    .filter(
+  const words = indexesOf(
+    tokens.filter(
       ({ index, text: word }) =>
         amounts.some(({ start, end }) => index >= start && index < end) ||
         smallWords.has(word) ||
         // "Which months are provisional?" gets a list of months.
         (/^months?$/.test(word) && !month && has(`${revised}|${provisional}|${doubted}`)) ||
         says(word, [around, differing, doubted, pickedOut, revised, provisional].join('|')),
-    )
-    .map(({ index }) => index);
+    ),
+  );
   const uses = spans.filter(
     ({ type, tokens: own, value }) =>
       type === 'period' ||

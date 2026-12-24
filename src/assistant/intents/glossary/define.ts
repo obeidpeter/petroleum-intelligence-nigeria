@@ -1,7 +1,7 @@
 // "What is X", "meaning of X", "X explained": the definition, when X is all that the question names.
 import type { Context, Token } from '../../contract.ts';
 import { listOf, recordHeadline } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf, indexesOf } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain, possible } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
@@ -22,9 +22,11 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
   if (others.length && !isListOf(request)) return undefined;
   /** "Condensate production" is the name of a figure, and its meaning is that of condensate. */
   const inFigure = new Set(
-    spansOf(q, 'measure')
-      .filter(({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)))
-      .flatMap((span) => span.tokens),
+    tokensOf(
+      spansOf(q, 'measure').filter(
+        ({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)),
+      ),
+    ),
   );
   /** "Is NMDPRA a government agency": the definition says what it is. */
   const isKind =
@@ -68,7 +70,7 @@ export function defineReply(request: Request, ctx: Context): Reply | undefined {
         !span.optional &&
         (isIn(span.tokens) || span.type === 'question' || span.type === 'measure'),
     ),
-    words: tokens.filter((token) => !says(token) || !isOther(token)).map(({ index }) => index),
+    words: indexesOf(tokens.filter((token) => !says(token) || !isOther(token))),
     loose: true,
     draft: answerFrom(entries, 'define', ctx, {
       title,

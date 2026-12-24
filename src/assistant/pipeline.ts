@@ -18,7 +18,8 @@ import type {
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import intentFolders from './intents/index.gen.ts';
-import { firstOf, leftOut } from './intents/parts.ts';
+import { afterStatement, firstOf, leftOut } from './intents/parts.ts';
+import { textBlock } from './respond/blocks.ts';
 import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
@@ -115,6 +116,21 @@ export function trace(
       : undefined;
   };
 
+  /** "I am a student. How much gas was flared in 2025?" Only the question is read. */
+  const questionAlone = (q: TaggedQuestion): Draft | undefined => {
+    const { said, question } = afterStatement(q) ?? {};
+    const draft = question && read(question).verdict.draft;
+    return draft && draft.kind === 'answer'
+      ? {
+          ...draft,
+          blocks: [
+            ...(draft.blocks ?? []),
+            textBlock('Left aside', `"${said}" stands before the question and was not read.`),
+          ],
+        }
+      : undefined;
+  };
+
   const { q, candidates, verdict } = read(text);
   const reasons = spansOf(q, 'period').flatMap(({ value }) =>
     value.form === 'month' ? (value.because ?? []) : [],
@@ -125,7 +141,7 @@ export function trace(
   const draft =
     tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : (firstAlone(q) ?? withoutAnswer(q, verdict, ctx));
+      : (firstAlone(q) ?? questionAlone(q) ?? withoutAnswer(q, verdict, ctx));
   const corrections = q.tokens.flatMap((token) => token.corrected ?? []);
   return {
     question: q,

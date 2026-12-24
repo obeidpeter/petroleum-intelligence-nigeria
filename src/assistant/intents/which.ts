@@ -2,15 +2,10 @@
 import type { Measure } from '../../shared/measures.ts';
 import type { Draft, Option, ParsedQuery, Span } from '../contract.ts';
 import { listOf, nameInText } from '../respond/words.ts';
+import { noQuery } from '../respond/blocks.ts';
 
 /** A question back names no figure and no month. */
-export const askQuery: ParsedQuery = {
-  intent: 'series',
-  operation: 'none',
-  measures: [],
-  periods: [],
-  entities: [],
-};
+export const askQuery: ParsedQuery = { ...noQuery, intent: 'series' };
 
 const mostOptions = 5;
 

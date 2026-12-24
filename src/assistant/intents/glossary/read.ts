@@ -4,7 +4,7 @@ import type { Context, Lexicon, TaggedQuestion, Token } from '../../contract.ts'
 import { oncePer } from '../../../shared/once.ts';
 import { politeWords } from '../../lexicon/words.ts';
 import { breaks } from '../../taggers/phrases.ts';
-import { range, namesOfKind } from '../../taggers/span.ts';
+import { range, namesOfKind, indexesOf } from '../../taggers/span.ts';
 import { namedRecords } from '../named.ts';
 import { asksMeaning, mannerOf } from '../passages.ts';
 
@@ -142,5 +142,5 @@ function sectorIn(tokens: readonly Token[]): ReadonlySet<number> {
     );
   if (!found || !/ and | industry| sector| business| terms/.test(found[0])) return new Set();
   const start = words.length - found[0].split(' ').length;
-  return new Set(tokens.slice(start).map(({ index }) => index));
+  return new Set(indexesOf(tokens.slice(start)));
 }

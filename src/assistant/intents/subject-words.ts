@@ -6,6 +6,7 @@ import { account } from '../account/index.ts';
 import type { Question, Score, TaggedQuestion } from '../contract.ts';
 import { rootOf } from '../lexicon/roots.ts';
 import { weak } from './confidence.ts';
+import { indexesOf } from '../taggers/span.ts';
 
 /** Words without their endings. */
 export type Words = ReadonlySet<string>;
@@ -60,9 +61,7 @@ export function saidIn({ tokens }: Question, names: ReadonlyMap<number, string> 
   const terms = tokens.map(({ text, index }) => names.get(index) ?? text);
   const stems = terms.map(stemIn);
   const places = (...lists: readonly Words[]) =>
-    tokens
-      .filter(({ index }) => lists.some((list) => list.has(stems[index] ?? '')))
-      .map(({ index }) => index);
+    indexesOf(tokens.filter(({ index }) => lists.some((list) => list.has(stems[index] ?? ''))));
   return {
     text: terms.filter((term, at) => !names.has(at) || term !== terms[at - 1]).join(' '),
     has: (...lists) => places(...lists).length > 0,

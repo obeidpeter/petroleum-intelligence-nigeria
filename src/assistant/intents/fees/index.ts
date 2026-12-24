@@ -1,7 +1,7 @@
 // Amounts in the business routes: official fees by size, class or category, the cost of a whole
 // route, and one cost of it. Every amount says what it is: a fee, our allowance, or a quote to ask
 // for. Where it depends on a choice that the question leaves open, all of them are shown.
-import { wordsOf } from '../../taggers/span.ts';
+import { range, wordsOf } from '../../taggers/span.ts';
 import { formatDate, formatMoney, formatMoneyRange } from '../../../shared/format.ts';
 import type { Cell, Draft } from '../../contract.ts';
 import { listOf, upperFirst } from '../../respond/words.ts';
@@ -186,7 +186,7 @@ function sizeIn({ q }: Business): Quantity | undefined {
         unit,
         tokens: [
           ...quantity.tokens,
-          ...(quantity.unit || isShare ? [] : indexesAfter(one.tokens.at(-1)!, next)),
+          ...(quantity.unit || isShare ? [] : range(one.tokens.at(-1)! + 1, next + 1)),
           ...wordsLike(
             q,
             'share capital|storage|capacity|tanks?|carry|(making|producing|keep|hold(ing)?|storing|store)(?= \\d)|a year',
@@ -196,10 +196,6 @@ function sizeIn({ q }: Business): Quantity | undefined {
   }
   return undefined;
 }
-
-/** The indexes after the first up to the last. */
-const indexesAfter = (from: number, to: number) =>
-  Array.from({ length: to - from }, (_, at) => from + at + 1);
 
 /** Whether "5.1 to 10 tonnes" has this size. The gap up to 5.1 tonnes is not filled here. */
 function isInBand({ value, unit }: Quantity, label: string): boolean {

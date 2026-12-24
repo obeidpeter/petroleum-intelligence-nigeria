@@ -7,7 +7,7 @@ import { point } from '../../engine/index.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { latestMonth, textBlock } from '../../respond/blocks.ts';
 import { measureInText, upperFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf } from '../../taggers/span.ts';
 
 export interface MissingAsked {
   view: SeriesView;
@@ -33,12 +33,12 @@ export function readMissing(q: TaggedQuestion, ctx: Context): MissingAsked | und
     return undefined;
   const { month } = period.value;
   if (view.points.has(month)) return undefined;
-  const words = tokens
-    .filter(
+  const words = indexesOf(
+    tokens.filter(
       ({ text }) =>
         text === 'why' || [absent, around].some((it) => it.test(text)) || smallWords.has(text),
-    )
-    .map(({ index }) => index);
+    ),
+  );
   const uses = spans.filter(
     (span) =>
       span.type === 'measure' ||

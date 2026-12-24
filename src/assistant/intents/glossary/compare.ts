@@ -1,13 +1,14 @@
 // "What is the difference between X and Y", "is X the same as Y", "is it X or Y": both definitions.
 import type { Context } from '../../contract.ts';
 import { listOf, lowerFirst, upperFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
 import { certain } from '../confidence.ts';
 import { saysSomething } from '../text-words.ts';
 import type { Reply } from '../reply.ts';
 import { answerFrom, entryOf, termOf } from './entry.ts';
 import { twoTerms, type Request } from './read.ts';
+import { textBlock } from '../../respond/blocks.ts';
 
 /** The parts of the industry, which a visitor asks to choose between. */
 const sectors = /^(upstream|midstream|downstream)$/;
@@ -53,11 +54,11 @@ export function compareReply(request: Request, ctx: Context): Reply | undefined 
         span.type === 'question' ||
         span.type === 'operation',
     ),
-    words: tokens
-      .filter(
+    words: indexesOf(
+      tokens.filter(
         (token) => inName.has(token.index) || !saysSomething(token) || twoTerms.test(token.text),
-      )
-      .map(({ index }) => index),
+      ),
+    ),
     draft: answerFrom(shown, others.length ? 'compare' : 'define', ctx, {
       title: sector ? first.term : title,
       reading: sector
@@ -66,10 +67,7 @@ export function compareReply(request: Request, ctx: Context): Reply | undefined 
           ? `What ${lowerFirst(title)} mean, from the glossary.`
           : `${upperFirst(listOf(surfaces))}, which the glossary explains in one entry.`,
       blocks: sector
-        ? [
-            { type: 'text', label: 'Answer', text: sector },
-            ...shown.flatMap((entry) => entryOf(entry).slice(0, 1)),
-          ]
+        ? [textBlock('Answer', sector), ...shown.flatMap((entry) => entryOf(entry).slice(0, 1))]
         : entries.flatMap((entry) => entryOf(entry)),
     }),
   };

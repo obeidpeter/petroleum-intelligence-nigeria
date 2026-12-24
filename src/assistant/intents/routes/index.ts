@@ -1,7 +1,7 @@
 // One business route: how to start, which permits in which order, how long they last, and its steps.
 // What an official fee is, or a whole route costs, is said by fees/, and what the texts say about a
 // rule by rules/.
-import { wordsOf } from '../../taggers/span.ts';
+import { wordsOf, tokensOf } from '../../taggers/span.ts';
 import type { Draft } from '../../contract.ts';
 import {
   asking,
@@ -221,7 +221,7 @@ function sitesIn({ q }: Business, { permits }: Route) {
     ? {
         authorities: asked.map(({ name }) => name),
         tokens: [
-          ...asked.flatMap(({ tokens }) => tokens),
+          ...tokensOf(asked),
           ...wordsLike(q, 'and|both|one|two|same|separate|another|tanks?|work|also'),
         ],
       }

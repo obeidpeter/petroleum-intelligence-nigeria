@@ -15,7 +15,7 @@ import {
   timeWords,
 } from '../lexicon/words.ts';
 import { hasOrdinaryCapitals, isInCapitals } from '../normalise/capitals.ts';
-import { surfaceOf } from '../taggers/span.ts';
+import { surfaceOf, tokensOf } from '../taggers/span.ts';
 import { findFiller } from './filler.ts';
 
 /** Why a word that was not used stops the answer. */
@@ -64,7 +64,7 @@ export function account(
   const { tokens, spans } = q;
   const spansAt = byToken(spans);
   const usesAt = byToken(uses);
-  const used = new Set([...uses.flatMap((span) => span.tokens), ...words]);
+  const used = new Set([...tokensOf(uses), ...words]);
   /** What taggers found and the answer does not say. */
   const ignored = (index: number) =>
     spansAt(index).filter((span) => !span.optional && !span.transparent);

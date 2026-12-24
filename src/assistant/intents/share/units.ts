@@ -220,7 +220,7 @@ export function answerUnits(request: UnitRequest): Draft {
           ]
         : []),
       ...publishedBlocks(part.view, month, main.measure.unit),
-      { type: 'text', label: 'What it covers', text: measure.description },
+      textBlock('What it covers', measure.description),
     ],
     results: [...results, ...published],
   };

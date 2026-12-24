@@ -7,7 +7,7 @@ import { latest, point } from '../../engine/index.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { quote } from '../../respond/quote.ts';
 import { listOf, nameInText, upperFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf } from '../../taggers/span.ts';
 import { oneOf, saidIn, type Said } from '../subject-words.ts';
 import {
   asView,
@@ -101,7 +101,7 @@ export function aboutFigures(q: TaggedQuestion, ctx: Context): SiteReply[] {
   const [view, other, ...more] = views;
   if (!view || more.length || (views.length === 2 && !other)) return [];
   // The words of the name are not looked at: "gas exports" does not ask for a file.
-  const tokens = measured.flatMap((span) => span.tokens);
+  const tokens = tokensOf(measured);
   const said = saidIn(q, new Map(tokens.map((token) => [token, '#'])));
   const replies = other ? twoFigures(said, view, other, ctx) : oneFigure(said, view, ctx);
   // "In the last five years or so": no reply with a figure passes over a time that was not read.

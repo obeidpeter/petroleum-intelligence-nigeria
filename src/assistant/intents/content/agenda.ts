@@ -10,6 +10,7 @@ import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, type Reply } from '../reply.ts';
 import { isAsking } from '../text-words.ts';
 import { askedTime, comingUp, type AskedTime } from '../dates.ts';
+import { indexesOf } from '../../taggers/span.ts';
 
 /** With any other word the question is about something that a list of dates does not say. */
 const listWords =
@@ -56,7 +57,7 @@ export function agendaReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
     score: certain,
     reason: 'the question asks for the dates of the calendar in a time',
     uses: q.spans.filter((span) => !span.optional),
-    words: tokens.map(({ index }) => index),
+    words: indexesOf(tokens),
     draft: {
       kind: 'answer',
       title,

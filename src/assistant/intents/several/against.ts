@@ -150,13 +150,7 @@ export function versus(request: Request, ctx: Context): Draft {
         value: Math.abs(value),
       }),
       ...(isRatio
-        ? [
-            calcOf(
-              'How many times',
-              `${upperFirst(a)} ${isOrAre(a)} ${textOf(times)} ${b}.`,
-              times,
-            ),
-          ]
+        ? [calcOf('How many times', `${upperFirst(a)} ${isOrAre(a)} ${textOf(times)} ${b}.`, times)]
         : []),
       ...shareOfWhole(first, second, ctx),
       // Figures that were put into another unit to compare them, as the source has them.

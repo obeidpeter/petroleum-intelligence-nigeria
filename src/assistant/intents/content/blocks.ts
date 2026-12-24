@@ -3,7 +3,7 @@
 import type { Context, Draft, TaggedQuestion } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { listOf, lowerFirst, recordHeadline, upperFirst } from '../../respond/words.ts';
-import { namesOfKind } from '../../taggers/span.ts';
+import { namesOfKind, tokensOf } from '../../taggers/span.ts';
 import { certain } from '../confidence.ts';
 import { textBlock } from '../../respond/blocks.ts';
 import { contentQuery, wholeQuestion, type Reply } from '../reply.ts';
@@ -32,7 +32,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
   if (!example) return undefined;
   const word = (index: number) => tokens[index]?.text ?? '';
   const named = namesOfKind(q, 'block');
-  const inName = new Set(named.flatMap((span) => span.tokens));
+  const inName = new Set(tokensOf(named));
   const speaksOfBlocks = tokens.some(({ text }) => /^blocks?$/.test(text));
   /** "PPL 261", which is no block of the round. */
   const other = tokens.find(

@@ -1,6 +1,6 @@
 import type { Context } from '../../contract.ts';
 import { isOfWhole, isPartOfWhole } from '../requests.ts';
-import { range } from '../span.ts';
+import { range, tokensOf } from '../span.ts';
 import type { Reading, Words } from './index.ts';
 
 /** "Shares" is missing, because it means stocks. */
@@ -83,11 +83,7 @@ export function findShares(readings: Reading[], words: Words, { measures }: Cont
     );
     const found = both[0] ?? one[0];
     if (!found) return;
-    const tokens = [
-      at,
-      ...(hasOf ? [at + 1] : []),
-      ...found.readings.flatMap((item) => item.tokens),
-    ];
+    const tokens = [at, ...(hasOf ? [at + 1] : []), ...tokensOf(found.readings)];
     result = [
       ...result.filter((reading) => !found.readings.includes(reading)),
       { ids: [found.id], tokens: tokens.sort((a, b) => a - b), by: 'loose' as const },

@@ -8,6 +8,7 @@ import { passagesFor } from '../passages.ts';
 import { saysSomething } from '../text-words.ts';
 import { stepFor, type Reply } from '../reply.ts';
 import type { Request } from './read.ts';
+import { noQuery, textBlock } from '../../respond/blocks.ts';
 
 /** The subject behind such a refusal. The reply gives its own reason, so it works without it. */
 const unknownId = 'undefined-term';
@@ -37,21 +38,16 @@ export function unknownReply(request: Request, ctx: Context): Reply | undefined 
       title: 'Not in the glossary',
       reading: isValue ? `"${words}".` : `The meaning of "${words}".`,
       query: {
-        intent: 'none',
-        operation: 'none',
-        measures: [],
-        periods: [],
-        entities: [],
+        ...noQuery,
         ...(ctx.data.topics.some(({ id }) => id === unknownId) ? { topic: unknownId } : {}),
       },
       blocks: [
-        {
-          type: 'text',
-          label: 'Why',
-          text: isValue
+        textBlock(
+          'Why',
+          isValue
             ? `This site explains the words and has no value for "${words}".`
             : `The glossary does not explain "${words}".`,
-        },
+        ),
       ],
       links: [
         ...terms.flatMap(({ id }) => linkToRecord('term', id, ctx) ?? []),

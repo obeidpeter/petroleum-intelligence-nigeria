@@ -4,6 +4,7 @@ import { formatMoney } from '../../shared/format.ts';
 import type { NamedKindId } from '../../shared/kinds.ts';
 import type { Context, Draft, DraftBlock, ParsedQuery } from '../contract.ts';
 import { linkToRecord } from './links.ts';
+import { textBlock } from './blocks.ts';
 
 export interface Quote {
   /** What the text is about: the title of the section, the term or the permit. */
@@ -87,7 +88,7 @@ export function fromQuotes(all: readonly Quote[]): Quoted {
     blocks: [...texts].map(([label, own]) =>
       own.length > 1
         ? { type: 'list', label, items: own.map((text) => ({ text })) }
-        : { type: 'text', label, text: own.join() },
+        : textBlock(label, own.join()),
     ),
     cites: all.flatMap((item) => item.cites),
     links: all.flatMap((item) => item.links),

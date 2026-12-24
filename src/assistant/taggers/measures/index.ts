@@ -15,7 +15,7 @@ import { namesQuantity, rootOf } from '../../lexicon/roots.ts';
 import { domesticPhrases } from '../../lexicon/synonyms.ts';
 import { smallWords } from '../../lexicon/words.ts';
 import { isPartOfWhole } from '../requests.ts';
-import { range, spanOf } from '../span.ts';
+import { range, spanOf, tokensOf } from '../span.ts';
 import { decideApart } from './apart.ts';
 import { excludingWords, includingWords, measureNames, type MeasureNames } from './names.ts';
 import { addPartsOfNames } from './parts.ts';
@@ -262,7 +262,7 @@ function extend(
   const [id, ...others] = reading.ids;
   const vocabulary = names.vocabulary.get(id ?? '');
   if (!vocabulary || others.length) return reading;
-  const taken = new Set(all.flatMap((item) => item.tokens));
+  const taken = new Set(tokensOf(all));
   const isShare = reading.tokens.some((at) => shareWords.has(words.text(at)));
   const added: number[] = [];
   const walk = (from: number, step: 1 | -1) => {

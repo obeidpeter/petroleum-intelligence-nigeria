@@ -10,11 +10,21 @@ import type {
   Column,
   Context,
   DraftBlock,
+  ParsedQuery,
   Point,
   SeriesView,
 } from '../contract.ts';
 import { latest, mean, viewIn } from '../engine/index.ts';
 import { figure, nameInText, textOf } from './words.ts';
+
+/** For a reply that has no figure and is about no record. */
+export const noQuery: ParsedQuery = {
+  intent: 'none',
+  operation: 'none',
+  measures: [],
+  periods: [],
+  entities: [],
+};
 
 /** A sentence or block that may be left out: `isPlanned && 'It is planned.'`. */
 export type Maybe<Item> = Item | false | undefined | '';
@@ -22,7 +32,7 @@ export type Maybe<Item> = Item | false | undefined | '';
 /** A block of the sentences that there are, or none. */
 export function sentencesBlock(label: string, ...sentences: Maybe<string>[]): Maybe<DraftBlock> {
   const text = sentences.filter(Boolean).join(' ');
-  return text && { type: 'text', label, text };
+  return text && textBlock(label, text);
 }
 
 /** The large figure of an answer: one published month. */
@@ -71,12 +81,8 @@ export const textBlock = (label: string, text: string): Block => ({ type: 'text'
 /** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
 export function latestMonth(view: SeriesView): Block {
   return view.latest
-    ? {
-        type: 'text',
-        label: 'Latest published month',
-        text: `${formatPeriod(view.latest)}: ${textOf(latest(view))}.`,
-      }
-    : { type: 'text', label: 'Why', text: 'No month of this measure is published yet.' };
+    ? textBlock('Latest published month', `${formatPeriod(view.latest)}: ${textOf(latest(view))}.`)
+    : textBlock('Why', 'No month of this measure is published yet.');
 }
 
 /** A month in the unit of the headline figures: "1,687.71 kb/d is 1.688 m b/d." */
@@ -217,11 +223,10 @@ export function workingOf(
       : [read(formula.from), read(formula.minus)];
   const sign = formula.kind === 'share' ? 'divided by' : 'minus';
   return [
-    {
-      type: 'text',
-      label: 'How it is worked out',
-      text: `The source does not publish this figure. It is ${first.name} (${first.text}) ${sign} ${second.name} (${second.text}).`,
-    },
+    textBlock(
+      'How it is worked out',
+      `The source does not publish this figure. It is ${first.name} (${first.text}) ${sign} ${second.name} (${second.text}).`,
+    ),
   ];
 }
 

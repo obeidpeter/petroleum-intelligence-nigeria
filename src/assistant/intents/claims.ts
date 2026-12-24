@@ -5,7 +5,7 @@ import type { Context, SeriesView, Span, TaggedQuestion } from '../contract.ts';
 import { viewIn } from '../engine/index.ts';
 import { isActivity } from '../lexicon/roots.ts';
 import { figureWords, politeWords } from '../lexicon/words.ts';
-import { spansOf } from '../taggers/span.ts';
+import { spansOf, tokensOf } from '../taggers/span.ts';
 
 /** The measure, when the words name exactly one and it has figures. */
 export function settledView(
@@ -103,7 +103,7 @@ const isMonthWord = (text: string) => /^months?$/.test(text);
  * "how big", "the official figures", "in one month". `uses` are the spans that the intent understands.
  */
 export function monthWords({ tokens }: TaggedQuestion, uses: readonly Span[]): number[] {
-  const used = new Set(uses.flatMap((span) => span.tokens));
+  const used = new Set(tokensOf(uses));
   return tokens
     .filter(({ index, text }) => {
       const [before, next] = [tokens[index - 1], tokens[index + 1]];

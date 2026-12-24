@@ -25,7 +25,7 @@ import {
   sumVolume,
   viewOf,
 } from '../../engine/index.ts';
-import { calcOf, statOf, viewsTable } from '../../respond/blocks.ts';
+import { calcOf, statOf, viewsTable, textBlock } from '../../respond/blocks.ts';
 import { changeText, headline, nameInText, textOf, upperFirst } from '../../respond/words.ts';
 import { askedIn, phrasesIn } from '../asked.ts';
 import {
@@ -202,7 +202,7 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
       headline(subject, time),
       'share',
       [
-        { type: 'text', label: 'Why', text: reason },
+        textBlock('Why', reason),
         ...[request.part, request.whole].flatMap(({ view }) =>
           months.length > 1
             ? []
@@ -224,13 +224,12 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
       headline(subject, time),
       'share',
       [
-        {
-          type: 'text',
-          label: 'Latest published month',
-          text: last
+        textBlock(
+          'Latest published month',
+          last
             ? `${formatPeriods([last])}: ${textOf(point(monthly, last))}.`
             : 'No month has both figures.',
-        },
+        ),
       ],
       results,
     );

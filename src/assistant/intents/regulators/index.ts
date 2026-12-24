@@ -3,7 +3,7 @@
 // over from which, and what a body does not do.
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { allPhrases } from '../../taggers/phrases.ts';
-import { range, spansOf } from '../../taggers/span.ts';
+import { range, spansOf, tokensOf } from '../../taggers/span.ts';
 import { firstUnderstood, saidIn, smallWords } from '../subject-words.ts';
 import { certain } from '../confidence.ts';
 import { activities } from './duties.ts';
@@ -38,7 +38,7 @@ function lookUpIn(q: TaggedQuestion, ctx: Context) {
   const tokens = [
     ...names.keys(),
     ...found.flatMap(({ start, end }) => range(start, end)),
-    ...[...homes, ...denials].flatMap((span) => span.tokens),
+    ...tokensOf([...homes, ...denials]),
   ];
   // "Who handles the tax on petrol" is not two questions.
   if (asked.duties.length > 1 && !/\b(and|or)\b/.test(said.text)) return undefined;

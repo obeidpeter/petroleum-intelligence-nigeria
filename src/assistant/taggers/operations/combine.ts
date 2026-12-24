@@ -2,7 +2,7 @@
 // one thing before "biggest" is read as the highest month.
 import type { OperationValue } from '../../contract.ts';
 import type { Sentence } from '../sentence.ts';
-import { range } from '../span.ts';
+import { range, tokensOf } from '../span.ts';
 import type { Item } from './scan.ts';
 import type { Kind } from './words.ts';
 
@@ -34,7 +34,7 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
     changes: Partial<Item> = {},
   ): void {
     const added = others.filter((other) => other !== undefined);
-    const all = [...item.tokens, ...added.flatMap(({ tokens }) => tokens), ...words];
+    const all = [...item.tokens, ...tokensOf(added), ...words];
     Object.assign(item, {
       ...changes,
       tokens: [...new Set(all.filter((at) => at !== undefined))].sort((a, b) => a - b),

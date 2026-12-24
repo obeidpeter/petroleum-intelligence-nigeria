@@ -11,7 +11,7 @@ import type {
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
 import { orderOf } from '../../respond/questions.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf } from '../../taggers/span.ts';
 import { areListed, countWords, monthWords, refuted, settledView, unitWords } from '../claims.ts';
 
 /** One time in the question. */
@@ -236,7 +236,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     ...questions.filter(({ value }) => isClaimed[value.word]),
   ];
   if (view) uses.push(...countWords(q, uses, view));
-  const used = new Set(uses.flatMap((span) => span.tokens));
+  const used = new Set(tokensOf(uses));
   const words = tokens.flatMap(({ index, text }) =>
     // "Rank the months by production", "months with more than 40 rigs".
     (/^(by|with)$/.test(text) && sought && used.has(index + 1)) ||

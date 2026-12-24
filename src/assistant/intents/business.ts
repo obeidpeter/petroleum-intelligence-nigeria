@@ -17,8 +17,9 @@ import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline, upperFirst } from '../respond/words.ts';
 import { weak } from './confidence.ts';
-import { spansOf, namesOfKind } from '../taggers/span.ts';
+import { spansOf, namesOfKind, indexesOf, tokensOf } from '../taggers/span.ts';
 import { readAmount } from '../taggers/units/read.ts';
+import { noQuery, textBlock } from '../respond/blocks.ts';
 
 export type Route = Entity.Route;
 export type Permit = Route['permits'][number];
@@ -36,12 +37,12 @@ export function wordsLike({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: s
     return start;
   });
   return [...text.matchAll(compiled(pattern))].flatMap((match) =>
-    tokens
-      .filter((_, index) => {
+    indexesOf(
+      tokens.filter((_, index) => {
         const start = starts[index] as number;
         return start >= match.index && start < match.index + match[0].length;
-      })
-      .map(({ index }) => index),
+      }),
+    ),
   );
 }
 
@@ -268,7 +269,7 @@ function routesIn(q: TaggedQuestion, { data }: Context): NamedRoute[] {
     ({ value, tokens }) => value.ids.map((id) => ({ id, weight: 3, tokens: [...tokens] })),
   );
   // A company in the question is what a supplier is recognised by.
-  const companies = new Set(namesOfKind(q, 'body').flatMap(({ tokens }) => tokens));
+  const companies = new Set(tokensOf(namesOfKind(q, 'body')));
   const marked = {
     tokens: q.tokens.map((token) =>
       companies.has(token.index) && !regulators.test(token.text)
@@ -460,14 +461,14 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   const service = ctx.data.routes.find(({ id }) => id === 'upstream-service-company');
   const bodies = namesOfKind(q, 'body');
   const namesOf = (isName: (item: NamedRoute) => boolean = () => true) =>
-    named.filter(isName).flatMap(({ tokens }) => tokens);
+    tokensOf(named.filter(isName));
   const isSupplier = named.some(({ route }) => route === service);
   const plain = [
     ...wordsLike(q, plainWords),
     ...q.tokens.flatMap(({ text, index }) =>
       smallWords.has(text) && !loaded.test(text) ? [index] : [],
     ),
-    ...places.flatMap(({ tokens }) => tokens),
+    ...tokensOf(places),
     // Another body, such as a trust or a company, is something that no reply here is about.
     ...bodies.flatMap(({ value, tokens }) =>
       isSupplier || value.ids.some((id) => ownBodies.test(id)) ? tokens : [],
@@ -495,10 +496,7 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
     rest: (claimed = [], isName) => {
       const words = [...namesOf(isName), ...plain, ...claimed];
       const { blocking } = account(q, { uses: [], words });
-      const known = new Set([
-        ...words,
-        ...blocking.flatMap((item) => item.tokens.map(({ index }) => index)),
-      ]);
+      const known = new Set([...words, ...blocking.flatMap((item) => indexesOf(item.tokens))]);
       // "Report" can be a word of politeness, but not next to a fire.
       const left = q.tokens.filter(
         ({ index, text }) =>
@@ -700,13 +698,11 @@ export function titleFrom(sentence: string): string | undefined {
       // What the sentence adds to the one before it is no part of an answer that stands alone.
       .replace(/ also\b|the same (?=\d)|\.$/g, ''),
   );
-  const ends = [
+  const ends = indexesOf([
     ...all.matchAll(
       /, (?!(?:unless|if|but|except|only|which|where|although|or|when|while|with|for|as|so|not)\b)/g,
     ),
-  ]
-    .map(({ index }) => index)
-    .filter((index) => index > 40 && index <= 150);
+  ]).filter((index) => index > 40 && index <= 150);
   // "If the plant grows, …" says nothing without what comes after the comma.
   const text =
     all.length <= 150 ? all : /^(If|When|Where)\b/.test(all) ? '' : all.slice(0, ends.at(-1) ?? 0);
@@ -749,7 +745,7 @@ export type Blocks = NonNullable<Draft['blocks']>;
 
 /** A text or a list under its label. Nothing when it is empty. */
 export const textOn = (label: string, text: string | undefined): Blocks =>
-  text ? [{ type: 'text', label, text }] : [];
+  text ? [textBlock(label, text)] : [];
 export const listOn = (label: string, items: readonly string[]): Blocks =>
   items.length ? [{ type: 'list', label, items: items.map((text) => ({ text })) }] : [];
 
@@ -799,7 +795,7 @@ export const askWhichBusiness = (
     kind: 'clarify',
     title: 'For which business?',
     reading: `${what} depends on the business, and the question names none.`,
-    query: { intent: 'route', operation: 'none', measures: [], periods: [], entities: [] },
+    query: { ...noQuery, intent: 'route' },
     options: routes.map(({ name, aliases }) => ({
       label: name,
       question: `${business.q.original.replace(/[?.!\s]+$/, '')} for ${aliases[0] ?? name}?`,

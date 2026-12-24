@@ -14,7 +14,7 @@ import type {
 } from '../contract.ts';
 import { namesQuantity } from '../lexicon/roots.ts';
 import { textBlock } from '../respond/blocks.ts';
-import { spansOf, wordsOf, namesOfKind } from '../taggers/span.ts';
+import { spansOf, wordsOf, namesOfKind, tokensOf, indexesOf } from '../taggers/span.ts';
 import { certain, likely, possible } from './confidence.ts';
 import { asksMeaning, asksWho, type Passage } from './passages.ts';
 import type { TextRecord } from './texts.ts';
@@ -87,10 +87,10 @@ export function isForOthers(q: TaggedQuestion): boolean {
       ['measure', 'period', 'operation', 'unit', 'place', 'smalltalk'].includes(type) ||
       (type === 'entity' && kindsElsewhere.includes((value as EntityValue).kind)),
   );
-  const covered = new Set(own.flatMap((span) => span.tokens));
+  const covered = new Set(tokensOf(own));
   // "Annual flaring report" is an event, although "flaring" is a measure.
   const names = namesOfKind(q, 'event');
-  for (const index of names.flatMap((span) => span.tokens)) covered.delete(index);
+  for (const index of tokensOf(names)) covered.delete(index);
   return tokens.every(
     (token) =>
       covered.has(token.index) ||
@@ -195,9 +195,11 @@ export function takenIn(
     (span) => span.type !== 'period' || !span.tokens.some((index) => apart.includes(index)),
   );
   const inName = new Set(
-    spansOf(q, 'entity')
-      .filter(({ value }) => value.kind === record.kind && value.ids.includes(record.id))
-      .flatMap((span) => span.tokens),
+    tokensOf(
+      spansOf(q, 'entity').filter(
+        ({ value }) => value.kind === record.kind && value.ids.includes(record.id),
+      ),
+    ),
   );
   // An entry of the glossary is shown as a whole.
   const text =
@@ -265,7 +267,7 @@ export function takenIn(
   return {
     // The words carry this answer, and not a span that may mean something else.
     uses: spans.filter((span) => !span.optional && span.confidence >= 0.5),
-    words: tokens.filter((token) => !missing.includes(token.index)).map(({ index }) => index),
+    words: indexesOf(tokens.filter((token) => !missing.includes(token.index))),
   };
 }
 
@@ -278,7 +280,7 @@ export const contentQuery = (
 /** For an answer that takes in every word of the question. */
 export const wholeQuestion = ({ tokens, spans }: TaggedQuestion) => ({
   uses: spans.filter((span) => !span.optional && span.type === 'entity'),
-  words: tokens.map(({ index }) => index),
+  words: indexesOf(tokens),
 });
 
 /** The part that answers, and then the rest of its paragraph, so that no condition is lost. */

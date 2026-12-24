@@ -5,7 +5,7 @@
 // a glossary term when the question asks what it means. So a subject goes by itself once the data
 // covers it.
 import type { Context, Question, Tagger } from '../../contract.ts';
-import { spanOf } from '../span.ts';
+import { spanOf, indexesOf } from '../span.ts';
 import { formless, readSentences, type Sentence } from './reading.ts';
 import { elsewhere, subjects } from './subjects.ts';
 
@@ -47,7 +47,7 @@ const namesFor = (q: Question, { lexicon }: Context, kind: 'topic' | 'term'): Na
   lexicon.find(q, [kind]).flatMap(({ start, end, entries }) =>
     entries.map(({ id }) => ({
       id,
-      tokens: q.tokens.slice(start, end).map(({ index }) => index),
+      tokens: indexesOf(q.tokens.slice(start, end)),
     })),
   );
 

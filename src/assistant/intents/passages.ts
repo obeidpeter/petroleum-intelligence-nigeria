@@ -4,7 +4,7 @@
 // one, and a word that nothing speaks of counts against the answer.
 import { oncePer } from '../../shared/once.ts';
 import type { Context, EntityValue, TaggedQuestion, Token } from '../contract.ts';
-import { spansOf, wordsOf } from '../taggers/span.ts';
+import { spansOf, wordsOf, indexesOf, tokensOf } from '../taggers/span.ts';
 import { anyMonth, askedTime, dayInText } from './dates.ts';
 import { namedRecords } from './named.ts';
 import { library, union, type Indexed, type Part, type TextRecord } from './texts.ts';
@@ -241,7 +241,7 @@ const manner =
 export function mannerOf({ tokens }: Pick<TaggedQuestion, 'tokens'>): ReadonlySet<number> {
   const words = wordsOf({ tokens });
   const count = manner.exec(words)?.[0].split(' ').length ?? 0;
-  return new Set(count ? tokens.slice(-count).map(({ index }) => index) : []);
+  return new Set(count ? indexesOf(tokens.slice(-count)) : []);
 }
 
 /** The glossary terms behind a name. An institution has one too. */
@@ -271,7 +271,7 @@ export const passagesFor = (q: TaggedQuestion, ctx: Context): readonly Passage[]
 
 /** A term that the question names in other words: "entering a tank" for "tank entry". */
 export function alsoNamed(q: TaggedQuestion, ctx: Context): string | undefined {
-  const inName = new Set(namedRecords(q, ctx).flatMap((span) => span.tokens));
+  const inName = new Set(tokensOf(namedRecords(q, ctx)));
   const stems = new Set(
     q.tokens
       .filter((token) => !inName.has(token.index) && saysSomething(token))
@@ -308,10 +308,8 @@ export function search(
     // "Where do I complain", "how do I apply".
     /^(where|how) (do|can|must|should) (i|we|you)$/.test(wordsBefore(index, 3));
   const named = namedRecords(q, ctx);
-  const inName = new Set(named.flatMap((span) => span.tokens));
-  const inBody = new Set(
-    named.filter(({ value }) => value.kind === 'body').flatMap((span) => span.tokens),
-  );
+  const inName = new Set(tokensOf(named));
+  const inBody = new Set(tokensOf(named.filter(({ value }) => value.kind === 'body')));
   const inManner = mannerOf(q);
   const asksForMeaning = asksMeaning(q);
   const claimed = claim.exec(spoken)?.[1];
@@ -441,7 +439,7 @@ export function search(
       : [],
   );
   // "What is a royalty", but not "what is the royalty rate" or "what is the size of a lease".
-  const firstName = Math.min(...named.flatMap((span) => span.tokens));
+  const firstName = Math.min(...tokensOf(named));
   const isDefinition =
     asksForMeaning ||
     (tokens[0]?.text === 'what' && !demand && !words.some(({ index }) => index < firstName));
@@ -484,9 +482,9 @@ export function search(
     const hasPair = (list: readonly string[], [a, b]: readonly [string, string]) =>
       list.some((stem, index) => stem === a && list[index + 1] === b);
     const apart = pairs.filter((pair) => !hasPair(inOrder, pair) && !hasPair(record.title, pair));
-    const missing = words
-      .filter(({ ways }) => !ways.some((way) => way.every((stem) => record.all.has(stem))))
-      .map(({ index }) => index);
+    const missing = indexesOf(
+      words.filter(({ ways }) => !ways.some((way) => way.every((stem) => record.all.has(stem)))),
+    );
     const inTitle = values(record.names);
     const isTitle = item.role === 'summary' && inTitle.every(Boolean);
     const inScope = scopeOf(record, inTitle);
@@ -557,8 +555,7 @@ export function search(
     if (final <= (best.get(record)?.score ?? 0)) continue;
     // An entry of the glossary is short and shown as a whole.
     const nearby = values(record.kind === 'term' ? record.all : union([item.all, record.names]));
-    const those = (has: readonly number[]) =>
-      words.filter((_, index) => has[index]).map(({ index }) => index);
+    const those = (has: readonly number[]) => indexesOf(words.filter((_, index) => has[index]));
     best.set(record, {
       record,
       part: item,

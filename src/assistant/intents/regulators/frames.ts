@@ -17,6 +17,7 @@ import { certain, likely } from '../confidence.ts';
 import { general, licences, trade, type Duty } from './duties.ts';
 import { bodiesIn, roles, sentenceAbout, shortName } from './roles.ts';
 import { statements, type Statement } from './statements.ts';
+import { textBlock } from '../../respond/blocks.ts';
 
 export interface Asked {
   ctx: Context;
@@ -99,11 +100,10 @@ function aboutDuties({ said, duties, homes, isDenied }: Asked, body?: Body): Rep
     from: about.map(({ from }) => from).join(' ') + (isOwner ? '' : ` ${termOf(body)}`),
     after: place
       ? [
-          {
-            type: 'text',
-            label: upperFirst(place.trim()),
-            text: 'The body is the same in every state. Planning, fire and other local rules differ and are not covered here.',
-          },
+          textBlock(
+            upperFirst(place.trim()),
+            'The body is the same in every state. Planning, fire and other local rules differ and are not covered here.',
+          ),
         ]
       : [],
   };

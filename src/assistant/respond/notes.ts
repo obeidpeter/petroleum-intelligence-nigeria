@@ -3,6 +3,7 @@
 import { formatPeriods } from '../../shared/periods.ts';
 import type { Block, Calculation, Context, SeriesView } from '../contract.ts';
 import { storedInputs } from './inputs.ts';
+import { textBlock } from './blocks.ts';
 
 /** More notes than this are not read by anybody. */
 const mostShown = 4;
@@ -53,7 +54,7 @@ export function notesOn(
       texts.push(
         texts.length ? countOf(others, 'more ', 'these') : countOf(others, '', 'the other'),
       );
-    return texts.length ? [{ type: 'text', label, text: texts.join(' ') }] : [];
+    return texts.length ? [textBlock(label, texts.join(' '))] : [];
   });
 }
 
@@ -64,7 +65,7 @@ export function methodOf(results: readonly Calculation[], { measures }: Context)
   );
   const methods = [...new Set(ids)].flatMap((id) => measures.get(id)?.measure.method ?? []);
   const texts = [...new Set([...methods, ...results.flatMap((result) => result.notes)])];
-  return texts.length ? [{ type: 'text', label: 'Method', text: texts.join(' ') }] : [];
+  return texts.length ? [textBlock('Method', texts.join(' '))] : [];
 }
 
 /**

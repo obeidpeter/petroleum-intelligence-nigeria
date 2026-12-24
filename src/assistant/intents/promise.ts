@@ -3,7 +3,7 @@
 // word. That is a mistake in the code, never in a question, and so it is thrown.
 import type { Context, Draft, Score, Span, TaggedQuestion } from '../contract.ts';
 import { monthsAskedFor } from '../engine/index.ts';
-import { spansOf } from '../taggers/span.ts';
+import { spansOf, tokensOf } from '../taggers/span.ts';
 
 const isAboutMeasures = ({ query, results = [] }: Draft): boolean =>
   query.measures.length > 0 || results.length > 0;
@@ -31,7 +31,7 @@ export function checkPromise(
   };
   if (!isAboutMeasures(draft)) return;
 
-  const claimed = new Set([...uses.flatMap((span) => span.tokens), ...words]);
+  const claimed = new Set([...tokensOf(uses), ...words]);
   for (const span of spansOf(q, 'period'))
     demand(
       span.value.form !== 'unread' || !span.tokens.some((token) => claimed.has(token)),

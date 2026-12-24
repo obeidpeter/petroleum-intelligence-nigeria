@@ -25,7 +25,7 @@ import {
 } from '../../respond/blocks.ts';
 import { headline, nameInText, questionFor, textOf } from '../../respond/words.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf } from '../../taggers/span.ts';
 import { countWords, refuted, settledView, unitWords } from '../claims.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { askQuery, askWhichOf, offeredFor } from '../which.ts';
@@ -137,9 +137,9 @@ function statusWordsIn(
 ): number[] {
   const first = tokens.find(({ text }) => !politeWords.has(text));
   if (/^(is|are|was|were)$/.test(first?.text ?? ''))
-    return tokens
-      .filter(({ text }) => statusWords.has(text) || /^(still|yet|already)$/.test(text))
-      .map(({ index }) => index);
+    return indexesOf(
+      tokens.filter(({ text }) => statusWords.has(text) || /^(still|yet|already)$/.test(text)),
+    );
 
   const month = period?.value.form === 'month' ? period.value.month : view?.latest;
   const shown = view?.points.get(month ?? '')?.status;
@@ -190,7 +190,7 @@ function answer(view: SeriesView, { period, total }: Request, ctx: Context): Dra
         ? [calcOf('In the whole month', `Over the month this is ${textOf(volume)}.`, volume)]
         : []),
       ...workingOf(measure, month, ctx),
-      { type: 'text', label: 'What it covers', text: measure.description },
+      textBlock('What it covers', measure.description),
     ],
     results: [result, ...(volume ? [volume] : [])],
   };
@@ -256,13 +256,7 @@ function askWhichMeasure({ measure, period }: Request, { measures }: Context): D
       title: 'No figure with that name',
       reading: `"${measure.surface}" is not the name of a figure on this site.`,
       query: askQuery,
-      blocks: [
-        {
-          type: 'text',
-          label: 'The closest figure',
-          text: `${only.name}. Ask: ${questionFor(only, month)}`,
-        },
-      ],
+      blocks: [textBlock('The closest figure', `${only.name}. Ask: ${questionFor(only, month)}`)],
       links: [{ label: `See ${nameInText(only)} by month`, to: `explore/${only.id}` }],
     };
   return askWhichOf(

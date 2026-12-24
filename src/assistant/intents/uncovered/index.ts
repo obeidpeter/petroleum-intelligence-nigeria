@@ -6,10 +6,10 @@ import { formatPeriod, formatPeriods, periodRange } from '../../../shared/period
 import type { Entity } from '../../../shared/types.ts';
 import type { Context, Draft, IntentModule, Span, TaggedQuestion } from '../../contract.ts';
 import { otherNames } from '../../lexicon/common-words.ts';
-import { textBlock } from '../../respond/blocks.ts';
+import { textBlock, noQuery } from '../../respond/blocks.ts';
 import { linksToNamed, nameFor } from '../../respond/links.ts';
 import { sentencesOf, stateText, upperFirst } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf, indexesOf } from '../../taggers/span.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
 import { passagesFor } from '../passages.ts';
@@ -95,10 +95,10 @@ function narrowed({ spans }: TaggedQuestion, { data, lexicon }: Context): string
 
 /** Every word of the questions that have a subject in them. The refusal is about all of it. */
 function wordsAbout(q: TaggedQuestion): Set<number> {
-  const subject = new Set(spansOf(q, 'topic').flatMap(({ tokens }) => tokens));
+  const subject = new Set(tokensOf(spansOf(q, 'topic')));
   const parts = partsOf(q);
   const own = parts.filter((part) => part.some(({ index }) => subject.has(index)));
-  return new Set((own.length ? own : parts).flat().map(({ index }) => index));
+  return new Set(indexesOf((own.length ? own : parts).flat()));
 }
 
 /** "Single rigs: names, places and owners" has a colon of its own. */
@@ -134,10 +134,7 @@ function refuse(topics: readonly Entity.Topic[], q: TaggedQuestion, ctx: Context
     title: lines.join('. '),
     reading: `${ordered.map(labelOf).join('; ')}${details ? `: ${details}` : ''}.`,
     query: {
-      intent: 'none',
-      operation: 'none',
-      measures: [],
-      periods: [],
+      ...noQuery,
       entities: assets.map(({ id }) => `asset/${id}`),
       topic: first.id,
     },

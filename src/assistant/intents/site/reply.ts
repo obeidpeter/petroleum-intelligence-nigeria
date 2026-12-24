@@ -2,6 +2,7 @@
 import type { Context, Draft, DraftBlock, ParsedQuery, SeriesView } from '../../contract.ts';
 import { answerFrom, type Frame } from '../../respond/quote.ts';
 import type { Words } from '../subject-words.ts';
+import { textBlock } from '../../respond/blocks.ts';
 
 export interface SiteReply extends Omit<Frame, 'query'> {
   /** The words it understands besides those about the site. */
@@ -19,11 +20,7 @@ export function draftOf(reply: SiteReply, ctx: Context): Draft | null {
   return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, ctx);
 }
 
-export const siteBlock = (label: string, text: string): DraftBlock => ({
-  type: 'text',
-  label,
-  text,
-});
+export const siteBlock = (label: string, text: string): DraftBlock => textBlock(label, text);
 
 export const sourceOf = (id: string, { data }: Context) =>
   data.sources.find((source) => source.id === id);

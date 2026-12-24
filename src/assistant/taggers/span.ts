@@ -67,6 +67,13 @@ export const spansOf = <Type extends SpanType>(
   type: Type,
 ): Span<Type>[] => spans.filter((span) => span.type === type) as Span<Type>[];
 
+/** All the tokens, or their indexes, of these spans. */
+export const tokensOf = <T = number>(spans: readonly { tokens: readonly T[] }[]): T[] =>
+  spans.flatMap(({ tokens }) => tokens);
+
+export const indexesOf = (tokens: readonly { index: number }[]): number[] =>
+  tokens.map(({ index }) => index);
+
 /** The words of a question, joined by single spaces, for a pattern over several of them. */
 export const wordsOf = ({ tokens }: Pick<Question, 'tokens'>): string =>
   tokens.map(({ text }) => text).join(' ');

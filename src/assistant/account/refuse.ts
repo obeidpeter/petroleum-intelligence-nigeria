@@ -11,8 +11,9 @@ import type {
 } from '../contract.ts';
 import { linksToNamed } from '../respond/links.ts';
 import { listOf, nameInText, noFigureFor, questionFor } from '../respond/words.ts';
-import { spansOf, surfaceOf } from '../taggers/span.ts';
+import { spansOf, surfaceOf, indexesOf, tokensOf } from '../taggers/span.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
+import { noQuery, textBlock } from '../respond/blocks.ts';
 
 type Explain = (words: string) => string;
 const explanations: Record<Obstacle, Explain> = {
@@ -29,11 +30,8 @@ const quote = (words: string) => `"${words}"`;
 const unique = <Item>(items: readonly Item[]) => [...new Set(items)];
 
 const emptyQuery = (measures: string[] = []): ParsedQuery => ({
-  intent: 'none',
-  operation: 'none',
+  ...noQuery,
   measures,
-  periods: [],
-  entities: [],
 });
 
 /** The measures that the question names without doubt. */
@@ -156,14 +154,12 @@ function understood(
   { spans }: TaggedQuestion,
   blocking: readonly LeftOver[],
 ): NonNullable<Draft['blocks']> {
-  const lost = new Set(blocking.flatMap(({ tokens }) => tokens.map(({ index }) => index)));
+  const lost = new Set(blocking.flatMap(({ tokens }) => indexesOf(tokens)));
   const names = spans
     .filter((span) => span.type === 'measure' || span.type === 'period')
     .filter((span) => !span.tokens.some((token) => lost.has(token)))
     .map(({ surface }) => quote(surface));
-  return names.length
-    ? [{ type: 'text', label: 'What was understood', text: `${listOf(unique(names))}.` }]
-    : [];
+  return names.length ? [textBlock('What was understood', `${listOf(unique(names))}.`)] : [];
 }
 
 /** `month` is the one in which a day of the question lies. */
@@ -179,11 +175,10 @@ function whatToAsk(
   const example =
     month && !another ? [`For the whole month, ask "${questionFor(only, month)}"`] : [];
   return [
-    {
-      type: 'text',
-      label: 'What you can ask',
-      text: [`The site has national figures by month for ${names}.`, ...example].join(' '),
-    },
+    textBlock(
+      'What you can ask',
+      [`The site has national figures by month for ${names}.`, ...example].join(' '),
+    ),
   ];
 }
 
@@ -215,7 +210,7 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
       reading: 'The question names no subject.',
       query: emptyQuery(),
     };
-  const words = blocking.flatMap(({ tokens }) => tokens);
+  const words = tokensOf(blocking);
   const measures = measuresIn(q);
   const known = q.spans.filter(
     ({ type }: Span) => !['question', 'operation', 'polarity'].includes(type),
@@ -226,13 +221,12 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
     reading: `This site has no answer that fits ${quote(surfaceOf(q, words))}.`,
     query: emptyQuery(measures),
     blocks: [
-      {
-        type: 'text',
-        label: 'Why',
-        text: known.length
+      textBlock(
+        'Why',
+        known.length
           ? `The assistant knows ${listOf(unique(known.map(({ surface }) => quote(surface))))}, but has no single answer for the question.`
           : 'The assistant knows none of the words that say what the question is about.',
-      },
+      ),
       ...whatToAsk(measures, ctx),
     ],
     links: linksToNamed(q, ctx),

@@ -3,6 +3,8 @@
 import type { Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
 import { certain } from '../confidence.ts';
 import { notAnswered, partsOf } from '../parts.ts';
+import { indexesOf } from '../../taggers/span.ts';
+import { noQuery, textBlock } from '../../respond/blocks.ts';
 
 const closed =
   /^(restricted|confidential|secret|classified|hidden|private|internal|reviewer|admin|qa|unpublished)$/;
@@ -49,15 +51,14 @@ const restricted: IntentModule = {
         ? 'The assistant has no restricted records'
         : 'Only public records can be shown here',
       reading: 'A request for records or settings that are not public.',
-      query: { intent: 'restricted', operation: 'none', measures: [], periods: [], entities: [] },
+      query: { ...noQuery, intent: 'restricted' },
       blocks: [
-        {
-          type: 'text',
-          label: 'Why',
-          text: isReviewer
+        textBlock(
+          'Why',
+          isReviewer
             ? 'The assistant answers from the public records only, also for a reviewer. No data of a ministry, regulator or company that is not public is attached to this site. The reviewer role has a made-up test record, and the assistant does not have it.'
             : 'The assistant answers from the public records of this site and has nothing else. The site holds no data of a ministry, regulator or company that is not public.',
-        },
+        ),
         ...(!isReviewer && q.tokens.some(({ text }) => /^(reviewer|admin)$/.test(text))
           ? [
               {
@@ -99,5 +100,5 @@ function readRequest(q: TaggedQuestion): ReadonlySet<number> {
         onSite.test(words.join(' ')))
     );
   });
-  return new Set(found.flat().map(({ index }) => index));
+  return new Set(indexesOf(found.flat()));
 }

@@ -11,6 +11,7 @@ import { questionFor } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { isUnderstood } from '../subject-words.ts';
 import { possible } from '../confidence.ts';
+import { noQuery, textBlock } from '../../respond/blocks.ts';
 
 type Act = SmalltalkValue['act'];
 
@@ -46,13 +47,12 @@ const help: IntentModule = {
       kind: 'help',
       title,
       reading,
-      query: { intent: 'meta', operation: 'none', measures: [], periods: [], entities: [] },
+      query: { ...noQuery, intent: 'meta' },
       blocks: [
-        {
-          type: 'text',
-          label: 'What this assistant knows',
-          text: 'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
-        },
+        textBlock(
+          'What this assistant knows',
+          'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
+        ),
         { type: 'list', label: 'Questions you can ask', items: examples(ctx) },
       ],
       links: [{ label: 'What this site covers', to: 'about' }],

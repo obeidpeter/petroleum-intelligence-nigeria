@@ -51,6 +51,37 @@ export function firstOf(q: Question): { first: string; others: string[] } | unde
     : undefined;
 }
 
+/** What a sentence must not have in it to be left aside: it could say which figure is meant. */
+const narrowing = /^(period|place|unit|operation|polarity)$/;
+const limiting =
+  /^(before|after|with|without|only|just|except|excluding|including|instead|ignore|forget|in|from|by|per|net|gross)$/;
+
+/**
+ * "Fuel is scarce here. How many days of petrol are in stock?" as what is said and what is asked.
+ * Undefined when the question leans on what was said, or that could narrow it down.
+ */
+export function afterStatement(q: TaggedQuestion): { said: string; question: string } | undefined {
+  const parts = partsOf(q);
+  const last = parts.pop();
+  const [first] = last ?? [];
+  const before = parts.flat();
+  const spans = q.spans.filter(({ tokens }) => before.some(({ index }) => tokens.includes(index)));
+  return first &&
+    before.length &&
+    /[.!]/.test(first.gap) &&
+    partStart.test(first.text) &&
+    !last!.some(({ text }) =>
+      /^(it|its|that|this|they|them|their|one|those|there|we|our|us|my|then)$/.test(text),
+    ) &&
+    !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
+    !spans.some(
+      ({ type, value }) =>
+        narrowing.test(type) || (type === 'entity' && /^(body|asset|block)$/.test(value.kind)),
+    )
+    ? { said: surfaceIn(q, before), question: surfaceIn(q, last!) }
+    : undefined;
+}
+
 /** Says which questions of a message a reply leaves out. `answered` has the words it is about. */
 export function notAnswered(
   q: TaggedQuestion,

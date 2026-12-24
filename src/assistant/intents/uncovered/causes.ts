@@ -37,7 +37,7 @@ import {
   sentencesOf,
   upperFirst,
 } from '../../respond/words.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, indexesOf } from '../../taggers/span.ts';
 
 /** A change that the question names, with every word of the question taken into account. */
 export interface ChangeAsked {
@@ -103,9 +103,9 @@ export function readChange(q: TaggedQuestion, ctx: Context): ChangeAsked | undef
   if (periods.length > 2 || periods.some(({ value }) => value.form === 'unread')) return undefined;
   const topics = spansOf(q, 'topic').filter(({ value }) => value.ids[0] === 'causes');
   const uses = [...measures, ...operations, ...periods, ...topics, ...q.spans.filter(isWhy)];
-  const words = q.tokens
-    .filter(({ text: word }) => causeWords.test(word) || levels.has(word))
-    .map(({ index }) => index);
+  const words = indexesOf(
+    q.tokens.filter(({ text: word }) => causeWords.test(word) || levels.has(word)),
+  );
   if (account(q, { uses, words }).blocking.length) return undefined;
 
   const years = yearsOf(periods, q);

@@ -1,5 +1,5 @@
 // One event of the calendar: when it is next due, how many days are left, and what the date rests on.
-import { wordsOf } from '../../taggers/span.ts';
+import { wordsOf, indexesOf } from '../../taggers/span.ts';
 import type { Context, DraftBlock, TaggedQuestion, Token } from '../../contract.ts';
 import { linkToRecord } from '../../respond/links.ts';
 import { listOf, recordHeadline, sentencesOf, upperFirst } from '../../respond/words.ts';
@@ -164,9 +164,9 @@ export function eventReply(
     words: [
       ...taken.words!,
       ...(asked?.words ?? []),
-      ...tokens
-        .filter(({ text }) => timing.test(text) || ((!passage || asked) && saysEvent(text)))
-        .map(({ index }) => index),
+      ...indexesOf(
+        tokens.filter(({ text }) => timing.test(text) || ((!passage || asked) && saysEvent(text))),
+      ),
     ],
     loose: true,
     draft: {

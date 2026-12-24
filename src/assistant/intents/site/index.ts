@@ -1,7 +1,7 @@
 // Questions about the site itself: how recent the figures are, where they come from, whether to rely
 // on them, how to use them, and what is not here. The texts are those of the pages.
 import type { Context, Draft, IntentModule, TaggedQuestion } from '../../contract.ts';
-import { spansOf } from '../../taggers/span.ts';
+import { spansOf, tokensOf } from '../../taggers/span.ts';
 import { asking, firstUnderstood, oneOf, saidIn, smallWords } from '../subject-words.ts';
 import { certain } from '../confidence.ts';
 import { aboutFigures } from './figures.ts';
@@ -22,9 +22,7 @@ function repliesTo(q: TaggedQuestion, ctx: Context) {
   const said = saidIn(q, new Map(names));
   // "The oil figure for June is wrong". Which one it is does not matter to a topic that knows "#".
   const about = q.spans.filter(({ type }) => /measure|period|entity/.test(type));
-  const named = /\b(data|figures?|numbers?)\b/.test(said.text)
-    ? about.flatMap((span) => span.tokens)
-    : [];
+  const named = /\b(data|figures?|numbers?)\b/.test(said.text) ? tokensOf(about) : [];
   return firstUnderstood(
     q,
     [...fromTopics(said, ctx), ...aboutFigures(q, ctx)],
