@@ -1,4 +1,5 @@
 // What the pages of a series and of a table have in common.
+import { shownHere } from '../../../shared/citation.ts';
 import type { Origin } from '../../../shared/origins.ts';
 import { citeAll } from '../../components/chart/citing.ts';
 import { sourceForChart } from '../../components/chart/chart-props.ts';
@@ -7,6 +8,7 @@ import type { TextPart } from '../../components/linked-text/linked-text.tsx';
 import type { PublisherFile } from '../../components/publisher-files/publisher-files.tsx';
 import { rulesOf } from '../../components/terms/rules.ts';
 import type { SourceRule } from '../../components/terms/terms.tsx';
+import type { PageRequest } from '../../lib/page.ts';
 import type { Site } from '../../lib/site.ts';
 import { linkTerms } from '../../lib/term-links.ts';
 import { firstSentence } from '../../lib/text.ts';
@@ -89,9 +91,16 @@ export function nameSources(site: Site, main: string, ids: readonly string[]): N
 export const nameUses = (rules: readonly SourceRule[]): string =>
   [...new Set(rules.map(({ use }) => use))].join('; ');
 
-/** A citation of every document, with what is cited in the first one. */
-export const citationOf = (site: Site, { sources }: Origin, statement: string): string =>
-  citeAll(
-    [...new Set(sources)].map((source) => sourceForChart(site, source)),
-    statement,
-  ).join(' ');
+/** A citation of every document, with what is cited in the first one, and of this site. */
+export const citationOf = (
+  { site, today }: Pick<PageRequest, 'site' | 'today'>,
+  { sources }: Origin,
+  statement: string,
+): string =>
+  [
+    ...citeAll(
+      [...new Set(sources)].map((source) => sourceForChart(site, source)),
+      statement,
+    ),
+    shownHere(today),
+  ].join(' ');

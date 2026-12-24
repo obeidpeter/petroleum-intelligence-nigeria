@@ -25,6 +25,8 @@ export interface ChartIslandProps {
   compared?: string;
   /** The ones behind the measures. */
   sources: readonly ChartSource[];
+  /** The day on which the reader opened the page, for the citation: YYYY-MM-DD. */
+  openedOn: string;
   /** The parameters of the same chart in the explorer. */
   explore?: Query;
 }
@@ -41,6 +43,7 @@ export default function ChartIsland({
   panels = false,
   compared,
   sources,
+  openedOn,
   explore,
 }: ChartIslandProps) {
   const [zero, setZero] = useState(false);
@@ -71,12 +74,17 @@ export default function ChartIsland({
             <ChartFiles
               figures={figures}
               title={title}
+              openedOn={openedOn}
               sources={sources}
               zero={zero}
               panels={panels}
               {...against}
             />
-            <Citation id={`${id}-citation`} text={citeChart(figures, sources, title).join(' ')} />
+            <Citation
+              id={`${id}-citation`}
+              text={citeChart(figures, sources, { title, openedOn }).join(' ')}
+              withAddress
+            />
             <ChartTable figures={figures} title={title} />
           </div>
         </Fold>

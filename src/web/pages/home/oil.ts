@@ -14,7 +14,7 @@ export interface OilTrend {
   sentence: string;
   /** For how final the months are. */
   months: CoveredMonth[];
-  chart: ChartIslandProps;
+  chart: Omit<ChartIslandProps, 'openedOn'>;
 }
 
 export function oilTrend(site: Site): OilTrend {

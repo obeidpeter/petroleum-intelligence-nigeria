@@ -48,8 +48,11 @@ export interface ChartWish {
   explore?: boolean;
 }
 
-/** The props of the island "chart/chart" for these measures. */
-export function chartProps(site: Site, wish: ChartWish): ChartIslandProps {
+/** Without the day, because a page keeps what is the same on every day. load() adds it. */
+type Undated<Props> = Omit<Props, 'openedOn'>;
+
+/** The props of the island "chart/chart" for these measures, but for `openedOn`. */
+export function chartProps(site: Site, wish: ChartWish): Undated<ChartIslandProps> {
   const { id, title, sentence, mode = 'value', panels, withoutLine = [], compared, explore } = wish;
   const all = toChartMeasures(wish.measures.map((name) => measureOf(site, name)));
   const known = monthsWithFigures(all);
@@ -93,7 +96,7 @@ export function sourceForChart(site: Site, id: string): ChartSource {
 export function partsProps(
   site: Site,
   wish: { id: string; title: string; total: string; parts: readonly string[]; month?: string },
-): (BarsIslandProps & { month: string }) | undefined {
+): (Undated<BarsIslandProps> & { month: string }) | undefined {
   const total = measureOf(site, wish.total);
   const newest = latestPeriod(total.months);
   const month = wish.month ?? newest;
@@ -146,6 +149,6 @@ export function barsProps(
     /** The ids of the sources of the figures. */
     sources: readonly string[];
   },
-): BarsIslandProps {
+): Undated<BarsIslandProps> {
   return { id, data, sources: [...new Set(sources)].map((source) => sourceForChart(site, source)) };
 }

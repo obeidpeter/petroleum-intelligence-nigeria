@@ -1,4 +1,5 @@
 import { useRef } from 'preact/hooks';
+import { shownHere } from '../../../shared/citation.ts';
 import { toCsv } from '../../../shared/csv.ts';
 import { download } from '../../lib/download.ts';
 import { Citation } from '../citation/citation.tsx';
@@ -16,13 +17,15 @@ export interface BarsIslandProps {
   id: string;
   data: BarsData;
   sources: readonly ChartSource[];
+  /** The day on which the reader opened the page, for the citation: YYYY-MM-DD. */
+  openedOn: string;
 }
 
 /** Bars with their sources, files and citation. partsProps() or barsProps() make the props. */
-export default function BarsIsland({ id, data, sources }: BarsIslandProps) {
+export default function BarsIsland({ id, data, sources, openedOn }: BarsIslandProps) {
   const root = useRef<HTMLDivElement>(null);
   const name = toFileName(data.title);
-  const citations = citeAll(sources, data.title);
+  const citations = [...citeAll(sources, data.title), shownHere(openedOn)];
   return (
     <div class="chart-view" ref={root}>
       <Bars data={data} />
@@ -39,7 +42,7 @@ export default function BarsIsland({ id, data, sources }: BarsIslandProps) {
               return 'Image saved, with its source.';
             }}
           />
-          <Citation id={`${id}-citation`} text={citations.join(' ')} />
+          <Citation id={`${id}-citation`} text={citations.join(' ')} withAddress />
         </div>
       </Fold>
     </div>

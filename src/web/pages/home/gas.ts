@@ -24,7 +24,7 @@ export interface GasParts {
   sentence: string;
   /** What the unit of the bars means, and that of the volumes below them. */
   unit: string;
-  bars: BarsIslandProps;
+  bars: Omit<BarsIslandProps, 'openedOn'>;
 }
 
 /** Undefined when the total or all of its parts are not on record. */

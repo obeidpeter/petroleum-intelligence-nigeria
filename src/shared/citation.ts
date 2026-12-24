@@ -2,6 +2,8 @@
 // address, and the day on which it was read.
 import { formatDate } from './format.ts';
 
+export const siteName = 'Petroleum Intelligence Nigeria';
+
 export interface CitedDocument {
   publisher: string;
   title: string;
@@ -31,3 +33,7 @@ export const formatCitation = ({
     // Without a full stop after the address, which some programs would take for a part of it.
     `${url} (read on ${formatDate(readOn)}).`,
   ].join(' ');
+
+/** The end of a citation: where the reader found the figures, and on which day (YYYY-MM-DD). */
+export const shownHere = (openedOn: string): string =>
+  `As shown by ${siteName}, opened on ${formatDate(openedOn)}.`;

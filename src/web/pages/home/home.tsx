@@ -198,7 +198,7 @@ function Newest({ freshness, figures }: HomeProps) {
   );
 }
 
-const Oil = ({ oil: { title, sentence, months, chart } }: HomeProps) => (
+const Oil = ({ oil: { title, sentence, months, chart }, today }: HomeProps) => (
   <Section
     id="oil"
     title={title}
@@ -228,11 +228,11 @@ const Oil = ({ oil: { title, sentence, months, chart } }: HomeProps) => (
     <p class="home-no-chart" data-without-script>
       The chart needs JavaScript. The table below has the same figures, month by month.
     </p>
-    <Island of="chart/chart" when="visible" props={chart} />
+    <Island of="chart/chart" when="visible" props={{ ...chart, openedOn: today }} />
   </Section>
 );
 
-const Gas = ({ gas }: HomeProps) =>
+const Gas = ({ gas, today }: HomeProps) =>
   gas && (
     <Section
       id="gas"
@@ -268,7 +268,7 @@ const Gas = ({ gas }: HomeProps) =>
         />
       }
     >
-      <Island of="chart/bars" when="visible" props={gas.bars} />
+      <Island of="chart/bars" when="visible" props={{ ...gas.bars, openedOn: today }} />
     </Section>
   );
 

@@ -198,12 +198,13 @@ function figuresOf(
     span,
     figures: withFigures.length,
     files: downloadsOf(folder, id, fileSize),
-    chart: chartProps(site, {
-      id: 'figures',
-      measures: [id],
-      sentence: describeCourse(summary),
-      explore: true,
-    }),
+    chart: {
+      ...chartProps(site, {
+        ...{ id: 'figures', measures: [id], explore: true },
+        sentence: describeCourse(summary),
+      }),
+      openedOn: today,
+    },
     ...(published ? { volumes: { unit: published.unit, rows: volumesOf(measure) } } : {}),
     months,
     calendars: first && last ? calendarsFor(first, last) : [],
@@ -218,7 +219,7 @@ function figuresOf(
     notes: rowsOf(measure, notes, 'note'),
     revisions: rowsOf(measure, notes, 'revision'),
     noteUnit: (published ?? measure).unit,
-    citation: citationOf(site, origin, span ? `${name}, ${span}` : name),
+    citation: citationOf({ site, today }, origin, span ? `${name}, ${span}` : name),
   };
 }
 

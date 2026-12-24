@@ -1,12 +1,11 @@
 import type { ComponentChildren } from 'preact';
+import { siteName } from '../../shared/citation.ts';
 import { formatDate } from '../../shared/format.ts';
 import { TextButton } from '../components/button/button.tsx';
 import { JumpLink } from '../components/link/site-link.tsx';
 import { boundaryCredit, Footer } from './footer.tsx';
 import { Header } from './header.tsx';
 import type { FooterLink, NavigationItem } from './navigation.ts';
-
-export const siteName = 'Petroleum Intelligence Nigeria';
 
 interface Props {
   title: string;

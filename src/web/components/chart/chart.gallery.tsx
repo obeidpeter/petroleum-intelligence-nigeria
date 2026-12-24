@@ -161,7 +161,9 @@ const longRecord = measure(
 
 // ---------- The props of an example ----------
 
-type Wish = Partial<Omit<ChartIslandProps, 'measures' | 'sources'>> & {
+const openedOn = '2026-12-23';
+
+type Wish = Partial<Omit<ChartIslandProps, 'measures' | 'sources' | 'openedOn'>> & {
   from: string;
   to: string;
   measures: readonly Charted[];
@@ -177,7 +179,7 @@ function props(id: string, { measures, withoutLine, ...wish }: Wish): ChartIslan
   }));
   const title = measures.map(({ name }) => name).join(', ');
   return {
-    ...{ id: `chart-${id}`, title, mode, measures: own, sources },
+    ...{ id: `chart-${id}`, title, mode, measures: own, sources, openedOn },
     sentence: summarize(showMeasures(own, from, to, mode)),
     ...wish,
   };
@@ -217,7 +219,10 @@ const bars = (id: string, data: BarsData, source: string) => (
   <Island
     of="chart/bars"
     when="visible"
-    props={{ id: `chart-${id}`, data, sources: sources.filter((item) => item.id === source) }}
+    props={{
+      ...{ id: `chart-${id}`, data, openedOn },
+      sources: sources.filter((item) => item.id === source),
+    }}
   />
 );
 

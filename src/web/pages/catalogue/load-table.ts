@@ -37,7 +37,8 @@ export interface TableProps extends DatasetText, DatasetFiles {
 }
 
 /** The page of a table, or what may be said when its terms allow a link only. */
-export function loadTable({ site, fileSize }: PageRequest, table: Table): TableProps | DatasetText {
+export function loadTable(request: PageRequest, table: Table): TableProps | DatasetText {
+  const { site, fileSize } = request;
   const { id, title, shortTitle, covers, asOf, checkedOn, rows, notes } = table;
   const columns = table.columns.map((column) => {
     const series = column.series ?? seriesOfColumn(id, column.id);
@@ -81,7 +82,7 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
         : [],
     ),
     publisherFiles: filesOf(site, { ...table, columns }, origin),
-    citation: citationOf(site, origin, `${title}, ${covers ? time : `as of ${time}`}`),
+    citation: citationOf(request, origin, `${title}, ${covers ? time : `as of ${time}`}`),
   };
 }
 

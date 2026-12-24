@@ -24,6 +24,8 @@ import { describeRange, nameUnit, newestMonth, notesFor, sayMonth } from './word
 
 export interface ImageOptions {
   title: string;
+  /** The day on which the reader opened the page, for the citation: YYYY-MM-DD. */
+  openedOn: string;
   /** All that the figures may need. */
   sources: readonly ChartSource[];
   zero?: boolean;
@@ -99,7 +101,7 @@ function startPage(root: Element) {
 /** Paints a chart as it stands on the page. `root` is an element of the page, for its colours. */
 export function paintChart(
   figures: ChartFigures,
-  { title, sources, zero = false, compared, panels = false }: ImageOptions,
+  { title, openedOn, sources, zero = false, compared, panels = false }: ImageOptions,
   root: Element,
 ): HTMLCanvasElement {
   const page = startPage(root);
@@ -139,7 +141,8 @@ export function paintChart(
   page.write([...notesFor(figures, frames), ...explainLines(figures)].join(' '));
   if (compared) page.write(`The dashed line is the month compared: ${formatPeriod(compared)}.`);
   page.skip(4);
-  for (const citation of citeChart(figures, sources, title)) page.write(citation, { quiet: true });
+  for (const citation of citeChart(figures, sources, { title, openedOn }))
+    page.write(citation, { quiet: true });
   return page.finish();
 }
 
