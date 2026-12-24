@@ -12,6 +12,8 @@ export interface QuotesProps {
   costs: readonly { id: string; label: string; note?: string }[];
   /** The fees that the law sets for the first year. They are a part of the total. */
   fees: readonly Amount[];
+  /** What the total leaves out besides, as a sentence. */
+  leftOut?: string | undefined;
 }
 
 const rule = `It has to be a number from 0 to ${formatAnySize(mostAmount)}, such as 250,000.`;
@@ -23,7 +25,7 @@ const rule = `It has to be a number from 0 to ${formatAnySize(mostAmount)}, such
 let typed: Quotes = {};
 
 /** The costs that no law sets, with a field for each price that the reader has been quoted. */
-export default function QuoteTable({ costs, fees }: QuotesProps) {
+export default function QuoteTable({ costs, fees, leftOut }: QuotesProps) {
   const [quotes, setQuotes] = useState<Quotes>({});
   /** The field that the reader is typing in. Half a number is no mistake yet. */
   const [open, setOpen] = useState<string>();
@@ -47,7 +49,12 @@ export default function QuoteTable({ costs, fees }: QuotesProps) {
   useEffect(() => {
     if (quotes !== typed) return;
     const timer = setTimeout(() => keepInAddress(quotes), pause / 2);
-    return () => clearTimeout(timer);
+    // Whoever stops for a while has written what was meant.
+    const stop = setTimeout(() => setOpen(undefined), pause);
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(stop);
+    };
   }, [quotes]);
 
   const { totals, missing } = withQuotes(
@@ -58,8 +65,11 @@ export default function QuoteTable({ costs, fees }: QuotesProps) {
   const says = missing
     ? `Not a full cost: ${missing} of ${costs.length} ${costs.length === 1 ? 'quote' : 'quotes'} ${missing === 1 ? 'is' : 'are'} missing.`
     : 'With a price for each cost in this table.';
+  const unread = costs.find(({ id }) => id !== open && isUnread(quotes[id] ?? ''));
   const heard = useAnnouncement(
-    `Total so far: ${formatList(totals.map(formatMoneyRange)) || 'no amount yet'}. ${says}`,
+    unread
+      ? `${unread.label}: ${rule}`
+      : `Total so far: ${formatList(totals.map(formatMoneyRange)) || 'no amount yet'}. ${says}`,
   );
   return (
     <>
@@ -93,13 +103,16 @@ export default function QuoteTable({ costs, fees }: QuotesProps) {
               },
               source: note,
             })),
-            sum: { label: 'Total so far', totals, says },
+            sum: { label: 'Total so far', totals, says: leftOut ? `${says} ${leftOut}` : says },
           },
         ]}
       />
     </>
   );
 }
+
+/** True for a text that is no amount. An empty field is no mistake. */
+const isUnread = (text: string) => text.trim() !== '' && readAmount(text) === undefined;
 
 interface QuoteProps {
   id: string;
@@ -122,7 +135,7 @@ const Quote = ({ id, label, text, isOpen, onType, onLeave }: QuoteProps) => (
         value={text}
         onType={onType}
         onLeave={onLeave}
-        problem={!isOpen && text.trim() && readAmount(text) === undefined ? rule : undefined}
+        problem={!isOpen && isUnread(text) ? rule : undefined}
       />
     </span>
     <span class="amount" data-without-script>

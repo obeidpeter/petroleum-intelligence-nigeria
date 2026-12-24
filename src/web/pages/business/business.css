@@ -24,6 +24,16 @@
   flex-basis: 100%;
 }
 
+/* the help of a choice: one line on a phone until it is asked for */
+.business-choice .fold-summary {
+  border-bottom: 0;
+  font-size: var(--t-note);
+  font-weight: 400;
+}
+.business-choice .fold-content {
+  padding-top: 0;
+}
+
 /* the answer in short: a sentence, then three facts */
 .business-answer {
   padding-bottom: var(--s4);
@@ -31,6 +41,12 @@
 .business-answer .lede {
   max-width: var(--measure);
   margin-bottom: var(--s4);
+}
+.business-left-out {
+  max-width: var(--measure);
+  padding-left: 14px;
+  margin-bottom: var(--s4);
+  border-left: 3px solid var(--ink);
 }
 .business-facts {
   padding-top: var(--s3);
@@ -143,6 +159,9 @@
   content: '';
 }
 
+.business-promise {
+  margin-bottom: var(--s4);
+}
 .business-advice > div {
   max-width: var(--measure);
   break-inside: avoid;
@@ -158,4 +177,31 @@
     columns: 2;
     column-gap: var(--s6);
   }
+}
+
+/* The names of permits are longer than the terms of most lists. */
+.business-open .facts {
+  max-width: 60rem;
+}
+.business-open .facts dt {
+  font-size: inherit;
+}
+@media (min-width: 45em) {
+  .business-open .facts-across > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    column-gap: var(--s4);
+  }
+}
+@media (max-width: 44.999em) {
+  .business-open .facts-across > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* the permits of one business in the table of all of them: a line between each two */
+.business-licences > li + li {
+  padding-top: var(--s2);
+  margin-top: var(--s2);
+  border-top: 1px solid var(--rule);
 }

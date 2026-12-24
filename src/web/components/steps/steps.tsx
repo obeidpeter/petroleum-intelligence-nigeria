@@ -6,7 +6,8 @@ import { Sources, type CitedSource } from '../source/source.tsx';
 export interface StepFee {
   /** What the amount is for, when a step has several: "Application form". */
   label?: string;
-  amount: Money | NoAmount;
+  /** The amount, why there is none, or a link to the page that has the fees. */
+  amount: Money | NoAmount | { elsewhere: ComponentChildren };
 }
 
 export interface Step {
@@ -51,7 +52,11 @@ export const Steps = ({ steps }: { steps: readonly Step[] }) => (
         <div class="steps-fee">
           {fees.map(({ label, amount }) => (
             <p key={label}>
-              <Amount amount={amount} />
+              {typeof amount === 'object' && 'elsewhere' in amount ? (
+                <span class="steps-elsewhere">{amount.elsewhere}</span>
+              ) : (
+                <Amount amount={amount} />
+              )}
               {label && <small>{label}</small>}
             </p>
           ))}

@@ -212,10 +212,32 @@ function laterYears(law: readonly Line[], optional: readonly Line[], fees: Fees)
     otherFee: law.filter((line) => comes(line, 'other-fee')),
     open: law.filter(
       (line) =>
-        !comes(line, 'same-fee') && !comes(line, 'other-fee') && (line.amount?.high ?? 1) > 0,
+        !comes(line, 'same-fee') &&
+        !comes(line, 'other-fee') &&
+        (line.amount?.high ?? 1) > 0 &&
+        !line.fees.every((fee) => isOnce(findFee(fees, fee))),
     ),
   };
 }
+
+/** A company is registered once, and so is its name. The schedule of the CAC calls them this. */
+const isOnce = (row: FeeRow | undefined): boolean =>
+  /^(name reservation|incorporation of company)\b/i.test(row?.item ?? '');
+
+/**
+ * The size that a sum is worked out for, from the names of its costs: "share capital up to
+ * ₦1,000,000", "two storage tanks", "60,000 litres in all".
+ */
+export const assumptionsOf = (lines: readonly Pick<Line, 'label'>[]): string[] => [
+  ...new Set(
+    lines.flatMap(
+      ({ label }) =>
+        /(?:\b(?:with|for|of) (?=share capital up to |(?:one|two) (?!years?\b))|\bexample of )(.+)$/.exec(
+          label,
+        )?.[1] ?? [],
+    ),
+  ),
+];
 
 /** What a line costs in each later year, or nothing when no document says that it comes back. */
 function yearlyLine(line: Line, fees: Fees): Line | undefined {

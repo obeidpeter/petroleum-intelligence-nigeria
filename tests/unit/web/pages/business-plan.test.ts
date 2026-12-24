@@ -7,6 +7,7 @@ import { root } from '../../../../scripts/lib/bundle.ts';
 import { loadData } from '../../../../src/data/load.ts';
 import { addUp, findFee, partnerOf, startOptions } from '../../../../src/shared/costs.ts';
 import {
+  assumptionsOf,
   planOf,
   type Line,
   type Plan,
@@ -157,8 +158,11 @@ test('of every fee it is said whether it comes back every year', () => {
   forEveryPlan(({ law, later }, _, where) => {
     const said = [...later.yearly, ...later.otherFee, ...later.open].map(({ id }) => id);
     isOnce(said, where);
-    for (const { id, amount } of law)
-      if (amount?.high !== 0) assert.ok(said.includes(id), `${where} ${id}`);
+    for (const { id, amount, fees: own } of law) {
+      const isRegistration = own.some(({ table }) => table.startsWith('cac-'));
+      // A company is registered once. A question about that would only cost the reader time.
+      assert.equal(said.includes(id), amount?.high !== 0 && !isRegistration, `${where} ${id}`);
+    }
     assert.deepEqual(later.totals, addUp(later.yearly), where);
     for (const { id, amount } of later.yearly) {
       const first = law.find((line) => line.id === id)?.amount;
@@ -167,6 +171,27 @@ test('of every fee it is said whether it comes back every year', () => {
     for (const line of later.open)
       for (const fee of line.fees)
         assert.equal(findFee(fees, fee)?.everyYear, undefined, `${where} ${nameOf(fee)}`);
+  });
+});
+
+test('a sum names the sizes that it was worked out for', () => {
+  const says = (label: string) => assumptionsOf([{ label }]);
+  assert.deepEqual(says('Registering a private company with share capital up to ₦1,000,000'), [
+    'share capital up to ₦1,000,000',
+  ]);
+  assert.deepEqual(says('Calibration authorisation for two storage tanks'), ['two storage tanks']);
+  assert.deepEqual(says('Further storage, example of 60,000 litres in all'), [
+    '60,000 litres in all',
+  ]);
+  assert.deepEqual(says('Licence to operate for two years'), []);
+  assert.deepEqual(says('Company name reservation'), []);
+  // Every example in the records is named.
+  forEveryPlan(({ law }, _, where) => {
+    const said = assumptionsOf(law).join(' ');
+    for (const { label } of law) {
+      const [, example] = label.split('example of ');
+      if (example) assert.ok(said.includes(example), where);
+    }
   });
 });
 

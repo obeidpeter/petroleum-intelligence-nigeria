@@ -26,13 +26,15 @@ export default {
     if (props.page === 'route')
       return {
         title: toTitle(
-          props.name,
+          props.opening.title,
           ' in Nigeria: licences, fees and steps',
           ': licences, fees and steps',
           ': licences and fees',
           ': licences',
         ),
-        description: toDescription(props.promise),
+        description: toDescription(
+          `${props.opening.sentence} Which licences it takes in Nigeria, who grants them, what the law charges, and the steps in order.`,
+        ),
       };
     return {
       title: 'Start a petroleum business in Nigeria: licences and fees',

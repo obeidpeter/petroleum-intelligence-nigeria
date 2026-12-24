@@ -17,7 +17,10 @@ const hostsIn = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-
 export function startIslands(root: ParentNode): void {
   for (const host of hostsIn(root)) {
     if (ends.has(host)) continue;
-    if (host.dataset['when'] === 'visible') whenNear(host, () => start(host));
+    // A print does not wait for a part that has not started, and would show it without its amounts.
+    const { when, reads } = host.dataset;
+    const isAskedFor = reads !== undefined && location.hash.startsWith(reads);
+    if (when === 'visible' && !isAskedFor) whenNear(host, () => start(host));
     else start(host);
   }
 }

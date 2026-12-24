@@ -95,7 +95,7 @@ test('a reader says what they want to do and gets the page for it', async ({ pag
     .getByRole('link', { name: 'Convert vehicles to run on CNG' })
     .click();
   await expect(page).toHaveURL('/business/cng-refuelling?business=workshop');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(cng.name);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('CNG');
   await expectNoSidewaysScrolling(page);
 });
 
@@ -173,6 +173,31 @@ test('what is no amount is named when the reader leaves the field', async ({ pag
   await expect(field).toHaveAttribute('aria-invalid', 'true');
   await expect(quotes(page)).toContainText('It has to be a number from 0 to');
   await expect(total(page)).toContainText(naira(feesOf(size.start[0] ?? '')));
+});
+
+test('what is no amount is also said to a reader who stays in the field', async ({ page }) => {
+  await page.goto(`/business/${plant.id}`);
+  await openQuotes(page);
+  const field = fields(page).first();
+  const status = quotes(page).locator('[role="status"]');
+  await field.fill('two million');
+  await expect(status).toContainText('It has to be a number from 0 to');
+  await expect(field).toBeFocused();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await field.fill('2000000');
+  await expect(status).toContainText('Total so far');
+  await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+});
+
+test('prices in the address are on paper, also when nobody has scrolled', async ({ page }) => {
+  const [cost] = quotesOf(size.start[0] ?? '');
+  if (!cost) throw new Error('The plant has no quote');
+  await page.goto(`/business/${plant.id}#quotes=${cost.id}:2500000`);
+  await expect(quotes(page)).toHaveAttribute('data-ready');
+  await expect(quotes(page)).not.toBeInViewport();
+  await page.emulateMedia({ media: 'print' });
+  await expect(quotes(page).locator('.print-only').first()).toHaveText('₦2,500,000');
+  await expect(total(page)).toContainText(naira(feesOf(size.start[0] ?? '') + 2_500_000));
 });
 
 test('the last box can be unticked, and that is a choice like any other', async ({ page }) => {

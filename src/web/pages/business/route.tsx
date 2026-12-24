@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import type { Amount as Money, NairaRange } from '../../../shared/costs.ts';
 import { formatCount, formatList, formatMoneyRange } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
@@ -23,11 +24,13 @@ import { Segmented } from '../../components/segmented/segmented.tsx';
 import { SourceLink, type CitedSource } from '../../components/source/source.tsx';
 import { Steps, type StepFee } from '../../components/steps/steps.tsx';
 import type { Authority } from '../../lib/authorities.ts';
+import { writeRate } from '../../lib/fees.ts';
 import type { QueryNotice } from '../../lib/query.ts';
 import { paragraphsOf } from '../../lib/text.ts';
 import { AuthorityName } from './authority.tsx';
 import { none, type Choice } from './parameters.ts';
 import type { Line, Permit, Plan, Route } from './plan.ts';
+import type { Unconfirmed } from './unconfirmed.ts';
 
 /** A cost as the tables show it. */
 export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount' | 'per'> {
@@ -36,7 +39,12 @@ export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount' 
   /** Who published the price. */
   price?: CitedSource;
   /** The step whose text says what it is for, when the route itself does not list the cost. */
-  step?: { to: string; number: number };
+  step?: StepNumber;
+}
+
+interface StepNumber {
+  to: string;
+  number: number;
 }
 
 interface StepProps {
@@ -44,6 +52,8 @@ interface StepProps {
   /** With the full name where the page first has it. */
   authority: string;
   lines: Plan['steps'][number]['lines'];
+  /** The page of the business that this step belongs to, when it has the fees. */
+  elsewhere?: LinkTo;
   sources: CitedSource[];
 }
 
@@ -55,6 +65,8 @@ interface LinkTo {
 export interface RouteProps {
   id: string;
   name: string;
+  /** What the reader wants to do, and what is sold to whom. */
+  opening: { title: string; sentence: string };
   promise: string;
   reviewedOn: string;
   choices: readonly Choice[];
@@ -70,6 +82,12 @@ export interface RouteProps {
   /** Everyone who grants a licence of this business, whatever is picked. */
   deciders: readonly string[];
   totals: readonly Money[];
+  /** What the law asks for as well, without a word on whether this business pays it. In no sum. */
+  unconfirmed?: Unconfirmed;
+  /** What the sums are worked out for: "two storage tanks". */
+  assumptions: { firstYear: readonly string[]; later: readonly string[] };
+  /** The steps of which the schedule does not say whether one applicant pays for all of them. */
+  doubts: readonly StepNumber[];
   steps: StepProps[];
   unplaced: Plan['unplaced'];
   feeTables: { id: string; name: string }[];
@@ -103,8 +121,8 @@ export interface RouteProps {
   terms: LinkTo[];
   map: {
     to: string;
-    marked: (LinkTo & { count?: number })[];
-    still: Still;
+    marked: (LinkTo & { note?: string | number })[];
+    still?: Still;
     text: string | undefined;
   };
   guides: LinkTo[];
@@ -114,18 +132,9 @@ export const RoutePage = (props: RouteProps) => (
   <>
     <PageTop
       place={{ above: [{ to: 'business' }], here: props.name }}
-      title={props.name}
-      side={{
-        label: 'About this page',
-        content: (
-          <LegalNote
-            law={`${formatList(props.deciders)} ${props.deciders.length > 1 ? 'decide' : 'decides'} which licence fits a plan.`}
-            reviewedOn={props.reviewedOn}
-          />
-        ),
-      }}
+      title={props.opening.title}
+      lede={props.opening.sentence}
     >
-      <p class="prose">{props.promise}</p>
       {props.choices.length > 0 && <Choices {...props} />}
       <AddressNotice notices={props.notices} />
     </PageTop>
@@ -188,6 +197,7 @@ export const RoutePage = (props: RouteProps) => (
         )
       }
     >
+      <p class="lede business-promise">{props.promise}</p>
       <div class="business-advice">
         {props.advice.map(({ id, title, text }) => (
           <div id={id} key={id}>
@@ -230,18 +240,22 @@ const Choices = ({ id, choices, picked, answers, isStart, totals, steps }: Route
         key={choice.id}
       >
         <ChoiceField choice={choice} picked={picked[choice.id] ?? []} />
+        {choice.help && (
+          <Fold summary="Help with this choice" phoneClosed>
+            <p class="field-hint">{choice.help}</p>
+          </Fold>
+        )}
       </div>
     ))}
   </LiveForm>
 );
 
 const ChoiceField = ({ choice, picked }: { choice: Choice; picked: readonly string[] }) => {
-  const { id, label, help, pick, options, start } = choice;
+  const { id, label, pick, options, start } = choice;
   if (pick === 'any')
     return (
       <CheckBoxes
         label={label}
-        hint={help}
         // Without this, a form with no box ticked would lead back to what the page begins with.
         {...(start.length ? { otherwise: { name: id, value: none } } : {})}
       >
@@ -260,7 +274,6 @@ const ChoiceField = ({ choice, picked }: { choice: Choice; picked: readonly stri
   const field = {
     name: id,
     label,
-    hint: help,
     value: picked[0] ?? '',
     options: options.map((option) => ({ value: option.id, label: option.label })),
   };
@@ -279,80 +292,161 @@ const Answer = ({
   licences,
   authorities,
   totals,
+  unconfirmed,
+  assumptions,
   quotes,
   optional,
   allowances,
   dates,
+  deciders,
+  reviewedOn,
 }: RouteProps) => {
   const total = formatList(totals.map(formatMoneyRange));
+  const sure = licences.filter(({ optional: onlySome }) => !onlySome).length;
   return (
-    <div class="business-answer">
-      {isStart && answers.length > 0 && <p class="print-only">Chosen: {answers.join(', ')}.</p>}
-      <p class="lede">
-        {licences.length ? (
-          <>
-            The fees set by law for the first year come to <b>{total}</b>.{' '}
-            {missingFrom(quotes.length, optional.length, allowances !== undefined)}
-          </>
-        ) : (
-          <>
-            None of the permits is chosen, so this page shows only what every company needs. The
-            fees for that come to <b>{total}</b>.
-          </>
-        )}
-      </p>
-      <div class="cols business-facts">
-        <div>
-          <p class="business-fact">
-            {licences.length === 1 ? 'Licence or permit' : 'Licences and permits'}
-          </p>
+    <div class="row business-answer">
+      <div class="body">
+        {isStart && answers.length > 0 && <p class="print-only">Chosen: {answers.join(', ')}.</p>}
+        <p class="lede">
           {licences.length ? (
-            <ul role="list">
-              {licences.map(({ id, title, optional: onlySome }) => (
-                <li key={id}>
-                  <JumpLink to={id}>{title}</JumpLink>
-                  {onlySome && <small class="business-below">Only if it applies</small>}
-                </li>
-              ))}
-            </ul>
+            <>
+              It takes {sure ? '' : 'at most '}
+              {formatCount(
+                sure || licences.length,
+                'licence or permit',
+                'licences or permits',
+              )}{' '}
+              from {formatList(authorities.map(({ name }) => name))}, and the fees set by law for
+              the first year come to <b>{total}</b>.{' '}
+              {missingFrom(quotes.length, optional.length, allowances !== undefined)}
+            </>
           ) : (
-            <p>None chosen</p>
+            <>
+              None of the permits is chosen, so this page shows only what every company needs. The
+              fees for that come to <b>{total}</b>.
+            </>
           )}
-        </div>
-        <div>
-          <p class="business-fact">Who grants {licences.length === 1 ? 'it' : 'them'}</p>
-          {authorities.length ? (
-            authorities.map((authority) => (
-              <p class="business-alone" key={authority.name}>
-                <AuthorityName {...authority} />
-              </p>
-            ))
-          ) : (
-            <p>No one yet</p>
-          )}
-        </div>
-        <div>
-          <p class="business-fact">Fees set by law, first year</p>
-          {totals.map((amount) => (
-            <p class="business-total" key={amount.currency}>
-              <Amount amount={amount} />
-            </p>
-          ))}
-          <p class="business-alone">
-            <JumpLink to="first-year">What is in it, and what is not</JumpLink>
+        </p>
+        {unconfirmed && (
+          <p class="business-left-out">
+            <NotInSum {...unconfirmed} />
           </p>
+        )}
+        <div class="cols business-facts">
+          <div>
+            <p class="business-fact">
+              {licences.length === 1 ? 'Licence or permit' : 'Licences and permits'}
+            </p>
+            {licences.length ? (
+              <ul role="list">
+                {licences.map(({ id, title, optional: onlySome }) => (
+                  <li key={id}>
+                    <JumpLink to={id}>{title}</JumpLink>
+                    {onlySome && <small class="business-below">Only if it applies</small>}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>None chosen</p>
+            )}
+          </div>
+          <div>
+            <p class="business-fact">Who grants {licences.length === 1 ? 'it' : 'them'}</p>
+            {authorities.length ? (
+              authorities.map((authority) => (
+                <p class="business-alone" key={authority.name}>
+                  <AuthorityName {...authority} />
+                </p>
+              ))
+            ) : (
+              <p>No one yet</p>
+            )}
+          </div>
+          <div>
+            <p class="business-fact">Fees set by law, first year</p>
+            {totals.map((amount) => (
+              <p class="business-total" key={amount.currency}>
+                <Amount amount={amount} />
+              </p>
+            ))}
+            {assumptions.firstYear.length > 0 && <p>{workedOutFor(assumptions.firstYear)}</p>}
+            <p class="business-alone">
+              <JumpLink to="first-year">What is in it, and what is not</JumpLink>
+            </p>
+          </div>
         </div>
+        <nav class="business-jumps" aria-label="On this page">
+          {jumps(allowances !== undefined, dates.length > 0).map(([to, label]) => (
+            <JumpLink to={to} key={to}>
+              {label}
+            </JumpLink>
+          ))}
+        </nav>
       </div>
-      <nav class="business-jumps" aria-label="On this page">
-        {jumps(allowances !== undefined, dates.length > 0).map(([to, label]) => (
-          <JumpLink to={to} key={to}>
-            {label}
-          </JumpLink>
-        ))}
-      </nav>
+      <aside class="side" aria-label="About this page">
+        <LegalNote
+          law={`${formatList(deciders)} ${deciders.length > 1 ? 'decide' : 'decides'} which licence fits a plan.`}
+          reviewedOn={reviewedOn}
+        />
+      </aside>
     </div>
   );
 };
+
+/** Stands beside every sum that leaves it out. */
+const NotInSum = ({ amount, to }: Unconfirmed) => (
+  <>
+    <b>Not in the sum:</b> {amount && <>{formatMoneyRange(amount)} a year for </>}the{' '}
+    <SiteLink to={to}>environmental remediation fund</SiteLink>. The law asks for it with a licence,
+    and this site has not confirmed whether NMDPRA charges it to a business like this.
+  </>
+);
+
+/** "Worked out for share capital up to ₦1,000,000 and two storage tanks." */
+const workedOutFor = (assumptions: readonly string[]) =>
+  assumptions.length > 0 ? `Worked out for ${formatList(assumptions)}.` : '';
+
+/** What a sum rests on, below it. */
+const SumNotes = ({
+  says,
+  assumptions,
+  doubts,
+  unconfirmed,
+}: {
+  says: string;
+  assumptions: readonly string[];
+  doubts: RouteProps['doubts'];
+  unconfirmed: Unconfirmed | undefined;
+}) => (
+  <>
+    {says} {unconfirmed && 'Without the fund below. '}
+    {workedOutFor(assumptions)}
+    {doubts.map(({ to, number }) => (
+      <Fragment key={to}>
+        {' '}
+        The schedule does not say whether one applicant pays every licence fee in this sum: see{' '}
+        <JumpLink to={to}>step {number}</JumpLink>.
+      </Fragment>
+    ))}
+  </>
+);
+
+/** A group of its own in each table, right after the sum that leaves it out. */
+const unconfirmedGroup = (unconfirmed: Unconfirmed | undefined) =>
+  unconfirmed
+    ? [
+        {
+          id: 'unconfirmed',
+          title: 'Asked for by law, not confirmed for this business, not added',
+          rows: [
+            {
+              ...toRow(unconfirmed),
+              label: <SiteLink to={unconfirmed.to}>{unconfirmed.label}</SiteLink>,
+            },
+          ],
+        },
+      ]
+    : [];
 
 type Jump = [id: string, label: string];
 
@@ -418,13 +512,23 @@ const StepsSection = ({ steps, unplaced, feeTables }: RouteProps) => (
     }
   >
     <Steps
-      steps={steps.map(({ permit, authority, lines, sources }) => ({
+      steps={steps.map(({ permit, authority, lines, elsewhere, sources }) => ({
         id: permit.id,
         title: permit.title,
         authority,
         text: <Paragraphs text={permit.text} />,
         validity: permit.validity,
-        fees: feesOf(permit, lines),
+        fees: elsewhere
+          ? [
+              {
+                amount: {
+                  elsewhere: (
+                    <SiteLink to={elsewhere.to}>Fees on the page “{elsewhere.label}”</SiteLink>
+                  ),
+                },
+              },
+            ]
+          : feesOf(permit, lines),
         sources,
         action: permit.apply && (
           <LinkButton href={permit.apply} aria-label={`Apply: ${permit.title}`}>
@@ -451,24 +555,33 @@ const StepsSection = ({ steps, unplaced, feeTables }: RouteProps) => (
   </Section>
 );
 
-function feesOf({ title }: Permit, lines: StepProps['lines']): StepFee[] {
-  if (!lines.length) return [{ amount: 'not-found' }];
+function feesOf({ title, text: words }: Permit, lines: StepProps['lines']): StepFee[] {
+  if (!lines.length)
+    return [{ amount: /\bcentre sets the course fee\b/.test(words) ? 'centre' : 'not-found' }];
   return lines.map(({ label, amount, per, optional, isOfStep }) => {
     // One fee with the name of the step says nothing new.
     const name = isOfStep || label === title ? '' : label;
-    const words = [name, per && writePer(per), optional && 'only if it applies'];
+    const words = [name, per && writeRate(per), optional && 'only if it applies'];
     const text = words.filter(Boolean).join(', ');
     return { amount: amount ?? 'depends', ...(text ? { label: text } : {}) };
   });
 }
 
 /** "for each ₦1,000,000 or part thereof". The schedules print N for the sign. */
-const writePer = (per: string) =>
-  per === 'year' || per === 'annum' ? 'for one year' : `for each ${per.replace(/\bN(?=\d)/g, '₦')}`;
 
 // ---------- The first year ----------
 
-const FirstYear = ({ law, totals, optional, quotes, costNote, allowances }: RouteProps) => (
+const FirstYear = ({
+  law,
+  totals,
+  unconfirmed,
+  assumptions,
+  doubts,
+  optional,
+  quotes,
+  costNote,
+  allowances,
+}: RouteProps) => (
   <Section
     id="first-year"
     title="Add up the first year"
@@ -510,11 +623,21 @@ const FirstYear = ({ law, totals, optional, quotes, costNote, allowances }: Rout
           sum: {
             label: 'Subtotal, set by law',
             totals,
-            says: quotes.length
-              ? 'Without the costs that have to be quoted.'
-              : 'Without equipment, premises, stock and staff.',
+            says: (
+              <SumNotes
+                says={
+                  quotes.length
+                    ? 'Without the costs that have to be quoted.'
+                    : 'Without equipment, premises, stock and staff.'
+                }
+                assumptions={assumptions.firstYear}
+                doubts={doubts}
+                unconfirmed={unconfirmed}
+              />
+            ),
           },
         },
+        ...unconfirmedGroup(unconfirmed),
         ...(optional.length
           ? [{ id: 'optional', title: 'Only if it applies, not added', rows: optional.map(toRow) }]
           : []),
@@ -524,8 +647,13 @@ const FirstYear = ({ law, totals, optional, quotes, costNote, allowances }: Rout
       <Island
         of="business/quotes"
         when="visible"
+        reads="#quotes="
         class="business-quotes"
-        props={{ costs: quotes, fees: totals }}
+        props={{
+          costs: quotes,
+          fees: totals,
+          ...(unconfirmed ? { leftOut: 'The remediation fund above is not in it.' } : {}),
+        }}
       />
     )}
     {!allowances && <OpenQuestions text={costNote} />}
@@ -552,7 +680,7 @@ const toRow = ({ id, label, note, amount, per, fee, price, step }: CostLine): Co
   ),
   // A cost without an amount is one that applies in some cases only. Its note says in which.
   amount: amount ?? 'depends',
-  per: per && writePer(per),
+  per: per && writeRate(per),
   source: fee ? (
     <>
       <SiteLink to="fees" place={fee.place}>
@@ -635,7 +763,7 @@ const Allowances = ({
 
 // ---------- Later years ----------
 
-const LaterYears = ({ later, validity }: RouteProps) => {
+const LaterYears = ({ later, validity, unconfirmed, assumptions, doubts }: RouteProps) => {
   const { yearly, totals, optional, otherFee, open } = later;
   const groups = [
     ...(yearly.length
@@ -647,11 +775,19 @@ const LaterYears = ({ later, validity }: RouteProps) => {
             sum: {
               label: 'Every year, set by law',
               totals,
-              says: 'Without what you have to ask about below.',
+              says: (
+                <SumNotes
+                  says={open.length ? 'Without what you have to ask about below.' : ''}
+                  assumptions={assumptions.later}
+                  doubts={doubts}
+                  unconfirmed={unconfirmed}
+                />
+              ),
             },
           },
         ]
       : []),
+    ...unconfirmedGroup(unconfirmed),
     ...(otherFee.length
       ? [
           {
@@ -666,28 +802,22 @@ const LaterYears = ({ later, validity }: RouteProps) => {
       : []),
   ];
   return (
-    <Section
-      id="later-years"
-      title="Every year after that"
-      sideLabel="How long each licence holds"
-      side={
-        validity.length > 0 && (
-          <Facts
-            facts={validity.map(({ title, validity: text }) => ({
-              term: title,
-              value: text,
-              wide: true,
-            }))}
-          />
-        )
-      }
-    >
+    <Section id="later-years" title="Every year after that">
       {groups.length > 0 && (
         <CostTable
           caption="Fees that come back"
           heads={['Fee', 'A year', 'Where it comes from']}
           groups={groups}
         />
+      )}
+      {validity.length > 0 && (
+        <div class="business-open">
+          <h3>How long each permit lasts</h3>
+          <Facts
+            across
+            facts={validity.map(({ title, validity: text }) => ({ term: title, value: text }))}
+          />
+        </div>
       )}
       {open.length > 0 && (
         <div class="prose business-open">
@@ -713,22 +843,9 @@ const Places = ({ to, marked, still, text }: RouteProps['map']) => (
     id="places"
     title="Places on the map"
     side={
-      <Facts
-        facts={[
-          {
-            term: marked.some(({ count }) => count !== undefined) ? 'On record' : 'Marked',
-            value: (
-              <LinkList
-                links={marked.map(({ count, ...link }) => ({
-                  ...link,
-                  ...(count === undefined ? {} : { note: count }),
-                }))}
-              />
-            ),
-            wide: true,
-          },
-        ]}
-      />
+      still && (
+        <Facts facts={[{ term: 'On record', value: <LinkList links={marked} />, wide: true }]} />
+      )
     }
   >
     {text && (
@@ -736,9 +853,11 @@ const Places = ({ to, marked, still, text }: RouteProps['map']) => (
         <Paragraphs text={text} />
       </div>
     )}
-    <MapStill id="route-map" still={still} />
+    {still ? <MapStill id="route-map" still={still} /> : <LinkList links={marked} />}
     <p class="business-map-link business-alone">
-      <SiteLink to={to}>Open these places on the map</SiteLink>
+      <SiteLink to={to}>
+        Open {marked.length === 1 && !still ? 'it' : 'these places'} on the map
+      </SiteLink>
     </p>
   </Section>
 );
