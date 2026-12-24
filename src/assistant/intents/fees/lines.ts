@@ -148,6 +148,8 @@ export function sayFee({ row, extra }: Fee): string {
   if (row.amount === 0) return 'no fee';
   const own = `${amountOf(row)}${perText(row.per)}`;
   if (!extra) return own;
+  if (stepNote.test(extra.note ?? ''))
+    return `${own} and a processing fee of ${amountOf(extra)} or more`;
   const sum = sumOf({ row, extra });
   return `${own} and a ${extraName({ extra })} of ${amountOf(extra)}${sum ? `, together ${formatMoney(sum, row.currency)}${row.per ? ' a year' : ''}` : ''}`;
 }
@@ -159,8 +161,24 @@ export function sayShort(fee: Fee): string {
   return `${formatMoney(sum, fee.row.currency)}${perText(fee.row.per)} with the ${extraName(fee)}`;
 }
 
+/** "The amount is for a plant up to 100MT. Above that, add NGN 5,000 a year for each further 10MT". */
+const stepNote = /up to (\d+)MT\. Above that, add NGN ([\d,]+) .*further (\d+)MT/;
+
+/** What such a fee comes to for a plant of this size. */
+export function furtherSteps({ row, extra }: Fee, tonnes: number) {
+  const [, ...found] = stepNote.exec(extra?.note ?? '') ?? [];
+  const [upTo, more, each] = found.map((text) => Number(text.replace(',', '')));
+  if (!upTo || !more || !each || !extra) return undefined;
+  const count = Math.max(0, Math.ceil((tonnes - upTo) / each));
+  const add = (amount: number) => formatMoney(amount, row.currency);
+  return {
+    total: (row.amount ?? 0) + (extra.amount ?? 0) + count * more,
+    text: `${amountOf(row)} for the licence${count ? ',' : ' and'} ${amountOf(extra)} for processing${count ? ` up to ${upTo} tonnes and ${count} × ${add(more)} for the further ${each} tonnes each` : ''}`,
+  };
+}
+
 /** Only two parts of one fee in one currency are added, and only when they cover the same. */
 export const sumOf = ({ row, extra }: Pick<Fee, 'row' | 'extra'>): number | undefined =>
-  extra?.currency === row.currency && extra.per === row.per
+  extra?.currency === row.currency && extra.per === row.per && !stepNote.test(extra.note ?? '')
     ? (row.amount ?? 0) + (extra.amount ?? 0)
     : undefined;

@@ -36,6 +36,7 @@ import { confidence } from '../confidence.ts';
 import {
   distinct,
   extraName,
+  furtherSteps,
   isFree,
   linesOf,
   perText,
@@ -43,6 +44,7 @@ import {
   sayShort,
   sumOf,
   type Charged,
+  type Fee,
   type Line,
 } from './lines.ts';
 
@@ -68,6 +70,10 @@ function feePlan(business: Business): Plan | undefined {
   const asks =
     asksForAmount(business) ||
     has(question, 'free') ||
+    // "20 tonne LPG plant licence to establish".
+    (stages.some(([words]) => has(question, words)) &&
+      sizeIn(business) !== undefined &&
+      !has(question, 'do|does|can|must|is|when|who|where|how')) ||
     // Classes are told apart by their fees alone.
     (route?.id === 'lubricants-distribution' && has(question, 'difference|compare|between|versus'));
   // "Does NMDPRA set the price" asks who decides it.
@@ -79,7 +85,10 @@ function feePlan(business: Business): Plan | undefined {
 function officialFees(business: Business): Plan | undefined {
   const { question, route, context, authorities } = business;
   // "The cost to establish a station" is that of the whole business.
-  const isLicence = has(question, `${licenceWords}|lte|ltc|lto|fees?|charges?|${yearly}`);
+  const isLicence = has(
+    question,
+    `${licenceWords}|lte|ltc|lto|fees?|charges?|e [dr] ?\\d|${yearly}`,
+  );
   const stage = isLicence ? stages.filter(([words]) => has(question, words)) : [];
   const size = sizeIn(business);
   const claimed = [
@@ -159,8 +168,18 @@ function officialFees(business: Business): Plan | undefined {
 /** "10 tonnes", "60,000 litres", "two trucks", "5 million share capital". */
 function sizeIn({ question }: Business): Quantity | undefined {
   const isShare = has(question, 'share capital');
-  for (const quantity of quantitiesIn(question)) {
-    const next = Math.max(...quantity.tokens) + 1;
+  const quantities = quantitiesIn(question);
+  for (const [at, one] of quantities.entries()) {
+    const next = Math.max(...one.tokens) + 1;
+    // "Three 33,000 litre tanks" hold 99,000 litres.
+    const [count] = quantities.slice(0, at);
+    const isEach =
+      count?.unit === '' &&
+      count.tokens.at(-1) === one.tokens[0]! - 1 &&
+      /^tanks$/.test(question.tokens[next]?.text ?? '');
+    const quantity = isEach
+      ? { ...one, value: one.value * count.value, tokens: [...count.tokens, ...one.tokens] }
+      : one;
     const unit = isShare
       ? 'share capital'
       : quantity.unit.split(' ').at(-1) || conceptOf(question.tokens[next]?.text ?? '');
@@ -381,38 +400,54 @@ function workedOut(lines: readonly Charged[], { value: size, unit }: Quantity) {
   const isFurther = ({ fee }: Charged) => /^additional/.test(fee.row.per ?? '');
   const isShare = unit === 'share capital';
   const thing = conceptOf(unit.toLowerCase().replace(/^mmscf.*/, 'mmscfd'));
-  const line =
-    unit === 'litres'
-      ? lines.some(isFurther) && lines.find((item) => !isFurther(item))
-      : lines.find(({ fee }) =>
-          isShare
-            ? /^N1,000,000/.test(fee.row.per ?? '')
-            : conceptsIn(fee.row.per ?? '').has(thing),
-        );
-  if (!line || !line.fee.row.amount || isFurther(line)) return undefined;
-  const { amount: rate, currency } = line.fee.row;
-  const say = (value: number) => formatMoney(value, currency);
+  const hasSteps = unit === 'litres' && lines.some(isFurther);
+  const line = hasSteps
+    ? lines.find((item) => !isFurther(item))
+    : lines.find(({ fee }) =>
+        isShare ? /^N1,000,000/.test(fee.row.per ?? '') : conceptsIn(fee.row.per ?? '').has(thing),
+      );
   const surface = size.toLocaleString('en-NG');
-  const result = (label: string, value: number, text: string) => ({
-    title: `${label}: ${say(value)}`,
+  const result = (
+    label: string,
+    value: number,
+    text: string,
+    { currency }: Fee['row'],
+    time = '',
+  ) => ({
+    title: `${label}: ${formatMoney(value, currency)}${time}`,
     block: {
       type: 'calc' as const,
       label,
-      text: `${text} is ${say(value)}.`,
+      text: `${text} is ${formatMoney(value, currency)}${time}.`,
       value,
       unit: currency === 'NGN' ? 'naira' : 'US$',
       digits: 0,
     },
   });
+  const [large] = lines;
+  const steps = unit === 'tonnes' && lines.length === 1 && large && furtherSteps(large.fee, size);
+  if (steps)
+    return result(
+      large.label.replace(/plant of .*/, `plant of ${surface} tonnes`),
+      steps.total,
+      steps.text,
+      large.fee.row,
+      ' a year',
+    );
+  if (!line || !line.fee.row.amount || isFurther(line)) return undefined;
+  const { row } = line.fee;
+  const rate = line.fee.row.amount;
+  const say = (value: number) => formatMoney(value, row.currency);
   const { per = '', amount } = lines.find(isFurther)?.fee.row ?? {};
   const more = amount ?? 0;
-  if (unit === 'litres') {
+  if (hasSteps) {
     const step = /\d[\d,]*/.exec(per)?.[0] ?? '';
-    const steps = Math.max(0, Math.ceil(size / Number(step.replaceAll(',', ''))) - 1);
+    const count = Math.max(0, Math.ceil(size / Number(step.replaceAll(',', ''))) - 1);
     return result(
       `Licence to operate for ${surface} litres of storage`,
-      rate + steps * more,
-      `${say(rate)} for the first ${step} litres and ${steps} × ${say(more)} for the further steps`,
+      rate + count * more,
+      `${say(rate)} for the first ${step} litres and ${count} × ${say(more)} for the further steps`,
+      row,
     );
   }
   const units = isShare ? Math.ceil(size / 1e6) : size;
@@ -421,9 +456,10 @@ function workedOut(lines: readonly Charged[], { value: size, unit }: Quantity) {
     : result(
         isShare
           ? `Registering a company with ${say(size)} of share capital`
-          : `${upperFirst(line.label)}, ${surface} ${{ tanker: 'trucks', tank: 'tanks' }[unit] ?? 'MMSCFD'}`,
+          : `${upperFirst(line.label)}, ${surface} ${{ tanker: 'trucks', tank: 'tanks', litres: unit, kilograms: unit }[unit] ?? 'MMSCFD'}`,
         units * rate,
-        `${units} × ${say(rate)}`,
+        `${units.toLocaleString('en-NG')} × ${say(rate)}`,
+        row,
       );
 }
 

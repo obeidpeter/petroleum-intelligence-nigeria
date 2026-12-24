@@ -312,7 +312,7 @@ const loaded = /^(what|much|many|each|all|both|such|about|as|data|records?|level
 export const asking =
   'how(?! (many|much|long|often|far|near|soon|old|big))|what( happens)?|which|who|where|tell|about|explain|describe|happens?';
 export const moneyWords =
-  'costs?|costing|cheapest|fees?|price|(?<!in )charges?|capital|budget|startup|breakdown|estimates?|quotes?|naira|dollars?|what (do|will|must|would|should) (i|we|you) (have to )?pay';
+  'costs?|costing|cheapest|fees?|price|(?<!in )charges?|capital|budget|startup|breakdown|estimates?|quotes?|naira|dollars?|what (do|does|will|must|would|should) ((?!before|if|when)\\w+ ){1,8}pay';
 export const yearly = 'every year|yearly|annual(ly)?|each year|comes? back';
 /** "How much gas does a plant sell" asks for a quantity, and not for money. */
 const quantityAsked =
@@ -670,14 +670,18 @@ export function limitIn(
   text: string,
 ): { text: string; limit?: string } {
   const surface = `${isMore ? 'More than ' : ''}${value.toLocaleString('en-NG')} ${unit}`;
-  const [, limit] =
-    new RegExp(`(?:no more than|up to|not exceeding) ([\\d,]+) ${unit}`).exec(text) ?? [];
+  const [, side = '', limit] =
+    new RegExp(`(no more|up to|not exceeding|less|more)(?: than)? ([\\d,]+) ${unit}`).exec(text) ??
+    [];
   if (!limit) return { text: `${surface}: the text gives no limit in ${unit}. Ask the regulator.` };
   const most = Number(limit.replaceAll(',', ''));
   const isOver = value > most || (isMore && value === most);
+  const isBound = /^(less|more)$/.test(side);
   return {
     limit,
-    text: `${surface} is ${isOver ? 'above' : 'within'} the limit of ${limit} ${unit}.`,
+    text: isBound
+      ? `${surface} is ${isOver ? 'more than' : value < most ? 'less than' : 'exactly'} the ${limit} ${unit} in this text.`
+      : `${surface} is ${isOver ? 'above' : 'within'} the limit of ${limit} ${unit}.`,
   };
 }
 

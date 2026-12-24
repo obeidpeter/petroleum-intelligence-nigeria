@@ -132,6 +132,13 @@ test('an amount is held against a limit in the same unit only', () => {
   assert.equal(compared(500), '500 kilograms is within the limit of 500 kilograms.');
   assert.equal(compared(500, true), 'More than 500 kilograms is above the limit of 500 kilograms.');
   assert.match(compared(60, false, 'litres'), /^60 litres: the text gives no limit in litres/);
+
+  // "Less than" and "more than" say who a duty is for, and are no limit to stay within.
+  const duty = 'Required for an outlet with less than 270,000 litres of storage.';
+  const held = (value: number) => limitIn({ value, unit: 'litres', isMore: false }, duty).text;
+  assert.equal(held(50_000), '50,000 litres is less than the 270,000 litres in this text.');
+  assert.equal(held(270_000), '270,000 litres is exactly the 270,000 litres in this text.');
+  assert.equal(held(310_000), '310,000 litres is more than the 270,000 litres in this text.');
 });
 
 test('a pattern finds whole words, and the ones around a name', () => {

@@ -8,127 +8,75 @@ import { range, spanOf } from '../span.ts';
 interface Talk {
   act: SmalltalkValue['act'];
   /** The words are small talk whatever follows them: "hello", "thank you". */
-  isClear?: true;
+  isClear: boolean;
 }
 
 // The words of a question arrive in plain letters, and with "wetin" read as "what", "dey" as "is",
-// "una" as "your" and "abeg" as "please".
-const talk = phraseList<Talk>([
-  ['hello|hi|hey there?', { act: 'greeting', isClear: true }],
-  ['good morning|afternoon|evening|day', { act: 'greeting', isClear: true }],
-  ['morning|afternoon|evening|greetings|howdy|yo', { act: 'greeting' }],
-  ['how far', { act: 'greeting' }],
-  ['how body|market|family|work|things|now', { act: 'greeting' }],
-  ['how you|your is|are|do|doing? today?', { act: 'greeting' }],
-  ['how are you|your|things doing? today?', { act: 'greeting' }],
-  ['how is it going', { act: 'greeting' }],
-  ['how is everything|work|life|your day', { act: 'greeting' }],
-  ['how do you do', { act: 'greeting' }],
-  ['what is up|sup|happen|happening', { act: 'greeting' }],
-  ['whats up|sup', { act: 'greeting' }],
-  ['sup|wassup', { act: 'greeting' }],
-  ['nice to meet you', { act: 'greeting' }],
-  ['bawo ni', { act: 'greeting', isClear: true }],
-  ['e ku? kaaro|kaaaro|kaasan|kaaasan|kaale|kaabo|irole|osan', { act: 'greeting', isClear: true }],
-  ['ekaaro|ekaasan|ekaale|kaabo', { act: 'greeting', isClear: true }],
-  ['sannu da? zuwa?', { act: 'greeting', isClear: true }],
-  ['ina kwana|wuni|yini', { act: 'greeting', isClear: true }],
-  ['barka da? safiya|rana|yamma', { act: 'greeting', isClear: true }],
-  ['salamu|salam alaikum|aleikum', { act: 'greeting', isClear: true }],
-  ['kedu|ndewo|nnoo|nno', { act: 'greeting', isClear: true }],
-  ['ututu oma', { act: 'greeting', isClear: true }],
-
-  ['thanks', { act: 'thanks', isClear: true }],
-  ['thanks so? very? much|plenty', { act: 'thanks', isClear: true }],
-  ['thanks a? lot|bunch|million', { act: 'thanks', isClear: true }],
-  ['thanks for your|the? help|time|answer|information', { act: 'thanks', isClear: true }],
-  ['thank you so? very? much?', { act: 'thanks', isClear: true }],
-  ['thank you for your|the? help|time|answer|information', { act: 'thanks', isClear: true }],
-  ['many thanks', { act: 'thanks', isClear: true }],
-  ['i|we really? appreciate it?', { act: 'thanks' }],
-  ['much appreciated', { act: 'thanks' }],
-  ['god bless you?', { act: 'thanks', isClear: true }],
-  ['you do well|good|great', { act: 'thanks' }],
-  ['you don try', { act: 'thanks' }],
-  ['you too? try', { act: 'thanks' }],
-  ['well done', { act: 'thanks' }],
-  ['good|nice|great job|work', { act: 'thanks' }],
-  ['e se gan?', { act: 'thanks' }],
-  ['ese gan?', { act: 'thanks' }],
-  ['na gode sosai?', { act: 'thanks' }],
-  ['nagode|daalu|dalu|imela|modupe', { act: 'thanks', isClear: true }],
-
-  ['bye|goodbye bye?', { act: 'farewell', isClear: true }],
-  ['bye for now', { act: 'farewell', isClear: true }],
-  ['good night|bye', { act: 'farewell', isClear: true }],
-  ['see you later|soon|tomorrow|around?', { act: 'farewell' }],
-  ['talk to you later|soon', { act: 'farewell' }],
-  ['have a good|nice|great day|night|evening|weekend', { act: 'farewell' }],
-  ['take care|later|laters', { act: 'farewell' }],
-  ['that is|be all for? now?', { act: 'farewell' }],
-  ['o dabo', { act: 'farewell', isClear: true }],
-  ['odabo', { act: 'farewell', isClear: true }],
-  ['sai anjima|gobe|wata rana?', { act: 'farewell', isClear: true }],
-  ['ka? odi|omesia', { act: 'farewell' }],
-
-  ['ok|okay|alright|oya', { act: 'courtesy' }],
-  ['all right', { act: 'courtesy' }],
-  ['no problem|problems|wahala|worries|vex|shaking', { act: 'courtesy' }],
-  ['sorry|please', { act: 'courtesy' }],
-  ['excuse me', { act: 'courtesy' }],
-  ['i am sorry', { act: 'courtesy' }],
-  ['i see|understand', { act: 'courtesy' }],
-  ['got it', { act: 'courtesy' }],
-  ['never mind', { act: 'courtesy' }],
-  [
-    'great|nice|cool|fine|perfect|awesome|wonderful|excellent|understood|noted',
-    { act: 'courtesy' },
-  ],
-  ['very? good|correct', { act: 'courtesy' }],
-  ['you are welcome', { act: 'courtesy' }],
-  ['lol|haha|hahaha', { act: 'courtesy' }],
-
-  ['what can|could you do|answer|help', { act: 'capabilities' }],
-  ['what can|could you do|help|assist for|me with?', { act: 'capabilities' }],
-  ['what can|could you do for me', { act: 'capabilities' }],
-  ['what else? can you tell me', { act: 'capabilities' }],
-  ['what you can|fit do|answer|tell for? me?', { act: 'capabilities' }],
-  ['what can|fit you do', { act: 'capabilities' }],
-  ['what you sabi do?', { act: 'capabilities' }],
-  ['what do you do|know|cover|offer', { act: 'capabilities' }],
-  ['what is your name|job|work|purpose', { act: 'capabilities' }],
-  ['what|who are|is you', { act: 'capabilities' }],
-  ['what else? can|may|should|fit i|we ask you? here?', { act: 'capabilities' }],
-  ['what i|we can|fit ask you? here?', { act: 'capabilities' }],
-  [
-    'what|which kind|type|sort? of? questions can|may|should|fit i|we ask you? here?',
-    { act: 'capabilities' },
-  ],
-  ['what|which questions can|do you answer|understand', { act: 'capabilities' }],
-  ['how can|could|do|will|fit you help me|us?', { act: 'capabilities' }],
-  ['how do|can|should i|we use this|it|you', { act: 'capabilities' }],
-  [
-    'how do|can|should i|we use this|the site|website|assistant|tool|chatbot|bot|app',
-    { act: 'capabilities' },
-  ],
-  ['how does|do this|it|you work', { act: 'capabilities' }],
-  [
-    'are|is you a|an? ai? robot|bot|chatbot|machine|computer|ai|human|person|assistant',
-    { act: 'capabilities' },
-  ],
-  ['are|is you a? real human|person', { act: 'capabilities' }],
-  ['are|is you real|human|there', { act: 'capabilities' }],
-  ['who made|built|created|owns|runs you|this', { act: 'capabilities' }],
-  ['who am i talking|chatting to|with', { act: 'capabilities' }],
-  ['tell me about you|yourself', { act: 'capabilities' }],
-  ['introduce yourself', { act: 'capabilities' }],
-  ['i|we need|want? some? help', { act: 'capabilities' }],
-  ['help me|us?', { act: 'capabilities' }],
-  ['can|could|will you help me|us?', { act: 'capabilities' }],
-  ['give|show me|us some? example|examples|sample questions?', { act: 'capabilities' }],
-  ['example|examples|sample questions?', { act: 'capabilities' }],
-  ['menu|commands|options|instructions', { act: 'capabilities' }],
-]);
+// "una" as "your" and "abeg" as "please". The phrases after a "!" are clear whatever follows them.
+const talk = phraseList<Talk>(
+  Object.entries({
+    greeting:
+      'morning|afternoon|evening|greetings|howdy|yo, how far, ' +
+      'how body|market|family|work|things|now, how you|your is|are|do|doing? today?, ' +
+      'how are you|your|things doing? today?, how is it going, ' +
+      'how is everything|work|life|your day, how do you do, ' +
+      'what is up|sup|happen|happening, whats up|sup, sup|wassup, nice to meet you ! ' +
+      'hello|hi|hey there?, good morning|afternoon|evening|day, bawo ni, ' +
+      'e ku? kaaro|kaaaro|kaasan|kaaasan|kaale|kaabo|irole|osan, ' +
+      'ekaaro|ekaasan|ekaale|kaabo, sannu da? zuwa?, ina kwana|wuni|yini, ' +
+      'barka da? safiya|rana|yamma, salamu|salam alaikum|aleikum, kedu|ndewo|nnoo|nno, ' +
+      'ututu oma',
+    thanks:
+      'i|we really? appreciate it?, much appreciated, you do well|good|great, you don try, ' +
+      'you too? try, well done, good|nice|great job|work, e se gan?, ese gan?, ' +
+      'na gode sosai? ! ' +
+      'thanks, thanks so? very? much|plenty, thanks a? lot|bunch|million, ' +
+      'thanks for your|the? help|time|answer|information, thank you so? very? much?, ' +
+      'thank you for your|the? help|time|answer|information, many thanks, god bless you?, ' +
+      'nagode|daalu|dalu|imela|modupe',
+    farewell:
+      'see you later|soon|tomorrow|around?, talk to you later|soon, ' +
+      'have a good|nice|great day|night|evening|weekend, take care|later|laters, ' +
+      'that is|be all for? now?, ka? odi|omesia ! ' +
+      'bye|goodbye bye?, bye for now, good night|bye, o dabo, odabo, ' +
+      'sai anjima|gobe|wata rana?',
+    courtesy:
+      'ok|okay|alright|oya, all right, no problem|problems|wahala|worries|vex|shaking, ' +
+      'sorry|please, excuse me, i am sorry, i see|understand, got it, never mind, ' +
+      'great|nice|cool|fine|perfect|awesome|wonderful|excellent|understood|noted, ' +
+      'very? good|correct, you are welcome, lol|haha|hahaha',
+    capabilities:
+      'what can|could you do|answer|help, what can|could you do|help|assist for|me with?, ' +
+      'what can|could you do for me, what else? can you tell me, ' +
+      'what you can|fit do|answer|tell for? me?, what can|fit you do, what you sabi do?, ' +
+      'what do you do|know|cover|offer, what is your name|job|work|purpose, ' +
+      'what|who are|is you, what else? can|may|should|fit i|we ask you? here?, ' +
+      'what i|we can|fit ask you? here?, ' +
+      'what|which kind|type|sort? of? questions can|may|should|fit i|we ask you? here?, ' +
+      'what|which questions can|do you answer|understand, ' +
+      'how can|could|do|will|fit you help me|us?, how do|can|should i|we use this|it|you, ' +
+      'how do|can|should i|we use this|the site|website|assistant|tool|chatbot|bot|app, ' +
+      'how does|do this|it|you work, ' +
+      'are|is you a|an? ai? robot|bot|chatbot|machine|computer|ai|human|person|assistant, ' +
+      'are|is you a? real human|person, are|is you real|human|there, ' +
+      'who made|built|created|owns|runs you|this, who am i talking|chatting to|with, ' +
+      'tell me about you|yourself, introduce yourself, i|we need|want? some? help, ' +
+      'help me|us?, can|could|will you help me|us?, ' +
+      'give|show me|us some? example|examples|sample questions?, ' +
+      'example|examples|sample questions?, menu|commands|options|instructions',
+  }).flatMap(([act, text]) =>
+    text
+      .split(' ! ')
+      .flatMap((phrases, isClear) =>
+        phrases
+          .split(', ')
+          .map((phrase): [string, Talk] => [
+            phrase,
+            { act: act as Talk['act'], isClear: isClear > 0 },
+          ]),
+      ),
+  ),
+);
 
 /** How a person is spoken to, after a greeting. */
 const address =
