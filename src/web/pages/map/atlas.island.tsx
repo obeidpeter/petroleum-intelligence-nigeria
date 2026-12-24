@@ -11,6 +11,7 @@ import type { Still } from '../../components/map/still.ts';
 import { boxOfState, viewNames, type Box, type ViewName } from '../../components/map/view.ts';
 import { Empty, ProblemLine } from '../../components/message/message.tsx';
 import { useAddress } from '../../lib/address.ts';
+import { useAnnouncement } from '../../lib/announcement.ts';
 import { useFocusAfterRender } from '../../lib/focus.ts';
 import { writeQuery } from '../../lib/query.ts';
 import { useDetails } from './details.ts';
@@ -33,7 +34,7 @@ export interface AtlasProps {
 
 /** It writes what is chosen into the address, and needs no names of records for that. */
 const parameters = mapParameters({ layers: {}, states: {}, facilities: {} });
-const everything = { layers: [], state: '', q: '' };
+const everything = { layers: [], state: '', status: '' as const, q: '' };
 
 /** What a phone shows below the map, one at a time. A wide screen shows all of it. */
 type Tab = 'record' | 'list' | 'layers';
@@ -56,8 +57,8 @@ export default function Atlas({
 
   const loaded = useMapContent();
   const content = loaded.state === 'ready' ? loaded.content : undefined;
-  const { layers: chosenLayers, state, q, asset } = values;
-  const filter = { layers: chosenLayers, state, q };
+  const { layers: chosenLayers, state, status, q, asset } = values;
+  const filter = { layers: chosenLayers, state, status, q };
   const filterKey = JSON.stringify(filter);
   const records = useMemo(
     () =>
@@ -75,7 +76,13 @@ export default function Atlas({
   // Until the records are there, the list is the one that the worker wrote.
   const isBehind =
     !records &&
-    filterKey !== JSON.stringify({ layers: start.layers, state: start.state, q: start.q });
+    filterKey !==
+      JSON.stringify({
+        layers: start.layers,
+        state: start.state,
+        status: start.status,
+        q: start.q,
+      });
 
   const open = useMemo(
     () =>
@@ -90,6 +97,7 @@ export default function Atlas({
   const subject = {
     layers: layers.filter(({ id }) => chosenLayers.includes(id)).map(({ label }) => label),
     state: inState?.name,
+    status,
     q: q.trim(),
   };
   useEffect(() => {
@@ -126,8 +134,12 @@ export default function Atlas({
   const choose = (id: string, from: 'map' | 'list' | 'record') => {
     change({ asset: id });
     openTab('record');
-    if (from !== 'list' || matchMedia(phoneScreen).matches) focusSoon(() => heading.current);
+    const staysInList = from === 'list' && !matchMedia(phoneScreen).matches;
+    picked.current = staysInList ? id + filterKey : '';
+    if (!staysInList) focusSoon(() => heading.current);
   };
+  /** The facility that was chosen in the list beside its record, until a filter changes. */
+  const picked = useRef('');
   const goBack = () => {
     openTab('list');
     focusSoon(() => current() ?? count.current);
@@ -189,6 +201,16 @@ export default function Atlas({
     ['layers', `Layers (${ticked} of ${layers.length})`],
   ];
   const clear = () => change(everything);
+  const counted =
+    isBehind && loaded.state !== 'failed'
+      ? 'Loading the list'
+      : `${countWords(listing.found, listing.total)}${listing.found === listing.total ? ' from public sources' : ''}`;
+  // Not with every letter, and after a choice the list says where the record is.
+  const heard = useAnnouncement(
+    open && picked.current === asset + filterKey
+      ? `The record of ${open.record.name} is shown. The next link leads to it.`
+      : counted,
+  );
   return (
     <div
       class={['map', listing.found > 60 && 'map-long', open && 'map-chosen']
@@ -225,10 +247,8 @@ export default function Atlas({
         />
         <div class="map-list-head" id="map-results">
           {isFiltered(filter) && <p class="print-only">{describeSubject(subject)}</p>}
-          <p role="status" tabindex={-1} ref={count}>
-            {isBehind && loaded.state !== 'failed'
-              ? 'Loading the list'
-              : `${countWords(listing.found, listing.total)}${listing.found === listing.total ? ' from public sources' : ''}`}
+          <p id="map-count" tabindex={-1} ref={count}>
+            {counted}
           </p>
           {isFiltered(filter) && (
             <SiteLink
@@ -246,6 +266,9 @@ export default function Atlas({
             </SiteLink>
           )}
         </div>
+        <p class="sr" role="status">
+          {heard}
+        </p>
         {loaded.state === 'failed' && isBehind && (
           <ProblemLine>
             This is still the list from before, because the new one did not load. The button above
@@ -295,6 +318,9 @@ export default function Atlas({
                 <li>
                   <span aria-current="location" tabindex={-1}>
                     Nigeria
+                    {!values.at && (
+                      <span class="map-on-phone">: the coast and the Niger Delta</span>
+                    )}
                   </span>
                 </li>
               )}
@@ -379,7 +405,10 @@ export default function Atlas({
           <SummaryPane
             listing={listing}
             state={inState}
-            isNarrowed={isFiltered({ layers: chosenLayers, q })}
+            isNarrowed={isFiltered({ layers: chosenLayers, status, q })}
+            status={status}
+            filters={filters}
+            onStatus={canFollow ? (next) => change({ status: next }) : undefined}
             heading={heading}
           />
         )}

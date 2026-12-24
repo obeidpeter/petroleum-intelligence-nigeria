@@ -11,7 +11,8 @@ import { describeStatus, isApproximate, shapeState } from '../../components/laye
 import { NextSteps } from '../../components/link-list/link-list.tsx';
 import { LinkedText, type TextPart } from '../../components/linked-text/linked-text.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
-import { PlacedMap, type PlacedMapProps } from '../../components/map/map.tsx';
+import { MapLink } from '../../components/map/map.tsx';
+import type { Still } from '../../components/map/still.ts';
 import { MissingList, type MissingItem } from '../../components/missing/missing.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { RecordEntry, RecordList } from '../../components/record-entry/record-entry.tsx';
@@ -68,7 +69,7 @@ export interface AssetProps
   nextCheck: string;
   /** True when the day of the next check has passed. */
   isDue: boolean;
-  map: PlacedMapProps;
+  map: Still;
   missing: readonly MissingItem[];
   /** Records that this one names, such as the field of a terminal. */
   related: readonly ListedRecord[];
@@ -143,12 +144,11 @@ export const AssetPage = (props: AssetProps) => {
         title="What the sources say"
         sideLabel="Its place on the map"
         side={
-          <div class="assets-map">
-            <PlacedMap {...map} />
-            <p class="assets-map-link">
-              <SiteLink to={`map/${id}`}>Open on the map</SiteLink>
-            </p>
-          </div>
+          <>
+            <MapLink id="assets-place" still={map} to={`map/${id}`}>
+              Open on the map
+            </MapLink>
+          </>
         }
       >
         <Facts across facts={factsOf(props)} />

@@ -201,12 +201,23 @@
   .table-brief td::before {
     content: none;
   }
+  .table-brief .table-named::before {
+    content: attr(data-label) ': ';
+  }
+  .table-brief .table-named > span {
+    display: inline;
+  }
   /* The value above it is no part of a grid here. */
   .table-brief tbody .table-below {
     margin-top: 2px;
   }
+  /* Out of sight only: without the cell the ones after it would count as the wrong column. */
   .table-brief tbody .table-absent {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 /* On a tablet the columns stay, and a name with a line below it takes the room for a finger. */

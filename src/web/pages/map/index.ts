@@ -7,6 +7,7 @@
 import { formatList } from '../../../shared/format.ts';
 import { oncePer } from '../../../shared/once.ts';
 import { toRecordDetails } from '../../../shared/record-details.ts';
+import { statusNames } from '../../components/layer-shape/shapes.ts';
 import { filterRecords } from '../../components/map/filter.ts';
 import { mapRecords, startMap, stateBox } from '../../components/map/maps.ts';
 import {
@@ -26,7 +27,7 @@ import { toDescription } from '../../lib/text.ts';
 import type { AtlasProps } from './atlas.island.tsx';
 import { findChosen, listRecords, writeLayers, type Listing, type Records } from './listing.ts';
 import { MapPage, type MapProps } from './map.tsx';
-import { mapParameters, viewParameter, type MapValues } from './parameters.ts';
+import { mapParameters, statuses, viewParameter, type MapValues } from './parameters.ts';
 import type { TableProps } from './table.tsx';
 import { countWords, describeSubject, titleOf } from './words.ts';
 
@@ -78,8 +79,8 @@ const small: Size = { width: 378, height: 250 };
 
 function loadAtlas(site: Site, values: MapValues): AtlasProps {
   const { records } = contentOf(site);
-  const { layers, state, q, asset } = values;
-  const filter = { layers, state, q };
+  const { layers, state, status, q, asset } = values;
+  const filter = { layers, state, status, q };
   const listing = listRecords(records, filter);
   const chosen = asset ? findChosen(records.records, asset) : undefined;
   const isShown = listing.rows.some(({ id }) => id === asset);
@@ -133,8 +134,8 @@ const boxOf = ({ x, y, scale }: View, { width, height }: Size): Box =>
 
 function loadTable(site: Site, values: MapValues, notices: readonly QueryNotice[]): TableProps {
   const { records, parameters } = contentOf(site);
-  const { layers, state, q } = values;
-  const found = filterRecords(inOrder(site), { layers, state, q }, records);
+  const { layers, state, status, q } = values;
+  const found = filterRecords(inOrder(site), { layers, state, status, q }, records);
   const labels = records.layers.filter(({ id }) => layers.includes(id)).map(({ label }) => label);
   const nameOfState = site.find('states', state)?.name;
   const several = layers.join();
@@ -153,26 +154,31 @@ function loadTable(site: Site, values: MapValues, notices: readonly QueryNotice[
       { value: '', label: 'All states' },
       ...records.states.map(({ id, name }) => ({ value: id, label: name })),
     ],
-    rows: found.slice(0, mostRows).map(({ id, name, geography, operator, status, ...rest }) => {
-      const { statusAsOf, layer } = site.get('assets', id);
-      return {
-        id,
-        name,
-        geography,
-        ...(operator ? { operator } : {}),
-        status,
-        precision: rest.precision,
-        layer: records.layers.find((item) => item.id === layer) as Records['layers'][number],
-        ...(statusAsOf ? { statusAsOf } : {}),
-      };
-    }),
+    status,
+    statuses: Object.entries(statuses).map(([value, label]) => ({ value, label })),
+    rows: found
+      .slice(0, mostRows)
+      .map(({ id, name, geography, operator, status: own, ...rest }) => {
+        const { statusAsOf, layer } = site.get('assets', id);
+        return {
+          id,
+          name,
+          geography,
+          ...(operator ? { operator } : {}),
+          status: own,
+          precision: rest.precision,
+          layer: records.layers.find((item) => item.id === layer) as Records['layers'][number],
+          ...(statusAsOf ? { statusAsOf } : {}),
+        };
+      }),
     found: found.length,
     total: records.records.length,
     chosen: [
       ...(labels.length ? [formatList(labels, 'or')] : []),
       ...(nameOfState ? [nameOfState] : []),
+      ...(status ? [statusNames[status]] : []),
     ],
-    filters: writeQuery({ layers, state, q }, parameters),
+    filters: writeQuery({ layers, state, status, q }, parameters),
   };
 }
 
@@ -193,6 +199,7 @@ function head(props: MapProps): { title: string; description: string } {
   const subject = {
     layers: layers.filter(({ id }) => start.layers.includes(id)).map(({ label }) => label),
     state: states.find(({ id }) => id === start.state)?.name,
+    status: start.status,
     q: start.q,
   };
   return {
@@ -221,10 +228,10 @@ export default {
     const state = states.find(({ id }) => assets.some((item) => item.states.includes(id)));
     return [
       '/map?view=list',
-      `/map?view=list&layers=${layers[0]?.id}&q=a`,
+      `/map?view=list&layers=${layers[0]?.id}&status=operating&q=a`,
       `/map?asset=${asset?.id}`,
       `/map?state=${state?.id}`,
-      `/map?layers=${layers[0]?.id},${layers[1]?.id}&q=a`,
+      `/map?layers=${layers[0]?.id},${layers[1]?.id}&status=operating&q=a`,
       '/map?at=6.4,4.8,300',
       '/map?q=zzzz',
     ];

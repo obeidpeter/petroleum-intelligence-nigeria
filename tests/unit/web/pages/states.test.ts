@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Entity } from '../../../../src/shared/types.ts';
+import { withoutOperator } from '../../../../src/web/pages/states/state-data.ts';
 import { openSite, type Page } from '../site.ts';
 
 const site = await openSite();
@@ -133,6 +134,34 @@ test('a state without a record says what that does not mean', async () => {
   assert.match(page.text('#nothing'), /says nothing about whether the facility exists/);
   assert.equal(page.all('#facilities').length, 0);
   assert.ok(page.all('#nothing a[href="/guide/pia-authority"]').length);
+  // An empty map would say less than where the state lies, so there is only its outline.
+  assert.equal(page.all('[data-island]').length, 0);
+  assert.equal(page.all('.states-outline .map-view-link').length, 1);
+});
+
+test('the words about a facility do not repeat its operator, which has a place of its own', () => {
+  assert.equal(
+    withoutOperator('An oil terminal on the coast, operated by Shell.', 'Shell'),
+    'An oil terminal on the coast.',
+  );
+  assert.equal(
+    withoutOperator('An oil terminal run by another company.', 'Shell'),
+    'An oil terminal run by another company.',
+  );
+  assert.equal(withoutOperator('An oil terminal.', undefined), 'An oil terminal.');
+});
+
+test('the counts by status lead to the facilities that have it', async () => {
+  const page = await openState(withMost);
+  const links = page.all('main a[href*="status="]').map(({ attribs }) => attribs['href'] ?? '');
+  assert.ok(links.length > 1);
+  const countWith = (status: string | null) =>
+    inState(withMost.id).filter((asset) => asset.status === status).length;
+  for (const link of links) {
+    const status = new URL(link, 'https://site.example').searchParams.get('status');
+    const rows = (await site.open(link)).all('main table tbody tr');
+    assert.equal(rows.length, countWith(status), link);
+  }
 });
 
 test('a facility in several states names the others', async () => {

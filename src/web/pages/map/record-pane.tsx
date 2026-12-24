@@ -2,10 +2,16 @@ import type { RefObject } from 'preact';
 import type { MapLayer } from '../../../shared/map-records.ts';
 import type { Query } from '../../../shared/links.ts';
 import { Button, ButtonRow, LinkButton, TextButton } from '../../components/button/button.tsx';
-import { Facts, type Fact } from '../../components/facts/facts.tsx';
+import type { Fact } from '../../components/facts/facts.tsx';
 import { LayerShape } from '../../components/layer-shape/layer-shape.tsx';
-import { isApproximate, shapeState, statusNames } from '../../components/layer-shape/shapes.ts';
+import {
+  isApproximate,
+  shapeState,
+  statusNames,
+  type AssetStatus,
+} from '../../components/layer-shape/shapes.ts';
 import { SiteLink } from '../../components/link/site-link.tsx';
+import type { MapFilter } from '../../components/map/filter.ts';
 import { Failed, Waiting } from '../../components/message/message.tsx';
 import { RecordFacts } from '../../components/record-facts/record-facts.tsx';
 import type { LoadedDetails } from './details.ts';
@@ -159,16 +165,32 @@ const Links = ({
   </ul>
 );
 
+const withoutStatus = (filters: Query): Query => ({ ...filters, status: undefined });
+
 interface SummaryProps {
   listing: Listing;
   state: Named | undefined;
-  /** True when a layer or a word limits the list as well. */
+  /** True when a layer, a status or a word limits the list as well. */
   isNarrowed: boolean;
+  /** The status that is chosen. */
+  status: MapFilter['status'];
+  /** The filters, for the links of a page without scripts. */
+  filters: Query;
+  /** Left out while the page cannot follow a link itself. */
+  onStatus: ((status: AssetStatus | '') => void) | undefined;
   heading: RefObject<HTMLHeadingElement | null>;
 }
 
 /** What stands there while no facility is chosen: the state that is, and what the sources report. */
-export const SummaryPane = ({ listing, state, isNarrowed, heading }: SummaryProps) => (
+export const SummaryPane = ({
+  listing,
+  state,
+  isNarrowed,
+  status: chosen,
+  filters,
+  onStatus,
+  heading,
+}: SummaryProps) => (
   <>
     <h2 id="map-record-title" tabindex={-1} ref={heading}>
       {state ? state.name : 'No facility chosen'}
@@ -192,7 +214,7 @@ export const SummaryPane = ({ listing, state, isNarrowed, heading }: SummaryProp
           Choose a name in the list.
         </p>
         <p class="quiet">
-          This is a selection from public sources, and no register. A facility that is not here may
+          These are facilities that public sources name, not a full list. One that is not here may
           still exist.
         </p>
       </>
@@ -200,12 +222,32 @@ export const SummaryPane = ({ listing, state, isNarrowed, heading }: SummaryProp
     {listing.statuses.length > 0 && (
       <div class="map-tally">
         <h3>What the sources report</h3>
-        <Facts
-          facts={listing.statuses.map(([status, count]) => ({
-            term: statusNames[status],
-            value: count,
-          }))}
-        />
+        <ul role="list">
+          {listing.statuses.map(([status, count]) => (
+            <li key={status}>
+              <SiteLink
+                to="map"
+                query={{ ...filters, status }}
+                aria-current={status === chosen ? 'true' : undefined}
+                onFollow={onStatus && (() => onStatus(status))}
+              >
+                {statusNames[status]}
+              </SiteLink>
+              <span>{count}</span>
+            </li>
+          ))}
+        </ul>
+        {chosen && (
+          <p class="map-link">
+            <SiteLink
+              to="map"
+              query={withoutStatus(filters)}
+              onFollow={onStatus && (() => onStatus(''))}
+            >
+              Show every status
+            </SiteLink>
+          </p>
+        )}
       </div>
     )}
   </>

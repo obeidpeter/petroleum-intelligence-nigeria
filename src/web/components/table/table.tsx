@@ -18,6 +18,8 @@ export interface Column<Row> {
   number?: boolean;
   /** Small text, for a source or a status. */
   small?: boolean;
+  /** In a "brief" table on a phone: shows the head before a value that does not say what it is. */
+  named?: boolean;
   /** What stands in a cell without a value. "Not stated" when left out. */
   absent?: string;
 }
@@ -85,7 +87,7 @@ export function Table<Row>({
   ];
 
   const toCell = (row: Row, column: Column<Row>, isName: boolean) => {
-    const { head, cell, below, plain, oneLine, number, small, absent } = column;
+    const { head, cell, below, plain, oneLine, number, small, named, absent } = column;
     const value = cell(row);
     const isAbsent = value === null || value === undefined;
     const look = [
@@ -93,6 +95,7 @@ export function Table<Row>({
       small && 'table-small',
       plain && 'table-plain',
       oneLine && 'table-one-line',
+      named && 'table-named',
       isAbsent && 'table-absent',
     ];
     const content = isAbsent ? <NotStated>{absent}</NotStated> : value;

@@ -145,7 +145,7 @@
   content: '/';
 }
 .map-path a,
-.map-path span {
+.map-path [aria-current] {
   display: inline-block;
   padding-block: 4px;
 }
@@ -188,14 +188,28 @@
   display: inline-block;
   padding-block: 2px;
 }
-.map-tally > h3 {
-  padding-bottom: var(--s2);
-}
-.map-tally .facts > div {
+.map-tally li {
   display: flex;
   gap: var(--s4);
+  align-items: center;
   justify-content: space-between;
+  border-bottom: 1px solid var(--rule);
   font-variant-numeric: tabular-nums;
+}
+.map-tally li > a {
+  padding-block: 6px;
+}
+.map-tally li > [aria-current] {
+  font-weight: 600;
+  text-decoration-color: var(--here);
+  text-decoration-thickness: 3px;
+}
+.map-tally .map-link {
+  margin-top: var(--s2);
+}
+/* A phone opens with the south, where most of the facilities are. */
+.map-path .map-on-phone {
+  display: none;
 }
 
 /* ---- below the map ---- */
@@ -250,7 +264,8 @@
     margin-block: -12px;
   }
   .map-path a,
-  .map-path span {
+  .map-path [aria-current],
+  .map-tally li > a {
     padding-block: 12px;
   }
   .map-links {
@@ -303,21 +318,16 @@
   .map-views {
     display: none;
   }
+  .map-path .map-on-phone {
+    display: inline;
+  }
   .map-place {
     flex: none;
     height: 24rem;
   }
   .map-place .map-view-foot {
-    align-items: center;
     padding: 0 var(--gutter);
     border-bottom: 1px solid var(--rule);
-  }
-  .map-place .map-view-credit {
-    flex-basis: 9rem;
-  }
-  /* The map needs the room. The credit stands in the text below and at the end of the page. */
-  .map-place .map-view-credit > p:last-child {
-    display: none;
   }
   .map-record {
     order: -1;
@@ -394,9 +404,6 @@
     grid-row: 2;
     border-bottom: 1px solid var(--rule);
   }
-  html[data-script] [data-island]:not([data-failed]) > .map > .map-title {
-    grid-row: 3;
-  }
   html[data-script] [data-island]:not([data-failed]) > .map > .map-side,
   html[data-script] [data-island]:not([data-failed]) > .map > .map-record {
     grid-row: 4;
@@ -406,8 +413,8 @@
   html[data-script] [data-island]:not([data-failed]) > .map .map-back {
     display: inline;
   }
-  /* only the list has its title on the screen, and the others keep it for screen readers */
-  html[data-script] [data-island]:not([data-failed]) > .map:not([data-tab='list']) > .map-title {
+  /* The bar names the three parts, so the title is for screen readers. The map keeps one height. */
+  html[data-script] [data-island]:not([data-failed]) > .map > .map-title {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -444,6 +451,33 @@
   outline-offset: -3px;
 }
 
+/* The buttons stand on the line above the map, where they cover no mark. A browser that does not
+   know :has() keeps them on the map. */
+@supports selector(:has(a)) {
+  @media screen and (max-width: 62.499em) {
+    .map-middle:has(.map-view-drawing) > .map-bar {
+      min-height: 2.75rem;
+      padding-block: 0;
+      padding-right: 9.25rem;
+    }
+    .map-place .map-view-area:has(> .map-view-drawing) {
+      overflow: visible;
+    }
+    .map-place .map-view-tools {
+      top: -2.75rem;
+      right: 0;
+      bottom: auto;
+      grid-auto-flow: column;
+      border-width: 0;
+    }
+    .map-place .map-view-tools button,
+    .map-place .map-view-tools button + button {
+      border-top: 0;
+      border-left: 1px solid var(--rule);
+    }
+  }
+}
+
 /* a phone on its side: the map beside the others */
 @media screen and (min-width: 40em) and (max-width: 62.499em) and (max-height: 37.5em) {
   html[data-script] [data-island]:not([data-failed]) > .map {
@@ -458,10 +492,6 @@
   }
   html[data-script] [data-island]:not([data-failed]) > .map > .map-tabs {
     grid-row: 1;
-    grid-column: 2;
-  }
-  html[data-script] [data-island]:not([data-failed]) > .map > .map-title {
-    grid-row: 2;
     grid-column: 2;
   }
   html[data-script] [data-island]:not([data-failed]) > .map > .map-side,
@@ -531,9 +561,6 @@
   .map-place .map-view-foot {
     padding: 2mm 0 0;
     border: 0;
-  }
-  .map-place .map-view-credit > p:last-child {
-    display: block;
   }
   .map-side {
     display: block;

@@ -135,6 +135,32 @@ test('arrow keys go to the marks around, and Enter opens one', async ({ page }) 
   await expect(page.getByText('Nothing is chosen')).toBeHidden();
 });
 
+test('a zoom with the keyboard keeps the mark in place and says what is in view', async ({
+  page,
+}) => {
+  await openMap(page);
+  const map = mapOf(page);
+  await map.press('PageDown');
+  await atRest(page);
+  const place = async () => {
+    const id = await map.getAttribute('aria-activedescendant');
+    const box = id ? await page.locator(`#${id}`).boundingBox() : null;
+    return box && { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const before = await place();
+  await map.press('+');
+  await atRest(page);
+  await expect(
+    page.getByRole('status').filter({ hasText: /^Zoomed in\. .+ in view\./ }),
+  ).toBeAttached();
+  const after = await place();
+  expect(before && after).toBeTruthy();
+  // A ring can part into the marks that it stood for, a few pixels from its middle.
+  expect(
+    Math.hypot((after?.x ?? 0) - (before?.x ?? 0), (after?.y ?? 0) - (before?.y ?? 0)),
+  ).toBeLessThan(40);
+});
+
 test('presses lead from a ring to a facility', async ({ page }) => {
   await openMap(page);
   const list = page.getByRole('dialog');
@@ -350,7 +376,11 @@ const stopsScrolling = (page: Page) =>
   });
 
 test('a map inside a page leaves the wheel and one finger to the page', async ({ page }) => {
-  await page.goto('/gallery');
+  const counts = new Map(states.map(({ id }) => [id, 0]));
+  for (const id of assets.flatMap((asset) => asset.states))
+    counts.set(id, (counts.get(id) ?? 0) + 1);
+  const [most] = [...counts].sort(([, a], [, b]) => b - a);
+  await page.goto(`/states/${most?.[0]}`);
   const place = page.locator('.map-view-of-state').first();
   await place.scrollIntoViewIfNeeded();
   const map = place.getByRole('application');
@@ -433,7 +463,9 @@ test.describe('without JavaScript', () => {
     await expect(picture).toBeVisible();
     await expect(picture.locator('use, .map-view-count').first()).toBeAttached();
     await expect(page.getByText(/marks show a town or an area, not a site/).first()).toBeVisible();
-    await expect(page.getByText(/^State borders: /).first()).toBeVisible();
+    // The page that has the map gives the credit in its own text, once.
+    await page.goto('/map');
+    await expect(page.locator('main').getByText(/^State borders: /)).toBeVisible();
   });
 });
 

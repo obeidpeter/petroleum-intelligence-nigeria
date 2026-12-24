@@ -70,14 +70,23 @@ export interface Step {
   note: string;
 }
 
+/**
+ * The route that goes with a facility: one that names it, then one that names its kind, and then
+ * one for everything around gas.
+ */
+export const routeAround = (
+  site: Site,
+  id: string,
+  layer: string,
+): RecordOf<'routes'> | undefined =>
+  [id, layer, ...(gasLayers.includes(layer) ? ['gas'] : [])]
+    .map((target) => site.routes.find(({ atlasTarget }) => atlasTarget === target))
+    .find((route) => route !== undefined);
+
 export function stepsFrom(site: Site, { id, layer, states }: Asset): Step[] {
   const figure = figures[layer] ?? 'combined';
   const kind = kindInText(site.get('layers', layer));
-  // A route that names this facility comes before one that names its kind.
-  const routes = site.routes.filter(({ atlasTarget }) =>
-    [id, layer, ...(gasLayers.includes(layer) ? ['gas'] : [])].includes(atlasTarget),
-  );
-  const route = routes.find(({ atlasTarget }) => atlasTarget === id) ?? routes[0];
+  const route = routeAround(site, id, layer);
   return [
     ...states.slice(0, 1).map((state) => {
       const count = site.inState(state).length;

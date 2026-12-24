@@ -39,6 +39,14 @@ test('the counts of the legend add up to the list', () => {
   }
 });
 
+test('the counts by status stay while one of them is chosen', () => {
+  for (const [status, count] of everything.statuses) {
+    const listing = listRecords(records, { status });
+    assert.equal(listing.found, count);
+    assert.deepEqual(listing.statuses, everything.statuses);
+  }
+});
+
 test('a layer that is not ticked keeps its count, so that the reader knows what is hidden', () => {
   const [first = '', ...others] = all;
   const listing = listRecords(records, { layers: others });

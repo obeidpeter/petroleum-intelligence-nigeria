@@ -30,6 +30,10 @@
 .record-entry:hover .record-entry-name {
   text-decoration-color: currentColor;
 }
+/* Lists scroll and cut off what stands outside of them. */
+.record-entry:focus-visible {
+  outline-offset: -3px;
+}
 .record-entry[aria-current] {
   background: var(--here-wash);
   box-shadow: inset 4px 0 0 var(--here);
@@ -59,7 +63,6 @@
 }
 @media (forced-colors: active) {
   .record-entry[aria-current] {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
+    border-left: 6px solid Highlight;
   }
 }

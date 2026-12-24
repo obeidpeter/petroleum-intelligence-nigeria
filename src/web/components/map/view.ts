@@ -23,9 +23,10 @@ type Edges = readonly [west: number, south: number, east: number, north: number]
 /** Parts of the map with a name. The first one is the whole country. */
 const named = {
   nigeria: { label: 'Whole country', edges: [2.55, 2.95, 14.8, 13.95] },
-  delta: { label: 'Niger Delta', edges: [4.75, 3.85, 8.6, 6.7] },
+  // As wide for its height as the whole country, so that both stand side by side in one height.
+  delta: { label: 'Niger Delta', edges: [4.75, 3.3, 8.6, 6.75] },
   lagos: { label: 'Lagos', edges: [2.65, 6.1, 4.35, 7.2] },
-  // For a phone. It reaches far south, because buttons stand on the lower right.
+  // For a phone: the south, where most of the facilities are.
   coast: { label: 'Coast', edges: [2.55, 3.05, 9.35, 6.85] },
   offshore: { label: 'Offshore', edges: [3.6, 2.9, 8.7, 5.3] },
 } as const satisfies Record<string, { label: string; edges: Edges }>;
@@ -101,6 +102,25 @@ export function fit(box: Box, { width, height }: Size, room = 14): View {
 /** A state with some room round it. */
 export const boxOfState = ({ box, side }: { box: Box; side: number }): Box =>
   widen(box, side * 0.12);
+
+export const middleOf = ([left, top, right, bottom]: Box): Point => [
+  (left + right) / 2,
+  (top + bottom) / 2,
+];
+
+/** So many degrees round the marks of a picture show where on the coast or on a border they are. */
+const [leastWidth, room] = [2.4, 0.3];
+
+/** The part of the map with these records, so many times as wide as it is high. */
+export function boxOfRecords(
+  records: readonly { point: Point; route?: readonly Point[] }[],
+  ratio: number,
+): Box {
+  const places = records.flatMap(({ point, route }) => route ?? [point]);
+  const box = widen(boxOf(places.map(toPoint)), room);
+  const width = Math.max(leastWidth, box[2] - box[0], (box[3] - box[1]) * ratio);
+  return boxAround(middleOf(box), width, width / ratio);
+}
 
 /** The view for a record that was chosen: its place, or the whole line of a pipeline. */
 export function viewOfRecord(

@@ -181,9 +181,6 @@
 .map-view-of-state .map-view-area {
   height: 22rem;
 }
-.map-view-of-record .map-view-area {
-  height: 13rem;
-}
 @media (min-width: 45em) {
   .map-view-of-state .map-view-area {
     height: 30rem;
@@ -212,8 +209,10 @@
 .map-view-drawing[data-moving] .map-view-degree {
   visibility: hidden;
 }
+/* inside the edge of the map, which is black as well, and in the colour of what is chosen */
 .map-view-drawing:focus-visible {
-  outline-offset: -6px;
+  outline-color: var(--here);
+  outline-offset: -9px;
 }
 .map-view-press {
   cursor: pointer;
@@ -357,18 +356,20 @@
   color: var(--ink-2);
 }
 
-/* one height, whatever is named: the map above keeps its size */
+/* one height, whether a name is missing or not: the map above keeps its size */
 .map-view-foot {
   position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--s4);
+  align-items: center;
+  min-height: 2.75rem;
+  padding-top: 0;
   justify-content: space-between;
 }
 .map-view-credit {
-  flex: 1 1 15rem;
+  flex: 1 1 9rem;
 }
-.map-view-named,
 .map-view-foot summary {
   display: flex;
   min-height: 2.75rem;
@@ -422,6 +423,25 @@
 .map-view-pressed {
   min-height: 3.5rem;
   padding-top: var(--s2);
+}
+
+/* A small picture in the margin of a page. The picture and its words are one link. */
+.map-view-link {
+  display: block;
+  /* Stretched over a tablet or over paper, its names would be headlines. */
+  max-width: 24rem;
+  text-decoration: none;
+}
+.map-view-link-words {
+  display: inline-block;
+  padding-block: var(--s2) 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-underline-offset: 0.2em;
+}
+.map-view-link:hover .map-view-link-words {
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
 }
 
 /* two pictures, as on the start page */

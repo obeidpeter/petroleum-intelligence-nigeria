@@ -28,6 +28,8 @@ export interface TableProps {
   layers: readonly FieldOption[];
   state: string;
   states: readonly FieldOption[];
+  status: string;
+  statuses: readonly FieldOption[];
   /** As many as there is room for. */
   rows: TableRow[];
   found: number;
@@ -47,6 +49,8 @@ export const TablePage = ({
   layers,
   state,
   states,
+  status: chosenStatus,
+  statuses,
   rows,
   found,
   total,
@@ -57,7 +61,7 @@ export const TablePage = ({
     <PageTop
       title="List of facilities"
       place={{ above: [{ to: 'map' }], here: 'List' }}
-      lede="Everything that is on the map, with who runs it and what the sources last reported. It is a selection from public sources and no register."
+      lede="Everything that is on the map, with who runs it and what the sources last reported. These are facilities that public sources name, not a full list."
     >
       <AddressNotice notices={notices} />
     </PageTop>
@@ -85,6 +89,15 @@ export const TablePage = ({
       </FilterItem>
       <FilterItem size="half">
         <SelectField id="map-state" name="state" label="State" value={state} options={states} />
+      </FilterItem>
+      <FilterItem size="half">
+        <SelectField
+          id="map-status"
+          name="status"
+          label="Status"
+          value={chosenStatus}
+          options={statuses}
+        />
       </FilterItem>
     </LiveForm>
     <div id="map-facilities" class="map-table">

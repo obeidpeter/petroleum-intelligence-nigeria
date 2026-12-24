@@ -150,6 +150,28 @@ test('the link to all of the kind says as many as the list then shows', async ()
   }
 });
 
+test('the way on from a facility is the business of its kind', async () => {
+  const stations = assets.filter(({ layer }) => layer === 'cng');
+  assert.ok(stations.length);
+  for (const asset of stations) {
+    const page = await openAsset(asset);
+    const [route] = page.all('#next a[href^="/business/"]').map(({ attribs }) => attribs['href']);
+    assert.equal(route, '/business/cng-refuelling', asset.id);
+  }
+});
+
+test('the small map is one link to the large one, and says what its mark stands for', async () => {
+  for (const precision of ['site', 'region'] as const) {
+    const asset = firstAsset((other) => other.precision === precision);
+    const page = await openAsset(asset);
+    const link = page.one('.map-view-link');
+    assert.equal(link.attribs['href'], `/map?asset=${asset.id}`);
+    assert.equal(page.all('.map-view-picture', link).length, 1);
+    // Nothing here has to start, and the credits stand once, at the foot of the page.
+    assert.equal(page.all('[data-island^="map"], [data-island*="live"]').length, 0);
+  }
+});
+
 test('a check that is overdue is called so', async () => {
   const [asset] = [...assets].sort((a, b) => a.reviewBy.localeCompare(b.reviewBy));
   assert.ok(asset);

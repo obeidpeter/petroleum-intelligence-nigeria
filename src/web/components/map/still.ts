@@ -219,7 +219,7 @@ function arrangeFor(
     const [x, y] = toScreen(view, size, [group.x, group.y]);
     return widen([x, y, x, y], group.radius + 2);
   });
-  const bar = isStart ? undefined : placeBar(scaleBar(view.scale, width * 0.3), size, taken);
+  const bar = isStart ? undefined : placeBar(view.scale, size, taken);
   const framed = frame && viewBox(frame);
   const labels = placeNames({
     ground: readGround(ground),
@@ -336,21 +336,24 @@ const boxOnScreen = (box: Box, view: View, size: Size): Box =>
     3,
   );
 
-/** The scale bar in the corner where it covers no mark, or else at the lower left. */
-function placeBar(
-  { km, length }: { km: number; length: number },
-  { width, height }: Size,
-  taken: readonly Box[],
-) {
-  const [wide, high] = [edgeWidth + length + 18, edgeWidth + 30];
+/**
+ * The scale bar in a corner where it covers no mark, a shorter one if need be, or else at the lower
+ * left.
+ */
+function placeBar(scale: number, { width, height }: Size, taken: readonly Box[]) {
   const corners: Corner[] = [
     [0, 1],
     [1, 1],
     [1, 0],
+    [0, 0],
   ];
-  const all = corners.map((corner) => {
-    const [left, top] = [corner[0] * (width - wide), corner[1] * (height - high)];
-    return { km, length, corner, box: [left, top, left + wide, top + high] as Box };
+  const all = [0.3, 0.15].flatMap((part) => {
+    const { km, length } = scaleBar(scale, width * part);
+    const [wide, high] = [edgeWidth + length + 18, edgeWidth + 30];
+    return corners.map((corner) => {
+      const [left, top] = [corner[0] * (width - wide), corner[1] * (height - high)];
+      return { km, length, corner, box: [left, top, left + wide, top + high] as Box };
+    });
   });
   return all.find(({ box }) => !taken.some((other) => doMeet(box, other))) ?? all[0];
 }

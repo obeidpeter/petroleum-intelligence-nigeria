@@ -3,16 +3,16 @@ import { formatList } from '../../../shared/format.ts';
 import { gasLayers } from '../../../shared/links.ts';
 import { oncePer } from '../../../shared/once.ts';
 import { labelInText, upperFirst } from '../../../shared/words.ts';
-import { stateMap } from '../../components/map/maps.ts';
+import { stateMap, stateOutline } from '../../components/map/maps.ts';
 import type { MissingItem } from '../../components/missing/missing.tsx';
-import { shapeState, statusNames } from '../../components/layer-shape/shapes.ts';
+import { shapeState, statusNames, type AssetStatus } from '../../components/layer-shape/shapes.ts';
 import { linkLabel } from '../../lib/link-label.ts';
 import { kindInText, stateInText, stateTitle } from '../../lib/places.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 import { firstSentence } from '../../lib/text.ts';
 import { hasCoast, neighboursOf } from './borders.ts';
 import { zones } from './parameters.ts';
-import type { KindGroup, SeaRecord, StateProps } from './state.tsx';
+import type { FacilityRow, KindGroup, SeaRow, StateProps } from './state.tsx';
 import { countInText, describeCounts, describeKinds, summaryOf, type Summary } from './summary.ts';
 
 type Asset = RecordOf<'assets'>;
@@ -51,7 +51,11 @@ export function loadState(site: Site, state: State): StateProps {
       : {}),
     kinds: kinds.map(({ layer, records }) => toGroup(site, state, layer, records)),
     shared: own.filter(({ states }) => states.length > 1).length,
-    map: stateMap(site, state.id),
+    ...(count ? { map: stateMap(site, state.id) } : { outline: stateOutline(site, state.id) }),
+    statuses: (Object.keys(statusNames) as AssetStatus[]).flatMap((status) => {
+      const number = own.filter((asset) => asset.status === status).length;
+      return number ? [[status, number] as const] : [];
+    }),
     forms: {
       running: withForm('running'),
       stopped: withForm('stopped'),
@@ -83,21 +87,33 @@ function toGroup(
   return {
     layer,
     count: records.length,
-    records: records
-      .slice(0, mostOfKind)
-      .map(({ id, name, status, statusAsOf, precision, operator, description, states }) => ({
-        id,
-        name,
-        status,
-        precision,
-        what: firstSentence(description),
-        ...(statusAsOf ? { statusAsOf } : {}),
-        ...(operator ? { operator } : {}),
-        also: states
-          .filter((other) => other !== state.id)
-          .map((other) => stateInText(site.get('states', other))),
-      })),
+    records: records.slice(0, mostOfKind).map((asset) => toRow(site, state, asset)),
   };
+}
+
+function toRow(
+  site: Site,
+  state: State,
+  { id, name, status, statusAsOf, precision, operator, description, states }: Asset,
+): FacilityRow {
+  return {
+    id,
+    name,
+    status,
+    precision,
+    what: withoutOperator(firstSentence(description), operator),
+    ...(statusAsOf ? { statusAsOf } : {}),
+    ...(operator ? { operator } : {}),
+    also: states
+      .filter((other) => other !== state.id)
+      .map((other) => stateInText(site.get('states', other))),
+  };
+}
+
+/** "An oil field in OML 25, operated by X." without its end, because X has a column of its own. */
+export function withoutOperator(sentence: string, operator = ''): string {
+  const [, start, name] = /^(.+?),? (?:operated|run) by ([^.,]+)\.$/.exec(sentence) ?? [];
+  return start && name && operator.startsWith(name) ? `${start}.` : sentence;
 }
 
 // ---------- At sea ----------
@@ -107,11 +123,8 @@ const isNamedIn = (name: string, text: string): boolean =>
   ` ${text.replaceAll('Niger Delta', '').replace(/[^\p{L}]+/gu, ' ')} `.includes(` ${name} `);
 
 /** The facilities at sea whose place is told by the state, or that belong to a facility in it. */
-function seaOff(
-  site: Site,
-  { id, name }: State,
-  own: readonly Asset[],
-): NonNullable<StateProps['sea']> {
+function seaOff(site: Site, state: State, own: readonly Asset[]): NonNullable<StateProps['sea']> {
+  const { id, name } = state;
   const near = site.assets
     .filter(
       (asset) =>
@@ -125,12 +138,9 @@ function seaOff(
     .sort((a, b) => a.name.localeCompare(b.name, 'en'));
   return {
     count: near.length,
-    records: near.slice(0, mostAtSea).map((asset): SeaRecord => ({
-      id: asset.id,
-      name: asset.name,
-      geography: asset.geography,
-      status: asset.status,
-      precision: asset.precision,
+    records: near.slice(0, mostAtSea).map((asset): SeaRow => ({
+      ...toRow(site, state, asset),
+      what: asset.geography,
       layer: site.get('layers', asset.layer),
     })),
   };

@@ -5,7 +5,7 @@ import type { Site } from '../../lib/site.ts';
 import { shareOnePoint, type Placed } from './cluster.ts';
 import { placeRecords } from './files.ts';
 import { MapPair, MapStill, PlacedMap } from './map.tsx';
-import { recordMap, startMap, stateMap, stillMap } from './maps.ts';
+import { recordMap, startMap, stateMap, stateOutline, stillMap } from './maps.ts';
 import { HiddenChoice, MapMessage, MapStack, NothingShown } from './messages.tsx';
 import { Picture } from './picture.tsx';
 
@@ -43,7 +43,7 @@ function findTogether(places: readonly Placed[]): Placed[] {
 export default {
   title: 'Map',
   about:
-    'One map for the page of the map, for a state and for a record. MapStill is a picture that the worker writes, for the start page. PlacedMap can be moved and is a picture until it starts. LiveMap is the same for an island that has filters and a list of its own. Every mark and every ring says in words what it stands for.',
+    'One map for the page of the map, for a state and for a record. MapStill is a picture that the worker writes, for the start page and for one record. PlacedMap can be moved, for a state, and is a picture until it starts. LiveMap is the same for an island that has filters and a list of its own. Every mark and every ring says in words what it stands for.',
   examples: [
     {
       name: 'Two pictures, the second one framed on the first',
@@ -64,8 +64,9 @@ export default {
     {
       name: 'A state without a facility',
       content: (site) => (
-        <PlacedMap
-          {...stateMap(
+        <MapStill
+          id="gallery-outline"
+          still={stateOutline(
             site,
             site.states.find(({ id }) => !site.assets.some(({ states }) => states.includes(id)))
               ?.id ?? 'yobe',
@@ -82,7 +83,7 @@ export default {
         return (
           <MapPair>
             {ids.map((id) => (
-              <PlacedMap {...recordMap(site, id)} key={id} />
+              <MapStill id={`gallery-${id}`} still={recordMap(site, id)} key={id} />
             ))}
           </MapPair>
         );

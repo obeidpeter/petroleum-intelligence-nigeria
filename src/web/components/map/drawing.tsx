@@ -58,24 +58,19 @@ export function Drawing(props: Props) {
 
   // ---------- What is shown ----------
 
-  const only = props.only?.join();
-  const { state, q } = filter;
+  const { state, status, q } = filter;
   const wanted = filter.layers?.join();
-  const own = useMemo(
-    () => (only ? places.filter(({ record }) => only.split(',').includes(record.id)) : places),
-    [places, only],
-  );
   const shown = useMemo(() => {
     const fitting = new Set(
       filterRecords(
-        own.map(({ record }) => record),
-        { state, q, layers: wanted?.split(',').filter(Boolean) },
+        places.map(({ record }) => record),
+        { state, status, q, layers: wanted?.split(',').filter(Boolean) },
         { layers, states: ground.states },
       ),
     );
-    return own.filter(({ record }) => fitting.has(record));
-  }, [own, layers, ground, state, q, wanted]);
-  const choice = own.find(({ record }) => record.id === chosen);
+    return places.filter(({ record }) => fitting.has(record));
+  }, [places, layers, ground, state, status, q, wanted]);
+  const choice = places.find(({ record }) => record.id === chosen);
   const isHidden = choice !== undefined && !shown.includes(choice);
 
   // ---------- The view ----------
@@ -88,7 +83,7 @@ export function Drawing(props: Props) {
     clamp(fit(typeof part === 'string' ? viewBox(part) : part, size, edgeWidth), size);
   /** What the map shows when nobody has moved it, and so what needs no words in the address. */
   const usualView = (): View => {
-    if (choice && !only) return clamp(viewOfRecord(choice.record, size), size);
+    if (choice) return clamp(viewOfRecord(choice.record, size), size);
     const shape = ground.states.find((item) => item.id === state);
     if (shape) return viewOf(boxOfState(shape));
     return viewOf(props.onPhone && matchMedia(phoneScreen).matches ? props.onPhone : home);
@@ -160,7 +155,7 @@ export function Drawing(props: Props) {
       text,
       state,
       edge: edgeWidth,
-      withPlate: props.withPlate !== false,
+      withPlate: true,
       withLeads: true,
       keepFree: [tools, [0, barBottom - 18 * text, edgeWidth + bar.length + 18, barBottom + 14]],
     });
@@ -168,7 +163,7 @@ export function Drawing(props: Props) {
       ...placed,
       degrees: freeDegrees(drawEdge(drawn, size).labels, placed.taken, size, measure, text),
     };
-  }, [ground, drawn, size, groups, measure, text, state, props.withPlate]);
+  }, [ground, drawn, size, groups, measure, text, state]);
   const missing = names.missing.join();
   useEffect(() => onNames(missing ? missing.split(',') : []), [missing]);
 
@@ -213,7 +208,35 @@ export function Drawing(props: Props) {
     const next = bringIn(view, size, [group.x, group.y]);
     if (next.x !== view.x || next.y !== view.y) jump(next);
   };
-  const goHome = () => jump(viewOf(home));
+
+  /** What a key or a button did to the view, which is said together with what is in it then. */
+  const done = useRef('');
+  const move = (words: string, view: View) => {
+    if (isSame(now(), clamp(view, size))) return;
+    done.current = words;
+    jump(view);
+  };
+  const inside = ({ x, y }: Group, view: View): Point | undefined => {
+    const [px, py] = toScreen(view, size, [x, y]);
+    return px >= 0 && px <= width && py >= 0 && py <= height ? [px, py] : undefined;
+  };
+  /** The mark that the keyboard is at stays where it is, and what is round it moves. */
+  const zoomBy = (factor: number) => {
+    const at = activeGroup && inside(activeGroup, now());
+    move(factor > 1 ? 'Zoomed in' : 'Zoomed out', zoomAt(now(), size, factor, at));
+  };
+  const goHome = () => move('The first view', viewOf(home));
+  useEffect(() => {
+    if (!done.current) return;
+    const inView = groups.filter((group) => inside(group, drawn));
+    // Arrow keys go on from the middle when they would start from a mark that nobody sees.
+    if (activeGroup && !inView.includes(activeGroup)) setActive(undefined);
+    const members = inView.flatMap((group) => group.members);
+    say(
+      `${done.current}. ${members.length ? countWhere(members, content.names) : 'No facility'} in view.`,
+    );
+    done.current = '';
+  }, [drawn]);
 
   useGestures(svg, {
     takesAll: props.isPage ?? false,
@@ -253,7 +276,11 @@ export function Drawing(props: Props) {
     const index = activeGroup ? groups.indexOf(activeGroup) : -1;
     if (direction && event.shiftKey) {
       const [dx, dy] = direction;
-      jump({ ...view, x: view.x + (dx * 80) / view.scale, y: view.y + (dy * 80) / view.scale });
+      move(movedTo[event.key] ?? '', {
+        ...view,
+        x: view.x + (dx * 80) / view.scale,
+        y: view.y + (dy * 80) / view.scale,
+      });
     } else if (direction) {
       const from: Point = activeGroup ? [activeGroup.x, activeGroup.y] : [view.x, view.y];
       goTo(
@@ -264,8 +291,8 @@ export function Drawing(props: Props) {
       goTo(groups[(Math.max(index, 0) - 1 + groups.length) % groups.length]);
     else if (event.key === 'Enter' || event.key === ' ') {
       if (activeGroup) open(activeGroup, true);
-    } else if (event.key === '+' || event.key === '=') jump(zoomAt(view, size, 1.6));
-    else if (event.key === '-') jump(zoomAt(view, size, 1 / 1.6));
+    } else if (event.key === '+' || event.key === '=') zoomBy(1.6);
+    else if (event.key === '-') zoomBy(1 / 1.6);
     else if (event.key === '0') goHome();
     else return;
     event.preventDefault();
@@ -274,7 +301,7 @@ export function Drawing(props: Props) {
   // ---------- What the page does ----------
 
   const showRecord = (record: string) => {
-    const place = own.find((item) => item.record.id === record);
+    const place = places.find((item) => item.record.id === record);
     if (place) jump(viewOfRecord(place.record, size));
   };
   const { controls } = props;
@@ -435,12 +462,7 @@ export function Drawing(props: Props) {
           </g>
         </g>
       </svg>
-      <Tools
-        isFlat={height < 250 * text}
-        homeLabel={homeLabel}
-        onZoom={(factor) => jump(zoomAt(now(), size, factor))}
-        onHome={goHome}
-      />
+      <Tools isFlat={height < 250 * text} homeLabel={homeLabel} onZoom={zoomBy} onHome={goHome} />
       {stack ? (
         <MapStack
           members={stack}
@@ -460,7 +482,7 @@ export function Drawing(props: Props) {
       ) : isHidden ? (
         <HiddenChoice name={choice.record.name} onClear={props.onClear} />
       ) : (
-        !shown.length && <NothingShown words={props.nothing} onClear={props.onClear} />
+        !shown.length && <NothingShown onClear={props.onClear} />
       )}
       <p class="sr" role="status">
         {said}
@@ -474,6 +496,13 @@ const directions: Record<string, Point | undefined> = {
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],
   ArrowDown: [0, 1],
+};
+
+const movedTo: Record<string, string | undefined> = {
+  ArrowLeft: 'Moved to the west',
+  ArrowRight: 'Moved to the east',
+  ArrowUp: 'Moved to the north',
+  ArrowDown: 'Moved to the south',
 };
 
 /** True when the address would be the same for both. */

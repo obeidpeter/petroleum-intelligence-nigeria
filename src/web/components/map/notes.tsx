@@ -21,20 +21,22 @@ interface LiveProps {
   still: Still;
   /** The states without a name now. Undefined until the map has loaded. */
   missing: readonly string[] | undefined;
+  /** False when the page gives the credit in its own text. */
+  withCredit: boolean;
 }
 
 /**
  * The same under a map that moves. The names open over the map, because a sentence that grows and
  * shrinks would change the size of the map with every step.
  */
-export const LiveNotes = ({ still, missing }: LiveProps) => (
+export const LiveNotes = ({ still, missing, withCredit }: LiveProps) => (
   <div class="map-view-notes map-view-foot">
     <div class="map-view-credit">
       {still.precision && <p>{still.precision}</p>}
-      <p>{still.credit}</p>
+      {withCredit && <p>{still.credit}</p>}
     </div>
     {missing ? (
-      <NamesLeft names={missing} isDrawn />
+      <NamesLeft names={missing} />
     ) : !still.wide ? (
       <NamesLeft names={still.small.missing} />
     ) : (
@@ -49,23 +51,16 @@ export const LiveNotes = ({ still, missing }: LiveProps) => (
 interface NamesLeftProps {
   names: readonly string[];
   screen?: Screen;
-  /** The first drawing knows the names of its own part only, and the ground goes on round it. */
-  isDrawn?: true;
 }
 
-const NamesLeft = ({ names, screen, isDrawn }: NamesLeftProps) => (
-  <div class={screen}>
-    {names.length ? (
+const NamesLeft = ({ names, screen }: NamesLeftProps) =>
+  names.length > 0 && (
+    <div class={screen}>
       <details>
         <summary>
           {names.length === 1 ? '1 state without a name' : `${names.length} states without a name`}
         </summary>
         <p>{missingNames(names)}</p>
       </details>
-    ) : (
-      <p class="map-view-named" data-needs-script={isDrawn ? undefined : ''}>
-        Every state in view is named
-      </p>
-    )}
-  </div>
-);
+    </div>
+  );

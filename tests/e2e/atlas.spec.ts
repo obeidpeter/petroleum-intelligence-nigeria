@@ -9,6 +9,7 @@ interface Asset {
   name: string;
   layer: string;
   states: string[];
+  status: string;
   point: [number, number];
   description: string;
 }
@@ -31,7 +32,7 @@ const isPhone = () => test.info().project.name === 'phone';
 const listOf = (page: Page) => page.getByRole('list', { name: 'Facilities' });
 const entryOf = (page: Page, { id }: Asset) =>
   listOf(page).locator(`a[href^="/map?asset=${id}&"], a[href="/map?asset=${id}"]`);
-const countOf = (page: Page) => page.locator('#map-results').getByRole('status');
+const countOf = (page: Page) => page.locator('#map-count');
 const titleOf = (page: Page) => page.locator('#map-record').getByRole('heading', { level: 2 });
 const mapMessage = (page: Page) => page.locator('.map-view-message');
 /** On a phone one of three stands below the map. A wide screen shows all of them. */
@@ -67,6 +68,75 @@ test('the list, the count and the address follow what is typed', async ({ page }
   await page.getByRole('link', { name: 'Clear the filters' }).click();
   await expect(countOf(page)).toBeFocused();
   await expect(page).toHaveURL('/map');
+});
+
+test('a count is read out once after the typing, and not for each letter', async ({ page }) => {
+  await openAtlas(page);
+  const heard = page.locator('.map-side > [role="status"]');
+  await page.evaluate(() => {
+    const said: string[] = [];
+    Object.assign(window, { said });
+    const place = document.querySelector('.map-side > [role="status"]');
+    if (place)
+      new MutationObserver(() => said.push(place.textContent)).observe(place, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+  });
+  await page.getByLabel('Name or operator').pressSequentially('terminal', { delay: 60 });
+  await expect(heard).toHaveText(new RegExp(`^\\d+ of ${assets.length} facilities`));
+  const said = await page.evaluate(() => (window as unknown as { said: string[] }).said);
+  expect(said.filter(Boolean)).toHaveLength(1);
+});
+
+test('a name that is chosen is said, and the next stop leads to its record', async ({ page }) => {
+  test.skip(isPhone(), 'a phone goes to the record by itself');
+  await openAtlas(page);
+  await entryOf(page, one).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.map-side > [role="status"]')).toContainText(one.name);
+  await page.keyboard.press('Tab');
+  const link = page.getByRole('link', { name: `Go to the record of ${one.name}` });
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#map-record')).toBeFocused();
+});
+
+test('a number by status shows the facilities behind it, and the numbers stay', async ({
+  page,
+}) => {
+  await openAtlas(page);
+  await openTab(page, /^Record/);
+  const idle = assets.filter(({ status }) => status === 'idle').length;
+  const tally = page.locator('.map-tally');
+  const before = await tally.innerText();
+  await tally.getByRole('link', { name: 'Not running' }).click();
+  await expect(page).toHaveURL(/[?&]status=idle/);
+  await expect(countOf(page)).toHaveText(new RegExp(`^${idle} of ${assets.length} `));
+  expect(await tally.innerText()).toContain(before.split('\n')[0]);
+  await page.getByRole('link', { name: 'Show every status' }).click();
+  await expect(countOf(page)).toHaveText(new RegExp(`^${assets.length} facilities`));
+});
+
+test('the map of a phone has one height, and its buttons cover no mark', async ({ page }) => {
+  test.skip(!isPhone(), 'a wide screen has everything beside the map');
+  await openAtlas(page);
+  const boxOf = async (selector: string) => {
+    const box = await page.locator(selector).boundingBox();
+    if (!box) throw new Error(`${selector} is not shown`);
+    return box;
+  };
+  const heights = new Set<number>();
+  for (const tab of [/^Record/, /^List/, /^Layers/]) {
+    await openTab(page, tab);
+    heights.add(Math.round((await boxOf('.map-view-drawing')).height));
+  }
+  expect([...heights]).toHaveLength(1);
+  const [tools, map] = [await boxOf('.map-view-tools'), await boxOf('.map-view-drawing')];
+  expect(tools.y + tools.height).toBeLessThanOrEqual(map.y + 1);
+  await expect(page.getByRole('button', { name: 'Zoom in' })).toBeInViewport({ ratio: 1 });
 });
 
 test('a facility opens beside the map, with its record, and the way back leads to its name', async ({

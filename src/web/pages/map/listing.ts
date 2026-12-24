@@ -32,7 +32,10 @@ export interface Listing {
   layers: Record<string, number>;
   /** How many of the records in the list have each form on the map. */
   forms: Record<ShapeState | 'approximate' | 'lines', number>;
-  /** The same by status, in the order from running to planned. Those without a record are left out. */
+  /**
+   * How many of each status fit the other filters, in the order from running to planned. Those
+   * without a record are left out.
+   */
   statuses: [status: AssetStatus, count: number][];
 }
 
@@ -47,8 +50,11 @@ export const toRow = ({ id, name, layer, status, geography, precision }: MapReco
 
 export function listRecords({ records, layers, states }: Records, filter: MapFilter): Listing {
   const words = { layers, states };
-  const inAnyLayer = filterRecords(records, { ...filter, layers: [] }, words);
-  const found = filterRecords(inAnyLayer, { layers: filter.layers }, words);
+  const { layers: chosen, status, ...rest } = filter;
+  const fitting = filterRecords(records, rest, words);
+  const inAnyLayer = filterRecords(fitting, { status }, words);
+  const ofAnyStatus = filterRecords(fitting, { layers: chosen }, words);
+  const found = filterRecords(inAnyLayer, { layers: chosen }, words);
   const count = (list: readonly MapRecord[], fits: (record: MapRecord) => boolean) =>
     list.filter(fits).length;
   const ofForm = (form: ShapeState) => count(found, ({ status }) => shapeState(status) === form);
@@ -66,9 +72,9 @@ export function listRecords({ records, layers, states }: Records, filter: MapFil
       approximate: count(found, ({ precision }) => isApproximate(precision)),
       lines: count(found, ({ route }) => route !== undefined),
     },
-    statuses: (Object.keys(statusNames) as AssetStatus[]).flatMap((status) => {
-      const number = count(found, (record) => record.status === status);
-      return number ? [[status, number] as [AssetStatus, number]] : [];
+    statuses: (Object.keys(statusNames) as AssetStatus[]).flatMap((each) => {
+      const number = count(ofAnyStatus, (record) => record.status === each);
+      return number ? [[each, number] as [AssetStatus, number]] : [];
     }),
   };
 }

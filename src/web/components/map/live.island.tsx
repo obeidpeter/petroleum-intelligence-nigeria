@@ -12,43 +12,26 @@ export interface PlacedMapProps {
   /** What the map shows first. */
   home: Box;
   homeLabel: string;
-  /** Said on it when it has no facility. */
-  nothing?: string;
   /** The state that the map is limited to. */
-  state?: string;
-  /** The record that the map is about. No other is on it. */
-  record?: string;
+  state: string;
 }
 
-/** A map in the middle of a page: of one state, or of one record. */
-export default function PlacedMap({ state, record, ...map }: PlacedMapProps) {
+/** A map of one state in the middle of a page. */
+export default function PlacedMap({ state, ...map }: PlacedMapProps) {
   const [pressed, setPressed] = useState<string>();
-  if (record)
-    return (
-      <div class="map-view-of-record">
-        <LiveMap {...map} only={[record]} chosen={record} withPlate={false} />
-        <TouchHint />
-      </div>
-    );
   return (
     <div class="map-view-of-state">
       <LiveMap {...map} filter={{ state }} chosen={pressed} onChoose={setPressed} />
-      <TouchHint />
-      {!map.nothing && (
-        <div class="map-view-pressed" role="status" data-needs-script>
-          {pressed ? <PressedRecord id={pressed} /> : <p>Press a mark to see its name.</p>}
-        </div>
-      )}
+      {/* For a touch screen only, where one finger moves the page. */}
+      <p class="map-view-hint" data-needs-script>
+        Two fingers move the map.
+      </p>
+      <div class="map-view-pressed" role="status" data-needs-script>
+        {pressed ? <PressedRecord id={pressed} /> : <p>Press a mark to see its name.</p>}
+      </div>
     </div>
   );
 }
-
-/** For a touch screen only, where one finger moves the page. */
-const TouchHint = () => (
-  <p class="map-view-hint" data-needs-script>
-    Two fingers move the map.
-  </p>
-);
 
 /** What the mark stands for, with the way to its record. */
 function PressedRecord({ id }: { id: string }) {

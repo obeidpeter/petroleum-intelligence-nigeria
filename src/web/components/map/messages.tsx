@@ -38,15 +38,9 @@ export const HiddenChoice = ({
   </MapMessage>
 );
 
-export const NothingShown = ({
-  words = 'No facility on the map fits the filters.',
-  onClear,
-}: {
-  words?: string | undefined;
-  onClear?: (() => void) | undefined;
-}) => (
+export const NothingShown = ({ onClear }: { onClear?: (() => void) | undefined }) => (
   <MapMessage action="Clear the filters" onAction={onClear}>
-    {words}
+    No facility on the map fits the filters.
   </MapMessage>
 );
 

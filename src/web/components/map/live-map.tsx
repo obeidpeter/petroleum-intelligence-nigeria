@@ -32,8 +32,6 @@ export interface LiveMapProps {
   /** The label of that button: "Show the whole country". */
   homeLabel: string;
   filter?: MapFilter;
-  /** The only records on this map, for a map that is about one of them. */
-  only?: readonly string[];
   /**
    * The id of the record that is chosen. When the page changes it, the map moves there. It stays
    * where it is when the record was pressed on the map.
@@ -51,14 +49,10 @@ export interface LiveMapProps {
   onMove?: ((place: string) => void) | undefined;
   controls?: RefObject<MapControls | null>;
   /**
-   * True for a map that is the page: the wheel and one finger move it. Otherwise they move the
-   * page, and Ctrl with the wheel or two fingers move the map.
+   * True for a map that is the page: the wheel and one finger move it, and the page gives the credit.
+   * Otherwise they move the page, and Ctrl with the wheel or two fingers move the map.
    */
   isPage?: boolean;
-  /** Said when no facility fits. Left out: that none fits the filters. */
-  nothing?: string;
-  /** False when the page says the name of the chosen record beside the map. */
-  withPlate?: boolean;
 }
 
 /**
@@ -89,7 +83,7 @@ export function LiveMap(props: LiveMapProps) {
           </MapMessage>
         )}
       </div>
-      <LiveNotes still={still} missing={missing} />
+      <LiveNotes still={still} missing={missing} withCredit={!isPage} />
     </div>
   );
 }

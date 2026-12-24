@@ -38,6 +38,17 @@ test('words count without capitals and accents, and from their start', () => {
   assert.doesNotThrow(() => idsFor({ q: '(.*+?[\\' }));
 });
 
+test('a status leaves the facilities that have it', () => {
+  for (const status of new Set(assets.map((asset) => asset.status))) {
+    assert.deepEqual(
+      idsFor({ status }),
+      assets.filter((asset) => asset.status === status).map(({ id }) => id),
+    );
+    assert.equal(isFiltered({ status }), true);
+  }
+  assert.equal(isFiltered({ status: '' }), false);
+});
+
 test('several filters narrow each other', () => {
   const [asset] = assets as [(typeof assets)[number]];
   const both = idsFor({ layers: [asset.layer], state: asset.states[0] });

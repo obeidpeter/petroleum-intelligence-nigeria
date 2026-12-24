@@ -6,7 +6,16 @@ import type { Site } from '../../lib/site.ts';
 import { readGround } from './ground.ts';
 import type { PlacedMapProps } from './live.island.tsx';
 import { makeStill, type Still, type StillOptions } from './still.ts';
-import { boxAround, boxOfState, viewBox, viewOfRecord, type Box, type ViewName } from './view.ts';
+import {
+  boxAround,
+  boxOfRecords,
+  boxOfState,
+  middleOf,
+  viewBox,
+  viewOfRecord,
+  type Box,
+  type ViewName,
+} from './view.ts';
 
 export type MapData = Pick<Site, 'ground' | 'states' | 'assets' | 'layers'>;
 
@@ -58,7 +67,10 @@ export const stateBox = (site: MapData, state: string): Box => boxOfState(findSt
 /** The records as the browser loads them, for a page that works something out from both. */
 export const mapRecords = (site: MapData): MapRecords => filesOf(site).records;
 
-/** The map of one state, with the facilities in it. */
+/** The width of a picture in the margin of a page. On a phone it is a little wider. */
+const inMargin = { small: 260 };
+
+/** The map of one state, with the facilities in it. For a state without one, take stateOutline(). */
 export function stateMap(site: MapData, state: string): PlacedMapProps {
   const shape = findState(site, state);
   const home = boxOfState(shape);
@@ -68,7 +80,6 @@ export function stateMap(site: MapData, state: string): PlacedMapProps {
     state,
     home,
     homeLabel: `Show all of ${shape.name}`,
-    ...(own.length ? {} : { nothing: `No facility in ${shape.name} is on record.` }),
     still: startMap(site, {
       label: `Map of ${shape.name} with the facilities on record`,
       show: home,
@@ -79,26 +90,48 @@ export function stateMap(site: MapData, state: string): PlacedMapProps {
   };
 }
 
-/** A small map of one record, for the margin of its page. */
-export function recordMap(site: MapData, id: string): PlacedMapProps {
+/** A small picture of a state between its neighbours, for a page with nothing else to show on it. */
+export function stateOutline(site: MapData, state: string): Still {
+  const shape = findState(site, state);
+  const [left, top, right, bottom] = shape.box;
+  return stillMap(site, {
+    label: `Map with the place of ${shape.name}`,
+    show: boxAround(middleOf(shape.box), Math.max(right - left, (bottom - top) / 0.8) * 2),
+    state,
+    only: [],
+    widths: inMargin,
+  });
+}
+
+/** A small picture with the place of one record, for the margin of its page. */
+export function recordMap(site: MapData, id: string): Still {
   const record = site.assets.find((asset) => asset.id === id);
   if (!record) throw new RangeError(`There is no record "${id}" on the map`);
   const { x, y, scale } = viewOfRecord(record, { width: 260, height: 208 });
   const whole = viewBox('nigeria');
   // Wide enough for the coast or a border to say where it is, also for the line of a pipeline.
   const wide = Math.max(2.4, record.precision === 'region' ? 3 : 0, record.route ? 260 / scale : 0);
-  const home = boxAround([x, y], Math.min(wide, whole[2] - whole[0]));
-  return {
-    id: `map-${id}`,
-    record: id,
-    home,
-    homeLabel: 'Show the first view again',
-    still: startMap(site, {
-      label: `Map with the place of ${record.name}`,
-      show: home,
-      chosen: id,
-      only: [id],
-      widths: { small: 260 },
-    }),
-  };
+  return stillMap(site, {
+    label: `Map with the place of ${record.name}`,
+    show: boxAround([x, y], Math.min(wide, whole[2] - whole[0])),
+    chosen: id,
+    only: [id],
+    widths: inMargin,
+  });
 }
+
+/** A low picture of some records, as wide as the text of a page and less than half as high. */
+export const recordsMap = (
+  site: MapData,
+  { label, ids }: { label: string; ids: readonly string[] },
+): Still => {
+  const records = site.assets.filter(({ id }) => ids.includes(id));
+  return stillMap(site, {
+    label,
+    show: boxOfRecords(records, 2.2),
+    // On a phone the same shape would be a strip.
+    onPhone: boxOfRecords(records, 1.2),
+    only: ids,
+    widths: { small: 358, wide: 984 },
+  });
+};

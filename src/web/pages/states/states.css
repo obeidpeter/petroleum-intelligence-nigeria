@@ -55,3 +55,6 @@
     margin-block: -21px -4px;
   }
 }
+.states-outline {
+  margin-top: var(--s4);
+}

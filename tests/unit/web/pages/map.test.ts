@@ -47,7 +47,7 @@ test('the layers are the legend: each with its count and a box', () => {
 
 test('the page says that it is a selection, that marks show towns and that lines are drawn', () => {
   const text = start.text('main');
-  assert.match(text, /selection from public sources/);
+  assert.match(text, /not a full list/);
   assert.match(text, /Most marks show a town or an area/);
   assert.match(text, /pipeline is a line drawn through the places that its sources name/);
 });
@@ -113,12 +113,31 @@ test('a filter keeps the facility that is open, and a facility keeps the filters
   const page = await site.open(`/map?state=${state}&asset=${asset.id}`);
   assert.equal(page.one('main form input[name="asset"]').attribs['value'], asset.id);
   const own = assets.filter(({ states: list }) => list.includes(state));
-  const links = page.all('ul[aria-label="Facilities"] a').map(({ attribs }) => attribs['href']);
+  const links = page
+    .all('ul[aria-label="Facilities"] a')
+    .map(({ attribs }) => attribs['href'] ?? '');
   assert.deepEqual(
-    links.toSorted(),
+    links.filter((link) => !link.startsWith('#')).toSorted(),
     own.map(({ id }) => `/map?asset=${id}&state=${state}`).toSorted(),
   );
-  assert.match(page.text('.map-list-head [role="status"]'), new RegExp(`^${own.length} of `));
+  // After the name that is open, the way to what the record says, past all the other names.
+  const at = links.indexOf(`/map?asset=${asset.id}&state=${state}`);
+  assert.equal(links[at + 1], '#map-record');
+  assert.match(page.text('#map-count'), new RegExp(`^${own.length} of `));
+});
+
+test('each status leads to the facilities that have it, and the count stays where it was', async () => {
+  const statuses = [...new Set(assets.map(({ status }) => status))];
+  const hrefs = start.all('#map-record a').map(({ attribs }) => attribs['href']);
+  for (const status of statuses) {
+    assert.ok(hrefs.includes(`/map?status=${status}`), status);
+    const page = await site.open(`/map?view=list&status=${status}`);
+    const count = assets.filter((asset) => asset.status === status).length;
+    assert.equal(page.all('main table tbody tr').length, count, status);
+    assert.equal(page.one('#map-status option[selected]').attribs['value'], status);
+  }
+  const page = await site.open('/map?status=nonsense');
+  assert.match(page.text('[data-notice-about="status"]'), /“nonsense”/);
 });
 
 test('a form without a script sends every ticked layer, and that is no filter', async () => {

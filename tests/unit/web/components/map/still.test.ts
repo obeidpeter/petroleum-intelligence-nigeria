@@ -9,6 +9,7 @@ import {
   stateMap,
   stillMap,
 } from '../../../../../src/web/components/map/maps.ts';
+import { shapeState } from '../../../../../src/web/components/layer-shape/shapes.ts';
 import type { Arrangement } from '../../../../../src/web/components/map/still.ts';
 import { viewBox } from '../../../../../src/web/components/map/view.ts';
 import { openSite } from '../../site.ts';
@@ -44,6 +45,42 @@ test('a picture is made once and small enough for a page', async () => {
   });
   assert.ok(pictures.length > 1);
   for (const size of pictures) assert.ok(size < 36_000, `${size} bytes`);
+});
+
+test('every single mark has the form that its record asks for', () => {
+  const layerOf = new Map(site.layers.map((layer) => [layer.id, layer]));
+  let singles = 0;
+  for (const { id, layer, status, precision } of site.assets) {
+    // The map of one record draws it by itself, whatever stands near it.
+    const { small, forms } = recordMap(site, id);
+    const [form = -1] = small.chosen ?? [];
+    const { shape, group } = layerOf.get(layer) ?? {};
+    const state =
+      status === 'operating' ? 'running' : status === 'not-stated' ? 'unknown' : 'stopped';
+    const drawn = forms[form];
+    assert.deepEqual(
+      [drawn?.shape, drawn?.group, drawn?.state ?? 'running', drawn?.approximate ?? false],
+      [shape, group, state, precision === 'region'],
+      id,
+    );
+    singles += 1;
+  }
+  assert.equal(singles, site.assets.length);
+  // On a map with many, the marks that stand alone have forms that their records ask for.
+  const wanted = new Set(
+    site.assets.map(({ layer, status, precision }) =>
+      [layerOf.get(layer)?.shape, shapeState(status), precision === 'region'].join(' '),
+    ),
+  );
+  const forms = (['nigeria', 'delta'] as const).flatMap((show) => {
+    const still = stillMap(site, { label: show, show });
+    return still.small.marks.map(([form]) => still.forms[form]);
+  });
+  assert.ok(forms.length > 5);
+  for (const form of forms) {
+    const drawn = [form?.shape, form?.state, form?.approximate].join(' ');
+    assert.ok(wanted.has(drawn), drawn);
+  }
 });
 
 test('the worker keeps the pictures that are asked for most, and not all of them', () => {
@@ -100,13 +137,12 @@ test('every state and every record has a map', () => {
     const own = site.assets.filter(({ states }) => states.includes(id));
     assert.match(map.still.label, new RegExp(name));
     assert.ok(countIn(map.still.small) <= own.length);
-    assert.equal(map.nothing === undefined, own.length > 0, name);
     assert.ok(JSON.stringify(map).length < 20_000, name);
   }
   for (const { id } of site.assets) {
     const map = recordMap(site, id);
-    assert.equal(countIn(map.still.small), 1, id);
-    assert.ok(map.still.small.chosen, id);
+    assert.equal(countIn(map.small), 1, id);
+    assert.ok(map.small.chosen, id);
     assert.ok(JSON.stringify(map).length < 12_000, id);
   }
   assert.throws(() => stateBox(site, 'atlantis'), /There is no state "atlantis" on the map/);

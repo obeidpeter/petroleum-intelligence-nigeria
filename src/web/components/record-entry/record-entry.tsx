@@ -26,6 +26,8 @@ export interface RecordEntryProps {
   sheet?: string | undefined;
   /** For an island that opens the record itself, as in SiteLink. */
   onFollow?: (() => void) | undefined;
+  /** What follows the link, such as a way to what it has opened. */
+  after?: ComponentChildren;
 }
 
 /**
@@ -42,6 +44,7 @@ export function RecordEntry({
   current,
   sheet,
   onFollow,
+  after,
 }: RecordEntryProps) {
   const mark: MarkProps = {
     shape,
@@ -71,6 +74,7 @@ export function RecordEntry({
           {detail}
         </small>
       </SiteLink>
+      {after}
     </li>
   );
 }

@@ -1,8 +1,15 @@
+import { statusNames, type AssetStatus } from '../../components/layer-shape/shapes.ts';
 import { mapPlace } from '../../components/map/place.ts';
 import { manyOf, oneOf, words, type Values } from '../../lib/query.ts';
 
 /** Stands for "no layer at all" in the address, because an empty list means every layer. */
 export const noLayer = 'none';
+
+/** What a facility can be reported as, for a field. */
+export const statuses: Readonly<Record<AssetStatus | '', string>> = {
+  '': 'Any status',
+  ...statusNames,
+};
 
 type Names = Readonly<Record<string, string>>;
 
@@ -23,6 +30,7 @@ export const mapParameters = ({ layers, states, facilities }: Choices) => {
   return {
     layers: manyOf({ what: 'layer', options: all, usual: [] }),
     state: oneOf({ what: 'state', options: withNone('All states', states), usual: '' }),
+    status: oneOf({ what: 'status', options: statuses, usual: '' }),
     q: words(),
     asset: oneOf({ what: 'facility', options: withNone('no facility', facilities), usual: '' }),
     at: mapPlace,

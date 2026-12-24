@@ -1,5 +1,6 @@
 import type { Query } from '../../../shared/links.ts';
 import type { MapLayer } from '../../../shared/map-records.ts';
+import { JumpLink } from '../../components/link/site-link.tsx';
 import { MarkSheet } from '../../components/layer-shape/layer-shape.tsx';
 import { shapeState } from '../../components/layer-shape/shapes.ts';
 import { RecordEntry, RecordList } from '../../components/record-entry/record-entry.tsx';
@@ -48,6 +49,13 @@ export function FacilityList({ rows, layers, filters, current, onChoose }: Props
             current={id === current}
             sheet={sheet}
             onFollow={onChoose && (() => onChoose(id))}
+            after={
+              id === current && (
+                <JumpLink class="skip map-skip" to="map-record">
+                  Go to the record of {name}
+                </JumpLink>
+              )
+            }
             key={id}
           />
         ))}

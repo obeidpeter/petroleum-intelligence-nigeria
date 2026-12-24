@@ -35,14 +35,14 @@ const About = ({ credit }: { credit?: string }) => (
     <div class="map-about">
       <div class="flow">
         <p>
-          The map is a selection from public sources, and no register of every facility. A facility
-          is on it when a published document supports its name and its place. If one is missing,
-          that says nothing about whether it exists.
+          These are facilities that public sources name, not a full list. A facility is on the map
+          when a published document supports its name and its place. If one is missing, that says
+          nothing about whether it exists.
         </p>
         <p>
-          Most marks show a town or an area, and not the site itself. A pipeline is a line drawn
-          through the places that its sources name, so the pipe can run elsewhere. No position is
-          good enough for navigation, digging or a search of land.
+          How exact a mark is stands in its record. A pipeline is a line drawn through the places
+          that its sources name, so the pipe can run elsewhere. No position is good enough for
+          navigation, digging or a search of land.
         </p>
         {credit && <p>{credit}</p>}
         <p class="map-link">

@@ -5,14 +5,24 @@
   display: inline-block;
   padding-block: 3px;
 }
+/* As many columns as there is room for: one in the margin and on a phone, up to three on a page. */
+.link-list-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  column-gap: var(--s6);
+  border-top: 1px solid var(--rule);
+}
+/* Four stand two by two, and not three with one below them. */
+.link-list-steps:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(24rem, 34%)), 1fr));
+}
+.link-list-steps li {
+  border-bottom: 1px solid var(--rule);
+}
 .link-list-steps a {
   display: block;
   padding-block: 10px;
-  border-bottom: 1px solid var(--rule);
   text-decoration: none;
-}
-.link-list-steps li:first-child a {
-  border-top: 1px solid var(--rule);
 }
 .link-list-steps b {
   display: block;

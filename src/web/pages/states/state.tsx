@@ -9,13 +9,14 @@ import {
   isApproximate,
   shapeState,
   statusNames,
+  type AssetStatus,
 } from '../../components/layer-shape/shapes.ts';
 import { LinkList, NextSteps } from '../../components/link-list/link-list.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
-import { PlacedMap, type PlacedMapProps } from '../../components/map/map.tsx';
+import { MapLink, PlacedMap, type PlacedMapProps } from '../../components/map/map.tsx';
+import type { Still } from '../../components/map/still.ts';
 import { MissingList, type MissingItem } from '../../components/missing/missing.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
-import { RecordEntry, RecordList } from '../../components/record-entry/record-entry.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { Table } from '../../components/table/table.tsx';
 import { kindInText } from '../../lib/places.ts';
@@ -36,7 +37,8 @@ export interface KindGroup {
   })[];
 }
 
-export type SeaRecord = Omit<Basics, 'operator'> & { geography: string; layer: MapLayer };
+export type FacilityRow = KindGroup['records'][number];
+export type SeaRow = FacilityRow & { layer: MapLayer };
 
 export interface StateProps {
   id: string;
@@ -54,11 +56,15 @@ export interface StateProps {
   kinds: readonly KindGroup[];
   /** How many of the facilities lie in other states too. */
   shared: number;
-  map: PlacedMapProps;
+  /** The map with the facilities. A state without one has a small picture of its place. */
+  map?: PlacedMapProps;
+  outline?: Still;
   /** How many have each form on the map. */
   forms: Parameters<typeof ShapeLegend>[0]['counts'];
   /** For a state on the coast: the facilities at sea that go with it. */
-  sea?: { records: readonly SeaRecord[]; count: number };
+  sea?: { records: readonly SeaRow[]; count: number };
+  /** How many have each status, in the order from running to planned. */
+  statuses: readonly (readonly [status: AssetStatus, count: number])[];
   gaps: readonly MissingItem[];
   /** Business routes that go with what is here, and why each does. */
   routes: readonly { id: string; name: string; fits: string }[];
@@ -70,9 +76,15 @@ export interface StateProps {
 export const StatePage = (props: StateProps) => (
   <>
     <Top {...props} />
-    {props.count === 0 && <NothingHere {...props} />}
-    <MapOf {...props} />
+    {props.map && <MapOf {...props} map={props.map} />}
     {props.count > 0 && <Facilities {...props} />}
+    {props.count === 0 && (
+      <>
+        <Neighbours {...props} />
+        <Business {...props} />
+        <NothingHere {...props} />
+      </>
+    )}
     {props.sea && <AtSea {...props} sea={props.sea} />}
     <Section
       id="gaps"
@@ -81,24 +93,43 @@ export const StatePage = (props: StateProps) => (
     >
       <MissingList items={props.gaps} />
     </Section>
-    <Business {...props} />
-    <Section id="neighbours" title="The neighbours">
-      <LinkList
-        columns={2}
-        links={props.neighbours.map(({ id, title, counts }) => ({
-          to: `states/${id}`,
-          label: title,
-          note: counts,
-        }))}
-      />
-    </Section>
+    {props.count > 0 && (
+      <>
+        <Business {...props} />
+        <Neighbours {...props} />
+      </>
+    )}
     <Section id="next" title="Where to go from here">
       <NextSteps steps={stepsFrom(props)} />
     </Section>
   </>
 );
 
-const Top = ({ title, inText, capital, zone, count, running, parts, only }: StateProps) => (
+const Neighbours = ({ neighbours }: StateProps) => (
+  <Section id="neighbours" title="The neighbours">
+    <LinkList
+      columns={2}
+      links={neighbours.map(({ id, title, counts }) => ({
+        to: `states/${id}`,
+        label: title,
+        note: counts,
+      }))}
+    />
+  </Section>
+);
+
+const Top = ({
+  id,
+  title,
+  inText,
+  capital,
+  zone,
+  count,
+  running,
+  parts,
+  only,
+  outline,
+}: StateProps) => (
   <PageTop
     place={{ above: [{ to: 'states' }], here: title }}
     title={title}
@@ -117,8 +148,15 @@ const Top = ({ title, inText, capital, zone, count, running, parts, only }: Stat
               <JumpLink to={place}>{text}</JumpLink>
             </Fragment>
           ))}
-          . {running === count ? 'All' : running || 'None'} of them {running < 2 ? 'is' : 'are'}{' '}
-          reported as operating.
+          .{' '}
+          {running ? (
+            <SiteLink to="assets" query={{ state: id, status: 'operating' }}>
+              {running === count ? 'All' : running} of them
+            </SiteLink>
+          ) : (
+            'None of them'
+          )}{' '}
+          {running < 2 ? 'is' : 'are'} reported as operating.
         </>
       ) : (
         `This site has no petroleum facility on record in ${inText}. That does not mean that there is none.`
@@ -127,24 +165,33 @@ const Top = ({ title, inText, capital, zone, count, running, parts, only }: Stat
     side={{
       label: `About ${inText}`,
       content: (
-        <Facts
-          facts={[
-            { term: 'Capital', value: capital },
-            {
-              term: 'Zone',
-              value: (
-                <SiteLink to="states" query={{ zone: zone.id }}>
-                  {zone.label}
-                </SiteLink>
-              ),
-            },
-          ]}
-        />
+        <>
+          <Facts
+            facts={[
+              { term: 'Capital', value: capital },
+              {
+                term: 'Zone',
+                value: (
+                  <SiteLink to="states" query={{ zone: zone.id }}>
+                    {zone.label}
+                  </SiteLink>
+                ),
+              },
+            ]}
+          />
+          {outline && (
+            <div class="states-outline">
+              <MapLink id="states-place" still={outline} to="map" query={{ state: id }}>
+                Open the large map at {inText}
+              </MapLink>
+            </div>
+          )}
+        </>
       ),
     }}
   >
     {count > 0 && (
-      <p class="quiet">This is a selection from public sources, and no register of the state.</p>
+      <p class="quiet">These are facilities that public sources name, not a full list.</p>
     )}
   </PageTop>
 );
@@ -172,31 +219,33 @@ const NothingHere = ({ inText, noRecordMeans }: StateProps) => (
 
 // ---------- The map and the facilities ----------
 
-const MapOf = ({ id, inText, count, kinds, map, forms }: StateProps) => (
+const MapOf = ({
+  id,
+  inText,
+  kinds,
+  map,
+  forms,
+}: StateProps & { map: NonNullable<StateProps['map']> }) => (
   <Section
     id="map"
-    title={count ? 'On the map' : `Where ${inText} is`}
-    {...(count
-      ? {
-          sideLabel: 'The marks on the map, with the number of each',
-          side: (
-            <>
-              <div id="kinds">
-                <LayerCounts
-                  layers={kinds.map(({ layer, count: own }) => ({
-                    id: layer.id,
-                    shape: layer.shape,
-                    group: layer.group,
-                    name: <JumpLink to={`kind-${layer.id}`}>{layer.label}</JumpLink>,
-                    count: own,
-                  }))}
-                />
-              </div>
-              <ShapeLegend counts={forms} />
-            </>
-          ),
-        }
-      : {})}
+    title="On the map"
+    sideLabel="The marks on the map, with the number of each"
+    side={
+      <>
+        <div id="kinds">
+          <LayerCounts
+            layers={kinds.map(({ layer, count: own }) => ({
+              id: layer.id,
+              shape: layer.shape,
+              group: layer.group,
+              name: <JumpLink to={`kind-${layer.id}`}>{layer.label}</JumpLink>,
+              count: own,
+            }))}
+          />
+        </div>
+        <ShapeLegend counts={forms} />
+      </>
+    }
   >
     <PlacedMap {...map} />
     <p class="states-link">
@@ -207,7 +256,7 @@ const MapOf = ({ id, inText, count, kinds, map, forms }: StateProps) => (
   </Section>
 );
 
-const Facilities = ({ id, inText, count, kinds, shared }: StateProps) => (
+const Facilities = ({ id, inText, count, kinds, shared, statuses }: StateProps) => (
   <Section
     id="facilities"
     title={count === 1 ? 'The facility' : 'Every facility, by kind'}
@@ -217,6 +266,16 @@ const Facilities = ({ id, inText, count, kinds, shared }: StateProps) => (
           A status is what a source reported for the day beside it. “{statusNames['not-stated']}”
           means that the sources are silent, old or at odds. It does not mean closed.
         </p>
+        {count > 1 && (
+          <LinkList
+            links={statuses.map(([status, own]) => ({
+              to: 'assets',
+              query: { state: id, status },
+              label: statusNames[status],
+              note: own,
+            }))}
+          />
+        )}
         {shared > 0 && (
           <p>
             {count === 1 ? 'It lies' : shared === 1 ? 'One of them lies' : `${shared} of them lie`}{' '}
@@ -251,36 +310,39 @@ const Facilities = ({ id, inText, count, kinds, shared }: StateProps) => (
           rows: records.map((record) => ({ ...record, layer })),
         }))}
         rowId={(row) => row.id}
-        columns={[
-          {
-            head: 'Facility',
-            cell: ({ id: asset, name, layer, status, precision, what, also }) => (
-              <LayerShape
-                shape={layer.shape}
-                group={layer.group}
-                state={shapeState(status)}
-                approximate={isApproximate(precision)}
-              >
-                <SiteLink to={`assets/${asset}`}>{name}</SiteLink>
-                <small class="states-what">
-                  {what}
-                  {also.length > 0 && ` Also in ${formatList(also)}.`}
-                </small>
-              </LayerShape>
-            ),
-          },
-          { head: 'Operator', cell: ({ operator }) => operator },
-          {
-            head: 'Status',
-            oneLine: true,
-            small: true,
-            cell: ({ status, statusAsOf }) => describeStatus(status, statusAsOf),
-          },
-        ]}
+        columns={columns}
       />
     </div>
   </Section>
 );
+
+/** The columns of a facility, on land and at sea. */
+const columns: Parameters<typeof Table<SeaRow>>[0]['columns'] = [
+  {
+    head: 'Facility',
+    cell: ({ id, name, layer, status, precision, what, also }) => (
+      <LayerShape
+        shape={layer.shape}
+        group={layer.group}
+        state={shapeState(status)}
+        approximate={isApproximate(precision)}
+      >
+        <SiteLink to={`assets/${id}`}>{name}</SiteLink>
+        <small class="states-what">
+          {what}
+          {also.length > 0 && ` Also in ${formatList(also)}.`}
+        </small>
+      </LayerShape>
+    ),
+  },
+  { head: 'Operator', named: true, cell: ({ operator }) => operator },
+  {
+    head: 'Status',
+    oneLine: true,
+    small: true,
+    cell: ({ status, statusAsOf }) => describeStatus(status, statusAsOf),
+  },
+];
 
 const AtSea = ({
   inText,
@@ -297,19 +359,15 @@ const AtSea = ({
     }
   >
     {records.length > 0 && (
-      <RecordList label={`Facilities at sea near ${inText}`}>
-        {records.map(({ id, name, layer, status, geography, precision }) => (
-          <RecordEntry
-            key={id}
-            name={name}
-            to={`assets/${id}`}
-            layer={layer}
-            status={status}
-            detail={geography}
-            approximate={isApproximate(precision)}
-          />
-        ))}
-      </RecordList>
+      <div class="states-facilities">
+        <Table
+          caption={`Facilities at sea near ${inText}`}
+          phones="brief"
+          rows={records}
+          rowId={({ id }) => id}
+          columns={columns}
+        />
+      </div>
     )}
     <p class="states-link">
       {count > records.length && `These are the first ${records.length} of ${count}. `}

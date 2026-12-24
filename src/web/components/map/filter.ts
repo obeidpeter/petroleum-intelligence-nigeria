@@ -7,6 +7,8 @@ export interface MapFilter {
   layers?: readonly string[] | undefined;
   /** The id of a state. */
   state?: string | undefined;
+  /** What the sources report about it. */
+  status?: MapRecord['status'] | '' | undefined;
   /** Words that the reader typed: a name, another name, an operator or a state. */
   q?: string | undefined;
 }
@@ -29,15 +31,16 @@ const simplify = (text: string): string =>
 export function filterRecords<
   Item extends Pick<
     MapRecord,
-    'name' | 'aliases' | 'layer' | 'geography' | 'states' | 'operator' | 'offshore'
+    'name' | 'aliases' | 'layer' | 'geography' | 'states' | 'operator' | 'offshore' | 'status'
   >,
->(records: readonly Item[], { layers, state, q = '' }: MapFilter, words: MapWords): Item[] {
+>(records: readonly Item[], { layers, state, status, q = '' }: MapFilter, words: MapWords): Item[] {
   const wanted = simplify(q).split(' ').filter(Boolean);
   const nameOf = (list: readonly { id: string; name: string }[], id: string) =>
     list.find((item) => item.id === id)?.name ?? '';
   return records.filter((record) => {
     if (layers?.length && !layers.includes(record.layer)) return false;
     if (state && !record.states.includes(state)) return false;
+    if (status && record.status !== status) return false;
     if (!wanted.length) return true;
     const layer = words.layers.find(({ id }) => id === record.layer);
     const text = ` ${simplify(
@@ -57,5 +60,5 @@ export function filterRecords<
   });
 }
 
-export const isFiltered = ({ layers, state, q }: MapFilter): boolean =>
-  Boolean(layers?.length || state || q?.trim());
+export const isFiltered = ({ layers, state, status, q }: MapFilter): boolean =>
+  Boolean(layers?.length || state || status || q?.trim());
