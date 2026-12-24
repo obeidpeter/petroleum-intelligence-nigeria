@@ -91,7 +91,7 @@ export const startOptions = ({ choices = [] }: Route): Picked =>
   Object.fromEntries(choices.map(({ id, start }) => [id, start]));
 
 /** One total for each currency in the lines, naira first. A line without an amount adds nothing. */
-export function addUp(lines: readonly CostLine[]): Amount[] {
+export function addUp(lines: readonly Pick<CostLine, 'amount'>[]): Amount[] {
   const totals: Record<Currency, Amount | undefined> = { NGN: undefined, USD: undefined };
   for (const { amount } of lines) {
     if (!amount) continue;

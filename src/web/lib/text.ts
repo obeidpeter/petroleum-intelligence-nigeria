@@ -13,6 +13,24 @@ export function firstSentence(text: string): string {
   return text;
 }
 
+/**
+ * A long text of a record in paragraphs of about `most` characters. Each ends with a sentence, so
+ * nothing is lost and nothing changes but the line.
+ */
+export function paragraphsOf(text: string, most = 380): string[] {
+  const paragraphs: string[] = [];
+  let rest = text.trim();
+  while (rest) {
+    const sentence = firstSentence(rest);
+    const last = paragraphs.at(-1);
+    if (last !== undefined && last.length + sentence.length < most)
+      paragraphs.push(`${paragraphs.pop()} ${sentence}`);
+    else paragraphs.push(sentence);
+    rest = rest.slice(sentence.length).trim();
+  }
+  return paragraphs;
+}
+
 /** The first characters of a text. An emoji is one, and the rest of a long text costs no time. */
 export const firstCharacters = (text: string, most: number): string =>
   [...text.slice(0, most * 2)].slice(0, most).join('');

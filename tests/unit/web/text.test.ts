@@ -3,7 +3,13 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { root } from '../../../scripts/lib/bundle.ts';
 import { loadData } from '../../../src/data/load.ts';
-import { firstSentence, shorten, toDescription, toTitle } from '../../../src/web/lib/text.ts';
+import {
+  firstSentence,
+  paragraphsOf,
+  shorten,
+  toDescription,
+  toTitle,
+} from '../../../src/web/lib/text.ts';
 
 test('the first sentence ends at its own full stop', () => {
   for (const [text, first] of [
@@ -22,6 +28,22 @@ test('the first sentence ends at its own full stop', () => {
     ['Written by kb/d. 2026 was a year.', 'Written by kb/d.'],
   ] as const)
     assert.equal(firstSentence(text), first);
+});
+
+test('a long text is parted between its sentences, and loses none', async () => {
+  assert.deepEqual(paragraphsOf(''), []);
+  assert.deepEqual(paragraphsOf('One. Two. Three.', 10), ['One. Two.', 'Three.']);
+  assert.deepEqual(paragraphsOf('A sentence that is too long. Two.', 10), [
+    'A sentence that is too long.',
+    'Two.',
+  ]);
+  const { routes } = await loadData(join(root, 'data'));
+  for (const { costNote, permits } of routes)
+    for (const text of [costNote, ...permits.map((permit) => permit.text)]) {
+      const paragraphs = paragraphsOf(text);
+      assert.equal(paragraphs.join(' '), text);
+      for (const paragraph of paragraphs) assert.match(paragraph, /[.?!][”"’)]?$/);
+    }
 });
 
 test('no definition loses a part of its first sentence', async () => {

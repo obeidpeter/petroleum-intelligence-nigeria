@@ -1,0 +1,115 @@
+.cost-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.cost-table th:nth-child(2) {
+  width: 11.5rem;
+}
+.cost-table th:nth-child(3) {
+  width: 34%;
+}
+@media (min-width: 62.5em) {
+  .cost-table th:nth-child(2) {
+    width: 14rem;
+  }
+}
+.cost-table thead th {
+  vertical-align: bottom;
+}
+.cost-table tbody th,
+.cost-table tbody td {
+  vertical-align: baseline;
+}
+.cost-table tbody th small,
+.cost-table td small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.cost-table .cost-table-group > th {
+  padding-top: var(--s4);
+  border-bottom-color: var(--ink);
+}
+.cost-table-source,
+.cost-table-says {
+  font-size: var(--t-note);
+  line-height: 1.45;
+}
+.cost-table .cost-table-sum > * {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px double var(--ink);
+}
+.cost-table-total {
+  display: block;
+  font-weight: 600;
+}
+/* The rows become blocks on a phone: the cost and its amount side by side, the rest below them. */
+@media (max-width: 44.999em) {
+  .cost-table,
+  .cost-table tbody {
+    display: block;
+  }
+  .cost-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .cost-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 9rem);
+    gap: 4px var(--s4);
+    padding-block: 9px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cost-table tbody tr > * {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+  /* The note of a cost gets the whole width, so its cell hands its parts to the row. */
+  .cost-table tbody tr > th[scope='row'] {
+    display: contents;
+  }
+  .cost-table-label {
+    grid-area: 1 / 1;
+    font-weight: 600;
+  }
+  .cost-table tbody tr > .num {
+    grid-area: 1 / 2;
+  }
+  .cost-table tbody th small,
+  .cost-table .cost-table-source,
+  .cost-table .cost-table-says {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+  .cost-table tbody th small {
+    font-size: var(--t-note);
+  }
+  .cost-table-source:empty {
+    display: none;
+  }
+  .cost-table .cost-table-group {
+    display: block;
+    padding-top: var(--s4);
+    border-color: var(--ink);
+  }
+  .cost-table tbody:first-of-type > .cost-table-group {
+    padding-top: 0;
+  }
+  .cost-table tr.cost-table-sum {
+    border-top: 1px solid var(--ink);
+    border-bottom: 3px double var(--ink);
+  }
+  .cost-table tr.cost-table-sum > * {
+    border: 0;
+  }
+}
+@media print {
+  .cost-table tr {
+    break-inside: avoid;
+  }
+}
