@@ -83,7 +83,11 @@ export const StatesPage = (props: ListProps) => {
           results="states"
           action={linkAddress('states')}
           label="Filter the states"
-          count={isWhole ? `${total} in all` : `${found} of ${total}`}
+          count={
+            isWhole
+              ? `${total - 1} states and the Federal Capital Territory`
+              : `${found} of ${total} states`
+          }
           chosen={[q && quote(q), zone && zones[zone]]}
         >
           <FilterItem size="wide">
