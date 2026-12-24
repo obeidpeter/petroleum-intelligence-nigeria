@@ -208,8 +208,8 @@ export function trace(
   // or which licence is asked for.
   const isClear = (query: ParsedQuery) =>
     query.measures.length > 0 ||
-    (!aside?.isStatement &&
-      (!aside?.isInside || /^(glossary|asset|state|meta)$/.test(query.intent)));
+    /^(glossary|asset|state)$/.test(query.intent) ||
+    (!aside?.isStatement && (!aside?.isInside || query.intent === 'meta'));
   const isWithout = inner?.isSettled && isClear(inner.draft.query);
   const own = isWithout ? undefined : settle(text, tagged);
   const { draft, notUsed, ...rest } = own ?? inner!;

@@ -321,11 +321,11 @@ const table: readonly (readonly [at: string, ...rows: readonly Omit<Known, 'at'>
     {
       says: ['This page gives no distance', 'Ask the NMDPRA field office about the distance'],
       ask: [
-        'how (far|close|near)|distance|metres (from|between)',
+        'how (far|close|near)|distance|(\\d+ )?met(re|er)s',
         station,
         'next|another|other|nearest|new|schools?|houses?|homes?|between|each|apart|away|church|mosque|hospital|power lines?|neighbou?rs?',
       ],
-      not: 'terminal|depot is|refinery|\\d+',
+      not: 'terminal|depot is|refinery',
       title: 'No distance is given here, because no official document that states one was found',
     },
     {

@@ -184,7 +184,9 @@ function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
       ],
     });
   }
-  if (has(fileWords)) replies.push(aFile(`${figures} are in a CSV file`));
+  // "Do we export crude" is about the oil, and "can I export the data" about its figures.
+  if (has(fileWords) && (hasData || !/^[^.]*\bexport(?! (it|them))/.test(text)))
+    replies.push(aFile(`${figures} are in a CSV file`));
   if (origin.test(text) && (hasData || /source|publish|who/.test(text)))
     replies.push({
       knows: [originWords],

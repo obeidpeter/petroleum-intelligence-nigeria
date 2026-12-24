@@ -201,11 +201,11 @@ export const siteTopics: readonly SiteTopic[] = [
     title: 'The costs are planning allowances, except official fees and published prices',
     from: 'methods-business-routes/1-3',
     note: 'routeEstimates',
-    asks: ['cost estimate'],
-    test: /official|quote|estimate|accurate|reliable|real|exact|true|just|trust|sure|guess|come from|calculat/,
+    asks: ['cost estimate amount'],
+    test: /official|quot|estimate|accurate|reliable|real|exact|true|just|trust|sure|guess|come from|calculat/,
     knows:
-      'startup start up business route official quote real accurate reliable come calculate put exact true trust sure guess only got',
-    no: /^are\b.*\bquotes?\b/,
+      'startup start up business page route supplier official quote quotation take bank real accurate reliable come calculate put exact true trust sure guess only got',
+    no: /^are\b.*\bquot/,
   },
   {
     title:

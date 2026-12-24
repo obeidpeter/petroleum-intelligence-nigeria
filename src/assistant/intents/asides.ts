@@ -27,7 +27,7 @@ const wordsIn = (tokens: readonly Token[]): string => tokens.map(({ text }) => t
 const things = oneOf(
   'report project thesis dissertation research assignment homework coursework presentation study',
   'paper article essay blog post newsletter bulletin magazine newspaper story column editorial',
-  'broadcast podcast video book chapter briefing brief memo note letter email statement submission',
+  'broadcast podcast video drawing poster book chapter briefing brief memo note letter email statement submission',
   'proposal pitch spreadsheet poster leaflet campaign petition meeting hearing seminar lecture',
   'conference training panel debate interview exam test quiz speech talk slide deck argument bet',
   'discussion deadline course class',

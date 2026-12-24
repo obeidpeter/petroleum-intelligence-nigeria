@@ -110,7 +110,8 @@ function routePlan(biz: Business): Plan | undefined {
     more: readonly number[] = [],
   ): Option => {
     const claimed = [...wordsLike(open, `${claims}|${asking}`), ...more];
-    const left = tellingIn(biz.rest(claimed), q).length;
+    const rest = biz.rest(claimed);
+    const left = tellingIn(rest, q).length && rest.size;
     const score = left ? possible : certain;
     return { left, score: scoreFor(biz, score, reason, [...words, ...claimed], true), draft };
   };

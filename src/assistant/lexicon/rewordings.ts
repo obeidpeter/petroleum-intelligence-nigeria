@@ -79,7 +79,7 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   // Which production is not said, so the reply asks.
   ['did $1 $2', `is it true that (+production) (+${changedBy})`],
-  ['', '(please )?(help me |assist me )?with the source( too| also| as well)?$'],
+  ['', 'with the sources?( too| also| as well)?$'],
 
   // Trade
   [
