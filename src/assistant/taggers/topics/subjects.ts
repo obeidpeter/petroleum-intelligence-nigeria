@@ -286,7 +286,7 @@ export const subjects: readonly Subject[] = [
       'when|will|how long & oil|gas|crude & finish|run out|dry up',
       '(has|have|hold|with) _3 (tcf|trillion|billion barrel)',
     ],
-    not: 'strategic|emergency|petrol|fuel|information|submit|report|difference|contingent|day',
+    not: 'strategic|emergency|petrol|fuel|cylinder|information|submit|report|difference|contingent|day',
   },
   {
     id: 'refinery-output',

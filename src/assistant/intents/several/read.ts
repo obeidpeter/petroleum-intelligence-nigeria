@@ -126,6 +126,9 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       : taskOf(q, wanted, operations, adding, ctx);
   // Several figures, of which one is ruled out: "how much higher was crude than not gas"
   if (!task || (/^(against|sum|minus)$/.test(task) && parts.length < 2)) return undefined;
+  // "Crude in June minus condensate in May" is no part of anything.
+  const whenEach = new Set(parts.map((part) => part.periods.map(({ start }) => start).join()));
+  if (task === 'minus' && whenEach.size > 1) return undefined;
   if (task === 'each') divide(wanted, named, operations);
   // "Gas against domestic sales, plus domestic sales as a share of gas": the reply to the first two
   // has their share.
@@ -136,6 +139,10 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       ? [id]
       : [],
   );
+  // "Plus the share for 2025" is asked for a time of its own.
+  const isOwnTime = ({ id, periods: own }: Part) =>
+    shares.includes(id) && own.some((span) => !parts[0]?.periods.includes(span));
+  if (parts.some(isOwnTime)) return undefined;
   return {
     task,
     limited: task === 'side' ? limitedIn(q, wanted, named, ctx) : undefined,

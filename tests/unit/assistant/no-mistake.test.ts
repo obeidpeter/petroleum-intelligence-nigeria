@@ -89,6 +89,9 @@ test('a time belongs to the name beside it, and a share has one time', () => {
     crude in April and May 2026, gas => answer: April and May 2026
     condensate since 2025 and crude in May 2026 => answer: {crude 2026-05}
     oil and latest gas production, May 2026 => not_covered
+    crude in May 2026 minus condensate in April 2026 => not_covered
+    gross gas in May 2026 minus gas flared => answer: May 2026
+    gross gas versus domestic gas sales for May 2026, plus domestic sales as a share of gross in 2025 => not_covered
     gas flared in May 2026 as a share of latest gas production => not_covered
     gas flared in May and June 2026 as a share of gas production => answer: May and June 2026
   `);

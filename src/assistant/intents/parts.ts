@@ -149,7 +149,8 @@ const relating =
  */
 export function halvesOf(q: TaggedQuestion): { own: string; dated?: string; other: string }[] {
   const { tokens } = q;
-  if (tokens.length > 40 || hasWord(tokens, relating)) return [];
+  // Each half is read as a question of its own, so a long message would take too long.
+  if (tokens.length > 24 || hasWord(tokens, relating)) return [];
   const spansIn = (part: readonly Token[], type: string) =>
     q.spans.filter(
       (span) => span.type === type && part.some(({ index }) => span.tokens.includes(index)),
@@ -178,7 +179,7 @@ export function halvesOf(q: TaggedQuestion): { own: string; dated?: string; othe
       // "Oil and gas fields" are one thing.
       !(tokens[index - 1]?.text === 'oil' && tokens[index + 1]?.text === 'gas'),
   );
-  return cuts.slice(0, 4).flatMap(({ index }) => {
+  return cuts.slice(0, 3).flatMap(({ index }) => {
     const left = tokens.slice(0, index);
     const rest = tokens.slice(index);
     const right = rest.slice(rest.findIndex(({ text }) => !joins.test(text)));
