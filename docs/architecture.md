@@ -18,11 +18,10 @@ A feature is one folder, its data files and its tests. Whoever works on the feat
 | `src/shared/`                   | Types, measures, months, units, number formats, CSV and ids. No page, no Node   | types from `src/data/schema.ts`   |
 | `src/data/`                     | Describes, reads and checks `data/`. Runs at build time only, never in a bundle | `shared`                          |
 | `src/data/publish/<name>/`      | Makes files that the site serves under `/data/v1/`                              | `data`, `shared`                  |
-| `src/assistant/`                | The new assistant, see [assistant.md](assistant.md)                             | `shared`                          |
+| `src/assistant/`                | The assistant, see [assistant.md](assistant.md)                                 | `shared`                          |
 | `src/assistant/contract.ts`     | The response and the types its parts hand to each other. Types only             | types from `shared`               |
 | `src/assistant/taggers/<name>/` | Recognises one kind of thing in a question, such as months                      | `assistant`, `shared`             |
-| `src/assistant/intents/<name>/` | One kind of question each, for the new assistant                                | `assistant`, `shared`             |
-| `src/assistant/legacy/`         | The first assistant, which still answers. No changes until it is removed        | `shared`                          |
+| `src/assistant/intents/<name>/` | One kind of question each                                                       | `assistant`, `shared`             |
 | `src/worker/`                   | `router.ts` lists the routes; `handlers/<name>.ts` holds one handler each       | `assistant`, `shared`             |
 | `src/web/`                      | The pages. See below                                                            | `shared`, `assistant/contract.ts` |
 | `scripts/`                      | Build, dev server and the commands that load figures                            | all of `src/` except `src/web/`   |
@@ -139,7 +138,7 @@ Pages, assistant taggers and intents, published files, and data extractors are f
 2. Give it an `index.ts` or `index.tsx` whose default export describes the feature.
 3. Import the list from `index.gen.ts` in the parent folder. It maps each folder name to that default export, in alphabetical order. A feature that needs another order or a priority says so in its description.
 
-`scripts/generate.ts` writes the `index.gen.ts` files, and packs the assistant's list of ordinary words into `common-words.gen.ts`. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first, and so does `test:golden:new`; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
+`scripts/generate.ts` writes the `index.gen.ts` files, and packs the assistant's list of ordinary words into `common-words.gen.ts`. Git ignores them. `build`, `dev`, `typecheck`, `lint`, `test:unit` and `test:golden` run it first; run `npm run generate` after adding a folder if the editor reports a missing file. A subfolder without an index file stops the build. Shared files of a feature folder sit next to the subfolders, not in one of them.
 
 `npm run ingest` uses the list of `scripts/ingest/`.
 
@@ -173,8 +172,8 @@ Add a handler in `src/worker/handlers/` and a line to the table in `src/worker/r
 
 `src/data/dataset.ts` assembles the records in two ways:
 
-- `publicDataset()` gives `/data/public.json`, which the first assistant reads. Its shape is older than the files in `data/` and stays the same until nothing reads it. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
-- `siteData()` gives every record in full, in the order to show it. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
+- `publicDataset()` gives `/data/public.json`, for programs that read the first version of this site. No page and no part of the assistant reads it, and `npm run smoke` compares its figures with `data/`. Its shape is older than the files in `data/` and stays the same. It holds four measures from January 2026, eight map records, three routes and seven terms, whatever is added to `data/`. Its types are in `src/shared/types.ts`. Tests with made-up records use `toPublicShape()`, which leaves nothing out.
+- `siteData()` gives every record in full, in the order to show it, for the pages and the assistant. The worker imports it as `virtual:site-data`. It has the type `SiteData`, and one record has a type such as `Entity.Asset`. Both come from `src/shared/types.ts`.
 
 From `siteData()`, the publications in `src/data/publish/` make the files under `/data/v1/`:
 
@@ -202,12 +201,11 @@ Whether a series is up to date depends on today's date. A page works it out with
 
 `npm run test:golden` asks the assistant every question in `tests/golden/<category>.json`, prints how many answers are correct in each category, and lists the silent wrong answers. Those are answers that show a figure for another measure, month or operation than the one asked.
 
-- `npm run test:golden:new` asks the new assistant instead of the one on the site. `npm test` runs both.
 - `GOLDEN_ONLY=points,derived` asks only the questions in these files, and `GOLDEN_INTENT=glossary` only those that belong to an intent. [tests/golden/README.md](../tests/golden/README.md) says which belong to which.
 - `GOLDEN_SHOW=all npm run test:golden` also lists every other wrong answer. A category name shows that category only.
 - `tests/golden/lib/types.ts` describes a case. Expected figures are rules worked out from `data/`. `tests/golden/README.md` says what to look at after a data refresh.
 - A file whose name starts with `_` is skipped. A case with the status `pending` is counted and not asked.
-- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for each assistant, and for a run of the new one that is limited to some questions.
+- `thresholds.json` sets the fewest cases, the lowest accuracy and the most silent wrong answers allowed: for all questions, and for a run that is limited to some of them.
 - `tests/golden/lib/` grades and imports nothing from `src/`. `facts.ts` is the only file there that knows the layout of `data/`.
-- `tests/golden/options.test.ts` asks everything that the new assistant offers to ask instead.
-- `tests/golden/subject.ts` loads the assistant to ask. `legacy.ts` translates the answers of the first one until that is replaced, and asks it about fixed months, so that new figures do not move its score.
+- `tests/golden/options.test.ts` asks everything that the assistant offers to ask instead.
+- `tests/golden/subject.ts` loads the assistant with all of `data/`, as the worker does.

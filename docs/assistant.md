@@ -2,8 +2,6 @@
 
 `answer(data, question, { now, role, onError })` in `src/assistant/index.ts` answers one question from the records in `data/`. It calls no service, reads no clock and changes nothing, so the same input always gives the same answer. A mistake in the code is thrown, unless `onError` is given: then it is reported there and the visitor gets a refusal.
 
-The site still uses the first assistant, in `src/assistant/legacy/`. This page is about the one that replaces it.
-
 **The one rule.** Never show a figure for another question than the one asked. A refusal or a question back is always better.
 
 ## From a question to an answer
@@ -528,10 +526,10 @@ A new record of a known kind needs no code. [data.md](data.md#add-a-kind-of-reco
 ## Check a change
 
 ```
-npm run test:golden:new                                        # all questions, new assistant
-GOLDEN_INTENT=glossary npm run test:golden:new                 # those that belong to one intent
-GOLDEN_ONLY=points,derived npm run test:golden:new             # those in some files
-GOLDEN_ONLY=points GOLDEN_SHOW=all npm run test:golden:new     # with every wrong answer
+npm run test:golden                                        # all questions
+GOLDEN_INTENT=glossary npm run test:golden                 # those that belong to one intent
+GOLDEN_ONLY=points,derived npm run test:golden             # those in some files
+GOLDEN_ONLY=points GOLDEN_SHOW=all npm run test:golden     # with every wrong answer
 ```
 
 A module is finished when the questions that belong to its intent are 95% right, without a silent wrong answer. [tests/golden/README.md](../tests/golden/README.md) says which questions belong to which intent, and who changes the thresholds.

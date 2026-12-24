@@ -127,26 +127,6 @@ test('the report counts right, wrong, silent, pending and broken cases', () => {
   assert.match(describeReport(report(), 'compare'), /Wrong answers \(compare\): 0/);
 });
 
-test('a case about figures that the assistant is not asked about is left out', () => {
-  const june = (id: string) =>
-    makeCase({ kind: 'answer', measures: ['oil'], periods: 'latest' }, id);
-  const facts = makeFacts();
-  const none = { ...facts, measures: {} };
-  const run = (own: typeof facts, everything?: typeof facts) =>
-    runCases(
-      [{ name: 'points', cases: [june('points-001')] }],
-      () => makeResponse(),
-      own,
-      everything,
-    );
-  assert.deepEqual(run(none, facts).leftOut, ['points-001']);
-  assert.deepEqual(run(none, facts).broken, []);
-  assert.match(describeReport(run(none, facts)), /No active golden cases/);
-  // Without other figures to look at, it is a mistake in the case.
-  assert.equal(run(none).broken.length, 1);
-  assert.deepEqual(run(facts).leftOut, []);
-});
-
 test('the date in a case is passed on, and otherwise a fixed one', () => {
   const dates: string[] = [];
   const cases = [makeCase(oil), { ...makeCase(oil), now: '2027-01-05' }];

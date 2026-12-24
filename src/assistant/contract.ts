@@ -1,8 +1,6 @@
 // The contract of the assistant. The first part is the response, which the page shows and the golden
 // suite in tests/golden grades. The second part is what taggers, calculations and intents hand to
 // each other. This file holds types only. docs/assistant.md explains how the parts work together.
-//
-// The first assistant in legacy/ returns the Answer type from src/shared/types.ts instead.
 import type { NamedKindId } from '../shared/kinds.ts';
 import type { Measure } from '../shared/measures.ts';
 import type { SiteData } from '../shared/types.ts';

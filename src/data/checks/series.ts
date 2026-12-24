@@ -5,7 +5,7 @@ import { units, type Display } from './units.ts';
 
 /** A larger change from one published figure to the next needs a note. */
 const largestJump = 0.4;
-/** The dashboard and the first assistant name these series in their code. */
+/** The start page and the assistant name these series in their code. */
 const neededSeries = ['combined', 'crude', 'gas', 'domestic'];
 
 /** True when a figure is so far from the one before it that a note must explain it. */

@@ -1,25 +1,11 @@
-// The assistant under test. GOLDEN_ASSISTANT=new asks the new one; without it, the first one is
-// asked, because the site still uses that.
+// The assistant under test, as the worker of the site calls it, with all of data/.
 import { fileURLToPath } from 'node:url';
+import { answer } from '../../src/assistant/index.ts';
 import { siteData } from '../../src/data/dataset.ts';
 import { loadData } from '../../src/data/load.ts';
 import type { Ask } from './lib/report.ts';
 
-export const assistants = ['legacy', 'new'] as const;
-export type AssistantName = (typeof assistants)[number];
-
-export interface Subject {
-  ask: Ask;
-  /** The months that it is asked about, when that is not all of them. */
-  isAsked?: (series: string, period: string) => boolean;
-}
-
-export async function loadAssistant(name: AssistantName): Promise<Subject> {
-  if (name === 'legacy') {
-    const { askLegacy, isAsked } = await import('./legacy.ts');
-    return { ask: askLegacy, isAsked };
-  }
-  const { answer } = await import('../../src/assistant/index.ts');
+export async function loadAssistant(): Promise<Ask> {
   const data = siteData(await loadData(fileURLToPath(new URL('../../data', import.meta.url))));
-  return { ask: (question, now) => answer(data, question, { now }) };
+  return (question, now) => answer(data, question, { now });
 }

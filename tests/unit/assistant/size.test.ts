@@ -5,7 +5,7 @@ import * as esbuild from 'esbuild';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
-/** The new assistant without its data, with the same settings as the worker. */
+/** The assistant without its data, with the same settings as the worker. */
 async function bundle() {
   const { outputFiles, metafile } = await esbuild.build({
     entryPoints: ['src/assistant/index.ts'],
@@ -29,8 +29,7 @@ async function bundle() {
 
 test('the assistant needs nothing but itself and src/shared', async () => {
   const { inputs } = await bundle();
-  const isOwn = (path: string) =>
-    /^src\/(assistant|shared)\//.test(path) && !/\/legacy\//.test(path);
+  const isOwn = (path: string) => /^src\/(assistant|shared)\//.test(path);
   const strays = Object.entries(inputs).flatMap(([path, { imports }]) =>
     imports
       .filter((item) => isOwn(path) && !isOwn(item.path))

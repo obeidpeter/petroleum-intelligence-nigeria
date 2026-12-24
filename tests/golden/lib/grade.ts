@@ -147,7 +147,7 @@ export function grade({ expect }: GoldenCase, response: GradedResponse, facts: F
     if (!check(valid, problem) && response.kind === 'answer') silentWrong = true;
   };
   const { query } = response;
-  /** The new assistant names the kind as well: "asset/bonga". A case may leave it out. */
+  /** The assistant names the kind as well: "asset/bonga". A case may leave it out. */
   const isAbout = (id: string) =>
     query.entities.some((entity) => entity === id || entity.endsWith(`/${id}`));
   const shown = figuresIn(response);
