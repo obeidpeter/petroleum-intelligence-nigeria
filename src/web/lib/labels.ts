@@ -70,7 +70,7 @@ export const sourceUses: Readonly<
   link: {
     label: 'Linked only',
     means:
-      'The terms bar passing the content on, or the document is only described. The site shows no figures from it.',
+      'The terms bar passing the content on, or the site only describes the document. It repeats no table and no series of figures from it.',
   },
 };
 
