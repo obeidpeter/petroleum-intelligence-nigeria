@@ -87,18 +87,19 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 
 ### Figures, charts and maps
 
-- **One form of each measure.** `shownMeasures()` in `src/shared/shown.ts` gives every measure in the unit and with the digits that all pages use, also the ones that the site works out from others, which `src/shared/measures.ts` defines. The charts, the tables, the search and the sentences start from it. `words.ts`, `summary.ts`, `coverage.ts` and `parts.ts` beside it say in words what several pages say.
+- **One form of each measure.** `shownMeasures()` in `src/shared/shown.ts` gives every measure under the name, in the unit and with the digits that all pages use, also the ones that the site works out from others, which `src/shared/measures.ts` defines. The charts, the tables, the search and the sentences start from it. `words.ts`, `summary.ts`, `coverage.ts` and `parts.ts` beside it say in words what several pages say.
+- **Two official figures.** Where a publisher gives the months of a year again in a later report, the series keeps the monthly table and a table in `data/tables/` has both. `lib/reconciled.ts` reads it for the explorer and the catalogue.
 - **Charts.** `chartProps()` runs in the worker and picks the months, the statuses and the sources, which are the props of the island `chart/chart`. The worker writes the readout and the table, and the script draws the lines. The same shapes make the image that a reader saves.
 - **Maps.** The worker draws the first view as part of the page. The script then loads `/data/v1/map/ground.json` and `records.json`, once for all maps of a page, and draws on. When they do not arrive, the picture stays.
 - **What each costs.** A page loads the script of a chart or a map only when it has one, and with `when="visible"` only when the reader comes near. The build prints the sizes.
 
 ### Lists with filters
 
-A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. No page needs a script for it. The sentence about a wrong value in the address goes when the reader changes that value. Values in the address that belong to an island on the same page are named in `keep`, and stay when a filter changes.
+A list with filters is a form that asks for the same page with other values after the "?". The page filters the list in `load()`, which works without JavaScript. Put the fields into `LiveForm` and the list into an element whose id is `results`. In the browser the list then follows the reader while they type, and so do the count, the address and the title. The link that clears the filters works in the same way. No page needs a script for it. The sentence about a wrong value in the address goes when the reader changes that value. Values in the address that belong to an island on the same page are named in `keep`, and stay when a filter changes.
 
 ### What runs on every page
 
-Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text. `client/parts/find-box.ts` adds suggestions to the search in the header, which without it is a form that leads to the search page.
+Each file in `src/web/client/parts/` has a function as its default export, which runs once when the page has loaded. Copy buttons are one of them: `<button data-copy="#citation">` copies the text of an element, `data-copy="address"` the address of the page, and `data-with-address` adds the address to a text. Where a browser refuses, a field with the same text appears, already selected. `client/parts/find-box.ts` adds suggestions to the search in the header, which without it is a form that leads to the search page.
 
 `client/first-paint.ts` is a small file of its own that sets the theme before anything is drawn and says that scripts run. When the main script does not arrive, it takes that back, and the page is the one for readers without JavaScript.
 
