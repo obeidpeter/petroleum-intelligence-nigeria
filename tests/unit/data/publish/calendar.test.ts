@@ -174,7 +174,10 @@ test('an entry says what it is about, whom it concerns and where that is written
 
 const [sample] = data.calendar.filter(({ yearly }) => yearly);
 assert.ok(sample);
-const { date: _date, endDate: _endDate, yearly: _yearly, monthly: _monthly, ...undated } = sample;
+const timings = ['date', 'endDate', 'yearly', 'monthly'];
+const undated = Object.fromEntries(
+  Object.entries(sample).filter(([key]) => !timings.includes(key)),
+);
 const makeEntries = (timing: Partial<Entity.Event>) => {
   const event = { ...undated, ...timing } as Entity.Event;
   const made = publication({ ...data, calendar: [event] } as SiteData);
