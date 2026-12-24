@@ -36,6 +36,17 @@ test('a word for the present day adds nothing to a question', () => {
   `);
 });
 
+test('"the 2025 average" is that of the year, also beside a month', () => {
+  checkReplies(`
+    Is oil production in November 2026 higher than the 2025 average? => answer: November 2026 and the average of 2025: yes
+    was gas flared in May 2026 above the 2025 average => answer: May 2026 and the average of 2025: yes
+    Is oil production still below the 2025 average? => answer: November 2026 and the average of 2025: no
+    is crude production below last year's average => answer: November 2026 and the average of 2025: no
+    average crude in June 2025 and 2026 => answer: June 2025 and June 2026
+    how many months of 2025 was crude above the average => answer: were above their average
+  `);
+});
+
 test('an environmental impact is not the reason for a figure', () => {
   checkReplies(`
     impact of vandalism on oil production => not_covered: ~why a figure changed

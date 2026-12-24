@@ -24,6 +24,9 @@ const leftOut =
 const isShare = /\b(share|proportion|fraction|percent\w*) of /;
 const isRepeating = RegExp(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
 
+/** "The 2025 average", "the 2025 monthly mean". */
+const averaged = /^[ -]((annual|yearly|monthly|daily) )?(average|avg|mean)\b/;
+
 const isUndated = (item?: Item): item is Item & { first: number } => item?.text === 'P';
 const dayIn = (item: Item & { first: number }, year: number) => {
   item.first += year;
@@ -101,13 +104,16 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     if (item.isLast && months.some((other) => other !== item && other.first === item.first))
       (item.first as number) -= 12;
 
-  // "June 2025 and 2026" are two Junes. After a list, it could be either.
+  // "June 2025 and 2026" are two Junes, and "higher in June than the 2025 average" is about a year.
+  // After a list, it could be either.
   for (const [index, time] of left.entries()) {
     const [year] = time.of;
     const before = left[index - 1];
     const month = before?.of.at(-1);
     if (!isLoneYear(year) || !before || month?.text !== 'D') continue;
-    if (!isRepeating.test(words(month, year))) continue;
+    const gap = words(month, year);
+    const isAverage = RegExp(comparing).test(gap) && averaged.test(between(year.end));
+    if (!isRepeating.test(gap) || isAverage) continue;
     const own = month.first as number;
     const { start, end } = year;
     const by = year.first - yearOf(month);

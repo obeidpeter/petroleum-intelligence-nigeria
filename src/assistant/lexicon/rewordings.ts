@@ -15,6 +15,9 @@ const month =
   '(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)';
 const changedBy =
   'drop|dropped|fall|fell|decline|declined|decrease|decreased|reduced|rise|rose|increase|increased|grew|went up|went down|go up|go down';
+/** "The average of 2025", "the 2025 average", "its average". */
+const anAverage =
+  '(?:the |its |their )?(?:(?:monthly |yearly |annual )?average|(?:20\\d\\d|last year|last years) (?:monthly |yearly |annual )?average)';
 /** Where the name of a figure ends. */
 const end = `(?= in | for | between | from | since | during | last | this | ${month}| \\d|[,.]|$)`;
 
@@ -217,6 +220,9 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     'higher than in',
     '(?:rise|rose|risen|climb|climbed|go|gone|went) (?:above|over) (?:those|that|the one|the figures?|the levels?) (?:of|in|for|from)',
   ],
+  // "Is it below the 2025 average": an average is no limit, but another figure.
+  ['higher than $1', `(?:above|over) (${anAverage})`],
+  ['lower than $1', `(?:below|under) (${anAverage})`],
   [
     'how much did $1 fall',
     `how many (active rigs|rigs) (?:did ${nation} |have ${nation} |has ${nation} |were )(?:lose|lost|shed)`,
