@@ -41,6 +41,10 @@
       "supports": "The terminal in Akwa Ibom State, its operator and the fields in OML 99, OML 100 and OML 102 that feed it"
     },
     {
+      "source": "woodmac-oml-100",
+      "supports": "Oil that passes the Odudu production hub in OML 100 and is exported by the storage vessel Unity"
+    },
+    {
       "source": "woodmac-oml-99-70",
       "supports": "Oil from the Amenam-Kpono field exported to the floating storage vessel Unity of TotalEnergies"
     },
