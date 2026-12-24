@@ -150,7 +150,11 @@ export const synonyms: readonly (readonly [from: string, to: string])[] = [
   // "Crude is up on last year" sets this year against the last one
   'higher than last year: up on last year, up from last year',
   'lower than last year: down on last year, down from last year',
-  'licensing round: oil block bidding, block bidding',
+  'licensing round: oil block bidding, block bidding, oil block bid round, block bid round, oil bid round',
+  'at the same time: at once',
+  'annual report: yearly report, year end report, report for the year',
+  'annual return: yearly return',
+  'days are left: days remain, days remains, days is left',
   'on offer: up for sale',
   'blocks on offer: blocks for sale, blocks are for sale, block dey for sale',
 

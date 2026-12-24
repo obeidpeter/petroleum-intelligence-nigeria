@@ -251,6 +251,17 @@ export const duties: Rows = [
   [
     'route/lubricants-distribution',
     {
+      says: ['The schedule prices four distributor classes', 'It does not say what separates them'],
+      ask: [
+        'class(es)?|e [dr] ?\\d|categor(y|ies)',
+        'differences?|differs?|separates?|mean(s|ing)?|decides?|which',
+        'lub\\w+|engine oil|e [dr] ?\\d',
+      ],
+      not: 'how much|cost|fees?|price|import\\w*|cheap\\w*|penalt\\w*',
+      also: `${story}|between|and|what|licen[cs]es?|for|the|my|do|i|need|retail\\w*|distribut\\w*|\\d`,
+      title: 'The fee schedule does not say what separates the classes',
+    },
+    {
       says: [
         'The fee schedule has an import licence for synthetic',
         'It costs US$1,000',
@@ -306,7 +317,7 @@ export const duties: Rows = [
         'still|exists?|old|replaced?|now|valid|happened|today|became|become|called|gone|scrapped|instead|took over|takes over',
       ],
       not: money,
-      also: `${story}|licen[cs]es?|permits?|has|have|issued|by|it`,
+      also: `${story}|licen[cs]es?|permits?|has|have|issued|by|it|says?|said|told|should|go|get|apply|there|for|${station}|depot|or|nmdpra|nuprc`,
       title: 'DPR no longer exists: NUPRC and NMDPRA took over from it',
     },
   ],
@@ -481,6 +492,24 @@ export const duties: Rows = [
       also: `${story}|(19|20)\\d\\d|year|on|my|is|be|it|the|gas|\\d+ years`,
       title:
         'Count from the year of make: a steel cylinder has a limited life and is tested again on the way',
+    },
+  ],
+  [
+    'guide/licensing-round-2025-results',
+    {
+      says: [
+        'A winner is not yet a licence holder',
+        'This site has not confirmed whether any licence',
+        'The 37 blocks went to 31 winning companies',
+      ],
+      ask: [
+        '2025',
+        'w[oi]n(s|ners?|ning)?|successful|awarded',
+        'licen[cs]es?|ppls?|leases?|paper|titles?',
+        'yet|already|got|get|gotten|received?|granted|issued|have|has|given',
+      ],
+      not: `${money}|which companies|list|names|how long|2024|2026|nmdpra`,
+      also: `${story}|how many|blocks?|were|are|actually|taken|bid round|round|companies|that|the|bids?|their`,
     },
   ],
 ];

@@ -3,13 +3,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { aboutSite } from '../../../src/assistant/intents/about/table.ts';
+import { checks } from '../../../src/assistant/intents/checks/table.ts';
 import { known } from '../../../src/assistant/intents/known/table.ts';
 import { sentencesFor, sourceOf } from '../../../src/assistant/intents/rows.ts';
 import { trace } from '../../../src/assistant/pipeline.ts';
 import { realContext } from '../../fixtures/assistant.ts';
 import { checkReplies } from '../../fixtures/whole.ts';
 
-const rows = [...known, ...aboutSite];
+const rows = [...known, ...checks, ...aboutSite];
 
 test('every row finds all of its sentences in the records', () => {
   for (const row of rows) {
@@ -90,7 +91,7 @@ test('what stands in one sentence of a fee note is found', () => {
 test('what a record says of others is not told of itself', () => {
   checkReplies(`
     Does the NNPC partnership of December also cover Kaduna? => answer: No. | Warri and Port Harcourt
-    Which refineries will the rehabilitation partnership repair? => answer|not_covered: !Kaduna
+    Which refineries will the rehabilitation partnership repair? => not_covered: ~only the refineries at Warri and Port Harcourt
     Is Port Harcourt refinery included in the partnership? => answer: a partnership for its rehabilitation
   `);
 });

@@ -489,6 +489,8 @@ export interface IntentModule {
   score(question: TaggedQuestion, ctx: Context): Score | null;
   /** Null when it cannot reply after all. Then the next intent is asked. */
   run(question: TaggedQuestion, ctx: Context): Draft | null;
+  /** It is asked only when no other intent has an answer. */
+  speaksLast?: boolean;
 }
 
 /** What an intent hands to respond/, which checks it and makes the response. */

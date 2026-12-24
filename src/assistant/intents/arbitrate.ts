@@ -52,6 +52,21 @@ export function arbitrate(
   q: TaggedQuestion,
   ctx: Context,
 ): Verdict {
+  const first = choose(
+    candidates.filter(({ intent }) => !intent.speaksLast),
+    q,
+    ctx,
+  );
+  if (first.draft?.kind === 'answer') return first;
+  const last = choose(
+    candidates.filter(({ intent }) => intent.speaksLast),
+    q,
+    ctx,
+  );
+  return last.draft ? last : first;
+}
+
+function choose(candidates: readonly Candidate[], q: TaggedQuestion, ctx: Context): Verdict {
   let stopped: Verdict['stopped'];
   for (const candidate of candidates) {
     const { intent } = candidate;

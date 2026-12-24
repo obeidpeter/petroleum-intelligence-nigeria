@@ -14,8 +14,12 @@ const known =
 const above = /\b(met|meet|meeting|reach\w*|hit|exceed\w*|passe?d?|beat|above|over)\b/;
 const below = /\b(below|under|within)\b/;
 
+/** "… or did we not reach it": the other half of the same question. */
+const orNot =
+  / (or|abi)( (we|they|it|nigeria|did|do|dey|no|not|never))+( (reach|meet|met|pass|hit|make))?( am| it)?$/;
+
 export function quotaReply(q: TaggedQuestion, ctx: Context): Reply | undefined {
-  const words = wordsOf(q);
+  const words = wordsOf(q).replace(orNot, '');
   const term = termOf('opec-quota', ctx);
   const [, month, share] = /For (\w+ \d{4}) .* (\d+)% of it/.exec(term?.example ?? '') ?? [];
   const isOther = spansOf(q, 'period').some(

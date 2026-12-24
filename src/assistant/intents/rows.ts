@@ -76,7 +76,9 @@ export function sourceOf(at: string, ctx: Context): Source | undefined {
       it && {
         name: it.term,
         kind: 'glossary entry',
-        parts: [partOfText(it.definition, it.cites)],
+        parts: [it.definition, it.example ?? ''].flatMap((text) =>
+          text ? [partOfText(text, it.cites)] : [],
+        ),
         link: link('term'),
       }
     );
@@ -98,7 +100,10 @@ export function sourceOf(at: string, ctx: Context): Source | undefined {
       it && {
         name: it.name,
         kind: 'map record',
-        parts: [partOfText(it.description, it.evidence)],
+        parts: [
+          partOfText(it.description, it.evidence),
+          ...(it.geography ? [partOfText(`Where it is: ${it.geography}.`, it.evidence)] : []),
+        ],
         link: linkToRecord('asset', id, ctx),
       }
     );

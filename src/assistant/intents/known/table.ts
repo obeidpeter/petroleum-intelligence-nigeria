@@ -40,7 +40,7 @@ const table: Rows = [
     {
       says: ['One company may bid for no more than', 'Bids through affiliates or nominees'],
       ask: ['how many|maximum|most|limit|as many|more than \\w+', 'blocks?', bidding],
-      not: `${money}|(on )?offer(ed)?|available|won|winners?|2025|category|guarantee`,
+      not: `${money}|(on )?offer(ed)?|available|won|winners?|2025|category|guarantee|days?|weeks?|months?|years?|remain\\w*|left`,
     },
     {
       says: ['the operator holds at least', 'Companies may apply as a consortium'],
@@ -581,6 +581,7 @@ const table: Rows = [
     {
       says: ['The charter gives three working days and says', 'NCDMB opens the account on request'],
       ask: ['nogic|jqs|joint qualification', `${money}|free`],
+      also: 'an?|one|agents?|consultants?|ask(s|ed|ing)?|dey|us|me|for|our|my|company|firm|regist\\w*|na so|official|real|correct|true|\\d+k?|naira',
       title: 'The charter of NCDMB says that there is no fee',
     },
   ],
