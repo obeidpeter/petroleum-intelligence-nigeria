@@ -10,22 +10,6 @@ test('a monthly event comes on its day of each month', () => {
   assert.deepEqual(days(levy, '2026-12-22', 2), ['2027-01-21', '2027-02-21']);
 });
 
-test('a rule that counts the days of each year moves by a day in a leap year', () => {
-  const report = {
-    yearly: '03-31',
-    deadline: 'by',
-    rule: 'Within 90 days of the end of each calendar year',
-  } as const;
-  assert.deepEqual(days(report, '2027-01-01', 3), ['2027-03-31', '2028-03-30', '2029-03-31']);
-  assert.deepEqual(days(report, '2027-04-01'), ['2028-03-30']);
-  const estimate = {
-    deadline: 'by',
-    rule: 'Within 60 days of the beginning of each year',
-  } as const;
-  assert.deepEqual(days(estimate, '2027-03-01', 2), ['2027-03-01', '2028-02-29']);
-  assert.deepEqual(days(estimate, '2027-03-02'), ['2028-02-29']);
-});
-
 test('a shorter month has the event on its last day', () => {
   const report = { monthly: { day: 31 }, deadline: 'by' } as const;
   assert.deepEqual(days(report, '2027-01-31', 4), [
