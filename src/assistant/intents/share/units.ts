@@ -13,7 +13,7 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { max, mean, min, point, sumVolume } from '../../engine/index.ts';
-import { calcOf, statOf, viewsTable } from '../../respond/blocks.ts';
+import { calcOf, noSingleDays, statOf, textBlock, viewsTable } from '../../respond/blocks.ts';
 import {
   headline,
   nameInText,
@@ -119,6 +119,21 @@ export function answerUnits(request: UnitRequest): Draft {
       results: published,
     };
 
+  // The highest day of a month: nobody publishes the days.
+  const isExtreme = operation === 'max' || operation === 'min';
+  if (isExtreme && !others.length)
+    return {
+      kind: 'not_covered',
+      title: `${plain}: no figures for single days`,
+      reading,
+      query: asked(ownOperation, published),
+      blocks: [
+        noSingleDays,
+        ...found.map((result) => textBlock('The average day', `${time}: ${resultText(result)}.`)),
+      ],
+      results: published,
+    };
+
   const { view, volume } = wanted;
   const isSame = view === part.view;
   const main = isAmount && volume ? volume : view;
@@ -162,6 +177,7 @@ export function answerUnits(request: UnitRequest): Draft {
         ...(source.value === null || source.unit === result.unit
           ? []
           : [calcOf('In the published unit', `This is ${resultText(source)}.`, source)]),
+        ...(isExtreme && unit.value.unit === undefined ? [noSingleDays] : []),
         ...table('By month'),
       ],
       results: [result],

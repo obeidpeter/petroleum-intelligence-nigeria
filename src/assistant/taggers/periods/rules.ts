@@ -304,7 +304,7 @@ export const rules: readonly Rule[] = [
 
   // "The year with the highest output" is no year yet.
   read(
-    `((whole|full|entire|all|calendar|fiscal|financial|fy)( of)?( month)?( of| in)? )?(year )?${year}|(whole|full|entire|all) year|(?<=\\b(in|for|of|since) the )year(?=[,;]|$| F)`,
+    `((whole|full|entire|all|calendar|fiscal|financial|fy)( of)?( month)?( of| in)? )?(year )?${year}`,
     ([text], today) => ({
       text: 'W',
       length: 12,
@@ -312,6 +312,15 @@ export const rules: readonly Rule[] = [
       first: yearIn(text, today),
       isWhole: /^([wea]|ful)/.test(text),
     }),
+  ),
+  // "2024 for the whole year" says the same year twice. Alone, it is the present one.
+  read(
+    '(whole|full|entire|all) year|(?<=\\b(in|for|of|since) the )year(?=[,;]|$| F)',
+    ([text], today, _, line) => {
+      const { first = today.now } = line.findLast((item) => /^[WD]$/.test(item.text)) ?? {};
+      const own = { text: 'W', length: 12, name: 'Y', first: first - (first % 12) } as const;
+      return { ...own, isWhole: text !== 'year' };
+    },
   ),
   read(
     '{all month|on records?|all time|during (time|year)|(whole|entire) period|since records \\w+}|ever|(in )?history|historic(al)?',

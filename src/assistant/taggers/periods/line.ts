@@ -63,7 +63,9 @@ export type Rule = readonly [
   (
     match: RegExpExecArray,
     today: Today,
+    /** Those of the match, and those of the whole line. */
     items: readonly Item[],
+    line: readonly Item[],
   ) => string | (Meaning & { text: string }) | undefined,
 ];
 
@@ -93,7 +95,7 @@ export function rewrite(
     const end = edges.get(match.index + match[0].length);
     if (start === undefined || !end) continue;
     const own = items.slice(start, end) as [Item, ...Item[]];
-    const made = make(match, today, own);
+    const made = make(match, today, own, items);
     if (!made) continue;
     for (let index = start; index < end; index++) delete result[index];
     result[start] = {
