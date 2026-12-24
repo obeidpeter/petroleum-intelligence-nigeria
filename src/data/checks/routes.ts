@@ -40,6 +40,8 @@ export function checkRoutes({ routes, fees }: Parsed, report: Report) {
       if (fee && fees)
         tell(`permits[${index}].fees`, 'takes the place of "fee"; remove one of them');
     });
+    if (route.permits.length && !route.permits.some(({ main }) => main))
+      tell('permits', 'none is marked as "main", so the page cannot name the licence');
     checkUnique(
       route.permits.map((permit) => permit.order),
       (index, order) => tell(`permits[${index}].order`, `the place ${order} is taken twice`),

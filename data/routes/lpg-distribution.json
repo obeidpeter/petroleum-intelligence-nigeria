@@ -137,6 +137,7 @@
       "authority": "NMDPRA",
       "text": "The fee schedule prices this certificate per year, with ₦20,000 for two years. It lists it apart from the Category D licence and does not say whether one applicant pays both. Confirm on the invoice.",
       "order": 3,
+      "main": true,
       "validity": "One or two years, by the fee paid",
       "apply": "https://lpgretailer.nmdpra.gov.ng/",
       "fee": {
@@ -159,6 +160,7 @@
       "authority": "NMDPRA",
       "text": "Use NMDPRA’s Category D and micro-scale portal to confirm your licence route, existing supplier licences and authorised activities. The fee covers a new licence or a renewal for an outlet that holds no more than 500 kilograms. LPG retailing without a licence is barred. The penalty can be up to ₦50,000,000, with the premises sealed.",
       "order": 4,
+      "main": true,
       "validity": "The 2025 Operations Regulations end a licence on 31 December of the year of issue unless the licence says otherwise, and ask for the renewal application at least 30 days before it expires.",
       "apply": "https://lpgretailer.nmdpra.gov.ng/",
       "fee": {
@@ -212,6 +214,7 @@
       "authority": "NMDPRA",
       "text": "An LPG filling plant has a separate approval pathway, with licences to establish, construct and operate. See the LPG refilling plant route.",
       "order": 6,
+      "optional": true,
       "apply": "https://ags.nmdpra.gov.ng/Home/",
       "cites": [
         {
@@ -229,6 +232,7 @@
       "authority": "NCDMB",
       "text": "Check Nigerian content documentation for any relevant industry contract.",
       "order": 7,
+      "optional": true,
       "cites": [
         {
           "source": "ncdmb-jqs"
@@ -241,6 +245,7 @@
       "authority": "NDPC",
       "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as customer addresses. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a gas seller counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 8,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -272,6 +277,13 @@
         }
       ]
     }
+  ],
+  "dates": [
+    "nmdpra-licence-renewal",
+    "nmdpra-remediation-fund-contribution",
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "data-protection-audit-return"
   ],
   "sources": [
     "cac",

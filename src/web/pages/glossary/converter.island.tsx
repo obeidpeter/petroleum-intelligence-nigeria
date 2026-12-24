@@ -6,13 +6,13 @@ import { SelectField, TextField } from '../../components/field/field.tsx';
 import { Notice } from '../../components/notice/notice.tsx';
 import { SourceLink, type CitedSource } from '../../components/source/source.tsx';
 import { useAddress } from '../../lib/address.ts';
-import { useAnnouncement } from '../../lib/announcement.ts';
+import { readAmount } from '../../lib/amounts.ts';
+import { pause, useAnnouncement } from '../../lib/announcement.ts';
 import {
   barrelsInTonne,
   convert,
   cubicFeetInBarrel,
   mainResults,
-  readAmount,
   units,
   unitsFor,
   type Converted,
@@ -61,7 +61,6 @@ export default function Converter({ sources, filters, ...start }: ConverterProps
     number === undefined
       ? amountRule
       : `${subject}: ${mainResults(number, unit).map(inWords).join(', or ')}.`,
-    pause,
   );
   return (
     <form
@@ -124,9 +123,6 @@ export default function Converter({ sources, filters, ...start }: ConverterProps
     </form>
   );
 }
-
-/** How long the reader has to stop before a problem is shown, or a result is read out. */
-const pause = 1000;
 
 /** The number that is written, or 1 for an empty field. */
 const numberIn = (text: string) => (text.trim() ? readAmount(text) : 1);

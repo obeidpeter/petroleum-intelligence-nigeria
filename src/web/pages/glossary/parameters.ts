@@ -1,6 +1,7 @@
 import { formatAnySize } from '../../../shared/format.ts';
+import { mostAmount, readAmount } from '../../lib/amounts.ts';
 import { oneOf, onlyOne, quote, words, type Parameter } from '../../lib/query.ts';
-import { mostAmount, readAmount, units, type UnitId } from './conversion.ts';
+import { units, type UnitId } from './conversion.ts';
 
 /** The subjects of the terms, in the order of the field. */
 export const categories = {

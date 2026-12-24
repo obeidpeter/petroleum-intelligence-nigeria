@@ -44,6 +44,15 @@ test('a link can lead to one entry of a list of dates', () => {
   for (const { attribs } of entries) assert.ok(attribs['id']);
 });
 
+test('a link can lead to one cost, and only in a table that says so', () => {
+  const tables = page.all('.cost-table').map((table) => page.all('tbody tr:has(> td)', table));
+  const withId = (rows: (typeof tables)[number]) => rows.filter(({ attribs }) => attribs['id']);
+  const linked = tables.filter((rows) => withId(rows).length > 0);
+  assert.ok(linked.length > 0 && linked.length < tables.length);
+  for (const row of linked.flat())
+    assert.equal(page.all(`a[href="#${row.attribs['id']}"]`, row).length, 1);
+});
+
 test('each file of examples stands beside its component', async () => {
   for (const folder of await readdir(join(root, 'src/web/components'))) {
     const files = await readdir(join(root, 'src/web/components', folder));

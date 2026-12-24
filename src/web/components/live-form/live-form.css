@@ -47,6 +47,17 @@
     min-width: 16rem;
   }
 }
+/* choices stand above a text, and what they lead to is one small line below them */
+.live-form-choices .live-form-fields {
+  flex-basis: 100%;
+}
+.live-form-choices .live-form-foot {
+  flex: 1 1 100%;
+  justify-content: flex-start;
+  row-gap: var(--s1);
+  margin-top: var(--s2);
+  font-size: var(--t-note);
+}
 @media (max-width: 44.999em) {
   .live-form {
     row-gap: var(--s2);

@@ -26,6 +26,23 @@ export const findFee = (
 ): FeeTable['rows'][number] | undefined =>
   fees.find((item) => item.id === table)?.rows.find((item) => item.id === row);
 
+/** The rows of a fee table that are paid together: how the id of the fee and of its charge end. */
+const endings = [
+  ['', '-processing'],
+  ['-fee', '-service-charge'],
+] as const;
+
+/** The processing or service charge that is paid with a fee, or the fee that goes with a charge. */
+export function partnerOf({ table, row }: FeeName, fees: readonly FeeTable[]): FeeName | undefined {
+  return endings
+    .flatMap(([fee, charge]) => {
+      if (row.endsWith(charge)) return row.slice(0, -charge.length) + fee;
+      return row.endsWith(fee) ? row.slice(0, row.length - fee.length) + charge : [];
+    })
+    .map((name) => ({ table, row: name }))
+    .find((name) => findFee(fees, name));
+}
+
 /**
  * What one cost of a business route comes to. Returns undefined when there is no amount: a quote, or
  * a fee whose amount depends on a condition.
@@ -74,7 +91,7 @@ export const startOptions = ({ choices = [] }: Route): Picked =>
   Object.fromEntries(choices.map(({ id, start }) => [id, start]));
 
 /** One total for each currency in the lines, naira first. A line without an amount adds nothing. */
-export function addUp(lines: readonly CostLine[]): Amount[] {
+export function addUp(lines: readonly Pick<CostLine, 'amount'>[]): Amount[] {
   const totals: Record<Currency, Amount | undefined> = { NGN: undefined, USD: undefined };
   for (const { amount } of lines) {
     if (!amount) continue;

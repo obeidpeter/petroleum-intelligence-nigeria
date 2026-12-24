@@ -43,7 +43,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -130,7 +131,8 @@
         "row": "fourth-4-8-downstream"
       },
       "note": "The schedule lists this fee for “storage tanks, BRV tanks etc.”, payable as required. It does not explain BRV, which is read here as bulk road vehicle. An integrity test authorisation, at ₦100,000 a tank, is listed for storage, vessel and pressure tanks. Ask NMDPRA which one your truck needs, and how often.",
-      "optional": true
+      "optional": true,
+      "step": "truck-approval"
     },
     {
       "id": "truck",
@@ -256,6 +258,7 @@
       "authority": "NMDPRA",
       "text": "Nobody may provide a service in the sector without this permit, and licence holders may hire only companies that have it. Working without it carries a penalty of up to ₦1,000,000, a suspension of up to one year, or both. Both NMDPRA guides name petroleum product haulage under Major. They list “Bulk Haulage” under Specialised, in the group for logistics, freight and clearing, and do not explain the difference. Ask NMDPRA to confirm which one covers your trucks. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 2,
+      "main": true,
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
@@ -380,6 +383,7 @@
       "authority": "NMDPRA",
       "text": "The Act requires a licence for the distribution of petroleum products, and describes the holder as supplying individual customers and retailers. A holder may buy products only from a wholesale supplier. The fee is charged for each litre. The documents read do not say whether a haulier that never owns the product also needs this licence, so ask NMDPRA in writing. Selling kerosene or diesel to end users from a truck is a separate licensed activity.",
       "order": 7,
+      "optional": true,
       "fee": {
         "table": "nmdpra-fees-2024",
         "row": "second-21-1-t1"
@@ -406,6 +410,7 @@
       "authority": "NDPC",
       "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as driver records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a haulier counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 8,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -444,6 +449,11 @@
     "The tank has no valid calibration chart, or the seller refuses an independent inspection.",
     "You cannot pay for a breakdown, an accident excess and a month without trips.",
     "The customer asks for product to be diverted, moved to another truck or delivered to an unlicensed site. The gazetted penalty for diversion by truck is ₦5,000,000 a truck."
+  ],
+  "dates": [
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "data-protection-audit-return"
   ],
   "sources": [
     "cac",

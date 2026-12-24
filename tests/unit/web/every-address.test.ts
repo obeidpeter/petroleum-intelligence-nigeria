@@ -85,13 +85,19 @@ test('an id that no record has gives the page for that', async () => {
 });
 
 test('every parameter is in an example, has one name, and a wrong value gets a notice', async () => {
-  for (const { id, addresses: own, examples } of pages) {
+  for (const { id, examples } of pages) {
     const names = parameters.get(id) ?? new Set();
     const used = examples.flatMap((address) => [...new URL(address, origin).searchParams.keys()]);
     assert.deepEqual([...new Set(used)].sort(), [...names].sort(), `the examples of ${id}`);
-    for (const name of names) {
+    // One module can have a list and a page for each record, which read different parameters.
+    const wrong = examples.flatMap((example) => {
+      const { pathname, searchParams } = new URL(example, origin);
       // Too long for words, and no value of any other kind.
-      const address = `${own[0]}?${name}=${'x'.repeat(300)}`;
+      return [...searchParams.keys()].map(
+        (name) => [name, `${pathname}?${name}=${'x'.repeat(300)}`] as const,
+      );
+    });
+    for (const [name, address] of new Map(wrong.map((item) => [item[1], item])).values()) {
       const notices = (await site.open(address)).all(`[data-notice-about="${name}"]`);
       assert.equal(notices.length, 1, `${address} has no AddressNotice`);
     }

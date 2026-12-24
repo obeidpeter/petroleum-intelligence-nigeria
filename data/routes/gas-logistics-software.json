@@ -113,6 +113,7 @@
       "authority": "NMDPRA",
       "text": "Hardware and software management is a listed service, but two NMDPRA guidelines of 2023 put it in different categories. The PDF guide lists it as Specialised, ₦257,500 in total on the portal. The Word edition lists it as Major, ₦27,500 in total. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals, and the PDF guide of 2023 prints higher ones. Ask NMDPRA in writing which category applies, and whether hosted software counts as this service. The PDF guide gives three working days, or longer for these two categories. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 2,
+      "main": true,
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
@@ -154,6 +155,7 @@
       "authority": "NDPC",
       "text": "The Commission’s 2024 notice counts a service provider in the oil and gas sector as of major importance if it processes personal data and keeps or has access to a filing system. The Nigeria Data Protection Act gives such a company six months to register, with a named data protection officer, and 60 days to report a change. The notice has three levels: ₦250,000 for oil and gas companies and for more than 5,000 people in six months, ₦100,000 for more than 1,000 people and ₦10,000 for more than 200. It does not say whether a software supplier to the sector counts as an oil and gas company, so ask the Commission which level applies. The lowest level renews each year. The other two register once and file a yearly audit return through a licensed compliance organisation. A new company files the first one within 15 months, and should plan for 31 March in the years after that. The return costs from ₦100,000 at the middle level and from ₦500,000 at the highest, and half as much again if it is late. The Commission can order a penalty of up to ₦10,000,000 or 2% of yearly revenue, whichever is higher.",
       "order": 3,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -208,6 +210,7 @@
       "authority": "NCDMB",
       "text": "Check each tender for Nigerian content and prequalification terms. NCDMB describes NOGIC JQS as the sole system for registering and prequalifying contractors, and has separate guidelines for information technology in the industry. The site asks for a NUPRC or NMDPRA permit, so apply after the service permit. NCDMB opens the account on request: send the letter of intent, the CAC papers and the permit to support@nogicjqs.com. NCDMB’s service level agreement says that there is no fee.",
       "order": 5,
+      "optional": true,
       "apply": "https://nogicjqs.gov.ng/",
       "fee": {
         "table": "ncdmb-sla-2026",
@@ -240,6 +243,7 @@
     "The permit turns out to be Specialised and the first contract does not cover its yearly cost.",
     "The client will not sign a data processing agreement."
   ],
+  "dates": ["data-protection-audit-return"],
   "sources": [
     "cac",
     "cac-fees",

@@ -113,6 +113,7 @@ export function findReferences(data: Parsed): References {
   for (const route of data.routes) {
     const { refer, referToAll, referToFee, cite } = from(fileOf('routes', route));
     referToAll('sources', route.sources, 'sources');
+    referToAll('calendar', route.dates, 'dates');
     route.costs.forEach(({ source, fee }, index) => {
       refer('sources', source, `costs[${index}].source`);
       referToFee(fee, `costs[${index}].fee`);

@@ -295,6 +295,7 @@ const faults: Fault[] = [
     shop((r) => (r.permits[0]!.cites[0]!.source = 'nope')),
     /permits\[0\]\.cites\[0\]\.source: unknown source/,
   ],
+  ['a date of a route', shop((r) => (r.dates = ['nope'])), /dates\[0\]: unknown event "nope"/],
   [
     'a fee table',
     shop((route) => (route.permits[0]!.fee = { table: 'nope', row: 'basic' })),
@@ -749,6 +750,11 @@ const faults: Fault[] = [
       shop((r) => (r.permits[0]!.fees = [fee, fee]))(files);
     },
     /permits\[0\]\.fees: takes the place of "fee"/,
+  ],
+  [
+    'a route without a main permit',
+    shop((r) => delete r.permits[0]!.main),
+    /permits: none is marked as "main"/,
   ],
   [
     'two permits in one place',

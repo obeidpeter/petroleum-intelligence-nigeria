@@ -5,11 +5,11 @@ import { entriesOf } from '../../lib/entries.ts';
 import { NotFound, type PageModule, type PageRequest } from '../../lib/page.ts';
 import { readQuery } from '../../lib/query.ts';
 import type { Site } from '../../lib/site.ts';
+import { usesOf } from '../../lib/uses.ts';
 import { unitNamed, units, type UnitId } from './conversion.ts';
 import { GlossaryPage, type GlossaryProps } from './glossary.tsx';
 import { categories, conversion, filters } from './parameters.ts';
 import { TermPage, type TermProps } from './term.tsx';
-import { usesOf } from './uses.ts';
 
 type Props = ({ page: 'list' } & GlossaryProps) | ({ page: 'term' } & TermProps);
 

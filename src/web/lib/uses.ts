@@ -1,8 +1,8 @@
 // Finds the pages of this site that use a term: the ones whose text has its name or its
 // abbreviation, and the ones that link to it. Its other names are for the search. They are looser,
 // and "light crude" would find the price of Bonny Light.
-import { oncePer } from '../../../shared/once.ts';
-import type { RecordOf, Site } from '../../lib/site.ts';
+import { oncePer } from '../../shared/once.ts';
+import type { RecordOf, Site } from './site.ts';
 
 type Term = RecordOf<'glossary'>;
 
@@ -130,6 +130,21 @@ export function usesOf(site: Site, term: Term): { place: Place; uses: Use[] }[] 
     return uses.length ? [{ place, uses }] : [];
   });
 }
+
+/** Every use of every term, by the site link of the page. Worked out once, when it is first asked. */
+const termsByPage = oncePer((site: Site) => {
+  const terms = new Map<string, Term[]>();
+  for (const term of site.glossary)
+    for (const { to } of usesOf(site, term).flatMap(({ uses }) => uses)) {
+      const found = terms.get(to);
+      if (found) found.push(term);
+      else terms.set(to, [term]);
+    }
+  return terms;
+});
+
+/** The terms that a page uses, in the order of the glossary: termsOn(site, 'guide/pia-overview'). */
+export const termsOn = (site: Site, to: string): readonly Term[] => termsByPage(site).get(to) ?? [];
 
 const isLetter = (sign: string | undefined) => sign !== undefined && /[\p{L}\p{N}]/u.test(sign);
 

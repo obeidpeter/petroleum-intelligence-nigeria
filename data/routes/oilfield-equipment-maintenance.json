@@ -108,7 +108,11 @@
           "source": "nmdpra-service",
           "locator": "3.2.2 and Table 3-2"
         }
-      ]
+      ],
+      "fee": {
+        "table": "cac-fees-2025",
+        "row": "company-4-small"
+      }
     },
     {
       "id": "upstream-service-permit",
@@ -116,6 +120,7 @@
       "authority": "NUPRC",
       "text": "Mechanical and electrical maintenance is in job group 7 of the Major category and needs a COREN certificate. Facility maintenance and heavy equipment, including LP and HP pumps, are Specialised and need more certificates. The fees shown are for Major and Specialised, before the service charge. The guide prints a lower total than the portal, so confirm the invoice.",
       "order": 2,
+      "main": true,
       "validity": "One year. The permit expires on the anniversary of its issue date.",
       "apply": "https://ogisp.nuprc.gov.ng/",
       "fees": [
@@ -145,6 +150,7 @@
       "authority": "NMDPRA",
       "text": "Mechanical and electrical installation and maintenance is in the Major category. Working without the permit can bring a penalty of up to ₦1,000,000 and a suspension from the sector for up to one year. The PDF guide puts equipment refurbishment in Specialised, and the Word edition does the same for pumps, compressors and turbines. The fees shown are for Major and Specialised, before the service charge. The 2024 Fees Regulations set the same totals as the portal. The PDF guide of 2023 prints higher ones. Leave this permit out if all the work is upstream. Fees are not refunded, and the PDF guide says that a payment stays valid for only three months, so have every paper ready before you pay.",
       "order": 3,
+      "main": true,
       "validity": "One year. The permit expires on the anniversary of its issue date. The 2025 Operations Regulations ask for the renewal application at least 30 days before that. The 2023 guide opens renewals only four weeks before, so ask NMDPRA for the date early.",
       "apply": "https://mdogisp.nmdpra.gov.ng/",
       "fees": [
@@ -178,7 +184,8 @@
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Second Schedule, Table 19, page B879"
         }
-      ]
+      ],
+      "optional": true
     },
     {
       "id": "nogic-jqs",
@@ -237,6 +244,7 @@
       "authority": "NDPC",
       "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a service company counts as a trader or artisan, or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 6,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -269,6 +277,7 @@
       ]
     }
   ],
+  "dates": ["data-protection-audit-return"],
   "sources": [
     "cac",
     "nuprc-service",

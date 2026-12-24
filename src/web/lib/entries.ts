@@ -183,6 +183,8 @@ const records: Record<PageName, (site: Site) => SearchEntry[]> = {
         name: row.item,
         aliases: [],
         to: `fees/${id}`,
+        // The table is long, so the page shows only the rows with this name.
+        query: { q: row.item },
         text: `${row.printed}. ${row.group}.`,
         more: [title, authority],
       })),

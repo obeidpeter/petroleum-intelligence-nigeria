@@ -19,6 +19,7 @@
   font-weight: 600;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .steps-authority,
 .steps-note {
@@ -28,6 +29,9 @@
 .steps-authority,
 .steps-note {
   color: var(--ink-2);
+}
+.steps-text > p + p {
+  margin-top: var(--s2);
 }
 .steps-text,
 .steps-note {

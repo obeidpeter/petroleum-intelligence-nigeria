@@ -6,7 +6,7 @@ import { PageTop } from '../../components/page-top/page-top.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { SourceList, type ListedSource } from '../../components/source/source.tsx';
 import { recordLabels } from '../../lib/labels.ts';
-import type { usesOf } from './uses.ts';
+import type { usesOf } from '../../lib/uses.ts';
 
 export interface TermProps {
   term: string;

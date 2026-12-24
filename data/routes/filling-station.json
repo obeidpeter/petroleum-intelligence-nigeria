@@ -22,7 +22,8 @@
       "fee": {
         "table": "cac-fees-2025",
         "row": "company-1-small"
-      }
+      },
+      "step": "company-registration"
     },
     {
       "id": "incorporation",
@@ -72,7 +73,8 @@
         "row": "fourth-4-5-downstream"
       },
       "optional": true,
-      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate."
+      "note": "The Act asks for the plan with the application, and the schedule charges the fee as required. NMDPRA may leave some licence holders out, so ask whether you need it. The consultant’s fee is separate.",
+      "step": "licence-to-construct"
     },
     {
       "id": "tank-calibration",
@@ -104,7 +106,8 @@
         "quantity": 1
       },
       "optional": true,
-      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it."
+      "note": "For one facility. The schedule charges it “as per requirement”. Ask NMDPRA whether your outlet needs it.",
+      "step": "safety-clearance"
     },
     {
       "id": "lto",
@@ -286,6 +289,7 @@
       "authority": "NMDPRA",
       "text": "The first licence for the site. It does not allow building or sales. The Act gives NMDPRA 90 days from the application to decide. Applications go through ROMS, which needs an account.",
       "order": 4,
+      "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Revalidation costs ₦25,000. Ask what applies if the licence ends before the building work starts.",
       "apply": "https://roms.nmdpra.gov.ng/",
       "fee": {
@@ -316,6 +320,7 @@
       "authority": "NMDPRA",
       "text": "Needed before building starts. It does not allow sales. Building without it carries a penalty of ₦10,000,000 or loss of the facility. The Act requires the application to include a plan for closing the outlet and clearing the site, called a decommissioning and abandonment plan. The fee schedule lists ₦200,000 for the plan, charged as required, and the penalty for not submitting one is ₦2,500,000. NMDPRA may leave some licence holders out of this rule, so ask whether it applies to your outlet.",
       "order": 5,
+      "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. Ask what applies if the building work runs into a new year.",
       "apply": "https://roms.nmdpra.gov.ng/",
       "fee": {
@@ -411,6 +416,7 @@
       "authority": "NMDPRA",
       "text": "Needed before the first sale, and it has to be on display. The fee is ₦100,000 for the first 20,000 litres of storage and ₦50,000 for each further 20,000 litres or part of it. On renewal the further steps cost ₦5,000 each. The Act uses one name, petroleum product retail licence, for the right to establish, build and run an outlet.",
       "order": 9,
+      "main": true,
       "validity": "The regulations end a licence on 31 December of the year of issue, unless the licence says otherwise. They ask for the renewal application at least 30 days before the end date, and penalise renewal after 31 March.",
       "apply": "https://roms.nmdpra.gov.ng/",
       "fees": [
@@ -471,6 +477,7 @@
       "authority": "NDPC",
       "text": "The Commission’s 2024 notice counts an organisation or service provider in the oil and gas sector as of major importance if it processes personal data and keeps a filing system, such as staff records and customer accounts. It leaves out traders and artisans of any size who do not pass personal data on to others as a trade or business, and traders with fewer than 15 employees. It does not say whether a filling station counts as a trader or as an oil and gas company. The Nigeria Data Protection Act gives organisations of major importance six months to register. The notice has three levels, from ₦10,000 to ₦250,000, and names oil and gas companies at the highest. The two higher levels also file a yearly audit return with its own fee. Ask the Commission whether you have to register, and at which level.",
       "order": 11,
+      "optional": true,
       "validity": "One year at the lowest level. The two higher levels register once.",
       "apply": "https://services.ndpc.gov.ng/",
       "fees": [
@@ -509,6 +516,14 @@
     "No licensed supplier will put the price basis, smallest load and delivery time in writing.",
     "You are buying an existing outlet and the seller’s licence, tank calibration and tax records do not match. Transfer needs NMDPRA’s consent, and the fee is ₦500,000 or 5% of the value of the deal, whichever is higher.",
     "You cannot pay for a second truckload before the first is sold and the money is in the bank."
+  ],
+  "dates": [
+    "nmdpra-licence-renewal",
+    "nmdpra-remediation-fund-contribution",
+    "spill-contingency-plan",
+    "nmdpra-separate-accounts-report",
+    "nmdpra-decommissioning-fund-contribution",
+    "data-protection-audit-return"
   ],
   "sources": [
     "cac",
