@@ -94,6 +94,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Glossary                                                            | `intents/glossary/`                                           | 30       |
 | Business routes: any other sentence that has the words              | `intents/wording/`                                            | 25       |
 | Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |
+| Questions in everyday words, only when nobody else has an answer    | `intents/checks/`                                             | 1        |
 | Every form of time: quarters, years, spans, "last three months"     | `taggers/periods/`                                            |          |
 | Words that ask for a calculation, other units, greetings            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
@@ -116,6 +117,8 @@ Four rules settle the cases where two modules want the same question. A new inte
 - **A word that was only found in a record comes after one that was understood.** A list of the map with a condition such as "whose record names LPG" is `likely`. Without a kind of facility there is no list: "how many blocks are in Bayelsa" does not ask for a power station near some block.
 - **"This site does not have that" comes last.** A subject is missing only when no intent has an answer for all of the question. "How much is a fuel tanker" has the words of a fuel price, and it is a cost of a business route. This is safe because an answer that leaves a word out is stopped, and the refusal comes next.
 - **Common words name nothing.** "Oil", "gas" and "licence" stand in every text, so they do not tell which one is meant. `telling` in `intents/passages.ts` is the limit.
+
+**One that waits.** `intents/checks/` has the same kind of table as `known/`, and `speaksLast`. `arbitrate()` asks it only when no other intent has an answer, so a new row there takes nothing away from the others. When it has nothing either, the refusal of the others stands.
 
 ### Agreed between modules
 
@@ -321,6 +324,12 @@ The folder reads in three steps. `line.ts` writes the question as a line of item
 
 What no rule reads is left to the word accounting, which stops every figure at an unused word of time. So a phrase that is missing leads to a refusal and not to a wrong month. "By June" is left to it on purpose: it can mean until June or in June.
 
+### Crude oil before 2024
+
+NUPRC's own monthly figures begin in January 2024 here, and those of the Central Bank in January 2021. `taggers/older.ts` puts the older series in place of the newer one when a question about crude oil asks for a time before 2024, or for the lowest or highest month of all and that month is in the older series. The line on how the question was read says so. It is not done when the question names the publisher, asks for condensate as well, or counts months beyond a limit: the two series do not measure exactly the same.
+
+`respond/earlier.ts` adds "Not counted" as the first block of an answer whose question starts before the figures do: "lowest gas production since 2015" is answered from 2021 on, and the reply says which months it knows nothing about.
+
 ## Word accounting
 
 Every word of every sentence is treated alike. It is harmless only in one of these cases:
@@ -345,6 +354,17 @@ Every other word stops the reply. Few words are free anywhere, such as "the" and
 ### What the site has about a name
 
 A refusal can still help. When a question names one or two places, businesses, terms or dates of the calendar, `account/on-record.ts` puts what the site has about them below the refusal: "No exact answer was found, but the site has this about Kano". The kind stays `not_covered`, and `query` stays empty. A term is left out when the question is about a figure, because its definition would say nothing about it.
+
+### Pages with the words of the question
+
+`nearby()` in `account/nearby.ts` ends a refusal with up to three pages under "Pages here with words of your question". It compares the words of the question with the names and texts of the glossary, the guides, the calendar, the business routes, the map records and the tables. A rare word weighs more than a common one, and a name more than a word in the middle of a text. The best sentence stands beside the name of the page.
+
+- **It is no answer**, and the heading says so. The kind stays `not_covered`, and `query` stays empty.
+- **Beside a question for a figure, a sentence with a number is left out**, because the visitor would take that number for the answer. The name of the page and its link stay.
+- **Nothing is shown for another country, for goods on sale, or when only a small part of the question is found.**
+- The texts are prepared at the first refusal and not at the start of the worker.
+
+`nearby.test.ts` has examples. Of 73 refused practice questions whose answer is on the site and that got such a list, 43 had the right page in it.
 
 ### The closest texts
 
@@ -572,7 +592,7 @@ When an answer is wrong, look for the rule that is missing, not for the question
 
 ## Everyday sentences
 
-Many people ask in words that no record has: "how much petrol do we burn every day", "the regulator is silent about my application". There are five places for them. Take the first one that fits.
+Many people ask in words that no record has: "how much petrol do we burn every day", "the regulator is silent about my application". These are the places for them. Take the first one that fits.
 
 | Place                     | For                                                                               | Example                                              |
 | ------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -580,6 +600,7 @@ Many people ask in words that no record has: "how much petrol do we burn every d
 | `lexicon/rewordings.ts`   | A sentence that asks for exactly the same as another one                          | "gas that left the country" becomes "gas exports"    |
 | `intents/known/table.ts`  | A question that one sentence of the site answers, though it has none of its words | "Can I start to build while I wait for the licence?" |
 | `intents/known/duties.ts` | The same for what the law asks of a company, a station or a community             | "Can my son, who is 16, help out at the forecourt?"  |
+| `intents/checks/table.ts` | The same for what people check before they act. It is asked after all others      | "Is bunkering a crime?"                              |
 | `intents/about/table.ts`  | The same for the site itself                                                      | "How should I reference your oil production table?"  |
 | `intents/worked/rates.ts` | A fee that follows from a size, a sum or a number of years in the question        | "Renewal for a station with 100,000 litres"          |
 
@@ -646,17 +667,17 @@ Measured with Node 22 on the build machine while other programs kept it busy, fo
 
 | Data                  | Preparing   | Golden questions, median | Slowest 5% from | Slowest | Hostile, median | Hostile, slowest |
 | --------------------- | ----------- | ------------------------ | --------------- | ------- | --------------- | ---------------- |
-| Today's records       | 19 to 44 ms | 2.0 ms                   | 4 ms            | 14 ms   | 9 ms            | 39 ms            |
+| Today's records       | 21 to 37 ms | 2.1 ms                   | 4.4 ms          | 14 ms   | 9 ms            | 13 ms            |
 | The large made-up set | 9 to 20 ms  | 1.4 ms                   | 2.7 ms          | 12 ms   | 5 ms            | 41 ms            |
 
-The aim is 5 ms for every question after the first. 11 to 18 of the 894 take longer. Some get a question back, and every option it offers is asked before it is shown. Others have two questions in one, and each is read on its own. The rest search the texts. At most six more questions and three ways to cut a message in two are tried, so that a long message cannot take long. Every intent gives its score for every question, so a new one costs a little everywhere.
+The aim is 5 ms for every question after the first. 25 of the 894 take longer. Some get a question back, and every option it offers is asked before it is shown. Others have two questions in one, and each is read on its own. The rest search the texts. At most six more questions and three ways to cut a message in two are tried, so that a long message cannot take long. Every intent gives its score for every question, so a new one costs a little everywhere.
 
-In a new process, preparing today's records takes 28 to 40 ms on the clock, and the aim is 40 ms. It happens once, when the worker starts, so no page and no question waits for it. The first question then takes 70 to 80 ms, the next ones 5 to 20 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. So `mayMatch()` in `lexicon/anchors.ts` looks first for the words that a pattern cannot do without, and only about half of the patterns are compiled for one question. Put a cheap test before a large pattern. The first question that needs a written text takes about 70 ms, because every text is read then. A question about a figure does not need one.
+In a new process, preparing today's records takes 28 to 40 ms on the clock, and the aim is 40 ms. It happens once, when the worker starts, so no page and no question waits for it. The first question then takes 70 to 80 ms, the next ones 5 to 20 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. So `mayMatch()` in `lexicon/anchors.ts` looks first for the words that a pattern cannot do without, and only about half of the patterns are compiled for one question. Put a cheap test before a large pattern. The first question that needs a written text takes about 70 ms, because every text is read then. A question about a figure does not need one. The first refusal prepares the texts for [its list of pages](#pages-with-the-words-of-the-question) and takes about 60 ms, once.
 
 Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
 
-**The code is much larger than it was meant to be.** The aim was 300 KB. It has 646 KB in the form of the worker, and 263 KB when compressed. The 34 folders of the modules have 2 to 41 KB each, 405 KB together, and what they share has 241 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
+**The code is much larger than it was meant to be.** The aim was 300 KB. It has 675 KB in the form of the worker, and 274 KB when compressed. The 35 folders of the modules have 2 to 42 KB each, 420 KB together, and what they share has 255 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
 The worker shortens the names inside of functions (`minify` with `keepNames` in `scripts/lib/bundle.ts`). The names of the functions themselves stay in the error logs. Without this the assistant would have 831 KB.
 
-`size.test.ts` stops a little above what is reached: 660 KB for the whole, 21 KB for the folder of a module, and 43 KB for `intents/known/`, which has the tables of questions and grows by about 350 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `intents/known/table.ts` and `lexicon/rewordings.ts` are the largest single files, with 23 and 19 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.
+`size.test.ts` stops a little above what is reached: 680 KB for the whole, 21 KB for the folder of a module, and 43 KB for `intents/known/`, which has the tables of questions and grows by about 350 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `lexicon/rewordings.ts` and `intents/known/table.ts` are the largest single files, with 26 and 23 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.

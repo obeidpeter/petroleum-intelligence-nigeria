@@ -39,6 +39,9 @@ const people = oneOf(
   'union association member reader listener viewer audience nephew niece work school university',
   'college office newsroom library church mosque club board committee',
 );
+/** What people are: "journalist here". */
+const trades =
+  '(journalist|reporter|researcher|analyst|consultant|trader|investor|banker|lawyer|engineer|economist|activist|blogger|writer|mechanic|driver)';
 /** What somebody does with an answer. The word after it says whether it is a remark. */
 const doing = 'needs?|needed|wants?|wanted|works?|\\w+ing';
 const hurry = '(urgent|urgently|hurry|asap|fast)';
@@ -53,6 +56,9 @@ const whole = [
   new RegExp(
     `^(\\w+ ){0,3}(one|question|check|request|favou?r) (for|from) (my|our|an?) (\\w+ ){0,2}(${things}|${people})\\b`,
   ),
+  // "Journalist here, on deadline"
+  new RegExp(`^(an? |your )?(\\w+ ){0,2}(${people}|${trades}) here$`),
+  /^(i am |we are |am )?on (an? |the )?(\w+ )?deadline$/,
   /^(sorry|apologies) (to|for) (bother|disturb|trouble)(ing)?( you)?( again)?$/,
 ];
 /** A greeting says nothing either, but it is no remark on its own. */
@@ -145,7 +151,7 @@ function areOrdinary(
 ): boolean {
   const isChoice = choosing.test(wordsIn(tokens));
   const isListed = (text: string) =>
-    new RegExp(`^(${things}|${people}|needs?|needed|wants?|${hurry})$`).test(text);
+    new RegExp(`^(${things}|${people}|${trades}|needs?|needed|wants?|${hurry})$`).test(text);
   return tokens.every(({ index, text, number, candidates, capitalised }, at) => {
     if (number !== undefined) return counted.test(tokens[at + 1]?.text ?? '');
     if (candidates || limiting.test(text)) return false;

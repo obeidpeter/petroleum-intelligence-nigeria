@@ -150,3 +150,67 @@ test('one block of the licensing round has a place and a contract', () => {
     How much is the Category D fee for a gas shop that keeps 300 kg => answer: ₦20,000 | ~within the limit
   `);
 });
+
+test('what somebody says before the question is no part of it', () => {
+  checkSame(`
+    journalist here, on deadline. how much gas was flared in 2025 = how much gas was flared in 2025
+    now that Dangote is running, what share of our petrol still comes from abroad? = what share of petrol is imported
+    Since 2021, which year was the worst for gas production? I only need the year = which year had the lowest gas production since 2021
+  `);
+  checkReplies(`
+    now that Dangote is running, how much petrol does Dangote sell? => not_covered
+    trader here. how much gas was flared by Shell in 2025 => not_covered
+  `);
+});
+
+test('the best and the worst time, and the lowest that a figure has gone', () => {
+  checkSame(`
+    which year was the worst for our crude oil production = which year had the lowest crude oil production
+    which month was the best for gas production in 2025 = which month had the highest gas production in 2025
+    what is the lowest price our bonny light has dropped to since 2006 = lowest bonny light price since 2006
+    what is the highest our gas production has reached since 2022 = highest gas production since 2022
+    gas exports crashed in one month in 2025 and then jumped back. which month was it and how bad? = which month had the lowest gas exports in 2025
+    average price of a barrel of Nigerian crude in 2025, and is 2026 looking better? = average price of bonny light in 2025 and 2026
+    is oil output for 2025 higher than for 2024? by how much = is oil output for 2025 higher than for 2024
+    has gas flaring come down since 2021? compare it with 2025 = has gas flaring come down from 2021 to 2025
+  `);
+  // Whether much flaring is good or bad is not for the assistant to say.
+  checkReplies(`
+    which year was the best for gas flaring => clarify|not_covered
+    has gas flaring come down since 2021 and in 2025 => not_covered|clarify
+  `);
+});
+
+test('gas by who gets it, and by where it comes from', () => {
+  checkSame(`
+    which gets more gas, power plants or industry = which is higher, gas to power or gas to industry
+    do power stations get more gas than factories? = which is higher, gas to power or gas to industry
+    between power plants, factories and commercial businesses, who gets the most gas every day = gas to power, gas to industry and gas to commercial
+    For 2025, which gas plenty pass: the one wey dey come out with crude oil or the one from gas-only wells? = For 2025, which is more, associated gas or non-associated gas
+    was less than 8% of the gas flared in August 2026 = was gas flared as a share of gross gas less than 8 percent in August 2026
+  `);
+});
+
+test('fuel, rigs, licences and fees in everyday words', () => {
+  checkSame(`
+    how many litres of jet fuel are used in nigeria daily = aviation fuel consumption
+    If petrol stops coming in today, how many days would what the country has in store last? = how many days of petrol are in stock
+    How much cooking gas does Nigeria get in a day and how much of that is imported? = how much cooking gas is supplied a day and how much is imported
+    How many rigs dey drill for Naija now, and e better pass last year? = how many active rigs now, and is it more than last year
+    how many oil licences and leases will run out in 2027? = how many licences and leases expire in 2027
+    cost to register a company at CAC with 10 million naira share capital, for oil servicing = how much is cac registration for 10 million share capital
+  `);
+});
+
+test('what a question names beside its subject', () => {
+  checkReplies(`
+    which of the small modular refineries are actually working at the moment => answer: of the 6 refineries
+    What plants are in Kogi State? I am from Lokoja and want to know what is around us => answer: in Kogi
+    when will they announce who won the blocks in the 2026 licensing round? => answer: No winners yet
+    I want to start a small workshop that repairs pumps for oil companies. What should I budget? => answer: to start
+    how much is the workshop for an equipment maintenance business => answer: shared workshop
+    we may file the estimated tax return five days after the deadline. what will the penalty be? => answer: ~₦18,000,000 | ~28 February 2027
+    For the lubricants licence, what is the difference between class E-D1 and E-D4? => answer: does not say what separates
+    How much does class E-D1 cost for lubricants => answer: ₦250,000
+  `);
+});

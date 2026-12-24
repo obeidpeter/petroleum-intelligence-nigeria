@@ -55,7 +55,11 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
 
   const kinds = new Set(names.L.flatMap(({ value }) => value.ids));
   if (has('fpsos?|fsos?')) kinds.add('terminal');
-  if (has('modular')) kinds.add('refinery');
+  if (has('modular')) {
+    kinds.add('refinery');
+    // Every modular refinery is a small one, and only some records say so.
+    take('small|smaller|mini|little');
+  }
   const isAnyKind = take(anyFacility);
   const isMap = take('map~');
 
@@ -78,7 +82,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
     said.push(`${isOutside ? 'outside' : 'in'} ${listOf(own, 'or')}`);
   }
   const towns = places.filter(isTown).map(({ id }) => placesOf([id], ctx));
-  if (towns[0]) tests.push(inTowns([...new Set(towns)]));
+  const isInTown = towns[0] ? inTowns([...new Set(towns)]) : undefined;
   const isSea = take('offshore|at sea');
   if (isSea !== take('onshore|on land')) {
     tests.push(({ offshore }) => offshore === isSea);
@@ -128,10 +132,13 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
       }
     reader.add(indexesOf(tokens));
   }
-  const named = [...towns, ...(loose[0] ? [`“${loose.join(' ')}”`] : [])];
+  const wide = base.filter((asset) => tests.every((test) => test(asset)));
+  const close = isInTown ? wide.filter(isInTown) : wide;
+  // "What is in Kogi? I am from Lokoja": without a record that names the town, those of the state.
+  const isWide = !close[0] && areas.length > 0 && !loose[0];
+  const scope = isWide ? wide : close;
+  const named = [...(isWide ? [] : towns), ...(loose[0] ? [`“${loose.join(' ')}”`] : [])];
   if (named[0]) said.push(`whose record names ${listOf(named)}`);
-
-  const scope = base.filter((asset) => tests.every((test) => test(asset)));
   // Without a facility, a word that stands in a record is chance: "how many blocks are in Bayelsa".
   // And "what does NNPC do" does not ask what NNPC runs.
   const isFacility = kinds.size || isAnyKind || has('o[mp]l \\d+');

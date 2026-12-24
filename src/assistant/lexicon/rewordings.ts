@@ -52,6 +52,17 @@ const left = '(is |are )?(remain|remains|remaining|left|for ground|on ground|ava
 /** The people who buy gas at home. */
 const buyers = '(market|customers?|buyers?|users?|consumers?)';
 const inCountry = '(here|at home|locally|ourselves|(in|inside|within) (nigeria|the country))';
+/** Who gets the gas that stays at home: three figures. */
+const ofPower = '(the )?(power|electricity)( plants?| stations?| sector| companies| generation)?';
+const ofIndustry =
+  '(the )?(industry|industries|factories|manufacturers|industrial)( users?| buyers?| customers?)?';
+const ofCommerce = '(the )?(commercial|commerce)( users?| buyers?| customers?| businesses)?';
+const oneUser = `(${ofPower}|${ofIndustry}|${ofCommerce})`;
+const allUsers = `(between |among |of )?${oneUser}(,| and| or) ${oneUser},?( and| or) ${oneUser}`;
+const taking = '(gets?|takes?|uses?|receives?|got|took|is getting)';
+const mostGas =
+  '(the )?(more|most|(biggest|largest) share of( the)?) (of the )?gas( (every|each|a|per) day| daily| everyday)?';
+
 /** "Going up", as people say it of a figure. */
 const risingOr = (more: string) =>
   `(is|are|was|were) ${doing}(producing|pumping|making) ${more} (+oil|crude oil|crude|gas)( now| today| these days| lately)?(?=[,.]|$)`;
@@ -70,13 +81,22 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
   [
     '',
-    `(?<=\\b(${changedBy}|higher|lower|more|less|better|worse|above|below|than)\\b.*)(and |if so,? )by how (much|many)$`,
+    `(?<=\\b(${changedBy}|higher|lower|more|less|better|worse|above|below|than)\\b.*)(and |if so,? )?by how (much|many)( (is it|was it|exactly|please))?$`,
   ],
   // Behind "what do I need" it is a question of its own.
   [
     '',
     '(?<!\\b(what|which|who|where|when|how)\\b.*)(and )?how much (is |be )?(it|e|them|they)( is| be)?$',
   ],
+
+  // What somebody says before the question
+  [
+    '',
+    '^now that (the )?(\\w+ ){1,3}(is|are|has|have) (been |is )?(running|working|open|opened|started|producing|on stream|fixed|back|reopened),(?= (how|what|which|is|are|does|do) )',
+    'i (only|just) (need|want) the (year|month|figure|number|average)( and (the |its )?(daily |monthly )?(average|figure|number|level))?$',
+    '(?<=\\b(new|changed|change|updated?)\\b.*(site|page|website|here).*)since (yesterday|this morning|last week|last month|my last visit|i (last )?(came|visited|looked)( here)?)$',
+  ],
+  ['', '(?<=\\b(what|which|how much|how many)\\b.*)still(?= (come|comes|coming|imported|from)\\b)'],
 
   // Words around the question. What somebody said is asked as a claim.
   [
@@ -185,6 +205,10 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   ],
 
   // The price of a barrel
+  [
+    'price of $1',
+    'price (of|for) (a|one|1|the|each|every) barrel of (our |the |nigerian |nigerias )*(+crude oil|crude|oil|bonny light)',
+  ],
   [
     'what was the oil price',
     '(what|how much) (was|is|did|does) (a|one|the|our|1) barrel( of (nigerian |our )?(crude oil|crude|oil|bonny light))? (selling|going|trading|sell|sold|costing|cost|go|fetch|fetching)( for| at)?',
@@ -447,6 +471,123 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
   [
     '$1 litres filling station',
     '(+\\d+) (litres?|l) (petrol|fuel|diesel) (filling )?(station|outlet)',
+  ],
+
+  // The best and the worst
+  [
+    'which is more',
+    '((is|na) )?which (one |gas |of them )?(is )?(plenty|more|bigger|higher|large) pass( for nigeria)?',
+  ],
+  [
+    'which $1 had the $2 $3',
+    '(which|what) (+year|month) (is |was |be |has been )(the |our )*(+highest|lowest) (year |month |one )?(for|in|of) (the |our |nigerias? )*(+(crude oil|crude|oil|gas|condensate|petrol|diesel)( production| exports| sales| supply| flaring)?)(?= in | since | from | between |[,.]|$)',
+  ],
+  [
+    'which $1 had the lowest $2',
+    '(which|what) (+year|month) (is |was |be |has been )(the |our )*(worst|poorest|weakest) (year |month |one )?(for|in|of) (the |our |nigerias? )*(+(crude oil|crude|oil|gas|condensate) production)',
+  ],
+  [
+    'which $1 had the highest $2',
+    '(which|what) (+year|month) (is |was |be |has been )(the |our )*(best|strongest) (year |month |one )?(for|in|of) (the |our |nigerias? )*(+(crude oil|crude|oil|gas|condensate) production)',
+  ],
+  [
+    'which month had the lowest $1 in $2',
+    '((someone|somebody|they|people|he|she|i) (told me|heard|read|said|say) )?(that )?(our |the |nigerias? )*(+(gas|crude oil|crude|oil|petrol|diesel|lpg|condensate) (exports?|sales|production|supply|imports?)) (crashed|collapsed|plunged|fell|dropped|sank|went down) (badly |sharply |a lot )?in one month (in|of|during) (+20\\d\\d)( and [^.,]+)?[.,] (and )?(which|what) month (was|is) (it|that)( and how (bad|low|much|far)( was it)?)?',
+  ],
+  [
+    '$1 $3 $2',
+    '(the )?(+highest|lowest) (+price) (that )?(the |our |nigerias? )*(+bonny light|crude oil|crude|oil) (has |have |had )?(ever )?(dropped|fallen|gone|risen|climbed|been|reached|reach|hit|got|fell|rose|went)( down| up)?( to| at)?(?= in | since | from | between |[,.]|$)',
+  ],
+  [
+    '$1 $2',
+    '(the )?(+highest|lowest) (level |point |figure )?(that )?(the |our |nigerias? )*(+(crude oil|crude|oil|gas|petrol|diesel) (production|exports|sales|supply|imports)|gas flaring|petrol consumption) (has |have |had )?(ever )?(dropped|fallen|gone|risen|climbed|been|reached|reach|hit|got|fell|rose|went)( down| up)?( to| at)?(?= in | since | from | between |[,.]|$)',
+  ],
+  [
+    'in $1 and $2',
+    '(in |for )?(+20\\d\\d),? and (is|was|has|how about|what about) (+20\\d\\d) (been |is )?((looking|doing|going|any) )*(better|worse|higher|lower|up|down)( so far| now| than (that|it))?$',
+  ],
+
+  // Rigs at work
+  [
+    'how many active rigs $1',
+    'how many rigs (is |are |do |we )*(drill|drilling|working|running|at work|busy)( for (nigeria|the country))?( (+now|today|currently|right now))?',
+  ],
+  [
+    'and is it more than $1',
+    'and (is )?(it|e|that) (is )?(better|more|higher|plenty) (pass|than) (+last (year|month))',
+  ],
+
+  // Licences by the year in which they end
+  [
+    'how many licences and leases expire $1',
+    'how many (oil |gas |petroleum |oil and gas )?(licen[cs]es and leases|licen[cs]es or leases|leases and licen[cs]es|licen[cs]es|leases) (will |are going to |are due to |is |are |do |to )*(run out|running out|ends?|expiring|lapse|finish|end) (+(in|by|during|before) 20\\d\\d)',
+  ],
+
+  // Who gets the gas
+  ...(
+    [
+      ['gas to power or gas to industry', ofPower, ofIndustry],
+      ['gas to power or gas to commercial', ofPower, ofCommerce],
+      ['gas to industry or gas to commercial', ofIndustry, ofCommerce],
+    ] as const
+  ).map(
+    ([both, one, other]) =>
+      [
+        `which is higher, ${both}`,
+        `(which|who) ${taking} more gas[,.]? ${one} (or|and) ${other}`,
+        `(does|do|did) ${one} (get|take|use|receive|have) more gas than ${other}`,
+      ] as const,
+  ),
+  [
+    'gas to power and gas to industry and gas to commercial',
+    `${allUsers}[,.]? (which( one)?|who) ${taking} ${mostGas}`,
+    `(which( one)?|who) ${taking} ${mostGas}[,.]? ${allUsers}`,
+    `how much gas (goes|is going|went|is sold|is supplied|is delivered) to ${allUsers}`,
+  ],
+  [
+    'associated gas',
+    '(the )?(one |gas )(wey |that |which )?(is |do |does )?(come|comes|coming|came|produced) (out )?(together |along )?with (the )?(crude oil|crude|oil)',
+  ],
+  [
+    'non-associated gas',
+    '(the )?(one |gas )(wey |that |which )?(is |do |does )?(come |comes |coming |came |produced )?(out )?from (the )?gas[ -]?(only )?(wells?|fields?|reservoirs?)( alone| only)?',
+  ],
+  ...(
+    [
+      ['gas flared', '(flared|burnt|burned)'],
+      ['gas exports', '(exported|sold abroad)'],
+    ] as const
+  ).map(
+    ([to, verb]) =>
+      [
+        `was ${to} as a share of gross gas $1 $2`,
+        `(was|were|is|are|did) (+(more|less) than|over|under|above|below|at least|at most) (+[\\d.]+ percent) of (the |all |our )*gas (production )?(that )?(was |is )?${verb}`,
+      ] as const,
+  ),
+
+  // Fuel, asked for by what people do with it
+  [
+    '$1 consumption',
+    `how (many|much) (litres? of |litres? )?(the )?(+petrol|diesel|aviation fuel|jet fuel) (is |are |was |were |be )+${using}( in nigeria| nationwide)?( (per|a|each|every) day| daily| everyday)?`,
+  ],
+  [
+    'how many days of $1 are in stock',
+    'if (the )?(+petrol|diesel|aviation fuel|jet fuel|lpg|cooking gas) (imports? |supply |supplies )?(stops?|stopped|ends?|is cut off) (coming( in)?|arriving|entering)?( today| now| tomorrow)?,? (how many days|how long|for how long) (would|will|could|can|does|do) .*last',
+  ],
+  [
+    'how much $1 is supplied a day',
+    `how much (+petrol|diesel|aviation fuel|jet fuel|lpg|cooking gas) (does|do|did|is) ${nation} (get|receive|gets|getting)( in)? (a|per|each|every|one) day`,
+  ],
+  ['and how much is imported', 'and how much of (that|it|this) (is|was) imported'],
+
+  [
+    'how much is cac registration for $1 share capital',
+    '((what|how much) (is|was) )?(the )?(cost|fee|price|charge) (to|of|for) (cac registration|register(ing)? (a |my |our )?(new )?(limited )?company)( (at|with|by) (the )?cac)? (with|for|at) (an? )?(+[\\d.]+( million)?)( naira)? (of )?(share )?capital(,? for (an? )?(\\w+ ){0,3}(servicing|services?|business|company|trading|supply|firm))?',
+  ],
+
+  [
+    'from $1 to $2',
+    'since (+20\\d\\d),?\\.? (and )?(compared?|versus|against)( it| that| this| them)?( with| to| against)? (+20\\d\\d)( for (me|us))?',
   ],
 
   // Parts

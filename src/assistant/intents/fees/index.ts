@@ -120,6 +120,9 @@ function officialFees(biz: Business): Plan | undefined {
   const isShare = size?.unit === 'share capital';
   // These ask for what a route needs to start, and not for a fee.
   if (has(q, '(?<!share )capital|estimates?|budget|startup|breakdown|quotes?')) return undefined;
+  // "The difference between class E-D1 and E-D4" is what each is for, and the fees do not say it.
+  if (has(q, 'differences?|differs?|separates?') && !has(q, `${moneyWords}|how much`))
+    return undefined;
   if (!wanted.length && !isShare && (route ? !isLicence && !authorities.length : !stage.length))
     return undefined;
 
@@ -593,7 +596,15 @@ function wholeOrPart(biz: Business, route: Route): Plan | undefined {
     ) ?? [];
   const claimed = wordsLike(q, capitalWords);
   const rest = new Map(tellingIn(biz.rest(claimed), q));
-  const wanted = [...rest.values(), ...conceptsIn(thing ?? '')];
+  // "I want to start a workshop that repairs pumps. What should I budget?": the first sentence says
+  // which business it is, and the second one asks for the whole of it.
+  const last = q.tokens.findLast(({ gap, index }) => index && /[.;?!]/.test(gap))?.index ?? 0;
+  const [before, asked] = [q.tokens.slice(0, last), q.tokens.slice(last)].map((own) => text(own));
+  const isWhole =
+    /\b(start|open|set ?up|launch|begin|establish)\b/.test(before ?? '') &&
+    /\b(budget|how much|cost|capital|money)\b/.test(asked ?? '') &&
+    [...rest.keys()].every((index) => index < last);
+  const wanted = isWhole ? [] : [...rest.values(), ...conceptsIn(thing ?? '')];
   const isProduct = named.every(({ tokens }) =>
     products.test(text(q.tokens.filter(({ index }) => tokens.includes(index)))),
   );

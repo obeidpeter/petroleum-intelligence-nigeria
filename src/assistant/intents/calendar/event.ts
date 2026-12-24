@@ -11,6 +11,7 @@ import { certain } from '../confidence.ts';
 import { prose } from '../../respond/blocks.ts';
 import { contentQuery, stepFor, takenIn, type Reply } from '../reply.ts';
 import { type Passage } from '../passages.ts';
+import { numberIn } from '../../taggers/numbers.ts';
 import { askedTime, dayInText, timesNamed } from '../dates.ts';
 import { ownDay, saysOwnDay } from '../own-days.ts';
 import { asksPenalty, ownDeadline, saysEvent, saysPenalty } from '../deadlines.ts';
@@ -99,7 +100,11 @@ export function eventReply(
   );
   const isPenalty = asksPenalty.test(words);
   /** "When must I renew, and is there a penalty": the day first. */
-  const isBoth = isPenalty && /\b(when|what (date|day)|deadline)\b/.test(words);
+  const daysLate = isPenalty
+    ? /\b(\w+) days? (late|after|behind|past|overdue)\b/.exec(words)
+    : null;
+  const late = daysLate && (Number(daysLate[1]) || numberIn({ text: daysLate[1]! }) || 0);
+  const isBoth = isPenalty && !late && /\b(when|what (date|day)|deadline)\b/.test(words);
   const penaltyIn = ({ text }: Entity.Event) =>
     sentencesOf(text).find((sentence) => saysPenalty.test(sentence));
   if (isPenalty && !events.every(penaltyIn)) return undefined;
@@ -117,7 +122,14 @@ export function eventReply(
     const { text: when, isPlain } = said.get(event.id)!;
     const who = `${event.appliesTo}.`.replace(/\.\.$/, '.');
     const [label, ...lines] = [
-      ...(isPenalty && !isBoth ? [['', penaltyIn(event)!] as const] : []),
+      ...(isPenalty && !isBoth
+        ? [
+            [
+              '',
+              [late && sumFor(penaltyIn(event)!, late), penaltyIn(event)].filter(Boolean).join(' '),
+            ] as const,
+          ]
+        : []),
       ...(events.length < 2 && spoken && isPlain ? [['', spoken] as const] : []),
       ...(wantsWho
         ? [['Who it applies to', who] as const, ['When', when] as const]
@@ -150,6 +162,15 @@ export function eventReply(
       ...dayWords,
       ...yearWords,
       ...indexesOf(tokens.filter(({ text }) => isOwn && saysOwnDay(text))),
+      // "10 days late", and the penalty itself.
+      ...indexesOf(
+        tokens.filter(
+          ({ text }) =>
+            late &&
+            (text === daysLate?.[1] ||
+              /^(days?|late|behind|past|overdue|penalt(y|ies)|fines?)$/.test(text)),
+        ),
+      ),
       ...indexesOf(
         tokens.filter(({ text }) => timing.test(text) || ((!passage || asked) && saysEvent(text))),
       ),
@@ -165,6 +186,17 @@ export function eventReply(
       links: events.flatMap(({ id }) => linkToRecord('event', id, ctx) ?? []).slice(0, 1),
     },
   };
+}
+
+/** "₦10,000,000 on the first day and ₦2,000,000 for each further day", for five days. */
+function sumFor(penalty: string, days: number): string | undefined {
+  const [, sign = '', first = '', own, each = ''] =
+    /(₦|US\$)([\d,]+) on the first day and (₦|US\$)([\d,]+) for each further day/.exec(penalty) ??
+    [];
+  if (days < 1 || !sign || sign !== own) return undefined;
+  const amount = (text: string) => Number(text.replaceAll(',', ''));
+  const sum = amount(first) + (days - 1) * amount(each);
+  return `${days} ${days === 1 ? 'day' : 'days'} late: ${sign}${sum.toLocaleString('en-GB')}.`;
 }
 
 const isWhat = (token?: Token) => /^(what|which)$/.test(token?.text ?? '');
