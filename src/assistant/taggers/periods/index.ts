@@ -13,7 +13,7 @@ import { monthNames } from '../../../shared/periods.ts';
 import type { PeriodValue, Tagger } from '../../contract.ts';
 import { range, spanOf } from '../span.ts';
 import { readLine, rewrite, type Item, type Meaning, type Today } from './line.ts';
-import { lastOf, named, sideOf, spanBetween, unread, type Months } from './months.ts';
+import { lastOf, nameMonths, sideOf, spanBetween, unread, type Months } from './months.ts';
 import { comparing, rules } from './rules.ts';
 import { settleYears, type Between, type Time } from './years.ts';
 
@@ -97,7 +97,7 @@ function valueOf(times: readonly Time[], index: number, between: Between): Perio
     / (figure|data|number|report)s? $/.test(before) ||
     (times.length > 1 && RegExp(` ${comparing} `).test(before));
   const side = isOpen || (opener === 'from' && !isSource) ? 'since' : opener;
-  if (!sides.test(side)) return named(first);
+  if (!sides.test(side)) return nameMonths(first);
   // "In 2026, after June" does not go on in 2027.
   return first.extra ? unread : sideOf(first, side);
 }
@@ -124,10 +124,10 @@ function shifted(times: readonly Time[], index: number, before: string): PeriodV
     return by < 0 && size !== 3 && !length && !first
       ? { form: 'before-latest', months: -by }
       : unread;
-  if (!anchor) return alone?.value ?? named(alone);
+  if (!anchor) return alone?.value ?? nameMonths(alone);
   const [from, to] = [anchor.of[0], anchor.of.at(-1)] as [Item, Item];
   if (from.first === undefined || to.first === undefined || anchor.isOpen) return unread;
   // From its first to its last month, when it has two ends.
   const months = from === to ? from : { first: from.first, length: lastOf(to) - from.first + 1 };
-  return named(shiftFrom(months, shift));
+  return nameMonths(shiftFrom(months, shift));
 }

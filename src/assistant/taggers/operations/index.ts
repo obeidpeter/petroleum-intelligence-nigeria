@@ -10,7 +10,7 @@ import { combine } from './combine.ts';
 import { scan } from './scan.ts';
 import { cores } from './words.ts';
 
-const operations: Tagger = {
+const operationTagger: Tagger = {
   // "Highst" is "highest", and not "highs".
   words: [
     ...operationWords,
@@ -33,4 +33,4 @@ const operations: Tagger = {
       ? 'own'
       : undefined,
 };
-export default operations;
+export default operationTagger;

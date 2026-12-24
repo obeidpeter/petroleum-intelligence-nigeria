@@ -66,7 +66,7 @@ const levels = new Map([
   ...['low', 'poor', 'weak', 'bad'].map((word) => [word, 'down'] as const),
   ...['high', 'strong'].map((word) => [word, 'up'] as const),
 ]);
-const own = /^(cause|caused|causes|reason|reasons|because|behind|explain|so|very|too)$/;
+const causeWords = /^(cause|caused|causes|reason|reasons|because|behind|explain|so|very|too)$/;
 
 const isWhy = (span: Span) => span.type === 'question' && span.value.word === 'why';
 const isChange = (span: Span) =>
@@ -105,7 +105,7 @@ export function readChange(question: TaggedQuestion, context: Context): ChangeAs
   const topics = spansOf(question, 'topic').filter(({ value }) => value.ids[0] === 'causes');
   const uses = [...measures, ...operations, ...periods, ...topics, ...question.spans.filter(isWhy)];
   const words = question.tokens
-    .filter(({ text: word }) => own.test(word) || levels.has(word))
+    .filter(({ text: word }) => causeWords.test(word) || levels.has(word))
     .map(({ index }) => index);
   if (account(question, { uses, words }).blocking.length) return undefined;
 
@@ -170,7 +170,7 @@ function monthsOf(
   const { latest = '' } = view;
   const [first, last] = [months.toSorted()[0], months.toSorted().at(-1)];
   if (!first || !last)
-    return periods.length ? undefined : { from: before(latest, view), to: latest };
+    return periods.length ? undefined : { from: monthBefore(latest, view), to: latest };
   if (first !== last) {
     // A span may reach past the published months: "since June", "in 2026".
     const published = months.filter((month) => view.points.has(month)).toSorted();
@@ -181,11 +181,11 @@ function monthsOf(
   return { from: addMonths(first, isYear ? -12 : -1), to: first };
 }
 
-const before = (month: string, { months }: SeriesView) =>
+const monthBefore = (month: string, { months }: SeriesView) =>
   months.at(months.indexOf(month) - 1) ?? month;
 
 /** Notes in which the publisher, or its own list, says why a figure moved. */
-const reason =
+const givesReason =
   /\b(links the|because|comes from the list|went on standby|were active|had only started|cannot be compared)\b/;
 const verbs = { up: 'rose', down: 'fell', unchanged: 'did not change' };
 const denials = {
@@ -229,14 +229,15 @@ export function explainChange(asked: ChangeAsked, context: Context): Draft {
   const happened = [
     textBlock(
       'What happened',
-      `From ${resultText(point(view, from))} in ${formatPeriod(from)} to ${resultText(point(view, to))} in ${formatPeriod(to)}: ${changeText(change)}.${extreme(asked)}`,
+      `From ${resultText(point(view, from))} in ${formatPeriod(from)} to ${resultText(point(view, to))} in ${formatPeriod(to)}: ${changeText(change)}.${extremeNote(asked)}`,
     ),
     ...perDay(asked, direction),
     ...yearly(asked),
   ];
   const note = isNext ? view.points.get(to)?.note : undefined;
   const isWrong = claimed !== undefined && claimed !== direction;
-  const why = note && !isWrong ? sentencesOf(note).find((sentence) => reason.test(sentence)) : '';
+  const why =
+    note && !isWrong ? sentencesOf(note).find((sentence) => givesReason.test(sentence)) : '';
   if (note && why)
     return {
       kind: 'answer',
@@ -338,7 +339,7 @@ const notesOnMissing = ({ measure }: SeriesView, missing: readonly string[]): st
 };
 
 /** Whether the month that is called low is the lowest of its year. */
-function extreme({ view, to, level }: ChangeAsked): string {
+function extremeNote({ view, to, level }: ChangeAsked): string {
   const year = to.slice(0, 4);
   const months = view.months.filter((month) => month.startsWith(year));
   if (!level || months.length < 3) return '';

@@ -8,14 +8,14 @@ import { figureWords, linkingWords, smallWords } from './words.ts';
 type Word = Pick<Token, 'text' | 'surface'>;
 
 const between = /,? |-|\//;
-const plain = /^(?:[A-Za-z]+\d*|\d+)(?:(?:,? |-|\/)(?:[A-Za-z]+\d*|\d+))*$/;
+const plainName = /^(?:[A-Za-z]+\d*|\d+)(?:(?:,? |-|\/)(?:[A-Za-z]+\d*|\d+))*$/;
 
 /**
  * The words of a name in data/, read like those of a question. There are thousands of them, and
  * most are plain words and numbers with nothing to replace, so those take a short cut.
  */
 export function readName(name: string): Word[] {
-  if (plain.test(name)) {
+  if (plainName.test(name)) {
     const surfaces = name.split(between);
     const words = name.toLowerCase().split(between);
     if (!hasSynonym(words))

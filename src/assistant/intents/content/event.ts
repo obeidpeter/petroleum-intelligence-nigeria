@@ -66,7 +66,7 @@ function sayIfInTime(event: Entity.Event, day: string, now: string): string | un
   return `${formatDate(day)} is ${isLate ? 'too late' : 'in time'}: it is due ${whenText(event, nearest)}.`;
 }
 
-const notes = (event: Entity.Event): string[] => [
+const eventNotes = (event: Entity.Event): string[] => [
   ...(event.rule ? [`${event.rule}.`] : []),
   ...(event.certainty === 'expected' && !isPlan(event)
     ? ['The calendar marks this date as not confirmed.']
@@ -126,7 +126,9 @@ export function eventReply(
 
   const blocksFor = (event: Entity.Event): DraftBlock[] => {
     const inTime = asked?.isDay ? sayIfInTime(event, asked.from, now) : undefined;
-    const when = [inTime ?? sayWhen(event, now, wantsNext, wantsEnd), ...notes(event)].join(' ');
+    const when = [inTime ?? sayWhen(event, now, wantsNext, wantsEnd), ...eventNotes(event)].join(
+      ' ',
+    );
     const who = `${event.appliesTo}.`.replace(/\.\.$/, '.');
     const [label, ...lines] = [
       ...(events.length < 2 && spoken ? [['', spoken] as const] : []),

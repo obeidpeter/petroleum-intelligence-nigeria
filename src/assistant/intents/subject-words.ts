@@ -14,19 +14,19 @@ export type Words = ReadonlySet<string>;
  * "regulates", "regulated" and "regulating" are one word here. It is only used to look up a word
  * in a list, so what is left of it need not be a word.
  */
-function stem(word: string): string {
+function stemIn(word: string): string {
   const root = rootOf(word);
   const short = root.replace(/(?:ing|ed|e)$/, '');
   return short.length > 2 ? short : root;
 }
 
-const known = new Map<string, Words>();
+const wordCache = new Map<string, Words>();
 
 /** "licence permit approve" as a set. One form of a word is enough. */
 export function oneOf(...lists: readonly string[]): Words {
   const text = lists.join(' ');
-  const list = known.get(text) ?? new Set(text.split(/\s+/).filter(Boolean).map(stem));
-  known.set(text, list);
+  const list = wordCache.get(text) ?? new Set(text.split(/\s+/).filter(Boolean).map(stemIn));
+  wordCache.set(text, list);
   return list;
 }
 
@@ -58,7 +58,7 @@ export interface Said {
 
 export function saidIn({ tokens }: Question, names: ReadonlyMap<number, string> = new Map()): Said {
   const terms = tokens.map(({ text, index }) => names.get(index) ?? text);
-  const stems = terms.map(stem);
+  const stems = terms.map(stemIn);
   const places = (...lists: readonly Words[]) =>
     tokens
       .filter(({ index }) => lists.some((list) => list.has(stems[index] ?? '')))

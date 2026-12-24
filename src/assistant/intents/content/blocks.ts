@@ -18,7 +18,7 @@ const counted: Record<Terrain, string> = {
   Frontier: 'in frontier areas',
 };
 
-const plain =
+const plainWords =
   /^(names?|blocks?|oil|gas|petroleum|exploration|licensing|licences?|bid|bidding|round|offers?|offered|open|available|put|new|water|areas?|terrains?|location|located|lies?|kinds?|types?|category|not|ppl)$/;
 const superlative = /^(most|fewest|least)$/;
 const sizeWords =
@@ -47,7 +47,7 @@ export function blocksReply(question: TaggedQuestion, context: Context): Reply |
   const understood = tokens.filter(
     ({ index, text }) =>
       (isAsking(text) && text !== 'should') ||
-      plain.test(text) ||
+      plainWords.test(text) ||
       superlative.test(text) ||
       sizeWords.test(text) ||
       inName.has(index) ||

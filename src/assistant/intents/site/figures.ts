@@ -11,7 +11,7 @@ import { spansOf } from '../../taggers/span.ts';
 import { oneOf, saidIn, type Said } from '../subject-words.ts';
 import {
   asView,
-  block,
+  siteBlock,
   citing,
   mainSources,
   mainViews,
@@ -33,7 +33,7 @@ const problems: Readonly<Record<string, string>> = {
 
 /** What people call the two main figures. */
 const spoken: Readonly<Record<string, string>> = { combined: 'oil', gas: 'gas' };
-const subject = ({ measure }: View): string => spoken[measure.id] ?? nameInText(measure);
+const spokenName = ({ measure }: View): string => spoken[measure.id] ?? nameInText(measure);
 
 /** "What is oil production" asks for the figure, and "what is the oil data" for what is here. */
 const dataWords = oneOf(
@@ -72,11 +72,11 @@ const aFile = (what: string) => ({
   title: `Yes. ${what}, listed in the data catalogue`,
   reading: 'How to download the figures.',
   after: [
-    block(
+    siteBlock(
       'Files',
       'CSV opens in Excel and other spreadsheets. The same data is there as JSON for programs.',
     ),
-    block(
+    siteBlock(
       'Before you use them elsewhere',
       'The terms of each publisher apply. The page of each source says what was found.',
     ),
@@ -112,7 +112,7 @@ export function aboutFigures(question: TaggedQuestion, context: Context): SiteRe
 const releases = (id: string, context: Context): DraftBlock[] => {
   const { shortLabel, published, frequency } = sourceOf(id, context) ?? {};
   const facts = [published, frequency].flatMap((text) => text?.replace(/\.?$/, '.') ?? []);
-  return shortLabel ? [block(shortLabel, facts.join(' '))] : [];
+  return shortLabel ? [siteBlock(shortLabel, facts.join(' '))] : [];
 };
 
 function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply[] {
@@ -163,7 +163,10 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
         measures: [measure.id],
         periods: asksStart ? [view.first, view.latest] : [view.latest],
       },
-      after: [...releases(id, context), block('The next month', 'This site gives no date for it.')],
+      after: [
+        ...releases(id, context),
+        siteBlock('The next month', 'This site gives no date for it.'),
+      ],
       results: [...(asksStart ? [point(view, view.first)] : []), latest(view)],
     });
   if (has(trustWords)) {
@@ -175,11 +178,11 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
       title: `${figures} are copied from ${publisher}${isOpen ? ', which may still change them' : ' without changes'}`,
       reading: `How far to rely on the figures for ${name}.`,
       before: [
-        block(
+        siteBlock(
           'Status',
           `The figure for ${to} is ${status}. A provisional figure is expected to change, and a later report can change any other.`,
         ),
-        ...(gaps ? [block('What the source leaves open', gaps)] : []),
+        ...(gaps ? [siteBlock('What the source leaves open', gaps)] : []),
       ],
     });
   }
@@ -190,10 +193,10 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
       title: `${figures} come from ${publisher}`,
       reading: `The source of the figures for ${name}.`,
       after: [
-        block('Document', [source.title, source.period].filter(Boolean).join('. Period: ')),
-        block('Published', source.published),
-        ...(units ? [block('Unit in the document', units)] : []),
-        ...(method ? [block('What this site takes from it', method)] : []),
+        siteBlock('Document', [source.title, source.period].filter(Boolean).join('. Period: ')),
+        siteBlock('Published', source.published),
+        ...(units ? [siteBlock('Unit in the document', units)] : []),
+        ...(method ? [siteBlock('What this site takes from it', method)] : []),
       ],
     });
   // "How often does NUPRC publish" names the publisher.
@@ -213,7 +216,7 @@ function twoFigures({ has }: Said, one: View, other: View, context: Context): Si
   return [
     {
       knows: [later, recentWords, oneOf('new than pass more less late run not far as')],
-      title: `${upperFirst(subject(early))} stops at ${formatPeriod(early.latest)} and ${subject(late)} at ${formatPeriod(late.latest)}, because their files come out at different times`,
+      title: `${upperFirst(spokenName(early))} stops at ${formatPeriod(early.latest)} and ${spokenName(late)} at ${formatPeriod(late.latest)}, because their files come out at different times`,
       reading: `The latest month of ${nameInText(early.measure)} and of ${nameInText(late.measure)}.`,
       after: ids.flatMap((id) => releases(id, context)),
       links: [early, late].flatMap(
@@ -270,7 +273,7 @@ function aboutSite({ text, has }: Said, context: Context): SiteReply[] {
     const known = Object.keys(spoken).flatMap((id) => asView(context.measures.get(id)) ?? []);
     const lead = (known.length > 1 ? known : main).slice(0, 2);
     const runs = lead.map(
-      (view, at) => `${subject(view)}${at ? '' : ' runs'} to ${formatPeriod(view.latest)}`,
+      (view, at) => `${spokenName(view)}${at ? '' : ' runs'} to ${formatPeriod(view.latest)}`,
     );
     replies.push({
       knows: [recentWords, monthWords],
@@ -315,7 +318,7 @@ function aboutSite({ text, has }: Said, context: Context): SiteReply[] {
             to: `sources/${id}`,
           })),
         },
-        ...(prices ? [block('Prices from NBS', prices.text)] : []),
+        ...(prices ? [siteBlock('Prices from NBS', prices.text)] : []),
       ],
       links: [{ label: `See all ${data.sources.length} sources`, to: 'sources' }],
       cites: citing(all),

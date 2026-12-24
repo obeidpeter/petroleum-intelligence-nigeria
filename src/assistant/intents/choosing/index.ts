@@ -20,7 +20,7 @@ import {
 import { confidence } from '../confidence.ts';
 import { compareRoutes, listRoutes, rankRoutes, withinBudget } from './replies.ts';
 
-export default intentFrom(44, [], (business) => choosing(business) ?? basis(business));
+export default intentFrom(44, [], (business) => choosing(business) ?? costBasis(business));
 
 type Reply = () => Draft | null;
 
@@ -136,7 +136,7 @@ function listed(business: Business): Plan {
 }
 
 /** "Are these costs official?" */
-function basis(business: Business): Plan | undefined {
+function costBasis(business: Business): Plan | undefined {
   const { question, context, words, named } = business;
   const about = '(?:business |start ?up )?(?:costs?|figures|prices|amounts|estimates?|numbers)|put';
   const asks = '(?:real )?quotes?|official|estimates?|guess\\w*|accurate|real|come from';

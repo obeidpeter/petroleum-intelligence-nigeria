@@ -49,14 +49,14 @@ export const stepFor = (
   question: TaggedQuestion,
 ): number | undefined =>
   score >= 0.84
-    ? names(question, record)
+    ? isNameOf(question, record)
       ? confidence.certain
       : confidence.likely
     : score >= 0.62 && isClear
       ? confidence.possible
       : undefined;
 
-const names = (question: TaggedQuestion, { kind, id }: TextRecord): boolean =>
+const isNameOf = (question: TaggedQuestion, { kind, id }: TextRecord): boolean =>
   spansOf(question, 'entity').some(({ value }) => value.kind === kind && value.ids.includes(id));
 
 /** The kinds that a text can be about. The name of any other record asks for that record. */

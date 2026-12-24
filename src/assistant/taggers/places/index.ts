@@ -165,7 +165,7 @@ const isAmerica = (question: Question, at: number): boolean =>
 
 const trade =
   /^(export|import)(s|ed|ing)?$|^(smuggl(e|es|ed|ing)|borders?|neighbou?r(s|ing)?|abroad)$/;
-const parts = new Set(['africa', 'asia', 'europe', 'south-america']);
+const continents = new Set(['africa', 'asia', 'europe', 'south-america']);
 
 /**
  * "Niger" and "Benin" are a state and a city here, and countries next door. They are countries
@@ -178,7 +178,7 @@ function abroad({ tokens }: Question, found: readonly Named[]): Named[] {
     tokens.some(
       ({ text }, at) => text === 'nigeria' && /^(from|to|with)$/.test(tokens[at - 1]?.text ?? ''),
     ) ||
-    found.some(({ value }) => value.kind === 'country' && !parts.has(value.id));
+    found.some(({ value }) => value.kind === 'country' && !continents.has(value.id));
   return found.map((item) => {
     const word = item.end - item.start === 1 ? tokens[item.start]?.text : undefined;
     if (!isAbroad || (word !== 'niger' && word !== 'benin')) return item;

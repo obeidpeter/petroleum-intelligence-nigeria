@@ -17,7 +17,7 @@ function expression(phrase: string): RegExp {
 }
 
 /** With the small words, these stand in every kind of question and change no reply. */
-const plain =
+const plainPhrase =
   'give|want|know|tell|see|show|find|describe|list~|still|yet|already|even|e|am|una|don|other|else';
 
 export type Reader = ReturnType<typeof readerOf>;
@@ -55,7 +55,7 @@ export function readerOf(
     for (const { index, 0: match } of found) add(owners.slice(index, index + match.length));
     return found.length > 0;
   }
-  take(plain);
+  take(plainPhrase);
   add(question.tokens.flatMap(({ index, text: word }) => (smallWords.has(word) ? index : [])));
   return {
     question,

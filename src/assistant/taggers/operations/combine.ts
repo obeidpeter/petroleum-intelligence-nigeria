@@ -12,7 +12,7 @@ export interface Operation {
 }
 
 /** The kinds that have another name in the contract. */
-const names = { comparative: 'compare', against: 'difference', limit: 'threshold' } as const;
+const kindNames = { comparative: 'compare', against: 'difference', limit: 'threshold' } as const;
 
 export function combine(s: Sentence, found: readonly Item[]): Operation[] {
   let items = [...found];
@@ -334,7 +334,9 @@ export function combine(s: Sentence, found: readonly Item[]): Operation[] {
   return items
     .map(({ kind, value, tokens }): Operation => {
       const name =
-        kind in names ? names[kind as keyof typeof names] : (kind as OperationValue['name']);
+        kind in kindNames
+          ? kindNames[kind as keyof typeof kindNames]
+          : (kind as OperationValue['name']);
       return { tokens, value: name === 'unsupported' ? { name } : { name, ...value } };
     })
     .sort((a, b) => (a.tokens[0] as number) - (b.tokens[0] as number));

@@ -55,7 +55,7 @@ function leansBack(sentence: string): boolean {
   return before !== undefined && !hasOwnName.test(before);
 }
 
-const part = (text: string, cites: readonly Cite[]): Part => ({
+const partOfText = (text: string, cites: readonly Cite[]): Part => ({
   sentences: splitSentences(text),
   cites,
 });
@@ -67,8 +67,8 @@ const textsOf = ({ data }: Context): (TextRecord & { aliases: readonly string[] 
     aliases,
     name: term,
     parts: [
-      part(definition, cites),
-      ...(example ? [{ ...part(example, cites), role: 'example' as const }] : []),
+      partOfText(definition, cites),
+      ...(example ? [{ ...partOfText(example, cites), role: 'example' as const }] : []),
     ],
   })),
   ...data.guide.map(({ id, title, aliases = [], guide, summary, paragraphs }) => ({
@@ -78,8 +78,8 @@ const textsOf = ({ data }: Context): (TextRecord & { aliases: readonly string[] 
     guide,
     name: title,
     parts: [
-      { ...part(summary, []), role: 'summary' as const },
-      ...paragraphs.map(({ text, cites }) => part(text, cites)),
+      { ...partOfText(summary, []), role: 'summary' as const },
+      ...paragraphs.map(({ text, cites }) => partOfText(text, cites)),
     ],
   })),
   ...data.calendar.map(({ id, title, aliases = [], text, rule, appliesTo, cites }) => ({
@@ -87,7 +87,7 @@ const textsOf = ({ data }: Context): (TextRecord & { aliases: readonly string[] 
     id,
     aliases,
     name: title,
-    parts: [part(text, cites), part([appliesTo, rule ?? ''].join('. '), cites)],
+    parts: [partOfText(text, cites), partOfText([appliesTo, rule ?? ''].join('. '), cites)],
   })),
 ];
 

@@ -20,7 +20,7 @@ export const monthAt = (count: number) => addMonths('2000-01', count - 24_000);
 export const lastOf = ({ first = 0, length = 1 }: Months) => first + length - 1;
 
 /** What the engine calls these months. The site can have none far from the years it covers. */
-export function named(months: Months | undefined): PeriodValue {
+export function nameMonths(months: Months | undefined): PeriodValue {
   const { first = 0, length = 1, name, relative } = months ?? {};
   const last = lastOf({ first, length });
   if (first < 24_012 || last > 25_187) return unread;
@@ -33,7 +33,7 @@ export function named(months: Months | undefined): PeriodValue {
 
 /** From one time to another, both included. */
 export function spanBetween(one: Months, two: Months | undefined): PeriodValue {
-  const ends = [named(one), named(two)] as const;
+  const ends = [nameMonths(one), nameMonths(two)] as const;
   // "From June 2025 to 2026" does not say where it ends.
   const isVague = two?.name === 'Y' && one.name !== 'Y';
   if (isVague || ends.includes(unread) || lastOf(two as Months) < lastOf(one)) return unread;
@@ -47,7 +47,7 @@ export function spanBetween(one: Months, two: Months | undefined): PeriodValue {
 
 /** Everything on one side of a time. */
 export function sideOf(months: Months, side: string): PeriodValue {
-  if (named(months) === unread) return unread;
+  if (nameMonths(months) === unread) return unread;
   const { first = 0, length = 1 } = months;
   const span = { form: 'span', from: 'first', to: 'latest' } as const;
   if (side === 'since') return { ...span, from: monthAt(first) };

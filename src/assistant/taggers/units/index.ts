@@ -18,7 +18,7 @@ interface Found {
   takesDay?: boolean;
 }
 
-const units: Tagger = {
+const unitTagger: Tagger = {
   words: (
     'barrel barrels litre litres gallon gallons tonne tonnes metre metres cubic kilogram kilograms ' +
     'naira dollar dollars thousands millions billions joules megawatt megawatts hour hours'
@@ -49,7 +49,7 @@ const units: Tagger = {
   settle: (_, rival) =>
     rival.type === 'period' && rival.value.form === 'unread' ? 'own' : undefined,
 };
-export default units;
+export default unitTagger;
 
 /** What starts at this word, and where to go on. */
 function read(question: Question, at: number): { end: number; item?: Found } {

@@ -13,7 +13,7 @@ import {
   type Explained,
   type Publication,
 } from './passages.ts';
-import { inTime, monthsOf, reply, rowsOf, subjectOf } from './reply.ts';
+import { inTime, monthsOf, replyTo, rowsOf, subjectOf } from './reply.ts';
 import { withoutFigure } from '../uncovered/missing.ts';
 
 export interface Differing {
@@ -87,7 +87,7 @@ export function differ(asked: Differing, context: Context): Draft {
               : isKnown
                 ? (reports?.replace(/\.$/, '') ?? `Official figures for ${subject} differ`)
                 : `No second official figure is recorded for ${subject}`;
-  return reply(
+  return replyTo(
     {
       title,
       reading: `Whether official figures for ${subject} differ.`,
@@ -149,7 +149,7 @@ function withBanks({ time, from, isChoice }: Differing, context: Context): Draft
   );
   // Without a time, the title speaks of every month and the table has the newest one.
   const months = time ? monthsOf(time) : [String(rows.at(-1)?.month)];
-  return reply(
+  return replyTo(
     {
       title: rows.length
         ? [...(isChoice ? ['This site uses NUPRC’s figures'] : []), ...said].join('. ')
@@ -185,7 +185,7 @@ export function pair(item: Explained, context: Context): Draft | null {
   if (!month) return null;
   const names = listOf(views.map((view) => subjectOf(view)));
   const results = views.map((view) => point(view, month));
-  return reply(
+  return replyTo(
     {
       title: `${upperFirst(names)} are different measures`,
       reading: `Why ${names} differ.`,
@@ -205,7 +205,7 @@ export function overview(context: Context): Draft {
   const items = explained.filter((item) => item.name && saidIn(item, context));
   const gas = context.measures.get('gas');
   const reports = gas && reportsOn(gas, '');
-  const draft = reply(
+  const draft = replyTo(
     {
       title: 'Yes. These are the differences this site knows of',
       reading: 'Whether official figures disagree.',

@@ -30,15 +30,15 @@ export function defineReply(request: Request, context: Context): Reply | undefin
   const isKind =
     /^(is|are)$/.test(tokens[0]?.text ?? '') &&
     terms[0]?.tokens[0] === 1 &&
-    [...phrase, ...tail].some(({ text }) => kinds.test(text));
+    [...phrase, ...tail].some(({ text }) => kindWords.test(text));
   /** "Overriding" in "an overriding royalty interest": then the name is that of something else. */
   const isOther = (token: Token) =>
     says(token) &&
     !fillers.test(token.text) &&
-    !(isKind && kinds.test(token.text)) &&
+    !(isKind && kindWords.test(token.text)) &&
     !inFigure.has(token.index);
   if (phrase.some(isOther)) return undefined;
-  const more = tail.filter((token) => says(token) && !(isKind && kinds.test(token.text)));
+  const more = tail.filter((token) => says(token) && !(isKind && kindWords.test(token.text)));
   const isBare =
     !more.length &&
     tokens.every((token) => inName.has(token.index) || isKind || !asksMore.test(token.text));
@@ -100,7 +100,7 @@ function withName(term: Entity.Term, surface: string) {
 const fillers =
   /^(full|short|name|sector|industry|business|certificate|thing|term|word|number|unit|activity|activities|operations|work|job|role|purpose|function|functions|duties|use|do|does)$/;
 /** What an institution can be. */
-const kinds =
+const kindWords =
   /^(government|federal|state|public|private|agency|body|regulator|commission|company)$/;
 /** A bare name with one of these is a question about something else. */
 const asksMore = /^(how|who|when|where|why|which|can|do|does|did|is|are|must|should|need)$/;

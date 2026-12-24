@@ -23,7 +23,7 @@ import {
   resultText,
   upperFirst,
 } from '../../respond/words.ts';
-import { total, type Part } from './parts.ts';
+import { totalPart, type Part } from './parts.ts';
 import type { Request } from './read.ts';
 
 /** The quarters or years, or the times as they were asked for. */
@@ -66,7 +66,7 @@ export function groupedPart(
     const text = `${amount} in ${month ? formatPeriod(month) : name}`;
     return { group, name, month, result, amount, value: result.value ?? 0, text };
   });
-  if (all.some(({ result }) => result.value === null)) return total(view, months);
+  if (all.some(({ result }) => result.value === null)) return totalPart(view, months);
   const isWhole = ({ group, result }: (typeof all)[number]) => result.used.length === group.size;
 
   // "Oil production by year" may mean the average day or the whole volume.

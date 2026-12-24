@@ -5,7 +5,7 @@ import type { Block, Calculation, Context, SeriesView } from '../contract.ts';
 import { storedInputs } from './inputs.ts';
 
 /** More notes than this are not read by anybody. */
-const shown = 4;
+const mostShown = 4;
 
 /** "There are 3 more notes on these months." The page of the figure has them all. */
 const countOf = (notes: number, more: string, months: string) =>
@@ -46,7 +46,7 @@ export function notesOn(
     });
     const texts = lines
       .filter(({ isMain }) => isMain)
-      .slice(0, shown)
+      .slice(0, mostShown)
       .map(({ text }) => text);
     const others = lines.length - texts.length;
     if (others)

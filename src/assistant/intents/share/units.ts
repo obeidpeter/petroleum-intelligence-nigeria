@@ -47,7 +47,7 @@ export interface UnitRequest {
   words: number[];
 }
 
-const known: readonly OperationValue['name'][] = ['mean', 'sum', 'max', 'min', 'list'];
+const offeredHere: readonly OperationValue['name'][] = ['mean', 'sum', 'max', 'min', 'list'];
 
 export function readUnits(question: TaggedQuestion, context: Context): UnitRequest | undefined {
   const asked = askedIn(question);
@@ -58,7 +58,7 @@ export function readUnits(question: TaggedQuestion, context: Context): UnitReque
   if (!measure || others.length || !unit || moreUnits.length) return undefined;
   // "Not thousands" is understood next to the unit that is meant.
   if (ruledOut.some((span) => span.type !== 'unit')) return undefined;
-  if (operations.some(({ value }) => !known.includes(value.name))) return undefined;
+  if (operations.some(({ value }) => !offeredHere.includes(value.name))) return undefined;
   const names = operations.flatMap(({ value }) => (value.name === 'list' ? [] : value.name));
   if (names.length > 1) return undefined;
   const [id, ...more] = measure.value.ids;

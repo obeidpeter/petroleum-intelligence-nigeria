@@ -25,7 +25,7 @@ import {
 } from '../../respond/words.ts';
 import { formatPeriods } from '../../../shared/periods.ts';
 import type { Group, PlanOf, Request } from './plan.ts';
-import { missing, replyFor } from './say.ts';
+import { missingText, replyFor } from './say.ts';
 
 /** A group with its figure. */
 interface Side extends Group {
@@ -84,7 +84,7 @@ function sidesOf(view: SeriesView, groups: readonly Group[], request: Request, c
     reply: { operation, periods, results: whole },
     refused:
       known.length < sides.length
-        ? missing(
+        ? missingText(
             view,
             request,
             { operation, periods, results: whole },
@@ -104,7 +104,7 @@ function figureOf({ measure }: SeriesView, { name, months, result }: Side, kind:
   return calcOf(label, `${formatPeriods(result.used)}: ${resultText(result)}.`, result);
 }
 
-export function two(
+export function twoTimes(
   view: SeriesView,
   { groups, subject, isAverage }: PlanOf<'two'>,
   request: Request,

@@ -1,9 +1,9 @@
 import type { Calculation, Point, PublishedStatus, SeriesView } from '../contract.ts';
 
-const order: readonly PublishedStatus[] = ['reported', 'revised', 'provisional'];
+const statusOrder: readonly PublishedStatus[] = ['reported', 'revised', 'provisional'];
 
 export const statusesOf = (points: readonly Point[]): PublishedStatus[] =>
-  order.filter((status) => points.some((point) => point.status === status));
+  statusOrder.filter((status) => points.some((point) => point.status === status));
 
 /** The figures of a measure for these months, and what a calculation says about where it is from. */
 export function collect(

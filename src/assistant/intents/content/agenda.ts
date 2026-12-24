@@ -11,9 +11,9 @@ import { isAsking } from '../text-words.ts';
 import { askedTime, comingUp, type AskedTime } from '../dates.ts';
 
 /** With any other word the question is about something that a list of dates does not say. */
-const known =
+const listWords =
   /^(when|my|need|due|dates?|deadlines?|calendar|events?|coming|comes?|upcoming|next|month|submit|filed?|filings?|send|pay|returns?|levy|levies|payments?|regulatory|compliance|falls?|happens|happening|oil|gas|compan(y|ies)|petroleum|industry|sector|reports?)$/;
-const subject = /^(due|deadlines?|calendar|events|filings|upcoming|dates)$/;
+const listSubject = /^(due|deadlines?|calendar|events|filings|upcoming|dates)$/;
 
 const kindsAsked: readonly (readonly [RegExp, readonly Entity.Event['kind'][]])[] = [
   [/^(levy|levies|payments?|pay)$/, ['levy']],
@@ -25,9 +25,9 @@ export function agendaReply(question: TaggedQuestion, context: Context): Reply |
   const { tokens } = question;
   const asked = askedTime(question, now);
   const isPlain = tokens.every(
-    ({ index, text }) => isAsking(text) || known.test(text) || asked?.words.includes(index),
+    ({ index, text }) => isAsking(text) || listWords.test(text) || asked?.words.includes(index),
   );
-  if (!isPlain || !tokens.some(({ text }) => subject.test(text))) return undefined;
+  if (!isPlain || !tokens.some(({ text }) => listSubject.test(text))) return undefined;
   const isAhead = tokens.some(({ text }) =>
     /^(coming|upcoming|next|deadlines|calendar)$/.test(text),
   );

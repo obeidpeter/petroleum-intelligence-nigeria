@@ -35,7 +35,7 @@ interface Parts {
 }
 
 /** respond() adds the notes on the months, what is published, the method and the sources. */
-export function reply(parts: Parts, context: Context): Draft {
+export function replyTo(parts: Parts, context: Context): Draft {
   const { title, reading, operation = 'describe', views = [], months = [] } = parts;
   const { passages = [], blocks = [], cites = [], links = [] } = parts;
   const results =

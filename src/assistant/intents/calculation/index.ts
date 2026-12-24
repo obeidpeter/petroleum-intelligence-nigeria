@@ -33,7 +33,7 @@ import {
 import { confidence } from '../confidence.ts';
 import { askWhen, askWhichMeasure } from './ask.ts';
 import { groupedPart, groupsOf } from './groups.ts';
-import { average, longestTable, partFor, total, type Part } from './parts.ts';
+import { average, longestTable, partFor, totalPart, type Part } from './parts.ts';
 import { read, type Request } from './read.ts';
 
 const calculation: IntentModule = {
@@ -90,7 +90,7 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
   // "Gas flared each month" is not about the total.
   const isTotal = measure.quantity === 'volume' && !isMonthly;
   const base = isTotal
-    ? total(view, months)
+    ? totalPart(view, months)
     : average(view, months, isShare ? overall(view, months, context) : undefined);
   const { points } = collect(view, months);
   const isLong = points.length > longestTable;

@@ -8,7 +8,7 @@ import { longestNames } from '../names.ts';
 import { range, spanOf } from '../span.ts';
 import { familiesIn } from './families.ts';
 
-const kinds: readonly EntityKind[] = [
+const entityKinds: readonly EntityKind[] = [
   ...allKinds.flatMap(([kind]) =>
     kind === 'measure' || kind === 'state' || kind === 'topic' ? [] : [kind],
   ),
@@ -19,7 +19,7 @@ const entities: Tagger = {
   tag(question, context) {
     const isName = checkerFor(question, context);
     const families = familiesIn(question, context).filter(({ tokens }) => isName(rangeOf(tokens)));
-    const matches = context.lexicon.find(question, kinds).flatMap((match): Match[] => {
+    const matches = context.lexicon.find(question, entityKinds).flatMap((match): Match[] => {
       if (!isName(match)) return [];
       // "Afam power station" is a short name of one record, and fits another one as well.
       const isShared = families.some(({ tokens }) =>
@@ -28,7 +28,7 @@ const entities: Tagger = {
       const entries = match.entries.filter(({ by }) => !(isShared && by === 'short'));
       return [{ ...match, entries }];
     });
-    const names = longestNames(matches, kinds).map(({ kind, ids, start, end, options }) =>
+    const names = longestNames(matches, entityKinds).map(({ kind, ids, start, end, options }) =>
       spanOf(question, 'entity', range(start, end), { kind, ids }, options),
     );
     const assets = names.filter(({ value }) => value.kind === 'asset');

@@ -61,12 +61,12 @@ export function partFor(
     return limit && thresholdPart(task, limit, months);
   }
   if (task.name === 'mean') return average(view, months);
-  if (task.name === 'sum') return total(view, months, unit);
-  if (task.name === 'range') return gap(view, months);
+  if (task.name === 'sum') return totalPart(view, months, unit);
+  if (task.name === 'range') return gapPart(view, months);
   if (task.name === 'difference') return fromAverage(view, months, task);
   return task.name === 'rank' && !task.place
     ? ranking(view, months, task)
-    : extreme(view, months, task, context);
+    : extremePart(view, months, task, context);
 }
 
 /** `pooled` is for a share, which is worked out from the totals. */
@@ -87,7 +87,7 @@ export function average(view: SeriesView, months: readonly string[], pooled?: Ca
   };
 }
 
-export function total(view: SeriesView, months: readonly string[], unit?: string): Part {
+export function totalPart(view: SeriesView, months: readonly string[], unit?: string): Part {
   const { quantity, display } = view.measure;
   const sum = sumVolume(view, months);
   const result = totalIn(sum, unit ?? sum.unit);
@@ -115,7 +115,7 @@ export function total(view: SeriesView, months: readonly string[], unit?: string
   };
 }
 
-function extreme(
+function extremePart(
   view: SeriesView,
   months: readonly string[],
   task: OperationValue,
@@ -195,7 +195,7 @@ function ranking(view: SeriesView, months: readonly string[], task: OperationVal
   };
 }
 
-function gap(view: SeriesView, months: readonly string[]): Part {
+function gapPart(view: SeriesView, months: readonly string[]): Part {
   const { lowest, highest, ...found } = range(view, months);
   const result = { ...found, unit: found.unit === '%' ? 'percentage points' : found.unit };
   const [low, high] = [placedText(view, lowest), placedText(view, highest)];

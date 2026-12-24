@@ -26,7 +26,7 @@ const extremes =
   'highest|lowest|maximum|minimum|high|low|best|worst|top|bottom|peak|cheapest|costliest|expensive';
 
 /** Something becomes more or less, and nobody changes a thing himself. */
-const change: Test = (s, at, end) => {
+const becomes: Test = (s, at, end) => {
   if (s.is(at - 1, 'i|you|can|should|must|climate') || s.is(end, 'my|your|off')) return false;
   // "Production to fall", but not "how to reduce".
   if (s.is(at - 1, 'to') && !s.isMeasured(at - 2)) return false;
@@ -45,7 +45,7 @@ const change: Test = (s, at, end) => {
 
 const tests = {
   figure,
-  change,
+  change: becomes,
 
   /** "The most oil", "most rigs in 2025", "produced most in June", but not "most of" and "most recent". */
   most: (s, at, end) => {

@@ -8,7 +8,7 @@ import { totalUnit } from './totals.ts';
 
 const nothingPublished = 'There is no published figure for the months asked for.';
 
-const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+const sumOf = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
 
 /** The figure of one month. */
 export function point(view: SeriesView, month: string): Calculation {
@@ -91,8 +91,8 @@ export function mean(view: SeriesView, months: readonly string[]): Calculation {
   const { points } = basis;
   if (!points.length) return { ...basis, value: null, refusal: nothingPublished };
   const weigh = (month: string) => (view.measure.quantity === 'rate' ? daysInMonth(month) : 1);
-  const total = sum(points.map(({ month, value }) => value * weigh(month)));
-  const value = withoutNoise(total / sum(points.map(({ month }) => weigh(month))));
+  const total = sumOf(points.map(({ month, value }) => value * weigh(month)));
+  const value = withoutNoise(total / sumOf(points.map(({ month }) => weigh(month))));
   // Decimals behind a long number would look more exact than the source is.
   const decimals = value >= 100_000 ? 0 : view.measure.quantity === 'count' ? 1 : 2;
   return {
@@ -130,7 +130,7 @@ export function sumVolume(view: SeriesView, months: readonly string[]): Calculat
   const refusal = notAdded[quantity];
   if (refusal) return { ...basis, value: null, refusal };
   if (quantity === 'volume')
-    return { ...basis, value: withoutNoise(sum(points.map(({ value }) => value))) };
+    return { ...basis, value: withoutNoise(sumOf(points.map(({ value }) => value))) };
   const total = totalUnit(unit);
   if (!total)
     return {
@@ -139,7 +139,7 @@ export function sumVolume(view: SeriesView, months: readonly string[]): Calculat
       refusal: `Daily rates in ${unit} cannot be turned into a total.`,
     };
   const value = withoutNoise(
-    sum(points.map(({ month, value }) => value * daysInMonth(month))) * total.factor,
+    sumOf(points.map(({ month, value }) => value * daysInMonth(month))) * total.factor,
   );
   return {
     ...basis,
@@ -325,7 +325,7 @@ export function share(part: SeriesView, whole: SeriesView, months: readonly stri
     };
   const weigh = (month: string) => (part.measure.quantity === 'rate' ? daysInMonth(month) : 1);
   const total = (view: SeriesView) =>
-    sum(both.map((month) => (view.points.get(month) as Point).value * weigh(month)));
+    sumOf(both.map((month) => (view.points.get(month) as Point).value * weigh(month)));
   const wholeTotal = total(whole);
   if (!both.length || wholeTotal === 0) return { ...basis, value: null, refusal: nothingPublished };
   return {

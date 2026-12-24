@@ -10,7 +10,7 @@ import { spansOf } from '../../taggers/span.ts';
 import { amountsIn } from '../../taggers/units/read.ts';
 import { confidence } from '../confidence.ts';
 import { differ, isBank, overview, pair } from './differ.ts';
-import { balance, claim, equal, status } from './figures.ts';
+import { balance, claim, equal, statusOf } from './figures.ts';
 import { also, passagesOn, type Publication } from './passages.ts';
 
 type Answer = () => Draft | null;
@@ -27,7 +27,7 @@ const chosen = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
 const revised =
   '(?<=\\b(nuprc|nmdpra|cbn|they|you) )change|revised?|revisions?|restated|corrected|updated|changed';
 const provisional = 'provisional|preliminary';
-const named: readonly [Publication, string][] = [
+const publications: readonly [Publication, string][] = [
   ['report', 'annual reports?|(un)?reconciled'],
   ['jodi', 'jodi'],
   ['cbn', 'cbn|central bank'],
@@ -85,7 +85,9 @@ export function readRequest(
   const [id, ...others] = ids.length || !isBarrels ? ids : ['combined'];
   const view = others.length ? undefined : context.measures.get(id ?? '');
   const from =
-    has('jodi') && has('cbn|central bank') ? 'banks' : named.find(([, words]) => has(words))?.[0];
+    has('jodi') && has('cbn|central bank')
+      ? 'banks'
+      : publications.find(([, words]) => has(words))?.[0];
   // The tables of this site say nothing about what JODI or the annual report has revised. Only
   // these two series are the Central Bank's own.
   const isOurs = !from || (from === 'cbn' && /^(crude-cbn|price-crude)$/.test(id ?? ''));
@@ -154,7 +156,7 @@ export function readRequest(
       // "Is it provisional?" is for the reply with the figure, which says so.
       if (isRevised || has(provisional))
         return isOurs && allows('list difference') && (isRevised || has('why|which|list'))
-          ? () => status(view, isRevised ? 'revised' : 'provisional', time, context)
+          ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, context)
           : undefined;
 
       const isClaim = isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really');
@@ -170,7 +172,7 @@ export function readRequest(
         // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
         if (!isOurs) return undefined;
         return says(revisionNote, written)
-          ? () => status(view, 'revised', about, context)
+          ? () => statusOf(view, 'revised', about, context)
           : () => claim(view, about, amount, context);
       }
     }

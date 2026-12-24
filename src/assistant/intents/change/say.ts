@@ -42,7 +42,7 @@ export function replyFor(
 }
 
 /** A month has no figure. What there is comes under its own name, never in its place. */
-export function missing(
+export function missingText(
   view: SeriesView,
   request: Request,
   reply: Pick<Parameters<typeof replyFor>[2], 'operation' | 'periods' | 'results'>,

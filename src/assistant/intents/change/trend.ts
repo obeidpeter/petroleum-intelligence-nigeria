@@ -15,14 +15,14 @@ import {
 import { changeText, fromTo, listOf } from '../../respond/words.ts';
 import { addMonths, formatPeriod, periodRange } from '../../../shared/periods.ts';
 import type { PlanOf, Request } from './plan.ts';
-import { missing, replyFor } from './say.ts';
+import { missingText, replyFor } from './say.ts';
 
 /** The first and the last month, the highest and the lowest, and how often the figure rose. */
-export function span(view: SeriesView, { months }: PlanOf<'span'>, request: Request): Draft {
+export function overSpan(view: SeriesView, { months }: PlanOf<'span'>, request: Request): Draft {
   const whole = trend(view, months);
   const { from, to } = whole;
   if (!from || !to)
-    return missing(
+    return missingText(
       view,
       request,
       { operation: 'trend', periods: months, results: [whole] },
@@ -58,7 +58,7 @@ export function present(view: SeriesView, _plan: PlanOf<'now'>, request: Request
     .map((other) => ({ other, change: compare(point(view, other), latest(view)) }));
   const [first, second] = changes;
   if (!first)
-    return missing(view, request, { operation: 'trend', periods: [month], results: [whole] });
+    return missingText(view, request, { operation: 'trend', periods: [month], results: [whole] });
   const said = changes.map(
     ({ other, change }) =>
       `${changeText(change, { percentFirst: request.percent })} on ${formatPeriod(other)}`,
@@ -99,7 +99,7 @@ export function monthly(
     asked: months,
   };
   if (!start || !end)
-    return missing(
+    return missingText(
       view,
       request,
       { operation: 'difference', periods: months, results: [basis] },

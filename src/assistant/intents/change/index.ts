@@ -10,8 +10,8 @@ import { confidence } from '../confidence.ts';
 import { askWhat, askWhen } from './ask.ts';
 import type { Plan, PlanOf, Request } from './plan.ts';
 import { read } from './read.ts';
-import { many, two } from './sides.ts';
-import { monthly, present, span } from './trend.ts';
+import { many, twoTimes } from './sides.ts';
+import { monthly, present, overSpan } from './trend.ts';
 import { ownWords } from './words.ts';
 
 type Shape = Exclude<Plan['shape'], 'ask'>;
@@ -21,9 +21,15 @@ type Reply<Own extends Shape> = (
   request: Request,
   context: Context,
 ) => Draft;
-const replies: { [Own in Shape]: Reply<Own> } = { two, many, now: present, span, steps: monthly };
+const replies: { [Own in Shape]: Reply<Own> } = {
+  two: twoTimes,
+  many,
+  now: present,
+  span: overSpan,
+  steps: monthly,
+};
 
-const change: IntentModule = {
+const changeIntent: IntentModule = {
   priority: 67,
   words: ownWords,
 
@@ -70,4 +76,4 @@ const change: IntentModule = {
     }
   },
 };
-export default change;
+export default changeIntent;

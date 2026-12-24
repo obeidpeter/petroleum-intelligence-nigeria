@@ -46,7 +46,7 @@ function describe(
 ): string {
   const missing = asked.filter((month) => !view.points.has(month));
   return [
-    count(asked.length - missing.length, asked),
+    usedOf(asked.length - missing.length, asked),
     ...reasons(view, missing, context),
     ...finality(view, asked, isOneOfSeveral),
   ]
@@ -54,7 +54,7 @@ function describe(
     .join(' ');
 }
 
-function count(used: number, asked: readonly string[]): string {
+function usedOf(used: number, asked: readonly string[]): string {
   const names = formatPeriods(asked);
   if (asked.length === 0) return 'No month was asked for.';
   if (asked.length === 1) return used ? `${names} is published.` : '';

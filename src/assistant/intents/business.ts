@@ -361,7 +361,7 @@ export interface Business {
 }
 
 /** Subjects of data/topics/ that belong to the intent about what the site does not cover. */
-const others =
+const otherTopics =
   /^(profitability|permit-timelines|other-business-routes|suppliers|funding|market-advice|jobs|crude-export-permit|licence-holders|people|imports|exports|demand|off-topic|other-countries)$/;
 
 /** Terms of the glossary that are no permit of a business route. */
@@ -404,7 +404,7 @@ export function intentFrom(
 function read(question: TaggedQuestion, context: Context): Business | undefined {
   const topics = spansOf(question, 'topic').flatMap(({ value }) => value.ids);
   const isValidity = has(question, 'finish|expires?|lasts?|valid|ends?|renew\\w*');
-  if (topics.some((id) => others.test(id) && !(isValidity && id === 'permit-timelines')))
+  if (topics.some((id) => otherTopics.test(id) && !(isValidity && id === 'permit-timelines')))
     return undefined;
   // A figure for a month is never about a route.
   if (spansOf(question, 'period').some(({ value }) => value.form !== 'latest' && !isLoose(value)))

@@ -179,12 +179,12 @@ export function overTime(view: SeriesView, months: readonly string[]): Block {
   );
 }
 
-const times = (count: number): string =>
+const timesText = (count: number): string =>
   count === 1 ? 'once' : count === 2 ? 'twice' : `${count} times`;
 
 /** How often a figure rose and fell: "up 6 times and down once, and unchanged twice". */
 export const countText = (count: number, rises: number, falls: number): string =>
-  `up ${times(rises)} and down ${times(falls)}${count > rises + falls ? `, and unchanged ${times(count - rises - falls)}` : ''}`;
+  `up ${timesText(rises)} and down ${timesText(falls)}${count > rises + falls ? `, and unchanged ${timesText(count - rises - falls)}` : ''}`;
 
 /** The highest and the lowest of these months. */
 export const extremes = (view: SeriesView, months: readonly string[]): Block[] =>

@@ -51,13 +51,14 @@ export interface ShareRequest {
   words: number[];
 }
 
-const known = ['max', 'min', 'difference', 'list', 'share', 'mean'] as const;
+const worked = ['max', 'min', 'difference', 'list', 'share', 'mean'] as const;
 
 export function readShare(question: TaggedQuestion, context: Context): ShareRequest | undefined {
   const asked = askedIn(question);
   if (!asked || asked.negations.length || asked.units.length) return undefined;
   const { measures, periods, operations } = asked;
-  if (!operations.every(({ value }) => known.some((name) => name === value.name))) return undefined;
+  if (!operations.every(({ value }) => worked.some((name) => name === value.name)))
+    return undefined;
   const views = measures.map(({ value: { ids } }) =>
     ids.length === 1 ? context.measures.get(ids[0] as string) : undefined,
   );
@@ -65,7 +66,7 @@ export function readShare(question: TaggedQuestion, context: Context): ShareRequ
   if (!first || views.length > 2 || (views.length === 2 && !second)) return undefined;
 
   const names = operations.map(({ value }) => value.name);
-  const wanted = known.find((name) => names.includes(name));
+  const wanted = worked.find((name) => names.includes(name));
   const { formula, partOf, id } = first.measure;
   const find = (name: string | undefined) => context.measures.get(name ?? '');
   const cue = operations.find(({ value }) => value.name === 'share');

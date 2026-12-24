@@ -36,7 +36,7 @@ export interface Reading {
 
 const confidence = { name: 1, loose: 0.9, id: 0.4, part: 0.4 };
 
-const measures: Tagger = {
+const measureTagger: Tagger = {
   words: ['separately', 'respectively', 'individually', 'share', 'proportion', 'percentage'],
 
   tag(question, context) {
@@ -57,7 +57,7 @@ const measures: Tagger = {
     return readings.map((reading) => toSpan(question, reading));
   },
 };
-export default measures;
+export default measureTagger;
 
 function toSpan(question: Question, { ids, tokens, by }: Reading): Span<'measure'> {
   const value: MeasureValue = { ids, ...(by === 'part' ? { partial: true } : {}) };

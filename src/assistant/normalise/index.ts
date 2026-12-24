@@ -27,7 +27,7 @@ function correct(
 ): Token {
   if (token.number !== undefined || lexicon.isKnown(token.text)) return token;
   const candidates = lookUp(token.text).filter(
-    (word) => !months.has(word) || mayBeMonth(token, all, lexicon),
+    (word) => !monthSet.has(word) || mayBeMonth(token, all, lexicon),
   );
   const [read] = candidates;
   if (read === undefined) return token;
@@ -39,7 +39,7 @@ function correct(
   };
 }
 
-const months: ReadonlySet<string> = new Set(monthNames.map((name) => name.toLowerCase()));
+const monthSet: ReadonlySet<string> = new Set(monthNames.map((name) => name.toLowerCase()));
 const beforeDates =
   /^(in|for|of|since|until|till|by|from|to|and|or|between|during|before|after|on|not|last|this|next|early|mid|late|vs|versus|than|with|against)$/;
 /** After a measure and a month: "oil octobr in barrels". */
@@ -64,7 +64,7 @@ function mayBeMonth({ index }: Token, all: readonly Token[], lexicon: Lexicon): 
   if (isDate(before) || isDate(after)) return true;
   if (before && beforeDates.test(before.text)) return true;
   // "June, Agust and October".
-  if ([all[index - 1], all[index + 1]].some((word) => months.has(word?.text ?? ''))) return true;
+  if ([all[index - 1], all[index + 1]].some((word) => monthSet.has(word?.text ?? ''))) return true;
   if (isMeasure(before) && (!after || afterDates.test(after.text))) return true;
   return isMeasure(after) && !before;
 }

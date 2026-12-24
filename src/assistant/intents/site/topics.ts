@@ -5,7 +5,7 @@ import { fromQuotes, quotes } from '../../respond/quote.ts';
 import { latest } from '../../engine/index.ts';
 import { listOf, nameInText } from '../../respond/words.ts';
 import { fitting, type Cue, type Said } from '../subject-words.ts';
-import { asView, block, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
+import { asView, siteBlock, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
 
 export interface SiteTopic extends Cue {
   /** The answer in one line. */
@@ -242,10 +242,10 @@ export const fromTopics = (said: Said, context: Context): SiteReply[] =>
       title: no?.test(said.text) ? `No. ${title}` : title,
       reading: 'A question about this site.',
       ...figureOf(about, context),
-      before: note ? [block('In short', context.data.site.notes[note])] : [],
+      before: note ? [siteBlock('In short', context.data.site.notes[note])] : [],
       after: documents.length
         ? [
-            block(
+            siteBlock(
               'Official documents',
               `The main figures here come from ${listOf(publishersOf(documents, context))}. The sources listed with this answer are their files.`,
             ),

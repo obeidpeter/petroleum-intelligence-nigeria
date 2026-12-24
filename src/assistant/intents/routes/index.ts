@@ -43,7 +43,7 @@ const buyers = 'customers?|clients?|buyers?|orders?|contracts?|jobs?';
  * What people ask about one route: the words without which it is not asked for, further words that
  * go with it, and the step with the answer. The first that fits is taken.
  */
-const parts: readonly (readonly [asked: string, words: string, step: string])[] = [
+const askedParts: readonly (readonly [asked: string, words: string, step: string])[] = [
   [`(?:first|1st) (?:\\w+ )?(?:${buyers})`, 'find|win', 'first-customer'],
   ['demand|(?:the )?market|validate', 'check|test|know|enough|before|area|there', 'validation'],
   [
@@ -122,7 +122,7 @@ function plan(business: Business): Plan | undefined {
   return best && best.left <= 3 && business.isNamed ? best : undefined;
 
   function aboutOne(route: Route): Option[] {
-    const [asked, more, step = ''] = parts.find(([pattern]) => has(open, pattern)) ?? [];
+    const [asked, more, step = ''] = askedParts.find(([pattern]) => has(open, pattern)) ?? [];
     const sites = sitesIn(business, route);
     const from = namedBy(open, permitsFrom(permits, sites?.authorities ?? authorities));
     const own = from.length ? from : permits;

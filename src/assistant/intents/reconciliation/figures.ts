@@ -11,7 +11,7 @@ import { monthsTable, statOf, textBlock } from '../../respond/blocks.ts';
 import { figure, listOf, resultText, upperFirst } from '../../respond/words.ts';
 import type { WrittenAmount } from '../../taggers/units/read.ts';
 import { also, passagesOn } from './passages.ts';
-import { monthsOf, reply, subjectOf } from './reply.ts';
+import { monthsOf, replyTo, subjectOf } from './reply.ts';
 import { withoutFigure } from '../uncovered/missing.ts';
 
 const isDaily = (unit: string): boolean => /( a day|\/d)$/.test(unit);
@@ -50,7 +50,7 @@ export function claim(
   const said = figure(amount.value, unit, amount.decimals);
   const published = resultText(point(view, month));
   const answer = resultText(point(asked, month));
-  return reply(
+  return replyTo(
     {
       title: `${verdict}. ${upperFirst(subjectOf(view))}: ${answer} in ${formatPeriod(month)}`,
       reading: `Whether ${subjectOf(view, month)}${month === view.latest ? ', the latest published month,' : ''} was ${said}.`,
@@ -93,7 +93,7 @@ export function equal(
   const verdict = back === 'No' ? verdictOn(second, value) : back;
   const written = figure(first.value, from, first.decimals);
   const answer = figure(value, to, verdict === 'Yes' ? second.decimals : digitsFor(value));
-  return reply(
+  return replyTo(
     {
       title: `${verdict}. ${written} is ${answer}`,
       reading: `Whether ${written} and ${figure(second.value, to, second.decimals)} are the same.`,
@@ -106,7 +106,7 @@ export function equal(
 }
 
 /** "Why was the figure for July revised?", "which months are provisional?" */
-export function status(
+export function statusOf(
   view: SeriesView,
   wanted: 'revised' | 'provisional',
   time: string,
@@ -125,7 +125,7 @@ export function status(
   const [only] = results;
   const isRevised = wanted === 'revised';
   const now = isMonth && only && isSo && isRevised ? `. It is now ${resultText(only)}` : '';
-  return reply(
+  return replyTo(
     {
       title: `${upperFirst(subjectOf(view))}: ${formatPeriods(months)} ${months.length > 1 ? 'are' : 'is'} ${isSo ? '' : 'not marked as '}${wanted}${now}`,
       reading: `Which figures for ${subjectOf(view, time)} are ${wanted}.`,
@@ -160,7 +160,7 @@ export function balance(
   const { absolute = 0, relative = 0 } = tolerance;
   const isEqual = isWithin(a, b, Math.max(absolute, relative * b));
   const note = exceptions.find(({ period }) => period === month)?.note ?? '';
-  return reply(
+  return replyTo(
     {
       title: `${isEqual ? 'Yes, they add up' : 'No, they do not add up exactly'} in ${formatPeriod(month)}`,
       reading: `Whether ${listOf(others.map((view) => subjectOf(view)))} make up ${subjectOf(whole, month)}${asked ? '' : ', the latest month with all of them'}.`,

@@ -41,7 +41,7 @@ const isEvent = new RegExp(`^(${matters.join('|')})`);
 const changes = `(${matters.slice(0, 5).join('|')})~`;
 
 /** What a unit is called. */
-const units = ['barrel', 'litre|m³', 'tonne', 'megawatt|mw', 'cubic|~scf'];
+const sizeUnits = ['barrel', 'litre|m³', 'tonne', 'megawatt|mw', 'cubic|~scf'];
 
 /** Verbs that say something only together with another word: "take FID", "reach Kaduna". */
 const light =
@@ -61,13 +61,13 @@ export function readRequest(reader: Reader, assets: readonly Asset[], isPair: bo
   const isWho = take(phrases.who);
   if (take(phrases.runs) || (isWho && take(phrases.runsIt))) facets.add('operator');
 
-  const unit = units.find((words) => has(`(${words})~`));
+  const unit = sizeUnits.find((words) => has(`(${words})~`));
   if (
     has(`${size}|how (many|much) .*(can|could|able|${stores})|what (can|could) (it|A) \\w+`) ||
     (unit && has('how many'))
   ) {
     facets.add('capacity');
-    take(`${size}|${stores}|${daily}|${amounts}|(${units.join('|')})~`);
+    take(`${size}|${stores}|${daily}|${amounts}|(${sizeUnits.join('|')})~`);
   }
   /** The words of the question that stand in a record. */
   const told: string[] = [];

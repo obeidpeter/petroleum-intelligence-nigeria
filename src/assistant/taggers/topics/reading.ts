@@ -98,7 +98,7 @@ function findNames(question: Question, context: Context): Marked[] {
 
   tokens.forEach((token, start) => {
     const isYear = token.number !== undefined && /^(?:19|20)\d\d$/.test(token.text);
-    if (isYear || months.has(token.text))
+    if (isYear || monthForms.has(token.text))
       found.push({ start, end: start + 1, marks: [isYear ? 'year' : 'month'] });
     const words = tokens.slice(start, start + 4).map(({ text }) => text);
     const last = words.findLastIndex((_, at) => companies.has(words.slice(0, at + 1).join(' ')));
@@ -151,7 +151,7 @@ const nameWords = oncePer(
     ),
 );
 
-const months = new Set(
+const monthForms = new Set(
   monthNames.flatMap((name) => [name.toLowerCase(), name.slice(0, 3).toLowerCase()]),
 ).add('sept');
 

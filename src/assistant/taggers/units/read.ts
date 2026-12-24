@@ -11,7 +11,7 @@ interface Part {
 }
 
 /** Words for a unit, with the name that src/shared/conversion.ts has for it. */
-const names: Record<string, string> = {
+const unitNames: Record<string, string> = {
   'barrel|barrels|bbl|bbls|stb': 'barrels',
   'litre|litres|ltr|ltrs': 'litres',
   'gallon|gallons': 'gallons',
@@ -34,7 +34,9 @@ const names: Record<string, string> = {
   'pound|pounds|gbp': 'pounds',
 };
 const byWords = new Map(
-  Object.entries(names).flatMap(([words, base]) => words.split('|').map((word) => [word, base])),
+  Object.entries(unitNames).flatMap(([words, base]) =>
+    words.split('|').map((word) => [word, base]),
+  ),
 );
 const longest = 4;
 
@@ -93,27 +95,27 @@ export interface UnitRead {
   isAmount: boolean;
 }
 
-const text = (question: Question, at: number) => question.tokens[at]?.text ?? '';
-const gap = ({ tokens }: Question, at: number) => (tokens[at] as Token | undefined)?.gap ?? '';
+const textAt = (question: Question, at: number) => question.tokens[at]?.text ?? '';
+const gapAt = ({ tokens }: Question, at: number) => (tokens[at] as Token | undefined)?.gap ?? '';
 /** No comma or other sign stands before the word. A hyphen and a slash are allowed. */
 const goesOn = (question: Question, at: number) =>
-  at < question.tokens.length && !/[^-/]/.test(gap(question, at));
+  at < question.tokens.length && !/[^-/]/.test(gapAt(question, at));
 
 /** "Per day", "a day", "/d", "daily": the index after it, or undefined. */
 export function readDay(question: Question, at: number): number | undefined {
   if (!goesOn(question, at)) return undefined;
-  const [word, next] = [text(question, at), text(question, at + 1)];
+  const [word, next] = [textAt(question, at), textAt(question, at + 1)];
   if (word === 'daily') return at + 1;
-  if (gap(question, at) === '/' && /^(d|day)$/.test(word)) return at + 1;
+  if (gapAt(question, at) === '/' && /^(d|day)$/.test(word)) return at + 1;
   return /^(per|a|each|every)$/.test(word) && next === 'day' ? at + 2 : undefined;
 }
 
 /** The unit that starts at a word: "million barrels per day", "mmscfd", "US dollars per barrel". */
 export function readUnitAt(question: Question, at: number): UnitRead | undefined {
-  const first = scaleWords.get(text(question, at));
+  const first = scaleWords.get(textAt(question, at));
   let start = at;
   if (first) {
-    start = at + 1 + Number(text(question, at + 1) === 'of');
+    start = at + 1 + Number(textAt(question, at + 1) === 'of');
     if (!goesOn(question, start)) return undefined;
   }
   const found = readBase(question, start);
@@ -139,14 +141,14 @@ function readBase(question: Question, at: number): { part: Part; end: number } |
     if (
       !indexes
         .slice(1)
-        .every((index) => goesOn(question, index) && !/\//.test(gap(question, index)))
+        .every((index) => goesOn(question, index) && !/\//.test(gapAt(question, index)))
     )
       continue;
-    const base = byWords.get(indexes.map((index) => text(question, index)).join(' '));
+    const base = byWords.get(indexes.map((index) => textAt(question, index)).join(' '));
     if (base) return { part: { base }, end: at + length };
   }
-  const isBeforeDay = gap(question, at + 1) === '/' && /^(d|day)$/.test(text(question, at + 1));
-  const part = readShort(text(question, at), isBeforeDay);
+  const isBeforeDay = gapAt(question, at + 1) === '/' && /^(d|day)$/.test(textAt(question, at + 1));
+  const part = readShort(textAt(question, at), isBeforeDay);
   return part && { part, end: at + 1 };
 }
 
@@ -165,8 +167,8 @@ const singular: Record<string, string> = {
 /** "Per barrel", "/bbl", "per mscf", "a litre". Only an amount can be paid for. */
 export function readPer(question: Question, at: number): { per: string; end: number } | undefined {
   if (!goesOn(question, at)) return undefined;
-  const isSlash = gap(question, at) === '/';
-  if (!isSlash && !/^(per|a|each|every)$/.test(text(question, at))) return undefined;
+  const isSlash = gapAt(question, at) === '/';
+  if (!isSlash && !/^(per|a|each|every)$/.test(textAt(question, at))) return undefined;
   const found = readUnitAt(question, isSlash ? at : at + 1);
   if (!found?.isAmount) return undefined;
   const { unit, end } = found;
@@ -181,21 +183,21 @@ export interface Amount {
 
 /** "1,700 kb/d", "1.7 million", "$80", "two million barrels a day". */
 export function readAmount(question: Question, at: number): Amount | undefined {
-  const money = byWords.get(text(question, at));
+  const money = byWords.get(textAt(question, at));
   const start = readUnit(money ?? '')?.dimension === 'money' ? at + 1 : at;
   const value = numberIn(question.tokens[start]);
   if (value === undefined || (start > at && !goesOn(question, start))) return undefined;
   const next = start + 1;
   const found = goesOn(question, next) ? readUnitAt(question, next) : undefined;
   if (start > at) {
-    const scale = scaleWords.get(text(question, next));
+    const scale = scaleWords.get(textAt(question, next));
     const end = next + Number(scale !== undefined);
     const price = readPer(question, end);
     const unit = write(money as string, scale) + (price ? `/${price.per}` : '');
     return { value, unit, end: price?.end ?? end };
   }
   if (found) return { value, unit: found.unit, end: found.end };
-  const scale = goesOn(question, next) ? scaleWords.get(text(question, next)) : undefined;
+  const scale = goesOn(question, next) ? scaleWords.get(textAt(question, next)) : undefined;
   return scale ? { value: value * scaleSize(scale), end: next + 1 } : { value, end: next };
 }
 

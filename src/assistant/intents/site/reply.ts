@@ -19,7 +19,11 @@ export function draftOf(reply: SiteReply, context: Context): Draft | null {
   return answerFrom(from, { ...frame, query: { intent: 'meta', ...query } }, context);
 }
 
-export const block = (label: string, text: string): DraftBlock => ({ type: 'text', label, text });
+export const siteBlock = (label: string, text: string): DraftBlock => ({
+  type: 'text',
+  label,
+  text,
+});
 
 export const sourceOf = (id: string, { data }: Context) =>
   data.sources.find((source) => source.id === id);

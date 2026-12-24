@@ -93,7 +93,7 @@ export function findFiller(given: Given): Map<number, boolean> {
     const best = longest(
       fitting
         .filter(({ opens, needsFigure }) => (isStart || !opens) && (hasFigure || !needsFigure))
-        .map((phrase) => match(phrase, at, given)),
+        .map((phrase) => matchPhrase(phrase, at, given)),
     );
     if (!best) {
       if (!isOptional(at)) isStart = false;
@@ -124,7 +124,7 @@ const longest = (all: readonly (Found | undefined)[]): Found | undefined =>
 
 const endsPart = (gap: string) => /[,.;:?!()-]/.test(gap);
 
-function match({ elements, opens }: Phrase, start: number, given: Given): Found | undefined {
+function matchPhrase({ elements, opens }: Phrase, start: number, given: Given): Found | undefined {
   const { tokens, isUsed, mayBeFiller, isPlain } = given;
   const conditions: Record<string, (index: number) => boolean> = {
     used: isUsed,

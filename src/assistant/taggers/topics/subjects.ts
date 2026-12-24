@@ -35,14 +35,14 @@ const cooking = 'cooking gas|lpg';
 const price = '(pump )?price|cost|expensive|cheap|cheaper|worth';
 // "Barels" passes for a word, because "barely" is one.
 const produce = 'produce|production|productive|output|pump|yield|barrel|barel';
-const change =
+const changed =
   'fall|fell|drop|rise|rose|increase|decrease|decline|low|lower|high|higher|cut|jump|reach|change|reduce|go|went|down|up|poor|affect';
-const amount = 'how much|how many|figure|number|volume|statistics|data|<year>';
-const permit = 'licence|licensed|licensing|permit|approval|certificate';
+const howMuch = 'how much|how many|figure|number|volume|statistics|data|<year>';
+const aPermit = 'licence|licensed|licensing|permit|approval|certificate';
 const mapped = '<field>|<terminal>|<pipeline>|<depot>|<plant>|<power>|<refinery>';
 const facility = 'refinery|depot|pipeline|terminal|plant|jetty';
 const company = 'company|operator|producer';
-const own =
+const ownership =
   'own|owner|hold|holder|held|belong|whose|who (get|has|have)|which _2 have|operator of|name of';
 const law = 'act|pia|law|section|regulate|regulator|regulation|rule';
 const cleaning = 'clean|in charge|which body|agency|what is|complete';
@@ -51,7 +51,7 @@ const single =
   '<company>|<area>|<field>|<terminal>|(by|which|each|every) _1 (company|state|field|operator)|who|where|map|list|location|site';
 
 /** Words of the Act, the business routes and this site itself, which have answers of their own. */
-export const elsewhere = `${law}|(${permit})(?! area| holder)|must|requirement|obligation|deadline|bid|bidder|stake|host|calibration|haulage|lubricant|engine oil|working capital|equipment|csv|excel|website`;
+export const elsewhere = `${law}|(${aPermit})(?! area| holder)|must|requirement|obligation|deadline|bid|bidder|stake|host|calibration|haulage|lubricant|engine oil|working capital|equipment|csv|excel|website`;
 /** What the site says about a place on the map, or explains, instead of what is produced there. */
 const facts =
   'who(?! is the| (is )?(produce|pump))|why|when(?! last)|start|began|begin|can(?! you)|status|commission|build|operate|discover*|price|service|sell|pay|rig|map|block|round|royalty|community';
@@ -63,7 +63,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'fuel-prices',
     ways: [`${motorFuel}|gas|lpg|cng & cheap|cheaper|cheapest|expensive|costly|costlier|dearer`],
-    not: `start|business|shop|route|fee|${permit}|build|convert|kit|station|plant|transport|truck`,
+    not: `start|business|shop|route|fee|${aPermit}|build|convert|kit|station|plant|transport|truck`,
   },
   {
     id: 'other-crude-prices',
@@ -75,7 +75,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'crude-export-permit',
     ways: [
-      `export|exporter|lift & ${oil} & ${permit}|how _1 (to|i|we|my)|i _1 need|requirement|apply`,
+      `export|exporter|lift & ${oil} & ${aPermit}|how _1 (to|i|we|my)|i _1 need|requirement|apply`,
     ],
     not: `terminal|<terminal>|how much (crude|oil)|${law}`,
     always: true,
@@ -101,9 +101,9 @@ export const subjects: readonly Subject[] = [
   {
     id: 'other-business-routes',
     ways: [
-      `bunkering|tank farm|jetty|petrochemical|bitumen|(jet|aviation) fuel|(crude|oil) (trader|trade|marketer)|(import|importer|importation) (of )?(${motorFuel})|(${motorFuel}|petroleum) (import|importation|importer) & how _1 (to|i|we)|(i|we|you) (want|wan|need|plan)|requirement|business|become|cost|start|step|(${permit}) (to|for)`,
+      `bunkering|tank farm|jetty|petrochemical|bitumen|(jet|aviation) fuel|(crude|oil) (trader|trade|marketer)|(import|importer|importation) (of )?(${motorFuel})|(${motorFuel}|petroleum) (import|importation|importer) & how _1 (to|i|we)|(i|we|you) (want|wan|need|plan)|requirement|business|become|cost|start|step|(${aPermit}) (to|for)`,
       `(start|open|build|set up|own|run|construct|buy) _4 (refinery|depot|pipeline|(power|lng|processing) plant|crude terminal|(drilling|exploration|oil) company)`,
-      `(${permit}) _6 (modular|mini|new|my|need) _3 (refinery|depot|pipeline)`,
+      `(${aPermit}) _6 (modular|mini|new|my|need) _3 (refinery|depot|pipeline)`,
     ],
     not: `who|legal|theft|haulage|supply oil|${law}|${mapped}|${cooking}`,
     always: true,
@@ -141,7 +141,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'permit-timelines',
     ways: [
-      `(how|too) long|how many (working )?(day|week|month)|how (soon|quick*|fast)|slow|time to get|how much longer|pending|when _4 (come out|ready|approve)|delay & ${permit}|approve|registration|register`,
+      `(how|too) long|how many (working )?(day|week|month)|how (soon|quick*|fast)|slow|time to get|how much longer|pending|when _4 (come out|ready|approve)|delay & ${aPermit}|approve|registration|register`,
     ],
     not: `last|valid|expire|(have|has|had) to|must|deadline|renew|hold|until|till|notice|${law}`,
     always: true,
@@ -169,8 +169,8 @@ export const subjects: readonly Subject[] = [
   {
     id: 'licence-holders',
     ways: [
-      `<licence> & who|${own}|operate|operator`,
-      `(oml|opl|pml|ppl)(?! \\d)|oil block|licence|marginal field|lease|block & ${own}|list of|which _1 company _1 (get|got|own|hold|operate)`,
+      `<licence> & who|${ownership}|operate|operator`,
+      `(oml|opl|pml|ppl)(?! \\d)|oil block|licence|marginal field|lease|block & ${ownership}|list of|which _1 company _1 (get|got|own|hold|operate)`,
     ],
     not: `bid|bidder|round|seismic|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
     always: true,
@@ -184,7 +184,7 @@ export const subjects: readonly Subject[] = [
   },
   {
     id: 'oil-spills',
-    ways: [`spill|spillage & ${amount}|cause|pollut*`],
+    ways: [`spill|spillage & ${howMuch}|cause|pollut*`],
     not: cleaning,
   },
   {
@@ -226,7 +226,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'oil-theft',
     ways: [
-      `theft|stolen|steal|thief|thieve|illegal (oil )?(bunkering|refining|tapping)|(crude|oil) loss|(illegal|artisanal) refinery & ${oil}|barrel|barel|bunkering|${amount}`,
+      `theft|stolen|steal|thief|thieve|illegal (oil )?(bunkering|refining|tapping)|(crude|oil) loss|(illegal|artisanal) refinery & ${oil}|barrel|barel|bunkering|${howMuch}`,
       '(lost|loss|lose|losing) _5 (theft|bunkering|vandal*|thieve)',
     ],
     not: 'because|legal|punish*|penalty|who|why|affect|deferred|responsible|cause',
@@ -235,7 +235,7 @@ export const subjects: readonly Subject[] = [
     id: 'revenue',
     ways: [
       '(oil|government|gas) income|money _1 from (oil|gas|crude)',
-      `royalty|penalty|tax|bonus|fine & collect|receive|paid|did _8 pay|earn & ${amount}|total`,
+      `royalty|penalty|tax|bonus|fine & collect|receive|paid|did _8 pay|earn & ${howMuch}|total`,
       `how much|what & government|nigeria|country|federal|we & (get|got|make|made|earn|receive|reali[sz]*) _3 (from|in)|money & ${product}`,
       `contribute|contribution|share & gdp|budget|economy & ${product}`,
     ],
@@ -307,7 +307,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'causes',
     ways: [
-      `why|reason|attack|vandalism|sabotage|cause|how come|what (made|make|drove|drive)|responsible|behind|affect|impact|because|due to|explain|effect|strike & ${change}|impact & ${produce}|sale|${product}`,
+      `why|reason|attack|vandalism|sabotage|cause|how come|what (made|make|drove|drive)|responsible|behind|affect|impact|because|due to|explain|effect|strike & ${changed}|impact & ${produce}|sale|${product}`,
       'what happened to _3 (production|output|sale)',
     ],
     not: `annual report|table|site|page|blank|differ*|match|your?|count|exclud*|includ*|revis*|missing|publish|provisional|price|cost|${mapped}`,

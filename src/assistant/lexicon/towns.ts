@@ -19,8 +19,8 @@ const shortNames: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** What stands around the name of a town in a location: "near Kwale", "Umutu area". */
-const before = /^(near|to the) /;
-const after = / (area|community|Island|State|Free Zone|Free Trade Zone)$/;
+const leading = /^(near|to the) /;
+const trailing = / (area|community|Island|State|Free Zone|Free Trade Zone)$/;
 
 export const townsOf = oncePer((data: SiteData): ReadonlyMap<string, Town> => {
   const towns = new Map<string, { id: string; names: string[][]; states: Set<string> }>();
@@ -44,13 +44,13 @@ export const townsOf = oncePer((data: SiteData): ReadonlyMap<string, Town> => {
   for (const { id, capital } of data.states) add(capital, [id]);
   const stateNames = new Map(data.states.map(({ id, name }) => [name, id]));
   for (const { geography, states } of data.assets) {
-    const parts = geography.split(/,|\/| and /).map((part) => part.trim().replace(before, ''));
+    const parts = geography.split(/,|\/| and /).map((part) => part.trim().replace(leading, ''));
     parts.forEach((place, index) => {
-      const name = place.replace(after, '');
+      const name = place.replace(trailing, '');
       // "Deep offshore Niger Delta" and "Coast of Akwa Ibom" are no towns, nor is a road.
       if (!/^\p{Lu}[\p{L}'-]*( \p{Lu}[\p{L}'-]*)*$/u.test(name) || notTown.test(name)) return;
       // A pipeline crosses several states. The one after the town is its own.
-      const own = parts.slice(index + 1).map((part) => stateNames.get(part.replace(after, '')));
+      const own = parts.slice(index + 1).map((part) => stateNames.get(part.replace(trailing, '')));
       const state = own.find((id) => id !== undefined);
       add(name, state ? [state] : states, place);
     });
