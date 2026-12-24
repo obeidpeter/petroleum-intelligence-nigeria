@@ -195,6 +195,8 @@ export default function Conversation({ today, examples, choices, asked }: Conver
           onAsk={begin}
           onChange={(reading) => change(turn, reading)}
           onRetry={() => {
+            // The question went back into the field when it failed.
+            setTyped((now) => (now === turn.question ? '' : now));
             wanted.current = turn.id;
             talk.current?.retry(turn.id);
           }}
