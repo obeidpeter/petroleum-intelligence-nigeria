@@ -26,7 +26,7 @@
     "test": "npm run build && npm run test:unit && npm run test:golden && npm run test:limits",
     "test:unit": "npm run generate && node --test \"tests/*.test.mjs\" \"tests/unit/**/*.test.ts\"",
     "test:golden": "npm run generate && node --test \"tests/golden/**/*.test.ts\"",
-    "test:limits": "npm run generate && node --test \"tests/limits/*.test.ts\"",
+    "test:limits": "npm run generate && node --test --test-concurrency=1 \"tests/limits/*.test.ts\"",
     "test:e2e": "playwright test",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:e2e"
   },
