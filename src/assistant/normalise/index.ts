@@ -6,7 +6,7 @@ import { tokenise } from './tokenise.ts';
 
 /** Reads the words of a question: splits it, corrects misspelt words and replaces synonyms. */
 export function readQuestion(original: string, lexicon: Lexicon): Question {
-  const written = tokenise(original);
+  const written = tokenise(original).map(shortForm);
   // A misspelt word is looked up once, however often it occurs.
   const closest = new Map<string, readonly string[]>();
   const lookUp = (word: string) => {
@@ -17,6 +17,30 @@ export function readQuestion(original: string, lexicon: Lexicon): Question {
   const tokens = applySynonyms(written.map((token) => correct(token, written, lexicon, lookUp)));
   return { original, tokens };
 }
+
+/** After these a "d" is a letter, and a number is one. */
+const beforeLetter = /^(category|cat|class|zone|type|grade|group|and|or|[a-z])$/;
+const beforeFor = /^(stands?|deadline|prices?|fees?|licen[cs]es?|costs?|permits?|requirements?)$/;
+
+/** "D price 4 oil", "how 2 start": in messages a letter or a number is a word. */
+function shortForm(token: Token, index: number, all: readonly Token[]): Token {
+  const [before = '', after] = [all[index - 1]?.text, all[index + 1]];
+  const text =
+    token.text === 'd' &&
+    !/[-/]/.test(token.gap) &&
+    after &&
+    after.number === undefined &&
+    !after.gap
+      ? !beforeLetter.test(before) && 'the'
+      : token.surface === '4' && beforeFor.test(before) && !unitWords.test(after?.text ?? '')
+        ? 'for'
+        : token.surface === '2' && /^(how|want|need|going)$/.test(before) && 'to';
+  if (!text) return token;
+  const word = { ...token, text };
+  delete word.number;
+  return word;
+}
+const unitWords = /^(thousand|million|billion|percent|tonnes?|litres?|kg|naira|dollars?)$/;
 
 /** A word that is close to one other word is read as that. Close to several, it stays as it is. */
 function correct(

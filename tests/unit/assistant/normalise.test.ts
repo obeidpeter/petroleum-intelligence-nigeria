@@ -103,8 +103,23 @@ test('everyday Nigerian English and short forms are read', () => {
   );
   assert.deepEqual(
     read('pls wats d gas utilization'),
-    'please what is d gas utilisation'.split(' '),
+    'please what is the gas utilisation'.split(' '),
   );
+});
+
+test('letters and numbers that stand for a word in messages are read as that word', () => {
+  const cases: Record<string, string> = {
+    'giv me d gas figure 4 june': 'give me the gas figure 4 june',
+    'whr is d fee 4 dis depot': 'where is the fee for this depot',
+    'how 2 start dat lpg shop, d small one': 'how to start that lpg shop the small one',
+    'abt how mch gas': 'about how much gas',
+    // Here the letter and the number are what they are.
+    'cat d licence, class d or d': 'cat d licence class d or d',
+    'price 4 million': 'price 4 million',
+    '1,500 kb/d and a-d': '1500 kb d and a d',
+    'top 4 of table 2': 'top 4 of table 2',
+  };
+  for (const [text, words] of Object.entries(cases)) assert.equal(read(text).join(' '), words);
 });
 
 test('short forms of time are read, also without a space', () => {
