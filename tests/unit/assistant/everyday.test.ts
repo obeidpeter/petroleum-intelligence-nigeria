@@ -18,7 +18,8 @@ test('everyday sentences and Pidgin are read as the plain question', () => {
     are we pumping more crude now = is crude production going up
     is nigeria flaring more gas these days = is gas flaring going up
     is gas production reducing = is gas production going down
-    is most of our diesel made here = domestic diesel as a share of diesel supply
+    is most of our diesel made here = is domestic diesel more than diesel imports
+    do we still import most of our petrol = are petrol imports more than domestic petrol
     are petrol imports going up or down lately = are petrol imports going up or down
   `);
 });

@@ -120,12 +120,14 @@ export function trace(
 
   /** "I am a student. How much gas was flared in 2025?" Only the question is read. */
   const questionAlone = (q: TaggedQuestion): Draft | undefined => {
-    const { said, question } = afterStatement(q) ?? {};
+    const { said, question, isOnBusiness } = afterStatement(q) ?? {};
     const draft = question ? read(question).verdict.draft : undefined;
-    // "No figure for June 2026" is about the question as well.
+    const isFigure = (draft?.query.measures.length ?? 0) > 0;
+    // "No figure for June 2026" is about the question as well. After "I have a depot", how long a
+    // licence lasts is a question about the depot.
     const isAbout =
-      draft?.kind === 'answer' ||
-      (draft?.kind === 'not_covered' && draft.query.measures.length > 0);
+      (draft?.kind === 'answer' && (isFigure || !isOnBusiness)) ||
+      (draft?.kind === 'not_covered' && isFigure);
     return draft && isAbout
       ? {
           ...draft,

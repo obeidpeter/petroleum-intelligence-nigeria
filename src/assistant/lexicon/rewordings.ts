@@ -107,6 +107,14 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     '$1 $2 production ever',
     `(highest|lowest|biggest) (oil|crude oil|crude|gas) (?:that )?(?:nigeria|we) (?:has |have |is |don )?ever (?:do|did|done|produce|produced|make|made|pump|reach|reached)`,
   ],
+  [
+    'how much is $1',
+    '^(?:is|na) (?:the )?((?:\\w+ ){0,3}(?:registration|licen[cs]e|permit|application|form|inspection)) free(?: of charge)?$',
+  ],
+  [
+    '',
+    '^(?:(?:you |this |nonsense |stupid |useless |foolish |dumb |rubbish )+(?:bot|app|assistant|robot|machine|thing|people)|idiot|mumu|fool)(?= (?:how|what|when|where|which|who|is|show|tell|give) )',
+  ],
   ['', `(?<= stocks? )(?:do|does) ${nation} (?:have|has|get)(?: left| now| today)?(?=[,.]|$)`],
   ['is $1 production going down', risingOr('less')],
   ['is $1 production going up', risingOr('more')],
@@ -120,9 +128,16 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     'worst $1 for flaring',
     '(?:which|what) (month|year) (?:was|is) (?:the )?worst (?:for|in|of) (?:gas )?flaring',
   ],
+  // Supply is what was made at home and what was imported, so "most" is more than the other part.
   [
-    'domestic $1 as a share of $1 supply',
-    `(?:is|does) (?:most|half|the majority) of (?:our |the |nigerian )?${fuel} (?:is |now )?(?:local|domestic|made here|made in nigeria|refined here|refined in nigeria|from (?:local|domestic|our own) refineries|come from (?:local|domestic) refineries)(?: now| today)?`,
+    'is domestic $1 more than $1 imports',
+    `(?:is|does) (?:most|the majority) of (?:our |the |nigerian )?${fuel} (?:is |now )?(?:local|domestic|(?:made|produced|refined) (?:here|locally|in nigeria)|from (?:local|domestic|our own) refineries|come from (?:local|domestic) refineries)(?: now| today)?`,
+    `(?:do|does|is) ${nation} (?:now )?(?:make|refine|produce) most of (?:our |its |the )?${fuel}(?: here| locally| at home| ourselves| itself)?(?: now| today)?`,
+  ],
+  [
+    'is $1 imports more than domestic $1',
+    `(?:is|does) (?:most|the majority) of (?:our |the |nigerian )?${fuel} (?:is |still |now )*(?:imported|foreign|from (?:abroad|outside|imports?)|come from (?:abroad|outside|imports?))(?: now| today)?`,
+    `(?:do|does|is) ${nation} (?:still |now )?import most of (?:our |its |the )?${fuel}(?: now| today)?`,
   ],
   [
     '',

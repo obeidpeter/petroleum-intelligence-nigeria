@@ -55,11 +55,12 @@ export function firstOf(q: Question): { first: string; others: string[] } | unde
 /** What a sentence must not have in it to be left aside: it could say which figure is meant. */
 const narrowing = /^(period|unit|operation|polarity)$/;
 const limiting =
-  /^(without|only|just|except|excluding|including|instead|ignore|forget|not|net|gross)$/;
+  /^(without|only|just|except|excluding|including|instead|ignore|forget|not|net|gross|if|when|as|unless|suppose|supposing|assuming|given|because|since)$/;
 /** "By contractor" and "before tax" are no sentences, and limit the question after them. */
 const verbs =
   /^(is|are|am|was|were|has|have|had|need|want|wan|wants|said|says|heard|read|lost|got|gets?|told|asked|cheated|live|work|works|run|runs|own|owns|study|serve|serving|everywhere|queues?|scarce)$/;
 const scolding = /^(nonsense|rubbish|useless|stupid|fools?|foolish|idiots?|mumu|dumb|yeye)$/;
+const wishing = /^(happy|merry|blessed|prosperous)$/;
 /** The state where somebody lives says nothing about what is asked after it. */
 const ofOneself = /^(i|we|my|our)$/;
 /** "My supervisor asked me to find how much …": the question starts without a full stop. */
@@ -79,7 +80,17 @@ function lastQuestion(q: TaggedQuestion): readonly [Token[], Token[]] | undefine
           .join(' '),
       ),
   );
-  if (at > 0) return [tokens.slice(0, at), tokens.slice(at)];
+  // "This is useless, how much …", "my brother works offshore, how many …".
+  const comma = tokens.findLastIndex(
+    ({ text, gap }, index) =>
+      gap.includes(',') &&
+      /^(how|what|which|when|where|who|is|are|was|were|did|does)$/.test(text) &&
+      (hasWord(tokens.slice(0, index), ofOneself) ||
+        hasWord(tokens.slice(0, index), scolding) ||
+        hasWord(tokens.slice(0, index), wishing)),
+  );
+  const cut = at > 0 ? at : comma;
+  if (cut > 0) return [tokens.slice(0, cut), tokens.slice(cut)];
   const parts = partsOf(q);
   const last = parts.pop();
   const [first] = last ?? [];
@@ -92,12 +103,18 @@ function lastQuestion(q: TaggedQuestion): readonly [Token[], Token[]] | undefine
  * "Fuel is scarce here. How many days of petrol are in stock?" as what is said and what is asked.
  * Undefined when the question leans on what was said, or that could narrow it down.
  */
-export function afterStatement(q: TaggedQuestion): { said: string; question: string } | undefined {
+export function afterStatement(
+  q: TaggedQuestion,
+): { said: string; question: string; isOnBusiness: boolean } | undefined {
   const [before = [], last = []] = lastQuestion(q) ?? [];
   const spans = q.spans.filter(({ tokens }) => before.some(({ index }) => tokens.includes(index)));
   const isOwn = hasWord(before, ofOneself);
   const isNow = (own: readonly number[]) =>
-    own.every((at) => /^(today|now|currently|this|morning|week)$/.test(q.tokens[at]!.text));
+    own.every((at) =>
+      /^(today|now|currently|this|morning|week|happy|merry|new|year|month)$/.test(
+        q.tokens[at]!.text,
+      ),
+    );
   // "We" are the visitors only when they have spoken of themselves.
   const leans =
     hasWord(last, /^(it|its|that|this|they|them|their|one|those|there|then)$/) ||
@@ -105,7 +122,7 @@ export function afterStatement(q: TaggedQuestion): { said: string; question: str
   return before.length &&
     last.length &&
     !leans &&
-    (hasWord(before, verbs) || hasWord(before, scolding)) &&
+    [verbs, scolding, wishing].some((words) => hasWord(before, words)) &&
     !before.some(({ number, text }) => number !== undefined || limiting.test(text)) &&
     !spans.some(
       ({ type, value, optional, tokens }) =>
@@ -113,7 +130,11 @@ export function afterStatement(q: TaggedQuestion): { said: string; question: str
         (type === 'place' && !(isOwn && /^(state|town)$/.test(value.kind))) ||
         (type === 'entity' && /^(body|asset|block)$/.test(value.kind)),
     )
-    ? { said: surfaceIn(q, before), question: surfaceIn(q, last) }
+    ? {
+        said: surfaceIn(q, before),
+        question: surfaceIn(q, last),
+        isOnBusiness: spans.some(({ type, value }) => type === 'entity' && value.kind === 'route'),
+      }
     : undefined;
 }
 
@@ -168,7 +189,7 @@ export function halvesOf(q: TaggedQuestion): { own: string; dated?: string; othe
     if ([left, right].some((part) => limitsBoth(part) || isWord(part))) return [];
     const make = (own: readonly Token[], other: readonly Token[]) => {
       // In "oil and gas revenue" the last word is about both products.
-      if (!own.some(({ text }) => namesQuantity(text))) return [];
+      if (!own.some(({ text }) => namesQuantity(text) || text === 'many')) return [];
       const time = spansIn(own, 'period').length ? undefined : timeIn(other);
       const text = surfaceOf(q, own);
       return [

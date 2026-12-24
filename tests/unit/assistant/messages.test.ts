@@ -227,3 +227,108 @@ test('the cost of registering a company is that of the companies registry', () =
     how much is the registration fee for the licensing round => answer: ~US$10,000
   `);
 });
+
+test('a message that asks nothing gets a line that fits it, and never a text by chance', () => {
+  checkReplies(`
+    this bot is rubbish => help: Please try other words
+    you people are fools => help: Please try other words
+    why is this app so stupid => help: Please try other words
+    that was very helpful, thanks boss => help: You are welcome
+    good job my guy => help: You are welcome
+    na gode sosai => help: You are welcome
+    happy easter to you and your family => help: the same to you
+    wishing you a prosperous new year => help: the same to you
+    my cousin was injured at the depot => help: sorry to hear that
+    we lost our neighbour yesterday => help: sorry to hear that
+    my wife works offshore => help: What would you like to know
+    I am a student from Kogi => help: What would you like to know
+    my uncle works for a gas company => help: What would you like to know
+    testing testing => help: It works
+    are you there => help
+    how your people => help: Hello
+    next week => help: whole question
+  `);
+});
+
+test('a remark never hides a question, a danger or a business', () => {
+  checkReplies(`
+    this is useless, how much diesel did we import in May 2026 => answer: {diesel-imports 2026-05}
+    my brother works offshore, how many rigs were active in March 2026 => answer: {rigs-active 2026-03}
+    my husband was burnt by petrol, who do I call => not_covered: emergency services
+    I own a filling station => answer: filling station
+    is this figure correct => answer|not_covered|clarify: !You are welcome
+    happy new year, what was crude production in May 2026 => answer: {crude 2026-05}
+  `);
+});
+
+test('a message in another language is told which ones the assistant reads', () => {
+  checkReplies(`
+    combien coute le petrole au Nigeria => help: reads English and Nigerian Pidgin
+    qual foi a producao de petroleo em junho => help: reads English and Nigerian Pidgin
+    nawa ne kudin gas yau => help: reads English and Nigerian Pidgin
+    kini owo epo petirolu loni => help: reads English and Nigerian Pidgin
+    нефть => help: reads English and Nigerian Pidgin
+    wetin be condensate => answer: !reads English
+    la crude production in May 2026 => answer|not_covered: !reads English
+  `);
+});
+
+test('a phone number is no budget and is not repeated, and a sum is one', () => {
+  checkReplies(`
+    07012345678 => help: cannot call | !7012345678
+    call me on +234 701 234 5678 => help: cannot call | !5678
+    my whatsapp number is 09098765432 => help: cannot call | !9098765432
+    70000000000 => help: A number alone | !70,000
+    7 => help: A number alone
+    3000000 => answer: With ₦3,000,000
+    I have ₦70,000,000,000, what can I start => answer: With ₦70,000,000,000
+  `);
+});
+
+test('what the pages of the site do not say about it is said', () => {
+  checkReplies(`
+    who is behind the money for this platform => not_covered: do not say who pays
+    is this website sponsored by a company => not_covered: do not say who pays
+    do you store my questions => not_covered: do not say what is kept
+    is my information private here => not_covered: do not say what is kept
+    can i get the android app => not_covered: name no app
+    do I have to pay to use this website => not_covered: no price for using it
+    who pays the levy => answer|not_covered|clarify: !do not say who pays
+  `);
+});
+
+test('a refund and bad fuel are complaints, and fees that are paid are not', () => {
+  checkReplies(`
+    the attendant refused to refund my petrol money => answer: Complain to the supplier
+    station sold me fuel with water in the petrol => answer: Complain to the supplier
+    they cheated me at the gas shop, where do I report => answer: Complain to the supplier
+    can I get a refund of the NMDPRA application fee => answer|not_covered: !Complain to the supplier
+  `);
+});
+
+test('whether the subsidy and the quota hold is said in the first line', () => {
+  checkReplies(`
+    is petrol still subsidised => answer: 29 May 2023
+    don dem end fuel subsidy => answer: 29 May 2023
+    what is a fuel subsidy => answer: Fuel subsidy
+    did nigeria exceed its opec quota in November 2026 => answer: Yes. Crude oil output was 101%
+    was nigeria below the opec quota in November 2026 => answer: No. Crude oil output was 101%
+    did nigeria exceed its opec quota in May 2026 => not_covered: ~November 2026
+    who must pay the oil royalty => answer: The company that produces the petroleum
+  `);
+});
+
+test('of two changes the one that nobody can work out is named as well', () => {
+  checkReplies(`
+    growth of diesel supply and crude production in 2025 => answer: crude oil up | Diesel supply cannot be compared
+    change in gas flared and gas exports in 2025 => answer: gas flared | gas exports | !cannot be compared
+  `);
+});
+
+test('a refusal names the words once and gives a question that has an answer', () => {
+  checkReplies(`
+    petrol supply in May 2026 for the red team => not_covered: ~did not understand "red team" | ~petrol supply in May 2026?
+    diesel imports for left handed people => not_covered: ~national figures by month | ~For example, ask
+    blah blah wibble => not_covered: ~Please try other words
+  `);
+});

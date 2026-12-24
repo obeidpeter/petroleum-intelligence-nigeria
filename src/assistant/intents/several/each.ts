@@ -51,6 +51,8 @@ interface Finding {
   word: string;
   /** The time, when it is not that of the measure: "June 2026 to July 2026". */
   time: string;
+  /** Why nothing can be compared: "no figure for June 2024". */
+  lacks?: string;
 }
 
 /** More months than this are a page of their own, which the reply links. */
@@ -72,6 +74,9 @@ export function forEach({ parts, operations, isYesNo }: Request, ctx: Context): 
     parts.filter(({ view }) => !months.some((month) => view.points.has(month))),
   );
   const shown = findings.filter(({ text }) => text);
+  const lacking = findings.flatMap(({ part, lacks }) =>
+    lacks ? `. ${capital(nameOf(part))} cannot be compared: ${lacks}` : [],
+  );
 
   // One time and one calculation stand before the figures, several stand with each of them.
   const [time, ...times] = new Set(shown.map((finding) => finding.time));
@@ -99,7 +104,8 @@ export function forEach({ parts, operations, isYesNo }: Request, ctx: Context): 
     kind: shown.length ? 'answer' : 'not_covered',
     title: shown.length
       ? verdict +
-        capital([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
+        capital([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': ')) +
+        lacking.join('')
       : headline(`No result for ${names}`, when),
     reading: headline(`${listOf(words).toLowerCase()}: ${names}`, when || formatPeriods(months)),
     operation: findings[0]?.name ?? 'list',
@@ -179,6 +185,12 @@ function movement(
   const change = compare(from, to);
   const [a, b] = [from, to].map(({ asked }) => spanName(asked));
   const text = change.value === null ? '' : changeText(change, { percentFirst });
+  const single = from.value === null ? a : to.value === null ? b : undefined;
+  const lacks =
+    single &&
+    (from.asked.length > 1
+      ? `no month has a figure in both ${a} and ${b}`
+      : `no figure for ${single}`);
   const run = name === 'trend' && months.length > 2 ? trend(view, months) : undefined;
   const course =
     run && run.value !== null
@@ -192,12 +204,15 @@ function movement(
     // Between the ends lie months that the question names as well. The table shows them.
     results: [from, to, run ?? { ...collect(view, months), value: null }],
     text,
+    ...(lacks ? { lacks } : {}),
     blocks: [
       calcOf(
         `Change in ${nameOf(part)}`,
         text
           ? `${textOf(from)} in ${a}, ${textOf(to)} in ${b}: ${text}.${course}`
-          : sayResult(change),
+          : lacks
+            ? `Nothing can be compared: ${lacks}.`
+            : sayResult(change),
         percentFirst ? { ...change, value: change.percent ?? null, unit: '%', digits: 2 } : change,
       ),
     ],
@@ -220,12 +235,12 @@ function endsOf(
   // "Growth in 2025" is that on the year before, over the months that have a figure in both.
   if (isGrowth && only?.value.form === 'span' && only.value.label && !others.length) {
     const back = months.length;
+    const before = months.map((month) => addMonths(month, -back));
     const both = months.filter(
-      (month) => view.points.has(month) && view.points.has(addMonths(month, -back)),
+      (month, at) => view.points.has(month) && view.points.has(before[at]!),
     );
-    return [both.map((month) => addMonths(month, -back)), both.length ? both : months].map(
-      summary,
-    ) as [Calculation, Calculation];
+    if (!both.length) return [{ ...collect(view, before), value: null }, summary(months)];
+    return [summary(both.map((month) => addMonths(month, -back))), summary(both)];
   }
   const [first, last = view.latest] = [months[0], months.at(-1)];
   if (last === undefined) return [newest(view), newest(view)];
