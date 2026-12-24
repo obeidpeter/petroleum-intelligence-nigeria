@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { averageOf, averageWords, yearlyAverages } from '../../../src/shared/averages.ts';
+import {
+  averageOf,
+  averageWords,
+  describeOpposed,
+  opposedYears,
+  yearlyAverages,
+  yearsWithTwoFigures,
+} from '../../../src/shared/averages.ts';
 import { makeAllShown, makeShown } from '../../fixtures/shown.ts';
 
 const gas = {
@@ -97,4 +104,47 @@ test('each year has its own average, the newest first', () => {
 test('every kind has words of its own', () => {
   const kinds = ['by-days', 'volume-by-days', 'total-by-total', 'simple'] as const;
   assert.equal(new Set(kinds.map(averageWords)).size, kinds.length);
+});
+
+const twelve = (value: number) => Array.from({ length: 12 }, () => value);
+
+test('a year has two figures when a reader can tell that of the report from that of the months', () => {
+  const measure = makeShown({
+    from: '2023-01',
+    rows: [...twelve(10.5), ...twelve(20), ...twelve(30), 40],
+    // The first one is the same with the one decimal that the months have.
+    annual: { 2023: 10.54, 2024: 20.1, 2025: 29, 2026: 41 },
+  });
+  assert.deepEqual(
+    yearsWithTwoFigures(measure).map(({ year, months, report }) => [
+      ...[year, months.value, months.isWhole, report.value],
+      report.cites,
+    ]),
+    [
+      [2026, 40, false, 41, [{ source: 'report-2026', locator: 'Table of test' }]],
+      [2025, 30, true, 29, [{ source: 'report-2025', locator: 'Table of test' }]],
+      [2024, 20, true, 20.1, [{ source: 'report-2024', locator: 'Table of test' }]],
+    ],
+  );
+  assert.deepEqual(yearsWithTwoFigures(makeShown({ from: '2025-01', rows: twelve(1) })), []);
+});
+
+test('two whole years in a row are opposed when the months fall and the reports rise', () => {
+  const opposed = (annual: Record<number, number>, months: readonly number[]) =>
+    opposedYears(makeShown({ from: '2024-01', rows: months, annual }));
+  const falling = [...twelve(7.7), ...twelve(7.5)];
+  const [found, ...others] = opposed({ 2024: 7.6, 2025: 7.9 }, falling);
+  assert.deepEqual([found, others], [{ from: 2024, to: 2025, reports: 'up' }, []]);
+  assert.equal(
+    found && describeOpposed(found),
+    'From 2024 to 2025 the figure rises in the annual reports and falls in the months.',
+  );
+  assert.deepEqual(opposed({ 2024: 7.9, 2025: 7.6 }, [...twelve(7.5), ...twelve(7.7)]), [
+    { from: 2024, to: 2025, reports: 'down' },
+  ]);
+  // The same way, no change that a reader sees, one report only, and a year that has not ended.
+  assert.deepEqual(opposed({ 2024: 7.9, 2025: 7.8 }, falling), []);
+  assert.deepEqual(opposed({ 2024: 7.61, 2025: 7.64 }, falling), []);
+  assert.deepEqual(opposed({ 2025: 7.9 }, falling), []);
+  assert.deepEqual(opposed({ 2024: 7.6, 2025: 7.9 }, falling.slice(0, -1)), []);
 });

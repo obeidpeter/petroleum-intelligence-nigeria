@@ -87,7 +87,7 @@ The worker writes the HTML of the part with its props as JSON beside it. The bro
 ### Figures, charts and maps
 
 - **One form of each measure.** `shownMeasures()` in `src/shared/shown.ts` gives every measure under the name, in the unit and with the digits that all pages use, also the ones that the site works out from others, which `src/shared/measures.ts` defines. The charts, the tables, the search and the sentences start from it. `words.ts`, `summary.ts`, `coverage.ts` and `parts.ts` beside it say in words what several pages say.
-- **Two official figures.** Where a publisher gives the months of a year again in a later report, the series keeps the monthly table and a table in `data/tables/` has both. `lib/reconciled.ts` reads it for the explorer and the catalogue.
+- **Two official figures.** The series keeps the monthly table of the publisher. What a later report gives for a whole year is in `annual` of the series, and the months that it gives again are in a table in `data/tables/`, which `lib/reconciled.ts` reads. The explorer and the catalogue show both.
 - **Charts.** `chartProps()` runs in the worker and picks the months, the statuses and the sources, which are the props of the island `chart/chart`. The worker writes the readout and the table, and the script draws the lines. The same shapes make the image that a reader saves.
 - **Maps.** The worker draws the first view as part of the page. The script then loads `/data/v1/map/ground.json` and `records.json`, once for all maps of a page, and draws on. When they do not arrive, the picture stays.
 - **What each costs.** A page loads the script of a chart or a map only when it has one, and with `when="visible"` only when the reader comes near. The build prints the sizes.

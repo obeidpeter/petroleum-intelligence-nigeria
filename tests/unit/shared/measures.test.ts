@@ -47,6 +47,32 @@ test('a derived month has a figure only when both inputs do', () => {
   ]);
 });
 
+test('a figure for a whole year follows from the figures of both inputs for that year', () => {
+  const inReport = (year: number, value: number, locator: string) => ({
+    ...{ year, value, source: 'oil', locator },
+  });
+  const inReports: Record<string, Entity.Series['annual']> = {
+    combined: [inReport(2024, 1000, 'Table 1'), inReport(2025, 1200, 'Table 1')],
+    crude: [inReport(2025, 900, 'Table 2')],
+  };
+  const series = small().series.map((item) => {
+    const annual = inReports[item.id];
+    return annual ? { ...item, annual } : item;
+  });
+  const measures = byId(listMeasures({ series }));
+  const cites = [
+    { source: 'oil', locator: 'Table 1' },
+    { source: 'oil', locator: 'Table 2' },
+  ];
+  assert.deepEqual(measures.get('combined')?.annual?.[1], {
+    ...{ year: 2025, value: 1200, cites: cites.slice(0, 1) },
+  });
+  // The year with only one of the two is left out.
+  assert.deepEqual(measures.get('condensate')?.annual, [{ year: 2025, value: 300, cites }]);
+  assert.deepEqual(measures.get('condensate-share')?.annual, [{ year: 2025, value: 25, cites }]);
+  assert.equal(measures.get('domestic-share')?.annual, undefined);
+});
+
 test('a derived figure is as final as its least final input', () => {
   const files = makeFiles();
   const setStatus = (path: string, month: number, status: Entity.Observation['status']) =>

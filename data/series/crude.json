@@ -28,6 +28,20 @@
     "icon": "oil"
   },
   "cadence": { "lagDays": 13 },
+  "annual": [
+    {
+      "year": 2024,
+      "value": 1310.318,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 19, Table 11, reconciled"
+    },
+    {
+      "year": 2025,
+      "value": 1475.882,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 19, Table 11, reconciled"
+    }
+  ],
   "observations": [
     { "period": "2024-01", "value": 1426.574, "status": "reported", "release": "nuprc-oil-2024" },
     { "period": "2024-02", "value": 1322.208, "status": "reported", "release": "nuprc-oil-2024" },

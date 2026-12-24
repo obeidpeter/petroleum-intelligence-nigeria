@@ -1,0 +1,14 @@
+{
+  "id": "2026-12-24-yearly-figures-of-annual-reports",
+  "date": "2026-12-24",
+  "kind": "data",
+  "title": "Yearly figures from NUPRC’s annual reports",
+  "text": "NUPRC’s annual reports print figures of their own for whole years, which can differ from what the monthly tables give. The explorer and the page of each measure now show both, for gas from 2023 to 2025 and for oil and condensate in 2024 and 2025. For gas flaring they even point different ways: from 2024 to 2025 the share of gas that is flared falls in the monthly tables and rises in the annual reports.",
+  "links": [
+    "catalogue/gas",
+    "catalogue/gas-flared",
+    "catalogue/combined",
+    "guide/methods-gas",
+    "guide/methods-averages"
+  ]
+}

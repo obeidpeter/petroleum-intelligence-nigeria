@@ -19,7 +19,16 @@ export default ((data) => {
       if (!formula) return [];
       const inputs = inputsOf(formula).flatMap((input) => measures.get(input) ?? []);
       const origin = originOfDerived(data, id);
-      const { credit, rule, sources } = creditFor(data, origin.sources, 'aggregates');
+      const annual = measure.annual?.map((year) => ({
+        ...year,
+        value: Number(year.value.toFixed(digits)),
+      }));
+      const reports = annual?.flatMap(({ cites }) => cites.map((cite) => cite.source)) ?? [];
+      const { credit, rule, sources } = creditFor(
+        data,
+        [...origin.sources, ...reports],
+        'aggregates',
+      );
       const observations = measure.months.map(({ period, value, status, note, revisionNote }) => ({
         period,
         value: value === null ? null : Number(value.toFixed(digits)),
@@ -35,7 +44,9 @@ export default ((data) => {
           `derived/${id}.json`,
           {
             ...{ id, name, shortName, description, group, unit, quantity, formula },
-            ...{ rule, credit, sources, releases: origin.releases, observations },
+            ...{ rule, credit, sources, releases: origin.releases },
+            ...(annual ? { annual } : {}),
+            observations,
           },
         ],
         [

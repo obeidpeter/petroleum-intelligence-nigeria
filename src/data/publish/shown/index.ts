@@ -8,9 +8,13 @@ import { creditFor, publishedAt, type Publication } from '../publication.ts';
 export default ((data) =>
   Object.fromEntries(
     [...shownMeasures(data).values()].map((measure) => {
+      const { months, annual = [] } = measure;
       const { credit, rule } = creditFor(
         data,
-        measure.months.flatMap(({ sources }) => sources),
+        [
+          ...months.flatMap(({ sources }) => sources),
+          ...annual.flatMap(({ cites }) => cites.map(({ source }) => source)),
+        ],
         'aggregates',
       );
       return [

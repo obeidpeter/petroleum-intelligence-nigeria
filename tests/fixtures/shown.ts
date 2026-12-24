@@ -17,11 +17,13 @@ interface Made {
   /** Shown as a daily average in another unit. */
   perDay?: { unit: string; divisor: number };
   shortName?: string;
+  /** What a report gives for whole years, in the unit of the rows. */
+  annual?: Readonly<Record<number, number>>;
 }
 
 const makeSeries = (made: Made, order: number): Entity.Series => {
   const { id, from, rows, unit = 'kb/d', quantity = 'rate', digits = 2, perDay } = made;
-  const { shortName = `Test ${id}` } = made;
+  const { shortName = `Test ${id}`, annual } = made;
   return {
     ...{ id, shortName, unit, quantity },
     name: `${shortName} in full`,
@@ -36,6 +38,11 @@ const makeSeries = (made: Made, order: number): Entity.Series => {
       ? { ...perDay, perDay: true, digits, order }
       : { unit, divisor: 1, digits, order },
     cadence: { lagDays: 10 * order },
+    ...(annual && {
+      annual: Object.entries(annual).map(([year, value]) => ({
+        ...{ year: Number(year), value, source: `report-${year}`, locator: `Table of ${id}` },
+      })),
+    }),
     observations: rows.map((row, index): Entity.Observation => {
       const own = typeof row === 'object' && row ? row : { value: row };
       const { value = null } = own;

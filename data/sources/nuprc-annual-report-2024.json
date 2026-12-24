@@ -12,9 +12,10 @@
   "period": "January to December 2024",
   "geography": "Nigeria, national",
   "units": "Barrels, and million standard cubic feet of gas (MMSCF)",
-  "method": "Used to check the monthly files and to write notes on differences.",
-  "gaps": "Reconciled figures can differ from the monthly files. Monthly gas tables give production and flaring only.",
+  "method": "Gives gas production, use and flaring for the whole of 2024. The site shows these figures beside the monthly table, and uses the report to check the monthly files and to write notes on differences.",
+  "gaps": "Its gas figures differ from the monthly table, and the report does not explain the differences. It says that the gas volumes for October to December were not yet reconciled. It also calls its volumes of oil and condensate unreconciled. The report for 2025 has the reconciled ones.",
   "frequency": "Yearly",
+  "ended": true,
   "checkedOn": "2026-12-23",
   "terms": {
     "policy": "aggregates",

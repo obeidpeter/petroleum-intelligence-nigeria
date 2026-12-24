@@ -38,6 +38,22 @@
       ]
     },
     {
+      "text": "So the documents do not agree on whether a larger share of the gas was flared in 2025 than in 2024. In the monthly files the share falls, from 7.7% to 7.5%. In the annual reports it rises, from 7.6% to 7.9%. The page of each gas measure shows both figures for the years from 2023 to 2025.",
+      "cites": [
+        {
+          "source": "nuprc-gas-production-status"
+        },
+        {
+          "source": "nuprc-annual-report-2025",
+          "locator": "Page 34, Table 23"
+        },
+        {
+          "source": "nuprc-annual-report-2024",
+          "locator": "Page 17, Table 1.9"
+        }
+      ]
+    },
+    {
       "text": "A daily rate is the volume for the month divided by the days in the month. Percentages are calculated from the volumes.",
       "cites": []
     },
@@ -56,5 +72,5 @@
     "glossary/gas-flaring",
     "guide/methods-satellite-flaring"
   ],
-  "reviewedOn": "2026-12-23"
+  "reviewedOn": "2026-12-24"
 }

@@ -83,6 +83,8 @@ When a column comes from another file than the table, `releases` of the column n
 - `{ "lagDays": 13 }` when several issues show about the same delay. It is the number of days within which nearly all of them were there, counted from the day on which the file could be downloaded and not from a date printed in it.
 - `{ "lookAfterDays": 90 }` when the files come irregularly, or when too few of them have a known day. The pages then say that the month was not out on the day in `checkedOn` of the source and that no usual day for it is known, and they never call it late. The number is for `npm run due` only, which asks for a look from that day on.
 
+`annual` of a series holds what a report of the publisher prints for a whole year: the total of a volume or the average of a daily rate, in the unit of the series, with the report as `source` and the page and table in `locator`. It never replaces a month. Where it is not what the months give, the yearly table of the explorer and the page of the series show both, and the site works out the same for the measures that it derives from two series. Take the figure from the report of that year, or from a later one that calls it reconciled. The validation refuses a year without a month on record and a figure less than half or more than twice of what the months give, because that is a wrong unit.
+
 `smallChange` of a series is meant for small counts and remainders. A change of that size or less needs no note, even when it is more than 40%.
 
 ## Balances
@@ -100,7 +102,7 @@ A balance names a `total`, its `parts`, and a `tolerance`: `absolute` in the uni
 }
 ```
 
-Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then.
+Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then. The figures for whole years in `annual` have to add up to within 0.01%.
 
 ## Place and names of a map record
 

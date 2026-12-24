@@ -186,12 +186,24 @@ function describeRun({ measure, months }: Course, newest: string): string[] {
     first = addMonths(first, -1);
   const where = `${side > 0 ? 'above' : 'below'} the same`;
   const names = formatPeriodSpan(first, newest);
+  // A note can give another figure for a month, with which it would lie on the other side.
+  const run = months.filter(({ period }) => period >= first && period <= newest);
+  const isNoted = run.every(({ note }) => note);
   switch (monthsBetween(first, newest)) {
     case 0:
-      return [`${names} was ${where} month a year earlier.`];
+      return [
+        `${names} was ${where} month a year earlier.`,
+        ...(isNoted ? ['See the note on this month.'] : []),
+      ];
     case 1:
-      return [`${names} were ${where} months a year earlier.`];
+      return [
+        `${names} were ${where} months a year earlier.`,
+        ...(isNoted ? ['See the notes on these months.'] : []),
+      ];
     default:
-      return [`Every month from ${names} was ${where} month a year earlier.`];
+      return [
+        `Every month from ${names} was ${where} month a year earlier.`,
+        ...(isNoted ? ['See the notes on these months.'] : []),
+      ];
   }
 }

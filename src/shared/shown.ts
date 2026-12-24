@@ -7,12 +7,13 @@ import {
   inputsOf,
   listMeasures,
   withoutNoise,
+  type AnnualFigure,
   type Measure,
   type MeasureData,
   type MeasureMonth,
 } from './measures.ts';
 import { oncePer } from './once.ts';
-import { daysInMonth } from './periods.ts';
+import { daysInMonth, daysInYear } from './periods.ts';
 import { dailyAverage, dailyUnitOf, pageUnitOf, type PageUnit } from './units.ts';
 
 /** How an average over several months is worked out. Whoever shows one says which kind it is. */
@@ -36,10 +37,18 @@ export interface ShownMonth extends MeasureMonth {
 /** A month that has a figure. */
 export type FigureMonth = ShownMonth & { value: number };
 
+/** The figure of a report for a whole year. */
+export interface ShownYear extends AnnualFigure {
+  /** The total that the report prints, when `value` is worked out from it. */
+  published?: number;
+}
+
 export interface ShownMeasure extends Measure {
   /** The one name that a reader sees: the short one on record. The long one is among the aliases. */
   name: string;
   months: readonly ShownMonth[];
+  /** In the unit of the months. */
+  annual?: readonly ShownYear[];
   averageKind: AverageKind;
   /** The unit of the volumes that the publisher prints, when the pages show daily averages. */
   published?: { unit: string; digits: number };
@@ -91,7 +100,7 @@ function toShown(
   measure: Measure,
   measures: ReadonlyMap<string, Measure>,
 ): Omit<ShownMeasure, 'cadence'> {
-  const { months, unit, digits, quantity, formula, display } = measure;
+  const { months, annual, unit, digits, quantity, formula, display } = measure;
   if (formula?.kind === 'share') {
     const whole = measures.get(formula.whole);
     const sizes = new Map(
@@ -127,6 +136,13 @@ function toShown(
               published: month.value,
             }),
       })),
+      ...(annual && {
+        annual: annual.map((year) => ({
+          ...year,
+          value: withoutNoise(year.value / daysInYear(year.year) / daily.divisor),
+          published: year.value,
+        })),
+      }),
     };
   const isRate = quantity === 'rate';
   const own = isRate ? pageUnitOf(unit) : undefined;
@@ -139,6 +155,10 @@ function toShown(
       value: value === null || !own ? value : withoutNoise(value * own.factor),
       weight: isRate ? daysInMonth(month.period) : 1,
     })),
+    ...(annual &&
+      own && {
+        annual: annual.map((year) => ({ ...year, value: withoutNoise(year.value * own.factor) })),
+      }),
   };
 }
 

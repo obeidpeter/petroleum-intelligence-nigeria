@@ -125,6 +125,9 @@ export function daysInMonth(period: string): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
+/** All months but February have 337 days together. */
+export const daysInYear = (year: number): number => 337 + daysInMonth(`${year}-02`);
+
 /** Every month from the first to the last, both included. */
 export function periodRange(from: string, to: string): string[] {
   const first = monthNumber(from);

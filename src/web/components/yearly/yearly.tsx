@@ -4,6 +4,7 @@ import { formatPeriodSpan, monthsBetween } from '../../../shared/periods.ts';
 import type { ShownMeasure } from '../../../shared/shown.ts';
 import { YearCoverage } from '../average/average.tsx';
 import { Table, type Column } from '../table/table.tsx';
+import { TwoFiguresCell } from '../two-figures/two-figures.tsx';
 import { rangeRow, yearRows, type YearRow } from './years.ts';
 
 interface Props {
@@ -19,7 +20,8 @@ interface Props {
 
 /**
  * The averages of whole years, with the months behind each and their status in its own cell,
- * because two measures of one year can end in different months.
+ * because two measures of one year can end in different months. Where an annual report has another
+ * figure for the year, it stands below that of the months.
  */
 export function YearlyTable({ measures, from, to, caption, withRange }: Props) {
   const rows = yearRows(measures, from, to);
@@ -28,9 +30,13 @@ export function YearlyTable({ measures, from, to, caption, withRange }: Props) {
     head: `${shortName}, ${unit}`,
     number: true,
     absent: 'no figure',
-    cell: ({ averages }) => {
-      const average = averages[index];
-      return average && formatNumber(average.value, average.digits);
+    cell: ({ averages, reports }) => {
+      const [average, report] = [averages[index], reports[index]];
+      if (!average) return undefined;
+      const figure = formatNumber(average.value, average.digits);
+      if (!report) return figure;
+      const other = `${formatNumber(report.value, average.digits)} in the annual report`;
+      return <TwoFiguresCell other={other}>{figure}</TwoFiguresCell>;
     },
     below: ({ year, averages }) => {
       const average = averages[index];

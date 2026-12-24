@@ -78,6 +78,9 @@ export function findReferences(data: Parsed): References {
     const { refer } = from(fileOf('series', series));
     refer('sources', series.source, 'source');
     refer('series', series.partOf, 'partOf');
+    series.annual?.forEach(({ source }, index) =>
+      refer('sources', source, `annual[${index}].source`),
+    );
     for (const { period, release } of series.observations)
       refer('releases', release, `${period}, release`);
   }

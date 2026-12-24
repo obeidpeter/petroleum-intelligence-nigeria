@@ -27,10 +27,24 @@
       "cites": []
     },
     {
+      "text": "The averages follow the monthly figures. NUPRC’s annual reports print figures of their own for whole years, and these can be higher or lower. Where they differ, the table of yearly averages shows both, and the page of the measure names the report and the table in it.",
+      "cites": [
+        {
+          "source": "nuprc-annual-report-2023"
+        },
+        {
+          "source": "nuprc-annual-report-2024"
+        },
+        {
+          "source": "nuprc-annual-report-2025"
+        }
+      ]
+    },
+    {
       "text": "A figure for a year that has not ended covers the published months only. It does not estimate the rest of the year.",
       "cites": []
     }
   ],
   "related": ["explore/combined", "explore/gas", "guide/methods-statuses"],
-  "reviewedOn": "2026-12-23"
+  "reviewedOn": "2026-12-24"
 }

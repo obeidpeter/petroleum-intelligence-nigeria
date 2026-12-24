@@ -2,7 +2,13 @@
 // see AverageKind. The result says which, and which months are in it.
 import { withoutNoise } from './measures.ts';
 import { parsePeriod } from './periods.ts';
-import { hasFigure, type AverageKind, type FigureMonth, type ShownMeasure } from './shown.ts';
+import {
+  hasFigure,
+  type AverageKind,
+  type FigureMonth,
+  type ShownMeasure,
+  type ShownYear,
+} from './shown.ts';
 
 const kinds: Record<AverageKind, string> = {
   'by-days': 'Average of the months, each weighted by its days',
@@ -73,3 +79,54 @@ export function yearlyAverages(measure: ShownMeasure, months = measure.months): 
       return average ? [{ ...average, year, isWhole: own.length === 12 }] : [];
     });
 }
+
+/** A year for which the publisher has two figures: that of its months, and that of a later report. */
+export interface TwoFigures {
+  year: number;
+  months: YearAverage;
+  report: ShownYear;
+}
+
+/** The years with a second figure that a reader can tell from the first, the newest year first. */
+export function yearsWithTwoFigures(measure: ShownMeasure): TwoFigures[] {
+  const { annual, digits } = measure;
+  if (!annual) return [];
+  const reports = new Map(annual.map((report) => [report.year, report]));
+  return yearlyAverages(measure).flatMap((months) => {
+    const report = reports.get(months.year);
+    const isOther = report && report.value.toFixed(digits) !== months.value.toFixed(digits);
+    return isOther ? [{ year: months.year, months, report }] : [];
+  });
+}
+
+/** Two years in a row between which the months go one way and the reports the other. */
+export interface OpposedYears {
+  from: number;
+  to: number;
+  /** What the reports do. */
+  reports: 'up' | 'down';
+}
+
+/** The oldest first. Only whole years count, because the reports have no others. */
+export function opposedYears(measure: ShownMeasure): OpposedYears[] {
+  const { annual = [], digits } = measure;
+  const own = new Map(
+    yearlyAverages(measure).flatMap(({ year, isWhole, value }) => (isWhole ? [[year, value]] : [])),
+  );
+  /** As far as a reader sees it: 1 for more, −1 for less, and 0 for the same figure. */
+  const step = (before: number, now: number) =>
+    Math.sign(Number(now.toFixed(digits)) - Number(before.toFixed(digits)));
+  return annual.flatMap(({ year: to, value }): OpposedYears[] => {
+    const from = to - 1;
+    const before = annual.find(({ year }) => year === from);
+    const [first, second] = [own.get(from), own.get(to)];
+    if (!before || first === undefined || second === undefined) return [];
+    const reports = step(before.value, value);
+    if (step(first, second) * reports !== -1) return [];
+    return [{ from, to, reports: reports > 0 ? 'up' : 'down' }];
+  });
+}
+
+/** "From 2024 to 2025 the figure rises in the annual reports and falls in the months." */
+export const describeOpposed = ({ from, to, reports }: OpposedYears): string =>
+  `From ${from} to ${to} the figure ${reports === 'up' ? 'rises' : 'falls'} in the annual reports and ${reports === 'up' ? 'falls' : 'rises'} in the months.`;

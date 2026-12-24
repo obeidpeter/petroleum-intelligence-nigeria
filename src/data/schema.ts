@@ -278,6 +278,19 @@ export const observationSchema = z
     { path: ['value'], error: 'does not fit the status; only an absent figure is null' },
   );
 
+/**
+ * What the publisher prints for a whole year in a report of its own, such as its annual report. That
+ * can differ from what the months give, and then the pages show both.
+ */
+export const annualFigureSchema = z.strictObject({
+  year: z.int().min(2000).max(2100),
+  /** The average of a rate, or the total of a volume, in the unit of the series. */
+  value: z.number().min(0),
+  source: id,
+  /** Where it stands: "Page 34, Table 23". */
+  locator: text,
+});
+
 export const seriesSchema = z.strictObject({
   id,
   name: text,
@@ -321,6 +334,7 @@ export const seriesSchema = z.strictObject({
     [z.strictObject({ lagDays: count }), z.strictObject({ lookAfterDays: count })],
     'needs either lagDays or lookAfterDays, as a whole number of days',
   ),
+  annual: optional(z.array(annualFigureSchema).min(1)),
   observations: z.array(observationSchema),
 });
 
@@ -884,6 +898,7 @@ export type Ground = z.infer<typeof groundSchema>;
 export type Source = z.infer<typeof sourceSchema>;
 export type Release = z.infer<typeof releaseSchema>;
 export type Observation = z.infer<typeof observationSchema>;
+export type AnnualFigure = z.infer<typeof annualFigureSchema>;
 export type Series = z.infer<typeof seriesSchema>;
 export type Asset = z.infer<typeof assetSchema>;
 export type Route = z.infer<typeof routeSchema>;

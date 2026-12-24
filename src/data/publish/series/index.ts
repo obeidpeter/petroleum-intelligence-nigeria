@@ -12,18 +12,28 @@ import {
 export default ((data) =>
   Object.fromEntries(
     data.series.flatMap((series) => {
-      const { observations, source, ...about } = series;
+      const { observations, source, annual, ...about } = series;
       const origin = originOf(
         data,
         source,
         observations.map(({ release }) => release),
       );
+      const reports = annual?.map((year) => year.source) ?? [];
       // Every grain that a series can have is an aggregate.
-      const { credit, rule, sources } = creditFor(data, origin.sources, 'aggregates');
+      const { credit, rule, sources } = creditFor(
+        data,
+        [...origin.sources, ...reports],
+        'aggregates',
+      );
       return [
         [
           `series/${series.id}.json`,
-          { ...about, rule, credit, sources, releases: origin.releases, observations },
+          {
+            ...{ ...about, rule, credit, sources, releases: origin.releases },
+            // What the publisher prints for whole years, which the months do not always give.
+            ...(annual ? { annual } : {}),
+            observations,
+          },
         ],
         [
           `series/${series.id}.csv`,

@@ -114,9 +114,12 @@
 .explore-chart + .comparison {
   margin-top: var(--s5);
 }
-.explore-others {
+.explore-others,
+.explore-others ul {
   display: grid;
   gap: var(--s2);
+}
+.explore-others {
   max-width: var(--measure);
   margin-block: var(--s4);
 }

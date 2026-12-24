@@ -104,7 +104,7 @@ test('notes are given once for all months that have the same one', () => {
   assert.equal(summarise(measure, today, { from: '2026-03' }).notes.length, 1);
 });
 
-const course = (rows: (number | null)[], range = {}, from = '2025-01') =>
+const course = (rows: Parameters<typeof makeShown>[0]['rows'], range = {}, from = '2025-01') =>
   describeCourse(summarise(makeShown({ ...rigs, from, rows }), today, range));
 
 test('the course names the newest run, the lowest month and the highest one', () => {
@@ -123,6 +123,20 @@ test('the course names the newest run, the lowest month and the highest one', ()
   assert.match(course([...year, 6, 5]), /^The lowest figure was 5 rigs, in 13 months, and the /);
   assert.match(course([1, 2]), /^The lowest month was /);
   assert.match(course([1, 2], {}, '2000-01'), /^The lowest month was January 2000/);
+});
+
+test('a run of months that all have a note leads to the notes', () => {
+  const note = 'The annual report gives 6.';
+  const year = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5];
+  assert.match(
+    course([...year, 5, { value: 4, note }, { value: 3, note }, { value: 2, note }]),
+    /^Every month from February to April 2026 was below the same month a year earlier\. See the notes on these months\. /,
+  );
+  assert.match(
+    course([...year, { value: 6, note }]),
+    /^January 2026 was above the same month a year earlier\. See the note on this month\. /,
+  );
+  assert.doesNotMatch(course([...year, 5, 4, { value: 3, note }]), /See the note/);
 });
 
 test('the run stays within the range', () => {

@@ -1,4 +1,4 @@
-import { formatList, formatQuantity } from '../../../shared/format.ts';
+import { formatList } from '../../../shared/format.ts';
 import { oncePer } from '../../../shared/once.ts';
 import { packMeasure } from '../../../shared/packed.ts';
 import { comparePeriods, formatPeriod, monthsBetween } from '../../../shared/periods.ts';
@@ -29,9 +29,10 @@ const spanOf = oncePer((site: Site): Span => {
 
 /** The sources of every measure, because a reader can add one without a new page. */
 const sourcesOf = oncePer((site: Site) => {
-  const ids = [...shownMeasures(site).values()].flatMap(({ sources, months }) => [
+  const ids = [...shownMeasures(site).values()].flatMap(({ sources, months, annual = [] }) => [
     ...sources,
     ...months.flatMap((month) => month.sources),
+    ...annual.flatMap(({ cites }) => cites.map(({ source }) => source)),
   ]);
   return [...new Set(ids)].map((id) => sourceForChart(site, id));
 });
@@ -41,14 +42,9 @@ const packed = oncePer(packMeasure);
 /** The other official figures of every measure that has them, because a reader can add one. */
 const othersOf = oncePer((site: Site): AllOthers =>
   Object.fromEntries(
-    [...reconciledFigures(site)].map(([id, { table, report, unit, digits, years, told }]) => [
+    [...reconciledFigures(site)].map(([id, { table, report, years, told }]) => [
       id,
-      {
-        ...{ table, report, told },
-        years: [...years].flatMap(([year, { after }]) =>
-          after === null ? [] : [{ year, figure: formatQuantity(after, unit, digits) }],
-        ),
-      },
+      { table, report, told, years: [...years.keys()] },
     ]),
   ),
 );

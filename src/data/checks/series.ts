@@ -6,6 +6,8 @@ import { units, type Display } from './units.ts';
 
 /** A larger change from one published figure to the next needs a note. */
 const largestJump = 0.4;
+/** A report can count a year anew, but not to more than twice or less than half of the months. */
+const furthestApart = 2;
 /** The start page and the assistant name these series in their code. */
 const neededSeries = ['combined', 'crude', 'gas', 'domestic'];
 
@@ -20,6 +22,7 @@ export const isJump = (
 export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, report: Report) {
   for (const series of all) {
     checkMonths(series);
+    checkAnnual(series);
     checkUnit(series);
     checkPart(series);
   }
@@ -75,6 +78,30 @@ export function checkSeries({ series: all, site, releases }: Parsed, ids: Ids, r
     }
     if (published === undefined)
       report(file, 'observations', 'no month has a figure; add the series once one is published');
+  }
+
+  /** The figures for whole years stand beside the average or the total of twelve months. */
+  function checkAnnual({ id, annual = [], quantity, observations }: Series) {
+    const file = fileOf('series', { id });
+    if (annual.length && quantity !== 'rate' && quantity !== 'volume')
+      report(file, 'annual', `is for a rate or a volume, not for a ${quantity}`);
+    annual.forEach(({ year, value }, index) => {
+      const field = `annual[${index}]`;
+      const before = annual[index - 1]?.year;
+      if (before !== undefined && year <= before)
+        report(file, `${field}.year`, 'the years are not in order, or one is there twice');
+      const months = observations.flatMap((row) =>
+        row.period.startsWith(`${year}-`) && row.value !== null ? [row.value] : [],
+      );
+      if (!months.length) {
+        report(file, `${field}.year`, `no month of ${year} has a figure to compare it with`);
+        return;
+      }
+      const total = months.reduce((sum, month) => sum + month, 0);
+      const own = quantity === 'volume' ? (total / months.length) * 12 : total / months.length;
+      if (Math.max(value / own, own / value) > furthestApart)
+        report(file, `${field}.value`, `${value} is far from what the months give (${own})`);
+    });
   }
 
   function checkUnit({ id, unit, quantity, display, observations }: Series) {

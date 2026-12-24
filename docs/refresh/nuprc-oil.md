@@ -57,6 +57,7 @@ Load it together with the complete monthly table of the same year. It fills `oil
 
 - `data/sources/nuprc-annual-report-<year>.json`
 - `data/tables/oil-<year>-reconciled.json`, copied from 2025 without its rows
+- the average of the year in `annual` of both series. The report for 2025 gives it for two years in Table 11
 - the comparison with the reconciled figures in the `method` of both series, and in `data/guide/methods-oil.json`
 - `"ended": true` in the source of the annual report of the year before, because no newer issue of it will come. `npm run due` then stops asking for one
 

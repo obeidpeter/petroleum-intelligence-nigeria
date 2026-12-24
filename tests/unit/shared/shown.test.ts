@@ -35,6 +35,26 @@ test('a volume is shown as the average of a day, beside what was published', () 
   );
 });
 
+test('the figure of a report for a whole year is shown like the months beside it', () => {
+  // 2024 has 366 days.
+  const volume = makeShown({ ...gas, rows: [62_000], annual: { 2024: 366_000, 2025: 730_000 } });
+  assert.deepEqual(
+    volume.annual?.map(({ value, published }) => [value, published]),
+    [
+      [1, 366_000],
+      [2, 730_000],
+    ],
+  );
+  const bank = makeShown({ from: '2025-01', rows: [1.5], unit: 'mb/d', annual: { 2025: 1.52 } });
+  assert.deepEqual(
+    bank.annual?.map(({ value, published }) => [value, published]),
+    [[1520, undefined]],
+  );
+  const rate = makeShown({ from: '2025-01', rows: [1], annual: { 2025: 1.25 } });
+  assert.deepEqual([rate.annual?.length, rate.annual?.[0]?.value], [1, 1.25]);
+  assert.ok(!('annual' in makeShown({ from: '2025-01', rows: [1] })));
+});
+
 test('other measures keep their unit and count their months in their own way', () => {
   const rate = makeShown({ from: '2025-01', rows: [1, 2] });
   assert.equal(rate.averageKind, 'by-days');

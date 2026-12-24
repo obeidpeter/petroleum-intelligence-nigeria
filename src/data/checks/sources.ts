@@ -61,6 +61,10 @@ export function checkTerms(data: Records, report: Report) {
   for (const folder of ['releases', 'series', 'tables', 'fees'] as const satisfies Folder[])
     for (const record of data[folder])
       allowFigures(record.source, fileOf(folder, record), 'source');
+  for (const series of data.series)
+    series.annual?.forEach(({ source }, index) =>
+      allowFigures(source, fileOf('series', series), `annual[${index}].source`),
+    );
   for (const block of data.blocks) allowRows(block.source, fileOf('blocks', block), 'source');
   for (const [index, { source }] of (data.ground?.madeFrom ?? []).entries())
     allowRows(source, 'geo/ground.json', `madeFrom[${index}].source`);

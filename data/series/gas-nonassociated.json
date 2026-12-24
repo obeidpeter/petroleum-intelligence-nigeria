@@ -22,6 +22,26 @@
     "icon": "gas"
   },
   "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 965131.4,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 13, Table 1.6"
+    },
+    {
+      "year": 2024,
+      "value": 1075252.4,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 12, Table 1.6"
+    },
+    {
+      "year": 2025,
+      "value": 1248645.2,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 32, Table 20"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 119293.77, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 105401.81, "status": "reported", "release": "nuprc-gas-2021" },

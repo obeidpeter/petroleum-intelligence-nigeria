@@ -42,6 +42,12 @@ const march: Entity.Release = {
 };
 const withRelease = (edit: Partial<Entity.Release>) => (files: DataFiles) =>
   (files['releases/oil-2025.json'] = { ...release, ...edit });
+/** The figure of a report for a whole year. */
+const inReport = (
+  year: number,
+  value: number,
+  edit: Partial<Entity.AnnualFigure> = {},
+): Entity.AnnualFigure => ({ year, value, source: 'oil', locator: 'Table 1', ...edit });
 const feeTable: Entity.FeeTable = {
   id: 'registry-fees',
   title: 'Fees',
@@ -294,6 +300,11 @@ const faults: Fault[] = [
   // References
   ['the source of a series', crude((series) => (series.source = 'nope')), /unknown source "nope"/],
   ['a prototype name', crude((s) => (s.source = 'constructor')), /unknown source "constructor"/],
+  [
+    'the report behind the figure of a whole year',
+    crude((series) => (series.annual = [inReport(2025, 1100, { source: 'nope' })])),
+    /annual\[0\]\.source: unknown source "nope"/,
+  ],
   ['the whole of a part', crude((series) => (series.partOf = 'nope')), /unknown series "nope"/],
   ['a release', crude((series) => (row(series).release = 'nope')), /2025-01, release: unknown rel/],
   ['a layer', alpha((asset) => (asset.layer = 'nope')), /layer: unknown layer "nope"/],
@@ -1219,6 +1230,27 @@ const faults: Fault[] = [
     'a part above its whole',
     crude((s) => (row(s).value = 1001)),
     /1001 is larger than combined \(1000/,
+  ],
+  [
+    'a figure for a whole year of which no month is known',
+    crude((series) => (series.annual = [inReport(2024, 900)])),
+    /crude\.json, annual\[0\]\.year: no month of 2024 has a figure to compare it with/,
+  ],
+  [
+    'a figure for a whole year in another unit',
+    // 210 in the middle of three months are 2,520 in twelve.
+    gas((series) => (series.annual = [inReport(2025, 2.5, { source: 'gas' })])),
+    /gas\.json, annual\[0\]\.value: 2\.5 is far from what the months give \(2520\)/,
+  ],
+  [
+    'two figures for one year',
+    crude((series) => (series.annual = [inReport(2025, 900), inReport(2025, 910)])),
+    /annual\[1\]\.year: the years are not in order, or one is there twice/,
+  ],
+  [
+    'a figure for a whole year from a report that is only linked',
+    crude((series) => (series.annual = [inReport(2025, 900, { source: 'operator' })])),
+    /annual\[0\]\.source: the terms policy of "operator" is "link", which does not allow figures/,
   ],
   [
     'a sudden change',

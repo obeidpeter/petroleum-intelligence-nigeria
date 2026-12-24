@@ -1,7 +1,18 @@
+import { describeOpposed, opposedYears, yearsWithTwoFigures } from '../../../shared/averages.ts';
 import { describeAbsence, statusWords, type CoveredMonth } from '../../../shared/coverage.ts';
-import { formatNumber, formatQuantity } from '../../../shared/format.ts';
+import {
+  formatChange,
+  formatNumber,
+  formatPercentChange,
+  formatQuantity,
+} from '../../../shared/format.ts';
 import { describeFreshness } from '../../../shared/freshness.ts';
-import { inputsOf, type Formula, type MonthStatus } from '../../../shared/measures.ts';
+import {
+  inputsOf,
+  withoutNoise,
+  type Formula,
+  type MonthStatus,
+} from '../../../shared/measures.ts';
 import { originOfDerived, originOfSeries, type Origin } from '../../../shared/origins.ts';
 import { formatPeriod, formatPeriods, formatPeriodSpan } from '../../../shared/periods.ts';
 import { hasFigure, shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
@@ -11,7 +22,8 @@ import { explainPrinted, explainUnit } from '../../../shared/words.ts';
 import type { ChartIslandProps } from '../../components/chart/chart.island.tsx';
 import { chartProps } from '../../components/chart/chart-props.ts';
 import { newestFirst, publisherFile } from '../../components/publisher-files/files.ts';
-import { readOn } from '../../lib/cites.ts';
+import type { CitedSource } from '../../components/source/source.tsx';
+import { citedSource, readOn } from '../../lib/cites.ts';
 import type { PageRequest } from '../../lib/page.ts';
 import { reconciledFigures, type Pair, type Reconciled } from '../../lib/reconciled.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
@@ -56,6 +68,8 @@ export interface SeriesProps extends DatasetText, DatasetFiles {
   derived: Related[];
   /** The tables that have this series in a column. */
   tables: Related[];
+  /** The years for which an annual report has another figure than the months, the newest first. */
+  wholeYears?: WholeYearsProps;
   /** The other official figures for the months of a year, when a table on record has them. */
   reconciled?: ReconciledProps;
   /** What is said about single months, except what the table above says already. */
@@ -71,6 +85,23 @@ export interface Volume {
   /** Undefined when the month has no figure. The status says why. */
   volume?: string;
   status: MonthStatus;
+}
+
+/** What the months of a year give, and what the publisher prints for the year in a later report. */
+export interface WholeYearsProps {
+  unit: string;
+  rows: WholeYear[];
+  /** Where the two do not even go the same way. */
+  opposed: string[];
+}
+
+export interface WholeYear {
+  year: number;
+  /** The total stands below an average that is worked out from it. */
+  months: { figure: string; total?: string; covered: readonly CoveredMonth[] };
+  report: { figure: string; total?: string; cites: readonly CitedSource[] };
+  /** The report less the months. Left out when a month of the year has no figure. */
+  difference?: string;
 }
 
 /** Figures as they were published month by month, and as a later report has them. */
@@ -177,6 +208,7 @@ function figuresOf(
   const span =
     first && last ? formatPeriodSpan(withFigures[0]?.period ?? first, newest?.period ?? last) : '';
   const { unit, digits, published } = measure;
+  const wholeYears = wholeYearsOf(site, measure);
   return {
     ...(newest
       ? {
@@ -220,12 +252,46 @@ function figuresOf(
         .filter(({ formula }) => formula && inputsOf(formula).includes(id))
         .map((other) => other.id),
     ),
+    ...(wholeYears.rows.length ? { wholeYears } : {}),
     ...(reconciled ? { reconciled: toReconciled(name, reconciled) } : {}),
     notes: rowsOf(measure, notes, 'note'),
     revisions: rowsOf(measure, notes, 'revision'),
     noteUnit: (published ?? measure).unit,
     citation: citationOf({ site, today }, origin, span ? `${name}, ${span}` : name),
   };
+}
+
+function wholeYearsOf(site: Site, measure: ShownMeasure): WholeYearsProps {
+  const { unit, digits, published } = measure;
+  /** With the decimals that a report prints, which can be fewer than those of the months. */
+  const totalOf = (total: number | undefined, most = published?.digits ?? 0) =>
+    published && total !== undefined ? { total: formatQuantity(total, published.unit, most) } : {};
+  const decimalsOf = (value = 0) => String(value).split('.')[1]?.length ?? 0;
+  const rows = yearsWithTwoFigures(measure).map(({ year, months, report }): WholeYear => {
+    const by = withoutNoise(report.value - months.value);
+    return {
+      year,
+      months: {
+        figure: formatNumber(months.value, digits),
+        ...totalOf(months.total?.value),
+        covered: months.months.map(({ period, status }) => ({ period, status })),
+      },
+      report: {
+        figure: formatNumber(report.value, digits),
+        ...totalOf(report.published, decimalsOf(report.published)),
+        cites: report.cites.map((cite) => citedSource(site, cite)),
+      },
+      ...(months.isWhole
+        ? {
+            difference:
+              unit === '%'
+                ? `${formatChange(by, digits)} percentage points`
+                : formatPercentChange((by / months.value) * 100),
+          }
+        : {}),
+    };
+  });
+  return { unit, rows, opposed: opposedYears(measure).map(describeOpposed) };
 }
 
 function toReconciled(name: string, figures: Reconciled): ReconciledProps {

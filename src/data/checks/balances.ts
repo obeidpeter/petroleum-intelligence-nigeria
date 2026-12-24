@@ -2,6 +2,9 @@
 import { isWithin } from '../../shared/tolerance.ts';
 import { checkUnique, fileOf, type Parsed, type Report } from './shared.ts';
 
+/** A report gives a whole year in several tables, which differ a little: 0.004% so far. */
+const yearTolerance = 0.0001;
+
 export function checkBalances({ balances, series }: Parsed, report: Report) {
   for (const balance of balances) {
     const tell = (field: string, message: string) =>
@@ -44,6 +47,19 @@ export function checkBalances({ balances, series }: Parsed, report: Report) {
         );
     }
     if (!checked.size) tell('parts', 'no month has a figure for the total and for every part');
+    // Nobody but the person who types them has seen these, so a wrong digit has to show here.
+    for (const { year, value } of whole.annual ?? []) {
+      const values = pieces.map(
+        ({ annual = [] }) => annual.find((item) => item.year === year)?.value ?? null,
+      );
+      if (values.some((part) => part === null)) continue;
+      const sum = values.reduce<number>((all, part) => all + (part ?? 0), 0);
+      if (!isWithin(sum, value, yearTolerance * value))
+        tell(
+          String(year),
+          `the parts of the whole year add up to ${shown(sum)}, not to ${total} (${value}); correct "annual" of one of them`,
+        );
+    }
     exceptions.forEach(({ period }, index) => {
       if (checked.size && !checked.has(period))
         tell(`exceptions[${index}]`, `${period} is not checked, because a figure is absent`);

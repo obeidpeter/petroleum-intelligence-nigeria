@@ -1,7 +1,13 @@
 // The catalogue and the page of each dataset, as the worker writes them.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatCount, formatNumber } from '../../../../src/shared/format.ts';
+import {
+  describeOpposed,
+  opposedYears,
+  yearlyAverages,
+  yearsWithTwoFigures,
+} from '../../../../src/shared/averages.ts';
+import { formatChange, formatCount, formatNumber } from '../../../../src/shared/format.ts';
 import { inputsOf } from '../../../../src/shared/measures.ts';
 import { formatPeriod, monthsBetween } from '../../../../src/shared/periods.ts';
 import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
@@ -219,6 +225,70 @@ test('both official figures of each month stand in one table, with the average o
     // Twelve notes that differ only in their figures would say the same once more.
     const notes = page.all('#notes').map((own) => page.text(own));
     assert.ok(!notes.some((text) => text.includes('After reconciliation')), id);
+  }
+});
+
+test('the whole years of the annual reports stand beside the averages of the months', async () => {
+  let compared = 0;
+  for (const measure of shown.values()) {
+    const { id, unit, digits, published } = measure;
+    const page = await site.open(`/catalogue/${id}`);
+    const years = yearsWithTwoFigures(measure);
+    const rows = page.all('#whole-years tbody tr');
+    assert.equal(rows.length, years.length, id);
+    for (const [index, { year, months, report }] of years.entries()) {
+      const cells = page.all('th, td', rows[index]);
+      const [name, own, other, difference, document] = cells.map((cell) => page.text(cell));
+      const [, ownBelow, otherBelow] = cells.map((cell) =>
+        page
+          .all('small', cell)
+          .map((small) => page.text(small))
+          .join(' '),
+      );
+      assert.equal(name, String(year));
+      assert.ok(own?.startsWith(formatNumber(months.value, digits)), `${id}: ${own}`);
+      assert.ok(other?.startsWith(formatNumber(report.value, digits)), `${id}: ${other}`);
+      // The volumes as the documents print them stand below the averages of a day.
+      if (published && report.published !== undefined) {
+        assert.ok(shows(ownBelow ?? '', months.total?.value ?? 0), `${id}: ${ownBelow}`);
+        assert.ok(shows(otherBelow ?? '', report.published), `${id}: ${otherBelow}`);
+      }
+      const [by, all] = [report.value - months.value, months.value];
+      const expected =
+        unit === '%'
+          ? `${formatChange(by, digits)} percentage points`
+          : `${formatChange((by / all) * 100, 1)}%`;
+      // Nine months are not compared with a year.
+      assert.equal(difference, months.isWhole ? expected : 'Months are missing', `${id} ${year}`);
+      for (const { source, locator } of report.cites) {
+        assert.ok(linksIn(page, '#whole-years').includes(sourceOf(source).url), id);
+        assert.ok(document?.toLowerCase().includes(locator.toLowerCase()), document);
+      }
+      compared++;
+    }
+    for (const pair of opposedYears(measure))
+      assert.ok(page.text('#whole-years').includes(describeOpposed(pair)), id);
+  }
+  assert.ok(compared > 20, String(compared));
+});
+
+test('the year of the table with both sets is the one that the series names', () => {
+  const table = tables.find(({ id }) => id === 'oil-2025-reconciled');
+  const year = table?.rows.at(-1);
+  assert.match(String(year?.[0]), /2025/);
+  for (const [id, column] of [
+    ['combined', 'total'],
+    ['crude', 'crude'],
+    ['condensate', 'condensate'],
+  ] as const) {
+    const figure = (set: string) =>
+      year?.[table?.columns.findIndex((own) => own.id === `${column}-${set}`) ?? -1];
+    const measure = shown.get(id);
+    assert.ok(measure);
+    const annual = measure.annual?.find((own) => own.year === 2025);
+    const months = yearlyAverages(measure).find((own) => own.year === 2025);
+    assert.equal(annual?.value.toFixed(2), Number(figure('reconciled')).toFixed(2), id);
+    assert.equal(months?.value.toFixed(2), Number(figure('monthly')).toFixed(2), id);
   }
 });
 

@@ -18,6 +18,15 @@ export interface MeasureMonth {
   revisionNote?: string;
 }
 
+/** What a report of the publisher gives for a whole year. The months can give something else. */
+export interface AnnualFigure {
+  year: number;
+  /** The average of a rate, the total of a volume, or a share. */
+  value: number;
+  /** The reports, by the ids of their sources, and the places in them. */
+  cites: readonly { source: string; locator: string }[];
+}
+
 /** How a derived measure follows from two others. */
 export type Formula =
   | { kind: 'difference'; from: string; minus: string }
@@ -51,6 +60,8 @@ export interface Measure {
   sources: readonly string[];
   /** In order. A month that is not listed was never expected to have a figure. */
   months: readonly MeasureMonth[];
+  /** In order. Left out when no report has a figure for a whole year. */
+  annual?: readonly AnnualFigure[];
 }
 
 interface Derived extends Pick<Measure, 'id' | 'name' | 'shortName' | 'aliases' | 'description'> {
@@ -169,6 +180,14 @@ function fromSeries(series: Series, releaseSources: Map<string, string>): Measur
     display: series.display,
     sources: [series.source],
     months,
+    ...(series.annual
+      ? {
+          annual: series.annual.map(({ year, value, source, locator }) => ({
+            ...{ year, value },
+            cites: [{ source, locator }],
+          })),
+        }
+      : {}),
   };
 }
 
@@ -222,8 +241,14 @@ function derive(definition: Derived, first: Measure, second: Measure, order: num
     };
     if (a.value === null || b.value === null || (formula.kind === 'share' && b.value === 0))
       return [{ ...base, value: null, status: absent(a, b) }];
-    const value = formula.kind === 'share' ? (a.value / b.value) * 100 : a.value - b.value;
-    return [{ ...base, value: withoutNoise(value), status: combined(a, b) }];
+    return [{ ...base, value: apply(formula, a.value, b.value), status: combined(a, b) }];
+  });
+  const annual = (first.annual ?? []).flatMap((a): AnnualFigure[] => {
+    const b = second.annual?.find(({ year }) => year === a.year);
+    if (!b?.value) return [];
+    const places = new Map([...a.cites, ...b.cites].map((cite) => [JSON.stringify(cite), cite]));
+    const value = apply(formula, a.value, b.value);
+    return [{ year: a.year, value, cites: [...places.values()] }];
   });
   return {
     ...definition,
@@ -235,8 +260,13 @@ function derive(definition: Derived, first: Measure, second: Measure, order: num
     digits: formula.kind === 'share' ? 2 : Math.max(first.digits, second.digits),
     sources: unique([...first.sources, ...second.sources]),
     months,
+    ...(annual.length ? { annual } : {}),
   };
 }
+
+/** Works a figure out from two others. */
+const apply = ({ kind }: Formula, a: number, b: number): number =>
+  withoutNoise(kind === 'share' ? (a / b) * 100 : a - b);
 
 /** The notes on both figures. Each names its measure, because the result is another one. */
 function notesOf(

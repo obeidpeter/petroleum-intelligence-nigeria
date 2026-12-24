@@ -119,8 +119,8 @@ export interface OtherFigures {
   table: { id: string; title: string };
   /** The document that gives them. */
   report: string;
-  /** The averages of whole years: "1,615.34 kb/d". */
-  years: readonly { year: number; figure: string }[];
+  /** The years of its months. */
+  years: readonly number[];
   /** The months whose note says only what the table says. */
   told: readonly string[];
 }

@@ -36,6 +36,25 @@ test('a year counts with all of its months, also those that are not shown', () =
   assert.equal(row?.averages[0]?.months.length, 12);
 });
 
+test('the figure of an annual report stands in the row of its year, when it is another one', () => {
+  const twice = makeShown({
+    ...{ from: '2024-01', rows: [...year(10), ...year(20), 30, 30] },
+    annual: { 2024: 10, 2025: 21 },
+  });
+  assert.deepEqual(
+    yearRows([long, twice], '2024-01', '2026-02').map(({ reports }) =>
+      reports.map((report) => report?.value),
+    ),
+    [
+      [undefined, undefined],
+      [undefined, 21],
+      [undefined, undefined],
+    ],
+  );
+  // A report says nothing about some of the months.
+  assert.deepEqual(rangeRow([twice], '2025-01', '2025-12').reports, []);
+});
+
 test('a year in which no measure has a figure has no row', () => {
   assert.deepEqual(
     yearRows([short], '2020-01', '2026-12').map((row) => row.year),

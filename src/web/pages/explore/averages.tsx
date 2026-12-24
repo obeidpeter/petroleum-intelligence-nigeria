@@ -1,4 +1,5 @@
 // The yearly averages, with what else is official about them and how to cite them.
+import { describeOpposed, opposedYears, yearsWithTwoFigures } from '../../../shared/averages.ts';
 import { shownHere, siteName } from '../../../shared/citation.ts';
 import { nameInText, upperFirst } from '../../../shared/words.ts';
 import type { ShownMeasure } from '../../../shared/shown.ts';
@@ -8,6 +9,7 @@ import { Citation } from '../../components/citation/citation.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
 import { JumpLink, SiteLink } from '../../components/link/site-link.tsx';
 import { Section } from '../../components/section/section.tsx';
+import { Sources } from '../../components/source/source.tsx';
 import { YearlyTable } from '../../components/yearly/yearly.tsx';
 import { AboutAverages } from './about.tsx';
 import { yearsBetween, type AllOthers, type NotedMonth } from './view.ts';
@@ -49,23 +51,38 @@ export const Averages = (props: Props) => {
   );
 };
 
-/** A publisher can give a year another figure than its months do. Then both are official. */
-function OtherAverages({ measures, from, to, others, notes }: Props) {
+/**
+ * An annual report can give a year another figure than its months do. Then both are official, and
+ * the table has both. Below it stand the reports, and where the two do not even agree on the way
+ * that the figures go.
+ */
+function OtherAverages({ measures, from, to, others, notes, sources }: Props) {
   const years = yearsBetween(from, to);
-  const items = measures.flatMap(({ id, name }) => {
+  const reports = new Set<string>();
+  const items = measures.flatMap((measure) => {
+    const { id, name } = measure;
+    const both = yearsWithTwoFigures(measure).filter(({ year }) => years.includes(year));
+    for (const { report } of both) for (const { source } of report.cites) reports.add(source);
     const other = Object.hasOwn(others, id) ? others[id] : undefined;
-    const own = other?.years.filter(({ year }) => years.includes(year)) ?? [];
-    if (other && own.length)
-      return own.map(({ year, figure }) => (
-        <li key={`${id} ${year}`}>
-          <b>
-            {name}, {year}.
-          </b>{' '}
-          After reconciliation, the {other.report} gives {figure}.{' '}
-          <SiteLink to={`catalogue/${other.table.id}`}>Both sets, month by month</SiteLink>
-        </li>
-      ));
-    if (!notes.some(({ measure }) => measure === name)) return [];
+    if (both.length)
+      return [
+        <li key={id}>
+          <b>{name}.</b>{' '}
+          {opposedYears(measure)
+            .filter((pair) => years.includes(pair.from) && years.includes(pair.to))
+            .map((pair) => `${describeOpposed(pair)} `)}
+          <SiteLink to={`catalogue/${id}`} place="whole-years">
+            Both figures for each year
+          </SiteLink>
+          {other?.years.some((year) => years.includes(year)) && (
+            <>
+              {'. Month by month: '}
+              <SiteLink to={`catalogue/${other.table.id}`}>{other.table.title}</SiteLink>
+            </>
+          )}
+        </li>,
+      ];
+    if (!notes.some(({ measure: noted }) => noted === name)) return [];
     return [
       <li key={id}>
         <b>{name}.</b> The average is that of the months as they are shown. Where a later document
@@ -73,11 +90,19 @@ function OtherAverages({ measures, from, to, others, notes }: Props) {
       </li>,
     ];
   });
+  const cited = sources.filter(({ id }) => reports.has(id));
   return (
     items.length > 0 && (
-      <ul class="explore-others note" role="list">
-        {items}
-      </ul>
+      <div class="explore-others note">
+        {cited.length > 0 && (
+          <p>
+            Where a year has two figures, the second one is what the publisher gives for the whole
+            year in a later report: <Sources sources={cited} />. The first one is the average of the
+            months, which this site follows.
+          </p>
+        )}
+        <ul role="list">{items}</ul>
+      </div>
     )
   );
 }

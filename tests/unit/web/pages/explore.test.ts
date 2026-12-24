@@ -1,14 +1,19 @@
 // The explorer as the worker writes it. What to expect is worked out from the records.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { averageOf, yearlyAverages } from '../../../../src/shared/averages.ts';
+import {
+  averageOf,
+  describeOpposed,
+  opposedYears,
+  yearlyAverages,
+  yearsWithTwoFigures,
+} from '../../../../src/shared/averages.ts';
 import { compareMonths } from '../../../../src/shared/change.ts';
 import {
   formatChange,
   formatDate,
   formatNumber,
   formatPercentChange,
-  formatQuantity,
 } from '../../../../src/shared/format.ts';
 import {
   addMonths,
@@ -298,7 +303,8 @@ test('each year has the average of its own months, and the last row that of all 
     for (const row of rows.slice(0, -1)) {
       const average = years.get(row[0] ?? '');
       const text = average ? formatNumber(average.value, average.digits) : 'no figure';
-      assert.ok(row[index + 1]?.startsWith(text), `${row[0]} ${row[index + 1]}`);
+      const cell = row[index + 1]?.replace('two official figures: ', '');
+      assert.ok(cell?.startsWith(text), `${row[0]} ${cell}`);
     }
     const from = sharedMonths([oil, early])[0] ?? '';
     const shown = averageOf(
@@ -326,30 +332,62 @@ test('the notes of the months shown are there, and no others', async () => {
   assert.ok(one.length < all.length);
 });
 
-test('a year with a second official figure names it and leads to both sets', async () => {
+test('a year with a second official figure has it in its cell, and the reports stand below', async () => {
+  const addressOf = new Map(site.data.sources.map(({ id, url }) => [id, url]));
+  const withTwo = measures.filter((measure) => yearsWithTwoFigures(measure).length);
+  assert.ok(withTwo.some(({ formula }) => formula) && withTwo.some(({ formula }) => !formula));
+  for (const measure of withTwo) {
+    const { id, digits } = measure;
+    const years = yearsWithTwoFigures(measure);
+    const [first, last] = [years.at(-1)?.year, years[0]?.year];
+    const page = await open({ s: id, from: `${first}-01`, to: `${last}-12` });
+    const rows = page.all('#years tbody tr').map((row) => page.text(row));
+    for (const { year, months, report } of years) {
+      const row = rows.find((text) => text.startsWith(String(year))) ?? '';
+      assert.ok(row.includes(`${formatNumber(months.value, digits)}`), `${id}: ${row}`);
+      const other = `${formatNumber(report.value, digits)} in the annual report`;
+      assert.ok(row.includes(other), `${id}: ${row}`);
+    }
+    const below = links(page, '.explore-others');
+    assert.ok(below.includes(`/catalogue/${id}#whole-years`), id);
+    for (const { source } of years.flatMap(({ report }) => report.cites))
+      assert.ok(below.includes(addressOf.get(source) ?? ''), `${id} without ${source}`);
+  }
+  // Without such a year, nothing is said.
+  const later = await open({ s: 'combined', from: '2026-01' });
+  assert.ok(!later.text('#years').includes('annual report'));
+});
+
+test('it says when the months and the annual reports do not go the same way', async () => {
+  const opposed = measures.filter((measure) => opposedYears(measure).length);
+  assert.ok(opposed.some(({ id }) => id === 'gas-flared-share'));
+  for (const measure of opposed) {
+    const [pair] = opposedYears(measure);
+    assert.ok(pair);
+    const page = await open({ s: measure.id, from: `${pair.from}-01`, to: `${pair.to}-12` });
+    assert.ok(page.text('.explore-others').includes(describeOpposed(pair)), measure.id);
+    // One of the two years does not show it.
+    const half = await open({ s: measure.id, from: `${pair.to}-01`, to: `${pair.to}-12` });
+    assert.ok(!half.text('.explore-others').includes(describeOpposed(pair)), measure.id);
+  }
+});
+
+test('months that a report gives again lead to the table with both sets', async () => {
   const others = reconciledFigures(makeSite(site.data));
   assert.ok(others.size > 0);
-  for (const [id, { table, report, years, unit, digits, months, told }] of others) {
+  for (const [id, { table, months, told }] of others) {
     const [from = '', to = ''] = [[...months.keys()][0], [...months.keys()].at(-1)];
     const page = await open({ s: id, from, to });
-    const text = page.text('.explore-others');
-    for (const [year, { after }] of years) {
-      assert.ok(text.includes(`${get(id).name}, ${year}.`), text);
-      assert.ok(text.includes(`the ${report} gives ${formatQuantity(after ?? 0, unit, digits)}.`));
-    }
-    assert.deepEqual(new Set(links(page, '.explore-others')), new Set([`/catalogue/${table.id}`]));
-    if (told.length) assert.ok(links(page, '#notes').includes(`/catalogue/${table.id}`));
+    assert.ok(links(page, '.explore-others').includes(`/catalogue/${table.id}`), id);
+    if (told.length) assert.ok(links(page, '#notes').includes(`/catalogue/${table.id}`), id);
+    const other = await open({ s: id, from: '2026-01' });
+    assert.ok(!links(other, '#years').includes(`/catalogue/${table.id}`), id);
   }
-  // Without the year, and for a measure with no other figures, nothing is said.
-  const [first] = [...others.keys()];
-  const later = await open({ s: first ?? '', from: '2026-01' });
-  assert.ok(!later.text('#years').includes('After reconciliation'));
 });
 
 test('a year whose months have notes leads to them', async () => {
-  const others = reconciledFigures(makeSite(site.data));
   const noted = measures.find(
-    ({ id, months }) => !others.has(id) && months.some(({ note }) => note),
+    ({ annual, months }) => !annual && months.some(({ note }) => note),
   ) as ShownMeasure;
   const page = await open({ s: noted.id });
   assert.deepEqual(links(page, '.explore-others'), ['#notes']);

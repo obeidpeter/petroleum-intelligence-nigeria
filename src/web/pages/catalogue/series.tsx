@@ -1,5 +1,6 @@
 import { statusWords } from '../../../shared/coverage.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
+import { YearCoverage } from '../../components/average/average.tsx';
 import { Downloads } from '../../components/downloads/downloads.tsx';
 import { Facts, type Fact } from '../../components/facts/facts.tsx';
 import { Figure } from '../../components/figure/figure.tsx';
@@ -10,10 +11,17 @@ import { NextSteps } from '../../components/link-list/link-list.tsx';
 import { MonthsLegend, MonthsStrip } from '../../components/months/months.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { Section } from '../../components/section/section.tsx';
+import { Sources } from '../../components/source/source.tsx';
 import { StatusSummary } from '../../components/status/status.tsx';
 import { Table, type Column } from '../../components/table/table.tsx';
 import { YearScale } from '../../components/year-scale/year-scale.tsx';
-import type { NoteRow, ReconciledProps, ReconciledRow, SeriesProps } from './load-series.ts';
+import type {
+  NoteRow,
+  ReconciledProps,
+  ReconciledRow,
+  SeriesProps,
+  WholeYearsProps,
+} from './load-series.ts';
 import { nameUses } from './dataset.ts';
 import { FilesOfPublisher, Method, SourceLinks, TermsAndCitation } from './parts.tsx';
 import { describeSum, type CheckedSum } from './sums.ts';
@@ -78,6 +86,7 @@ export const SeriesPage = (props: SeriesProps) => {
         {workedOut && <WorkedOut {...workedOut} />}
       </Method>
       <Months {...props} />
+      {props.wholeYears && <WholeYears name={name} {...props.wholeYears} />}
       {props.reconciled && <AfterReconciliation {...props.reconciled} />}
       {notes.length > 0 && (
         <Section id="notes" title="Notes on single months">
@@ -148,6 +157,56 @@ const WorkedOut = ({ kind, from, other }: NonNullable<SeriesProps['workedOut']>)
     </p>
   );
 };
+
+/** What the months of a year give, beside the figure of the publisher's annual report. */
+const WholeYears = ({ name, unit, rows, opposed }: WholeYearsProps & { name: string }) => (
+  <Section
+    id="whole-years"
+    title="Whole years in the annual reports"
+    intro={
+      <>
+        The publisher prints a figure of its own for each of these years in a later report. The
+        charts, averages and files of this site follow the months.{' '}
+        {opposed.length > 0 && <b>{opposed.join(' ')}</b>}
+      </>
+    }
+  >
+    <Table
+      caption={`${name} in whole years, ${unit}, from the months and in the annual reports`}
+      phones="stack"
+      tight
+      columns={[
+        { head: 'Year', cell: ({ year }) => year },
+        {
+          head: `Average of the months, ${unit}`,
+          number: true,
+          cell: ({ months }) => months.figure,
+          below: ({ months: { total, covered } }) => (
+            <>
+              <YearCoverage months={covered} />
+              {total && <span class="catalogue-line">{total} in all</span>}
+            </>
+          ),
+        },
+        {
+          head: `Annual report, ${unit}`,
+          number: true,
+          cell: ({ report }) => report.figure,
+          below: ({ report: { total } }) => total && `${total} in all`,
+        },
+        {
+          head: 'Difference',
+          number: true,
+          cell: ({ difference }) => difference,
+          absent: 'Months are missing',
+        },
+        { head: 'Report', small: true, cell: ({ report }) => <Sources sources={report.cites} /> },
+      ]}
+      rows={rows}
+      rowId={({ year }) => String(year)}
+    />
+  </Section>
+);
 
 /** Both official figures of each month in one table, in place of a note for every month. */
 const AfterReconciliation = ({ table, report, span, unit, names, rows }: ReconciledProps) => {

@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nuprc-gas-production-status",
   "description": "Gas burnt off in the month instead of being used or sold. NUPRC’s gas table has no column for gas that is vented without burning.",
-  "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation. NUPRC’s annual reports give other figures for flaring, and NUPRC does not say which are final. The report for 2025 gives more for every month, and much more for October to December, as the notes on those months say. The reports for 2023 and 2024 differ by 5.1% at most.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation. NUPRC’s annual reports give other figures for flaring, and NUPRC does not say which are final. The report for 2025 gives more for every month, and much more for October to December, as the notes on those months say. For single months the reports for 2023 and 2024 differ by 5.1% at most.",
   "partOf": "gas",
   "display": {
     "unit": "Bscf/d",
@@ -22,6 +22,26 @@
     "icon": "gas"
   },
   "cadence": { "lookAfterDays": 14 },
+  "annual": [
+    {
+      "year": 2023,
+      "value": 181517.9,
+      "source": "nuprc-annual-report-2023",
+      "locator": "Page 16, Table 1.9"
+    },
+    {
+      "year": 2024,
+      "value": 191834.6,
+      "source": "nuprc-annual-report-2024",
+      "locator": "Page 17, Table 1.9"
+    },
+    {
+      "year": 2025,
+      "value": 216257.7,
+      "source": "nuprc-annual-report-2025",
+      "locator": "Page 34, Table 23"
+    }
+  ],
   "observations": [
     { "period": "2021-01", "value": 21342.16, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 20685.97, "status": "reported", "release": "nuprc-gas-2021" },

@@ -158,3 +158,6 @@
 .catalogue-reconciled {
   max-width: var(--measure);
 }
+.catalogue-line {
+  display: block;
+}
