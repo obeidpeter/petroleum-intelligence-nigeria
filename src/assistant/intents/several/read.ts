@@ -1,0 +1,316 @@
+// Which figures a question names, for which months each of them, and what to do with them.
+import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
+import { isPartOf, wholeOf } from '../../engine/index.ts';
+import { namesQuantity } from '../../lexicon/roots.ts';
+import { spansOf, surfaceOf } from '../../taggers/span.ts';
+import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
+import { isYesNo } from '../claims.ts';
+import { isAlike, partOf, type Part } from '../figures.ts';
+import { inWantedUnit } from '../wanted.ts';
+
+/** A measure with its months, and the calculations for it: "average crude and total gas". */
+export interface OwnPart extends Part {
+  operations: OperationValue[];
+}
+
+export type Task =
+  /** The figures, and nothing else. */
+  | 'side'
+  /** One figure against another: the difference, how many times as much, which is highest. */
+  | 'against'
+  /** The same calculation for each measure on its own. */
+  | 'each'
+  /** Added up. */
+  | 'sum'
+  /** The first without the second. */
+  | 'minus';
+
+export interface Request {
+  task: Task;
+  parts: OwnPart[];
+  operations: OperationValue[];
+  isYesNo: boolean;
+  /** "Associated gas flared": what one name says about the other, which nobody publishes. */
+  limited: string | undefined;
+  /** Shares of one part in another, which a comparison of the two shows anyway. */
+  shares: string[];
+  uses: Span[];
+  words: number[];
+}
+
+/** Calculations that need one measure, or that nobody offers. */
+const notHere = new Set<OperationValue['name']>([
+  'unsupported',
+  'threshold',
+  'largest-change',
+  'parts',
+  'share',
+]);
+
+/** Words that change nothing once several figures stand side by side, each with its month. */
+const sidePhrases = [
+  'which month is each for',
+  'which month each is for',
+  'side by side',
+  'both',
+  'each',
+  'each of',
+  'respectively',
+  'as well',
+  'as well as',
+  'too',
+  'while',
+  'whereas',
+];
+const addingPhrases = ['plus', 'together', 'altogether', 'put together', 'added to', 'combined'];
+
+export function read(question: TaggedQuestion, context: Context): Request | undefined {
+  const asked = askedIn(question);
+  if (!asked) return undefined;
+  const { measures, periods, operations, units, negations, ruledOut } = asked;
+  if (operations.some(({ value }) => notHere.has(value.name))) return undefined;
+
+  // "What is the difference between crude oil and condensate" is about the words. With "production"
+  // or a month it is about the figures.
+  const isAboutWords =
+    !periods.length &&
+    !units.length &&
+    /\bwhat (is|are) (the )?(main |key )?differences? between\b/.test(
+      question.tokens.map(({ text }) => text).join(' '),
+    ) &&
+    !question.tokens.some(({ text }) => namesQuantity(text));
+  if (isAboutWords) return undefined;
+
+  const minus = takenAway(asked, context);
+  const isUnclear = minus?.some(({ value }) => value.ids.length > 1);
+  if (!minus || isUnclear || minus.length > 1 || (minus.length && measures.length !== 1))
+    return undefined;
+
+  const named = [...measures, ...minus].sort((a, b) => a.start - b.start);
+  const times = pair(named, periods);
+  const parts = times && partsOf(named, times, context);
+  if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
+  const wanted = inUnits(parts, named, units, countsBefore(question, units).length > 0);
+  if (!wanted) return undefined;
+
+  const beside = phrasesIn(question, sidePhrases);
+  // The "combined" of "combined oil" is a part of the name.
+  const adding = phrasesIn(question, addingPhrases).filter(
+    (at) => !named.some((span) => span.tokens.includes(at)),
+  );
+  // "Did petrol imports exceed domestic petrol?" and "petrol imports against diesel imports"
+  const above = linksBefore(question, named, ['exceed', 'exceeds', 'exceeded']);
+  const facing = linksBefore(question, named, ['against']);
+  const task = minus.length
+    ? 'minus'
+    : above.length || (facing.length && !operations.length)
+      ? 'against'
+      : taskOf(question, wanted, operations, adding, context);
+  if (!task) return undefined;
+  if (task === 'each') divide(wanted, named, operations);
+  // "Gas against domestic sales, plus domestic sales as a share of gas": the reply to the first two
+  // has their share.
+  const shares = wanted.flatMap(({ id, view: { measure } }) =>
+    task === 'against' &&
+    measure.formula?.kind === 'share' &&
+    [measure.formula.part, measure.formula.whole].every((own) => parts.some((it) => it.id === own))
+      ? [id]
+      : [],
+  );
+  return {
+    task,
+    limited: task === 'side' ? limitedIn(question, wanted, named, context) : undefined,
+    parts: wanted.filter(({ id }) => !shares.includes(id)),
+    shares,
+    operations: [
+      ...operations.map((span) => span.value),
+      ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
+    ],
+    isYesNo: isYesNo(question),
+    uses: [
+      ...named,
+      ...periods,
+      ...operations,
+      ...units,
+      ...negations,
+      ...ruledOut,
+      ...countsBefore(question, [...named, ...units]),
+      // "Which month is each for"
+      ...spansOf(question, 'question').filter(
+        ({ start, value }) =>
+          beside.includes(start) || (value.word === 'when' && extremesOnly(operations)),
+      ),
+    ],
+    words: [
+      ...beside,
+      ...(task === 'sum' ? adding : []),
+      ...(task === 'against'
+        ? [
+            ...phrasesIn(question, ['which one']),
+            ...above,
+            ...facing,
+            ...linksBefore(question, named, ['to']),
+            ...(shares.length ? adding : []),
+          ]
+        : []),
+      ...linksBefore(question, units, ['to', 'into', 'as']),
+    ],
+  };
+}
+
+/**
+ * The time of each measure. One time is meant for all measures, and one measure can have several
+ * times. "Crude in May and gas in July" has one time for each. Anything else is not understood.
+ */
+function pair(
+  measures: readonly Span<'measure'>[],
+  periods: readonly Span<'period'>[],
+): Map<Span<'measure'>, readonly Span<'period'>[]> | undefined {
+  // "Crude, gas, May, July" is two runs, and "crude in May and gas in July" is four.
+  const runs: (Span<'measure'> | Span<'period'>)[][] = [];
+  for (const span of [...measures, ...periods].sort((a, b) => a.start - b.start)) {
+    const run = runs.at(-1);
+    if (run?.[0]?.type === span.type) run.push(span);
+    else runs.push([span]);
+  }
+  const isEach = runs.length > 3;
+  if (isEach && runs.length % 2) return undefined;
+  const step = runs[0]?.[0]?.type === 'measure' ? 1 : -1;
+  return new Map(
+    runs.flatMap((run, at) =>
+      run.flatMap((span) =>
+        span.type === 'measure'
+          ? [[span, isEach ? (runs[at + step] as Span<'period'>[]) : periods] as const]
+          : [],
+      ),
+    ),
+  );
+}
+
+/** Every measure once. An unclear name stands for all that it could mean. */
+function partsOf(
+  named: readonly Span<'measure'>[],
+  times: ReadonlyMap<Span<'measure'>, readonly Span<'period'>[]>,
+  { measures }: Context,
+): OwnPart[] {
+  const parts = new Map<string, OwnPart>();
+  for (const span of named)
+    for (const id of span.value.ids) {
+      const view = measures.get(id);
+      if (!view) continue;
+      const own = parts.get(id);
+      const periods = [...new Set([...(own?.periods ?? []), ...(times.get(span) ?? [])])];
+      parts.set(id, { ...partOf(view, periods), operations: [] });
+    }
+  return [...parts.values()];
+}
+
+/**
+ * One unit is meant for every measure it fits. With several, each is for the measures before it.
+ * "How many barrels" asks for the volume of the month, and "in barrels" may be the daily rate.
+ */
+function inUnits(
+  parts: readonly OwnPart[],
+  named: readonly Span<'measure'>[],
+  units: readonly Span<'unit'>[],
+  isAmount: boolean,
+): OwnPart[] | undefined {
+  const unitOf = (id: string): UnitValue | undefined => {
+    if (units.length < 2) return units[0]?.value;
+    const last = named.findLast((span) => span.value.ids.includes(id));
+    return units.find((unit) => last && unit.start > last.start)?.value;
+  };
+  const wanted = parts.map((part): OwnPart | undefined => {
+    const unit = unitOf(part.id);
+    if (!unit) return part;
+    const { view, volume, refusal } = inWantedUnit(part.view, unit, part.months) ?? {};
+    if (view) return { ...part, view: (isAmount && volume) || view };
+    return refusal === undefined ? undefined : { ...part, refusal };
+  });
+  return wanted.every((part) => part !== undefined) ? wanted : undefined;
+}
+
+/** The highest or lowest is asked for, and nothing else is to be worked out. */
+const extremesOnly = (operations: readonly Span<'operation'>[]) =>
+  operations.length > 0 && operations.every(({ value }) => /^(max|min|list)$/.test(value.name));
+
+/** Two names for one figure: "domestic gas flared", "how much of the associated gas was exported". */
+function limitedIn(
+  question: TaggedQuestion,
+  parts: readonly Part[],
+  [first, second = first, ...others]: readonly Span<'measure'>[],
+  context: Context,
+): string | undefined {
+  const { tokens, original } = question;
+  const [{ id: a } = { id: '' }, { id: b } = { id: '' }] = parts;
+  const between = tokens.slice(first?.end, second?.start).map(({ text }) => text);
+  const isOne =
+    first === second ||
+    (/\b(how much|percentage|share|part) of\b/.test(original) && !between.includes('and')) ||
+    (between.length > 0 && between.every((it) => /^(that|which|is|was|were|got)$/.test(it)));
+  return isOne &&
+    parts.length === 2 &&
+    !others.length &&
+    !isPartOf(a, b, context) &&
+    !isPartOf(b, a, context)
+    ? surfaceOf(question, tokens.slice(first?.start, second?.end))
+    : undefined;
+}
+
+/** "Rise" and "change" are about time. "The difference between" is about whatever is named twice. */
+const isMovement = ({ surface, value }: Span<'operation'>) =>
+  value.name === 'difference' &&
+  (value.against !== undefined ||
+    /\b(chang|ris|rose|fall|fell|gr[eo]w|increas|decreas|dro|declin|up\b|down\b)/i.test(surface));
+
+function taskOf(
+  { tokens }: TaggedQuestion,
+  parts: readonly Part[],
+  operations: readonly Span<'operation'>[],
+  adding: readonly number[],
+  context: Context,
+): Task | undefined {
+  const names = operations.map((span) => span.value.name).filter((name) => name !== 'list');
+  const has = (...wanted: typeof names) => wanted.some((name) => names.includes(name));
+  const sums = operations.filter((span) => span.value.name === 'sum');
+  const ids = parts.map((part) => part.id);
+  if (adding.length && !names.some((name) => name !== 'sum')) return 'sum';
+  if (sums.some((span) => /^(sum|add)/i.test(span.surface))) return 'sum';
+  if (sums.length === 1 && names.length === 1) {
+    // "Total petrol imports and domestic petrol" is a total of both, if there is one.
+    const isOneMonth = parts.every((part) => part.months.length === 1);
+    return wholeOf(ids, context) || (isOneMonth && isAlike(parts)) ? 'sum' : 'each';
+  }
+  const isAcross =
+    operations.every((span) => !/month/i.test(span.surface)) &&
+    (parts.every((part) => part.months.length === 1) || tokens.some(({ text }) => text === 'or'));
+  if (has('max', 'min', 'rank') && isAcross) return 'against';
+  if (operations.some(isMovement)) return 'each';
+  if (has('compare', 'difference', 'ratio')) {
+    // "Was June better than May for oil and gas?"
+    const isTwoTimes = parts.every(
+      ({ periods }) => periods.length > 1 && periods.every(({ value }) => value.form === 'month'),
+    );
+    return isTwoTimes ? 'each' : 'against';
+  }
+  return names.length ? 'each' : 'side';
+}
+
+/** Gives each measure the calculations before it, or all of them when one is meant for all. */
+function divide(
+  parts: readonly OwnPart[],
+  named: readonly Span<'measure'>[],
+  operations: readonly Span<'operation'>[],
+): void {
+  const own = operations.filter((span) => span.value.name !== 'list');
+  const startOf = (part: Part) =>
+    named.find((span) => span.value.ids.includes(part.id))?.start ?? Number.MAX_SAFE_INTEGER;
+  const [firstPart = 0] = parts.map(startOf).sort((a, b) => a - b);
+  // "Highest oil month and lowest gas month": one before each measure.
+  const isDivided = own.length > 1 && own.some((span) => span.start > firstPart);
+  for (const part of parts) {
+    const before = own.findLast((span) => span.start < startOf(part));
+    const spans = isDivided && before ? [before] : own;
+    part.operations = [...new Map(spans.map(({ value }) => [value.name, value])).values()];
+  }
+}

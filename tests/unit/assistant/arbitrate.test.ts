@@ -9,7 +9,7 @@ import type {
   SeriesView,
   SpanType,
 } from '../../../src/assistant/contract.ts';
-import { point } from '../../../src/assistant/engine/index.ts';
+import { mean, point } from '../../../src/assistant/engine/index.ts';
 import { arbitrate, rankIntents } from '../../../src/assistant/intents/arbitrate.ts';
 import intents from '../../../src/assistant/intents/index.gen.ts';
 import { readAndTag } from '../../../src/assistant/pipeline.ts';
@@ -133,7 +133,8 @@ test('an intent keeps the promise of Score.uses', () => {
   assert.throws(run({}, 'crude oil in May 2026'), /uses "May 2026" and leaves that month out/);
   assert.throws(run({ results: [] }), /its reply is about 2026-06, and no calculation is/);
   assert.throws(run({ blocks: [stat(value + 1)] }), /"Crude oil" comes from no calculation/);
-  assert.throws(run({}, 'crude oil in 2026'), /claims "2026", a time that was not read/);
+  assert.throws(run({}, 'crude oil early 2026'), /claims "early 2026", a time that was not read/);
+  assert.throws(run({}, 'crude oil in 2026'), /uses "2026" and leaves out 2026-01, 2026-02/);
   // Words that a negation covers are used in order to leave them out.
   const negated = run({}, 'crude oil in June 2026, not in May 2026');
   assert.throws(negated, /uses "May 2026"/);
@@ -143,6 +144,48 @@ test('an intent keeps the promise of Score.uses', () => {
     }).winner,
     'a',
   );
+  // "Early 2026 without June" is not about June, and has to be about the other months.
+  const crude = largeContext.measures.get('crude') as SeriesView;
+  const without = (months: string[]) =>
+    decide('crude oil from May to July 2026 without June', {
+      a: {
+        score: 1,
+        types: ['measure', 'period', 'polarity'],
+        draft: { query: { ...query, periods: months }, results: [mean(crude, months)] },
+      },
+    }).winner;
+  assert.equal(without(['2026-05', '2026-07']), 'a');
+  assert.throws(() => without(['2026-05']), /leaves out 2026-07/);
+});
+
+test('a change needs the two ends of a time, and nothing else the months between', () => {
+  const crude = largeContext.measures.get('crude') as SeriesView;
+  const run = (operation: Draft['query']['operation'], text: string, months: string[]) => () =>
+    decide(text, {
+      a: {
+        score: 1,
+        draft: {
+          query: { ...draft('').query, operation, measures: ['crude'], periods: months },
+          results: months.map((month) => point(crude, month)),
+        },
+      },
+    }).winner;
+  const text = 'crude oil from June to August 2026';
+  const ends = ['2026-06', '2026-08'];
+  assert.equal(run('difference', text, ends)(), 'a');
+  assert.equal(run('compare', text, ends)(), 'a');
+  assert.throws(run('mean', text, ends), /leaves out 2026-07 of crude/);
+  assert.throws(run('difference', text, ['2026-06']), /leaves out 2026-08 of crude/);
+  // Between two quarters, both of them count in full.
+  const quarters = 'crude oil from Q1 to Q3 2026';
+  assert.throws(run('difference', quarters, ['2026-01', '2026-09']), /leaves out 2026-02, 2026-03/);
+  // Two times are compared in every month, not only in the first and the last of each.
+  const two = ['2026-04', '2026-06', '2026-07', '2026-09'];
+  assert.throws(run('compare', 'crude oil in Q2 2026 vs Q3 2026', two), /leaves out 2026-05/);
+  assert.throws(run('difference', 'crude oil in Q2 2026 vs Q3 2026', two), /leaves out 2026-05/);
+  // Up to the latest month, also when that is not said.
+  const latest = crude.latest as string;
+  assert.equal(run('difference', 'crude oil since June 2026', ['2026-06', latest])(), 'a');
 });
 
 test('a score is a number from 0 to 1', () => {

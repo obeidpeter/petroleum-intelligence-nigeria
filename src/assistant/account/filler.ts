@@ -64,6 +64,8 @@ const restarts = (word: string) => politeWords.has(word) || /^(and|so|then|but)$
 interface Given {
   tokens: readonly Token[];
   isUsed(index: number): boolean;
+  /** The answer works something out from a figure, so the question is about one. */
+  isCalculated: boolean;
   /** Whether a word may be left out at all, whatever phrase it is in. */
   mayBeFiller(token: Token): boolean;
   /** Whether a word may stand for "*". */
@@ -80,9 +82,9 @@ export function findFiller(given: Given): Map<number, boolean> {
   const { tokens, isUsed, isOptional } = given;
   const found = new Map<number, boolean>();
   // An intent uses "how many" only for something that is counted, such as rigs.
-  const hasFigure = tokens.some(
-    ({ index, text }) => namesQuantity(text) || (text === 'many' && isUsed(index)),
-  );
+  const hasFigure =
+    given.isCalculated ||
+    tokens.some(({ index, text }) => namesQuantity(text) || (text === 'many' && isUsed(index)));
   let isStart = true;
   for (let at = 0; at < tokens.length;) {
     const { text, gap } = tokens[at] as Token;
@@ -91,7 +93,7 @@ export function findFiller(given: Given): Map<number, boolean> {
     const best = longest(
       fitting
         .filter(({ opens, needsFigure }) => (isStart || !opens) && (hasFigure || !needsFigure))
-        .map((phrase) => match(phrase, at, given)),
+        .map((phrase) => matchPhrase(phrase, at, given)),
     );
     if (!best) {
       if (!isOptional(at)) isStart = false;
@@ -122,13 +124,20 @@ const longest = (all: readonly (Found | undefined)[]): Found | undefined =>
 
 const endsPart = (gap: string) => /[,.;:?!()-]/.test(gap);
 
-function match({ elements, opens }: Phrase, start: number, given: Given): Found | undefined {
+function matchPhrase({ elements, opens }: Phrase, start: number, given: Given): Found | undefined {
   const { tokens, isUsed, mayBeFiller, isPlain } = given;
   const conditions: Record<string, (index: number) => boolean> = {
     used: isUsed,
     done: (index) => isUsed(index) && isActivity(tokens[index]?.text ?? ''),
+    quantity: (index) => isUsed(index) && namesQuantity(tokens[index]?.text ?? ''),
     figure: (index) => figureWords.has(tokens[index]?.text ?? ''),
     word: (index) => index < tokens.length && !/[.;?!]/.test(tokens[index]?.gap ?? ''),
+    way: (index) => {
+      const isTrade = ({ text }: Token) => /^(ex|im)port/.test(text);
+      const trade = tokens.slice(0, index + 1).findLast(isTrade) ?? tokens.find(isTrade);
+      const wrong = { to: 'ex', from: 'im' }[tokens[index + 1]?.text as 'to'];
+      return !wrong || !trade?.text.startsWith(wrong);
+    },
     before: (index) => index >= 0 && !/[.;?!]/.test(tokens[index + 1]?.gap ?? ''),
     end: (index) => index >= tokens.length || endsPart(tokens[index]?.gap ?? ''),
   };

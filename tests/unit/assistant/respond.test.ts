@@ -1,33 +1,63 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Block, Draft, SeriesView } from '../../../src/assistant/contract.ts';
-import { compare, latest, mean, point, trend } from '../../../src/assistant/engine/index.ts';
-import { contextFor } from '../../../src/assistant/pipeline.ts';
+import type {
+  Block,
+  Calculation,
+  Draft,
+  DraftBlock,
+  SeriesView,
+} from '../../../src/assistant/contract.ts';
+import {
+  compare,
+  latest,
+  mean,
+  point,
+  rank,
+  trend,
+  viewIn,
+} from '../../../src/assistant/engine/index.ts';
+import { contextFor, readAndTag } from '../../../src/assistant/pipeline.ts';
 import { coverageOf } from '../../../src/assistant/respond/coverage.ts';
 import { DraftError, respond } from '../../../src/assistant/respond/index.ts';
-import { linkToRecord } from '../../../src/assistant/respond/links.ts';
+import { linksToNamed, linkToRecord } from '../../../src/assistant/respond/links.ts';
 import {
   inDisplayUnit,
   monthsTable,
+  placesTable,
   statOf,
+  viewsTable,
+  statsOf,
+  sentencesBlock,
   workingOf,
+  workingsOf,
 } from '../../../src/assistant/respond/blocks.ts';
 import {
+  changeQuestionFor,
   changeText,
   figure,
+  fromTo,
   headline,
+  isOrAre,
   listOf,
+  lowerFirst,
+  monthText,
+  measureInText,
   nameInText,
   operationHeadline,
   periodText,
+  periodsText,
+  placeText,
   questionFor,
   recordHeadline,
   resultText,
   sayResult,
+  sentencesOf,
+  stateText,
 } from '../../../src/assistant/respond/words.ts';
+import type { Measure } from '../../../src/shared/measures.ts';
 import { periodRange } from '../../../src/shared/periods.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { largeContext, largeData, today } from '../../fixtures/assistant.ts';
+import { largeContext, largeData, realContext, today } from '../../fixtures/assistant.ts';
 import { makeView } from '../../fixtures/view.ts';
 
 const view = (id: string) => largeContext.measures.get(id) as SeriesView;
@@ -171,11 +201,68 @@ test('notes on months and the method of a series are added to every answer', () 
   assert.deepEqual(label(run([point(share, '2026-04')]), 'Method'), [
     'Added up from daily reports.',
   ]);
+  // The highest month is one of them. The notes on the others are only counted.
+  const shut = (result: Calculation) => label(run([result]), 'Notes');
+  assert.deepEqual(shut({ ...mean(own, months), months: ['2026-07'] }), [
+    'June and July 2026: One terminal shut.',
+  ]);
+  assert.deepEqual(shut({ ...mean(own, months), months: ['2026-04'] }), [
+    'There is one note on the other months.',
+  ]);
+  // What the reply has said itself is not said again.
+  const said = (block: DraftBlock) =>
+    respond(
+      { ...good(), blocks: [block], results: [mean(own, months)] },
+      { corrections: [], notUsed: [] },
+      withNotes,
+    ).blocks;
+  const shutIn = {
+    type: 'text',
+    label: 'Why',
+    text: 'One terminal shut. It is open again.',
+  } as const;
+  assert.deepEqual(label(said(shutIn), 'Notes'), []);
+  const items = [{ text: 'May 2026: 1.00 kb/d. Was lower at first.' }];
+  const inList = said({ type: 'list', label: 'Months', items });
+  assert.deepEqual(label(inList, 'Revisions'), []);
+  assert.equal(label(inList, 'Notes').length, 1);
   // With several measures, each note says whose it is.
   const gas = withNotes.measures.get('gas') as SeriesView;
   assert.deepEqual(label(run([point(own, '2026-06'), point(gas, '2026-06')]), 'Notes'), [
     'Crude oil only, June 2026: One terminal shut.',
   ]);
+});
+
+test('the names of measures, states and times in a sentence', () => {
+  const nameOf = (id: string) => measureInText(realContext.measures.get(id)?.measure as Measure);
+  // "Crude oil fell" could be about its price, so the name says what is measured.
+  assert.equal(nameOf('crude'), 'crude oil production');
+  assert.equal(nameOf('combined'), 'oil and condensate production');
+  assert.equal(nameOf('domestic'), 'domestic gas sales');
+  assert.equal(nameOf('petrol-stock-days'), 'petrol stock');
+  assert.equal(nameOf('price-crude'), 'Bonny Light price');
+  assert.equal(nameOf('rigs-active'), 'active rigs');
+  assert.equal(nameOf('condensate-share'), 'condensate share');
+  assert.equal(stateText('Rivers'), 'Rivers State');
+  assert.equal(stateText('Federal Capital Territory'), 'Federal Capital Territory');
+  // "0.5 kb/d" and "No. 3" are no ends of a sentence, and a capital is no start without a stop.
+  assert.deepEqual(sentencesOf('JODI is within 0.5 kb/d. The cause was not found.'), [
+    'JODI is within 0.5 kb/d.',
+    'The cause was not found.',
+  ]);
+  assert.deepEqual(sentencesOf('NUPRC gives no reason'), ['NUPRC gives no reason']);
+  assert.equal(fromTo('2026-06', '2026-08'), 'June to August 2026');
+  assert.equal(fromTo('2025-12', '2026-01'), 'December 2025 to January 2026');
+});
+
+test('the records that a question names are linked, at most four', () => {
+  const linked = (text: string) =>
+    linksToNamed(readAndTag(text, realContext), realContext).map(({ to }) => to);
+  const all = linked('Did Bonga in Rivers produce more than Agbami?');
+  assert.ok(all.some((to) => to.endsWith('/bonga')) && all.some((to) => to.endsWith('/rivers')));
+  assert.deepEqual(linked('Bonga, Bonga and Bonga').length, 1);
+  assert.ok(linked('Bonga, Agbami, Egina, Akpo, Erha and Usan').length <= 4);
+  assert.deepEqual(linked('How are you?'), []);
 });
 
 test('corrections and unused words are part of the interpretation', () => {
@@ -311,15 +398,48 @@ test('words for lists, figures and periods', () => {
     [listOf([]), listOf(['a']), listOf(['a', 'b']), listOf(['a', 'b', 'c'], 'or')],
     ['', 'a', 'a and b', 'a, b or c'],
   );
+  // Without the comma it could be a list of three.
+  assert.equal(listOf(['oil and condensate', 'gross gas']), 'oil and condensate, and gross gas');
+  const names = [
+    ['Gross gas', 'gross gas'],
+    ['LPG supply', 'LPG supply'],
+    ['Bonny Light price', 'Bonny Light price'],
+    ['Crude oil', 'crude oil'],
+    ['Petrol', 'petrol'],
+    ['Non-associated gas', 'non-associated gas'],
+    ['Domestic LPG', 'domestic LPG'],
+  ];
+  for (const [shortName = '', inText] of names) assert.equal(nameInText({ shortName }), inText);
+  for (const name of ['petrol imports', 'gas exports', 'active rigs', 'domestic gas sales'])
+    assert.equal(isOrAre(name), 'are', name);
+  for (const name of ['crude oil', 'gross gas', 'petrol stock', 'gas to power', 'LPG supply'])
+    assert.equal(isOrAre(name), 'is', name);
   assert.deepEqual(
-    ['Gross gas', 'LPG supply', 'Bonny Light price', 'Crude oil', 'Petrol'].map((shortName) =>
-      nameInText({ shortName }),
-    ),
-    ['gross gas', 'LPG supply', 'Bonny Light price', 'crude oil', 'petrol'],
+    ['Mining lease', 'LPG refilling plant', 'National Data Repository', 'Gas', ''].map(lowerFirst),
+    ['mining lease', 'LPG refilling plant', 'National Data Repository', 'gas', ''],
   );
   assert.equal(figure(1687.71, 'kb/d', 2), '1,687.71 kb/d');
   assert.equal(figure(12.345, '%', 1), '12.3%');
+  assert.equal(figure(87.9, 'US$/barrel', 2), 'US$87.90 a barrel');
+  assert.equal(figure(-1234.5, 'US$', 2), '-US$1,234.50');
   assert.equal(headline('crude oil', 'June 2026'), 'Crude oil, June 2026');
+  assert.equal(
+    monthText({ unit: 'kb/d', digits: 2 }, { month: '2026-06', value: 1735.4 }),
+    '1,735.40 kb/d in June 2026',
+  );
+  assert.deepEqual(
+    [1, 2, 10, 11, 12, 21, 23, 112].map((place) => placeText(place, 'lowest')),
+    [
+      'lowest',
+      'second lowest',
+      'tenth lowest',
+      '11th lowest',
+      '12th lowest',
+      '21st lowest',
+      '23rd lowest',
+      '112th lowest',
+    ],
+  );
   assert.throws(() => resultText(point(crude, '1999-12')), RangeError);
   assert.equal(
     operationHeadline('mean', [crude.measure, view('gas-flared').measure], 'January to June 2026'),
@@ -336,6 +456,14 @@ test('words for lists, figures and periods', () => {
     'October 2026, the latest published month',
   );
   assert.equal(
+    periodText({ form: 'before-latest', months: 1 }, ['2026-09'], crude),
+    'September 2026, the month before the latest published one',
+  );
+  assert.equal(
+    periodText({ form: 'before-latest', months: 12 }, ['2025-10'], crude),
+    'October 2025',
+  );
+  assert.equal(
     periodText({ form: 'span', from: '2026-01', to: '2026-03', label: 'Q1 2026' }, span, crude),
     'Q1 2026 (January to March 2026)',
   );
@@ -344,9 +472,58 @@ test('words for lists, figures and periods', () => {
     'January 2024 to October 2026, every month on this site',
   );
   assert.equal(
+    periodText({ form: 'all' }, periodRange('2024-01', '2026-10'), crude),
+    'January 2024 to October 2026, every month on this site',
+  );
+  assert.equal(
+    periodsText(
+      [
+        { form: 'span', from: '2026-01', to: '2026-03', label: 'Q1 2026' },
+        { form: 'month', month: '2026-05' },
+      ],
+      [{ form: 'month', month: '2026-02' }],
+      crude,
+    ),
+    'Q1 2026 (January to March 2026) and May 2026 without February 2026',
+  );
+  assert.equal(
+    periodsText(
+      [
+        { form: 'month', month: '2026-05' },
+        { form: 'month', month: '2026-06' },
+      ],
+      [],
+      crude,
+    ),
+    'May and June 2026',
+  );
+  assert.equal(
     questionFor(crude.measure, '2026-06'),
     'What is the figure for crude oil only in June 2026?',
   );
+  assert.equal(
+    changeQuestionFor(crude.measure, '2026-06'),
+    'How did crude oil only change in June 2026?',
+  );
+  assert.equal(
+    changeQuestionFor(crude.measure, '2026-06', 'year-before'),
+    'What was the year-on-year change in crude oil only for June 2026?',
+  );
+});
+
+test('a label inside a sentence starts small, unless it is an abbreviation', () => {
+  assert.equal(lowerFirst('Oil or gas field'), 'oil or gas field');
+  assert.equal(lowerFirst('LNG plant'), 'LNG plant');
+  assert.equal(lowerFirst(''), '');
+});
+
+test('a block has the sentences that there are, and none is no block', () => {
+  assert.deepEqual(sentencesBlock('Note', 'It is planned.', undefined, false, 'It is offshore.'), {
+    type: 'text',
+    label: 'Note',
+    text: 'It is planned. It is offshore.',
+  });
+  assert.ok(!sentencesBlock('Note', undefined, '', false));
 });
 
 test('a change names its direction and its size', () => {
@@ -356,7 +533,13 @@ test('a change names its direction and its size', () => {
     changeText(compare(point(rate, '2025-02'), point(rate, '2025-01'))),
     'down 50 kb/d (33.33%)',
   );
+  assert.equal(
+    changeText(trend(rate, ['2025-01', '2025-02']), { percentFirst: true }),
+    'up 50.00% (50 kb/d)',
+  );
   assert.equal(changeText(trend(rate, ['2025-02', '2025-03'])), 'unchanged');
+  const rigs = makeView('count', 'rigs', '2025-01', [20, 19]);
+  assert.equal(changeText(trend(rigs, rigs.months)), 'down 1 rig (5.00%)');
   // A month that is missing is no mistake, so the sentence says why there is no result.
   const gap = compare(point(rate, '2025-02'), point(rate, '2025-09'));
   assert.throws(() => changeText(gap), RangeError);
@@ -386,6 +569,31 @@ test('a figure is shown in the headline unit, and a derived one with its working
     /It is oil and condensate \([\d,.]+ kb\/d\) minus crude oil only \([\d,.]+ kb\/d\)\.$/,
   );
   assert.deepEqual(workingOf(crude.measure, '2026-06', largeContext), []);
+
+  const months = ['2026-05', '2026-06'];
+  const condensate = view('condensate');
+  const workings = workingsOf(condensate, months, largeContext);
+  assert.deepEqual(
+    workings.map(({ label }) => label),
+    ['How May 2026 is worked out', 'How June 2026 is worked out'],
+  );
+  // The parts are in the unit of the source, and would not fit a figure in another one.
+  const converted = viewIn(condensate, 'barrels a day') as SeriesView;
+  assert.deepEqual(workingsOf(converted, months, largeContext), []);
+});
+
+test('several months are several figures, without those that are missing', () => {
+  assert.deepEqual(statsOf(crude, ['2026-06', '2026-11']), [
+    statOf(crude.measure, june.points[0] as (typeof june.points)[0]),
+  ]);
+});
+
+test('a name in a sentence begins small, unless it is a proper name', () => {
+  const written = (shortName: string) => nameInText({ shortName });
+  assert.equal(written('Gross gas'), 'gross gas');
+  assert.equal(written('Non-associated gas'), 'non-associated gas');
+  assert.equal(written('Bonny Light price'), 'Bonny Light price');
+  assert.equal(written('LPG supply'), 'LPG supply');
 });
 
 test('a table of months has a column for each measure, and gaps stay empty', () => {
@@ -408,6 +616,39 @@ test('a table of months has a column for each measure, and gaps stay empty', () 
       ['2026-11', null, null],
     ],
   });
+});
+
+test('months in order of size share a place when they are equal', () => {
+  const rigs = makeView('count', 'rigs', '2025-01', [40, 43, 41, 43]);
+  const table = placesTable('In order', rigs.measure, rank(rigs, rigs.months, 3, 'highest').ranked);
+  assert.equal(table.type, 'table');
+  assert.deepEqual(table.type === 'table' && table.rows, [
+    [1, '2025-02', 43],
+    [1, '2025-04', 43],
+    [3, '2025-03', 41],
+  ]);
+});
+
+test('a table of months can show a measure in another unit next to the published one', () => {
+  const converted = viewIn(crude, 'barrels a day') as SeriesView;
+  const table = viewsTable('By month', [converted, crude], ['2026-06', '2026-06', '2026-05']);
+  assert.ok(table.type === 'table');
+  assert.deepEqual(
+    table.columns.map((column) => column.unit),
+    [undefined, 'barrels a day', 'kb/d'],
+  );
+  const [may, only] = ['2026-05', '2026-06'].map((month) => crude.points.get(month)?.value ?? 0);
+  assert.deepEqual(
+    table.rows.map(([month, barrels, published]) => [
+      month,
+      Math.round(Number(barrels)),
+      published,
+    ]),
+    [
+      ['2026-05', Math.round((may as number) * 1000), may],
+      ['2026-06', Math.round((only as number) * 1000), only],
+    ],
+  );
 });
 
 test('every kind of record that has a page can be linked to by its name', () => {

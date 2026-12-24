@@ -3,6 +3,14 @@
   "guide": "petroleum-industry-act",
   "order": 7,
   "title": "How long licences and leases last",
+  "aliases": [
+    "duration of a licence",
+    "duration of a lease",
+    "duration of a mining lease",
+    "length of a mining lease",
+    "lease duration",
+    "licence duration"
+  ],
   "summary": "An exploration licence lasts three years and a prospecting licence up to six or ten. A mining lease lasts up to 20 years and can be renewed.",
   "paragraphs": [
     {

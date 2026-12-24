@@ -37,7 +37,49 @@ test('a state with the name of an ordinary word needs a sign that it is one', ()
     'what is the delta between June and July': [],
     'oil from rivers': ['state/rivers'],
     'do rivers carry oil': [],
+    'has output reached a plateau': [],
+    'Rivers and Delta depots': ['state/rivers', 'state/delta'],
+    'which rivers does oil pollute': [],
+    'spills in the delta': ['region/niger-delta'],
+    'the delta in output between June and July': [],
+    'What does the IMO say about ships?': [],
+    'gas plant in Imo': ['state/imo'],
   });
+});
+
+test('towns of the records are places, each in its state', () => {
+  check({
+    'refinery in Port Harcourt': ['town/port-harcourt'],
+    'refinery in PH': ['town/port-harcourt'],
+    'what is the pH of water': [],
+    'oil in Lagos': ['state/lagos'],
+    'pipeline to Benin City': ['town/benin-city'],
+  });
+  const [town] = tagged('refinery in Port Harcourt', 'place');
+  assert.deepEqual(town?.value.states, ['rivers']);
+});
+
+test('"Niger" and "Benin" are abroad beside another country and in trade', () => {
+  check({
+    'oil in Niger': ['state/niger'],
+    'depots in Niger State': ['state/niger'],
+    'exports to Niger': ['country/niger-republic'],
+    'Ghana, Niger and Benin': ['country/ghana', 'country/niger-republic', 'country/benin-republic'],
+    'the River Niger': [],
+    'the Trans Niger pipeline': [],
+    'oil in Niger Delta': ['region/niger-delta'],
+  });
+});
+
+test('the north and the south are regions with the states of their zones', () => {
+  check({
+    'pipelines in the north': ['region/north'],
+    'northern depots': ['region/north'],
+    'south eastern states': ['zone/south-east'],
+    'north of Lagos': ['state/lagos'],
+  });
+  const [north] = tagged('depots in the north', 'place');
+  assert.ok(north?.value.states.includes('kano') && !north.value.states.includes('rivers'));
 });
 
 test('"US" is a country, and "us" is not', () => {

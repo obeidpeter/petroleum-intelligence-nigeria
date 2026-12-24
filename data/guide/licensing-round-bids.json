@@ -3,6 +3,7 @@
   "guide": "licensing-round",
   "order": 4,
   "title": "What a bid contains",
+  "aliases": ["technical bid", "commercial bid", "bid guarantee"],
   "summary": "A bid has three parts: a technical bid, a commercial bid and a bid guarantee. Only applicants that prequalify may bid.",
   "paragraphs": [
     {

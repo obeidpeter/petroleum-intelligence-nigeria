@@ -1,6 +1,7 @@
 {
   "id": "annual-royalty-return",
   "title": "Annual royalty return",
+  "aliases": ["royalty return", "yearly royalty return"],
   "kind": "filing",
   "yearly": "05-31",
   "deadline": "by",

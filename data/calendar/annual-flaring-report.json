@@ -1,6 +1,7 @@
 {
   "id": "annual-flaring-report",
   "title": "Annual flaring report to NUPRC (unconfirmed text)",
+  "aliases": ["annual flaring report", "yearly flaring report", "gas flaring report"],
   "kind": "filing",
   "yearly": "03-31",
   "deadline": "by",

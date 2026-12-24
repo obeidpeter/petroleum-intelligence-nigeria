@@ -2,13 +2,23 @@
   "id": "state-production",
   "label": "Production by state or region",
   "aliases": [
-    "by state",
+    "production by state",
+    "output by state",
     "state production",
-    "which state",
+    "production per state",
+    "production by region",
     "top producing state",
     "oil producing states ranking",
     "Niger Delta production",
-    "production in Rivers State"
+    "production in Rivers State",
+    "offshore production",
+    "onshore production",
+    "production by zone",
+    "production by location",
+    "production by terrain",
+    "onshore and offshore production",
+    "shallow water production",
+    "deep water production"
   ],
   "reason": "The site shows national totals, not output by state. NUPRC’s 2025 annual report prints oil and gas output for 2025 by state, with deepwater fields in a separate table. No permission to republish those tables was found, so the report is linked. The monthly table groups output by terminal and stream, which cannot show what a state produces.",
   "nearest": [

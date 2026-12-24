@@ -1,6 +1,7 @@
 {
   "id": "gas-reserves-information",
   "title": "Gas reserves information to NUPRC",
+  "aliases": ["gas reserves information", "gas reserves info"],
   "kind": "filing",
   "yearly": "02-01",
   "deadline": "before",

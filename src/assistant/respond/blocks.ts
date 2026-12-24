@@ -1,23 +1,58 @@
 // Ready-made parts of an answer.
+import { unitInWords } from '../../shared/conversion.ts';
 import { formatPeriod } from '../../shared/periods.ts';
 import { dailyAverage } from '../../shared/units.ts';
 import type { Measure } from '../../shared/measures.ts';
-import type { Block, Calculation, Cell, Context, Point } from '../contract.ts';
-import { figure, nameInText } from './words.ts';
+import type {
+  Block,
+  Calculation,
+  Cell,
+  Column,
+  Context,
+  DraftBlock,
+  Point,
+  SeriesView,
+} from '../contract.ts';
+import { latest, mean, viewIn } from '../engine/index.ts';
+import { figure, nameInText, resultText } from './words.ts';
+
+/** A sentence or block that may be left out: `isPlanned && 'It is planned.'`. */
+export type Maybe<Item> = Item | false | undefined | '';
+
+/** A block of the sentences that there are, or none. */
+export function sentencesBlock(label: string, ...sentences: Maybe<string>[]): Maybe<DraftBlock> {
+  const text = sentences.filter(Boolean).join(' ');
+  return text && { type: 'text', label, text };
+}
 
 /** The large figure of an answer: one published month. */
 export const statOf = (
   { name, unit, digits }: Measure,
   { month, value, status }: Point,
+  label = name,
 ): Block => ({
   type: 'stat',
-  label: name,
+  label,
   value,
   unit,
   digits,
   period: month,
   status,
 });
+
+/** The same for several months. Those without a figure are left out. */
+export const statsOf = ({ measure, points }: SeriesView, months: readonly string[]): Block[] =>
+  months.flatMap((month) => {
+    const found = points.get(month);
+    return found ? statOf(measure, found) : [];
+  });
+
+/** The figures of some months under their names: "The highest month". */
+export const statsNamed = (view: SeriesView, months: Record<string, string | undefined>): Block[] =>
+  Object.entries(months).flatMap(([name, month = '']) => {
+    const point = view.points.get(month);
+    return point ? [statOf(view.measure, point, `The ${name} month`)] : [];
+  });
 
 /** A result that is not a published figure itself, with the words that explain it. */
 export function calcOf(label: string, text: string, result: Calculation): Block {
@@ -29,6 +64,19 @@ export function calcOf(label: string, text: string, result: Calculation): Block 
       ? {}
       : { value: result.value, unit: result.unit, digits: result.digits }),
   };
+}
+
+export const textBlock = (label: string, text: string): Block => ({ type: 'text', label, text });
+
+/** For a refusal: the newest figure under its own name, never in the place of the one asked for. */
+export function latestMonth(view: SeriesView): Block {
+  return view.latest
+    ? {
+        type: 'text',
+        label: 'Latest published month',
+        text: `${formatPeriod(view.latest)}: ${resultText(latest(view))}.`,
+      }
+    : { type: 'text', label: 'Why', text: 'No month of this measure is published yet.' };
 }
 
 /** A month in the unit of the headline figures: "1,687.71 kb/d is 1.688 m b/d." */
@@ -51,6 +99,69 @@ export function inDisplayUnit({ unit, display }: Measure, { month, value }: Poin
   ];
 }
 
+/** For "the highest daily production", which could mean the best single day. */
+export const noSingleDays = textBlock(
+  'Days',
+  'The source gives the average day of each month, and no single days.',
+);
+
+/**
+ * The average day, in the unit of the headline figures, which is written out: "1,642.85 kb/d is
+ * 1.643 million barrels a day."
+ */
+export function dailyLine(view: SeriesView, months: readonly string[]): Block[] {
+  const { display, unit, quantity } = view.measure;
+  const daily = display && display.unit !== unit ? viewIn(view, display.unit) : undefined;
+  if (!daily) return [];
+  const result = { ...mean(daily, months), digits: display?.digits ?? 0 };
+  const amount = figure(result.value ?? 0, unitInWords(result.unit), result.digits);
+  if (quantity !== 'rate') return [calcOf('A day', `On average this is ${amount}.`, result)];
+  const own = mean(view, months);
+  return [calcOf('A day', `${resultText(own)} is ${amount}.`, own)];
+}
+
+/** The column of a table with the figures of a measure. */
+export const columnOf = ({
+  shortName,
+  unit,
+  digits,
+}: Pick<Measure, 'shortName' | 'unit' | 'digits'>): Column => ({
+  label: shortName,
+  kind: 'number',
+  unit,
+  digits,
+});
+
+/** A row for each of these months up to the latest one, in the unit of the view. */
+export const viewTable = (
+  label: string,
+  { measure, points, latest = '' }: SeriesView,
+  months: readonly string[],
+): Block => ({
+  type: 'table',
+  label,
+  columns: [{ label: 'Month', kind: 'month' }, columnOf(measure)],
+  rows: months
+    .filter((month) => month <= latest)
+    .map((month) => [month, points.get(month)?.value ?? null]),
+});
+
+/** Months in order of size, the way rank() in engine/ returns them. Equal ones share a place. */
+export const placesTable = (label: string, measure: Measure, points: readonly Point[]): Block => ({
+  type: 'table',
+  label,
+  columns: [
+    { label: 'Place', kind: 'number', digits: 0 },
+    { label: 'Month', kind: 'month' },
+    columnOf(measure),
+  ],
+  rows: points.map(({ month, value }) => [
+    points.findIndex((other) => other.value === value) + 1,
+    month,
+    value,
+  ]),
+});
+
 /**
  * The figures behind one or more results as a table: a row for each month asked for, a column for
  * each measure, and an empty cell where a month has no figure.
@@ -60,28 +171,31 @@ export function monthsTable(
   results: readonly Calculation[],
   { measures }: Context,
 ): Block {
-  const months = [...new Set(results.flatMap((result) => result.asked))].sort();
-  const views = [...new Set(results.flatMap((result) => result.measures))].flatMap(
-    (id) => measures.get(id) ?? [],
-  );
-  return {
-    type: 'table',
+  const months = results.flatMap((result) => result.asked);
+  const ids = [...new Set(results.flatMap((result) => result.measures))];
+  return viewsTable(
     label,
-    columns: [
-      { label: 'Month', kind: 'month' },
-      ...views.map(({ measure: { shortName, unit, digits } }) => ({
-        label: shortName,
-        kind: 'number' as const,
-        unit,
-        digits,
-      })),
-    ],
-    rows: months.map((month): Cell[] => [
+    ids.flatMap((id) => measures.get(id) ?? []),
+    months,
+  );
+}
+
+/** The same for views that are not in the context, such as one from viewIn(). */
+export const viewsTable = (
+  label: string,
+  views: readonly SeriesView[],
+  months: readonly string[],
+): Block => ({
+  type: 'table',
+  label,
+  columns: [{ label: 'Month', kind: 'month' }, ...views.map(({ measure }) => columnOf(measure))],
+  rows: [...new Set(months)]
+    .sort()
+    .map((month): Cell[] => [
       month,
       ...views.map(({ points }) => points.get(month)?.value ?? null),
     ]),
-  };
-}
+});
 
 /** How a derived measure came about, with the two figures behind it. Nothing for a stored one. */
 export function workingOf(
@@ -110,3 +224,18 @@ export function workingOf(
     },
   ];
 }
+
+/** The same for several months, where the view shows the measure in its own unit. */
+export const workingsOf = (
+  view: SeriesView,
+  months: readonly string[],
+  context: Context,
+): Block[] =>
+  context.measures.get(view.measure.id) === view
+    ? months.flatMap((month) =>
+        workingOf(view.measure, month, context).map((block) => ({
+          ...block,
+          label: `How ${formatPeriod(month)} is worked out`,
+        })),
+      )
+    : [];

@@ -10,7 +10,10 @@
     "petrol tanker business",
     "fuel tanker business",
     "fuel trucking",
-    "petroleum products transport"
+    "petroleum products transport",
+    "fuel tanker",
+    "petrol tanker",
+    "transport fuel"
   ],
   "tier": "Cost depends on the truck",
   "promise": "Carry petrol and diesel from depots to licensed buyers for a transport fee, with one approved truck and a signed contract before any second truck.",

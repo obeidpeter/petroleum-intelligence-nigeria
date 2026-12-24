@@ -243,23 +243,46 @@ export interface MeasureValue {
 export type PeriodValue =
   /** "latest", "current", "now": the latest published month, whichever that is. */
   | { form: 'latest' }
-  /** One calendar month. `relative` is set for "last month" and the like, which count from today. */
-  | { form: 'month'; month: string; relative?: true }
   /**
-   * Every month from the first to the last, whether published or not. `to: 'latest'` means up to
-   * the latest published month. `label` is set when the words name it otherwise: "Q2 2026", "2025".
+   * So many months before the latest published one: 1 for "the latest month and the month before",
+   * 12 for "up from the same month last year".
    */
-  | { form: 'span'; from: string; to: string; label?: string }
+  | { form: 'before-latest'; months: number }
+  /**
+   * One calendar month. `relative` is set for "last month" and the like, which count from today, and
+   * `because` says which month it is when another figure names it: "when the oil price was highest".
+   */
+  | { form: 'month'; month: string; relative?: true; because?: string }
+  /**
+   * Every month from the first to the last, whether published or not. `from: 'first'` starts at the
+   * first published month, as in "until June", and `to: 'latest'` ends at the latest one. `label` is
+   * set when the words name it otherwise: "Q2 2026", "2025".
+   *
+   * `ends` has the two times that the words name when they are equally long: the first and the third
+   * quarter in "from Q1 to Q3". A change is worked out between these two, and otherwise between the
+   * first and the last month. It may leave out the months in the middle.
+   */
+  | {
+      form: 'span';
+      from: string;
+      to: string;
+      label?: string;
+      ends?: readonly [PeriodValue, PeriodValue];
+    }
   /** The last few published months: "the last three months". */
   | { form: 'last'; count: number }
   /** "ever", "on record": every published month. */
   | { form: 'all' }
   /**
-   * Looks like time and could not be read. No answer about a figure can come from a question with
-   * one. Any other answer may list the words in Score.words when they are not about time after
-   * all: "days" in "how many days does a permit take".
+   * Looks like time and could not be read, or could mean two things. No answer about a figure can
+   * come from a question with one. Any other answer may list the words in Score.words when they are
+   * not about time after all: "days" in "how many days does a permit take".
+   *
+   * `finer` is set for a day, a week or another part of a month, for which there are no figures.
+   * `month` is then the month it lies in, if that is known. Without a year in the question it is
+   * in the past, so it says nothing about a deadline.
    */
-  | { form: 'unread' };
+  | { form: 'unread'; finer?: true; month?: string };
 
 /**
  * The span holds its own words only, wherever they stand: "which", "month" and "highest" in "in
@@ -270,44 +293,83 @@ export interface OperationValue {
   name:
     | 'compare'
     | 'difference'
+    /** The month with the largest change: "biggest drop", "when did it grow the most". */
+    | 'largest-change'
     | 'max'
     | 'min'
     | 'rank'
     | 'mean'
     | 'sum'
+    /** From the lowest to the highest: "the gap between the highest and the lowest month". */
     | 'range'
     | 'trend'
     | 'share'
+    /** How many times as much: "ratio of", "twice", "how many times higher". */
+    | 'ratio'
+    /** The months above or below a figure: "how many months were above 1.7 million barrels". */
+    | 'threshold'
+    /** What something is made up of: "breakdown of gas production". */
+    | 'parts'
+    /** One result for each month, quarter or year: "monthly", "by quarter". See `by`. */
     | 'list'
     /** A calculation the site does not offer, such as a median. It blocks every answer. */
     | 'unsupported';
   /** For rank: 2 for "second highest". */
   place?: number;
-  /** For rank: 3 for "top three". */
+  /** For rank: 3 for "top three". Without a place and a count, every month in order. */
   count?: number;
   /** For rank. */
   order?: 'highest' | 'lowest';
-  /** For difference and trend: the direction the question assumes. The figures may say otherwise. */
+  /** For everything that compares: the direction the question assumes. The figures may say otherwise. */
   direction?: 'up' | 'down';
   /** For difference: what to compare with when the question does not name a second month. */
   against?: 'month-before' | 'year-before';
   /** For difference: the change was asked for in percent. */
   percent?: true;
+  /**
+   * For list: one result for each of these. "Average oil production by quarter" has two spans, an
+   * average and this one. Absent for "list the refineries".
+   */
+  by?: 'month' | 'quarter' | 'year';
+  /** For threshold: which side of the limit counts. */
+  side?: 'above' | 'below';
+  /** For threshold: a month that is equal to the limit counts too, as in "at least". */
+  orEqual?: true;
+  /**
+   * For threshold: the figure as it was written, or the average of the months asked for. The unit is
+   * one that src/shared/conversion.ts reads. Without one, the reply has to say how it took the figure.
+   */
+  limit?: 'average' | { value: number; unit?: string };
+  /** For trend: a chart was asked for. */
+  chart?: true;
 }
 
-/** The unit in which the visitor wants the figure. */
+/** The unit in which the visitor wants the figure. An amount such as "10 tonnes" is none. */
 export interface UnitValue {
-  /** The way to write it: "Bscf/d", "million barrels a day". */
-  unit: string;
-  /** Set for a unit that no figure here can be converted to, such as tonnes of crude oil. */
+  /**
+   * The way to write it: "Bscf/d", "million barrels a day". src/shared/conversion.ts reads and
+   * converts it. A scale alone, such as "million", keeps the unit of the figure. Absent when the
+   * words only say per what: "how much oil per day".
+   */
+  unit?: string;
+  /** "day" for "per day" and "daily", "barrel" for "the price per barrel". Only without a unit. */
+  per?: string;
+  /**
+   * Set for a unit that no figure of the site can be converted to, such as joules. Without it, the
+   * unit may still not fit the measure of the question: cooking gas is counted in tonnes, and crude
+   * oil can not be. whyNotConverted() in src/shared/conversion.ts tells.
+   */
   unsupported?: true;
 }
 
 export interface PlaceValue {
-  /** "region" is a named part of the country that is not a zone, such as the Niger Delta. */
-  kind: 'state' | 'zone' | 'region' | 'country';
+  /**
+   * "region" is a named part of the country that is not a zone, such as the Niger Delta. "town" is
+   * one that the records speak of, see lexicon/towns.ts.
+   */
+  kind: 'state' | 'town' | 'zone' | 'region' | 'country';
   id: string;
-  /** The states in it. Empty for another country. */
+  /** The states in it, or the one a town is in. Empty for another country. */
   states: readonly string[];
 }
 
@@ -353,6 +415,7 @@ export interface PolarityValue {
   negates: readonly number[];
 }
 
+/** An answer may always leave small talk out, so these spans are optional. */
 export interface SmalltalkValue {
   act: 'greeting' | 'thanks' | 'farewell' | 'capabilities' | 'courtesy';
 }
@@ -497,6 +560,11 @@ export interface Calculation {
   used: readonly string[];
   /** Those without a figure. */
   missing: readonly string[];
+  /**
+   * When the value is that of certain months, such as the highest: those. The reply then has the
+   * notes on them and only counts the notes on the others.
+   */
+  months?: readonly string[];
   /** The figures that went into it, in order of month. */
   points: readonly Point[];
   /** The statuses that occur among them. */
@@ -515,8 +583,12 @@ export interface Entry {
   id: string;
   /** The words of the name, as Token.text. */
   words: readonly string[];
-  /** Where it comes from. An id is a weaker sign than a name. */
-  by: 'name' | 'alias' | 'id';
+  /**
+   * Where it comes from. "short" is the name of a map record without the part in brackets, so
+   * others may share it: "Afam Power Station" for "Afam Power Station (I to V)". An id is a weaker
+   * sign than a name.
+   */
+  by: 'name' | 'alias' | 'short' | 'id';
 }
 
 /** Names found at one place in the question. */

@@ -38,3 +38,18 @@ test('every record has a name, and a link that has an address', () => {
   assert.equal(linkTo('topic', 'prices'), undefined);
   assert.equal(namedKinds.asset.isCommon, false);
 });
+
+test('layers, guide sections and events can have other names, like the records with their own', () => {
+  const aliases = ['what people say'];
+  const { layers, guide, calendar } = largeData;
+  const data = {
+    ...largeData,
+    layers: layers.map((layer) => ({ ...layer, aliases })),
+    guide: guide.map((section) => ({ ...section, aliases })),
+    calendar: calendar.map((event) => ({ ...event, aliases })),
+  };
+  for (const kind of ['layer', 'guide', 'event'] as const) {
+    assert.deepEqual(recordsOf(data, kind)[0]?.aliases, aliases, kind);
+    assert.deepEqual(recordsOf(largeData, kind)[0]?.aliases, [], kind);
+  }
+});

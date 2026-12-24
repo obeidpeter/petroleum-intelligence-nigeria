@@ -12,7 +12,7 @@ export type Collection = {
 /** What a record is called, and its other names. */
 interface Names {
   names: readonly string[];
-  aliases?: readonly string[];
+  aliases?: readonly string[] | undefined;
   /** Its longer texts. They are spelt correctly, so no word in them is a misspelt name. */
   texts?: readonly string[];
 }
@@ -34,11 +34,11 @@ export interface NamedKind<Item extends { id: string } = { id: string }> {
   noun: string;
 }
 
-const kind = <Item extends { id: string }>(definition: NamedKind<Item>) => definition;
+const defineKind = <Item extends { id: string }>(definition: NamedKind<Item>) => definition;
 
 export const namedKinds = {
   // Besides the series, the assistant knows the derived measures in measures.ts.
-  measure: kind<Entity.Series>({
+  measure: defineKind<Entity.Series>({
     from: 'series',
     read: ({ name, shortName, aliases, description, method = '' }) => ({
       names: [name, shortName],
@@ -49,7 +49,7 @@ export const namedKinds = {
     page: 'explore',
     noun: 'figure',
   }),
-  table: kind<Entity.Table>({
+  table: defineKind<Entity.Table>({
     from: 'tables',
     read: ({ title, shortTitle, aliases, description, notes }) => ({
       names: [title, shortTitle],
@@ -60,21 +60,21 @@ export const namedKinds = {
     page: 'catalogue',
     noun: 'table',
   }),
-  asset: kind<Entity.Asset>({
+  asset: defineKind<Entity.Asset>({
     from: 'assets',
     read: ({ name, aliases, description }) => ({ names: [name], aliases, texts: [description] }),
     isCommon: false,
     page: 'map',
     noun: 'map record',
   }),
-  layer: kind<Entity.Layer>({
+  layer: defineKind<Entity.Layer>({
     from: 'layers',
-    read: ({ label, singular }) => ({ names: [label, singular] }),
+    read: ({ label, singular, aliases }) => ({ names: [label, singular], aliases }),
     isCommon: true,
     page: 'map',
     noun: 'map layer',
   }),
-  route: kind<Entity.Route>({
+  route: defineKind<Entity.Route>({
     from: 'routes',
     read: ({ name, aliases, promise, costNote, steps, permits, costs }) => ({
       names: [name],
@@ -90,7 +90,7 @@ export const namedKinds = {
     page: 'business',
     noun: 'business route',
   }),
-  term: kind<Entity.Term>({
+  term: defineKind<Entity.Term>({
     from: 'glossary',
     read: ({ term, aliases, definition, example = '' }) => ({
       names: [term],
@@ -101,10 +101,11 @@ export const namedKinds = {
     page: 'glossary',
     noun: 'glossary term',
   }),
-  guide: kind<Entity.Guide>({
+  guide: defineKind<Entity.Guide>({
     from: 'guide',
-    read: ({ title, summary, paragraphs }) => ({
+    read: ({ title, aliases, summary, paragraphs }) => ({
       names: [title],
+      aliases,
       texts: [summary, ...paragraphs.map(({ text }) => text)],
     }),
     isCommon: true,
@@ -112,15 +113,15 @@ export const namedKinds = {
     page: 'guide',
     noun: 'guide section',
   }),
-  event: kind<Entity.Event>({
+  event: defineKind<Entity.Event>({
     from: 'calendar',
-    read: ({ title, text }) => ({ names: [title], texts: [text] }),
+    read: ({ title, aliases, text }) => ({ names: [title], aliases, texts: [text] }),
     isCommon: true,
     mayRepeat: true,
     page: 'calendar',
     noun: 'calendar event',
   }),
-  block: kind<Entity.Block>({
+  block: defineKind<Entity.Block>({
     from: 'blocks',
     read: ({ name }) => ({ names: [name] }),
     isCommon: false,
@@ -128,14 +129,14 @@ export const namedKinds = {
     page: 'licensing',
     noun: 'licensing block',
   }),
-  state: kind<Entity.State>({
+  state: defineKind<Entity.State>({
     from: 'states',
     read: ({ name, boundaryName, aliases }) => ({ names: [name, boundaryName], aliases }),
     isCommon: false,
     page: 'states',
     noun: 'state',
   }),
-  topic: kind<Entity.Topic>({
+  topic: defineKind<Entity.Topic>({
     from: 'topics',
     read: ({ label, aliases, reason }) => ({ names: [label], aliases, texts: [reason] }),
     isCommon: true,

@@ -1,8 +1,16 @@
 // What to say when no intent may answer. It names the words that stood in the way and links what was
 // recognised, so the visitor can go on from there or put the question differently.
-import type { Context, Draft, Option, ParsedQuery, Span, TaggedQuestion } from '../contract.ts';
-import { linkToRecord } from '../respond/links.ts';
-import { listOf, nameInText } from '../respond/words.ts';
+import type {
+  Context,
+  Draft,
+  Option,
+  ParsedQuery,
+  Span,
+  TaggedQuestion,
+  Token,
+} from '../contract.ts';
+import { linksToNamed } from '../respond/links.ts';
+import { listOf, nameInText, noFigureFor, questionFor } from '../respond/words.ts';
 import { spansOf, surfaceOf } from '../taggers/span.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 
@@ -36,33 +44,35 @@ const measuresIn = (question: TaggedQuestion): string[] =>
     ),
   );
 
-/** Links to the records that the question names. Measures get theirs in respond(). */
-function linksIn({ spans }: TaggedQuestion, context: Context): NonNullable<Draft['links']> {
-  const links = spans.flatMap((span) => {
-    if (span.confidence < 0.5) return [];
-    const [kind, ids]: [Parameters<typeof linkToRecord>[0], readonly string[]] | [undefined, []] =
-      span.type === 'entity'
-        ? [span.value.kind, span.value.ids]
-        : span.type === 'place' && span.value.kind === 'state'
-          ? ['state', [span.value.id]]
-          : [undefined, []];
-    const [id, ...others] = ids;
-    return (kind && id !== undefined && !others.length && linkToRecord(kind, id, context)) || [];
-  });
-  return [...new Map(links.map((link) => [link.to, link])).values()].slice(0, 4);
-}
+/** A figure, a month or a calculation that was read. It may not go with the rest of the question. */
+const isRead = ({ span }: LeftOver): boolean =>
+  (span?.type === 'measure' && !span.value.partial) ||
+  (span?.type === 'period' && span.value.form !== 'unread') ||
+  (span?.type === 'operation' && span.value.name !== 'unsupported') ||
+  (span?.type === 'entity' && span.value.kind === 'term');
 
-/** For a question with words that no answer takes into account. */
+/**
+ * For a question with words that no answer takes into account. `lacking` is the name of a figure that
+ * the site does not have: "diesel exports".
+ */
 export function refuse(
   question: TaggedQuestion,
-  blocking: readonly LeftOver[],
+  all: readonly LeftOver[],
   context: Context,
+  lacking?: readonly Token[],
 ): Draft {
-  const kinds = new Map<Obstacle, string[]>();
-  for (const { obstacle, surface } of blocking)
-    kinds.set(obstacle, unique([...(kinds.get(obstacle) ?? []), quote(surface)]));
-  const words = listOf(unique(blocking.map(({ surface }) => quote(surface))));
   const measures = measuresIn(question);
+  const isLacking = lacking !== undefined && !measures.length;
+  const strange = all.filter((item) => !isRead(item));
+  const blocking = strange.length ? strange : all;
+  // "Yesterday", "5 June", "this week": understood, but the figures are monthly.
+  const days = measures.length ? blocking.filter(dayIn) : [];
+  const kinds = new Map<Obstacle, string[]>();
+  for (const item of blocking)
+    if (!days.includes(item))
+      kinds.set(item.obstacle, unique([...(kinds.get(item.obstacle) ?? []), quote(item.surface)]));
+  const namesOf = (items: readonly LeftOver[]) =>
+    listOf(unique(items.map(({ surface }) => quote(surface))));
   const isAboutPrice = blocking.some(
     ({ span }) => span?.type === 'question' && span.value.word === 'how-much-is',
   );
@@ -71,23 +81,75 @@ export function refuse(
     (kind === 'dimension' && !measures.length ? explanations.question : explanations[kind])(
       listOf(list),
     );
+  const isOnlyDays = days.length > 0 && days.length === blocking.length;
+  const [day, another] = days;
   return {
     kind: 'not_covered',
-    title: 'Part of the question was not understood',
-    reading: `No ${measures.length ? 'figure' : 'answer'} is given, because ${words} would have been left out.`,
+    title: isLacking
+      ? noFigureFor(surfaceOf(question, lacking))
+      : isOnlyDays
+        ? 'The figures are for whole months'
+        : strange.length
+          ? 'Part of the question was not understood'
+          : 'This site has no answer to all of this together',
+    reading: isLacking
+      ? 'A figure that this site does not have.'
+      : isOnlyDays
+        ? `No figure is given, because ${namesOf(days)} ${another ? 'are not whole months' : 'is not a whole month'}.`
+        : strange.length
+          ? `The assistant did not understand ${namesOf(blocking)}, so it gives no ${measures.length ? 'figure' : 'answer'}.`
+          : `The assistant knows ${namesOf(blocking)}, but cannot put them together.`,
     query: emptyQuery(measures),
     blocks: [
-      {
-        type: 'text',
-        label: 'What stood in the way',
-        text: [...[...kinds].map(explain), ...(isAboutPrice ? [priceOrStock] : [])].join(' '),
-      },
-      ...understood(question, blocking),
-      ...whatToAsk(measures, context),
+      ...(isLacking
+        ? [
+            {
+              type: 'text' as const,
+              label: 'Why',
+              text: 'It is not among the national monthly figures that this site has.',
+            },
+          ]
+        : !strange.length
+          ? [
+              {
+                type: 'text' as const,
+                label: 'Why',
+                text: 'Each of them is known here, but not all of them in one question. Ask for one figure and one time.',
+              },
+            ]
+          : [
+              {
+                type: 'text' as const,
+                label: 'What stood in the way',
+                text: [
+                  ...(day
+                    ? [`The figures are monthly, so there is none for ${namesOf(days)}.`]
+                    : []),
+                  ...[...kinds].map(explain),
+                  ...(isAboutPrice ? [priceOrStock] : []),
+                ].join(' '),
+              },
+              ...understood(question, blocking),
+            ]),
+      ...whatToAsk(
+        isLacking ? closestTo(question) : measures,
+        context,
+        day && !another ? dayIn(day)?.month : undefined,
+      ),
     ],
-    links: linksIn(question, context),
+    links: linksToNamed(question, context),
   };
 }
+
+/** What the site has about the same product or the same activity. */
+const closestTo = (question: TaggedQuestion): string[] =>
+  unique(spansOf(question, 'measure').flatMap(({ value }) => value.ids)).slice(0, 5);
+
+/** What a day, a week or a part of a month says, when that is what stood in the way. */
+const dayIn = ({ span }: LeftOver) =>
+  span?.type === 'period' && span.value.form === 'unread' && span.value.finer
+    ? span.value
+    : undefined;
 
 /** The measures and months that were recognised, so that the visitor knows what need not change. */
 function understood(
@@ -104,17 +166,25 @@ function understood(
     : [];
 }
 
-function whatToAsk(ids: readonly string[], { measures }: Context): NonNullable<Draft['blocks']> {
-  const names = ids.flatMap((id) => measures.get(id)?.measure ?? []).map(nameInText);
-  return names.length
-    ? [
-        {
-          type: 'text',
-          label: 'What you can ask',
-          text: `The site has national figures by month for ${listOf(names)}.`,
-        },
-      ]
-    : [];
+/** `month` is the one in which a day of the question lies. */
+function whatToAsk(
+  ids: readonly string[],
+  { measures }: Context,
+  month?: string,
+): NonNullable<Draft['blocks']> {
+  const own = ids.flatMap((id) => measures.get(id)?.measure ?? []);
+  const [only, another] = own;
+  if (!only) return [];
+  const names = listOf(own.map(nameInText));
+  const example =
+    month && !another ? [`For the whole month, ask "${questionFor(only, month)}"`] : [];
+  return [
+    {
+      type: 'text',
+      label: 'What you can ask',
+      text: [`The site has national figures by month for ${names}.`, ...example].join(' '),
+    },
+  ];
 }
 
 /** For a word that is misspelt and could be several others: the question again with each of them. */
@@ -165,6 +235,6 @@ export function notUnderstood(question: TaggedQuestion, context: Context): Draft
       },
       ...whatToAsk(measures, context),
     ],
-    links: linksIn(question, context),
+    links: linksToNamed(question, context),
   };
 }

@@ -190,6 +190,25 @@ function decimalsIn(observations: Series['observations']): number {
   return Math.min(4, ...most);
 }
 
+/** One measure in percent of another, month by month. Both have to be in the same unit. */
+export const shareOf = (
+  part: Measure,
+  whole: Measure,
+  names: Pick<Measure, 'name' | 'shortName'>,
+): Measure =>
+  derive(
+    {
+      ...names,
+      id: `${part.id}/${whole.id}`,
+      aliases: [],
+      description: '',
+      formula: { kind: 'share', part: part.id, whole: whole.id },
+    },
+    part,
+    whole,
+    part.order,
+  );
+
 function derive(definition: Derived, first: Measure, second: Measure, order: number): Measure {
   const { formula } = definition;
   const others = new Map(second.months.map((month) => [month.period, month]));

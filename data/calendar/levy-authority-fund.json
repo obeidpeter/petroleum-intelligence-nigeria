@@ -1,6 +1,7 @@
 {
   "id": "levy-authority-fund",
   "title": "0.5% levy on petroleum products, NMDPRA Authority Fund",
+  "aliases": ["0.5% levy", "0.5% levy on petroleum products"],
   "kind": "levy",
   "monthly": {
     "day": 21

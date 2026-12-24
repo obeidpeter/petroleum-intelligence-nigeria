@@ -97,10 +97,19 @@ export function formatMoney(amount: number, currency: Money['currency']): string
 }
 
 /** "₦5,500", or "₦2,000 to ₦5,000" when the low and the high amount differ. */
-export const formatMoneyRange = ({ currency, low, high }: Money): string =>
-  low === high
+export function formatMoneyRange(amount: Money): string;
+export function formatMoneyRange(low: number, high: number, currency: Money['currency']): string;
+export function formatMoneyRange(
+  first: Money | number,
+  last?: number,
+  sign: Money['currency'] = 'NGN',
+): string {
+  const { currency, low, high } =
+    typeof first === 'object' ? first : { currency: sign, low: first, high: last ?? first };
+  return low === high
     ? formatMoney(low, currency)
     : `${formatMoney(low, currency)} to ${formatMoney(high, currency)}`;
+}
 
 /** "₦2.5m" or "₦800k", where there is no room for more. Only for rounded amounts of 1,000 up. */
 export const formatNaira = (amount: number): string =>

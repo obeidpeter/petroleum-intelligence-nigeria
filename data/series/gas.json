@@ -3,7 +3,7 @@
   "name": "Gross gas production",
   "shortName": "Gross gas",
   "group": "Gas",
-  "aliases": ["gas production", "gas output", "gross production of gas", "total gas production"],
+  "aliases": ["gas production", "gas output", "gross production of gas"],
   "unit": "MMSCF",
   "quantity": "volume",
   "frequency": "monthly",

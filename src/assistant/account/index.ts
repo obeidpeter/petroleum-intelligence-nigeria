@@ -8,6 +8,7 @@ import type { Score, Span, SpanType, TaggedQuestion, Token } from '../contract.t
 import { otherNames } from '../lexicon/common-words.ts';
 import {
   linkingWords,
+  looseOperationWords,
   looseTimeWords,
   operationWords,
   politeWords,
@@ -79,6 +80,7 @@ export function account(
     tokens,
     isOptional,
     isUsed: (index) => used.has(index),
+    isCalculated: ['measure', 'operation'].every((type) => uses.some((span) => span.type === type)),
     mayBeFiller: (token) =>
       (politeWords.has(token.text) || !isAcronym(token) || token.text === 'nigeria') &&
       (!token.possessive || /^(nigeria|country|nation)$/.test(token.text)),
@@ -111,7 +113,8 @@ export function account(
     if (isOptional(index)) return undefined;
     if (token.candidates?.some((word) => timeWords.has(word.toLowerCase()))) return 'time';
     if (timeWords.has(text)) return loose && looseTimeWords.has(text) ? null : 'time';
-    if (operationWords.has(text)) return 'operation';
+    if (operationWords.has(text))
+      return loose && looseOperationWords.has(text) ? null : 'operation';
     if (loose) return null;
     return spansAt(index).some((span) => span.transparent) ? 'dimension' : 'unknown';
   };
@@ -157,6 +160,8 @@ function byToken(spans: readonly Span[]): (index: number) => readonly Span[] {
   return (index) => found.get(index) ?? [];
 }
 
+const isPlainList = ({ value }: Span<'operation'>) => value.name === 'list' && !value.by;
+
 /** What stands in the way when nobody used these spans, which cover the same word. */
 function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
   if (own.some((span) => span.type === 'period' && span.value.form === 'unread')) return 'time';
@@ -167,6 +172,8 @@ function obstacleOf(own: readonly Span[], loose: true | undefined): Verdict {
   const isOnly = (type: SpanType) =>
     loose ? own.some((span) => span.type === type) : own.every((span) => span.type === type);
   if (isOnly('period')) return 'time';
+  // "List the refineries" is answered without a list of its own. "By month" is not.
+  if (loose && own.every((span) => span.type === 'operation' && isPlainList(span))) return null;
   if (isOnly('operation')) return 'operation';
   return loose ? null : 'dimension';
 }

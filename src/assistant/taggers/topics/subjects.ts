@@ -1,0 +1,325 @@
+// How people ask about the subjects in data/topics/, next to the names that the data has for them.
+// An entry belongs to the topic with its id, and has no effect while the data has none.
+//
+// The patterns look for words in the text that reading.ts makes. A word stands for its forms too:
+// "price" is also "prices", "priced" and "pricing". "utili*" is any word that starts like that, and
+// "_3 " up to three words of any kind. Brackets group, and the rest is as in a regular expression.
+//
+// A mark says what a name is the name of. <field>, <terminal>, <plant>, <pipeline>, <refinery>,
+// <depot> and <power> are records on the map. <company> and <regulator> are bodies, <area> is a part
+// of Nigeria and <country> another country. <mapped> is a licence that a record on the map names,
+// and <licence> any other one. <name> is a word that nothing here has as a name. <month> and <year>
+// follow a word for time. A record on the map has only its mark. All others keep their words too.
+
+export interface Subject {
+  id: string;
+  /**
+   * The ways to ask. Every part of one, between the "&", has to be in the sentence, in any order.
+   * The words that match are the span.
+   */
+  ways: readonly string[];
+  /** With one of these the sentence is about something else, also when it has a name of the topic. */
+  not?: string;
+  /** Also with the words in `elsewhere`. */
+  always?: true;
+  /** Only when the sentence is about no other subject. */
+  last?: true;
+  /** The reason in the data names the months that the site does cover. */
+  exceptMonths?: true;
+}
+
+const oil = 'crude|oil|condensate|petroleum';
+const product = `${oil}|gas|lng`;
+const motorFuel = 'petrol|pms|fuel|diesel|ago|kerosene|kero|dpk|petroleum product';
+const cooking = 'cooking gas|lpg';
+const price = '(pump )?price|cost|expensive|cheap|cheaper|worth';
+// "Barels" passes for a word, because "barely" is one.
+const produce = 'produce|production|productive|output|pump|yield|barrel|barel';
+const changed =
+  'fall|fell|drop|rise|rose|increase|decrease|decline|low|lower|high|higher|cut|jump|reach|change|reduce|go|went|down|up|poor|affect';
+const howMuch = 'how much|how many|figure|number|volume|statistics|data|<year>';
+const aPermit = 'licence|licensed|licensing|permit|approval|certificate';
+const mapped = '<field>|<terminal>|<pipeline>|<depot>|<plant>|<power>|<refinery>';
+const facility = 'refinery|depot|pipeline|terminal|plant|jetty';
+const company = 'company|operator|producer';
+const ownership =
+  'own|owner|hold|holder|held|belong|whose|who (get|has|have)|which _2 have|operator of|name of';
+const law = 'act|pia|law|section|regulate|regulator|regulation|rule';
+const cleaning = 'clean|in charge|which body|agency|what is|complete';
+/** The parts of a national figure that nobody publishes, such as the rigs of one company. */
+const single =
+  '<company>|<area>|<field>|<terminal>|(by|which|each|every) _1 (company|state|field|operator)|who|where|map|list|location|site';
+
+/** Words of the Act, the business routes and this site itself, which have answers of their own. */
+export const elsewhere = `${law}|(${aPermit})(?! area| holder)|must|requirement|obligation|deadline|bid|bidder|stake|host|calibration|haulage|lubricant|engine oil|working capital|equipment|csv|excel|website`;
+/** What the site says about a place on the map, or explains, instead of what is produced there. */
+const facts =
+  'who(?! is the| (is )?(produce|pump))|why|when(?! last)|start|began|begin|can(?! you)|status|commission|build|operate|discover*|price|service|sell|pay|rig|map|block|round|royalty|community';
+
+/** The special subject comes before the general one, which cannot use the same words again. */
+export const subjects: readonly Subject[] = [
+  { id: 'off-topic', ways: [], always: true },
+  // Nothing but a price is cheap, whatever else is said about the product.
+  {
+    id: 'fuel-prices',
+    ways: [`${motorFuel}|gas|lpg|cng & cheap|cheaper|cheapest|expensive|costly|costlier|dearer`],
+    not: `start|business|shop|route|fee|${aPermit}|build|convert|kit|station|plant|transport|truck`,
+  },
+  {
+    id: 'other-crude-prices',
+    ways: [
+      '<field>|<terminal>|qua iboe & price|per barrel|(sell|sold) (for|at)',
+      `(${oil}) price|price of _3 (${oil}) & today|live|right now|spot|daily`,
+    ],
+  },
+  {
+    id: 'crude-export-permit',
+    ways: [
+      `export|exporter|lift & ${oil} & ${aPermit}|how _1 (to|i|we|my)|i _1 need|requirement|apply`,
+    ],
+    not: `terminal|<terminal>|how much (crude|oil)|${law}`,
+    always: true,
+  },
+  {
+    id: 'exports',
+    ways: [
+      `(nigerian?|our|bonny light) (${product}) & (who|which (country|company)) _1 (buy|import)|buyer|<country> _2 (buy|import)`,
+      `export & ${product}|barrel|cargo`,
+      `abroad|overseas|(left|leave|out of) (the country|nigeria)|to _3 <country>|other country & ${product} & sell|sold|ship|went|go|left|send`,
+      `cargo|ship out|(oil|crude) lifting & ${product}|lift|left`,
+      `where _4 (${product}) (go|sold|ship)|where _2 sell _1 (${product})`,
+    ],
+    not: 'cheap*|expensive|export (the|this|that|all|my|it|as|your|a|table|chart)|terminal|pipeline|<terminal>|schedule|import (?!our|nigerian)',
+  },
+  {
+    id: 'jobs',
+    ways: [
+      '(any|there|get|need|want|wan) _1 job|(need|want|wan|find|get|looking for|(can|do) i|i fit) _3 work & oil company|<company>|<regulator>|offshore|rig|refinery',
+    ],
+    not: 'job of|local content|nigerian|how many',
+  },
+  {
+    id: 'other-business-routes',
+    ways: [
+      `bunkering|tank farm|jetty|petrochemical|bitumen|(jet|aviation) fuel|(crude|oil) (trader|trade|marketer)|(import|importer|importation) (of )?(${motorFuel})|(${motorFuel}|petroleum) (import|importation|importer) & how _1 (to|i|we)|(i|we|you) (want|wan|need|plan)|requirement|business|become|cost|start|step|(${aPermit}) (to|for)`,
+      `(start|open|build|set up|own|run|construct|buy) _4 (refinery|depot|pipeline|(power|lng|processing) plant|crude terminal|(drilling|exploration|oil) company)`,
+      `(${aPermit}) _6 (modular|mini|new|my|need) _3 (refinery|depot|pipeline)`,
+    ],
+    not: `who|legal|theft|haulage|supply oil|${law}|${mapped}|${cooking}`,
+    always: true,
+  },
+  {
+    id: 'suppliers',
+    ways: [
+      `who _3 (supply|sell|fabricate|install)|(company|depot|shop) _2 (make|sell|supply)|supplier|contractor|(where|who) (can|do|to|i|fit|we) _3 (buy|get|find|order)|place to (buy|get)|contact (of|for)|recommend & ${motorFuel}|${cooking}|gas|cng|cylinder|tank|skid|dispenser|truck|filling station`,
+    ],
+    not: `register|difference|complain|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money`,
+  },
+  {
+    id: 'profitability',
+    ways: [
+      'return (on|from)|margin(?! in)|pay back|(make|bring) _2 money|how much (money )?(can|will|do|could|go|fit|is) _5 (make|earn|gain)',
+    ],
+    not: 'profit (oil|gas|split|share)|nigeria|tax|royalty|<company>|barrel',
+    always: true,
+  },
+  {
+    id: 'funding',
+    ways: [
+      '(raise|get|find|need|give) _1 (capital|money|fund|finance)|grant (for|to start|or)|(invest in|finance|fund|sponsor) my|bank _2 (give|help|finance)',
+    ],
+    not: 'commission|how much (capital|money)|(foreign investor|investor in)',
+  },
+  {
+    id: 'market-advice',
+    ways: [
+      'buy|invest|put _1 money|put it & should (i|we)|good|best|advise|wise|right|better|which & share|stock|oil|block|field|<company>',
+      '(<company>|company|oil|energy) (share|stock)(?! of| in \\S+ <month>)|share (of|in) _1 <company>|good time to (buy|sell|invest)',
+    ],
+    not: `do you (give|offer|provide)|be sold|site|profit|hold|government|market share|<company> share (of|in)(?! \\d)|${cooking}|${motorFuel}`,
+  },
+  {
+    id: 'permit-timelines',
+    ways: [
+      `(how|too) long|how many (working )?(day|week|month)|how (soon|quick*|fast)|slow|time to get|how much longer|pending|when _4 (come out|ready|approve)|delay & ${aPermit}|approve|registration|register`,
+    ],
+    not: `last|valid|expire|(have|has|had) to|must|deadline|renew|hold|until|till|notice|${law}`,
+    always: true,
+  },
+  {
+    id: 'people',
+    ways: [
+      'president|minister( of (state|petroleum))?|chairman|dg|boss|head & who|name|current|new',
+      'who _2 (run|lead|manage|in charge|oga)|boss|head & <regulator>|<company>',
+      'who is _1 <name>',
+    ],
+    not: 'appoint|duty|approve|remove|site|give|act|law|sign',
+    always: true,
+  },
+  {
+    id: 'rig-detail',
+    ways: [`rig & name|own|owner|${single}|offshore|onshore`],
+    not: 'stack|service',
+  },
+  {
+    id: 'forecasts',
+    ways: ['(who|which _1 company) (will|go) win & <licence>|block|round|bid'],
+    always: true,
+  },
+  {
+    id: 'licence-holders',
+    ways: [
+      `<licence> & who|${ownership}|operate|operator`,
+      `(oml|opl|pml|ppl)(?! \\d)|oil block|licence|marginal field|lease|block & ${ownership}|list of|which _1 company _1 (get|got|own|hold|operate)`,
+    ],
+    not: `bid|bidder|round|seismic|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
+    always: true,
+  },
+  {
+    id: 'spill-detail',
+    ways: [
+      `spill|spillage & ${single}|<name>|report|community|village|river|creek|compensation|(last|latest|biggest|worst) _1 spill`,
+    ],
+    not: `${cleaning}|do _1 spill`,
+  },
+  {
+    id: 'oil-spills',
+    ways: [`spill|spillage & ${howMuch}|cause|pollut*`],
+    not: cleaning,
+  },
+  {
+    id: 'flaring-detail',
+    ways: [`flare|(burn|burnt) _2 gas|gas (burn|burnt) & ${single}|<plant>`],
+    not: 'penalty|allow|monitor|why|stop|report|pay|fine|commerciali*',
+  },
+  {
+    id: 'other-countries',
+    ways: [
+      `<country>|world*|global*|opec _1 (production|output|member|country)|(angola|libya|algeria|ghana|egyptia|russia|venezuela|america|gabone)\\S+|which country|(top|producing|african) _3 country|other country & ${produce}|producer|price|reserve|${product}|petrol|refinery|biggest|compare`,
+    ],
+    not: `${mapped}|pipeline|company|body|us (dollar|barrel|gallon)|import|buy|export|come from|world bank`,
+  },
+  {
+    id: 'fuel-prices',
+    ways: [
+      `${motorFuel}|gas|lpg|cng & ${price}|(sell|sold|go|going) (for|at)(?! _1 <month>)|is sell|(how much|\\d+) naira|how much(?= (now |today )?$)|how much (is|be|are|was|na|for|to (buy|fill|refill))(?! your)|pay _1 for`,
+      `cylinder|\\d+(\\.\\d+)? kg|refill & ${price}|how much`,
+    ],
+    not: 'control|set|fix|publish|fee|levy|tax|penalty|fine|sector|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _1 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
+  },
+  {
+    id: 'demand',
+    ways: [
+      `demand|shortage|shortfall|scarcity|enough|(nigerian?|country|we|people) (need|require|use|consume)|consumption & ${motorFuel}|gas|lpg|cng|energy|electricity`,
+    ],
+    not: 'test|start|business|customer|company|(need|require) to',
+  },
+  {
+    id: 'imports',
+    ways: [
+      `import|importer & ${motorFuel}|lpg & who|where|(by|which) _1 (company|marketer|port|country)`,
+      `import|importer|brought in|bring|discharge & ${motorFuel}|gas|lpg|cng|product|<refinery>|<company>`,
+      `(${motorFuel}|${cooking}) (_2 come from|from (abroad|<country>))|buy (${motorFuel}) from`,
+    ],
+    not: 'duty|how (do|can|to) i|<terminal>|export|legal|allow|ban|cheaper|money',
+  },
+  {
+    id: 'oil-theft',
+    ways: [
+      `theft|stolen|steal|thief|thieve|illegal (oil )?(bunkering|refining|tapping)|(crude|oil) loss|(illegal|artisanal) refinery & ${oil}|barrel|barel|bunkering|${howMuch}`,
+      '(lost|loss|lose|losing) _5 (theft|bunkering|vandal*|thieve)',
+    ],
+    not: 'because|legal|punish*|penalty|who|why|affect|deferred|responsible|cause',
+  },
+  {
+    id: 'revenue',
+    ways: [
+      '(oil|government|gas) income|money _1 from (oil|gas|crude)',
+      `royalty|penalty|tax|bonus|fine & collect|receive|paid|did _8 pay|earn & ${howMuch}|total`,
+      `how much|what & government|nigeria|country|federal|we & (get|got|make|made|earn|receive|reali[sz]*) _3 (from|in)|money & ${product}`,
+      `contribute|contribution|share & gdp|budget|economy & ${product}`,
+    ],
+    not: `who|should|suppose|due|when|revenue service|rate|estimate|return|<regulator> do|${produce}|community`,
+  },
+  {
+    id: 'opec-quota',
+    ways: ['(opec )?quota & <month>|<year>|year|month|time|met|meet|comply|exceed'],
+    not: 'who|set|include',
+    exceptMonths: true,
+  },
+  {
+    id: 'reserves',
+    ways: [
+      `reserve|[123]p & ${product}|proven|proved|<field>|nigeria|our|size|<area>|[123]p`,
+      `how (much|many) _1 (${product})|how many (year|barrel) & (nigeria|we|country) _1 (has|have|get)(?! to)|left|remain|ground|under _1 sea & ${product}|barrel`,
+      'when|will|how long & oil|gas|crude & finish|run out|dry up',
+      '(has|have|hold|with) _3 (tcf|trillion|billion barrel)',
+    ],
+    not: 'strategic|emergency|petrol|fuel|information|submit|report|difference|contingent|day',
+  },
+  {
+    id: 'refinery-output',
+    ways: [
+      `<refinery>(?! <company>)|refinery & ${produce}|utili*|percent of capacity|litre|turn out|refine|running at|full capacity|capacity (is )?(being )?used|how much _4 make|volume|came out`,
+    ],
+    not: `(?<!(percent of|full) )capacity(?! (is )?(being )?(used|utilisation))|where|(up|down|mid)stream|import|receive|deliver|${facts}`,
+  },
+  {
+    id: 'asset-activity',
+    ways: [
+      `${mapped}|the _2 (${facility})|at <name> & busy|how full|how many ship|queue|congest*|truck|load|loading|vessel|corro*|leak|rust*|condition|pressure|flow|electricity|generate|carry|(pass|went) (through|inside)|process|export|left in`,
+      'truck|vessel|ship|tanker & load|queue|discharge|waiting',
+      'how many (mw|megawatt) _4 (generate|produce)',
+    ],
+    not: `capacity|where|which|what (type|kind|does)|state|still|${facts}`,
+  },
+  {
+    id: 'field-production',
+    ways: [
+      `<field>|<\\w+> _1 field & ${produce}|how much (${product})`,
+      `(each|per|by|which|every|single|top|best|most|our|biggest|largest|the|all|marginal|list) _3 field & ${produce}`,
+    ],
+    not: `still|(?<!how (much|many) _1 )(is|are) _4 \\S+ producing|field _2 producing(?! _1 (most|more))|capacity|operator|where|reserve|company|${facts}`,
+  },
+  {
+    id: 'operator-production',
+    ways: [
+      `<company>|(which|each|every|per|top|biggest|largest) _3 (${company})|who (is )?(produce|pump)|producer|operator|private sector|independent|psc|production sharing & ${produce}|(oil|gas|crude) from`,
+      '(biggest|largest|top|main|leading|rank) _2 producer',
+    ],
+    not: `<company> _2 (figure|say|said|report|publish|number|data)|(?<!marginal )field|<refinery>(?! <company>)|<power>|<plant>|<terminal>|${facility}|supply|contract|${motorFuel}|${facts}`,
+  },
+  {
+    id: 'state-production',
+    ways: [
+      `<area>|(which|what|each|every|per|by|top|biggest|nine|all) _2 (state|zone|region|part)|(rank )?the state|state with|producing state|offshore|onshore|deepwater & ${produce}|crude|come from|give _1 (most|more)|how much (oil|gas)|(get|has|have) _1 (oil|gas)`,
+    ],
+    not: `field|${facility}|${mapped}|station|theft|stolen|affect|${facts}`,
+  },
+  {
+    id: 'forecasts',
+    ways: [
+      `predict|projected|target|future|next (month|year|quarter)|expect|will|going to|(reach|hit) _8 by _2 <year> & ${produce}|sale|${product}|rig`,
+    ],
+    not: `round|due|ready|take|commission|${mapped}|${facility}|<regulator>|start|royalty|i will|come out|export|show|update|publish|data|who`,
+    last: true,
+  },
+  {
+    id: 'causes',
+    ways: [
+      `why|reason|attack|vandalism|sabotage|cause|how come|what (made|make|drove|drive)|responsible|behind|affect|impact|because|due to|explain|effect|strike & ${changed}|impact & ${produce}|sale|${product}`,
+      'what happened to _3 (production|output|sale)',
+    ],
+    not: `annual report|table|site|page|blank|differ*|match|your?|count|exclud*|includ*|revis*|missing|publish|provisional|price|cost|${mapped}`,
+    last: true,
+  },
+  {
+    id: 'unmapped-asset',
+    ways: [
+      `<name> (?!(for|in|of|on|by|from) )_2 (${facility}|station|field|lng|tank farm)|<area> lng`,
+      '(filling|petrol|fuel|service|gas) station|cooking gas plant|gas (shop|seller)|refill _1 gas & near*|closest|around (me|here)|show|where|find|(in|at|around) _2 (<name>|<area>)',
+    ],
+    not: 'every|all|how (near|close|far)|open an?|build|start|business|fee|requirement|your|<plant>',
+    last: true,
+  },
+];

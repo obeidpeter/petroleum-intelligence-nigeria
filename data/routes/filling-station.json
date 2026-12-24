@@ -8,7 +8,10 @@
     "diesel station",
     "petroleum retail outlet",
     "fuel retail outlet",
-    "petrol filling station"
+    "petrol filling station",
+    "petroleum marketer",
+    "fuel marketer",
+    "sell petrol"
   ],
   "tier": "Cost depends on the site",
   "promise": "Sell petrol and diesel by the litre from a licensed site, after the location, the supply and the monthly sales are tested on paper.",

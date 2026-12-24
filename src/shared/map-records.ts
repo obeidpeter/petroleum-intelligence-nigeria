@@ -42,7 +42,7 @@ export const toMapRecords = ({
   layers,
 }: {
   assets: DeepReadonly<Entity.Asset[]>;
-  layers: readonly Entity.Layer[];
+  layers: DeepReadonly<Entity.Layer[]>;
 }): MapRecords => ({
   layers: [...layers]
     .sort((a, b) => a.order - b.order)

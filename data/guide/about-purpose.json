@@ -3,6 +3,7 @@
   "guide": "about",
   "order": 1,
   "title": "What this site is and who it is for",
+  "aliases": ["purpose of this site"],
   "summary": "Published petroleum figures, a map and business guides for Nigeria, each with its source.",
   "paragraphs": [
     {

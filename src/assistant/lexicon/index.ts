@@ -10,10 +10,12 @@ import { synonymWords } from '../normalise/synonyms.ts';
 import { listBodies } from './bodies.ts';
 import { commonWords, firstNames, otherNames } from './common-words.ts';
 import { fillerWords } from './filler.ts';
-import { readName } from './names.ts';
-import { countryWords } from './places.ts';
+import { asDigit, blockForms, bodyForms } from './forms.ts';
+import { readName, wordsOf } from './names.ts';
+import { countryWords, stateForms } from './places.ts';
 import { rootOf } from './roots.ts';
 import { closestWords, Vocabulary } from './spelling.ts';
+import { townsOf } from './towns.ts';
 import { correctableFillers, operationWords, smallWords, statusWords, timeWords } from './words.ts';
 
 type Kind = Entry['kind'];
@@ -39,10 +41,16 @@ class Phrases {
     const key = words.join(' ');
     const entries = this.#entries.get(key) ?? [];
     this.#entries.set(key, entries);
-    if (!entries.some(({ kind, id }) => kind === entry.kind && id === entry.id))
-      entries.push(entry);
+    const known = entries.findIndex(({ kind, id }) => kind === entry.kind && id === entry.id);
+    if (known < 0) entries.push(entry);
+    else if (entries[known]?.by === 'id') entries[known] = entry;
     const lengths = this.#lengths.get(first) ?? new Set();
     this.#lengths.set(first, lengths.add(words.length));
+  }
+
+  /** The records with exactly this name. */
+  named(words: readonly string[]): readonly Entry[] {
+    return this.#entries.get(words.join(' ')) ?? [];
   }
 
   /** Every name that starts at this word, by its length. */
@@ -65,6 +73,7 @@ export function buildLexicon(
   const bodies = listBodies(data);
   const exact = new Phrases();
   const byRoot = new Phrases();
+  const byNumber = new Phrases();
   const entries = new Map<Kind, Entry[]>();
   const shown = new Map(extraWords.map((word) => [word.toLowerCase(), word]));
 
@@ -74,12 +83,34 @@ export function buildLexicon(
     const entry: Entry = { kind, id, words, by };
     exact.add(words, entry);
     if (isCommonKind(kind)) byRoot.add(words.map(rootOf), entry);
+    if (kind === 'asset' && words.some((word) => /^\d$/.test(asDigit(word))))
+      byNumber.add(words.map(asDigit), entry);
     const list = entries.get(kind) ?? [];
     entries.set(kind, list);
     list.push(entry);
     for (const { text: word, surface } of tokens)
       if (!shown.has(word)) shown.set(word, asShown(word, surface, kind));
   }
+  // Other forms of these names. They have the same words, or a number such as "2A139", so a
+  // misspelt word is not compared with them. The short form of a body never takes a name from a map
+  // record or from another body: "Dangote" is the refinery.
+  const addForms = (kind: Kind, id: string, forms: readonly string[]) => {
+    for (const words of forms.map(wordsOf)) exact.add(words, { kind, id, words, by: 'alias' });
+  };
+  for (const [id, forms] of Object.entries(stateForms))
+    if (data.states.some((state) => state.id === id)) addForms('state', id, forms);
+  for (const { id, name } of data.blocks) addForms('block', id, blockForms(name));
+  for (const { id, name } of bodies.values())
+    for (const form of bodyForms(id, name)) {
+      const words = wordsOf(form);
+      const isTaken = exact
+        .named(words)
+        .some(
+          ({ kind, id: other, by }) =>
+            kind === 'asset' || (kind === 'body' && other !== id && by !== 'id'),
+        );
+      if (!isTaken) exact.add(words, { kind: 'body', id, words, by: 'alias' });
+    }
 
   // What a misspelt word may stand for. Words that change nothing are left out, see words.ts.
   const targets = [...shown.keys(), ...timeWords, ...operationWords, ...statusWords];
@@ -97,6 +128,7 @@ export function buildLexicon(
     ...firstNames,
     ...otherNames,
     ...countryWords,
+    ...[...townsOf(data).values()].flatMap(({ names }) => names.flat()),
   ]);
   // Few questions have a word that is not known by now, so the texts are read when one does.
   const inTexts = oncePer(wordsInTexts);
@@ -117,6 +149,10 @@ export function buildLexicon(
   function find({ tokens }: Question, kinds: ReadonlySet<Kind>): Match[] {
     const words = tokens.map((token) => token.text);
     const roots = words.map(rootOf);
+    // "One of them" is no number.
+    const numbers = words.map((word, at) =>
+      word === 'one' && words[at + 1] === 'of' ? word : asDigit(word),
+    );
     const matches: Match[] = [];
     for (let start = 0; start < tokens.length; start++) {
       const found = new Map<number, Entry[]>();
@@ -131,6 +167,7 @@ export function buildLexicon(
       };
       collect(exact, words);
       collect(byRoot, roots);
+      collect(byNumber, numbers);
       for (const [length, all] of found) matches.push({ start, end: start + length, entries: all });
     }
     return matches.sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
@@ -152,7 +189,8 @@ function* namesIn(
     for (const text of new Set(own)) {
       yield { kind, id, text, by: 'name' };
       const short = text.replace(/\s*\([^()]*\)/g, '').trim();
-      if (short && short !== text) yield { kind, id, text: short, by: 'name' };
+      if (short && short !== text)
+        yield { kind, id, text: short, by: kind === 'asset' ? 'short' : 'name' };
     }
     for (const text of aliases) yield { kind, id, text, by: 'alias' };
   }

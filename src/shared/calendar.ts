@@ -33,7 +33,7 @@ export function nextDates(event: Timing, from: string, count = 1): EventDate[] {
   const toEventDate = (day: string, end?: string): EventDate => ({
     date: day,
     ...(end ? { endDate: end } : {}),
-    lastSafeDay: deadline === 'before' ? dayBefore(end ?? day) : (end ?? day),
+    lastSafeDay: deadline === 'before' ? addDays(end ?? day, -1) : (end ?? day),
   });
   const isAhead = ({ lastSafeDay }: EventDate) => lastSafeDay >= from;
 
@@ -54,8 +54,13 @@ export function nextDates(event: Timing, from: string, count = 1): EventDate[] {
 const dayIn = (period: string, day: number) =>
   `${period}-${String(Math.min(day, daysInMonth(period))).padStart(2, '0')}`;
 
-function dayBefore(date: string): string {
-  const day = Number(date.slice(8));
-  const period = date.slice(0, 7);
-  return day > 1 ? dayIn(period, day - 1) : dayIn(addMonths(period, -1), 31);
+/** So many days after a day, or before it when the number is negative. */
+export function addDays(date: string, days: number): string {
+  const time = new Date(date);
+  time.setUTCDate(time.getUTCDate() + days);
+  return time.toISOString().slice(0, 10);
 }
+
+/** The days from one day to another: 1 from today to tomorrow, and 0 on the same day. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
