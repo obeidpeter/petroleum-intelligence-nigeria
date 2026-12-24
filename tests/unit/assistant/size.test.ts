@@ -65,7 +65,7 @@ test('no module takes the space of another one', async () => {
   assert.deepEqual(large, [], 'bytes of each module that is too large');
 });
 
-// The aim was 300 KB. Thirty modules of 20 KB each and what they share need twice that. The limit is
+// The aim was 300 KB. The folders of the modules need 395 KB and what they share 210 KB. The limit is
 // what is reached, so that the next careless import is seen. docs/assistant.md has more about it.
 test('the whole assistant takes at most 610 KB', async () => {
   const { bytes } = await bundle();

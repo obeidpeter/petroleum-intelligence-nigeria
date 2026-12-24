@@ -8,17 +8,18 @@ The site still uses the first assistant, in `src/assistant/legacy/`. This page i
 
 ## From a question to an answer
 
-| Step                 | Where                | What happens                                                                                                                                                   |
-| -------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Read the words    | `normalise/`         | The text becomes tokens. Each keeps its place in the original. Misspelt words are corrected, then synonyms replaced                                            |
-| 2. Tag               | `taggers/<name>/`    | Each tagger returns spans: words with a meaning, such as a measure or a month                                                                                  |
-| 3. Settle overlaps   | `taggers/resolve.ts` | Where spans of several taggers cover the same words, the longer one stays. The top of the file has all seven rules                                             |
-| 4. Score             | `intents/<name>/`    | Every intent says how well the question fits and which spans its reply takes into account. The highest score goes first, then the higher priority              |
-| 5. Reply             | `intents/<name>/`    | The intent works out the reply with `engine/` and hands over a draft                                                                                           |
-| 6. Check the promise | `intents/promise.ts` | Every measure and month that the intent said it uses must be in the draft, and every figure must come from a calculation. Anything else is thrown as a mistake |
-| 7. Account for words | `account/`           | Every other word must belong to a phrase that changes nothing. A state, a year, "by Shell" or "median" that the intent did not use stops the reply             |
-| 8. Try the options   | `pipeline.ts`        | A question back offers only questions that get an answer or a refusal of their own when they are asked. With fewer than two of them, it becomes a refusal      |
-| 9. Respond           | `respond/`           | The draft is checked, and gets its sources, coverage line, notes on months, method and links                                                                   |
+| Step                 | Where                | What happens                                                                                                                                                                                                 |
+| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Read the words    | `normalise/`         | The text becomes tokens. Each keeps its place in the original. Misspelt words are corrected, then synonyms replaced                                                                                          |
+| 2. Tag               | `taggers/<name>/`    | Each tagger returns spans: words with a meaning, such as a measure or a month                                                                                                                                |
+| 3. Settle overlaps   | `taggers/resolve.ts` | Where spans of several taggers cover the same words, the longer one stays. The top of the file has all seven rules                                                                                           |
+| 4. Score             | `intents/<name>/`    | Every intent says how well the question fits and which spans its reply takes into account. The highest score goes first, then the higher priority                                                            |
+| 5. Reply             | `intents/<name>/`    | The intent works out the reply with `engine/` and hands over a draft                                                                                                                                         |
+| 6. Check the promise | `intents/promise.ts` | Every measure and month that the intent said it uses must be in the draft, and every figure must come from a calculation. Anything else is thrown as a mistake                                               |
+| 7. Account for words | `account/`           | Every other word must belong to a phrase that changes nothing. A state, a year, "by Shell" or "median" that the intent did not use stops the reply                                                           |
+| 8. Try the options   | `pipeline.ts`        | A question back offers only questions that get an answer or a refusal of their own when they are asked. With fewer than two of them, it becomes a refusal                                                    |
+| 9. The first of two  | `intents/parts.ts`   | "What was oil production in March, and can I export it?" When no reply takes in the whole message, the first question gets its own answer, see [Two questions in one message](#two-questions-in-one-message) |
+| 10. Respond          | `respond/`           | The draft is checked, and gets its sources, coverage line, notes on months, method and links                                                                                                                 |
 
 When a word stops a reply, the next intent is asked. It may answer only when it accounts for every word, and refuse only when its score is within `reach` (0.25) of the one that was stopped. Otherwise "oil production by Shell" would get the definition of oil. When nobody may reply, `account/refuse.ts` says which words stood in the way, what was understood, and links the records that the question names.
 
@@ -172,6 +173,7 @@ The operations tagger says what is to be worked out. It answers nothing, and the
 - **Figures share their words.** "Petrol and diesel imports" is two spans, "petrol" and "diesel imports". "Petrol supply compared to imports" is about imports of petrol. In "crude and gas exports", "crude" is left over, because nobody publishes that figure.
 - **"Crude oil and condensate" is one figure or two.** It is the name of the combined figure. After "between", and with "separately" or "respectively", it is crude oil and condensate.
 - **The word for a figure belongs to its product.** In "how much oil does Shell produce", the span is "oil" and "produce".
+- **Words apart from the name can decide.** `apart.ts` reads them once the names are found. "According to CBN" makes it the figure of the Central Bank, "above $100" and "a barrel of oil" its price, "total fuel" every fuel and not only petrol. "Bonny Light in October 2026" is its price, because a grade of crude has no other figure here.
 - **A share that is a measure is one span**: "gas flared as a share of gas production" is `gas-flared-share`, without an operation. The operation `share` is left when the part is no measure: "what share of oil production does NNPC own".
 
 ### Times, calculations and units
@@ -310,6 +312,8 @@ Every word of every sentence is treated alike. It is harmless only in one of the
 - The intent uses it: it is in a span in `Score.uses`, or its index is in `Score.words`.
 - Its span is `optional`: "what", "how much", and "which" before a word for a figure.
 - It belongs to a phrase in `lexicon/filler.ts`, in the place where that phrase may stand.
+
+`filler.ts` can ask for a condition behind a phrase: `(used)` for a measure or a time that the reply uses, `(quantity)` for a question that also has a word such as "production". `account/filler.ts` has the list.
 
 Every other word stops the reply. Few words are free anywhere, such as "the" and "please". "Have", "can", "need", "us" and "from" are not, because they change a question: "how much oil does Nigeria have" asks for the reserves. The top of `filler.ts` explains how phrases are written. Before you add one, think of the worst case: with these words left out, could a figure answer another question?
 
@@ -460,9 +464,15 @@ A reply about more than one figure ends with `replyOf()` from `intents/figures.t
 - **A trend is told in figures**: first, last, highest and lowest month, and how often it rose. It says nothing about the reasons, and only the notes on a month pass on what the source gives as a reason.
 - **There is no chart.** The reply has the figures and leads to the page of the measure.
 
+### Figures of two publishers
+
+NUPRC and the Central Bank both publish crude oil production. The assistant takes that of NUPRC, unless the question names the bank. For a month before the first one of NUPRC, `intents/figure/` says that there is no figure, and under "From another publisher" that the bank has one and how to ask for it. A series is offered like that when it has `secondary` in its record. The two are never joined, because they count in different ways.
+
 ### Two questions in one message
 
 `partsOf(question)` in `intents/parts.ts` splits a message where a new question starts. An intent that answers one part adds `...notAnswered(question, words)` to its blocks, with the words that its reply is about. The reply then names the other question and asks for it on its own.
+
+When every intent was stopped, `pipeline.ts` asks the first question alone and puts the others under "Not answered here". It does so only when each part could stand on its own (`firstOf()`): "in Rivers, what was oil production" is one question. And it does not when another part is about figures too and has a word that nobody understood. In "how much was crude, and how much was condensate by Shell", the last two words may be meant for both.
 
 `amountsIn(question)` in `taggers/units/read.ts` has every amount that was written, with its unit and its decimal places. Pass it the places of the periods, or a year counts as an amount.
 
@@ -532,21 +542,25 @@ A module is finished when the questions that belong to its intent are 95% right,
 - `answer.test.ts` asks for one figure with 140 words and phrases that the site cannot narrow it down to, such as a company or a year, in 12 places of a sentence each. Add to that list when you teach the assistant a word that could narrow a question.
 - `tests/fixtures/mixed.ts` has 200 questions that mix parts, with every span they should give. Add a line when you change a tagger, and decide what it should say before you look.
 - `tests/fixtures/texts.ts` has more than 300 questions about the glossary, the guides, the calendar, the blocks and the tables, with the words that must stand first, and more than 40 traps that these come near to. Figures in it are read from `data/`. When a law or a definition changes there, a test asks for the new words.
+- `tests/fixtures/new-measures.ts` has 100 questions about fuel supply, prices, rigs, flaring, the years before 2024 and the tables, graded like the golden set. The figures in it are read from `data/`. Add questions there when a series arrives.
+- `one-more-limit.test.ts` puts a limit that no figure has, such as "by Shell" or "per capita", before and behind every golden question that gets a figure. Not one of them may still get it.
 - `tests/golden/traps.json` has questions that look like another one. Add to it when you find one that gets a figure for something else.
 
 ## Time and size
 
-Measured with Node 22 on the build machine while other programs kept it busy, for the golden questions and for 75 hostile texts of 420 characters, the longest the worker accepts. The first two columns are processor time and go from the best to the median of 20 runs in one process. The others are the best of three.
+Measured with Node 22 on the build machine while other programs kept it busy, for the 894 golden questions and for 45 hostile texts of 420 characters, the longest the worker accepts. Preparing is the best and the median of 20 runs in one process, in processor time. For the questions, each time is the best of five.
 
-| Data                  | Preparing   | First question | Golden questions, median | Slowest 5% from | Hostile, median | Hostile, slowest |
-| --------------------- | ----------- | -------------- | ------------------------ | --------------- | --------------- | ---------------- |
-| Today's records       | 17 to 37 ms | 3 to 8 ms      | 0.6 to 0.7 ms            | 1.0 to 1.2 ms   | 3.4 to 3.7 ms   | 6 to 8 ms        |
-| The large made-up set | 6 to 16 ms  | 1 to 3 ms      | 0.3 to 0.4 ms            | 0.6 to 0.8 ms   | 2.1 to 2.2 ms   | 3 to 5 ms        |
+| Data                  | Preparing   | Golden questions, median | Slowest 5% from | Slowest | Hostile, median | Hostile, slowest |
+| --------------------- | ----------- | ------------------------ | --------------- | ------- | --------------- | ---------------- |
+| Today's records       | 21 to 40 ms | 1.5 ms                   | 2.9 ms          | 7 ms    | 6 ms            | 25 ms            |
+| The large made-up set | 7 to 16 ms  | 1.1 ms                   | 1.9 ms          | 7 ms    | 4 ms            | 26 ms            |
 
-A new process needs more, because nothing in it has run before. Preparing today's records takes 28 to 42 ms on the clock, from the best to the median of 20 processes, so it passes the aim of 40 ms when the machine is busy. That is about 6 ms more than before the figures of several years arrived, because there are 2,885 names to read now and there were 2,236. No single step stands out any more.
+The aim is 5 ms for every question after the first. Three of the 894 take 6 to 7 ms. Two of them get a question back, and every option it offers is asked before it is shown. The third searches the texts. The median was 0.7 ms before most of the intents were there. Every one of them gives its score for every question.
 
-The first question in a new process takes 60 to 80 ms, the second and third 10 to 17 ms, and the later ones 1 to 4 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern. The first question that needs a written text takes about 30 ms more, because every text is read then. A question about a figure does not need one.
+In a new process, preparing today's records takes 28 to 40 ms on the clock, and the aim is 40 ms. It happens once, with the first question after a start. That question then takes 70 to 80 ms more, the next ones 5 to 20 ms. The first one has to compile the patterns of `topics/` and `periods/`, about 20 ms each, and to load the way numbers are written, 14 ms. So a pattern costs most when it runs for the first time. Put a cheap test before a large pattern. The first question that needs a written text takes about 70 ms, because every text is read then. A question about a figure does not need one.
 
-Preparing the names happens once, with the first question after a start. The aim is 5 ms for every later question. Preparing today's records should stay under 40 ms. Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, and at a generous limit for each question.
+Tests stop at 50 ms for preparing the made-up set, at 60 ms for preparing today's records together with a first question, at 5 ms for four ordinary questions, and at 50 ms for a hostile one.
 
-The code is 173 KB when it is fully minified, and 222 KB in the form the worker has, which keeps the names of functions. The first assistant, which goes when this one is complete, is 9 KB. `size.test.ts` stops at 300 KB for the whole and at 20 KB for the folder of a module, both in the worker's form. The folders with another limit are listed in the test, and `topics/`, `operations/` and `reconciliation/` have nearly reached theirs. The test also stops at any import from outside `src/assistant/` and `src/shared/`. The whole worker may have 5 MiB, so this limit is there to keep the start short and to make a careless import visible. The list of ordinary words takes 11 KB. When room is needed, shorten it first: a word that comes close to no name in the data can go.
+**The code is twice as large as it was meant to be.** It has 605 KB in the form of the worker, which keeps the names of functions, and 205 KB of that when compressed. The aim was 300 KB. No part stands out: the 28 folders of the modules have 2 to 24 KB each, 395 KB together, and what they share has 210 KB. With shortened names it would be 453 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
+
+`size.test.ts` stops at what is reached: 610 KB for the whole and 21 KB for the folder of a module, with three exceptions that the test lists. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. To make room, begin with `intents/business.ts` and `intents/fees/`, 17 KB each in one file, and with the list of ordinary words, 11 KB: a word that comes close to no name in the data can go.
