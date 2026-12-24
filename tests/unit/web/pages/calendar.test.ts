@@ -239,7 +239,7 @@ test('when nothing of a kind lies ahead, the page says so and shows a way on', a
   const nothing = await on('2090-01-01', `?kind=${passed.kind}`, [passed]);
   assert.match(nothing.text('#next'), /No date of this kind lies ahead/);
   assert.equal(nothing.one('#next .message-empty a').attribs['href'], '/calendar');
-  assert.deepEqual(nothing.all('#year'), []);
+  nothing.none('#year');
   assert.deepEqual(idsIn(nothing, '#passed'), [passed.id]);
   const onlyRules = await on(today, `?kind=${rule.kind}`, [rule]);
   assert.match(onlyRules.text('#next'), /set by a rule alone/);

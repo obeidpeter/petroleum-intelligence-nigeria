@@ -124,6 +124,15 @@ export class Page {
     return found[0] as Element;
   }
 
+  /**
+   * Fails with the text of what a CSS selector finds. Comparing the elements themselves with an
+   * empty list would write out the whole page around them, and use up the memory with that.
+   */
+  none(selector: string, about = selector, within?: ParentNode): void {
+    const found = this.all(selector, within).map(textOf);
+    assert.deepEqual(found, [], `${about} (${found.length} found)`);
+  }
+
   /** The text of the only element that a CSS selector finds, or of the element given. */
   text(place: string | Element): string {
     return textOf(typeof place === 'string' ? this.one(place) : place);

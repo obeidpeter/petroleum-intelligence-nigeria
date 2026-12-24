@@ -305,7 +305,7 @@ onEveryPage('a browser builds the elements that the tags name', (page) => {
 });
 
 onEveryPage('an island is drawn the same from the JSON beside it', (page) => {
-  assert.deepEqual(page.all('[data-island] [data-island]'), [], 'an island in an island');
+  page.none('[data-island] [data-island]', 'an island in an island');
   for (const host of page.all('[data-island]')) {
     const name = host.attribs['data-island'] ?? '';
     const script = host.next as Element;

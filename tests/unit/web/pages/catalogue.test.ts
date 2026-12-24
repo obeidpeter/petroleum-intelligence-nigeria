@@ -12,7 +12,7 @@ import { inputsOf } from '../../../../src/shared/measures.ts';
 import { formatPeriod, monthsBetween } from '../../../../src/shared/periods.ts';
 import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
 import type { SiteData } from '../../../../src/shared/types.ts';
-import { openSite, type Page } from '../site.ts';
+import { openSite, type Element, type Page } from '../site.ts';
 
 const site = await openSite();
 const { series, tables, sources, balances, releases } = site.data;
@@ -436,7 +436,9 @@ test('a table is shown whole, with every note', async () => {
     }
     for (const note of notes) assert.ok(page.text('#table').includes(note), note);
     // A total or an average is set apart, and it is not counted with the rows.
-    assert.deepEqual(page.all('#table tr.table-sum'), lastRow ? shown.slice(-1) : [], id);
+    const textsOf = (rows: readonly Element[]) => rows.map((row) => page.text(row));
+    const sums = textsOf(page.all('#table tr.table-sum'));
+    assert.deepEqual(sums, lastRow ? textsOf(shown.slice(-1)) : [], id);
     if (lastRow)
       assert.match(
         page.text('#table .sec-head p'),

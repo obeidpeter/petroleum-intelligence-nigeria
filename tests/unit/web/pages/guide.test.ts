@@ -32,10 +32,8 @@ test('every topic stands in one named group of the index, with the start of its 
     assert.equal(index.text(item), title + firstSentence(summary));
   }
   // A new topic needs a place in src/web/pages/guide/topics.ts. Until then it stands at the end.
-  assert.deepEqual(
-    index.all('.grouped-list h3').filter((group) => index.text(group) === 'More topics'),
-    [],
-  );
+  const groups = index.all('.grouped-list h3').map((group) => index.text(group));
+  assert.ok(!groups.includes('More topics'));
 });
 
 test('the contents at the top lead to every part of the page', () => {
@@ -111,7 +109,7 @@ test('a topic that explains the law says that it is no advice, who decides and w
       assert.match(text, /^General information, not legal advice\./, id);
       assert.match(text, /Who decides: /, id);
       // Nobody is sent to the page that is open.
-      assert.deepEqual(page.all(`.legal-note a[href="/guide/${id}"]`), [], id);
+      page.none(`.legal-note a[href="/guide/${id}"]`, id);
     }
     assert.ok(page.text('.top').includes(`Reviewed ${formatDate(reviewedOn)}`), id);
   }
@@ -159,7 +157,7 @@ test('a topic with fees has the amount of each, when they began, and a link to t
       assert.ok(page.text('#fees').includes(start));
     }
   }
-  assert.deepEqual(pageOf('pia-overview').all('#fees'), []);
+  pageOf('pia-overview').none('#fees');
 });
 
 test('a topic has the next day of each date under its rules, and those without a day at the end', () => {
@@ -193,7 +191,7 @@ test('a date that is over leaves the topic', async () => {
   const onTheDay = await openSite({ today: day });
   assert.match((await onTheDay.open(`/guide/${topic}`)).text(`#dates #${event.id}`), / ?[Tt]oday/);
   const later = await openSite({ today: `${Number(day.slice(0, 4)) + 1}${day.slice(4)}` });
-  assert.deepEqual((await later.open(`/guide/${topic}`)).all(`#${event.id}`), []);
+  (await later.open(`/guide/${topic}`)).none(`#${event.id}`);
 });
 
 test('a figure beside a topic has its month, its status and its source', () => {
