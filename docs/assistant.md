@@ -52,30 +52,31 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `engine/`                                              | Every calculation, and which months a period means for a measure                                 |
 | `account/`                                             | Which words stop a reply, and the refusal that names them                                        |
 | `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
+| `intents/claims.ts`, `which.ts`                        | What every answer about figures reads in the same way, and the question back "which figure?"     |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
 
-| Module                                                                        | Folders                                                       | Priority |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
-| Restricted records                                                            | `intents/restricted/`                                         | 95       |
-| Official figures that differ                                                  | `intents/reconciliation/`                                     | 90       |
-| Subjects the site does not cover, and why a figure changed                    | `intents/uncovered/`                                          | 85       |
-| Several measures in one reply                                                 | `intents/several/`                                            | 75       |
-| Shares, derived measures and other units                                      | `intents/share/`                                              | 70       |
-| Comparison of months, change and trend                                        | `intents/change/`                                             | 67       |
-| Several months of one measure: list, highest, lowest, ranking, average, total | `intents/calculation/`                                        | 65       |
-| One figure. Finished                                                          | `intents/figure/`                                             | 50       |
-| Records on the map, and states                                                | `intents/places/`                                             | 45       |
-| Business routes                                                               | `intents/routes/`                                             | 42       |
-| Fees and permits                                                              | `intents/fees/`                                               | 41       |
-| Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
-| Guide, calendar, blocks and tables                                            | `intents/content/`                                            | 35       |
-| Glossary                                                                      | `intents/glossary/`                                           | 30       |
-| The site itself, its data and its limits                                      | `intents/site/`                                               | 25       |
-| Greetings, thanks and help                                                    | `intents/help/`                                               | 15       |
-| Every form of time: quarters, years, spans, "last three months". Finished     | `taggers/periods/`                                            |          |
-| Words that ask for a calculation, other units, greetings. Finished            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
+| Module                                                                                  | Folders                                                       | Priority |
+| --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| Restricted records                                                                      | `intents/restricted/`                                         | 95       |
+| Official figures that differ                                                            | `intents/reconciliation/`                                     | 90       |
+| Subjects the site does not cover, and why a figure changed                              | `intents/uncovered/`                                          | 85       |
+| Several measures in one reply                                                           | `intents/several/`                                            | 75       |
+| Shares, derived measures and other units                                                | `intents/share/`                                              | 70       |
+| Comparison of months, change and trend                                                  | `intents/change/`                                             | 67       |
+| Several months of one measure: list, highest, lowest, ranking, average, total. Finished | `intents/calculation/`                                        | 65       |
+| One figure. Finished                                                                    | `intents/figure/`                                             | 50       |
+| Records on the map, and states                                                          | `intents/places/`                                             | 45       |
+| Business routes                                                                         | `intents/routes/`                                             | 42       |
+| Fees and permits                                                                        | `intents/fees/`                                               | 41       |
+| Regulators, agencies and companies                                                      | `intents/regulators/`                                         | 40       |
+| Guide, calendar, blocks and tables                                                      | `intents/content/`                                            | 35       |
+| Glossary                                                                                | `intents/glossary/`                                           | 30       |
+| The site itself, its data and its limits                                                | `intents/site/`                                               | 25       |
+| Greetings, thanks and help                                                              | `intents/help/`                                               | 15       |
+| Every form of time: quarters, years, spans, "last three months". Finished               | `taggers/periods/`                                            |          |
+| Words that ask for a calculation, other units, greetings. Finished                      | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
 What the taggers say about a question is under [What the taggers hand over](#what-the-taggers-hand-over).
 
@@ -164,7 +165,13 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 | `namedRecords()` in `intents/named.ts`                                        | The records that a question names, each with the kind that is meant                           |
 | `monthsAskedFor()`, `describeAbsence()` in `engine/`                          | From a time to months, and why a month has no figure                                          |
 | `convert()`, `whyNotConverted()`, `digitsFor()` in `src/shared/conversion.ts` | A figure in another unit, or the reason why not                                               |
-| `inDisplayUnit()` in `respond/blocks.ts`                                      | A result in the unit that is usual for it                                                     |
+| `inAskedUnit()`, `totalIn()` in `engine/`                                     | A measure, or its total, in the unit that a question asks for                                 |
+| `groupsBy()`, `groupOf()`, `overall()` in `engine/`                           | Quarters and years, and what several months of a measure come to when nobody says how         |
+| `settledView()`, `ruledOut()`, `areListed()` in `intents/claims.ts`           | The one measure that is named, what "except June" leaves out, times that fit together         |
+| `unitWords()`, `monthWords()`, `countWords()` in `intents/claims.ts`          | Words that say what a figure is anyway: "per day", "each month", "how many" rigs              |
+| `offeredFor()`, `askWhichOf()` in `intents/which.ts`                          | The question back "Which figure do you mean?"                                                 |
+| `limitFor()` in `respond/limits.ts`                                           | "Above 1.7 million barrels a day" in the unit of the figures, and how it was read             |
+| `inDisplayUnit()`, `dailyLine()` in `respond/blocks.ts`                       | A result in the unit that is usual for it, for one month and for several                      |
 | `readAmount()`, `readUnitAt()`, `readPer()` in `taggers/units/read.ts`        | "12.5 kg", "a 10 tonne plant", "$80 per barrel" at a token. No span has these                 |
 | `numberIn()`, `placeIn()` in `taggers/numbers.ts`                             | 3 for "three", 2 for "second"                                                                 |
 | `sentencesOf()` in `taggers/sentence.ts`                                      | Questions about the words around one: `isAboutFigures()`, `startsFigure()`, `isMonthSought()` |
@@ -286,7 +293,7 @@ Mark what you recognise and cannot use as well, as the periods tagger does with 
 5. Put every calculation behind the reply into `results`, also those without a value. Name all other sources in `cites`, in the form that records have: `{ source, locator }`.
 6. Write `reading` with the helpers below, as one sentence that says what the reply is about, with the months.
 7. When a month has no figure, reply with `not_covered` and show the latest one only under its own name.
-8. For a question back, give complete questions as options, for example from `questionFor()`. `trace().dropped` lists those that the assistant does not understand itself, and a test asks for none in all golden questions.
+8. For a question back, give complete questions as options, for example from `questionFor()`, or from `questionAbout()` in `respond/questions.ts` for a calculation. `trace().dropped` lists those that the assistant does not understand itself, and a test asks for none in all golden questions.
 9. A refusal about a subject sets `query.topic`, or has a block that says why.
 
 What `respond()` does, so that no intent has to:
@@ -300,7 +307,7 @@ What `respond()` does, so that no intent has to:
 
 It throws a `DraftError` for a draft without a title, a reading that is no sentence, an answer without content, source or link, an answer about a measure without a calculation, fewer than two options for a question back, a table row with the wrong number of cells, a link that leads nowhere, and a measure, record, topic or source that does not exist.
 
-The promise check throws when a measure in `uses` is not in `query.measures`, when a month in `uses` or in `query.periods` is in no calculation, and when a `stat` shows a figure that is in none. Spans that a used negation covers are left out of this.
+The promise check throws when a measure in `uses` is not in `query.measures`, when a month in `uses` or in `query.periods` is in no calculation, and when a `stat` shows a figure that is in none. Spans that a used negation covers are left out of this, and the months that they name as well: "2026 without June" is not about June.
 
 ### Words and blocks
 
@@ -315,16 +322,22 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 | `periodText(period, months, view)`                                            | Q2 2026 (April to June 2026)                                        |
 | `recordHeadline('Bonga', 'map record')`                                       | Bonga, map record                                                   |
 | `recordHeadline('LPG distribution', 'business route', 'licence and permits')` | LPG distribution, business route: licence and permits               |
+| `periodsText(periods, without, view)`                                         | 2025 (January to December 2025) without June 2025                   |
+| `groupText(group, view)`                                                      | Q1 2026, or January and February 2026 when March is missing         |
 | `nameInText(crude)`                                                           | crude oil                                                           |
 | `listOf(names, 'or')`                                                         | crude oil, gross gas or condensate                                  |
 | `resultText(point(...))`                                                      | 1,687.71 kb/d                                                       |
+| `averageText(mean(gas, months), gas)`                                         | 225,501.15 MMSCF a month                                            |
+| `monthText(crude.measure, june)`                                              | 1,555.22 kb/d in June 2026                                          |
+| `placedText(crude, months)`                                                   | 43 rigs in June 2025 (also in July 2025)                            |
+| `placeText(2, 'highest')`                                                     | second highest                                                      |
 | `sayResult(compare(may, june), changeText)`                                   | up 24.87 kb/d (1.63%)                                               |
 | The same for a month without a figure                                         | There is no published figure for the months asked for.              |
 | `questionFor(crude, '2026-06')`                                               | What is the figure for crude oil in June 2026?                      |
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `statOf()` for one published figure, `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()` and `workingOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record and `nameOf()` for its name. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 ## Add a synonym
 

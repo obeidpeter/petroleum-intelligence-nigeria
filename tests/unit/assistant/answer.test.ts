@@ -61,13 +61,26 @@ const shapes: ((words: string) => string)[] = [
   (words) => `Crude oil production in June 2026? No, ${words}`,
   (words) => `Kindly share crude oil production ${words} for June 2026`,
 ];
+/** Those that ask for a calculation. An answer has to have made it. */
+const calculations = new Map([
+  ...['month by month', 'monthly', 'per month'].map((words) => [words, 'point'] as const),
+  ['mean', 'mean'],
+  ['on average', 'mean'],
+  ['at least 1,000', 'compare'],
+  ...['in litres', 'in cubic metres', 'in million barrels'].map((words) => [words, 'sum'] as const),
+]);
 const showsFigure = ({ kind, blocks }: AskResponse) =>
   kind === 'answer' || blocks.some(({ type }) => type === 'stat' || type === 'calc');
 
 test('a question with a dimension that nobody understood is never answered', () => {
   assert.ok(dimensions.length > 130);
   const answered = dimensions.flatMap((dimension) =>
-    shapes.map((shape) => shape(dimension)).filter((question) => showsFigure(ask(question))),
+    shapes
+      .map((shape) => shape(dimension))
+      .filter((question) => {
+        const reply = ask(question);
+        return showsFigure(reply) && reply.query.operation !== calculations.get(dimension);
+      }),
   );
   assert.deepEqual(answered, []);
   // The same questions without the dimension are answered, so it is the dimension that counts.
