@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { answer } from '../../src/assistant/index.ts';
-import { contextFor, trace } from '../../src/assistant/pipeline.ts';
+import { contextFor, readAndTag, trace } from '../../src/assistant/pipeline.ts';
 import { largeData, realContext, today } from '../fixtures/assistant.ts';
 import { businessIntents } from '../fixtures/business-answers.ts';
 import * as business from '../fixtures/business.ts';
@@ -60,6 +60,23 @@ test('getting ready for a dataset of the expected size is fast', () => {
   const times = Array.from({ length: 6 }, () =>
     milliseconds(() => contextFor({ ...largeData }, today)),
   );
+  assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
+});
+
+test('getting the names of the site ready is fast', () => {
+  // The first question prepares a part of them itself. A slow machine needs up to 70 ms.
+  const times = Array.from({ length: 10 }, () =>
+    milliseconds(() => {
+      const context = contextFor({ ...realContext.data }, today);
+      readAndTag('Is the Port Harcourt refinery in Rivers working?', context);
+    }),
+  );
+  assert.ok(Math.min(...times) < 100, `${times.map(Math.round).join(', ')} ms`);
+});
+
+test('the topics of a long question are found fast', () => {
+  const text = fill('how much can oil company make for gas in delta and rivers ');
+  const times = Array.from({ length: 6 }, () => milliseconds(() => readAndTag(text, realContext)));
   assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
 });
 

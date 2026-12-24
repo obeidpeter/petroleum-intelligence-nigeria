@@ -146,14 +146,3 @@ test('every entry in subjects.ts is for a topic in the data', () => {
     [],
   );
 });
-
-test('a long question takes little time', () => {
-  const text = 'how much can oil company make for gas in delta and rivers '.repeat(9).slice(0, 500);
-  readAndTag(text, realContext);
-  const times = Array.from({ length: 5 }, () => {
-    const start = process.cpuUsage();
-    readAndTag(text, realContext);
-    return process.cpuUsage(start).user / 1000;
-  });
-  assert.ok(Math.min(...times) < 50, `${times.map(Math.round).join(', ')} ms`);
-});

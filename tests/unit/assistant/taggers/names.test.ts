@@ -6,7 +6,6 @@ import type { AskResponse, Tagger } from '../../../../src/assistant/contract.ts'
 import { otherCountries, regions } from '../../../../src/assistant/lexicon/places.ts';
 import { townsOf } from '../../../../src/assistant/lexicon/towns.ts';
 import { readQuestion } from '../../../../src/assistant/normalise/index.ts';
-import { contextFor, readAndTag } from '../../../../src/assistant/pipeline.ts';
 import taggerFolders from '../../../../src/assistant/taggers/index.gen.ts';
 import { tag } from '../../../../src/assistant/taggers/resolve.ts';
 import { realContext, tagged, today } from '../../../fixtures/assistant.ts';
@@ -124,17 +123,4 @@ test('several records that fit are all reported, and another word can settle it'
   );
   const [oghara] = assets('Which Rainoil depot is in Oghara?');
   assert.deepEqual(oghara?.[1], ['rainoil-oghara-depot']);
-});
-
-test('getting the names of the site ready is fast', () => {
-  // The first question to a new worker waits for this, and it prepares a part itself. Generous,
-  // because machines differ. docs/assistant.md has measured times.
-  const times = Array.from({ length: 10 }, () => {
-    const start = process.cpuUsage();
-    const context = contextFor({ ...realContext.data }, today);
-    readAndTag('Is the Port Harcourt refinery in Rivers working?', context);
-    const { user, system } = process.cpuUsage(start);
-    return (user + system) / 1000;
-  });
-  assert.ok(Math.min(...times) < 60, `${times.map(Math.round).join(', ')} ms`);
 });
