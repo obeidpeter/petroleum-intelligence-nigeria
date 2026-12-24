@@ -58,7 +58,7 @@
       ]
     },
     {
-      "text": "The amount of the fine is left to regulations. The copy of the 2023 flaring regulations on the Commission’s website has no day, month or signature, so this guide does not give a rate.",
+      "text": "The amount of the fine is left to regulations. The copy of the 2023 flaring regulations on the Commission’s website has no day, month or signature, so this guide gives no rate for upstream work.",
       "cites": [
         {
           "source": "pia-2021",
@@ -67,6 +67,15 @@
         {
           "source": "nuprc-flaring-regulations-2023",
           "locator": "Commencement note"
+        }
+      ]
+    },
+    {
+      "text": "Midstream facilities, such as gas processing plants, come under the NMDPRA. Its 2025 regulations allow venting and flaring only with a permit. Licence and permit holders send in their daily flaring logs every month, and licence holders a report every year. Venting without a permit carries a penalty of US$1,000,000. Flaring without one carries a penalty of US$0.50 to US$1.50 for each thousand standard cubic feet above the limit, depending on the volume.",
+      "cites": [
+        {
+          "source": "nmdpra-operations-regulations-2025",
+          "locator": "Regulations 64, 70(1), 72(1) and 74(1) and (2)"
         }
       ]
     }
