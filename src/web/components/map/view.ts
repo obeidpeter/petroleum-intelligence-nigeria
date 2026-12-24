@@ -25,7 +25,8 @@ const named = {
   nigeria: { label: 'Whole country', edges: [2.55, 2.95, 14.8, 13.95] },
   delta: { label: 'Niger Delta', edges: [4.75, 3.85, 8.6, 6.7] },
   lagos: { label: 'Lagos', edges: [2.65, 6.1, 4.35, 7.2] },
-  coast: { label: 'Coast', edges: [2.55, 3.55, 9.35, 7.35] },
+  // For a phone. It reaches far south, because buttons stand on the lower right.
+  coast: { label: 'Coast', edges: [2.55, 3.05, 9.35, 6.85] },
   offshore: { label: 'Offshore', edges: [3.6, 2.9, 8.7, 5.3] },
 } as const satisfies Record<string, { label: string; edges: Edges }>;
 

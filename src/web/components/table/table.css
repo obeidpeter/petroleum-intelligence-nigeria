@@ -142,7 +142,9 @@
     font-weight: 400;
     color: var(--ink-2);
   }
+  /* The mark stays with its word, and only a long status takes two lines. */
   .table-stack .status {
+    display: inline-block;
     white-space: normal;
   }
   .table-stack th > a {
