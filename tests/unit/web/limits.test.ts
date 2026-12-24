@@ -70,37 +70,46 @@ test('the worker takes less than 5 MiB', async () => {
 const extraPages = 'tests/fixtures/pages';
 
 /** Milliseconds of the processor. A start has to leave no work to the page that comes first. */
-const startLimits = { start: 250, page: 20, find: 10, ask: 100 };
+const startLimits = { start: 500, page: 20, find: 10, ask: 100 };
 type Part = keyof typeof startLimits;
 const parts = Object.keys(startLimits) as Part[];
 
-test('the worker is ready within 250 ms and has prepared the first answers', async (t) => {
+test('the worker is ready within 500 ms and has prepared the first answers', async (t) => {
   const outDir = join(folder, 'complete');
   await build({ outDir, mapsDir: join(folder, 'complete-maps'), extraPages });
   // The host knows that the worker is a module. Without this, Node would read all of it twice.
   await writeFile(join(outDir, 'package.json'), '{ "type": "module" }');
-  const starts: Record<Part | 'rest', number>[] = [];
-  // The least of several, because the other tests run at the same time and slow the processor down.
-  const time = (part: Part | 'rest') => Math.min(...starts.map((each) => each[part]));
-  const isWithin = (part: Part) => time(part) < startLimits[part];
-  // Each start needs a process of its own, because Node keeps a module that it has loaded.
-  while (starts.length < 5 || (starts.length < 15 && !parts.every(isWithin))) {
-    const { stdout } = await run(process.execPath, [
-      '--input-type=module',
-      '--eval',
-      firstAnswers,
-      pathToFileURL(join(outDir, 'server/index.js')).href,
-    ]);
-    const { kind, ...times } = JSON.parse(stdout) as (typeof starts)[number] & { kind: string };
-    assert.equal(kind, 'answer');
-    starts.push(times);
+  // Whatever the first reader asks: every question that the page offers comes first once.
+  const questions = (await real.open('/ask'))
+    .all('main button[name="q"]')
+    .map(({ attribs }) => attribs['value'] ?? '');
+  assert.ok(questions.length > 1);
+  for (const question of questions) {
+    const starts: Record<Part | 'rest', number>[] = [];
+    // The least of several, because the other tests run at the same time and slow the processor.
+    const time = (part: Part | 'rest') => Math.min(...starts.map((each) => each[part]));
+    const isWithin = (part: Part) => time(part) < startLimits[part];
+    // Each start needs a process of its own, because Node keeps a module that it has loaded.
+    while (starts.length < 3 || (starts.length < 15 && !parts.every(isWithin))) {
+      const { stdout } = await run(process.execPath, [
+        '--input-type=module',
+        '--eval',
+        firstAnswers,
+        pathToFileURL(join(outDir, 'server/index.js')).href,
+        question,
+      ]);
+      const { kind, ...times } = JSON.parse(stdout) as (typeof starts)[number] & { kind: string };
+      assert.equal(kind, 'answer', question);
+      starts.push(times);
+    }
+    const shown = (part: Part | 'rest') => `${time(part).toFixed(1)} ms`;
+    t.diagnostic(
+      `the least of ${starts.length}: start ${shown('start')} and ${shown('rest')} after it, page ${shown('page')}, search ${shown('find')}, “${question}” ${shown('ask')}`,
+    );
+    // Node still has to compile what the first answers use, so each takes longer than a later one.
+    for (const part of parts)
+      assert.ok(isWithin(part), `${part} takes ${shown(part)} before “${question}”`);
   }
-  const shown = (part: Part | 'rest') => `${time(part).toFixed(1)} ms`;
-  t.diagnostic(
-    `the least of ${starts.length}: start ${shown('start')} and ${shown('rest')} after it, page ${shown('page')}, search ${shown('find')}, question ${shown('ask')}`,
-  );
-  // Node still has to compile what the first answers use, so each takes longer than a later one.
-  for (const part of parts) assert.ok(isWithin(part), `${part} takes ${shown(part)}`);
 });
 
 const run = promisify(execFile);
@@ -118,7 +127,7 @@ const firstAnswers = `
   const question = {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ question: 'What was oil production in the latest month?' }),
+    body: JSON.stringify({ question: process.argv[2] }),
   };
   await new Response('').text();
   const start = await time(async () => (worker = (await import(process.argv[1])).default));

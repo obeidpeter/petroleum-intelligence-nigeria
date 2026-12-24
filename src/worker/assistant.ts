@@ -4,17 +4,23 @@ import { answer } from '../assistant/index.ts';
 import { contextFor } from '../assistant/pipeline.ts';
 import { dateInLagos } from '../shared/today.ts';
 import type { SiteData } from '../shared/types.ts';
+import { labelInText } from '../shared/words.ts';
 import { logError } from './report-error.ts';
 import { isReviewer } from './reviewer.ts';
 import type { Context } from './router.ts';
 
 /**
- * Reads the names in the records before the first question comes. What is prepared is the same for
- * every day, and some hosts have no clock yet when the worker starts.
+ * Gets the assistant ready before the first question comes: it reads the names in the records and
+ * answers one question that nobody sees. A question about permits needs the most of what is there,
+ * so the first question of a reader finds nearly all of it ready, whatever it is about. Some hosts
+ * have no clock yet when the worker starts, so the day is that of the records.
  */
 export function prepare(data: SiteData): void {
   try {
-    contextFor(data, data.site.checkedOn);
+    const now = data.site.checkedOn;
+    contextFor(data, now);
+    const [route] = data.routes;
+    if (route) answer(data, `Which permits do I need for ${labelInText(route.name)}?`, { now });
   } catch {
     // The pages need no assistant. The first question meets the same mistake and reports it.
   }
