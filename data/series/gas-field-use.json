@@ -10,7 +10,7 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "Gas that producers used in their own operations in the month and did not sell. NUPRC’s 2025 annual report lists it as fuel, gas lift and reinjection.",
+  "description": "Gas that producers used in their own operations in the month and did not sell. NUPRC’s 2025 annual report lists field use as fuel, gas lift and reinjection.",
   "method": "From NUPRC’s gas table for each year, kept to two decimals. The table gives one figure for field use and does not split it. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas-utilised",
   "display": {

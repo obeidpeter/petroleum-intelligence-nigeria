@@ -5,7 +5,7 @@
   "group": "Oil production",
   "aliases": ["NUPRC, CBN and JODI compared", "JODI crude oil production", "JODI Nigeria"],
   "source": "jodi-oil-nigeria",
-  "description": "Crude oil production in Nigeria, without condensate, from the regulator NUPRC and the Central Bank of Nigeria side by side, and the difference between NUPRC and the Joint Organisations Data Initiative (JODI). There is one row for each month from January 2024 on for which all three have a figure.",
+  "description": "Crude oil production in Nigeria, without condensate, from the regulator NUPRC and the Central Bank of Nigeria side by side, and the difference between NUPRC and the Joint Organisations Data Initiative (JODI). The table has one row for each month from January 2024 on for which all three publishers have a figure.",
   "method": "The figures of NUPRC and the Central Bank are not changed. NUPRC printed barrels a day in 2024 and 2025, shown here in thousands, and thousand barrels a day in 2026. The Central Bank prints million barrels a day with two decimals, so 1.4 stands for 1.40. The last column is JODI’s figure less NUPRC’s, so a minus sign means that JODI is lower. JODI gives whole thousands of barrels a day.",
   "notes": [
     "The three are not independent. The Central Bank credits NUPRC for its production chart, and JODI takes the Nigerian figures from OPEC, to which Nigeria reports. That they agree shows that the same figures were passed on, not that they are right.",

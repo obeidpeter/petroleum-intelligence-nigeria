@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
   "description": "The part of diesel supply that came from refineries in Nigeria, small ones included, on an average day of the month.",
-  "method": "It counts what reached the domestic market, and not what the refineries made. The November 2026 issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "method": "The figure counts what reached the domestic market, and not what the refineries made. The fact sheet for November 2026 rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
   "partOf": "diesel-supply",
   "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 46 },
   "cadence": { "lagDays": 24 },

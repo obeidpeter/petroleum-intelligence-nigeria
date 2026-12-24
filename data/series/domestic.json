@@ -10,7 +10,7 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "Gas sold in the month to buyers in Nigeria, as NUPRC records it. It does not measure all the gas that is delivered or needed in the country.",
+  "description": "Gas sold in the month to buyers in Nigeria, as NUPRC records it. Domestic sales do not measure all the gas that is delivered or needed in the country.",
   "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas-utilised",
   "display": {

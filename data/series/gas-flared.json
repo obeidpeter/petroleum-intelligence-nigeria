@@ -10,7 +10,7 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "Gas burnt off in the month instead of being used or sold. The table has no column for gas that is vented without burning.",
+  "description": "Gas burnt off in the month instead of being used or sold. NUPRC’s gas table has no column for gas that is vented without burning.",
   "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation. NUPRC’s annual reports give other figures for flaring, and NUPRC does not say which are final. The report for 2025 gives more for every month, and much more for October to December, as the notes on those months say. The reports for 2023 and 2024 differ by 5.1% at most.",
   "partOf": "gas",
   "display": {

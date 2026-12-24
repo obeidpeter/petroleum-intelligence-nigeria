@@ -66,6 +66,8 @@ Only a statement with the status `stated` is in the worker. The build leaves out
 
 Figures are loaded with `npm run ingest`, which reads a publisher's file. [refresh.md](refresh.md) shows how. The rest of a series or a table, such as its name and its unit, is written by hand.
 
+The page of a series or a table puts the first sentence of `description` at the top. The rest of it and `method` stand further down under “What is counted, and how”, so the second sentence and the first one of `method` name what they are about and do not begin with “It” or “This”.
+
 Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisionNote`, or for a month without a figure `missing` when the publisher skipped it and `not_yet_published` when it is still to come. A month before the newest figure is never still to come. A `note` explains an unusual figure to readers.
 
 `release` of a figure or a table names the publisher's file in `data/releases/`. Only the series in `awaitingRelease` of `site.json` may still go without. `extractor` of a release names the folder in `scripts/ingest/` that reads the file.

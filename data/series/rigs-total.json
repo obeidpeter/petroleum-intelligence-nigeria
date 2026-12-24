@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nuprc-rig-disposition",
   "description": "All rigs that NUPRC lists for the month: active, on standby, stacked and moving. Vessels and barges are counted separately and are not included.",
-  "method": "This is NUPRC’s own total, and it equals the sum of the four counts in every month. It is not the number of rigs in the country, because stacked rigs come and go in the list. Use the active rigs to compare months.",
+  "method": "The total is NUPRC’s own, and equals the sum of the four counts in every month. It is not the number of rigs in the country, because stacked rigs come and go in the list. Use the active rigs to compare months.",
   "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 34 },
   "cadence": { "lookAfterDays": 90 },
   "observations": [

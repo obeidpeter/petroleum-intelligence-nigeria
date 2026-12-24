@@ -10,8 +10,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "nuprc-gas-production-status",
-  "description": "The part of gross gas production that was neither utilised nor flared in the month. The table does not explain it.",
-  "method": "From NUPRC’s gas table for each year, kept to two decimals. It is shown in millions of cubic feet a day and not in billions, because the volumes are small. NUPRC may change the months it marks as provisional after a quarterly reconciliation. Some provisional months show zero or almost zero, which is not used as a figure. For six months of 2023 the gas utilised, the gas flared and the shrinkage come to slightly more than the production.",
+  "description": "The part of gross gas production that was neither utilised nor flared in the month. NUPRC’s gas table calls this part shrinkage and does not explain it.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. Shrinkage is shown in millions of cubic feet a day and not in billions, because the volumes are small. NUPRC may change the months it marks as provisional after a quarterly reconciliation. Some provisional months show zero or almost zero, which is not used as a figure. For six months of 2023 the gas utilised, the gas flared and the shrinkage come to slightly more than the production.",
   "partOf": "gas",
   "smallChange": 1000,
   "display": {

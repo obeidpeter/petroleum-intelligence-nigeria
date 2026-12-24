@@ -15,7 +15,7 @@
   "geography": "NG",
   "grain": "national",
   "source": "cbn-crude-oil-price",
-  "description": "Crude oil production in million barrels a day, without condensate, as the Central Bank of Nigeria publishes it. From January 2024 to October 2026 it is the figure of the regulator, NUPRC, rounded to two decimals, so it is no independent check of that figure.",
+  "description": "Crude oil production in million barrels a day, without condensate, as the Central Bank of Nigeria publishes it. From January 2024 to October 2026 the figures are those of the regulator, NUPRC, rounded to two decimals, so they are no independent check of NUPRC’s.",
   "method": "The figures are shown as printed. They were compared with the crude oil figures of NUPRC for January 2024 to October 2026, and with those of JODI for 2021. They are within 0.004 million barrels a day of JODI, except in November 2021, which is 0.045 lower for a reason that was not found. The years 2022 and 2023 were not compared. The series starts in January 2021, because the Central Bank counted more than crude oil before that. Its table does not say so, and its reports for November 2019 and April 2020 say that condensate and natural gas liquids were included.",
   "secondary": true,
   "display": { "unit": "mb/d", "divisor": 1, "digits": 2, "order": 12 },

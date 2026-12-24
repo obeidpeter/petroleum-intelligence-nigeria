@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
   "description": "Natural gas supplied on an average day of the month to users in Nigeria and to the plant that exports liquefied natural gas (LNG).",
-  "method": "It is a different measure from the domestic gas sales that NUPRC reports. NMDPRA says that gas exported by pipeline is not part of domestic supply. Each month has the figure of the newest fact sheet that prints it.",
+  "method": "Gas supply is a different measure from the domestic gas sales that NUPRC reports. NMDPRA says that gas exported by pipeline is not part of domestic supply. Each month has the figure of the newest fact sheet that prints it.",
   "display": { "unit": "Bscf/d", "divisor": 1, "digits": 3, "order": 60 },
   "cadence": { "lagDays": 24 },
   "observations": [

@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
   "description": "Natural gas delivered to power plants on an average day of the month.",
-  "method": "The three groups of users add up to much less than gas supply. Most of the difference is gas for the plant that exports LNG. The fact sheet for September 2026 was the first to list a plant that makes liquid fuels from gas as well, and it puts the rest down to shrinkage. Each fact sheet prints only its own month, so later corrections would not show.",
+  "method": "Power plants, commercial users and gas-based industries together add up to much less than gas supply. Most of the difference is gas for the plant that exports LNG. The fact sheet for September 2026 was the first to list a plant that makes liquid fuels from gas as well, and it puts the rest down to shrinkage. Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
   "display": { "unit": "Bscf/d", "divisor": 1, "digits": 3, "order": 61 },
   "cadence": { "lagDays": 24 },

@@ -218,6 +218,18 @@ test('the files of the publisher have their address and their checksum', async (
   }
 });
 
+test('what is counted, and how, begins with a subject and not with a word for one above', async () => {
+  for (const { id } of [...series, ...derived, ...tables]) {
+    const page = await site.open(`/catalogue/${id}`);
+    for (const paragraph of page.all('#method .flow > p'))
+      assert.doesNotMatch(
+        page.text(paragraph),
+        /^(It|Its|They|Their|These|Those|That|This (?!site|table|series))\b/,
+        id,
+      );
+  }
+});
+
 test('a table from two documents names both, each with the columns that it gives', async () => {
   const mixed = tables.filter(({ columns }) => columns.some((column) => column.releases));
   assert.ok(mixed.length);

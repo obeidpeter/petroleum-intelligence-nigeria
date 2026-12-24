@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
   "description": "The part of diesel supply that was imported by oil marketing companies, on an average day of the month.",
-  "method": "Zero means that the fact sheet reports no imports for the month. The November 2026 issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "method": "Zero means that the fact sheet reports no imports for the month. The fact sheet for November 2026 rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
   "partOf": "diesel-supply",
   "smallChange": 5,
   "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 47 },

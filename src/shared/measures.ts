@@ -68,7 +68,7 @@ const derivedMeasures: readonly Derived[] = [
     shortName: 'Condensate',
     aliases: ['condensate production', 'condensate only'],
     description:
-      'Condensate produced in Nigeria. This site works it out as oil and condensate minus crude oil. NUPRC’s table gives it in two parts, blended and unblended.',
+      'Condensate produced in Nigeria. This site works condensate out as oil and condensate minus crude oil. NUPRC’s table gives it in two parts, blended and unblended.',
     formula: { kind: 'difference', from: 'combined', minus: 'crude' },
   },
   {

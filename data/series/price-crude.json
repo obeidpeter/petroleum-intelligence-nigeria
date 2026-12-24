@@ -17,7 +17,7 @@
   "geography": "NG",
   "grain": "national",
   "source": "cbn-crude-oil-price",
-  "description": "The price of a barrel of Bonny Light, a Nigerian crude oil, in each month, as the Central Bank of Nigeria publishes it. It is not the price of Brent or of any other crude oil.",
+  "description": "The price of a barrel of Bonny Light, a Nigerian crude oil, in each month, as the Central Bank of Nigeria publishes it. The price of Bonny Light is not that of Brent or of any other crude oil.",
   "method": "The prices are shown exactly as the Central Bank prints them. It does not explain how it works out the price of a month. This site compares each price with the average of the Central Bank’s own daily prices, from December 2009 and where a month has enough of them. When the two are more than US$2 apart, a note on the month says so and gives the average. December 2022 is more than US$2 apart too, but there one daily price looks wrong and not the monthly one, so it has no note.",
   "display": { "unit": "US$/barrel", "divisor": 1, "digits": 2, "order": 80 },
   "cadence": { "lookAfterDays": 45 },

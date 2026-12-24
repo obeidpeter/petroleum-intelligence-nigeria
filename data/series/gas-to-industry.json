@@ -10,7 +10,7 @@
   "geography": "NG",
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
-  "description": "Natural gas delivered to what NMDPRA calls gas-based industries, on an average day of the month. The fact sheets do not list these industries.",
+  "description": "Natural gas delivered to what NMDPRA calls gas-based industries, on an average day of the month. The fact sheets do not list the industries in this group.",
   "method": "Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
   "display": { "unit": "Bscf/d", "divisor": 1, "digits": 3, "order": 63 },
