@@ -4,7 +4,7 @@
   "aliases": ["NIPCO depot", "NIPCO Apapa depot", "NIPCO tank farm", "NIPCO white oil terminal"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Dockyard Road, Apapa, Lagos",
+  "geography": "Dockyard Road, Apapa, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

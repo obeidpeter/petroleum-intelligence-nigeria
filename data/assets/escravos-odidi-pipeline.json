@@ -4,7 +4,7 @@
   "aliases": ["EOP", "Escravos-Odidi pipeline", "Escravos Odidi pipeline"],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Escravos to Odidi, Delta",
+  "geography": "Escravos to Odidi, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "corridor",

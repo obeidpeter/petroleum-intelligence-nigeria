@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ogorode, Sapele, Delta",
+  "geography": "Ogorode, Sapele, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "site",

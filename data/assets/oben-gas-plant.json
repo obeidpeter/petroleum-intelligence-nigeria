@@ -4,7 +4,7 @@
   "aliases": ["Oben", "Oben gas processing plant", "Seplat Oben"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Oben, Edo",
+  "geography": "Oben, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",

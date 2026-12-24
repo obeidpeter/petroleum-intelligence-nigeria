@@ -4,7 +4,7 @@
   "aliases": ["AHL", "AHL plant", "AHL gas plant", "AHL Gas Processing Plant"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Kwale area, Delta",
+  "geography": "Kwale area, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

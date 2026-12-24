@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ughelli, Delta",
+  "geography": "Ughelli, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

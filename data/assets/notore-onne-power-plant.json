@@ -4,7 +4,7 @@
   "aliases": ["Notore power plant", "Onne power plant", "Notore Power and Infrastructure"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Onne, Rivers",
+  "geography": "Onne, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

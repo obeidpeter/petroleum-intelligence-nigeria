@@ -4,7 +4,7 @@
   "aliases": ["OK LNG", "OKLNG", "Olokola", "Olokola liquefied natural gas project"],
   "layer": "lng",
   "sector": "Midstream",
-  "geography": "Border of Ogun and Ondo",
+  "geography": "On the border of Ogun State and Ondo State",
   "states": ["ogun", "ondo"],
   "offshore": false,
   "precision": "region",

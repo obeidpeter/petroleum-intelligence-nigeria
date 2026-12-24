@@ -4,7 +4,7 @@
   "aliases": ["Ovade-Ogharefe", "Ovade Ogharefe", "Ogharefe gas plant", "Pan Ocean gas plant"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Ogharefe, Delta",
+  "geography": "Ogharefe, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

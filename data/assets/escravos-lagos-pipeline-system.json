@@ -10,7 +10,7 @@
   ],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Delta to Lagos",
+  "geography": "Delta State to Lagos State",
   "states": ["delta", "ondo", "ogun", "lagos"],
   "offshore": false,
   "precision": "corridor",

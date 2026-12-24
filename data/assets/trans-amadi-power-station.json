@@ -4,7 +4,7 @@
   "aliases": ["Trans Amadi power plant", "Trans-Amadi", "Trans Amadi", "FIPL Trans-Amadi"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Trans-Amadi, Port Harcourt, Rivers",
+  "geography": "Trans-Amadi, Port Harcourt, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

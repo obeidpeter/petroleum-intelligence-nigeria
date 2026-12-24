@@ -4,7 +4,7 @@
   "aliases": ["Okono oil terminal", "Okono FPSO", "FPSO Mystras"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Eastern Niger Delta, offshore",
+  "geography": "Offshore, in shallow water off the eastern Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "locality",

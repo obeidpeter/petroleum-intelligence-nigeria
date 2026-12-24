@@ -4,7 +4,7 @@
   "aliases": ["Oyo oil field", "Oyo offshore field", "Oyo deepwater field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -34,6 +34,10 @@
       "supports": "Oyo among the deepwater fields that produced in 2025",
       "date": "2025-12-31",
       "locator": "Table 2"
+    },
+    {
+      "source": "woodmac-oml-120",
+      "supports": "OML 120, a deepwater block in the western Niger Delta"
     }
   ],
   "related": ["tamara-tokoni-oyo"],

@@ -9,7 +9,7 @@
   ],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Akwa Ibom and Cross River",
+  "geography": "Akwa Ibom State and Cross River State",
   "states": ["akwa-ibom", "cross-river"],
   "offshore": false,
   "precision": "corridor",

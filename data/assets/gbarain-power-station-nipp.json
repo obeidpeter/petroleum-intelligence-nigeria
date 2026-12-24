@@ -4,7 +4,7 @@
   "aliases": ["Gbarain", "Gbarain power plant", "Gbarain NIPP", "Gbarain Generation Company"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Gbarain, near Yenagoa, Bayelsa",
+  "geography": "Gbarain, near Yenagoa, Bayelsa State",
   "states": ["bayelsa"],
   "offshore": false,
   "precision": "locality",

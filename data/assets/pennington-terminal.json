@@ -4,11 +4,11 @@
   "aliases": ["Pennington terminal", "Pennington"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Western Niger Delta, offshore, off Bayelsa",
+  "geography": "Offshore, in shallow water off Bayelsa State",
   "states": [],
   "offshore": true,
   "precision": "locality",
-  "precisionNote": "Placed at the Pennington terminal in open data, a point rounded to about 2 km. The terminal itself is not surveyed.",
+  "precisionNote": "Placed at the Pennington terminal in open data, a point rounded to about 2 km. The nearest coast is that of Bayelsa. The terminal itself is not surveyed.",
   "location": {
     "source": "wikidata",
     "method": "open-data-point"

@@ -4,7 +4,7 @@
   "aliases": ["Yoho", "Yoho oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -27,6 +27,10 @@
     {
       "source": "nnpc-floating-lng",
       "supports": "The field in OML 104, its operator, and its gas for the floating LNG project"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "The field in OML 104, in shallow water south of Akwa Ibom State"
     },
     {
       "source": "nuprc-annual-report-2025",

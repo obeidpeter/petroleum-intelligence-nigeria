@@ -4,7 +4,7 @@
   "aliases": ["Train 7", "NLNG Train Seven", "Bonny Train 7"],
   "layer": "lng",
   "sector": "Midstream",
-  "geography": "Bonny Island, Rivers",
+  "geography": "Bonny Island, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

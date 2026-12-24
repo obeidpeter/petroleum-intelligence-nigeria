@@ -4,7 +4,7 @@
   "aliases": ["NCOET", "Nembe terminal", "Nembe export terminal", "Nembe FSO", "Galilean 7"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Offshore, near Brass",
+  "geography": "Offshore, off Brass, Bayelsa State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -31,6 +31,10 @@
     {
       "source": "gcaptain-nembe-fso",
       "supports": "The vessel Galilean 7 off the coast, anchored near the Brass terminal"
+    },
+    {
+      "source": "nairametrics-terminals-2023",
+      "supports": "The Brass terminal in Bayelsa State"
     },
     {
       "source": "nuprc-supply-forecast-2025-h1",

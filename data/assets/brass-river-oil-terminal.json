@@ -4,7 +4,7 @@
   "aliases": ["Brass terminal", "Brass oil terminal", "Brass export terminal"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Brass, Bayelsa",
+  "geography": "Brass, Bayelsa State",
   "states": ["bayelsa"],
   "offshore": false,
   "precision": "locality",

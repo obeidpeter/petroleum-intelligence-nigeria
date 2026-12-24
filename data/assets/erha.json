@@ -4,7 +4,7 @@
   "aliases": ["Erha", "Erha oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -35,6 +35,10 @@
       "supports": "A non-operated Shell interest in OML 133, including the Erha floating production vessel",
       "date": "2025-12-31",
       "locator": "Upstream, Nigeria, Offshore"
+    },
+    {
+      "source": "woodmac-oml-133",
+      "supports": "OML 133 in the western Niger Delta"
     }
   ],
   "related": ["erha-fpso"],

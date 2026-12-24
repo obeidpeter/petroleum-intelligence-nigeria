@@ -4,7 +4,7 @@
   "aliases": ["Gbaran Ubie", "Gbaran-Ubie", "Gbaran gas plant", "Gbarain gas plant"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Gbaran area, Bayelsa",
+  "geography": "Gbaran area, Bayelsa State",
   "states": ["bayelsa"],
   "offshore": false,
   "precision": "locality",

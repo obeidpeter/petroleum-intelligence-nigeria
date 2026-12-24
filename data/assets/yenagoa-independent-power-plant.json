@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Yenagoa, Bayelsa",
+  "geography": "Yenagoa, Bayelsa State",
   "states": ["bayelsa"],
   "offshore": false,
   "precision": "locality",

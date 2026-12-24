@@ -4,7 +4,7 @@
   "aliases": ["Alaoji", "Alaoji power plant", "Alaoji NIPP", "Alaoji Generation Company"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Alaoji, near Aba, Abia",
+  "geography": "Alaoji, near Aba, Abia State",
   "states": ["abia"],
   "offshore": false,
   "precision": "site",

@@ -1,0 +1,26 @@
+{
+  "id": "offshore-technology-ofon",
+  "title": "Ofon Field, Oil and Natural Gas Field",
+  "shortLabel": "Offshore Technology on Ofon",
+  "publisher": "GlobalData",
+  "publisherId": "globaldata",
+  "kind": "news",
+  "url": "https://www.offshore-technology.com/projects/ofon-field/",
+  "published": "17 June 2016",
+  "publishedOn": "2016-06-17",
+  "geography": "Offshore Nigeria",
+  "gaps": "A project profile from 2016. It gives the area in words, not coordinates.",
+  "checkedOn": "2026-12-24",
+  "terms": {
+    "policy": "link",
+    "status": "restricted",
+    "statement": "Reproduction of part or all of the contents of any of these pages is prohibited except to the extent permitted below.",
+    "termsUrl": "https://www.globaldata.com/terms-conditions/",
+    "attribution": "GlobalData",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-24"
+  }
+}

@@ -47,7 +47,10 @@ export default {
         <NamedThing
           id="search-results-place"
           name="Agbami field"
-          place={{ mark: agbami, text: 'Oil or gas field, Deep offshore Niger Delta. Operating' }}
+          place={{
+            mark: agbami,
+            text: 'Oil or gas field, Offshore, in deep water off the Niger Delta. Operating',
+          }}
           text="A deepwater field that produces condensate, operated by Star Deep Water Petroleum."
           pages={[
             { to: 'assets/agbami', label: 'The whole record' },
@@ -116,7 +119,7 @@ export default {
               name: 'Agbami field',
               to: 'assets/agbami',
               mark: agbami,
-              about: 'Oil or gas field, Deep offshore Niger Delta',
+              about: 'Oil or gas field, Offshore, in deep water off the Niger Delta',
               text: [
                 { text: 'A deepwater field that produces ', wanted: false },
                 { text: 'condensate', wanted: true },

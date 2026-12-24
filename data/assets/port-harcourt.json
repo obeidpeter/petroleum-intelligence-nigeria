@@ -4,7 +4,7 @@
   "aliases": ["PHRC", "Port Harcourt refinery", "Port Harcourt refineries"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Eleme, Rivers",
+  "geography": "Eleme, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "site",

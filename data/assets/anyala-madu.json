@@ -4,7 +4,7 @@
   "aliases": ["Anyala", "Madu", "Anyala-Madu", "Anyala field", "Madu field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, central Niger Delta",
+  "geography": "Offshore, in shallow water off Bayelsa State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -37,6 +37,10 @@
     {
       "source": "yinson-nigeria-contracts",
       "supports": "The floating production vessel Abigail-Joseph for both fields"
+    },
+    {
+      "source": "offshore-technology-anyala-madu",
+      "supports": "The fields in shallow water off Bayelsa State"
     }
   ],
   "related": ["fpso-abigail-joseph-anyala-madu"],

@@ -4,7 +4,7 @@
   "aliases": ["Otakikpo", "Otakpipo", "Otakikpo marginal field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Andoni area, Rivers",
+  "geography": "Andoni area, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

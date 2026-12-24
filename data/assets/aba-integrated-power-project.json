@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Osisioma, Aba, Abia",
+  "geography": "Osisioma, Aba, Abia State",
   "states": ["abia"],
   "offshore": false,
   "precision": "locality",

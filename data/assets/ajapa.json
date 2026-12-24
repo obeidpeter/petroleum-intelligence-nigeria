@@ -4,7 +4,7 @@
   "aliases": ["Ajapa", "Ajapa marginal field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, western Niger Delta",
+  "geography": "Offshore, in shallow water off Delta State",
   "states": [],
   "offshore": true,
   "precision": "locality",
@@ -36,6 +36,10 @@
       "supports": "The field and its operator",
       "date": "2024-12-29",
       "locator": "Production forecast table, item 30"
+    },
+    {
+      "source": "woodmac-pml-6",
+      "supports": "The field in shallow water near the mouth of the Forcados River"
     },
     {
       "source": "nowri-ogim-subset",

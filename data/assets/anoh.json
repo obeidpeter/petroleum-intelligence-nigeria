@@ -4,7 +4,7 @@
   "aliases": ["ANOH", "ANOH plant", "ANOH gas plant", "Assa North Ohaji South gas plant"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Ohaji/Egbema, Imo",
+  "geography": "Ohaji/Egbema, Imo State",
   "states": ["imo"],
   "offshore": false,
   "precision": "locality",

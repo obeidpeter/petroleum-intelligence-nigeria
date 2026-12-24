@@ -4,7 +4,7 @@
   "aliases": ["Obite", "Obite plant", "Obite gas facilities"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Obite, Rivers",
+  "geography": "Obite, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

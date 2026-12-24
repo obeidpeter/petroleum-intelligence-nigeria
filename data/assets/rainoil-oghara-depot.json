@@ -4,7 +4,7 @@
   "aliases": ["Rainoil Oghara", "Rainoil Oghareki depot", "Rainoil Delta depot"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Oghareki, near Oghara, Delta",
+  "geography": "Oghareki, near Oghara, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

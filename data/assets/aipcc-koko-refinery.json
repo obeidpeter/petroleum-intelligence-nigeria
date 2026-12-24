@@ -4,7 +4,7 @@
   "aliases": ["Koko refinery", "AIPCC Koko"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Koko, Delta",
+  "geography": "Koko, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

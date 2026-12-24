@@ -4,7 +4,7 @@
   "aliases": ["Erha terminal", "Erha oil terminal", "Erha floating production vessel"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore, western Niger Delta",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",

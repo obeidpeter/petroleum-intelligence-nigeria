@@ -4,7 +4,7 @@
   "aliases": ["Afam VI", "Afam 6", "Afam VI power plant"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Afam, Rivers",
+  "geography": "Afam, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

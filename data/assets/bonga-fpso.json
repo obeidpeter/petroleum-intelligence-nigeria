@@ -4,7 +4,7 @@
   "aliases": ["Bonga terminal", "Bonga floating production vessel", "Bonga oil terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",

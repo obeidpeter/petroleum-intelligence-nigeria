@@ -4,7 +4,7 @@
   "aliases": ["Ebok oil terminal", "Ebok export terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Shallow water, south-eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -36,6 +36,10 @@
       "source": "nuprc-concession-situation-report",
       "supports": "Oriental Energy Resources as operator of PML 16, Ebok",
       "locator": "Page 6, PML 16"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "OML 67, in shallow water south of Akwa Ibom State"
     }
   ],
   "related": ["ebok", "okwok-terminal"],

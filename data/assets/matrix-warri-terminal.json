@@ -10,7 +10,7 @@
   ],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Warri, Delta",
+  "geography": "Warri, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

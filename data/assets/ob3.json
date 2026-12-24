@@ -10,7 +10,7 @@
   ],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Rivers to Edo, through Delta",
+  "geography": "Rivers State to Edo State, through Delta State",
   "states": ["rivers", "delta", "edo"],
   "offshore": false,
   "precision": "corridor",

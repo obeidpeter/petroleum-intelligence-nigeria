@@ -4,7 +4,7 @@
   "aliases": ["AP LPG terminal", "Ardova LPG terminal", "Ardova LPG storage", "Ijora LPG terminal"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Ijora, Lagos",
+  "geography": "Ijora, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

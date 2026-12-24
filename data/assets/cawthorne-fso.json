@@ -4,7 +4,7 @@
   "aliases": ["Cawthorne terminal", "Cawthorne export terminal", "OML 18 terminal"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Offshore Bonny",
+  "geography": "Offshore, off Bonny, Rivers State",
   "states": [],
   "offshore": true,
   "precision": "region",

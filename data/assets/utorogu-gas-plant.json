@@ -4,7 +4,7 @@
   "aliases": ["Utorogu", "Utorogu NAG 1 and 2", "Utorogu NAG1&2", "Utorogu NAG"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Utorogu, Ughelli South, Delta",
+  "geography": "Utorogu, Ughelli South, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

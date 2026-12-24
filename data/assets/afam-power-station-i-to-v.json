@@ -12,7 +12,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Okoloma, Oyigbo, Rivers",
+  "geography": "Okoloma, Oyigbo, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

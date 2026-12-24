@@ -4,7 +4,7 @@
   "aliases": ["Okono", "Okpoho", "Okono field", "Okono-Okpoho", "Okono/Okpoho"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Offshore, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off the eastern Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -28,6 +28,10 @@
     {
       "source": "nnpc-nepl",
       "supports": "The fields, and NEPL as their operator"
+    },
+    {
+      "source": "woodmac-oml-119",
+      "supports": "The fields in OML 119, in the shallow water of the south-east"
     },
     {
       "source": "wikidata",

@@ -4,7 +4,7 @@
   "aliases": ["Egbema power plant", "Egbema NIPP", "Egbema Generation Company"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ohaji/Egbema, Imo",
+  "geography": "Ohaji/Egbema, Imo State",
   "states": ["imo"],
   "offshore": false,
   "precision": "locality",

@@ -4,7 +4,7 @@
   "aliases": ["Oso", "Oso gas plant", "Oso NGL plant", "Oso platform"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Offshore, south of Akwa Ibom",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "locality",

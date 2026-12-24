@@ -4,7 +4,7 @@
   "aliases": ["Ogbele", "Ogbele marginal field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Ogbele, Ahoada East, Rivers",
+  "geography": "Ogbele, Ahoada East, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

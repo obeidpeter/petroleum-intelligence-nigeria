@@ -4,7 +4,7 @@
   "aliases": ["Egbin", "Egbin power plant", "Egbin Thermal Power Station", "Egbin Power Plc"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ijede, Ikorodu, Lagos",
+  "geography": "Ijede, Ikorodu, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

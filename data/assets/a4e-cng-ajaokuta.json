@@ -4,7 +4,7 @@
   "aliases": ["A4E CNG", "A4E Energy", "Ajaokuta CNG"],
   "layer": "cng",
   "sector": "Downstream",
-  "geography": "Ajaokuta, Kogi",
+  "geography": "Ajaokuta, Kogi State",
   "states": ["kogi"],
   "offshore": false,
   "precision": "region",

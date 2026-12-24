@@ -9,7 +9,7 @@
   ],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Lekki Free Zone, Lagos",
+  "geography": "Lekki Free Zone, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

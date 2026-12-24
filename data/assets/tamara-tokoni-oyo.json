@@ -4,7 +4,7 @@
   "aliases": ["Tamara Tokoni", "FPSO Tamara Tokoni", "Oyo FPSO", "Oyo oil terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore, western Niger Delta",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",

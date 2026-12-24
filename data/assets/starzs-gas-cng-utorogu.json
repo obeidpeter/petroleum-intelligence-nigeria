@@ -4,7 +4,7 @@
   "aliases": ["Starzs Gas", "Starzs CNG", "Starzs CNG mother station", "Utorogu CNG"],
   "layer": "cng",
   "sector": "Downstream",
-  "geography": "Iwhrekan, Ughelli South, Delta",
+  "geography": "Iwhrekan, Ughelli South, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

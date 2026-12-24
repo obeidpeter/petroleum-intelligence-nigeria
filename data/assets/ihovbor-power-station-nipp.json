@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ihovbor, near Benin City, Edo",
+  "geography": "Ihovbor, near Benin City, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",

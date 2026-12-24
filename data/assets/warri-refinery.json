@@ -4,7 +4,7 @@
   "aliases": ["WRPC", "Warri refinery", "Warri Refining"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Warri area, Delta",
+  "geography": "Warri area, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "site",

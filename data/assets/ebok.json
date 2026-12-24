@@ -4,7 +4,7 @@
   "aliases": ["Ebok", "Ebok oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -27,6 +27,10 @@
     {
       "source": "oriental-ebok",
       "supports": "OML 67, offshore, and Oriental Energy Resources as operator"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "OML 67, in shallow water south of Akwa Ibom State"
     }
   ],
   "related": ["okwok", "ebok-terminal"],

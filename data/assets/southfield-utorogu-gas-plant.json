@@ -4,7 +4,7 @@
   "aliases": ["Southfield", "Southfield Petroleum gas plant", "SPL gas plant", "SPL Utorogu"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Iwhrekan, Ughelli South, Delta",
+  "geography": "Iwhrekan, Ughelli South, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

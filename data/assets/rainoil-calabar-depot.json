@@ -4,7 +4,7 @@
   "aliases": ["Rainoil Calabar", "Rainoil Calabar Free Trade Zone depot"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Calabar Free Trade Zone, Cross River",
+  "geography": "Calabar Free Trade Zone, Cross River State",
   "states": ["cross-river"],
   "offshore": false,
   "precision": "locality",

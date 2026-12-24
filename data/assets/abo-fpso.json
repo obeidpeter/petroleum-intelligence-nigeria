@@ -4,7 +4,7 @@
   "aliases": ["Abo terminal", "Abo oil terminal", "Abo floating production vessel"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Western Niger Delta, offshore",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",

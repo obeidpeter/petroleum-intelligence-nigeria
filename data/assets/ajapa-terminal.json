@@ -4,7 +4,7 @@
   "aliases": ["Ajapa oil terminal", "Ajapa Blend terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Western Niger Delta, offshore, off Delta",
+  "geography": "Offshore, in shallow water off Delta State",
   "states": [],
   "offshore": true,
   "precision": "locality",

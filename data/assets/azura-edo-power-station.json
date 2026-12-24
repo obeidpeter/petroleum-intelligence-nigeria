@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ihovbor, Edo",
+  "geography": "Ihovbor, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",

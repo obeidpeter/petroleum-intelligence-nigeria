@@ -4,7 +4,7 @@
   "aliases": ["Eterna depot", "Eterna Ibafon", "Eterna Apapa depot", "Eterna tank farm"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Ibru jetty, Ibafon, Lagos",
+  "geography": "Ibru jetty, Ibafon, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

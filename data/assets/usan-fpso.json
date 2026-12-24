@@ -4,7 +4,7 @@
   "aliases": ["Usan terminal", "Usan oil terminal", "Usan floating production vessel"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore, eastern Niger Delta",
+  "geography": "Offshore, in deep water off the eastern Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",

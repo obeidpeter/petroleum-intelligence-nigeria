@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Odukpani, near Calabar, Cross River",
+  "geography": "Odukpani, near Calabar, Cross River State",
   "states": ["cross-river"],
   "offshore": false,
   "precision": "locality",

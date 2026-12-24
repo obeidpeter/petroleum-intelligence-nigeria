@@ -10,7 +10,7 @@
   ],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Kogi to Kano, through the FCT area and Kaduna",
+  "geography": "Kogi State to Kano State, through the Federal Capital Territory (FCT) and Kaduna State",
   "states": ["kogi", "fct", "kaduna", "kano"],
   "offshore": false,
   "precision": "corridor",

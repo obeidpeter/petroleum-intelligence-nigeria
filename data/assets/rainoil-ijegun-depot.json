@@ -9,7 +9,7 @@
   ],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Ijegun-Egba, Lagos",
+  "geography": "Ijegun-Egba, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",
