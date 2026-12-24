@@ -14,6 +14,15 @@
   align-self: start;
   max-width: var(--measure);
 }
+/* short names of boxes share a line, so that a phone shows the answer sooner */
+.business-choice fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s5);
+}
+.business-choice fieldset > .field-hint {
+  flex-basis: 100%;
+}
 
 /* the answer in short: a sentence, then three facts */
 .business-answer {

@@ -56,6 +56,13 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
   const plan = planOf(route, site.fees, picked);
   const number = new Map(plan.steps.map(({ permit }, index) => [permit.id, index + 1]));
   const show = (line: Line): CostLine => toCostLine(site, line, number);
+  /** The price of a renewal is told in the note of the fee, or else in the text of its step. */
+  const showRenewed = (line: Line): CostLine => {
+    const place = plan.steps.find(({ lines }) => lines.some(({ id }) => id === line.id));
+    return line.note || !place
+      ? show(line)
+      : show({ ...line, step: place.permit.id, isOfStep: true });
+  };
   // This one stands beside the map.
   const onPlaces = ({ id }: Route['steps'][number]) => id === 'intelligence';
   const { later } = plan;
@@ -83,7 +90,7 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
       yearly: later.yearly.map(show),
       totals: later.totals,
       optional: later.optional.map(show),
-      otherFee: later.otherFee.map(show),
+      otherFee: later.otherFee.map(showRenewed),
       open: later.open.map(show),
     },
     validity: plan.main.flatMap(({ id, title, validity }) =>

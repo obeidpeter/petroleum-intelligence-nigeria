@@ -94,6 +94,25 @@ test('every fee stands at one step, or among the fees that no step explains', ()
   });
 });
 
+/** A record without some of its optional fields. */
+const without = <Of extends object>(record: Of, ...names: string[]): Of =>
+  Object.fromEntries(Object.entries(record).filter(([name]) => !names.includes(name))) as Of;
+
+test('a fee that no step explains is named apart, and stays in the sum', () => {
+  for (const route of routes) {
+    const withoutSteps: Route = {
+      ...route,
+      costs: route.costs.map((cost) => without(cost, 'step')),
+      permits: route.permits.map((permit) => without(permit, 'fee', 'fees')),
+    };
+    const { law, optional, lawTotals, unplaced, steps } = planOf(withoutSteps, fees);
+    const paid = [...law, ...optional.filter((line) => line.fees.length)];
+    assert.deepEqual(unplaced.map(({ id }) => id).sort(), paid.map(({ id }) => id).sort());
+    assert.ok(steps.every(({ lines }) => !lines.length));
+    assert.deepEqual(lawTotals, addUp(law));
+  }
+});
+
 test('an amount is the one in the fee table, and a missing one says so', () => {
   forEveryPlan(({ law, optional, quotes }, route, where) => {
     for (const line of [...law, ...optional].filter((item) => item.fees.length)) {

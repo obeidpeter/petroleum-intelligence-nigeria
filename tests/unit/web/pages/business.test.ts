@@ -177,6 +177,10 @@ test('of every fee the page says whether it comes back every year', async () => 
     const shown = visibleText(page, '#later-years');
     for (const { label } of [...later.yearly, ...later.otherFee, ...later.optional, ...later.open])
       assert.ok(shown.includes(letters(label)), `${address} ${label}`);
+    // Whoever pays another price later reads where it is told.
+    for (const { note } of later.otherFee)
+      if (note) assert.ok(shown.includes(letters(note)), address);
+      else assert.match(page.text('#later-years'), /See step \d+\./, address);
     const asks = page.all('#later-years .business-open li').length;
     assert.equal(asks, later.open.length, address);
     if (asks) assert.match(shown, /Askwhetherthesecomebackeveryyear/);
