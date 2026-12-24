@@ -1,7 +1,7 @@
 {
   "id": "trans-amadi-power-station",
   "name": "Trans-Amadi Power Station",
-  "aliases": ["Trans Amadi power plant", "Trans-Amadi", "Trans Amadi", "FIPL Trans-Amadi"],
+  "aliases": ["Trans Amadi power plant", "Trans-Amadi", "FIPL Trans-Amadi"],
   "layer": "power",
   "sector": "Power",
   "geography": "Trans-Amadi, Port Harcourt, Rivers State",

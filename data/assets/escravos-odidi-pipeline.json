@@ -1,7 +1,7 @@
 {
   "id": "escravos-odidi-pipeline",
   "name": "Escravos–Odidi pipeline",
-  "aliases": ["EOP", "Escravos-Odidi pipeline", "Escravos Odidi pipeline"],
+  "aliases": ["EOP"],
   "layer": "pipeline",
   "sector": "Midstream",
   "geography": "Escravos to Odidi, Delta State",

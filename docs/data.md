@@ -89,7 +89,7 @@ A balance names a `total`, its `parts`, and a `tolerance`: `absolute` in the uni
 
 Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then.
 
-## Place of a map record
+## Place and names of a map record
 
 `geography` says in words where a facility is. The pages show it under the name, and the page of a state finds what lies off its coast by the name of the state in it.
 
@@ -100,6 +100,8 @@ Every month with a figure for the total and for all parts is checked. An excepti
 | At sea     | “Offshore, in shallow water off” or “in deep water off” and the coast. “Offshore, off” when no source gives the depth | “Offshore, in shallow water off Bayelsa State”, “Offshore, off Bonny, Rivers State” |
 
 At sea the coast is the state or the town that a source names. When no source names one and open data puts the facility within about 30 km of the shore, it is the nearest state, and `precisionNote` says so. In all other cases it is the Niger Delta, or the part of it that a source names. The name of a state always has the word “State”, because Niger is also a country and Lagos and Kaduna are also cities.
+
+No alias repeats the name or another alias with other signs or capitals. The search and the assistant read “Trans-Amadi” and “Trans Amadi” alike.
 
 ## Sector of a map record
 

@@ -1,7 +1,7 @@
 {
   "id": "amenam-kpono",
   "name": "Amenam-Kpono field",
-  "aliases": ["Amenam", "Kpono", "Amenam/Kpono", "Amenam field"],
+  "aliases": ["Amenam", "Kpono", "Amenam field"],
   "layer": "field",
   "sector": "Upstream",
   "geography": "Offshore, in shallow water off Akwa Ibom State",

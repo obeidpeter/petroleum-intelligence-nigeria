@@ -1,14 +1,7 @@
 {
   "id": "umuseti-igbuku",
   "name": "Umuseti and Igbuku fields",
-  "aliases": [
-    "Umuseti",
-    "Umusati",
-    "Igbuku",
-    "Umuseti/Igbuku",
-    "Umusati/Igbuku",
-    "Umuseti marginal field"
-  ],
+  "aliases": ["Umuseti", "Umusati", "Igbuku", "Umusati/Igbuku", "Umuseti marginal field"],
   "layer": "field",
   "sector": "Upstream",
   "geography": "Ndokwa area, Delta State",

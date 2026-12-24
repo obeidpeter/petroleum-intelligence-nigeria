@@ -1,13 +1,7 @@
 {
   "id": "amukpe-escravos-crude-pipeline",
   "name": "Amukpe–Escravos pipeline",
-  "aliases": [
-    "AEP",
-    "AEPP",
-    "Amukpe-Escravos pipeline",
-    "Amukpe Escravos pipeline",
-    "Amukpe-Escravos crude pipeline"
-  ],
+  "aliases": ["AEP", "AEPP", "Amukpe-Escravos crude pipeline"],
   "layer": "pipeline",
   "sector": "Midstream",
   "geography": "Amukpe to Escravos, Delta State",

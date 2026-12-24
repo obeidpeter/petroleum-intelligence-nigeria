@@ -1,13 +1,7 @@
 {
   "id": "akk",
   "name": "Ajaokuta–Kaduna–Kano pipeline",
-  "aliases": [
-    "AKK",
-    "AKK pipeline",
-    "AKK gas pipeline",
-    "Ajaokuta-Kaduna-Kano pipeline",
-    "Ajaokuta-Kaduna-Kano"
-  ],
+  "aliases": ["AKK", "AKK pipeline", "AKK gas pipeline", "Ajaokuta-Kaduna-Kano"],
   "layer": "pipeline",
   "sector": "Midstream",
   "geography": "Kogi State to Kano State, through the Federal Capital Territory (FCT) and Kaduna State",

@@ -1,7 +1,7 @@
 {
   "id": "okoro",
   "name": "Okoro field",
-  "aliases": ["Okoro", "Okoro oil field", "Okoro and Setu", "Okoro/Setu"],
+  "aliases": ["Okoro", "Okoro oil field", "Okoro and Setu"],
   "layer": "field",
   "sector": "Upstream",
   "geography": "Offshore, in shallow water off Akwa Ibom State",

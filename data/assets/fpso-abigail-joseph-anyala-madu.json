@@ -1,13 +1,7 @@
 {
   "id": "fpso-abigail-joseph-anyala-madu",
   "name": "FPSO Abigail-Joseph (Anyala and Madu)",
-  "aliases": [
-    "FPSO Abigail-Joseph",
-    "FPSO Abigail Joseph",
-    "Abigail-Joseph",
-    "Abigail Joseph",
-    "CJ Blend terminal"
-  ],
+  "aliases": ["FPSO Abigail-Joseph", "Abigail-Joseph", "CJ Blend terminal"],
   "layer": "terminal",
   "sector": "Upstream",
   "geography": "Offshore, in shallow water off Bayelsa State",

@@ -1,12 +1,7 @@
 {
   "id": "odidi-warri-expansion-pipeline",
   "name": "Odidi–Warri expansion pipeline",
-  "aliases": [
-    "OWEP",
-    "Odidi-Warri expansion pipeline",
-    "Odidi Warri Expansion Pipeline",
-    "Odidi-Warri pipeline"
-  ],
+  "aliases": ["OWEP", "Odidi-Warri pipeline"],
   "layer": "pipeline",
   "sector": "Midstream",
   "geography": "Odidi to Warri, Delta State",

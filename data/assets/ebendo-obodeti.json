@@ -1,14 +1,7 @@
 {
   "id": "ebendo-obodeti",
   "name": "Ebendo-Obodeti field",
-  "aliases": [
-    "Ebendo",
-    "Obodeti",
-    "Ebendo/Obodeti",
-    "Obodugwa",
-    "Obodugwa/Obodeti",
-    "Ebendo marginal field"
-  ],
+  "aliases": ["Ebendo", "Obodeti", "Obodugwa", "Obodugwa/Obodeti", "Ebendo marginal field"],
   "layer": "field",
   "sector": "Upstream",
   "geography": "Ndokwa West area, Delta State",

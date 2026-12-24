@@ -1,7 +1,7 @@
 {
   "id": "ovade-ogharefe-gas-plant",
   "name": "Ovade-Ogharefe gas plant",
-  "aliases": ["Ovade-Ogharefe", "Ovade Ogharefe", "Ogharefe gas plant", "Pan Ocean gas plant"],
+  "aliases": ["Ovade-Ogharefe", "Ogharefe gas plant", "Pan Ocean gas plant"],
   "layer": "processing",
   "sector": "Midstream",
   "geography": "Ogharefe, Delta State",

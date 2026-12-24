@@ -1,5 +1,5 @@
-// How the records of the map write their place. The page of a state finds what lies off its coast
-// by the name of the state in this text.
+// How the records of the map write their names and their place. The page of a state finds what lies
+// off its coast by the name of the state in that text.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -34,4 +34,16 @@ test('a place is in a state or off it, and never in a bare name', () => {
       const bare = new RegExp(`\\b(off|and|through) ${name}(?! State)\\b|${name}$`);
       assert.doesNotMatch(geography.replace('Niger Delta', 'delta'), bare, `${id}: ${geography}`);
     }
+});
+
+test('no name of a facility stands twice with other signs or capitals', () => {
+  for (const { id, name, aliases } of assets) {
+    const plain = [name, ...aliases].map((text) =>
+      text
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim(),
+    );
+    assert.equal(new Set(plain).size, plain.length, `${id}: ${aliases.join(', ')}`);
+  }
 });
