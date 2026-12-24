@@ -23,6 +23,7 @@ function start() {
     end: (outcome: Outcome) => Promise<void>;
   }[] = [];
   const heard: Turn[] = [];
+  let slow = 0;
   const talk = new Talk({
     today,
     send: (question, signal, slow) =>
@@ -38,11 +39,12 @@ function start() {
         });
       }),
     onChange: () => undefined,
+    onSlow: () => (slow += 1),
     onOutcome: (turn) => heard.push(turn),
   });
   const request = (index: number) => requests[index] ?? assert.fail(`no request ${index}`);
   const titles = () => talk.turns.map((turn) => turn.answer?.title);
-  return { talk, requests, request, heard, titles };
+  return { talk, requests, request, heard, titles, slow: () => slow };
 }
 
 test('each answer stands under its own question, also when the second comes first', async () => {
@@ -80,10 +82,10 @@ test('a question that is sent twice while it waits is asked once', async () => {
 });
 
 test('a question that failed is kept, and trying again uses the same place', async () => {
-  const { talk, request, heard, titles } = start();
+  const { talk, request, heard, titles, slow } = start();
   const { id = -1 } = talk.ask('one') ?? {};
   request(0).slow();
-  assert.equal(talk.turns[0]?.isSlow, true);
+  assert.deepEqual([talk.turns[0]?.isSlow, slow()], [true, 1]);
   await request(0).end({ problem: 'offline' });
   const [failed] = talk.turns;
   assert.deepEqual(failed?.failure, { problem: 'offline' });
@@ -151,6 +153,30 @@ test('what is kept comes back in its order, and a question without an answer say
   after.talk.ask('three');
   const ids = after.talk.turns.map(({ id }) => id);
   assert.equal(new Set(ids).size, 3);
+});
+
+test('what went wrong is kept with its question, and is not news on the next visit', async () => {
+  const before = start();
+  before.talk.ask('one', { cameWithLink: true });
+  await before.request(0).end({ reason: 'Not read' });
+  before.talk.ask('two');
+  await before.request(1).end({ problem: 'offline' });
+  const after = start();
+  after.talk.restore(JSON.parse(JSON.stringify(before.talk.kept())) as Turn[]);
+  assert.deepEqual(
+    after.talk.turns.map(({ failure, isKept, cameWithLink }) => [failure, isKept, cameWithLink]),
+    [
+      [{ reason: 'Not read' }, true, true],
+      [{ problem: 'offline' }, true, undefined],
+    ],
+  );
+  // Another try is news again.
+  after.talk.retry(after.talk.turns[1]?.id ?? -1);
+  await after.request(0).end({ problem: 'late' });
+  assert.deepEqual(
+    [after.talk.turns[1]?.failure, after.talk.turns[1]?.isKept],
+    [{ problem: 'late' }, false],
+  );
 });
 
 test('clearing ends every request and leaves nothing', async () => {

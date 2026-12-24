@@ -1,29 +1,35 @@
 import type { TargetedSubmitEvent } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import {
-  askAddress,
-  longestQuestion,
-  questionIn,
-  tooLongQuestion,
-} from '../../../shared/asking.ts';
+import { askAddress, cleanQuestion, problemWith, questionIn } from '../../../shared/asking.ts';
 import { formatDate } from '../../../shared/format.ts';
 import { linkAddress } from '../../../shared/links.ts';
 import { Answer, Turn as Frame } from '../../components/answer/answer.tsx';
 import { Questions } from '../../components/answer/blocks.tsx';
 import { ChangeForm } from '../../components/answer/change.tsx';
+import { tellAnswer } from '../../components/answer/citation.ts';
 import type { ReadAnswer } from '../../components/answer/read.ts';
 import { Button, TextButton } from '../../components/button/button.tsx';
 import { TextField } from '../../components/field/field.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
+import { JumpLink } from '../../components/link/site-link.tsx';
 import { Failed, Waiting } from '../../components/message/message.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { showAddress } from '../../lib/shown-address.ts';
 import type { Example } from './examples.ts';
 import { keep, kept } from './keep.ts';
-import { changeReading, fieldsOf, questionOf, readingIn, readingOf } from './reading.ts';
+import { problems } from './problems.ts';
+import {
+  changeReading,
+  describeFit,
+  fieldsOf,
+  fitReading,
+  questionOf,
+  readingIn,
+  readingOf,
+} from './reading.ts';
 import type { Choice, Reading } from './reading.ts';
 import { send } from './send.ts';
-import { Talk, type Outcome, type Problem, type Turn } from './talk.ts';
+import { Talk, type Failure, type Turn } from './talk.ts';
 
 export interface ConversationProps {
   /** YYYY-MM-DD, in Lagos. */
@@ -43,6 +49,8 @@ export interface ConversationProps {
 
 const fieldId = 'question';
 const field = () => document.querySelector<HTMLInputElement>(`#${fieldId}`);
+const waiting = 'Looking in the records';
+const waitingLong = 'This takes longer than usual. The question is still on its way.';
 const turnId = (turn: Pick<Turn, 'id'>) => `question-${turn.id}`;
 
 /** The whole page: the questions of this visit with their answers, and the field for the next one. */
@@ -53,8 +61,7 @@ export default function Conversation({ today, examples, choices, asked }: Conver
   );
   const [typed, setTyped] = useState(asked?.question ?? '');
   const [problem, setProblem] = useState(asked?.problem);
-  /** For screen readers, when the focus does not move to an answer. */
-  const [said, setSaid] = useState('');
+  const [said, say] = useSpoken();
   const talk = useRef<Talk | undefined>(undefined);
   /** The question whose answer gets the focus: the newest that the reader has sent. */
   const wanted = useRef<number | undefined>(undefined);
@@ -75,14 +82,20 @@ export default function Conversation({ today, examples, choices, asked }: Conver
         setTurns(own.turns);
         keep(own.kept(), scrollY);
       },
+      onSlow: () => say(waitingLong),
       onOutcome: (turn) => {
         if (turn.failure) return giveBack(turn);
         showAddress(askAddress(turn.question), []);
         const isWanted = wanted.current === turn.id;
         if (isWanted) wanted.current = undefined;
         // Whoever types the next question already, or reads elsewhere, must not lose the place.
-        if (isWanted && isIdle()) after.current = () => goTo(turn);
-        else setSaid(`Answer: ${turn.answer?.title ?? ''}`);
+        if (isWanted && isIdle()) {
+          say('');
+          after.current = () => goTo(turn);
+        } else {
+          const moved = turn.reading ? describeFit(turn.reading, choices) : '';
+          say(`Answer: ${turn.answer ? tellAnswer(turn.answer) : ''} ${moved}`.trim());
+        }
       },
     });
     talk.current = own;
@@ -106,68 +119,96 @@ export default function Conversation({ today, examples, choices, asked }: Conver
     } else {
       const last = own.turns.at(-1);
       if (question && question !== last?.question) {
-        const turn = own.ask(question);
+        if (isRefused(question)) return;
+        // The search box at the top of a page leads here with words that the reader has typed.
+        const cameWithLink = !document.referrer.startsWith(`${location.origin}/`);
+        const turn = own.ask(question, { cameWithLink });
         if (turn && before.length) after.current = () => scrollToTurn(turn);
       } else {
-        // The reader left while the last answer was on its way.
-        if (last && !last.answer) own.retry(last.id);
+        // The reader left while the last answer was on its way, or comes back with a connection.
+        if (last && !last.answer && !isRefusal(last.failure)) own.retry(last.id);
         if (isReturn()) after.current = () => scrollTo(0, y);
       }
     }
+  }, []);
 
+  useLayoutEffect(() => {
+    const own = talk.current;
+    if (!own) return;
     const follow = () => {
       const next = questionIn(location.hash);
-      if (next && next !== own.turns.at(-1)?.question) begin(next);
+      if (!next || next === own.turns.at(-1)?.question || isRefused(next)) return;
+      begin(next, { cameWithLink: true });
     };
     const leave = () => keep(own.kept(), scrollY);
     addEventListener('hashchange', follow);
     addEventListener('pagehide', leave);
+    addEventListener('beforeprint', openFolds);
+    addEventListener('afterprint', closeFolds);
     return () => {
       removeEventListener('hashchange', follow);
       removeEventListener('pagehide', leave);
+      removeEventListener('beforeprint', openFolds);
+      removeEventListener('afterprint', closeFolds);
       own.stop();
     };
   }, []);
 
+  /** Says at the field why a question is not asked. It is not sent, and nothing of it is kept. */
+  function isRefused(question: string): boolean {
+    const reason = problemWith(question);
+    setProblem(reason);
+    if (reason) {
+      say(reason);
+      showAddress(linkAddress('ask'), []);
+    }
+    return reason !== undefined;
+  }
+
   /** Asks a question that the reader has chosen or typed. */
-  function begin(question: string) {
-    const turn = talk.current?.ask(question);
+  function begin(question: string, more?: Pick<Turn, 'cameWithLink'>) {
+    const turn = talk.current?.ask(question, more);
     if (!turn) return;
     setProblem(undefined);
-    setSaid('');
+    say(waiting);
     wanted.current = turn.id;
     showAddress(askAddress(question), []);
     after.current = () => scrollToTurn(turn);
   }
 
   /** The question comes back into the field, unless the reader has begun another one. */
-  function giveBack({ question, answer }: Turn) {
-    if (!answer) setTyped((now) => now || question);
+  function giveBack(turn: Turn) {
+    say('');
+    if (!turn.answer) setTyped((now) => now || turn.question);
+    // The button that sent the question may be gone, and the focus with it.
+    if (document.activeElement && document.activeElement !== document.body) return;
+    after.current = () => (elementOf(turn, ' .answer-state button') ?? field())?.focus();
   }
 
   function submit(event: TargetedSubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const question = typed.trim().replace(/\s+/g, ' ');
-    const refused = !question
-      ? 'Type a question first.'
-      : question.length > longestQuestion
-        ? tooLongQuestion
-        : undefined;
+    const question = cleanQuestion(typed);
+    const refused = problemWith(question);
     setProblem(refused);
-    if (refused) return field()?.focus();
+    if (refused) {
+      // The field says it when it gets the focus. When it has the focus already, nothing would.
+      say(document.activeElement === field() ? refused : '');
+      return field()?.focus();
+    }
     setTyped('');
     begin(question);
   }
 
   function change(turn: Turn, reading: Reading) {
-    setSaid('');
-    talk.current?.change(turn.id, { question: questionOf(reading, choices), reading });
+    say(waiting);
+    const question = questionOf(fitReading(reading, choices), choices);
+    talk.current?.change(turn.id, { question, reading });
   }
 
   function clear() {
     talk.current?.clear();
     showAddress(linkAddress('ask'), []);
-    setSaid('The questions are gone.');
+    say('The questions are gone from this page.');
     after.current = () => field()?.focus();
   }
 
@@ -198,6 +239,7 @@ export default function Conversation({ today, examples, choices, asked }: Conver
             // The question went back into the field when it failed.
             setTyped((now) => (now === turn.question ? '' : now));
             wanted.current = turn.id;
+            say(waiting);
             talk.current?.retry(turn.id);
           }}
           onEdit={() => {
@@ -224,7 +266,7 @@ export default function Conversation({ today, examples, choices, asked }: Conver
           name="q"
           label={hasTurns ? 'Your next question' : 'Your question'}
           hideLabel
-          placeholder="Figure, place, permit or term"
+          placeholder={hasTurns ? 'Ask a full question' : 'Figure, place, permit or term'}
           value={typed}
           problem={problem}
           onType={(value) => {
@@ -236,12 +278,21 @@ export default function Conversation({ today, examples, choices, asked }: Conver
           Ask
         </Button>
       </form>
+      {!hasTurns && (
+        <p class="note quiet" data-without-script>
+          A link that holds a question needs JavaScript. Type the question here instead.
+        </p>
+      )}
       {hasTurns ? (
         <div class="ask-more">
           <Fold summary="Other questions you can ask">{examplesList}</Fold>
+          <p class="note quiet">
+            The assistant does not remember the question before, so name the figure or the place
+            again.
+          </p>
           <p class="note quiet" data-needs-script>
-            Your questions stay in this tab until you close it.{' '}
-            <TextButton onClick={clear}>Clear them now</TextButton>
+            This tab keeps your questions until you close it. The history of your browser lists them
+            too. <TextButton onClick={clear}>Clear them from this page</TextButton>
           </p>
         </div>
       ) : (
@@ -265,35 +316,45 @@ interface OneTurnProps {
 }
 
 function OneTurn({ turn, today, choices, onAsk, onChange, onRetry, onEdit }: OneTurnProps) {
-  const { question, answer, day, next, isWaiting, isSlow, failure } = turn;
+  const { question, answer, day, next, isWaiting, isSlow, isKept, failure, cameWithLink } = turn;
   const id = turnId(turn);
-  const failed = failure && <Failure failure={failure} hasAnswer={!!answer} onRetry={onRetry} />;
+  const state = isSlow ? waitingLong : waiting;
+  const origin = cameWithLink && (
+    <p class="note quiet">This question came with the link you opened.</p>
+  );
+  const failed = failure && (
+    <FailureNote failure={failure} hasAnswer={!!answer} isKept={!!isKept} onRetry={onRetry} />
+  );
   if (!answer)
     return (
       <Frame id={id} question={question}>
+        {origin}
         {isWaiting && (
           <div class="answer-state">
-            <Waiting height="line">
-              {isSlow
-                ? 'This takes longer than usual. The question is still on its way.'
-                : 'Looking in the records'}
+            <Waiting height="line" live={false}>
+              {state}
             </Waiting>
           </div>
         )}
         {failed}
       </Frame>
     );
-  const own = turn.reading ?? readingOf(answer.query, answer.coverage?.missing ?? [], choices);
-  const reading = next?.reading ?? own;
+  // What the reader has chosen may not exist for the measure. What the question named stands as it is.
+  const chosen = next?.reading ?? turn.reading;
+  const wish = chosen ?? readingOf(answer.query, answer.coverage?.missing ?? [], choices);
+  const shown = chosen ? fitReading(chosen, choices) : wish;
+  const moved = chosen && describeFit(chosen, choices);
   return (
     <Answer
       id={id}
       question={question}
       answer={answer}
       isBusy={isWaiting}
+      state={isWaiting ? state : undefined}
       onAsk={onAsk}
       note={
         <>
+          {origin}
           {day !== today && (
             <p class="note">
               This answer is from {formatDate(day)}.{' '}
@@ -303,13 +364,24 @@ function OneTurn({ turn, today, choices, onAsk, onChange, onRetry, onEdit }: One
           {failed}
         </>
       }
+      skip={
+        <p class="ask-skip">
+          <JumpLink to={fieldId} onFollow={() => field()?.focus()}>
+            To the field for the next question
+          </JumpLink>
+        </p>
+      }
       change={
-        reading ? (
-          <ChangeForm
-            id={id}
-            fields={fieldsOf(reading, choices)}
-            onPick={(name, value) => onChange(changeReading(reading, name, value, choices))}
-          />
+        wish && shown ? (
+          <>
+            <ChangeForm
+              id={id}
+              about={question}
+              fields={fieldsOf(shown, choices)}
+              onPick={(name, value) => onChange(changeReading(wish, name, value, choices))}
+            />
+            {moved && <p>{moved}</p>}
+          </>
         ) : (
           <p data-needs-script>
             <TextButton onClick={onEdit}>Change the question</TextButton>
@@ -320,32 +392,29 @@ function OneTurn({ turn, today, choices, onAsk, onChange, onRetry, onEdit }: One
   );
 }
 
-const problems: Readonly<Record<Problem, readonly [title: string, more: string]>> = {
-  offline: ['There is no connection to this site.', 'Your question is kept.'],
-  late: ['The answer did not come in time.', 'Your question is kept.'],
-  broken: ['This site could not answer just now.', 'Your question is kept.'],
-  unreadable: [
-    'The answer came in a form that this page cannot show.',
-    'The site may have changed since you opened the page. Your question is kept.',
-  ],
-  left: ['You left the page before the answer came.', 'Your question is kept.'],
-};
-
 interface FailureProps {
-  failure: Exclude<Outcome, { answer: ReadAnswer }>;
+  failure: Failure;
   /** True when an earlier answer is still there. */
   hasAnswer: boolean;
+  /** True when the reader has heard of it on an earlier visit. */
+  isKept: boolean;
   onRetry: () => void;
 }
 
-function Failure({ failure, hasAnswer, onRetry }: FailureProps) {
-  if ('reason' in failure) return <Failed title={failure.reason} />;
+function FailureNote({ failure, hasAnswer, isKept, onRetry }: FailureProps) {
+  if (isRefusal(failure))
+    return (
+      <div class="answer-state">
+        <Failed title={failure.reason} live={!isKept} />
+      </div>
+    );
   const [title, more] = problems[failure.problem];
   const isOld = failure.problem === 'unreadable';
   return (
     <div class="answer-state">
       <Failed
         title={title}
+        live={!isKept}
         retry={
           <Button onClick={isOld ? () => location.reload() : onRetry}>
             {isOld ? 'Load the page again' : 'Try again'}
@@ -356,6 +425,44 @@ function Failure({ failure, hasAnswer, onRetry }: FailureProps) {
       </Failed>
     </div>
   );
+}
+
+/** The site has said why it does not answer this question, so asking again changes nothing. */
+const isRefusal = (failure: Failure | undefined): failure is { reason: string } =>
+  failure !== undefined && 'reason' in failure;
+
+/**
+ * The line for screen readers, for whatever does not get the focus. It is empty for a moment before
+ * each text, so that the same words are read out again.
+ */
+function useSpoken(): readonly [said: string, say: (text: string) => void] {
+  const [said, setSaid] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  return [
+    said,
+    (text) => {
+      clearTimeout(timer.current);
+      setSaid('');
+      if (text) timer.current = setTimeout(() => setSaid(text), 50);
+    },
+  ];
+}
+
+// ---------- Paper ----------
+
+/** Paper shows what is closed on the screen. A style alone does it in new browsers only. */
+function openFolds() {
+  for (const fold of document.querySelectorAll<HTMLDetailsElement>('.answer-rest:not([open])')) {
+    fold.open = true;
+    fold.dataset['forPaper'] = '';
+  }
+}
+
+function closeFolds() {
+  for (const fold of document.querySelectorAll<HTMLDetailsElement>('[data-for-paper]')) {
+    fold.open = false;
+    delete fold.dataset['forPaper'];
+  }
 }
 
 // ---------- The place on the page ----------

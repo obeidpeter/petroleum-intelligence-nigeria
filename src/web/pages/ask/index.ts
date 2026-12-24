@@ -5,8 +5,8 @@
 // must see the field, that answers come from records and name their source, and what can be asked. On
 // a phone the keyboard takes half of the screen, so the field stands right below one short
 // paragraph, and the examples follow it. Once there is an answer, the question and the answer fill
-// that screen: how it was read, the working and the sources come below them.
-import { longestQuestion, tooLongQuestion } from '../../../shared/asking.ts';
+// that screen, with how it was read and the first source. The working comes below them.
+import { cleanQuestion, problemWith } from '../../../shared/asking.ts';
 import { readAnswer } from '../../components/answer/read.ts';
 import { entriesOf } from '../../lib/entries.ts';
 import type { PageModule, PageRequest } from '../../lib/page.ts';
@@ -14,7 +14,7 @@ import { toTitle } from '../../lib/text.ts';
 import { AskPage, type AskProps } from './ask.tsx';
 import { choicesOf } from './choices.ts';
 import { examplesOf } from './examples.ts';
-import { questionOf, readingIn } from './reading.ts';
+import { fitReading, questionOf, readingIn } from './reading.ts';
 
 function load({ site, today, form, ask }: PageRequest): AskProps {
   const choices = choicesOf(site);
@@ -22,12 +22,10 @@ function load({ site, today, form, ask }: PageRequest): AskProps {
   if (!form) return props;
   // The fields below an answer, or the question in words.
   const reading = readingIn(form, choices);
-  const question = reading ? questionOf(reading, choices) : (form.get('q') ?? '').trim();
-  const problem = !question
-    ? 'Type a question first.'
-    : question.length > longestQuestion
-      ? tooLongQuestion
-      : undefined;
+  const question = reading
+    ? questionOf(fitReading(reading, choices), choices)
+    : cleanQuestion(form.get('q') ?? '');
+  const problem = problemWith(question);
   if (problem) return { ...props, asked: { question, problem } };
   const answer = readAnswer(ask(question));
   return {
@@ -47,9 +45,12 @@ export default {
   nav: { order: 40, place: 'bar' },
   load,
   head: ({ asked }) => ({
+    // The browser keeps the title in its history. The question itself does not belong there.
     title: asked?.answer
-      ? toTitle(asked.question, ': answer')
-      : 'Ask a question about petroleum in Nigeria',
+      ? 'Answer to your question'
+      : asked?.problem
+        ? toTitle(asked.problem.replace(/\.$/, ''), ': ask about petroleum in Nigeria')
+        : 'Ask a question about petroleum in Nigeria',
     description:
       'Ask for a figure, a place, a permit, a fee, a term or a date in plain words. Answers come from the records on this site and name their source.',
   }),

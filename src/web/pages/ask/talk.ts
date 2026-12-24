@@ -18,6 +18,8 @@ export type Problem =
 /** What came back for a question. `reason` is what the site says about a question it refuses. */
 export type Outcome = { answer: ReadAnswer } | { problem: Problem } | { reason: string };
 
+export type Failure = Exclude<Outcome, { answer: ReadAnswer }>;
+
 /** A question with how it is read, when the reader chose that in the fields of an answer. */
 export interface Asked {
   question: string;
@@ -29,16 +31,23 @@ export interface Turn extends Asked {
   /** The day in Lagos on which it was answered. */
   day: string;
   answer?: ReadAnswer | undefined;
+  /** True for a question that stood in the address when the page was opened. */
+  cameWithLink?: boolean | undefined;
   /** Another question for the same place, whose answer is on its way or did not come. */
   next?: Asked | undefined;
   isWaiting?: boolean | undefined;
   /** True once the answer takes longer than usual. */
   isSlow?: boolean | undefined;
-  failure?: Exclude<Outcome, { answer: ReadAnswer }> | undefined;
+  failure?: Failure | undefined;
+  /** True for what the reader has seen on an earlier visit to the page, until it is asked again. */
+  isKept?: boolean | undefined;
 }
 
 /** What is kept while the reader is on another page. */
-export type KeptTurn = Pick<Turn, 'question' | 'reading' | 'day' | 'answer'>;
+export type KeptTurn = Pick<
+  Turn,
+  'question' | 'reading' | 'day' | 'answer' | 'cameWithLink' | 'failure'
+>;
 
 export type Send = (question: string, signal: AbortSignal, onSlow: () => void) => Promise<Outcome>;
 
@@ -48,6 +57,8 @@ interface Options {
   send: Send;
   /** After every change. */
   onChange: () => void;
+  /** Once an answer takes longer than usual. */
+  onSlow?: () => void;
   /** Once a request has ended. The reader has to hear about it. */
   onOutcome: (turn: Turn) => void;
 }
@@ -65,13 +76,11 @@ export class Talk {
 
   /** Puts turns in front that the reader has seen before. */
   restore(kept: readonly KeptTurn[]): void {
-    const turns = kept.map(({ question, reading, day, answer }) => ({
+    const turns = kept.map((turn) => ({
+      ...turn,
       id: ++this.#lastId,
-      question,
-      reading,
-      day,
-      answer,
-      ...(answer ? {} : { failure: { problem: 'left' as const } }),
+      isKept: true,
+      failure: turn.answer ? undefined : (turn.failure ?? { problem: 'left' as const }),
     }));
     this.#show([...turns, ...this.turns]);
   }
@@ -82,13 +91,13 @@ export class Talk {
   }
 
   /** Asks a question below the others. Pressing twice asks once. */
-  ask(question: string): Turn | undefined {
+  ask(question: string, more: Pick<Turn, 'cameWithLink'> = {}): Turn | undefined {
     const last = this.turns.at(-1);
     if (last?.question === question && !last.answer) {
       if (!last.isWaiting) this.#start(last.id, { question });
       return this.#find(last.id);
     }
-    const turn = { id: ++this.#lastId, question, day: this.#options.today };
+    const turn = { ...more, id: ++this.#lastId, question, day: this.#options.today };
     this.#show([...this.turns, turn]);
     this.#start(turn.id, { question });
     return this.#find(turn.id);
@@ -116,11 +125,14 @@ export class Talk {
   }
 
   kept(): KeptTurn[] {
-    return this.turns.map(({ question, reading, day, answer }) => ({
+    // An answer that could not be replaced is still one. Without an answer, the reason is kept.
+    return this.turns.map(({ question, reading, day, answer, cameWithLink, failure }) => ({
       question,
       reading,
       day,
       answer,
+      cameWithLink,
+      ...(answer ? {} : { failure }),
     }));
   }
 
@@ -141,11 +153,19 @@ export class Talk {
     this.#requests.get(id)?.abort();
     const request = new AbortController();
     this.#requests.set(id, request);
-    this.#update(id, { next: asked, isWaiting: true, isSlow: false, failure: undefined });
+    this.#update(id, {
+      next: asked,
+      isWaiting: true,
+      isSlow: false,
+      isKept: false,
+      failure: undefined,
+    });
     const isCurrent = () => this.#requests.get(id) === request;
     void this.#options
       .send(asked.question, request.signal, () => {
-        if (isCurrent()) this.#update(id, { isSlow: true });
+        if (!isCurrent()) return;
+        this.#update(id, { isSlow: true });
+        this.#options.onSlow?.();
       })
       .then((outcome) => {
         // A later choice for the same place has its own request.

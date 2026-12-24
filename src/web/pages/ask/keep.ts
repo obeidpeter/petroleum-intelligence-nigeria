@@ -1,7 +1,8 @@
 // Keeps the conversation while the reader looks at another page. It stays in the memory of this
 // tab, which nobody else can read, and is gone when the tab is closed.
 import { readAnswer } from '../../components/answer/read.ts';
-import type { KeptTurn } from './talk.ts';
+import { problems } from './problems.ts';
+import type { Failure, KeptTurn } from './talk.ts';
 
 const name = 'conversation';
 
@@ -31,10 +32,18 @@ export function kept(): Kept {
       const { question, day, reading } = turn;
       if (typeof question !== 'string' || typeof day !== 'string') return [];
       const answer = turn.answer && readAnswer(turn.answer);
-      return [{ question, day, reading, answer }];
+      const cameWithLink = turn.cameWithLink === true;
+      return [{ question, day, reading, answer, cameWithLink, failure: readFailure(turn.failure) }];
     });
     return { turns, y: typeof json.y === 'number' ? json.y : 0 };
   } catch {
     return { turns: [], y: 0 };
   }
+}
+
+function readFailure(failure: KeptTurn['failure']): Failure | undefined {
+  if (!failure) return undefined;
+  if ('reason' in failure)
+    return typeof failure.reason === 'string' ? { reason: failure.reason } : undefined;
+  return Object.hasOwn(problems, failure.problem) ? { problem: failure.problem } : undefined;
 }

@@ -3,9 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { AskResponse } from '../../../../src/assistant/contract.ts';
-import { longestQuestion } from '../../../../src/shared/asking.ts';
+import { longestQuestion, tooLongQuestion } from '../../../../src/shared/asking.ts';
 import { addMonths } from '../../../../src/shared/periods.ts';
 import { readAnswer } from '../../../../src/web/components/answer/read.ts';
+import { firstSentence } from '../../../../src/web/lib/text.ts';
 import { choicesOf } from '../../../../src/web/pages/ask/choices.ts';
 import {
   changeReading,
@@ -13,9 +14,9 @@ import {
   readingOf,
   type Reading,
 } from '../../../../src/web/pages/ask/reading.ts';
-import { openSite, origin, type Page } from '../site.ts';
+import { openSite, origin, Page } from '../site.ts';
 
-const { data, today, open, fetch } = await openSite();
+const { data, today, open, fetch, pages } = await openSite();
 const start = await open('/ask');
 const choices = choicesOf(data);
 
@@ -34,6 +35,16 @@ async function ask(question: string): Promise<AskResponse> {
   assert.equal(response.status, 200, question);
   return (await response.json()) as AskResponse;
 }
+/** The page with an answer that this test makes up. */
+const draw = (json: object) =>
+  new Page(
+    pages.drawIsland('ask/conversation', {
+      today,
+      examples: [],
+      choices,
+      asked: { question: 'What is it?', answer: readAnswer({ title: 'Title', ...json }) },
+    }),
+  );
 const offered = (page: Page) =>
   page.all('main button[name="q"]').map(({ attribs }) => attribs['value'] ?? '');
 
@@ -72,15 +83,88 @@ test('a form gives the complete page: question, answer, sources and the field fo
   for (const question of offered(start)) {
     const [page, response] = await Promise.all([send({ q: question }), ask(question)]);
     assert.ok(page.text('.answer h2').endsWith(question));
-    assert.equal(page.text('.answer-title'), response.title);
+    assert.ok(page.text('.answer [role="group"]').includes(response.title));
     const text = page.text('main');
     for (const { title } of response.citations) assert.ok(text.includes(title), title);
-    for (const block of response.blocks) assert.ok(text.includes(block.label), block.label);
+    // The name of a block may go when its text stands large below the title.
+    for (const block of response.blocks)
+      assert.ok(
+        text.includes(block.label) ||
+          (block.type === 'text' && text.includes(firstSentence(block.text))),
+        block.label,
+      );
     for (const { label } of response.links) assert.ok(text.includes(label), label);
     if (response.coverage) assert.ok(page.all('.answer-label').length);
     assert.equal(page.all('main input[name="q"]').length, 1);
     assert.equal(page.all('main button[data-copy], main [data-copy]').length > 0, true);
   }
+});
+
+test('no question stands in the title of the page, which the browser keeps', async () => {
+  const [question = ''] = offered(start);
+  assert.equal((await send({ q: question })).text('title'), 'Answer to your question');
+});
+
+test('answers about the law say that they are no advice, and figures do not', async () => {
+  const note = '.answer .legal-note a[href*="about-no-advice"]';
+  let count = 0;
+  for (const question of offered(start)) {
+    const { query } = await ask(question);
+    const isLaw = ['route', 'regulator', 'content'].includes(query.intent);
+    assert.equal((await send({ q: question })).all(note).length, isLaw ? 1 : 0, question);
+    count += Number(isLaw);
+  }
+  assert.ok(count > 0);
+});
+
+test('an address in an answer is a link only when it leads to this site or is https', () => {
+  const hrefs = {
+    '/explore?s=crude#table': true,
+    'https://a.example/b': true,
+    '//other.example': false,
+    '/\\other.example': false,
+    'javascript:alert(1)': false,
+    'data:text/html,x': false,
+    'http://a.example': false,
+    'https://regulator.example@other.example/': false,
+  };
+  const page = draw({
+    links: Object.keys(hrefs).map((href) => ({ label: `To ${href}`, href })),
+    blocks: [
+      {
+        type: 'list',
+        label: 'List',
+        items: Object.keys(hrefs).map((href) => ({ text: href, href })),
+      },
+    ],
+  });
+  const linked = page.all('.answer a').map(({ attribs }) => attribs['href']);
+  for (const [href, isLink] of Object.entries(hrefs)) {
+    assert.equal(linked.filter((address) => address === href).length, isLink ? 2 : 0, href);
+    assert.ok(page.text('.answer').includes(`To ${href}`), href);
+  }
+});
+
+test('an amount that does not exist is not called a missing figure', () => {
+  const table = (unit: string) =>
+    draw({
+      blocks: [
+        {
+          type: 'table',
+          label: 'Table',
+          columns: [
+            { label: 'For', kind: 'text' },
+            { label: 'Amount', kind: 'number', unit },
+          ],
+          rows: [
+            ['A', 5],
+            ['B', null],
+          ],
+        },
+      ],
+    }).text('.table-absent');
+  assert.match(table('naira'), /none stated/);
+  assert.equal(table('kb/d'), 'no figure');
 });
 
 /** Questions that no record answers, without any words of the assistant. */
@@ -131,8 +215,27 @@ test('an empty question and one that is too long are refused in the field, and k
     assert.equal(field.attribs['aria-invalid'], 'true');
     const problem = page.one(`#${field.attribs['aria-describedby'] ?? 'none'}`);
     assert.ok(page.text(problem).length > 10);
+    // Without a script the title is the first that a screen reader says.
+    assert.ok(page.text('title').startsWith(page.text(problem).slice(0, 20)));
     assert.equal(page.all('.answer').length, 0);
   }
+});
+
+test('a form that is far too long gets the same reason, and a way back to the field', async () => {
+  const response = await fetch('/ask', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'text/html' },
+    body: new URLSearchParams({ q: 'س'.repeat(1400) }).toString(),
+  });
+  assert.equal(response.status, 413);
+  const page = new Page(await response.text());
+  assert.ok(page.text('main').includes(tooLongQuestion));
+  assert.ok(page.one('main a[href="/ask"]'));
+});
+
+test('signs that nobody sees are taken out of a question that a form sends', async () => {
+  assert.ok((await send({ q: 'What is a barrel? \u202e' })).text('h2').endsWith('barrel?'));
+  assert.equal((await send({ q: '\u200b\u200b' })).all('.answer').length, 0);
 });
 
 test('markup in a question is text', async () => {
@@ -145,18 +248,20 @@ test('markup in a question is text', async () => {
 // ---------- Changing how a question was read ----------
 
 /** One reading of every form for a measure. */
-const readingsOf = ({ id, from, to }: (typeof choices)[number]): Reading[] => {
+const readingsOf = ({ id, from, to, hasTotal }: (typeof choices)[number]): Reading[] => {
   const start = addMonths(to, -5) < from ? from : addMonths(to, -5);
   return [
     { measure: id, month: to, against: '' },
     { measure: id, month: to, against: 'month' },
     { measure: id, month: to, against: 'year' },
-    ...(['each', 'mean', 'max', 'min'] as const).map((show) => ({
-      measure: id,
-      show,
-      from: start,
-      to,
-    })),
+    ...(['each', 'mean', 'max', 'min', ...(hasTotal ? (['sum'] as const) : [])] as const).map(
+      (show) => ({
+        measure: id,
+        show,
+        from: start,
+        to,
+      }),
+    ),
   ];
 };
 
@@ -181,6 +286,20 @@ test('the newest figure of every measure can be chosen and is answered', async (
     assert.ok(first);
     const question = questionOf(first, choices);
     assert.equal((await ask(question)).kind, 'answer', question);
+  }
+});
+
+test('a measure without a total has none for the assistant either', async () => {
+  const others = choices.filter(({ hasTotal }) => !hasTotal);
+  assert.ok(others.length > 0 && others.length < choices.length);
+  for (const { id, from, to } of others) {
+    const reading: Reading = { measure: id, show: 'sum', from, to };
+    const { query, kind } = await ask(questionOf(reading, choices));
+    assert.ok(kind !== 'answer' || query.operation !== 'sum', id);
+    // The form gives the average, and says why.
+    const page = await send(reading as Record<string, string>);
+    assert.equal(page.one('select[name="show"] option[selected]').attribs['value'], 'mean');
+    assert.match(page.text('.answer-reading'), /cannot be added up/);
   }
 });
 

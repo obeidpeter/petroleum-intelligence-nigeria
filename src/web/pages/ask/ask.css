@@ -26,16 +26,42 @@
 .ask-more > .note {
   margin-bottom: var(--s3);
 }
-.ask-more > .fold + .note {
+.ask-more > .fold ~ .note {
+  max-width: var(--measure);
   margin-block: var(--s4) 0;
 }
-/* On a low screen, such as a phone on its side, it would cover half of the answer. */
-@media (max-height: 30em) {
-  .ask-composer-stays {
+/* On a low screen, such as a phone on its side, it would cover half of the answer. While somebody
+   types it stays: the keyboard makes the window low, and the field must not move away below it. */
+@media (max-height: 24em) {
+  .ask-composer-stays:not(:focus-within) {
     position: static;
   }
 }
+/* The way from an answer to the field, for readers who press Tab. It takes no room. */
+.ask-skip {
+  position: relative;
+  height: 0;
+}
+.ask-skip > a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--paper);
+  forced-color-adjust: none;
+}
+.ask-skip > a:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media print {
+  .ask-skip,
   .ask-composer,
   .ask-more {
     display: none;
