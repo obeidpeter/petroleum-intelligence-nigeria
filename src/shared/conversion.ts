@@ -215,7 +215,9 @@ export function factorText(from: string, to: string): string | undefined {
   });
   const [one, factor] = [singular[a ?? ''], a && b ? convert(1, a, b) : undefined];
   if (a === b || !one || !b || factor === undefined) return undefined;
-  return `One ${one} is ${Number(factor.toPrecision(6))} ${b}.`;
+  const number = Number(factor.toPrecision(6)).toLocaleString('en', { maximumFractionDigits: 9 });
+  // The gallon of the United Kingdom is a fifth larger.
+  return `One ${one} is ${number} ${b === 'gallons' ? 'US gallons' : b}.`;
 }
 
 /** Why a figure cannot be converted, as a sentence. Undefined when it can. */

@@ -82,6 +82,9 @@ test('the factor between two units is said in words', () => {
     factorText('MMSCF', 'billion cubic metres'),
     'One cubic foot is 0.0283168 cubic metres.',
   );
+  assert.equal(factorText('litres', 'gallons'), 'One litre is 0.264172 US gallons.');
+  assert.equal(factorText('tonnes', 'kilograms'), 'One tonne is 1,000 kilograms.');
+  assert.equal(factorText('litres', 'barrels'), 'One litre is 0.00628981 barrels.');
   assert.equal(factorText('kb/d', 'barrels a day'), undefined);
   assert.equal(factorText('kb/d', 'tonnes'), undefined);
 });
