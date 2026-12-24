@@ -23,7 +23,8 @@ const differing =
   '(conflict|discrepanc|mismatch|inconsisten|contradict|disagree|match|reconcil|unreconcil)\\w*|differ(s|ing|ent)?|agrees?';
 /** Words that say that one of them is not right, or ask which one is. */
 const doubted = 'misprints?|typo|mistakes?|errors?|wrong|incorrect|inaccurate|doubtful';
-const pickedOut = 'correct|right|true|accurate|use|trust|believe|quote|cite|rely';
+const pickedOut =
+  'correct|right|true|accurate|(?<!\\b(we|nigeria|people|nigerians|they) )use|trust|believe|quote|cite|rely';
 /** "Why did NMDPRA change the figure?" asks for a revision, "why did it change?" does not. */
 const revised =
   '(?<=\\b(nuprc|nmdpra|cbn|they|you) )change|revised?|revisions?|restated|corrected|updated|changed';
@@ -182,7 +183,10 @@ export function readRequest(
           ? () => statusOf(view, isRevised ? 'revised' : 'provisional', time, ctx)
           : undefined;
 
-      const isClaim = isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really');
+      // "Was it more than 7%?" has a limit in it, and no figure that could be right or wrong.
+      const isLimit = has('more|less|fewer|higher|lower|above|below|over|under|at least|at most');
+      const isClaim =
+        !isLimit && (isYesNo || has('true|correct|right|says?|said|claim(s|ed)?|really'));
       // "Is it true that Nigeria produces 2 million barrels a day?" is about now.
       const isNow = !period && amount?.unit && !has('did|was|were|had|ever');
       const about = month ?? (isNow ? view.latest : undefined);

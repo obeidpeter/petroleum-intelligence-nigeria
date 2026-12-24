@@ -17,6 +17,7 @@ import { unique } from '../../shared/unique.ts';
 import { closestTexts } from './closest.ts';
 import { account, type LeftOver, type Obstacle } from './index.ts';
 import { noQuery, prose } from '../respond/blocks.ts';
+import { onRecord } from './on-record.ts';
 
 const explanations: Record<Exclude<Obstacle, 'unknown'>, (words: string) => string> = {
   time: (words) => `The assistant could not tell which months ${words} means here.`,
@@ -101,6 +102,7 @@ export function refuse(
       ...closest,
       links: [...closest.links, ...linksToNamed(q, ctx)],
     };
+  const known = isLacking || isOnlyDays ? undefined : onRecord(q, ctx);
   return {
     kind: 'not_covered',
     title: isLacking
@@ -108,7 +110,7 @@ export function refuse(
       : isOnlyDays
         ? 'The figures are for whole months'
         : strange.length
-          ? 'Part of the question was not understood'
+          ? (known?.title ?? 'Part of the question was not understood')
           : 'This site has no answer to all of this together',
     reading: isLacking
       ? 'A figure that this site does not have.'
@@ -119,6 +121,7 @@ export function refuse(
           : `The assistant knows ${namesOf(blocking)}, but cannot put them together.`,
     query: emptyQuery(measures),
     blocks: [
+      ...(known?.blocks ?? []),
       ...(isLacking
         ? [
             {
@@ -138,12 +141,15 @@ export function refuse(
           : reasons
             ? [prose('What stood in the way', reasons)]
             : []),
-      ...whatToAsk(
-        isLacking ? closestTo(q) : measures,
-        ctx,
-        day && !another ? dayIn(day)?.month : asked,
-      ),
+      ...(known && !measures.length
+        ? []
+        : whatToAsk(
+            isLacking ? closestTo(q) : measures,
+            ctx,
+            day && !another ? dayIn(day)?.month : asked,
+          )),
     ],
+    cites: known?.cites ?? [],
     links: linksToNamed(q, ctx),
   };
 }
@@ -225,20 +231,23 @@ export function notUnderstood(q: TaggedQuestion, ctx: Context): Draft {
   const known = q.spans.filter(
     ({ type }: Span) => !['question', 'operation', 'polarity'].includes(type),
   );
+  const records = onRecord(q, ctx);
   return {
     kind: 'not_covered',
-    title: 'No answer was found',
+    title: records?.title ?? 'No answer was found',
     reading: `This site has no answer that fits ${quote(surfaceOf(q, words))}.`,
     query: emptyQuery(measures),
     blocks: [
+      ...(records?.blocks ?? []),
       prose(
         'Why',
         known.length
           ? `The assistant knows ${listOf(unique(known.map(({ surface }) => quote(surface))))}, but has no single answer for the question.`
           : 'The assistant knows none of the words that say what the question is about.',
       ),
-      ...whatToAsk(measures, ctx),
+      ...(records && !measures.length ? [] : whatToAsk(measures, ctx)),
     ],
+    cites: records?.cites ?? [],
     links: linksToNamed(q, ctx),
   };
 }

@@ -148,7 +148,8 @@ function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
   if (
     asksStart ||
     (has(recentWords, oneOf('far')) &&
-      (hasData || /\b(when|updated?|far|stops?|ends?)\b/.test(text)) &&
+      // "How far, what is condensate" greets.
+      (hasData || /\b(when|updated?|far(?! w)|stops?|ends?)\b/.test(text)) &&
       // "The month that just ended" asks for its figure.
       // And "when will Nigeria stop flaring" is not about the file.
       !/\bended\b|\b(will|should|must|to) (\w+ ){0,3}(stop|end)\b/.test(text))
@@ -183,7 +184,9 @@ function oneFigure({ has, text }: Said, view: View, ctx: Context): SiteReply[] {
       ],
     });
   }
-  if (has(fileWords)) replies.push(aFile(`${figures} are in a CSV file`));
+  // "Do we export crude" is about the oil, and "can I export the data" about its figures.
+  if (has(fileWords) && (hasData || !/^[^.]*\bexport(?! (it|them))/.test(text)))
+    replies.push(aFile(`${figures} are in a CSV file`));
   if (origin.test(text) && (hasData || /source|publish|who/.test(text)))
     replies.push({
       knows: [originWords],

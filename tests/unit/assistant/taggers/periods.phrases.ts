@@ -317,8 +317,10 @@ export const phrases = {
     oil [last last year] = 2024
     oil in [2025] and [2026] = 2025, 2026
     compare oil [this year] with [last year] = 2026, 2025
-    oil in [1998] = unread
-    oil in [June 1998] = unread
+    oil in [1998] = 1998
+    oil in [June 1998] = 1998-06
+    oil in [1949] = unread
+    oil in [January 2000] = 2000-01
     oil in the [1990s] = unread
     oil in the [last decade] = unread
   `,
@@ -441,7 +443,7 @@ export const phrases = {
     oil [from 2024 to March 2026] = 2024-01..2026-03
     oil [2024-25] = unread
     oil [2024/25] = unread
-    oil [from 1998 to 2005] = unread
+    oil [from 1998 to 2005] = 1998-01..2005-12
   `,
 
   'Open at one end': `
@@ -781,7 +783,7 @@ export const leftToTheCount = `
   crude oil production first oil
   crude oil production early on
   crude oil production late last night
-  crude oil production in 1998
+  crude oil production in 1949
   crude oil production in the 1990s
   crude oil production on the fifth of June
   crude oil production following June

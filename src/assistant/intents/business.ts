@@ -14,6 +14,8 @@ import type {
   Span,
   TaggedQuestion,
 } from '../contract.ts';
+import { mayMatch } from '../lexicon/anchors.ts';
+import { classOf } from '../lexicon/common-words.ts';
 import { rootOf } from '../lexicon/roots.ts';
 import { smallWords } from '../lexicon/words.ts';
 import { lowerFirst, recordHeadline, capital } from '../respond/words.ts';
@@ -44,7 +46,9 @@ const joined = oncePer((tokens: TaggedQuestion['tokens']) => {
 /** The indexes of the words that a pattern matches. The words are joined by single spaces. */
 export function wordsLike({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: string): number[] {
   const { text, starts } = joined(tokens);
-  return [...text.matchAll(compiled(pattern))].flatMap((match) =>
+  const expression = compiled(pattern);
+  if (!mayMatch(expression, text)) return [];
+  return [...text.matchAll(expression)].flatMap((match) =>
     indexesOf(
       tokens.filter((_, index) => {
         const start = starts[index] as number;
@@ -84,8 +88,11 @@ export const quantitiesIn = (q: TaggedQuestion): Quantity[] =>
     };
   });
 
-export const has = ({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: string): boolean =>
-  joined(tokens).text.search(compiled(pattern)) >= 0;
+export function has({ tokens }: Pick<TaggedQuestion, 'tokens'>, pattern: string): boolean {
+  const { text } = joined(tokens);
+  const expression = compiled(pattern);
+  return mayMatch(expression, text) && text.search(expression) >= 0;
+}
 
 // ---------- Words with the same meaning ----------
 
@@ -204,12 +211,12 @@ const everyday: readonly (readonly [route: string, weight: 4 | 2 | 1, words: str
     [
       'gas-logistics-software',
       4,
-      '((\\w+ )?delivery |logistics |my )?(software|apps?)( for (cooking gas|gas|lpg)( (deliver\\w+|logistics|distribut\\w+|sellers?|companies))?)?',
+      '((\\w+ )?delivery |dispatch |logistics |my )?(software|apps?)( (business|company))?( (for|(that|to) \\w+) (cooking gas|gas|lpg)( (deliver\\w+|logistics|distribut\\w+|dealers?|sellers?|companies))?)?',
     ],
     [
       'oilfield-equipment-maintenance',
       4,
-      'maintenance (business|company|firm|route)|(repair|maintain|maintenance|fix)(s|ing)?( \\w+){0,3} (pumps?|equipment|machines)|(pumps?|equipment|oilfield|upstream)( equipment)? (repairs?|maintenance)',
+      'maintenance (business|company|firm|route|workshop|team)|(repair|maintain|maintenance|fix)(s|ing)?( \\w+){0,3} (pumps?|equipment|machines)|servic(e|ing) (pumps?|valves?|machines)|(pumps?|equipment|oilfield|upstream)( equipment)? (repairs?|maintenance)',
     ],
     [
       'inspection-and-calibration',
@@ -260,6 +267,10 @@ const everyday: readonly (readonly [route: string, weight: 4 | 2 | 1, words: str
     ],
   ] as const
 ).toSorted((a, b) => b[1] - a[1]);
+
+/** Whether a text speaks of the business of a route: "separate from Category D shops". */
+export const speaksOf = (text: string, { id }: Route): boolean =>
+  everyday.some(([own, , words]) => own === id && new RegExp(`\\b(?:${words})\\b`, 'i').test(text));
 
 /** Permits that several routes have. Without a route in the question they speak for these firms. */
 const servicePermit =
@@ -316,7 +327,7 @@ const regulators = /^(nmdpra|nuprc|ncdmb|cac|ndpc|son|frsc|naddc|dpr|commission|
  * that a business is started, and the trade itself. "Me and my brother want to open a small shop".
  */
 export const plainWords = [
-  'e(?= (fit|go|is|be|get|take) )|(some|any|every)(body|one)|persons?|people|brother|sister|friends?|partner|small|new|own',
+  'e(?= (fit|go|is|be|get|take) )|(some|any|every)(body|one)|persons?|people|brother|sister|friends?|guys?|mechanic|engineer|partner|small|new|own',
   'want(s|ing)?|wan|wish|like|plan(ning)?|hope|intend|interested|need(s|ed)?|requires?|required|gets?|got|getting|obtain|secure|will|go|going|fit|takes?|make|put|if|when|before|by|existing|already|don|(in|around|for) (my|our|this|the) (area|town|village|city|street)|(on|for) (the )?road|(in|for|on) (my|a|the) (cars?|vehicles?|bus|buses|taxis?|keke)',
   'start(s|ed|ing)?|begin(s|ning)?|open(s|ing)?|set(ting)?|setup|up|run(ning)?|launch|becom(e|ing)|enter(ing)?|establish|build(ing)?|create|owning|operat(e|ing)|buy|sell(ing)?|retail(ing)?|apply(ing)?',
   'business(es)?|shops?|outlets?|compan(y|ies)|firm|venture|trade|routes?|industry|sector|market|oil|gas|petroleum|downstream|(for (an? )?)?upstream( operators?)?|small scale',
@@ -330,7 +341,7 @@ const loaded = /^(what|much|many|each|all|both|such|about|as|data|records?|level
 export const asking =
   'how(?! (many|much|long|often|far|near|soon|old|big))|what( happens)?|which|who|where|tell|about|explain|describe|happens?';
 export const moneyWords =
-  'costs?|costing|cheapest|fees?|price|(?<!in )charges?|capital|budget|startup|breakdown|estimates?|quotes?|naira|dollars?|what (do|does|will|must|would|should) ((?!before|if|when)\\w+ ){1,8}pay';
+  'costs?|costing|cheapest|fees?|price|(?<!in )charges?|capital|budget|startup|start ?up (money|amount)s?|breakdown|estimates?|quotes?|naira|dollars?|what (do|does|will|must|would|should) ((?!before|if|when)\\w+ ){1,8}pay';
 export const yearly = 'every year|yearly|annual(ly)?|each year|comes? back';
 /** "How much gas does a plant sell" asks for a quantity, and not for money. */
 const quantityAsked =
@@ -418,7 +429,7 @@ export const isAboutGoods = (q: TaggedQuestion): boolean =>
   (has(q, 'how (long|many) .*lasts?|finish(ed)?') &&
     !has(
       q,
-      'it|\\w*[cr]ation|cat(egory)? \\w|lt[eco]|cylinders?|lease|term|rights?|round|licen[cs]es?|permits?|approvals?|certificates?|papers?|documents?|\\w*ogisp',
+      'it|capital|\\w*[cr]ation|cat(egory)? \\w|lt[eco]|cylinders?|lease|term|rights?|round|licen[cs]es?|permits?|approvals?|certificates?|papers?|documents?|\\w*ogisp',
     ));
 
 /** Undefined for a subject that the site does not cover, another country, or a figure by month. */
@@ -449,7 +460,7 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
     return undefined;
   const named = routesIn(q, ctx);
   // Who regulates something, what became of the DPR and how a regulator decides are about the bodies.
-  if (has(q, `regulat(?:e[sd]?|ing|ors?)|decided?|appeal${named.length ? '' : '|dpr'}`))
+  if (has(q, `regulat(e[sd]?|ing|ors?)|decided?|appeal${named.length ? '' : '|dpr'}`))
     return undefined;
   // "Permit to work" and "petroleum mining lease" are terms of their own, and no permits of a route.
   if (
@@ -472,7 +483,7 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
   if (
     isProduct &&
     has(q, 'differences? between') &&
-    !has(q, `${moneyWords}|start|open|business(?:es)?|routes?|shops?|permits?|licen[cs]es?`)
+    !has(q, `${moneyWords}|start|open|business(es)?|routes?|shops?|permits?|licen[cs]es?`)
   )
     return undefined;
   // What a motorist pays is a price, and no cost of a workshop.
@@ -532,6 +543,13 @@ function read(q: TaggedQuestion, ctx: Context): Business | undefined {
     },
   };
 }
+
+/** What is left without the ordinary words that the reply names in front, see account/doubt.ts. */
+export const tellingIn = (rest: ReadonlyMap<number, string>, { tokens }: TaggedQuestion) =>
+  [...rest].filter(([at]) => {
+    const { text = '' } = tokens[at] ?? {};
+    return classOf(text) !== 'free' || byStem.has(stemIn(text));
+  });
 
 /** Products that a route is named by. Alone they can ask for a price, which no route has. */
 export const products =

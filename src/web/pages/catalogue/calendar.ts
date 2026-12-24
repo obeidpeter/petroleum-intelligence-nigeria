@@ -23,9 +23,9 @@ export function calendarsFor(first: string, last: string): Calendar[] {
     const [{ from }] = calendars as [Calendar];
     if (from <= first) return calendars;
     const { year } = parsePeriod(from);
-    // Months are only written from 2000 on.
+    // Months are only written from 1950 on.
     const end = toPeriod(year - 1, 12);
-    const start = toPeriod(Math.max(2000, year - years), 1);
+    const start = toPeriod(Math.max(1950, year - years), 1);
     calendars.unshift({ from: start, to: end });
   }
 }

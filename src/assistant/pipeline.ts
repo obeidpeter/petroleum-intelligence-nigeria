@@ -1,6 +1,7 @@
 import { listMeasures } from '../shared/measures.ts';
 import { oncePer } from '../shared/once.ts';
 import type { SiteData } from '../shared/types.ts';
+import { withDoubt } from './account/doubt.ts';
 import { account } from './account/index.ts';
 import { askWhichWord, notUnderstood, refuse } from './account/refuse.ts';
 import type {
@@ -20,7 +21,7 @@ import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import { withoutAsides } from './intents/asides.ts';
 import intentFolders from './intents/index.gen.ts';
-import { afterStatement, firstOf, halvesOf, leftOut } from './intents/parts.ts';
+import { afterStatement, firstOf, halvesOf, leftOut, notRead } from './intents/parts.ts';
 import { prose } from './respond/blocks.ts';
 import { figureNamed } from './intents/reply.ts';
 import { buildLexicon } from './lexicon/index.ts';
@@ -177,8 +178,14 @@ export function trace(
     const alone =
       (isAnswered ? undefined : (firstAlone(q) ?? questionAlone(q))) ??
       (mayBeHalf ? oneHalf(q) : undefined);
+    const { stopped } = verdict;
+    const doubtful =
+      stopped && !tried && !alone
+        ? withDoubt(q, { ...stopped, score: stopped.candidate.score.score })
+        : undefined;
     const draft =
       alone ??
+      doubtful ??
       (tried && !isOpen
         ? { ...tried, ...(tried.options ? { options } : {}) }
         : withoutAnswer(q, verdict, ctx));
@@ -186,7 +193,7 @@ export function trace(
       question: q,
       candidates,
       verdict,
-      isSettled: isAnswered || alone !== undefined,
+      isSettled: isAnswered || (alone ?? doubtful) !== undefined,
       draft: { ...draft, reading: [draft.reading, ...reasons].join(' ') },
       notUsed: alone ? [] : verdict.notUsed,
       dropped: (verdict.draft?.options ?? []).filter((option) => !options.includes(option)),
@@ -200,21 +207,25 @@ export function trace(
   // Within a sentence, "for a report" says what a figure or a meaning is for, but it says which fee
   // or which licence is asked for.
   const isClear = (query: ParsedQuery) =>
-    !aside?.isInside ||
     query.measures.length > 0 ||
-    /^(glossary|asset|state|meta)$/.test(query.intent);
+    /^(glossary|asset|state)$/.test(query.intent) ||
+    (!aside?.isStatement && (!aside?.isInside || query.intent === 'meta'));
   const isWithout = inner?.isSettled && isClear(inner.draft.query);
   const own = isWithout ? undefined : settle(text, tagged);
   const { draft, notUsed, ...rest } = own ?? inner!;
-  const said = isWithout ? aside!.said : [];
-  const blocks = draft.blocks ?? [];
+  const { said, asked } = isWithout ? aside! : { said: [], asked: [] };
   const leftAside = `${listOf(said.map((words) => `"${words}"`))} ${said.length > 1 ? 'were' : 'was'} not read as part of the question.`;
+  const blocks = [
+    ...(asked.length ? [notRead(asked)] : []),
+    ...(draft.blocks ?? []),
+    ...(said.length ? [prose('Left aside', leftAside)] : []),
+  ];
   return {
     question: tagged,
     candidates: rest.candidates,
     verdict: rest.verdict,
     response: respond(
-      { ...draft, blocks: said.length ? [...blocks, prose('Left aside', leftAside)] : blocks },
+      { ...draft, blocks },
       { corrections: tagged.tokens.flatMap(({ corrected }) => corrected ?? []), notUsed },
       ctx,
     ),

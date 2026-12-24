@@ -19,6 +19,7 @@ import {
   replyAbout,
   scoreFor,
   sentencesIn,
+  speaksOf,
   textCites,
   textOn,
   titleFrom,
@@ -99,7 +100,7 @@ const penaltyWords = 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sancti
 const asksForFact = 'will|which|where|who|when|what time|how (far|near|close|long)|has|have';
 const amountMatters = 'refund\\w*|percent|deduct\\w*|dollars? (fees? )?in naira|fund|transfer\\w*';
 /** What a rule of a business route is about. Without a route, one of these has to be asked for. */
-const matters = `${amountMatters}|(?:un)?licen[cs]\\w*|permits?|mistdo|train\\w*|calibrat\\w*|certificates?|accredited|convert\\w*|cylinders?|regist\\w*|nogic|jqs|ncec|m?d?ogisp|lease[ds]?|dispens\\w+|stor(?:e|age|ing)|(?:re)?fill\\w*|major|speciali[sz]ed|shareholding|foreign\\w*|service company|compliance officer`;
+const matters = `${amountMatters}|(un)?licen[cs]\\w*|permits?|mistdo|train\\w*|calibrat\\w*|certificates?|accredited|convert\\w*|cylinders?|regist\\w*|nogic|jqs|ncec|m?d?ogisp|lease[ds]?|dispens\\w+|stor(e|age|ing)|(re)?fill\\w*|major|speciali[sz]ed|shareholding|foreign\\w*|service company|compliance officer`;
 /** These alone say nothing about which licence is meant. */
 const vague = new Set(
   'licence renew last pay no not without own establish construct operate after come next step first'
@@ -115,7 +116,7 @@ function penalties(biz: Business): (Plan & { isExact: boolean }) | undefined {
   const { q, ctx, named, route, words } = biz;
   const claimed = wordsLike(
     q,
-    `${penaltyWords}|(?:what )?(?:happens )?if|not|how much(?: is)?|pay|naira|amount|caught|${asking}`,
+    `${penaltyWords}|(what )?(happens )?if|not|how much( is)?|pay|naira|amount|caught|${asking}`,
   );
   const rest = biz.rest(claimed);
   const acts = wordsLike(q, '(sell|build|operat|run|import)(e|n?ing)?').map((at) =>
@@ -185,18 +186,19 @@ function rulePlan(biz: Business): Plan | undefined {
     (!route && has(q, 'valid') && has(q, 'licen[cs]e to')) ||
     has(
       q,
-      '(first|next) steps?|number of|how many(?! (times|years|days|hours|months|litres|tonnes|kilograms))',
+      // Nor does one say how much gas a shop sells.
+      'how much (lpg|gas|cooking gas|cng|petrol|diesel|fuel) .*(sells?|sold)|(first|next) steps?|number of|how many(?! (times|years|days|hours|months|litres|tonnes|kilograms))',
     )
   )
     return undefined;
   const claimed = wordsLike(
     q,
-    `how (?:much|long|soon|often)(?: is)?|how(?= (?:far|near|close))|how many (?=times|years|days|hours)|why|when|still|counts?|know|enough|more than|less than|above|over|below|another|between|minimum|(?:new |another )owner|${asking}`,
+    `how (much|long|soon|often)( is)?|how(?= (far|near|close))|how many (?=times|years|days|hours)|why|when|still|counts?|know|enough|more than|less than|above|over|below|another|between|minimum|(new |another )owner|${asking}`,
   );
   // In "what does a station need for the inspection" the inspection is no name of another business.
   const isOwn = (item: (typeof named)[number]) => !route || item.route === route;
   const strange = new Set(named.flatMap((item) => (isOwn(item) ? [] : item.tokens)));
-  const rest = biz.rest(claimed, isOwn);
+  const rest = biz.rest(claimed, has(q, 'same|differ\\w*') ? undefined : isOwn);
   const quantity = quantitiesIn(q).find(({ unit }) => /^(tonnes|kilograms|litres)$/.test(unit));
   quantity?.tokens.forEach((at, index) =>
     index ? rest.delete(at) : rest.set(at, quantityOf(quantity.unit)),
@@ -255,6 +257,8 @@ function rulePlan(biz: Business): Plan | undefined {
       !text.includes(best.best),
   );
   const shown = second ? [best, second] : [best];
+  // "Is it the same licence as a cylinder shop": the text says "separate from Category D shops".
+  const alsoTold = named.flatMap((item) => (speaksOf(best.text, item.route) ? item.tokens : []));
   const covered = [...rest].filter(([, concept]) => best.covered.has(concept)).map(([at]) => at);
   const left = rest.size - covered.length;
   if (left > 3 || (left && (!isNamed || has(open, 'how (many|much|far|often|long|soon)|why'))))
@@ -271,7 +275,7 @@ function rulePlan(biz: Business): Plan | undefined {
       left ? weak : !named.length ? possible : isAmount ? certain : likely,
       'a rule in the texts of the routes',
       [
-        ...words.filter((at) => !strange.has(at)),
+        ...words.filter((at) => !strange.has(at) || alsoTold.includes(at)),
         ...claimed,
         ...covered,
         ...(quantity?.tokens ?? []),

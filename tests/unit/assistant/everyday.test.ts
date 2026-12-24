@@ -24,6 +24,50 @@ test('everyday sentences and Pidgin are read as the plain question', () => {
   `);
 });
 
+test('a short second question that the reply answers by itself is not one more question', () => {
+  checkSame(`
+    how much crude oil did we produce, and which month is it for? = how much crude oil did we produce
+    what is the latest gas flaring figure? which month is that = what is the latest gas flaring figure
+    did crude production rise in May 2026, and by how much? = did crude production rise in May 2026
+    gas production in May 2026, how much e be = gas production in May 2026
+  `);
+  // Without a change or a comparison before it, "by how much" asks for one.
+  checkReplies(`
+    crude oil in May 2026 and by how much => not_covered
+  `);
+});
+
+test('other ways to say which figure is meant', () => {
+  checkSame(`
+    condensate on its own, May 2026 = condensate, May 2026
+    oil alone without condensate in May 2026 = crude oil without condensate in May 2026
+    who collects the crude oil production figures = what is the source of the crude oil production figures
+    where una carry the gas flaring figures from = what is the source of the gas flaring figures
+    gas wey nigerian customers buy in May 2026 = domestic gas sales in May 2026
+    gas sold to the home market in July 2026 = domestic gas sales in July 2026
+    how did gas production do in May 2026 = what was gas production in May 2026
+    was crude production in May 2026 better or worse than in April 2026 = what was crude production in May 2026 compared to April 2026
+    is the November 2026 crude figure final or can it still change = is the November 2026 crude figure final
+    did crude or gas grow faster in 2025 = did crude or gas grow more in 2025
+    did crude production fall below 1.3 million barrels at some point in 2026 = did crude production fall below 1.3 million barrels in 2026
+    what did our wells give in May 2026 = what was oil production in May 2026
+  `);
+  checkReplies(`
+    Do we export more gas than we use? => answer: ~domestic gas
+    Is LPG still subsidised? => not_covered: !petrol subsidy
+  `);
+});
+
+test('"final" and "at all" are asked of the figures, also of several months', () => {
+  checkReplies(`
+    are the petrol import figures for August to October 2026 final => answer: they are not marked as provisional
+    are the gas production figures for June to August 2026 final => answer: no, July and August 2026 are provisional
+    is the oil production figure for October 2026 final or can it still change => answer: no, it is provisional
+    did crude production go below 1.3 million barrels a day at all in 2026 => answer: no, none of the 11 months
+    did crude production go below 1.35 million barrels a day at all in 2026 => answer: yes, 1 of the 11 months was below
+  `);
+});
+
 test('a word for the present day adds nothing to a question', () => {
   checkSame(`
     which refineries are currently working = which refineries are working

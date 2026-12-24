@@ -232,6 +232,13 @@ export function notAnswered(
   return others.length ? [leftOut(others)] : [];
 }
 
+/** For a second question in which nothing is known: "Is that a lot?" */
+export const notRead = (questions: readonly string[]): Block =>
+  prose(
+    'Not answered here',
+    `${listOf(questions.map((text) => `"${text}"`))}. The assistant did not understand this part.`,
+  );
+
 export const leftOut = (questions: readonly string[]): Block =>
   prose(
     'Not answered here',

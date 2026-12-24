@@ -26,7 +26,7 @@ const notPeriods = [
   '2026-13',
   '2026-1',
   '2026-001',
-  '1999-12',
+  '1949-12',
   '2100-01',
   '2026-08-01',
   ' 2026-08',
@@ -35,8 +35,9 @@ const notPeriods = [
   'August 2026',
 ];
 
-test('a period is a month from 2000 to 2099', () => {
-  for (const period of ['2000-01', '2026-08', '2099-12']) assert.equal(isPeriod(period), true);
+test('a period is a month from 1950 to 2099', () => {
+  for (const period of ['1950-01', '2000-01', '2026-08', '2099-12'])
+    assert.equal(isPeriod(period), true);
   for (const text of notPeriods) assert.equal(isPeriod(text), false, JSON.stringify(text));
 });
 
@@ -82,7 +83,7 @@ test('months are added across years in both directions', () => {
   assert.equal(addMonths('2026-01', -1), '2025-12');
   assert.equal(addMonths('2026-08', -20), '2024-12');
   assert.equal(addMonths('2024-02', 24), '2026-02');
-  assert.throws(() => addMonths('2000-01', -1), RangeError);
+  assert.throws(() => addMonths('1950-01', -1), RangeError);
   assert.throws(() => addMonths('2099-12', 1), RangeError);
 });
 

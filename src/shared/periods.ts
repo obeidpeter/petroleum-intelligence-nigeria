@@ -1,4 +1,4 @@
-// A period is a calendar month written as YYYY-MM, from 2000-01 to 2099-12.
+// A period is a calendar month written as YYYY-MM, from 1950-01 to 2099-12.
 // Every function except isPeriod() throws a RangeError when it is given anything else.
 
 export const monthNames = [
@@ -16,9 +16,10 @@ export const monthNames = [
   'December',
 ] as const;
 
-export const isPeriod = (text: string): boolean => /^20\d\d-(0[1-9]|1[0-2])$/.test(text);
+export const isPeriod = (text: string): boolean =>
+  /^(19[5-9]\d|20\d\d)-(0[1-9]|1[0-2])$/.test(text);
 
-/** The months read so far. There are 1,200 at most, and one page asks for the same ones often. */
+/** The months read so far. There are 1,800 at most, and one page asks for the same ones often. */
 const parsed = new Map<string, Readonly<{ year: number; month: number }>>();
 
 /** The month is 1 to 12. */

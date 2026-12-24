@@ -59,7 +59,7 @@ const isRepeated =
 /** "Which business needs no licence" */
 const withoutLicence = /\b(needs?|requires?|with) no (licen[cs]e|permit|approval)\b/;
 const asksWhen = new RegExp(
-  `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
+  `\\b\\d{1,2} (${anyMonth})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until(?! (they|it|this)))\\b`,
 );
 const allows =
   /\b(may|can|cannot|must|[Oo]nly|([Dd]o|does|is|are) not|[Nn]obody|need|right|offence|grounds|qualif(y|ies)|at most|no more than)\b/;
@@ -68,7 +68,7 @@ const rules = /\b(may|can|cannot|must|[Oo]nly|[Dd]o not|[Nn]obody|allowed|let|ri
 /** Only a date of the calendar lies ahead for sure, and no text does. */
 const isAhead = /(?!)/;
 const inPercent = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;
-const isSize = /\d (square|metres|kilomet|days)|\bmetres\b/;
+const isSize = /\d (square|metres|kilomet|days of)|\bmetres\b/;
 const somebody =
   /\b(minister|president|commission|authority|government|nuprc|nmdpra|ncdmb|nnpc|incorporated|compan(y|ies)|communit(y|ies)|holders?|trustees|council|board|settlor|operators?|suppliers|sellers|marketers|federation account)\b/i;
 /** "How long does NUPRC have to decide": the days that the law gives a regulator. */
@@ -141,6 +141,11 @@ const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
   [
     /^(which|what) (oil |gas |nigerian |foreign )*(companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/,
     /\b(\d+|NNPC|Limited|largest) (\w+ )?(companies|company|operators|sellers|suppliers)\b|\bLimited\b/,
+  ],
+  // "How are the oil figures checked?" is about reports, and not about the skills of a contractor.
+  [
+    /\b(figures|statistics)\b/,
+    /\b(figures?|numbers?|statistics|data|reports?|publish\w*|measure\w*)\b/i,
   ],
 ];
 const asksNow = /\b(now|current(ly)?|today|still|(latest|newest)(?! (date|day|i|we|you)\b))\b/;

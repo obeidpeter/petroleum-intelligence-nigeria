@@ -46,8 +46,8 @@ test('the assistant needs nothing but itself and src/shared', async () => {
 /** For a folder that is not listed here. */
 const ownBudget = 21_000;
 const budgets: Record<string, number> = {
-  // A table of questions in everyday words. A new one takes about 300 bytes.
-  'intents/known': 25_500,
+  // Two tables of questions in everyday words. A new one takes about 350 bytes.
+  'intents/known': 43_000,
   // The table of what the site does not have, and how people ask for it.
   'taggers/topics': 22_500,
 };
@@ -64,9 +64,9 @@ test('no module takes the space of another one', async () => {
   assert.deepEqual(large, [], 'bytes of each module that is too large');
 });
 
-// The aim was 300 KB. The folders of the modules need 373 KB and what they share 218 KB. The limit is
+// The aim was 300 KB. The folders of the modules need 405 KB and what they share 241 KB. The limit is
 // close to what is reached, so that the next careless import is seen. docs/assistant.md has more.
-test('the whole assistant takes at most 600 KB', async () => {
+test('the whole assistant takes at most 660 KB', async () => {
   const { bytes } = await bundle();
-  assert.ok(bytes > 10_000 && bytes <= 600_000, `${bytes} bytes`);
+  assert.ok(bytes > 10_000 && bytes <= 660_000, `${bytes} bytes`);
 });

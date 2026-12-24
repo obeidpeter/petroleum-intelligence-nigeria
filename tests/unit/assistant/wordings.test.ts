@@ -100,3 +100,53 @@ test('the first line answers what was asked', () => {
     diesel from Dangote in September 2026 => not_covered: ~single refinery
   `);
 });
+
+test('a part of the whole against a limit is a share', () => {
+  checkSame(`
+    was the gas flared more than 7% of gross gas in August 2026 = was the flared share of gas above 7% in August 2026
+    were domestic gas sales over a quarter of gross gas production in August 2026 = was the domestic share of gas above 25% in August 2026
+    was domestic gas lower than 25% of gross gas in August 2026 = was the domestic share of gas below 25% in August 2026
+  `);
+  checkReplies(`
+    Were gas exports more than half of gas production in 2025 => answer: {gas-exports 2025 / gas 2025 * 100}%, which is not above 50%
+    were petrol imports at least 50% of petrol supply in October 2026 => answer: {petrol-imports 2026-10 / petrol-supply 2026-10 * 100}%, which is
+    was cooking gas supply above 4,000 tonnes a day in August 2026 => answer: {lpg-supply 2026-08} thousand tonnes a day
+  `);
+});
+
+test('what comes out of the ground, is burnt or has a price', () => {
+  checkSame(`
+    How much oil came out of the ground last month? = how much oil was produced last month?
+    When was crude oil cheapest? = when was the oil price lowest?
+    When was oil at its most expensive? = when was the oil price highest?
+    Does Nigeria sell more gas abroad or at home? = which is higher, gas exports or domestic gas sales
+    Is our cooking gas imported or made here? = what share of cooking gas supply is imported
+    how much gas did Nigeria burn off in 2025 = how much gas did Nigeria flare in 2025
+  `);
+  checkReplies(`
+    What are the prices of oil and gas? => not_covered: !{gas latest}
+    oil price and gas price => answer: Bonny Light | ~Not answered here
+    how much gas was sold? => clarify
+    how big is the market for cooking gas? => not_covered
+    was crude rising steadily from April to June 2026 => answer: Crude oil
+  `);
+});
+
+test('a year before the figures begin gets no figure, and is understood', () => {
+  checkReplies(`
+    oil production in 1999 => not_covered: no figures for January to December 1999 | ~begin in January 2024
+    Show gas production for February 1997 => not_covered: no figure for February 1997
+    oil in 2005 => not_covered: no figures for 2005
+    was oil ever above 2000 => not_covered: !January to December 2000
+  `);
+});
+
+test('one block of the licensing round has a place and a contract', () => {
+  checkReplies(`
+    Is PPL 2A139 on land or at sea? => answer: PPL 2A139 | ~shallow water
+    Under what contract is PPL 3019 offered? => answer: PPL 3019 | ~deep offshore | ~production sharing contracts
+    who won PPL 3019 => not_covered
+    licence fee for a gas shop that stores 800 kg => answer: above the limit
+    How much is the Category D fee for a gas shop that keeps 300 kg => answer: ₦20,000 | ~within the limit
+  `);
+});

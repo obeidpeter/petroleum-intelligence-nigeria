@@ -21,6 +21,7 @@ import {
   quantitiesIn,
   replyAbout,
   scoreFor,
+  tellingIn,
   sentencesIn,
   sentencesWith,
   textCites,
@@ -57,7 +58,9 @@ const licenceWords = 'licen[cs]es?|permits?|approvals?|certificates?|authori[sz]
 /** "What did the 2023 guide print": an amount that is no longer charged. */
 const olderGuide = '(pdf |old |word )*(guide|guidance|edition)( price)?|2023|prints?|printed';
 const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|pays|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|true|correct|right|really|all|altogether|everything|how long|lasts?|valid(?:ity)?|dear(?:er|est)?|cheaper|pricier|expensive|more|less|agency|who|gives?|issues?|where|see|find|list|show|current(?:ly)?`;
-const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(?:ly)?|covers?|construct\\w*`;
+const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months?|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(ly)?|covers?|construct\\w*|hold|together|least|most|maximum|lasts?|per|takes?|part|items?|biggest|largest|guide`;
+/** "What takes the biggest part of the money?" */
+const largestPart = '(biggest|largest|main|highest|most) (of|part|share|cost|expense|item)';
 
 const stages: readonly (readonly [words: string, label: RegExp])[] = [
   ['establish(ment)?|lte', /licence to establish/i],
@@ -589,7 +592,7 @@ function wholeOrPart(biz: Business, route: Route): Plan | undefined {
       ` ${text(q.tokens)} `,
     ) ?? [];
   const claimed = wordsLike(q, capitalWords);
-  const rest = biz.rest(claimed);
+  const rest = new Map(tellingIn(biz.rest(claimed), q));
   const wanted = [...rest.values(), ...conceptsIn(thing ?? '')];
   const isProduct = named.every(({ tokens }) =>
     products.test(text(q.tokens.filter(({ index }) => tokens.includes(index)))),
@@ -603,7 +606,10 @@ function wholeOrPart(biz: Business, route: Route): Plan | undefined {
     score: scoreFor(biz, certain, reason, [...biz.words, ...claimed, ...rest.keys()]),
     draft,
   });
-  if (!wanted.length) return planFor('what a route costs', () => startingMoney(route, biz));
+  // "Does it include land and a van": the reply says what the amounts leave out.
+  const isCovered = route.startup && has(q, 'include[sd]?|covers?|join|leaves? out');
+  if (!wanted.length || isCovered)
+    return planFor('what a route costs', () => startingMoney(route, biz));
   const parts = linesOf(ctx.data).filter(
     (line) =>
       line.route === route && !line.fee && wanted.every((concept) => line.concepts.has(concept)),
@@ -663,14 +669,19 @@ function startingMoney(route: Route, biz: Business): Draft {
   const { name, startup, workingCapital, costs, workingCapitalBasis } = route;
   const { q } = biz;
   if (!startup || !workingCapital) return withoutTotal(route, biz);
-  const onlyWorking = has(q, 'working capital') && !has(q, 'start|startup|total|include');
-  const wantsParts = has(q, 'breakdown|break down|included?|includes|made up|covers?');
+  const onlyWorking =
+    has(q, 'working capital') && !has(q, 'start|startup|total|include|together|set ?up');
+  const [largest] = has(q, largestPart)
+    ? rangesIn(costs).toSorted(([, a], [, b]) => b.high - a.high)
+    : [];
+  const wantsParts =
+    largest || has(q, 'breakdown|break down|included?|includes|made up|covers?|join');
   const both = { low: startup.low + workingCapital.low, high: startup.high + workingCapital.high };
   const { low, high } = onlyWorking ? workingCapital : startup;
   return replyAbout(
     route,
     {
-      title: `${name}: ${formatMoneyRange(low, high, 'NGN')} ${onlyWorking ? 'of working capital' : 'to start'}`,
+      title: `${name}: ${formatMoneyRange(low, high, 'NGN')} ${onlyWorking ? 'of working capital' : 'to start'}${largest ? `. The largest cost is “${largest[0]}”` : ''}`,
       part: onlyWorking ? 'working capital' : 'cost to start and working capital',
       operation: 'range',
       blocks: [

@@ -23,6 +23,9 @@ const counted: Record<Terrain, string> = {
 
 const plainWords =
   /^(names?|blocks?|oil|gas|petroleum|exploration|licensing|licences?|bid|bidding|round|offers?|offered|open|available|put|new|water|areas?|terrains?|location|located|lies?|kinds?|types?|category|not|ppl)$/;
+/** Words that make sense only for a block with a name: "Is PPL 2A139 on land or at sea?" */
+const wordsOfOne = /^(at|sea|water|contracts?|agreements?|comes?|with|under|psc)$/;
+const contractWords = /^(contracts?|agreements?|psc)$/;
 const superlative = /^(most|fewest|least)$/;
 const sizeWords =
   /^(big|bigger|biggest|large|larger|largest|size|sizes|small|smaller|smallest|acreage|hectares|km|square|kilomet(er|re)s|km2|sq)$/;
@@ -53,6 +56,7 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
       plainWords.test(text) ||
       superlative.test(text) ||
       sizeWords.test(text) ||
+      (named.length > 0 && wordsOfOne.test(text)) ||
       inName.has(index) ||
       asked.words.includes(index) ||
       index === other?.index ||
@@ -107,15 +111,22 @@ export function blocksReply(q: TaggedQuestion, ctx: Context): Reply | undefined 
       ({ name, terrain, status }) => `${name}: ${terrain.toLowerCase()}, ${lowerFirst(status)}.`,
     );
     const names = listOf(records.map(({ name }) => name));
+    const contracts = section?.paragraphs.find(({ text }) => text.includes('sharing contract'));
+    const isContract = hasWord(tokens, contractWords);
+    if (isContract && !contracts) return undefined;
     return reply(
       records.map(({ id }) => `block/${id}`),
       records.length > 1 ? 'compare' : 'describe',
       {
         title: names,
         reading: `${recordHeadline(names, records.length > 1 ? 'licensing blocks' : 'licensing block')}.`,
-        blocks: isSize
-          ? [prose('Answer', noSize), prose('What is known', about.join(' '))]
-          : [prose('Answer', about.join(' '))],
+        blocks: [
+          ...(isSize ? [prose('Answer', noSize)] : []),
+          prose(isSize ? 'What is known' : 'Answer', about.join(' ')),
+          ...(isContract && contracts
+            ? [prose('Contract', `Category A is deep offshore. ${contracts.text}`)]
+            : []),
+        ],
       },
     );
   }

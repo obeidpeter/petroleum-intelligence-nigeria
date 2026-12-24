@@ -34,7 +34,7 @@ const anyFacility =
   '((petroleum|oil and gas|oil|gas|energy) )?(facilit~|infrastructure|assets?|records|projects?)|everything|anything';
 /** Words of a request for a list. They add no condition, or one that was read already. */
 const forList =
-  'get|got|exist~|cover~|includ~|belong~|part of|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|kinds?|types?|layers?|(right )?now|today|current~|present~|moment|still|most';
+  'get|got|exist~|cover~|includ~|belong~|part of|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|(kind|type|sort)s?|(place|site|layer)s?|look( up)?|(right )?now|today|current~|present~|moment|still|most';
 
 export type Selection = NonNullable<ReturnType<typeof readSelection>>;
 

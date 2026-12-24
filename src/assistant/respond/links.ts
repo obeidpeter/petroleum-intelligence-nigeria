@@ -52,13 +52,11 @@ export function linkToRecord(
     : { label: `See the ${namedKinds[kind].noun} "${name}"`, to };
 }
 
-/** Links to the records that a question names, at most four. Measures get theirs in respond(). */
-export function linksToNamed(
-  { spans }: TaggedQuestion,
-  ctx: Context,
-): { label: string; to: string }[] {
-  const links = spans.flatMap((span) => {
-    if (span.confidence < 0.5) return [];
+/** The records that a question names, each once. A name that several share is left out. */
+export function recordsIn({ spans }: TaggedQuestion): { kind: Entry['kind']; id: string }[] {
+  const found = spans.flatMap((span) => {
+    // "We received the letter" is not about fuel receipts, although "received" stands for them.
+    if (span.confidence < 0.5 || /^receiv\w*$/i.test(span.surface)) return [];
     const [kind, ids]: [Entry['kind'], readonly string[]] | [undefined, []] =
       span.type === 'entity'
         ? [span.value.kind, span.value.ids]
@@ -66,7 +64,13 @@ export function linksToNamed(
           ? ['state', [span.value.id]]
           : [undefined, []];
     const [id, ...others] = ids;
-    return (kind && id !== undefined && !others.length && linkToRecord(kind, id, ctx)) || [];
+    return kind && id !== undefined && !others.length ? { kind, id } : [];
   });
+  return [...new Map(found.map((it) => [`${it.kind}/${it.id}`, it])).values()];
+}
+
+/** Links to the records that a question names, at most four. Measures get theirs in respond(). */
+export function linksToNamed(q: TaggedQuestion, ctx: Context): { label: string; to: string }[] {
+  const links = recordsIn(q).flatMap(({ kind, id }) => linkToRecord(kind, id, ctx) ?? []);
   return [...new Map(links.map((link) => [link.to, link])).values()].slice(0, 4);
 }

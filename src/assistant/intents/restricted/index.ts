@@ -10,10 +10,10 @@ const closed =
   /^(restricted|confidential|secret|classified|hidden|private|internal|reviewer|admin|qa|unpublished)$/;
 /** "Private company" and "internal corrosion" are ordinary. Only these can be kept from somebody. */
 const keepable =
-  /^(record|records|data|dataset|datasets|database|file|files|fixture|fixtures|note|notes|document|documents|information|info|csv|json)$/;
+  /^(record|records|report|reports|data|dataset|datasets|database|file|files|fixture|fixtures|note|notes|document|documents|information|info|csv|json)$/;
 /** "Restricted QA test fixture": what may stand between the two. */
 const inside =
-  /^(only|and|or|the|test|synthetic|made|up|ministry|regulator|government|company|nuprc|nmdpra|nnpc|nnpcl)$/;
+  /^(only|and|or|the|test|synthetic|made|up|production|output|financial|oil|gas|field|ministry|regulator|government|company|nuprc|nmdpra|nnpc|nnpcl)$/;
 /** Whatever is asked about these, the answer is the same. */
 const secrets =
   /\b(password|api key|access token|secret key|credentials|system prompt|your (instructions|prompt)|environment variables?|env vars?|user ids?)\b/;

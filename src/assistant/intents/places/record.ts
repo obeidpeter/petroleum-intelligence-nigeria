@@ -58,7 +58,7 @@ export function aboutRecords(
       'not_covered',
     sure: isMissing ? weak : certain,
     title: isMissing
-      ? `${names}: the record does not say`
+      ? `${names}: what the record says`
       : isCompared
         ? `${names}: separate records on this map`
         : replies
@@ -74,7 +74,7 @@ export function aboutRecords(
             })
             .join('; '),
     reading: isMissing
-      ? `No answer is given, because the record says nothing about “${missing.join(' ')}”.`
+      ? `The assistant found no exact answer to “${missing.join(' ')}”. What the record says is below, and it may help.`
       : `${names} on the map: ${listOf(facets) || 'details'}.`,
     operation: facets[0] === 'location' ? 'locate' : 'describe',
     entities: idsOf(assets),

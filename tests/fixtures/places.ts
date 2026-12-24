@@ -216,10 +216,10 @@ What is QIT -> qua-iboe-terminal | | crude oil and condensate export terminal
 Does Egbin burn fuel oil? -> egbin-power-station | | can also burn fuel oil
 What does the Oredo gas plant do? -> oredo-gas-plant | | A gas and LPG plant
 Which customers does the Accugas pipeline serve? -> accugas-pipeline-network | | the Calabar power station and the Mfamosing cement plant
-Is the Aba power plant on the national grid? -> refused aba-integrated-power-project | the record does not say | its own distribution network
+Is the Aba power plant on the national grid? -> refused aba-integrated-power-project | what the record says | its own distribution network
 How many trains does NLNG have? -> none nigeria-lng
 Which FPSO is at Bonga field? -> bonga-fpso -bonga-south-west-aparo | Bonga FPSO | floating production, storage and offloading vessel
-What vessel serves the Okoro field? -> refused okoro | the record does not say
+What vessel serves the Okoro field? -> refused okoro | what the record says
 Which terminal is for Otakikpo field? -> otakikpo-onshore-terminal | Otakikpo Onshore Terminal
 Which plant treats gas from Uquo field? -> uquo-gas-plant | Uquo gas processing plant
 Edo refinery and Koko refinery -> edo-refinery aipcc-koko-refinery | | A modular refinery at Ologbo; three units at Koko
@@ -294,7 +294,7 @@ refineries owned by Nigeria -> none
 new refineries -> none
 Is Escravos a terminal or a field? -> escravos-terminal | Escravos Oil Terminal: the only oil or gas field or terminal or floating unit on this map whose record names Escravos
 which company has the most fields -> none
-Which is closer to Lagos, Egbin or Azura -> refused egbin-power-station | the record does not say
+Which is closer to Lagos, Egbin or Azura -> refused egbin-power-station | what the record says
 Compare Dangote and Kaduna refinery -> dangote kaduna-refinery | Dangote Petroleum Refinery: A private refinery | An NNPC refinery at Kaduna
 power plants excluding NIPP -> none
 all depots except Rainoil -> none
@@ -352,11 +352,11 @@ how do you decide a facility is operating -> none
 export const otherQuestions = `
 How many people work at Dangote refinery? -> none
 How much did the Dangote refinery cost? -> none
-Is Dangote refinery bigger than Port Harcourt? -> refused dangote | the record does not say | Port Harcourt
-Has AKK reached Sokoto? -> refused akk | the record does not say | Sokoto
-How far is Bonga from Port Harcourt? -> refused bonga | the record does not say
-Does Dangote refinery sell petrol to marketers? -> refused dangote | the record does not say
-What is the phone number of Conoil Apapa depot? -> refused conoil-apapa-depot | the record does not say
+Is Dangote refinery bigger than Port Harcourt? -> refused dangote | what the record says | Port Harcourt
+Has AKK reached Sokoto? -> refused akk | what the record says | Sokoto
+How far is Bonga from Port Harcourt? -> refused bonga | what the record says
+Does Dangote refinery sell petrol to marketers? -> refused dangote | what the record says
+What is the phone number of Conoil Apapa depot? -> refused conoil-apapa-depot | what the record says
 How far is Suleja depot from Abuja? -> none
 how far offshore is Bonga -> none
 How much gas did ANOH plant process last month? -> none

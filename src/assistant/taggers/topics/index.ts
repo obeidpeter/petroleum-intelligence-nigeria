@@ -6,6 +6,7 @@
 // covers it.
 import type { Entity, SiteData } from '../../../shared/types.ts';
 import type { Context, Question, Span, Tagger } from '../../contract.ts';
+import { mayMatch } from '../../lexicon/anchors.ts';
 import { spanOf, indexesOf } from '../span.ts';
 import { formless, readSentences, type Sentence } from './reading.ts';
 import { elsewhere, subjects } from './subjects.ts';
@@ -131,6 +132,7 @@ const hasMonth = (example: string, text: string) =>
 function matchOf(parts: readonly RegExp[], { text, tokens }: Sentence): number[] | undefined {
   let from: number | undefined;
   const found: (readonly number[])[] = [];
+  if (!parts.every((part) => mayMatch(part, text))) return undefined;
   for (const part of parts) {
     const all = [...text.matchAll(part)];
     const far = ({ index }: RegExpExecArray) => Math.abs(index - (from ?? 0));

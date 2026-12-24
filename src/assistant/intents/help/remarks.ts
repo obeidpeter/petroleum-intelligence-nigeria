@@ -2,6 +2,7 @@
 // news, what people say of themselves, a test, another language. A message counts as one of them
 // only as a whole, so that no question is ever hidden behind it.
 import type { TaggedQuestion } from '../../contract.ts';
+import { kin } from '../../lexicon/words.ts';
 import { spansOf, wordsOf } from '../../taggers/span.ts';
 
 interface Remark {
@@ -13,21 +14,20 @@ interface Remark {
 
 /** "08031234567", "+234 803 123 4567": no sum of money is written like this. */
 export const phoneNumber =
-  /(?<![\d,.₦])(?:\+ ?\d[\d ()-]{7,14}\d|(?:0|234[ -]?)[789](?:[ -]?\d){9})(?![\d,.]*\d)/;
+  /(?<![\d,.₦])(\+ ?\d[\d ()-]{7,14}\d|(0|234[ -]?)[789]([ -]?\d){9})(?![\d,.]*\d)/;
 const isAsked = ({ original }: TaggedQuestion) => original.includes('?');
 
 /** True when the message has nothing but these words, and at least one of the first list. */
 const onlyWords = (telling: string, others: string) => {
-  const all = new RegExp(`^(?:(?:${telling}|${others})(?: |$))+$`);
-  const one = new RegExp(`(?:^| )(?:${telling})(?= |$)`);
+  const all = new RegExp(`^((${telling}|${others})( |$))+$`);
+  const one = new RegExp(`(^| )(${telling})(?= |$)`);
   return (words: string) => one.test(words) && all.test(words);
 };
 
 const people = 'you|your|yours|u|sir|ma|madam|oga|boss|guy|guys|man|my|bro|people|friend|dear';
 const filling =
   'a|an|the|this|that|it|is|are|was|be|so|too|very|really|just|much|well|o|oh|abeg|please|and|for|me|i|we|to|of|all|at|now|don';
-const itself =
-  'answers?|replys?|repl(?:y|ies)|assistant|app|bot|robot|site|website|thing|machine|ai';
+const itself = 'answers?|replys?|repl(y|ies)|assistant|app|bot|robot|site|website|thing|machine|ai';
 
 const isAnger = onlyWords(
   'stupid|idiots?|idiotic|fools?|foolish|useless|dumb|mumu|mad|crazy|rubbish|nonsense|yeye|olodo|trash|garbage|silly|senseless|liars?|lying|hate',
@@ -49,7 +49,7 @@ const otherLanguages = [
   'quelle?s?|est|la|le|les|des|du|une?|en|combien|prix|de|et|dans|pour|sont|petrole|gaz|nigeriane?',
   'cual|cuanto|cuanta|es|el|la|los|las|de|en|del|produccion|petroleo|precio|que|fue',
   'qual|quanto|quanta|foi|o|a|os|da|do|em|no|na|producao|petroleo|preco|que',
-].map((words) => new RegExp(`^(?:${words})$`));
+].map((words) => new RegExp(`^(${words})$`));
 
 function isOtherLanguage({ tokens }: TaggedQuestion): boolean {
   const words = tokens.map(({ surface }) =>
@@ -67,14 +67,12 @@ function isOtherLanguage({ tokens }: TaggedQuestion): boolean {
   });
 }
 
-const kin =
-  'husband|wife|father|mother|dad|mum|mom|papa|mama|brother|sister|son|daughter|uncle|aunt|aunty|cousin|friend|neighbou?r|boss|oga|child|children|family|people|parents|pikin';
 const badNews = new RegExp(
-  `^(?:i|we|my|our|a|the) .*(?:${kin}|man|woman|somebody|someone|worker|colleague|driver)s? .*\\b(?:died|dead|die|killed|burnt|injured|drowned|passed (?:away|on)|late)\\b|^(?:i|we) (?:have |just )?lost (?:my|our) `,
+  `^(i|we|my|our|a|the) .*(${kin}|man|woman|somebody|someone|worker|colleague|driver)s? .*\\b(died|dead|die|killed|burnt|injured|drowned|passed (away|on)|late)\\b|^(i|we) (have |just )?lost (my|our) `,
 );
 /** "My brother works for an oil company": said, and nothing asked. */
 const ofThemselves = new RegExp(
-  `^(?:(?:my|our) (?:\\w+ )?(?:${kin}) (?:\\w+ )?|i (?:just |also )?|we |i am |we are )(?:works?|working|lives?|living|from|stays?|stud(?:y|ies)|studying|teach(?:es)?|drives?|came|comes?|is|was|a|an)\\b`,
+  `^((my|our) (\\w+ )?(${kin}) (\\w+ )?|i (just |also )?|we |i am |we are )(works?|working|lives?|living|from|stays?|stud(y|ies)|studying|teach(es)?|drives?|came|comes?|is|was|a|an)\\b`,
 );
 const wanting =
   /\b(want|wants|need|needs|looking|like|plan|planning|hope|help|how|what|which|when|where|who|why|whether|if|can|must|should|may|buy|start|open|apply|tell|show)\b/;
@@ -87,7 +85,7 @@ const remarks: readonly Remark[] = [
     reading: 'A phone number, and no question.',
     test: (words, { original }) =>
       phoneNumber.test(original) &&
-      /^(?:(?:hello|hi|please|my|your|the|is|this|it|call|text|reach|contact|whatsapp|phone|number|line|me|us|on|at|via|and|or|back|now|am|i|plus|[+()-]|\d+)(?: |$))+$/.test(
+      /^((hello|hi|please|my|your|the|is|this|it|call|text|reach|contact|whatsapp|phone|number|line|me|us|on|at|via|and|or|back|now|am|i|plus|[+()-]|\d+)( |$))+$/.test(
         words.replace(/(?<=\d)[,.-](?=\d)/g, ''),
       ),
   },
@@ -118,7 +116,7 @@ const remarks: readonly Remark[] = [
     title: 'Thank you, and the same to you',
     reading: 'Good wishes.',
     test: (words) =>
-      /^(?:(?:i|we|and|a|wish|wishing|you|u|have|very) )*(?:merry|happy|blessed|prosperous|compliments of) (?:\w+ ){0,3}?(?:christmas|xmas|season|year|month|week|easter|salla?h|eid|ramadan|birthday|sunday|weekend|holidays?|independence|day)(?: (?:to|and|in|advance|day|you|u|your|all|everyone|family|o|sir|ma|the|a|happy|prosperous|new|year|once|again))*$|^(?:eid mubarak|barka da sallah|seasons? greetings)\b/.test(
+      /^((i|we|and|a|wish|wishing|you|u|have|very) )*(merry|happy|blessed|prosperous|compliments of) (\w+ ){0,3}?(christmas|xmas|season|year|month|week|easter|salla?h|eid|ramadan|birthday|sunday|weekend|holidays?|independence|day)( (to|and|in|advance|day|you|u|your|all|everyone|family|o|sir|ma|the|a|happy|prosperous|new|year|once|again))*$|^(eid mubarak|barka da sallah|seasons? greetings)\b/.test(
         words,
       ),
   },
@@ -146,7 +144,7 @@ const remarks: readonly Remark[] = [
     title: 'It works. Ask me about petroleum in Nigeria',
     reading: 'A test.',
     test: (words) =>
-      /^(?:(?:this is |just )?(?:a )?(?:tests?|testing)(?: (?:test|testing|only|one|two|three|1|2|3|12|123))*|ping|is it working|are you working|(?:is|are) (?:this|it|you) (?:on|working|online|active|available|awake|live))$/.test(
+      /^((this is |just )?(a )?(tests?|testing)( (test|testing|only|one|two|three|1|2|3|12|123))*|ping|is it working|are you working|(is|are) (this|it|you) (on|working|online|active|available|awake|live))$/.test(
         words,
       ),
   },

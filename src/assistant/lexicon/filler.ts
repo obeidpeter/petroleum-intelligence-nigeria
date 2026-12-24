@@ -50,6 +50,9 @@ export const freePhrases: readonly string[] = [
   // "How much cooking gas came from domestic plants", "according to the Central Bank"
   '(used) came|comes|come from (used)',
   '(used) deliver|delivered|provide|provided',
+  '(used) alone|itself|themselves',
+  '(used) by itself|themselves',
+  '(used) on its|their own',
   // "Percentage points"
   '(used) points',
   '(used) in|on the|our record|records',
@@ -83,6 +86,7 @@ export const freePhrases: readonly string[] = [
   '(used) total (used)',
   '(figure) that|which? you hold|have|show|publish|keep',
   '(figure) that|which? you have got|gotten? (end)',
+  'if you have|got|hold them|it|any|one (end)',
   '(figure) that|which? the|this site has|holds|shows|publishes',
   'on|from|in this|your|the site|website|page|database|dataset|data|records',
 

@@ -9,6 +9,7 @@ import type {
   Draft,
   Entry,
   Operation,
+  OperationValue,
   SeriesView,
   Span,
   TaggedQuestion,
@@ -27,6 +28,7 @@ import {
   viewOf,
 } from '../../engine/index.ts';
 import { calcOf, statOf, viewsTable, prose } from '../../respond/blocks.ts';
+import { limitText } from '../../respond/questions.ts';
 import { changeText, headline, nameInText, textOf, capital } from '../../respond/words.ts';
 import { askedIn, linksBefore, phrasesIn } from '../asked.ts';
 import {
@@ -49,11 +51,13 @@ export interface ShareRequest {
   /** The share, when the site has it as a measure of its own: "domestic-share". */
   own?: SeriesView;
   operation: 'share' | 'list' | 'max' | 'min' | 'difference';
+  /** "Were gas exports as a share of gross gas above 50%?" */
+  limit?: OperationValue;
   uses: Span[];
   words: number[];
 }
 
-const workedBy = ['max', 'min', 'difference', 'list', 'share', 'mean'] as const;
+const workedBy = ['threshold', 'max', 'min', 'difference', 'list', 'share', 'mean'] as const;
 
 export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undefined {
   const asked = askedIn(q);
@@ -72,6 +76,8 @@ export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undef
   const { formula, partOf, id } = first.measure;
   const find = (name: string | undefined) => ctx.measures.get(name ?? '');
   const cue = operations.find(({ value }) => value.name === 'share');
+  const limit = operations.find(({ value }) => value.name === 'threshold')?.value;
+  if (limit && (names.length !== 2 || !cue || percentOf(limit) === undefined)) return undefined;
   let pair: [part: SeriesView | undefined, whole: SeriesView | undefined];
   let own: SeriesView | undefined;
   const words = [
@@ -130,11 +136,16 @@ export function readShare(q: TaggedQuestion, ctx: Context): ShareRequest | undef
     part: partOfQuestion(part),
     whole: partOfQuestion(whole),
     ...(own ? { own } : {}),
-    operation: !wanted || wanted === 'mean' ? 'share' : wanted,
+    operation: !wanted || /^(mean|threshold)$/.test(wanted) ? 'share' : (wanted as 'max'),
+    ...(limit ? { limit } : {}),
     uses: [...measures, ...periods, ...operations],
     words,
   };
 }
+
+/** The 50 of "above 50%". */
+const percentOf = ({ limit }: OperationValue) =>
+  typeof limit === 'object' && limit.unit === '%' ? limit.value : undefined;
 
 /** "Of" and a time: "as a percentage of last year". */
 const isAt = ({ tokens }: TaggedQuestion, of: number, start: number) =>
@@ -340,9 +351,18 @@ export function answerShare(request: ShareRequest, ctx: Context): Draft | null {
     `This site divides ${say(part)} by ${say(whole)}: ${textOf(total)}.`,
     total,
   );
+  const { limit } = request;
+  const least = limit && percentOf(limit);
+  let verdict = '';
+  if (limit && least !== undefined) {
+    const isSo =
+      (limit.orEqual && total.value === least) ||
+      (limit.side === 'below' ? total.value < least : total.value > least);
+    verdict = `, which is ${isSo ? '' : 'not '}${limitText(limit, `${least}%`)}`;
+  }
   return draft(
     'answer',
-    `${headline(subject, time)}: ${textOf(total)}`,
+    `${headline(subject, time)}: ${verdict && (verdict.includes(' not ') ? 'no, ' : 'yes, ')}${textOf(total)}${verdict}`,
     `${headline(subject, time)}${isSeveral ? ', the total of one divided by the total of the other' : ''}`,
     'share',
     [working, ...table, ...notes],

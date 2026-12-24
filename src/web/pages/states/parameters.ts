@@ -1,17 +1,10 @@
 import type { Entity } from '../../../shared/types.ts';
+import { zoneNames } from '../../../shared/zones.ts';
 import { oneOf, words } from '../../lib/query.ts';
 
 type Zone = Entity.State['zone'];
 
-/** The geopolitical zones, in the order of the list. */
-export const zones: Readonly<Record<Zone, string>> = {
-  'south-south': 'South-South',
-  'south-west': 'South-West',
-  'south-east': 'South-East',
-  'north-central': 'North-Central',
-  'north-west': 'North-West',
-  'north-east': 'North-East',
-};
+export const zones = zoneNames;
 
 export const zoneIds = Object.keys(zones) as readonly Zone[];
 

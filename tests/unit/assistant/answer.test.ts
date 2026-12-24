@@ -147,7 +147,8 @@ test('a refusal speaks of a figure only when one was asked for, and links what i
   const figure = ask('crude oil production by Shell');
   assert.match(figure.interpretation, /gives no figure\.$/);
   const other = ask('What is the filing fee for Abadara field in 2025?');
-  assert.match(other.interpretation, /^No answer is given/);
+  assert.match(other.interpretation, /no exact answer to “filing fee 2025”/);
+  assert.doesNotMatch(other.interpretation, /figure/);
   assert.deepEqual(other.links[0], {
     label: 'See the map record "Abadara field"',
     href: '/map?asset=asset-001',

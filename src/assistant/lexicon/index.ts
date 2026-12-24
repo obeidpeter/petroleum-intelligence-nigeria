@@ -13,7 +13,7 @@ import { fillerWords } from './filler.ts';
 import { asDigit, blockForms, bodyForms } from './forms.ts';
 import { readName, splitName } from './names.ts';
 import { countryWords, stateForms } from './places.ts';
-import { rootOf } from './roots.ts';
+import { basesOf, rootOf } from './roots.ts';
 import { closestWords, Vocabulary } from './spelling.ts';
 import { townsOf } from './towns.ts';
 import { correctableFillers, operationWords, smallWords, statusWords, timeWords } from './words.ts';
@@ -212,14 +212,6 @@ function* namesIn(
 function asShown(word: string, surface: string, kind: Kind): string {
   if (surface.toLowerCase() !== word) return word;
   return /\p{Lu}.*\p{Lu}/u.test(surface) || !isCommonKind(kind) ? surface : word;
-}
-
-/** A word and what is left of it without a common ending: "drilled" and "drill". */
-function basesOf(word: string): string[] {
-  const stem = /^(.{3,}?)(?:s|es|ed|ing|ly|er|est)$/.exec(word)?.[1];
-  if (!stem) return [word];
-  const single = /(.)\1$/.test(stem) ? [stem.slice(0, -1)] : [];
-  return [word, rootOf(word), stem, `${stem}e`, `${stem}y`, ...single];
 }
 
 /**
