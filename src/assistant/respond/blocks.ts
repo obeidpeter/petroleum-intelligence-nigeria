@@ -22,6 +22,13 @@ export const statOf = (
   status,
 });
 
+/** The figures of some months under their names: "The highest month". */
+export const statsOf = (view: SeriesView, months: Record<string, string | undefined>): Block[] =>
+  Object.entries(months).flatMap(([name, month = '']) => {
+    const point = view.points.get(month);
+    return point ? [statOf(view.measure, point, `The ${name} month`)] : [];
+  });
+
 /** A result that is not a published figure itself, with the words that explain it. */
 export function calcOf(label: string, text: string, result: Calculation): Block {
   return {
