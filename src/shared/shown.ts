@@ -1,6 +1,7 @@
 // Measures as the pages show them. Gas is published as the volume of a month. Months differ in
 // length, so pages show the daily average and keep the published volume beside it. Whatever a page
 // draws, compares or averages starts from these, so a measure has the same unit on every page.
+import { slowest, type Cadence } from './freshness.ts';
 import {
   inputsOf,
   listMeasures,
@@ -39,23 +40,24 @@ export interface ShownMeasure extends Measure {
   averageKind: AverageKind;
   /** The unit that the publisher uses, when the pages use another one. */
   published?: { unit: string; digits: number };
-  /** How many days after the end of a month its figure usually appears. */
-  lagDays: number;
+  /** How long after the end of a month its figure comes. */
+  cadence: Cadence;
 }
 
 /** Every measure by its id: the series in their order, then the derived ones. */
 export const shownMeasures = oncePer((data: MeasureData): ReadonlyMap<string, ShownMeasure> => {
   const measures = new Map(listMeasures(data).map((measure) => [measure.id, measure]));
-  const lags = new Map(data.series.map(({ id, cadence }) => [id, cadence.lagDays]));
+  const cadences = new Map(data.series.map(({ id, cadence }) => [id, cadence]));
   // A derived month needs both of its figures, so it comes with the later one.
-  const lagOf = (id: string): number => {
+  const cadenceOf = (id: string): Cadence => {
     const formula = measures.get(id)?.formula;
-    return formula ? Math.max(...inputsOf(formula).map(lagOf)) : (lags.get(id) ?? 0);
+    if (formula) return slowest(inputsOf(formula).map(cadenceOf));
+    return cadences.get(id) ?? { lagDays: 0 };
   };
   return new Map(
     [...measures].map(([id, measure]) => [
       id,
-      { ...toShown(measure, measures), lagDays: lagOf(id) },
+      { ...toShown(measure, measures), cadence: cadenceOf(id) },
     ]),
   );
 });
@@ -63,7 +65,7 @@ export const shownMeasures = oncePer((data: MeasureData): ReadonlyMap<string, Sh
 function toShown(
   measure: Measure,
   measures: ReadonlyMap<string, Measure>,
-): Omit<ShownMeasure, 'lagDays'> {
+): Omit<ShownMeasure, 'cadence'> {
   const { months, unit, digits, quantity, formula, display } = measure;
   if (formula?.kind === 'share') {
     const whole = measures.get(formula.whole);

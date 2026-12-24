@@ -15,7 +15,7 @@
   "partOf": "rigs-total",
   "smallChange": 5,
   "display": { "unit": "rigs", "divisor": 1, "digits": 0, "order": 33 },
-  "cadence": { "lagDays": 90 },
+  "cadence": { "lookAfterDays": 90 },
   "observations": [
     { "period": "2024-01", "value": 8, "status": "reported", "release": "nuprc-rigs-2024-12" },
     { "period": "2024-02", "value": 5, "status": "reported", "release": "nuprc-rigs-2024-12" },

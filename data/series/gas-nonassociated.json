@@ -21,7 +21,7 @@
     "order": 23,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
   "observations": [
     { "period": "2021-01", "value": 119293.77, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 105401.81, "status": "reported", "release": "nuprc-gas-2021" },

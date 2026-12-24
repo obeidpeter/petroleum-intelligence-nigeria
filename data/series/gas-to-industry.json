@@ -14,7 +14,7 @@
   "method": "Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
   "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 63 },
-  "cadence": { "lagDays": 15 },
+  "cadence": { "lagDays": 24 },
   "observations": [
     {
       "period": "2025-11",

@@ -73,11 +73,11 @@ test('a share counts its months by the size of the whole, and comes with the lat
     [31_000, 87_000],
   );
   assert.deepEqual(
-    [...all.values()].map(({ id, lagDays }) => [id, lagDays]),
+    [...all.values()].map(({ id, cadence }) => [id, cadence]),
     [
-      ['domestic', 10],
-      ['gas', 20],
-      ['domestic-share', 20],
+      ['domestic', { lagDays: 10 }],
+      ['gas', { lagDays: 20 }],
+      ['domestic-share', { lagDays: 20 }],
     ],
   );
 });

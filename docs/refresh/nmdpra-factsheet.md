@@ -1,6 +1,6 @@
 # NMDPRA fact sheet
 
-The Nigerian Midstream and Downstream Petroleum Regulatory Authority publishes one fact sheet a month, as a PDF. It has the national supply, stock and consumption of petrol, diesel, aviation fuel and cooking gas, the gas supply, and the crude oil that refineries receive. The issue of a month appears up to 24 days after the month ends, most often after about 12.
+The Nigerian Midstream and Downstream Petroleum Regulatory Authority publishes one fact sheet a month, as a PDF. It has the national supply, stock and consumption of petrol, diesel, aviation fuel and cooking gas, the gas supply, and the crude oil that refineries receive. The page dates the issues of October 2025 to November 2026 up to 24 days after the end of their month. The day on which each was uploaded is later: 9 to 32 days after the end of the month, once 42 and once 73, and within 24 days for each of the last eight. The series have `lagDays` 24.
 
 The general steps are in [refresh.md](../refresh.md). This page has what is special about this source.
 

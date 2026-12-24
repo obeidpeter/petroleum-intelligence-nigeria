@@ -27,7 +27,7 @@
     "kpi": true,
     "icon": "oil"
   },
-  "cadence": { "lagDays": 11 },
+  "cadence": { "lagDays": 13 },
   "observations": [
     { "period": "2024-01", "value": 1426.574, "status": "reported", "release": "nuprc-oil-2024" },
     { "period": "2024-02", "value": 1322.208, "status": "reported", "release": "nuprc-oil-2024" },

@@ -13,7 +13,7 @@
   "description": "Cooking gas (LPG) received in Nigeria on an average day of the month, imported or made by refineries and gas plants in Nigeria. NMDPRA includes propane.",
   "method": "The issues for December 2025 to February 2026 call the total “domestic supply”, with imports included. Each month has the figure of the newest fact sheet that prints it.",
   "display": { "unit": "thousand tonnes a day", "divisor": 1, "digits": 1, "order": 53 },
-  "cadence": { "lagDays": 15 },
+  "cadence": { "lagDays": 24 },
   "observations": [
     {
       "period": "2025-01",

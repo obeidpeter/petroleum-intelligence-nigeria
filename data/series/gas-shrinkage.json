@@ -15,7 +15,7 @@
   "partOf": "gas",
   "smallChange": 1000,
   "display": { "unit": "MMSCF", "divisor": 1, "digits": 2, "order": 28, "icon": "gas" },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
   "observations": [
     { "period": "2021-01", "value": 1370.1, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 1530.35, "status": "reported", "release": "nuprc-gas-2021" },

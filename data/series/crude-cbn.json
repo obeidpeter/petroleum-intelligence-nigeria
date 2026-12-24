@@ -19,7 +19,7 @@
   "method": "The figures are shown as printed. In all 34 months from January 2024 to October 2026 they equal the crude oil figure of NUPRC, rounded. The year 2021 was compared with the crude oil figure of JODI: 11 of 12 months are within 0.004 million barrels a day, and November 2021 is 0.045 lower. The cause was not found. The years 2022 and 2023 were not compared. The series starts in January 2021, because the Central Bank counted more than crude oil before that. Its table does not say so, and its reports for November 2019 and April 2020 say that condensate and natural gas liquids were included.",
   "secondary": true,
   "display": { "unit": "mb/d", "divisor": 1, "digits": 2, "order": 12 },
-  "cadence": { "lagDays": 45 },
+  "cadence": { "lookAfterDays": 45 },
   "observations": [
     {
       "period": "2021-01",

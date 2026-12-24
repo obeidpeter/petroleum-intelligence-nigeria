@@ -40,7 +40,7 @@ export interface Summary extends Course {
   /** The newest month against the same month a year earlier. */
   yearBefore?: Comparison;
   /**
-   * When the next month is expected. It is about the newest month of all, whatever the range, and
+   * When the next month comes. It is about the newest month of all, whatever the range, and
    * absent when no month in the range has a figure.
    */
   freshness?: Freshness;
@@ -78,7 +78,7 @@ export function courseOf(measure: ShownMeasure, { from = '', to = '9' }: MonthRa
 
 /** Today is a date (YYYY-MM-DD). */
 export function summarise(measure: ShownMeasure, today: string, range?: MonthRange): Summary {
-  const { months: all, lagDays } = measure;
+  const { months: all, cadence } = measure;
   const course = courseOf(measure, range);
   const { months, newest } = course;
   // A month that was left out has come out all the same, so the next one is expected.
@@ -94,7 +94,7 @@ export function summarise(measure: ShownMeasure, today: string, range?: MonthRan
       ? {
           ...(monthBefore ? { monthBefore } : {}),
           ...(yearBefore ? { yearBefore } : {}),
-          freshness: freshnessOf(latest.period, lagDays, today),
+          freshness: freshnessOf(latest.period, cadence, today),
         }
       : {}),
     years: yearlyAverages(measure, months),

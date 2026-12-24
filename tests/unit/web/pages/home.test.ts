@@ -5,7 +5,7 @@ import test from 'node:test';
 import { compareMonths } from '../../../../src/shared/change.ts';
 import { statusWords } from '../../../../src/shared/coverage.ts';
 import { formatChange, formatDaysAway, formatNumber } from '../../../../src/shared/format.ts';
-import { addDays, nextExpected } from '../../../../src/shared/freshness.ts';
+import { addDays, daysOf, nextExpected } from '../../../../src/shared/freshness.ts';
 import { addMonths, formatPeriod } from '../../../../src/shared/periods.ts';
 import { hasFigure, shownMeasures } from '../../../../src/shared/shown.ts';
 import type { Entity, SiteData } from '../../../../src/shared/types.ts';
@@ -45,7 +45,7 @@ const measureOf = (id: string) => {
   return { ...measure, newest };
 };
 const oil = measureOf('combined');
-const next = nextExpected(oil.newest.period, seriesOf('combined').cadence.lagDays);
+const next = nextExpected(oil.newest.period, daysOf(oil.cadence));
 
 /** What the strip says about one publication, after its month and its status. */
 const nextIn = (page: Page, name: string): string => {
@@ -98,17 +98,34 @@ test('the title of the tab names the month', () => {
 
 // ---------- On other days, and with other months ----------
 
-test('the strip says when the next month is due and when it is late', async () => {
+test('the strip says when the next month can come any day, and when it is later than usual', async () => {
   const states = [
     [addDays(next.on, -1), ''],
-    [next.on, `${formatPeriod(next.period)} is due: `],
-    [addDays(next.on, 14), `${formatPeriod(next.period)} is due: `],
-    [addDays(next.on, 15), `${formatPeriod(next.period)} is late: `],
+    [next.on, `${formatPeriod(next.period)} is expected any day: `],
+    [addDays(next.on, 14), `${formatPeriod(next.period)} is expected any day: `],
+    [addDays(next.on, 15), `${formatPeriod(next.period)} is later than usual: `],
   ] as const;
   for (const [day, words] of states) {
     const text = nextIn(await openHome(records, day), 'Oil');
     assert.ok(words ? text.startsWith(words) : text === '', `${day}: "${text}"`);
   }
+});
+
+test('the strip names no day for a publisher that gives none, and calls nothing late', async () => {
+  const data: SiteData = {
+    ...records,
+    series: records.series.map((series) =>
+      oilSeries.includes(series.id)
+        ? { ...series, cadence: { lookAfterDays: daysOf(series.cadence) } }
+        : series,
+    ),
+  };
+  assert.equal(nextIn(await openHome(data, addDays(next.on, -1)), 'Oil'), '');
+  for (const day of [next.on, addDays(next.on, 100)])
+    assert.equal(
+      nextIn(await openHome(data, day), 'Oil'),
+      `${formatPeriod(next.period)} is not out yet, and the publisher gives no fixed day for it`,
+    );
 });
 
 test('a month that has just come out is the finding, and the one after it is not due', async () => {

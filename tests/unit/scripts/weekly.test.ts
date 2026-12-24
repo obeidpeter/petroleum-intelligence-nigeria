@@ -135,6 +135,16 @@ test('late figures come first, then changed files and dead links, then what can 
   assert.match(tasks[0] ?? '', /If not: set `checkedOn` in `data\/sources\/oil\.json` to today\.$/);
 });
 
+test('a file without a fixed day is a task and not late', () => {
+  const file = figures({ title: 'Rig report', state: 'due', hasNoDay: true });
+  const { text, needsPerson } = compose({ due: { ...nothing, figures: [file] } });
+  assert.equal(needsPerson, true);
+  assert.match(
+    part(text, 'What to do first'),
+    /^1\. \*\*Rig report may be out:\*\* March 2025, which has no fixed day; worth a look since 10 April 2025; /,
+  );
+});
+
 test('late and changed files leave room for legal dates, and ten tasks are the most', () => {
   const many = Array.from({ length: 6 }, (_, index) => figures({ title: `Report ${index}` }));
   const { text } = compose(

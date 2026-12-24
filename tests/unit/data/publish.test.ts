@@ -123,6 +123,16 @@ test('each series, derived measure and table has a JSON and a CSV file, and the 
   ]);
 });
 
+test('the index names no day for a publisher that gives none', () => {
+  const data = makePublished();
+  for (const series of data.series) series.cadence = { lookAfterDays: 10 };
+  const { series } = json(publishFiles(data), 'index.json') as {
+    series: { id: string; lagDays: unknown; next: unknown }[];
+  };
+  const gas = series.find(({ id }) => id === 'gas');
+  assert.deepEqual([gas?.lagDays, gas?.next], [null, { period: '2025-04', on: null }]);
+});
+
 test('each measure has a file as the pages show it, also one that the site works out', () => {
   const data = makePublished();
   const files = publishFiles(data);

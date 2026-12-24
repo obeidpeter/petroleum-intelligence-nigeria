@@ -307,8 +307,15 @@ export const seriesSchema = z.strictObject({
     kpi: optional(z.boolean()),
     icon: optional(id),
   }),
-  /** How many days after the end of a month its figure usually appears. */
-  cadence: z.strictObject({ lagDays: count }),
+  /**
+   * How long after the end of a month its figure comes. `lagDays` needs several issues that show the
+   * delay. A publisher without a fixed day has `lookAfterDays`: the site then names no day, and only
+   * `npm run due` counts the days, to remind whoever looks after the data.
+   */
+  cadence: z.union(
+    [z.strictObject({ lagDays: count }), z.strictObject({ lookAfterDays: count })],
+    'needs either lagDays or lookAfterDays, as a whole number of days',
+  ),
   observations: z.array(observationSchema),
 });
 

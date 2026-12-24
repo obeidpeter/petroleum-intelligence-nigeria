@@ -22,7 +22,7 @@
     "kpi": true,
     "icon": "gas"
   },
-  "cadence": { "lagDays": 14 },
+  "cadence": { "lookAfterDays": 14 },
   "observations": [
     { "period": "2021-01", "value": 49124.81, "status": "reported", "release": "nuprc-gas-2021" },
     { "period": "2021-02", "value": 44977.98, "status": "reported", "release": "nuprc-gas-2021" },

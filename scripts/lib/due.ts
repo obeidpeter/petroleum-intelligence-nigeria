@@ -2,7 +2,14 @@
 import { findReferences } from '../../src/data/checks/references.ts';
 import type { Data } from '../../src/data/schema.ts';
 import { nextDates } from '../../src/shared/calendar.ts';
-import { addDays, freshnessOf, latestPeriod, type Freshness } from '../../src/shared/freshness.ts';
+import {
+  addDays,
+  daysOf,
+  freshnessOf,
+  latestPeriod,
+  type Cadence,
+  type Freshness,
+} from '../../src/shared/freshness.ts';
 import { addMonths, daysInMonth } from '../../src/shared/periods.ts';
 import type { Entity } from '../../src/shared/types.ts';
 import { commandIn, guidePath } from './guides.ts';
@@ -25,7 +32,7 @@ export interface Due {
   /** Expected too, but somebody has just looked, and the publisher did not have them yet. */
   waiting: DueFile[];
   /** The next figures that will be expected. */
-  next?: { title: string; period?: string; on: string };
+  next?: Pick<DueFile, 'title' | 'period' | 'on' | 'hasNoDay'>;
   dates: DueDate[];
   map: DueAsset[];
   pages: DuePage[];
@@ -39,10 +46,12 @@ export interface DueFile {
   id: string;
   title: string;
   state: 'due' | 'late';
-  /** The month that is expected. Absent when the publisher has no schedule. */
+  /** The month that is expected. Absent when the publisher has no schedule at all. */
   period?: string;
   /** The day by which it usually appears, or the day to look for a newer file. */
   on: string;
+  /** The publisher gives no fixed day, so nothing says that the file is behind. */
+  hasNoDay?: true;
   measures: Measure[];
   /** The page to download it from. */
   page: string;
@@ -138,6 +147,7 @@ export function findDue(data: Data, options: DueOptions): Due {
         title: next.source.shortLabel,
         ...(next.period && { period: next.period }),
         on: next.on,
+        ...(next.hasNoDay && { hasNoDay: next.hasNoDay }),
       },
     }),
     dates: findDates(data, today),
@@ -162,6 +172,7 @@ interface ExpectedFile {
   state: Freshness['state'];
   period?: string;
   on: string;
+  hasNoDay?: true;
   measures: Measure[];
   isLoaded?: true;
 }
@@ -184,14 +195,13 @@ function listFiles(data: Data, today: string): ExpectedFile[] {
     return { release, source: sources.get(release?.source ?? sourceId) as Entity.Source };
   };
 
-  const groups = new Map<string, (Member & { lagDays: number })[]>();
+  const groups = new Map<string, (Member & { cadence: Cadence })[]>();
   for (const { id, shortName, source, observations, cadence } of data.series) {
     const latest = latestPeriod(observations);
     if (latest === undefined) continue;
     const origin = originOf(observations.find(({ period }) => period === latest)?.release, source);
     const key = keyOf(origin);
-    const { lagDays } = cadence;
-    const member = { kind: 'series' as const, id, name: shortName, latest, lagDays, ...origin };
+    const member = { kind: 'series' as const, id, name: shortName, latest, cadence, ...origin };
     groups.set(key, [...(groups.get(key) ?? []), member]);
   }
   const tables = data.tables
@@ -214,11 +224,11 @@ function listFiles(data: Data, today: string): ExpectedFile[] {
       .at(-1) as string;
     const leaders = members
       .filter(({ latest }) => latest === newest)
-      .sort((a, b) => a.lagDays - b.lagDays);
+      .sort((a, b) => daysOf(a.cadence) - daysOf(b.cadence));
     const [lead] = leaders;
     if (!lead) continue;
     const { release, source } = lead;
-    const expect = (latest: string) => toExpected(freshnessOf(latest, lead.lagDays, today));
+    const expect = (latest: string) => toExpected(freshnessOf(latest, lead.cadence, today));
     const own = tables.filter((table) => table.release && keyOf(table) === keyOf(lead));
     for (const { id } of own) placed.add(id);
     const next = expect(newest);
@@ -244,7 +254,11 @@ function listFiles(data: Data, today: string): ExpectedFile[] {
 const keyOf = ({ release, source }: Pick<Member, 'release' | 'source'>): string =>
   `${release?.extractor ?? ''} ${source.id}`;
 
-const toExpected = ({ state, next }: Freshness) => ({ state, ...next });
+const toExpected = ({ state, next, hasNoDay }: Freshness) => ({
+  state,
+  ...next,
+  ...(hasNoDay && { hasNoDay }),
+});
 
 /**
  * When the next version of a table can be expected. A table has no delay of its own, so the last
@@ -266,7 +280,7 @@ function expectTable(
     .filter((day): day is string => day !== undefined && day >= end)
     .sort();
   const lagDays = (Date.parse(wasOut) - Date.parse(end)) / (24 * 60 * 60 * 1000);
-  return toExpected(freshnessOf(addMonths(latest, months - 1), lagDays, today));
+  return toExpected(freshnessOf(addMonths(latest, months - 1), { lagDays }, today));
 }
 
 /** From the words of the source: "Monthly, around the 11th" is 1. */
@@ -277,7 +291,7 @@ function monthsBetweenIssues(frequency: string): number | undefined {
 }
 
 function describeFile(file: ExpectedFile, { keepOut, readGuide }: DueOptions): DueFile {
-  const { source, release, state, period, on, measures, isLoaded } = file;
+  const { source, release, state, period, on, hasNoDay, measures, isLoaded } = file;
   const extractor = release?.extractor;
   const byHand = whyByHand(release, source, keepOut);
   const guide = extractor && readGuide(extractor);
@@ -288,6 +302,7 @@ function describeFile(file: ExpectedFile, { keepOut, readGuide }: DueOptions): D
     state: state === 'late' ? 'late' : 'due',
     ...(period && { period }),
     on,
+    ...(hasNoDay && { hasNoDay }),
     measures: measures
       .filter(({ latest }) => !period || latest < period)
       .map(({ kind, id, name, latest }) => ({ kind, id, name, latest })),

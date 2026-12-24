@@ -13,7 +13,7 @@
   "description": "Petrol received in Nigeria on an average day of the month. It adds the volumes received into depots and the volumes trucked directly out of refineries, both imported and refined in Nigeria.",
   "method": "The issues for December 2025 to February 2026 call the total “domestic supply”, with imports included. It is not refinery output, because fuel that a refinery exports or keeps is not counted. Each month has the figure of the newest fact sheet that prints it.",
   "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 40 },
-  "cadence": { "lagDays": 15 },
+  "cadence": { "lagDays": 24 },
   "observations": [
     {
       "period": "2024-08",
