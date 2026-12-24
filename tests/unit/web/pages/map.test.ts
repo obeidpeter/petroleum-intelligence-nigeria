@@ -25,8 +25,9 @@ const start = await site.open('/map');
 test('without a script the page has the picture, the filters as a form and every facility', () => {
   assert.equal(
     start.one('main form[aria-label="Filter the facilities"]').attribs['action'],
-    '/map',
+    '/map#map-results',
   );
+  start.one('#map-results');
   assert.ok(start.all('.map-place svg').length > 0);
   const links = start.all('ul[aria-label="Facilities"] a').map(({ attribs }) => attribs['href']);
   assert.deepEqual(links.toSorted(), assets.map(({ id }) => `/map?asset=${id}`).toSorted());
@@ -66,7 +67,7 @@ test('a record says its status with the day, how exact its place is, and what su
     for (const part of [asset.geography, asset.description, asset.precisionNote])
       assert.ok(text.includes(part.replace(/\s+/g, ' ')), `${asset.id}: ${part}`);
     if (asset.statusAsOf) assert.ok(text.includes(`as of ${formatDate(asset.statusAsOf)}`));
-    else assert.match(text, /Not stated in the sources\. That does not mean closed\./);
+    else assert.match(text, /No clear status in the sources\. That does not mean closed\./);
     assert.ok(text.includes(asset.operator ?? 'OperatorNot stated in the sources'), asset.id);
     if (asset.capacity) {
       assert.ok(text.includes(asset.capacity.unit) && text.includes(asset.capacity.basis));

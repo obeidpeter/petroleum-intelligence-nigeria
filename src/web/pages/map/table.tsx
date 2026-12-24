@@ -67,8 +67,9 @@ export const TablePage = ({
       label="Filter the facilities"
       count={countWords(found, total)}
       chosen={[q && quote(q), ...chosen]}
-      keep={{ view: 'list' }}
     >
+      {/* Without it the address shows the map. */}
+      <input type="hidden" name="view" value="list" />
       <FilterItem size="wide">
         <TextField
           id="map-words"
@@ -102,7 +103,7 @@ export const TablePage = ({
             columns={[
               {
                 head: 'Facility',
-                cell: ({ id, name, layer: { shape, group }, status, precision }) => (
+                cell: ({ id, name, layer: { shape, group, singular }, status, precision }) => (
                   <LayerShape
                     shape={shape}
                     group={group}
@@ -110,10 +111,10 @@ export const TablePage = ({
                     approximate={isApproximate(precision)}
                   >
                     <SiteLink to={`assets/${id}`}>{name}</SiteLink>
+                    <small class="map-table-kind">{singular}</small>
                   </LayerShape>
                 ),
               },
-              { head: 'Kind', cell: (row) => row.layer.singular, small: true, oneLine: true },
               { head: 'Place', cell: ({ geography }) => geography },
               { head: 'Operator', cell: ({ operator }) => operator },
               {

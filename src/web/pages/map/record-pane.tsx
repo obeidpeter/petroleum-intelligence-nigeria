@@ -202,7 +202,7 @@ export const SummaryPane = ({ listing, state, isNarrowed, heading }: SummaryProp
         <h3>What the sources report</h3>
         <Facts
           facts={listing.statuses.map(([status, count]) => ({
-            term: status === 'not-stated' ? 'Not stated in the sources' : statusNames[status],
+            term: statusNames[status],
             value: count,
           }))}
         />

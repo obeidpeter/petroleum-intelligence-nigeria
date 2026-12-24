@@ -102,20 +102,34 @@ export default function Atlas({
   const controls = useRef<MapControls>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pane = useRef<HTMLElement>(null);
+  const side = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLParagraphElement>(null);
   const path = useRef<HTMLOListElement>(null);
+  /** On a phone the list and the layers share one place. The list stays where it was read. */
+  const readUntil = useRef(0);
+  const openTab = (next: Tab) => {
+    if (tab === 'list') readUntil.current = side.current?.scrollTop ?? 0;
+    setTab(next);
+  };
+  useLayoutEffect(() => {
+    if (side.current && matchMedia(phoneScreen).matches)
+      side.current.scrollTop = tab === 'list' ? readUntil.current : 0;
+  }, [tab]);
+  useLayoutEffect(() => {
+    readUntil.current = 0;
+  }, [filterKey]);
   const focusSoon = useFocusAfterRender();
   const current = () => list.current?.querySelector<HTMLElement>('[aria-current]');
 
   /** Where the map was pressed, the record is read next. In the list, the keyboard goes on there. */
   const choose = (id: string, from: 'map' | 'list' | 'record') => {
     change({ asset: id });
-    setTab('record');
+    openTab('record');
     if (from !== 'list' || matchMedia(phoneScreen).matches) focusSoon(() => heading.current);
   };
   const goBack = () => {
-    setTab('list');
+    openTab('list');
     focusSoon(() => current() ?? count.current);
   };
   /** Shown as soon as the map has followed the new filters. */
@@ -189,7 +203,7 @@ export default function Atlas({
             type="button"
             class="map-tab"
             aria-pressed={id === tab}
-            onClick={() => setTab(id)}
+            onClick={() => openTab(id)}
             key={id}
           >
             {label}
@@ -197,9 +211,9 @@ export default function Atlas({
         ))}
       </div>
 
-      <div class="map-side">
+      <div class="map-side" ref={side}>
         <Filters
-          action={linkAddress('map')}
+          action={linkAddress('map', {}, 'map-results')}
           values={values}
           layers={layers}
           states={states}
@@ -209,10 +223,10 @@ export default function Atlas({
           onChange={change}
           onSubmit={() => canFollow}
         />
-        <div class="map-list-head">
+        <div class="map-list-head" id="map-results">
           {isFiltered(filter) && <p class="print-only">{describeSubject(subject)}</p>}
           <p role="status" tabindex={-1} ref={count}>
-            {isBehind && loaded.state === 'waiting'
+            {isBehind && loaded.state !== 'failed'
               ? 'Loading the list'
               : `${countWords(listing.found, listing.total)}${listing.found === listing.total ? ' from public sources' : ''}`}
           </p>
@@ -238,7 +252,7 @@ export default function Atlas({
             asks for it again.
           </ProblemLine>
         )}
-        <JumpLink class="skip map-skip" to="map-record">
+        <JumpLink class="skip map-skip" to="map-middle">
           Skip the list
         </JumpLink>
         <div class="map-list" ref={list} {...(isBehind ? { 'data-live-stale': '' } : {})}>
@@ -263,7 +277,7 @@ export default function Atlas({
         </p>
       </div>
 
-      <div class="map-middle">
+      <div class="map-middle" id="map-middle" tabindex={-1}>
         <div class="map-bar">
           <nav aria-label="Place on the map">
             <ol class="map-path" role="list" ref={path}>

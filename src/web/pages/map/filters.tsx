@@ -6,7 +6,7 @@ import { tickedLayers, writeLayers, type Listing } from './listing.ts';
 import type { MapValues } from './parameters.ts';
 
 interface Props {
-  /** The address of this page, which answers the form when there is no script. */
+  /** The address of this page and its list, which answers the form when there is no script. */
   action: string;
   values: MapValues;
   layers: readonly MapLayer[];

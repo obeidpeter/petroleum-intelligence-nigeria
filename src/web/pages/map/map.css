@@ -66,6 +66,15 @@
 .map-submit {
   padding: var(--s3) var(--s4) 0 0;
 }
+/* the page is not the place that this link is placed in, so it needs its own way to hide */
+.map-skip:not(:focus) {
+  clip-path: inset(100%);
+}
+.map-skip:focus {
+  top: auto;
+  right: var(--s4);
+  left: auto;
+}
 .map-list-head {
   display: flex;
   gap: var(--s3);
@@ -194,6 +203,11 @@
 .map-table > p {
   padding-block: var(--s4);
 }
+.map-table-kind {
+  display: block;
+  color: var(--ink-2);
+  font-weight: 400;
+}
 
 @media (min-width: 62.5em) {
   .map-about {
@@ -275,8 +289,7 @@
   .map-path span {
     padding-block: 7px;
   }
-  .map-views,
-  .map-skip {
+  .map-views {
     display: none;
   }
   .map-place {
@@ -398,6 +411,7 @@
   html[data-script] [data-island]:not([data-failed]) > [data-tab='list'] .map-layers,
   html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] > .map-record,
   html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-fields,
+  html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-skip,
   html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-list-head,
   html[data-script] [data-island]:not([data-failed]) > [data-tab='layers'] .map-list {
     display: none;
