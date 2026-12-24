@@ -9,7 +9,8 @@ const formula = /^([=@\t\r]|[+-](?![\d.,\s]*%?$))/;
 
 /**
  * Every cell is quoted, so commas, quotes and line breaks in the data are safe. A text that would
- * be a formula gets an apostrophe, which a spreadsheet does not show.
+ * be a formula gets an apostrophe in front, so that a spreadsheet shows it and does not run it. Some
+ * programs show the apostrophe as well.
  */
 function cell(value: unknown): string {
   const text = String(value ?? '');

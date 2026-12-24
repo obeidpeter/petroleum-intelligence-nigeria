@@ -171,7 +171,11 @@ test('figures that do not arrive are named, and can be asked for again', async (
   pageErrors,
 }) => {
   const address = `**/data/v1/shown/${rigs.id}.json`;
-  await page.route(address, (route) => route.abort());
+  // Cut off at first, and then in a form that only another version of the page can read.
+  let attempts = 0;
+  await page.route(address, (route) =>
+    ++attempts === 1 ? route.abort() : route.fulfill({ json: { measure: { id: rigs.id } } }),
+  );
   await open(page, `?s=${oil.id}`);
   await picker(page).click();
   await box(page, rigs).check();
@@ -179,6 +183,9 @@ test('figures that do not arrive are named, and can be asked for again', async (
   await expect(page.getByText(`${rigs.shortName} did not load.`)).toBeVisible();
   // The figures that are here stay.
   await expect(compared(page).getByRole('link', { name: oil.shortName })).toBeVisible();
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect.poll(() => attempts).toBe(2);
+  await expect(page.getByText(`${rigs.shortName} did not load.`)).toBeVisible();
   await page.unroute(address);
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(compared(page).getByRole('link', { name: rigs.shortName })).toBeVisible();

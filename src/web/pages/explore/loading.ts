@@ -30,8 +30,10 @@ export function useMeasures(own: readonly PackedMeasure[], chosen: readonly stri
       if (known.has(id) || asked.current.has(id) || failed.includes(id)) continue;
       asked.current.add(id);
       fetchJson<{ measure: PackedMeasure }>(packedFile(id))
+        // Fails as well when a newer version of the site has put it into another form.
+        .then(({ measure }) => unpackMeasure(measure))
         .then(
-          ({ measure }) => setKnown((all) => new Map(all).set(id, unpackMeasure(measure))),
+          (measure) => setKnown((all) => new Map(all).set(id, measure)),
           () => setFailed((all) => [...all, id]),
         )
         .finally(() => asked.current.delete(id));
