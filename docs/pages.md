@@ -200,7 +200,7 @@ A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts
 <Island of="chart/chart" when="visible" props={chart} />
 ```
 
-Its sentence gives the newest, the highest and the lowest figure as they are published. When the page tells more, pass its own: `sentence: describeCourse(summarise(measure, today))` says in round figures how the line runs. An empty text leaves the sentence out. The measures have the unit and the digits of `shownMeasures()`, so a chart never differs from the text beside it.
+Its sentence gives the newest, the highest and the lowest figure as they are published. When the page tells more, pass its own: `sentence: describeCourse(courseOf(measure))` says in round figures how the line runs. An empty text leaves the sentence out. The measures have the unit and the digits of `shownMeasures()`, so a chart never differs from the text beside it.
 
 `mode` shows an index or a change. `partsProps()` in the same file makes the parts of a total for `chart/bars`, and `barsProps()` any other bars. The parts are in the unit of the publisher, so that a reader sees what its rounding leaves over. A page that also names them in a sentence takes `describeParts()`, which has the same shares. An island of your own takes `Chart`, `ChartTable` and `ChartFiles` with the figures of `showMeasures()`, because an island cannot stand inside another one.
 
@@ -281,7 +281,7 @@ export default (({ sources }) => ({
 - **Nothing is typed into a page.** Figures, dates, fees and names come from `data/`. A number that must stand in the code, such as a factor, has a source on record, and the page links to it with its page number.
 - `citedSource(site, cite)` and `listedSource(site, cite)` in `lib/cites.ts` turn the `cites` of a record into what the components show. They also say when a link is dead, and a list leads to the page about each source.
 - `datedItem()` and `datedItems()` in `lib/dates.ts` turn events of the calendar into the entries of a `DatedList`, with the days on which an event comes round. The id of an event is on its first entry.
-- **What a page says about a measure** comes from `src/shared/`. `shownMeasures(site)` gives every measure as pages show it, with gas as a daily average, and `summarise(measure, today)` works out the rest: the newest figure, its changes, the lowest and highest month, the average of each year, the months without a figure and the notes. `words.ts`, `summary.ts`, `coverage.ts` and `freshness.ts` write it in words, and `breakDown()` in `parts.ts` splits a total. A missing month is never zero.
+- **What a page says about a measure** comes from `src/shared/`. `shownMeasures(site)` gives every measure as pages show it, with gas as a daily average, and `summarise(measure, today)` works out the rest: the newest figure, its changes, the lowest and highest month, the average of each year, the months without a figure and the notes. `courseOf(measure)` is the part that `describeCourse()` needs, for a page that shows nothing else of it. `words.ts`, `summary.ts`, `coverage.ts` and `freshness.ts` write it in words, and `breakDown()` in `parts.ts` splits a total. A missing month is never zero.
 - Numbers, dates and money are written with `src/shared/format.ts` and `periods.ts`, never with `toFixed()` or `Intl`.
 - `today` comes from the request. Never ask the clock.
 - What the terms of a source do not allow is not in the data. Do not add it to a text.
