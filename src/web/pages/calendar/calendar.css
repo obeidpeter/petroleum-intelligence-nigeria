@@ -35,7 +35,7 @@
 .calendar-again dd {
   grid-column: 2;
 }
-.calendar-monthly a {
+.calendar-often a {
   display: inline-block;
   padding-block: 4px;
 }
@@ -50,7 +50,7 @@
   .calendar-months a {
     padding-block: 11px;
   }
-  .calendar-monthly a {
+  .calendar-often a {
     padding-block: 13px;
   }
 }

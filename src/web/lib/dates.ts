@@ -57,7 +57,7 @@ export function timesOf(
   const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4)) + 1;
   return events
     .flatMap((event) =>
-      nextDates(event, from, event.monthly ? months : years)
+      nextDates(event, from, event.yearly ? years : months)
         .filter(({ date }) => date <= to)
         .map((when, index) => ({
           ...{ event, when, isLater: index > 0 },

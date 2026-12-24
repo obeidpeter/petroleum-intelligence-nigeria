@@ -366,6 +366,9 @@ test('an expected date is listed for 60 days before it, until somebody confirms 
   const yearly = { yearly: '07-01', kind: 'publication' as const };
   assert.deepEqual(states('2025-05-02', yearly), ['unconfirmed 2025-07-01']);
   assert.deepEqual(states('2025-05-10', { ...yearly, reviewedOn: '2025-05-02' }), []);
+  // One that comes more often would be on the list all the time.
+  assert.deepEqual(states('2025-05-10', { quarterly: { day: 30 }, kind: 'filing' }), []);
+  assert.deepEqual(states('2025-05-10', { monthly: { day: 21 }, kind: 'filing' }), []);
 });
 
 test('the last day counts for an event of several days that has begun', () => {

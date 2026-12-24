@@ -80,6 +80,12 @@ test('each time of an event says whether an earlier one stands before it', () =>
   assert.equal(times.find(({ event: { id } }) => id === 'x')?.isLater, false);
 });
 
+test('a quarterly event stands four times in a year from today', () => {
+  const events = [event({ quarterly: { day: 30 } })];
+  const days = timesOf(events, { from: '2026-12-23' }).map(({ when }) => when.date);
+  assert.deepEqual(days, ['2027-01-30', '2027-04-30', '2027-07-30', '2027-10-30']);
+});
+
 test('a year from today has a yearly event once', () => {
   const yearly = [event({ yearly: '12-23' })];
   for (const from of ['2026-12-23', '2026-12-24', '2028-02-29', '2027-01-01', '2026-12-31'])

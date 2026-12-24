@@ -949,18 +949,36 @@ const faults: Fault[] = [
   [
     'an event without a day',
     withEvent((item) => delete item.yearly),
-    /annual-return\.json, date: needs a date, a day of the year or the month, or a rule/,
+    /annual-return\.json, date: needs a date, a day of the year, the quarter or the month, or a rule/,
   ],
   ['a day that no year has', withEvent({ yearly: '02-30' }), /yearly: is not a day of the year/],
   [
     'an event on two days',
     withEvent({ date: '2025-01-31' }),
-    /date: takes the place of "yearly" and "monthly"/,
+    /date: takes the place of "yearly", "quarterly" and "monthly"/,
   ],
   [
     'an event of every month and every year',
     withEvent({ monthly: { day: 31 } }),
-    /date: takes the place of "yearly" and "monthly"/,
+    /date: takes the place of "yearly", "quarterly" and "monthly"/,
+  ],
+  [
+    'an event of every quarter and every year',
+    withEvent({ quarterly: { day: 30 } }),
+    /date: takes the place of "yearly", "quarterly" and "monthly"/,
+  ],
+  [
+    'a number that no day of a year has',
+    withEvent({ yearly: { day: 366 } }),
+    /yearly\.day: /,
+  ],
+  [
+    'a day before the first of a quarter',
+    withEvent((item) => {
+      delete item.yearly;
+      item.quarterly = { day: 0 };
+    }),
+    /quarterly\.day: counts from 1, or back from -1/,
   ],
   [
     'a day that no month has',

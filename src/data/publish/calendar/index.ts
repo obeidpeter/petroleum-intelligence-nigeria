@@ -81,7 +81,7 @@ const uidOf = (name: string) => `${name}@petroleum-intelligence-nigeria`;
 
 interface Rule {
   rule: string;
-  /** For the second rule of an event. */
+  /** For an event that needs several rules. */
   name?: string;
   /** Which days of the event the rule is for. */
   fits?: (when: EventDate) => boolean;
@@ -94,8 +94,20 @@ const endOfFebruary = 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-1';
  * How the last day in time comes round. Where a plain day of the month is enough, the rule has
  * nothing else, because some programs know only the plain rules.
  */
-function rulesOf({ yearly, monthly, deadline }: Event): Rule[] {
+function rulesOf({ yearly, quarterly, monthly, deadline }: Event): Rule[] {
   const isBefore = deadline === 'before';
+  if (typeof yearly === 'object') {
+    // 1 January has no day before it in its year, and -1 is the last day of a year.
+    const day = isBefore ? yearly.day - 1 || -1 : yearly.day;
+    return [{ rule: `FREQ=YEARLY;BYYEARDAY=${day}` }];
+  }
+  // One for each quarter, because its day is not the same day of the month in all four.
+  if (quarterly)
+    return [1, 2, 3, 4].map((quarter) => ({
+      rule: 'FREQ=YEARLY',
+      name: `-quarter-${quarter}`,
+      fits: ({ date }) => Math.ceil(Number(date.slice(5, 7)) / 3) === quarter,
+    }));
   if (yearly === '02-29')
     return [{ rule: isBefore ? 'FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=-2' : endOfFebruary }];
   if (yearly) return [{ rule: isBefore && yearly === '03-01' ? endOfFebruary : 'FREQ=YEARLY' }];

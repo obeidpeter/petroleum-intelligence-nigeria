@@ -17,6 +17,8 @@ type Event = RecordOf<'calendar'>;
 /** How many dates stand in the short list at the top. */
 const nextOnes = 6;
 
+const oftenNames = { monthly: 'Every month', quarterly: 'Every quarter' } as const;
+
 function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
   const { values, notices } = readQuery(query, filters);
   const { kind } = values;
@@ -63,9 +65,17 @@ function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
       .slice(0, nextOnes)
       .map(({ id, event, when }) => ({ ...toEntry(event, when), id, first: event.id })),
     months: [...months.values()],
-    monthly: first
-      .filter(({ event }) => event.monthly)
-      .map(({ event: { id, title } }) => ({ id, title })),
+    often: (['monthly', 'quarterly'] as const).flatMap((often) => {
+      const own = first.filter(({ event }) => event[often]);
+      return own.length
+        ? [
+            {
+              term: oftenNames[often],
+              events: own.map(({ event: { id, title } }) => ({ id, title })),
+            },
+          ]
+        : [];
+    }),
     later: later.map((event) => toEntry(event, nextDates(event, today)[0])),
     rules: rules.map((event) => toEntry(event)),
     passed: passed.map((event) => toEntry(event, nextDates(event, '')[0])),

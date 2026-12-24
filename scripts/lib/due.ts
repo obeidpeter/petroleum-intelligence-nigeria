@@ -348,7 +348,7 @@ function findDates(data: Data, today: string): DueDate[] {
   const horizon = addDays(today, confirmDays);
   return data.calendar
     .flatMap((event): DueDate[] => {
-      const { id, title, date, endDate, monthly, certainty, cites, reviewedOn } = event;
+      const { id, title, date, endDate, yearly, certainty, cites, reviewedOn } = event;
       const own = {
         id,
         title,
@@ -360,10 +360,9 @@ function findDates(data: Data, today: string): DueDate[] {
       // Once an event of several days has begun, its last day is the one to confirm.
       const day = next.date < today ? (next.endDate ?? next.date) : next.date;
       const isNear = certainty === 'expected' && day <= horizon;
-      // A day that comes round is confirmed once for each time, by reviewing the event. One that
-      // comes every month is reviewed with the other events.
-      const isSettled =
-        !date && (monthly !== undefined || reviewedOn >= addDays(day, -confirmDays));
+      // A day that comes round every year is confirmed once for each time, by reviewing the event.
+      // One that comes every quarter or month is reviewed with the other events.
+      const isSettled = yearly ? reviewedOn >= addDays(day, -confirmDays) : !date;
       return isNear && !isSettled ? [{ ...own, state: 'unconfirmed', date: day }] : [];
     })
     .sort((a, b) => compare(a.state, b.state) || compare(a.date, b.date));

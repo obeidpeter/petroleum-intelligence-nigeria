@@ -159,11 +159,12 @@ A permit names its fee in `fee`, or in `fees` when the class or the size decides
 
 An event of the calendar has at most one of these:
 
-| Field     | Holds                                                                                          |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `date`    | One day, or the first of several days with `endDate`                                           |
-| `yearly`  | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February     |
-| `monthly` | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day |
+| Field       | Holds                                                                                                                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `date`      | One day, or the first of several days with `endDate`                                                                                                                                                                                                      |
+| `yearly`    | A day that comes round every year, as `MM-DD`. `02-29` stands for the last day of February. For a rule that counts days, such as "within 90 days of the end of the year", the number of the day: `{ "day": 90 }` is 31 March, and 30 March in a leap year |
+| `quarterly` | A day that comes round every quarter: `{ "day": 30 }` is its 30th day, and `{ "day": -30 }` is 30 days before the next quarter begins                                                                                                                     |
+| `monthly`   | A day that comes round every month, as `{ "day": 21 }`. A shorter month has it on its last day                                                                                                                                                            |
 
 An event without any of them needs a `rule`, which says in words how the date is set. `deadline` says whether the day itself is still in time: with `before`, the last safe day is the day before. `nextDates()` in `src/shared/calendar.ts` works out the next dates from a given day.
 

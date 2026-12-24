@@ -554,8 +554,29 @@ export const eventSchema = z
     date: optional(date),
     /** The last day of an event that takes several. */
     endDate: optional(date),
-    /** The day of an event that comes round every year. */
-    yearly: optional(dayOfYear),
+    /**
+     * The day of an event that comes round every year. A rule that counts days has the number of
+     * the day instead: the 90th is 31 March, and 30 March in a leap year.
+     */
+    yearly: optional(
+      z.union(
+        [dayOfYear, z.strictObject({ day: z.int().min(1).max(365) })],
+        'is not a day of the year (MM-DD), or its number from 1 to 365 as { "day": 90 }',
+      ),
+    ),
+    /**
+     * The day of an event that comes round every quarter: 30 is its 30th day, and -30 is the day
+     * that is 30 days before the next quarter begins.
+     */
+    quarterly: optional(
+      z.strictObject({
+        day: z
+          .int()
+          .min(-30)
+          .max(30)
+          .refine((day) => day !== 0, 'counts from 1, or back from -1'),
+      }),
+    ),
     /** The day of an event that comes round every month. A shorter month has it on its last day. */
     monthly: optional(z.strictObject({ day: z.int().min(1).max(31) })),
     /** With "before", the last safe day is the day before the date. */
@@ -571,14 +592,20 @@ export const eventSchema = z
     cites: z.array(cite).min(1),
     reviewedOn: date,
   })
-  .refine((event) => event.date ?? event.yearly ?? event.monthly ?? event.rule, {
-    path: ['date'],
-    error: 'needs a date, a day of the year or the month, or a rule',
-  })
   .refine(
-    ({ date, yearly, monthly }) =>
-      [date, yearly, monthly].filter((item) => item !== undefined).length < 2,
-    { path: ['date'], error: 'takes the place of "yearly" and "monthly"; keep only one of them' },
+    ({ date, yearly, quarterly, monthly, rule }) => date ?? yearly ?? quarterly ?? monthly ?? rule,
+    {
+      path: ['date'],
+      error: 'needs a date, a day of the year, the quarter or the month, or a rule',
+    },
+  )
+  .refine(
+    ({ date, yearly, quarterly, monthly }) =>
+      [date, yearly, quarterly, monthly].filter((item) => item !== undefined).length < 2,
+    {
+      path: ['date'],
+      error: 'takes the place of "yearly", "quarterly" and "monthly"; keep only one of them',
+    },
   )
   .refine(({ date, endDate }) => endDate === undefined || (date !== undefined && date <= endDate), {
     path: ['endDate'],
