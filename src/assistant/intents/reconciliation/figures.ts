@@ -58,9 +58,7 @@ export function claim(
       months: [month],
       blocks: [
         statOf(measure, own),
-        ...(asked === view
-          ? []
-          : [textOf('In the unit of the question', `${published} is ${answer}.`)]),
+        ...(asked === view ? [] : [textOf('In the unit asked for', `${published} is ${answer}.`)]),
         ...(measure.quantity === 'rate' && amount.unit && !isDaily(amount.unit)
           ? [
               textOf(

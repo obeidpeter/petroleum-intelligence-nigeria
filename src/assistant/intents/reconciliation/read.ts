@@ -119,7 +119,7 @@ export function readRequest(
     score = confidence.possible;
   return account(question, { uses, words }).blocking.length
     ? undefined
-    : { run, uses, words, score, reason: 'the figures themselves' };
+    : { run, uses, words, score, reason: 'figures themselves' };
 
   function find(): Answer | undefined {
     if (amount?.unit && another?.unit && !more.length && !ids.length && !period)
@@ -144,6 +144,8 @@ export function readRequest(
         ? () => pair(gasSupply, context)
         : undefined;
 
+    // The guide has some of the news items, with the figure that they gave.
+    const isNews = from === 'news' && passagesOn(id ?? 'combined', from, time).length;
     if (view) {
       const isRevised =
         has(revised) &&
@@ -163,7 +165,7 @@ export function readRequest(
         const { note = '', revisionNote = '' } = view.points.get(about) ?? {};
         const written = formatNumber(amount.value, amount.decimals);
         // "Were 42 rigs active in August 2025?" One file has 41, and another one has 42.
-        if (says(note, written))
+        if (isNews || says(note, written))
           return () => differ({ view, time: about, from, isChoice: false }, context);
         // "1.7 million according to JODI" cannot be checked against the figure of NUPRC.
         if (!isOurs) return undefined;
@@ -193,9 +195,8 @@ export function readRequest(
     // series of this site, which is compared when NUPRC is named as well.
     if (!isPlain) score = confidence.likely;
     if (!isPlain && !(from && (id !== 'crude-cbn' || has('nuprc')))) return undefined;
-    // The banks are compared for crude oil. "NUPRC's October news": the guide has one such item.
+    // The banks are compared for crude oil.
     if (isBanks && id && !/^(combined|crude(-cbn)?)$/.test(id)) return undefined;
-    const isNews = from === 'news' && passagesOn('combined', from, time).length;
     const about = view ?? (isBanks || isNews ? context.measures.get('combined') : undefined);
     if (about) return () => differ({ view: about, time, from, isChoice }, context);
     return !id &&

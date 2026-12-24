@@ -207,7 +207,7 @@ export function overview(context: Context): Draft {
   const reports = gas && reportsOn(gas, '');
   const draft = reply(
     {
-      title: 'Yes. These are the differences that this site knows of',
+      title: 'Yes. These are the differences this site knows of',
       reading: 'Whether official figures disagree.',
       passages: items,
     },

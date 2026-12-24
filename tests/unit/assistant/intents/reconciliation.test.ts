@@ -87,6 +87,12 @@ test('a comparison that the site does not have is refused without the figure it 
   }
 });
 
+test('there are enough questions, and none twice', () => {
+  const questions = reconciliation.map(({ question }) => question.toLowerCase());
+  assert.ok(questions.length >= 90);
+  assert.equal(new Set(questions).size, questions.length);
+});
+
 test('no differing figure on record is not the same as a right figure', () => {
   assert.match(
     textOf(ask('Is there a misprint in the November 2026 oil figure?')),
