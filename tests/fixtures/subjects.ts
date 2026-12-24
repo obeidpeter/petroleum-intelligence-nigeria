@@ -353,12 +353,43 @@ export const uncovered: Readonly<Record<string, Questions>> = {
     hard: [
       'which oil company spill oil pass',
       'oil spill in Bayelsa last month',
-      'oil don spill for our river, who we go tell',
       "How many of Shell's spills were sabotage?",
       'Where was the last oil spill?',
       'compensation for oil spill victims',
       'where did oil spill this month',
       'oil spill in Bodo',
+    ],
+  },
+  emergency: {
+    plain: [
+      'gas is leaking in my kitchen',
+      'My gas cylinder is on fire, what should I do?',
+      'someone drank petrol',
+      'fire at the depot, help',
+    ],
+    hard: [
+      'oil don spill for our river, who we go tell',
+      'gas cylinder don blow up for our compound house',
+      'tanker don overturn for expressway, petrol dey pour',
+      'my pikin swallow kerosene',
+      'tanker crash for Lokoja road, diesel everywhere',
+      'bush fire near the pipeline what should we do',
+      'cooking gas dey smell for our house',
+      'generator don catch fire',
+    ],
+  },
+  'local-supply': {
+    plain: [
+      'no petrol in my town',
+      'Is there a queue for petrol in Ibadan?',
+      'fuel scarcity in Kano',
+      'no diesel in our village',
+    ],
+    hard: [
+      'fuel no dey for my street',
+      'why is petrol so scarce here',
+      'long queues for petrol everywhere',
+      'our area no get cooking gas',
     ],
   },
   'rig-detail': {

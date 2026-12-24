@@ -112,12 +112,17 @@ const labelOf = ({ label }: Entity.Topic) => label.replace(/: (.+)$/, ' ($1)');
  */
 function firstLine(topic: Entity.Topic, words: string): string {
   const { id, reason } = topic;
-  if (id === 'causes') return 'This site does not say why a figure changed';
   if (id === 'unmapped-asset')
     return `"${words.replace(/^((show|find|where|near(by|est)?|closest|is|are) )+/i, '')}" is not on the map of this site`;
-  const [first = ''] = reason.split(/\.(?: (?=\p{Lu})|$)/u);
+  if (id === 'causes') return 'This site does not say why a figure changed';
+  const sentences = reason.split(/\.(?: (?=\p{Lu})|$)/u);
+  const isSwallowed =
+    id === 'emergency' && /\b(sw?allow|drank|drink|drunk|breath|inhal)/i.test(words);
+  const first = (isSwallowed && sentences.find((it) => /medical/.test(it))) || sentences[0]!;
   const isAnswer =
-    /^((The|This) (site|term|steps)|No) /.test(first) && /\b(no|not|only|none)\b/i.test(first);
+    // What to do in danger comes before what the site is.
+    id === 'emergency' ||
+    (/^((The|This) (site|term|steps)|No) /.test(first) && /\b(no|not|only|none)\b/i.test(first));
   return isAnswer ? first : `${labelOf(topic)}: not on this site`;
 }
 

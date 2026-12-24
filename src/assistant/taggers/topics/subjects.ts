@@ -45,6 +45,8 @@ const firm = 'company|operator|producer';
 const ownership =
   'own|owner|hold|holder|held|belong|whose|who (get|has|have)|which _2 have|operator of|name of';
 const law = 'act|pia|law|section|regulate|regulator|regulation|rule';
+const burning =
+  'burst|explode|explosion|blast|(on|caught|catch) fire|in flames|ablaze|blow up|blew up';
 const cleaning = 'clean|in charge|which body|agency|what is|complete';
 /** The parts of a national figure that nobody publishes, such as the rigs of one company. */
 const singly =
@@ -62,10 +64,27 @@ export const subjects: readonly Subject[] = [
   {
     id: 'emergency',
     ways: [
-      'leak|smell|burst|(on|caught) fire|tanker _1 burning|explode|explosion & my|our|house|kitchen|street|near|road|now|help|what (to|do|can|should)|who (do|to|can)',
+      `leak|smell|${burning} & my|our|house|kitchen|street|near|road|now|help|what (to|do|can|should)|who (do|to|can)`,
+      // "Gas cylinder don burst", "tanker don fall for road": what has happened, and no question.
+      `cylinder|tanker|generator|station|gas|pipeline|<pipeline> & (don|want to|just|has|have|is|na) _1 (${burning}|fall|fell|overturn|crash|pour)`,
+      'fire|smoke & help|now|quick|please & station|depot|tanker|cylinder|kitchen|house|shop|generator',
+      `tanker|truck & accident|crash|overturn|fall _2 road|fell _2 road & fuel|petrol|diesel|road|everywhere|now|help|who _3 (call|tell)`,
+      '(bush|gas|tanker|fuel|petrol|big) _1 fire|fire _1 (near|at|for|from|around) & what (to|do|can|should) _1 (i|we|do)|who (do|to|can) _1 (i|we|call|tell)|near _1 (pipeline|<pipeline>|depot|station|tank)',
+      `swallow|drank|drink|drunk|inhale|breath* in & ${motorFuel}|gas`,
+      'spill|spillage & who _3 (call|tell|contact)|help|(in|on|into) (our|my) _1 (river|water|farm|land|village|creek|stream|well)',
     ],
-    not: `spill|${law}|penalty|must|hour|test|methane|${aPermit}`,
+    not: `${law}|penalty|must|hour|test|methane|${aPermit}|how many|how much|insur*|statistics|safety|service|extinguisher|(?<!oil )(?<!the )company|compensat*|claim|pay|paid|liable|responsible`,
     always: true,
+  },
+  // "No gas in my area", "fuel queue everywhere": where it is on sale, and not how much there is.
+  {
+    id: 'local-supply',
+    ways: [
+      `(no|not|never|without|lack of) _2 (${motorFuel}|gas|lpg)|(${motorFuel}|gas|lpg) _2 (no|not|never|finish|scarce|scarcity|unavailable|hard to (get|find|buy)) & (my|our|this) _1 (area|street|town|village|city|house|estate|community|side|place|state)|here|everywhere|<area>`,
+      `queue|queueing|queuing & ${motorFuel}|station|everywhere`,
+      `scarce|scarcity & ${motorFuel}|gas|lpg & here|area|town|city|village|<area>|why`,
+    ],
+    not: `how (many|much)|suppl*|deliver|import|export|plant|refinery|field|${aPermit}|${law}|pipeline`,
   },
   // Nothing but a price is cheap, whatever else is said about the product.
   {
@@ -92,7 +111,7 @@ export const subjects: readonly Subject[] = [
     id: 'exports',
     ways: [
       `(nigerian?|our|bonny light) (${goods}) & (who|which (country|company)) _1 (buy|import)|buyer|<country> _2 (buy|import)`,
-      `export & ${goods}|barrel|cargo`,
+      `export & ${goods}|barrel|cargo|mb d|kb d|bpd|mbpd|kbpd`,
       `abroad|overseas|(left|leave|out of) (the country|nigeria)|to _3 <country>|other country & ${goods} & sell|sold|ship|went|go|left|send`,
       `cargo|ship out|(oil|crude) lifting & ${goods}|lift|left`,
       `where _4 (${goods}) (go|sold|ship)|where _2 sell _1 (${goods})`,
@@ -102,6 +121,7 @@ export const subjects: readonly Subject[] = [
   {
     id: 'jobs',
     ways: [
+      'job|vacancy|employment & apply|application|vacancy',
       '(any|there|get|need|want|wan) _1 job|(need|want|wan|find|get|looking for|(can|do) i|i fit) _3 work & oil company|<company>|<regulator>|offshore|rig|refinery',
     ],
     not: 'job of|local content|nigerian|how many',

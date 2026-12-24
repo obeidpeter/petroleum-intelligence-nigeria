@@ -4,13 +4,18 @@
 // It gives way to everything that the site does have: a measure or a table with the same words, and
 // a glossary term when the question asks what it means. So a subject goes by itself once the data
 // covers it.
-import type { Context, Question, Tagger } from '../../contract.ts';
+import type { Context, Question, Span, Tagger } from '../../contract.ts';
 import { spanOf, indexesOf } from '../span.ts';
 import { formless, readSentences, type Sentence } from './reading.ts';
 import { elsewhere, subjects } from './subjects.ts';
 
+/** Subjects that are about what happens where the visitor is. */
+const atHand: ReadonlySet<string> = new Set(['emergency', 'local-supply']);
+
+const subjectOfSpan = ({ value }: Span): readonly string[] => ('ids' in value ? value.ids : []);
+
 const topicTag: Tagger = {
-  words: ['expensive', 'thieves', 'congested', 'congestion'],
+  words: ['expensive', 'thieves', 'congested', 'congestion', 'swallow', 'swallowed', 'drank'],
 
   tag(q, ctx) {
     const names = namesFor(q, ctx, 'topic');
@@ -25,6 +30,8 @@ const topicTag: Tagger = {
   settle(own, { type, value, tokens }, q) {
     const isSame = subjectOf(q, own.tokens).every((token) => tokens.includes(token));
     const kind = type === 'entity' && value.kind;
+    // What is lacking or on fire here is no question for a national figure.
+    if (type === 'measure' && subjectOfSpan(own).every((id) => atHand.has(id))) return 'own';
     if (kind === 'table' || (type === 'measure' && value.ids.length === 1 && !value.partial))
       return isSame ? 'rival' : undefined;
     // "How much crude oil was stolen" is not answered by what crude theft means.

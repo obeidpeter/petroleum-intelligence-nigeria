@@ -32,11 +32,15 @@ interface Tagged {
  *    figures have all its words: "petrol supply compared to imports" is not about who imports.
  */
 export function resolveOverlaps(tagged: readonly Tagged[], q: Question, ctx: Context): Span[] {
-  const ruledOut = new Set(
-    tagged.flatMap(({ span }) => (span.type === 'polarity' ? span.value.negates : [])),
-  );
+  const denials = tagged.flatMap(({ span }) => (span.type === 'polarity' ? [span] : []));
+  /** "No gas in my area" is the subject itself, and rules out nothing. */
+  const isRuledOut = (topic: readonly number[]) =>
+    denials.some(
+      ({ tokens, value }) =>
+        value.negates.some((at) => topic.includes(at)) && !tokens.every((at) => topic.includes(at)),
+    );
   const all = tagged.filter(({ span }) =>
-    span.type === 'topic' ? !span.tokens.some((at) => ruledOut.has(at)) : isPriced(span, q, ctx),
+    span.type === 'topic' ? !isRuledOut(span.tokens) : isPriced(span, q, ctx),
   );
   const settled = new Map<Span, Set<Span>>();
   /** True when the first span is stronger by a decision of a tagger. */
