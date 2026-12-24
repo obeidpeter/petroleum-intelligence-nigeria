@@ -54,6 +54,7 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                 |
 | `intents/claims.ts`, `which.ts`                        | What every answer about figures reads in the same way, and the question back "which figure?"     |
 | `intents/asked.ts`, `wanted.ts`, `figures.ts`          | What a question for several figures or another unit asks for, and the parts of its reply         |
+| `intents/subject-words.ts`, `respond/quote.ts`         | Answers that repeat the text of a record, see [Answers in words](#answers-in-words)              |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike        |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
@@ -194,6 +195,9 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 | `isYesNo()`, `unitAskedFor()`, `wordBefore()`, `directionMeant()` in `intents/claims.ts` | What a question says beside its figure: "did it", "in Bscf", "than in", "worse"               |
 | `askWhichOf()`, `offeredFor()` in `intents/which.ts`                                     | The question back when it is not clear which figure is meant                                  |
 | `inDisplayUnit()` in `respond/blocks.ts`                                                 | A result in the unit that is usual for it                                                     |
+| `allPhrases()` in `taggers/phrases.ts`                                                   | Every phrase of such a list in a question, with its place                                     |
+| `saidIn()`, `fitting()`, `firstUnderstood()` in `intents/subject-words.ts`               | For intents that know their subject by its words, see [Answers in words](#answers-in-words)   |
+| `quote()`, `answerFrom()` in `respond/quote.ts`                                          | The text of a record with its sources and its page, by an address                             |
 
 ## Names of things
 
@@ -394,6 +398,28 @@ A reply about more than one figure ends with `replyOf()` from `intents/figures.t
 `partsOf(question)` in `intents/parts.ts` splits a message where a new question starts. An intent that answers one part adds `...notAnswered(question, words)` to its blocks, with the words that its reply is about. The reply then names the other question and asks for it on its own.
 
 `amountsIn(question)` in `taggers/units/read.ts` has every amount that was written, with its unit and its decimal places. Pass it the places of the periods, or a year counts as an amount.
+
+### Answers in words
+
+Many questions are answered by a sentence that a record has already: "who regulates filling stations", "can I use this data". `intents/site/topics.ts` and `intents/regulators/duties.ts` are the examples. Each entry of such a table has the first line of the answer, the addresses of the texts behind it, and the words that ask for it.
+
+- **The text comes from the record.** `answerFrom()` in `respond/quote.ts` builds the whole draft from addresses, so every sentence arrives with its place in the source and with the page that shows it.
+
+| Address                                     | What it is                                              |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `pia-authority/1`                           | The second paragraph of a section of the guide          |
+| `pia-authority/0-2`                         | The first three, as a list                              |
+| `pia-authority`                             | Its summary, with the sources of the whole section      |
+| `term/depot`                                | The definition of a term                                |
+| `route/filling-station/licence-to-operate`  | A permit of a business route, with the page to apply on |
+| `sources/neiti`                             | A document, with the year it covers                     |
+| `fees/ndpc-registration-2024/0`             | The first line of a table of fees, with its amount      |
+| `+route/filling-station/licence-to-operate` | The same page as a link, without the text               |
+
+- **The first line is written by hand**, because no record has it. Write a test that finds every address in `data/`, and one that holds the line against the text. `regulators.test.ts` checks that each body in a line is named in the texts behind it.
+- **Claim every word you know, and no other.** `saidIn()` compares words without their endings, `fitting()` finds the entries whose words are all there, and `firstUnderstood()` takes the first one that leaves nothing out. "Who regulates electricity" then stops at "electricity".
+- **A word with a second meaning needs the order of the words.** `test` is a pattern for that: "who can get a depot licence" does not ask who gives it.
+- **Try an entry with yes and no.** "Is NEITI an agency" must not get the "No." of "is NEITI the regulator".
 
 ## Add a synonym
 

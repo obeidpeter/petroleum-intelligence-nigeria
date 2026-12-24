@@ -1,0 +1,74 @@
+// Greetings, thanks and "what can you do". Only a message that is nothing but small talk gets here,
+// so that "hello" never hides a question that was not understood.
+import type {
+  Context,
+  Draft,
+  IntentModule,
+  SmalltalkValue,
+  TaggedQuestion,
+} from '../../contract.ts';
+import { questionFor } from '../../respond/words.ts';
+import { spansOf } from '../../taggers/span.ts';
+import { isUnderstood } from '../subject-words.ts';
+import { confidence } from '../confidence.ts';
+
+type Act = SmalltalkValue['act'];
+
+/** What to reply to, when a message has several: "hello, what can you do?" asks for help. */
+const replies: readonly (readonly [act: Act, title: string, reading: string])[] = [
+  [
+    'capabilities',
+    'You can ask about petroleum in Nigeria: figures, places, permits and rules',
+    'A question about this assistant.',
+  ],
+  ['farewell', 'Goodbye', 'The end of a conversation.'],
+  ['thanks', 'You are welcome', 'Thanks.'],
+  ['greeting', 'Hello. Ask me about petroleum in Nigeria', 'A greeting.'],
+  ['courtesy', 'Ask me about petroleum in Nigeria when you are ready', 'No question yet.'],
+];
+
+const actsIn = (question: TaggedQuestion) =>
+  spansOf(question, 'smalltalk').map((span) => span.value.act);
+
+const help: IntentModule = {
+  priority: 15,
+
+  score(question) {
+    const uses = spansOf(question, 'smalltalk');
+    if (!uses.length || !isUnderstood(question, { uses })) return null;
+    return { score: confidence.possible, reason: 'nothing but small talk', uses };
+  },
+
+  run(question, context): Draft | null {
+    const acts = actsIn(question);
+    const [, title, reading] = replies.find(([act]) => acts.includes(act)) ?? [];
+    if (!title || !reading) return null;
+    return {
+      kind: 'help',
+      title,
+      reading,
+      query: { intent: 'meta', operation: 'none', measures: [], periods: [], entities: [] },
+      blocks: [
+        {
+          type: 'text',
+          label: 'What this assistant knows',
+          text: 'It looks up the records of this site: monthly figures on oil, gas, rigs and fuel supply, a map of facilities, the permits and fees for a petroleum business, the rules of the Petroleum Industry Act, and what the words mean. It does not search the web.',
+        },
+        { type: 'list', label: 'Questions you can ask', items: examples(context) },
+      ],
+      links: [{ label: 'What this site covers', to: 'about' }],
+    };
+  },
+};
+export default help;
+
+/** A test asks them all. */
+const examples = ({ measures }: Context): { text: string }[] => [
+  ...[...measures.values()]
+    .filter(({ measure, latest }) => measure.display?.kpi && !measure.partOf && latest)
+    .map(({ measure, latest }) => ({ text: questionFor(measure, latest) })),
+  { text: 'Who regulates filling stations?' },
+  { text: 'What is the difference between NUPRC and NMDPRA?' },
+  { text: 'Where do your oil figures come from?' },
+  { text: 'When was the data last updated?' },
+];
