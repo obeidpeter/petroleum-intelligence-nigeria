@@ -54,7 +54,6 @@ export function compareReply(request: Request, context: Context): Reply | undefi
         (token) => inName.has(token.index) || !saysSomething(token) || comparing.test(token.text),
       )
       .map(({ index }) => index),
-    loose: true,
     draft: answerFrom(shown, others.length ? 'compare' : 'define', context, {
       title: sector ? first.term : title,
       reading: sector

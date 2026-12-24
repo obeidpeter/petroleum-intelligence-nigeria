@@ -31,6 +31,11 @@ export interface Passage {
   behind?: Part;
   /** True when the question asks for a number, an amount or a date that the text does not have. */
   isOpen: boolean;
+  /**
+   * The question has a word of the name of the record that few texts have, or no other record comes
+   * near. Otherwise the best of many poor sentences is chance.
+   */
+  isClear: boolean;
 }
 
 // ---------- Search ----------
@@ -135,6 +140,10 @@ const near = { before: 0.95, names: 0.85, part: 0.7, record: 0.55 };
 const least = 0.5;
 /** So many sentences are read again for what the words alone do not show. */
 const finalists = 40;
+/** "Oil" and "licence" stand everywhere. A word that weighs this much says which record is meant. */
+const telling = 2.5;
+/** So far ahead of the next record is one without such a word. */
+const lead = 0.25;
 /** What a sentence gains or loses by that. */
 const worth = {
   demand: 0.15,
@@ -467,6 +476,7 @@ function search(
             // "When is the NNPC result due": a name alone says nothing about the date.
             words.every(({ index }) => inBody.has(index)) ||
             (missing.length > 0 && !(record.kind === 'event' && inTitle.some(Boolean))))),
+      isClear: words.some((word, index) => inTitle[index] && word.weight >= telling),
     });
   }
   /** The paragraph that says most of what the question and a sentence of the summary say. */
@@ -487,8 +497,11 @@ function search(
   };
   return [...best]
     .sort(([, a], [, b]) => b.score - a.score)
-    .map(([record, passage], at) => {
+    .map(([record, passage], at, all) => {
       const part = at || passage.part.role !== 'summary' ? undefined : behind(record, passage.text);
-      return part ? { ...passage, behind: part } : passage;
+      const next = all[at + 1]?.[1].score ?? 0;
+      const isClear =
+        passage.isClear || (!passage.missing.length && passage.score - next >= lead);
+      return { ...passage, isClear, ...(part ? { behind: part } : {}) };
     });
 }

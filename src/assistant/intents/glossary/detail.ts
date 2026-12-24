@@ -18,7 +18,7 @@ export function detailReply(question: TaggedQuestion, context: Context): Reply |
   if (/^what$/.test(question.tokens[0]?.text ?? '') && spansOf(question, 'topic').length)
     return undefined;
   const term = termOf(best.record.id, context);
-  const score = stepFor(best.score);
+  const score = stepFor(best, question);
   const taken = score && takenIn(question, best, context);
   if (!term || !taken) return undefined;
   // "A permit to work before entering a tank" is about two entries.

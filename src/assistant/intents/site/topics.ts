@@ -171,6 +171,8 @@ export const siteTopics: readonly SiteTopic[] = [
     from: 'methods-map/0 methods-map/3',
     note: 'mapCoverage',
     asks: ['map', 'complete every all everything full missing not no'],
+    // "Show everything on the map" asks for the records.
+    test: /complete|full|missing|\bnot?\b|^(is|are|na|does|do|why)\b/,
     knows:
       'facility depot refinery terminal station filling petrol fuel gas oil plant pipeline field place asset include cover',
     no: yesOrNo,

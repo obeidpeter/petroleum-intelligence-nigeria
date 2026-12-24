@@ -163,6 +163,8 @@ const describe: Reader = ({
   if (!role || second || isElsewhere || (isOther.test(text) && !isRegulator)) return undefined;
   // The office is a body, and the name of the person who holds it is not known here.
   if (body.id === 'mpr' && /\bwho\b/.test(text)) return undefined;
+  const isDuty =
+    /\b(do|does|roles?|functions?|duty|duties|mandate|responsib\w+|powers?|work|jobs?|purpose|charge)\b/;
   const isName = /\b(stands? for|full name|meaning)\b/.test(text);
   const [does, reasons] = role.not ?? [];
   if (isDenied && !reasons) return undefined;
@@ -179,7 +181,11 @@ const describe: Reader = ({
         ]
       : [(isRegulator ? verdict : '') + sentenceAbout(body, context), isRegulator ? 'is' : 'does'];
   return {
-    score: isDenied || isRegulator ? confidence.certain : confidence.likely,
+    // What a name means is a matter for the glossary, and the guide has more on the Minister.
+    score:
+      isDenied || isRegulator || (isDuty.test(text) && !isName && body.id !== 'mpr')
+        ? confidence.certain
+        : confidence.likely,
     knows: [asking, describing, oneOf(isDenied ? 'not no' : '')],
     title,
     reading: `What ${name} ${verb}.`,

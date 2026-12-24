@@ -138,7 +138,10 @@ function plan(business: Business): Plan | undefined {
     );
     // The name alone. "Filling stations in Ikeja" asks for places, and "the distance between two
     // filling stations" for something else.
-    const isName = !isRule && !business.place && named.some(({ weight }) => weight > 1);
+    // And "what does FRSC do for tankers" asks about the body.
+    const isRole = authorities.length > 0 && has(question, 'do|does|roles?|duty|duties');
+    const isName =
+      !isRule && !isRole && !business.place && named.some(({ weight }) => weight > 1);
     // "A workshop that converts cars" says again what the route is called.
     const name = conceptsIn([route.name, ...route.aliases].join(' '));
     const again = () =>
@@ -234,7 +237,8 @@ function namedPermit(business: Business, own: Permits, isRenewal: boolean): Plan
   for (const candidate of route ? [route] : context.data.routes) {
     const titled = permitsFrom(route ? own : candidate.permits, authorities)
       .filter(({ validity }) => !isRenewal || validity)
-      .map((permit) => ({ permit, title: conceptsIn(permit.title) }));
+      // "Safe-to-Load check at the depot" is no licence for a depot.
+      .map((permit) => ({ permit, title: conceptsIn(permit.title.replace(/ at the .*/, '')) }));
     const all = titled.filter(({ title }) => concepts.every((concept) => title.has(concept)));
     // "Both OGISP and MDOGISP" names two of them.
     const each = titled.filter(({ title }) => concepts.some((concept) => title.has(concept)));

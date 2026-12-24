@@ -68,7 +68,9 @@ function plan(business: Business): Plan | undefined {
     has(question, 'free') ||
     // Classes are told apart by their fees alone.
     (route?.id === 'lubricants-distribution' && has(question, 'difference|compare|between|versus'));
-  if (!asks || (named.length > 1 && !route)) return undefined;
+  // "Does NMDPRA set the price" asks who decides it.
+  const isDecision = has(question, '(?:sets?|fix(?:es)?|controls?|decides?) (?:\\w+ ){0,3}prices?');
+  if (!asks || isDecision || (named.length > 1 && !route)) return undefined;
   return officialFees({ ...business, route }) ?? (route && wholeOrPart(business, route));
 }
 

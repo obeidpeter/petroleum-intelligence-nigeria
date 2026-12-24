@@ -13,7 +13,7 @@ export function guideReply(
   context: Context,
 ): Reply | undefined {
   const { record, part } = passage;
-  const score = stepFor(passage.score);
+  const score = stepFor(passage, question);
   const taken = score && takenIn(question, passage, context);
   const link = linkToRecord('guide', record.id, context);
   if (!taken || !link) return undefined;

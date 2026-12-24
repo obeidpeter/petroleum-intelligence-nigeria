@@ -42,7 +42,7 @@ function find(question: TaggedQuestion, context: Context) {
 }
 
 const site: IntentModule = {
-  priority: 25,
+  priority: 46,
   words: ['excel', 'download', 'dataset', 'reliable', 'accurate', 'website', 'provisional'],
 
   score: (question, context) => find(question, context)?.score ?? null,

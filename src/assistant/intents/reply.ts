@@ -15,6 +15,7 @@ import type {
 import { spansOf } from '../taggers/span.ts';
 import { confidence } from './confidence.ts';
 import { asksMeaning, asksWho, wordsOf, type Passage } from './passages.ts';
+import type { TextRecord } from './texts.ts';
 import { saysSomething } from './text-words.ts';
 
 /** How well a reply fits, together with the reply. */
@@ -37,15 +38,26 @@ export function replyingWith(
   };
 }
 
-/** The step for a passage that speaks of this much of the question. Undefined for too little. */
-export const stepFor = (score: number): number | undefined =>
-  score >= 0.82
-    ? confidence.certain
-    : score >= 0.7
-      ? confidence.likely
-      : score >= 0.62
-        ? confidence.possible
-        : undefined;
+/**
+ * The step for a passage that speaks of so much of the question. Undefined for too little. Words in
+ * common are a sign and no proof: "what sources do you use" shares one with "data from another
+ * source". So only a question that names the record is certain, and every intent that knows what
+ * its words mean goes first.
+ */
+export const stepFor = (
+  { score, record, isClear }: Passage,
+  question: TaggedQuestion,
+): number | undefined =>
+  score >= 0.84
+    ? names(question, record)
+      ? confidence.certain
+      : confidence.likely
+    : score >= 0.62 && isClear
+      ? confidence.possible
+      : undefined;
+
+const names = (question: TaggedQuestion, { kind, id }: TextRecord): boolean =>
+  spansOf(question, 'entity').some(({ value }) => value.kind === kind && value.ids.includes(id));
 
 /** The kinds that a text can be about. The name of any other record asks for that record. */
 const textKinds: readonly EntityKind[] = ['term', 'guide', 'event', 'layer', 'table', 'route'];

@@ -20,7 +20,7 @@ export function unknownReply(request: Request, context: Context): Reply | undefi
   const isValue = isWhatIs && terms.length > 1;
   const [best] = passagesFor(question, context);
   const isAsked = (index: number) => isValue || phrase.some((token) => token.index === index);
-  if (best && stepFor(best.score) !== undefined && !best.missing.some(isAsked)) return undefined;
+  if (best && stepFor(best, question) !== undefined && !best.missing.some(isAsked)) return undefined;
   const isElsewhere = spans.some(
     (span) =>
       ['measure', 'topic', 'place', 'period', 'smalltalk'].includes(span.type) ||
@@ -29,7 +29,7 @@ export function unknownReply(request: Request, context: Context): Reply | undefi
   if (isElsewhere && !(isExplicit && phrase.length < 3) && !isValue) return undefined;
   const words = surfaceOf(question, isValue ? [...phrase, ...tail] : phrase);
   return {
-    score: isExplicit ? confidence.certain : confidence.possible,
+    score: isExplicit ? confidence.likely : confidence.possible,
     reason: 'the question asks for the meaning of words that the glossary does not have',
     uses: [],
     draft: {

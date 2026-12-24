@@ -5,7 +5,6 @@ import { listOf, recordHeadline, upperFirst } from '../../respond/words.ts';
 import { addDays, daysBetween, nextDates, type EventDate } from '../../../shared/calendar.ts';
 import { formatDate } from '../../../shared/format.ts';
 import type { Entity } from '../../../shared/types.ts';
-import { confidence } from '../confidence.ts';
 import { contentQuery, stepFor, takenIn, textBlock, type Reply } from '../reply.ts';
 import { wordsOf, type Passage } from '../passages.ts';
 import { askedTime } from '../dates.ts';
@@ -82,7 +81,7 @@ export function eventReply(
   context: Context,
 ): Reply | undefined {
   const { data, now } = context;
-  const score = stepFor(passage.score);
+  const score = stepFor(passage, question);
   const ids = sharedNames(question, passage) ?? alike.map(({ record }) => record.id);
   const named = data.calendar.filter(({ id }) => ids.includes(id));
   const events = named
@@ -101,7 +100,10 @@ export function eventReply(
   );
   // What lies behind is not in the calendar.
   const isPast = /^when (was|were|did)\b/.test(wordsOf(question));
+  /** "How do I change the name on my licence" asks for no date, so words in common are chance. */
+  const isAboutTime = tokens.some(({ text }) => timing.test(text));
   if (!first || !taken || isPast || (year && isOtherYear)) return undefined;
+  if (!isAboutTime && !sharedNames(question, passage)) return undefined;
   const wantsNext = tokens.some(({ text }) => text === 'next');
   const wantsEnd = tokens.some(({ text }) =>
     /^(due|deadline|last|latest|by|ends?|closes?|closing|until|till)$/.test(text),
@@ -138,7 +140,7 @@ export function eventReply(
   };
   const titles = events.map(({ title }) => title);
   return {
-    score: score === confidence.possible ? confidence.possible : confidence.certain,
+    score,
     reason: `an event of the calendar fits ${Math.round(passage.score * 100)}% of the question`,
     uses: question.spans.filter((span) => !span.optional),
     words: [

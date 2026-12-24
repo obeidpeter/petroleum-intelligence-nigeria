@@ -16,7 +16,7 @@ import { asksForCause, explainChange, readChange } from './causes.ts';
 import { readMissing, withoutFigure } from './missing.ts';
 
 const uncovered: IntentModule = {
-  priority: 85,
+  priority: 20,
 
   score(question, context) {
     const change = readChange(question, context);
@@ -98,7 +98,8 @@ const labelOf = ({ label }: Entity.Topic) => label.replace(/: (.+)$/, ' ($1)');
 function firstLine(topic: Entity.Topic, words: string): string {
   const { id, reason } = topic;
   if (id === 'causes') return 'This site does not say why a figure changed';
-  if (id === 'unmapped-asset') return `"${words}" is not on the map of this site`;
+  if (id === 'unmapped-asset')
+    return `"${words.replace(/^((show|find|where|near(by|est)?|closest|is|are) )+/i, '')}" is not on the map of this site`;
   const [first = ''] = reason.split(/\.(?: (?=\p{Lu})|$)/u);
   const isAnswer =
     /^((The|This) (site|term|steps)|No) /.test(first) && /\b(no|not|only|none)\b/i.test(first);

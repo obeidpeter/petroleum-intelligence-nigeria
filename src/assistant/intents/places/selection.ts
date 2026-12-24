@@ -129,8 +129,12 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
   if (named[0]) said.push(`whose record names ${listOf(named)}`);
 
   const scope = base.filter((asset) => tests.every((test) => test(asset)));
+  // Without a facility, a word that stands in a record is chance: "how many blocks are in Bayelsa".
+  // And "what does NNPC do" does not ask what NNPC runs.
+  const isFacility = kinds.size || isAnyKind || has('o[mp]l \\d+');
+  if (!isFacility && (loose[0] || (company && !isWho && !isMap))) return undefined;
   // Words that no record has were not understood.
-  const isNamed = kinds.size || isAnyKind || places[0] || company || has('o[mp]l \\d+');
+  const isNamed = isFacility || places[0] || company;
   if (isNamed ? !scope[0] && (company || loose[0]) : !isMap || loose[0]) return undefined;
   if (company) said.push(`run by ${scope[0]?.operator?.split(/[ ,]/)[0]}`);
   return {
@@ -155,6 +159,8 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     /** Whether one of the kind is at sea, where it is in no state. */
     isAtSea: base.some(({ offshore }) => offshore),
     isWho,
+    /** A word was only found in the records. An intent that knows what it means goes first. */
+    isLoose: loose.length > 0,
     byState,
     isMost: has('most|highest'),
     /** By capacity: 1 when the largest come first, and -1 when the smallest do. */

@@ -107,7 +107,7 @@ export const subjects: readonly Subject[] = [
     ways: [
       `who _3 (supply|sell|fabricate|install)|(company|depot|shop) _2 (make|sell|supply)|supplier|contractor|(where|who) (can|do|to|i|fit|we) _3 (buy|get|find|order)|place to (buy|get)|contact (of|for)|recommend & ${motorFuel}|${cooking}|gas|cng|cylinder|tank|skid|dispenser|truck|filling station`,
     ],
-    not: `register|difference|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money`,
+    not: `register|difference|complain|(for|as) _1 (supplier|contractor|vendor)|become|${mapped}|refinery|loan|money`,
   },
   {
     id: 'profitability',
@@ -130,14 +130,14 @@ export const subjects: readonly Subject[] = [
       'buy|invest|put _1 money|put it & should (i|we)|good|best|advise|wise|right|better|which & share|stock|oil|block|field|<company>',
       '(<company>|company|oil|energy) (share|stock)(?! of)|share (of|in) _1 <company>|good time to (buy|sell|invest)',
     ],
-    not: `do you (give|offer|provide)|site|profit|hold|government|market share|<company> share (of|in)(?! \\d)|${cooking}|${motorFuel}`,
+    not: `do you (give|offer|provide)|be sold|site|profit|hold|government|market share|<company> share (of|in)(?! \\d)|${cooking}|${motorFuel}`,
   },
   {
     id: 'permit-timelines',
     ways: [
       `(how|too) long|how many (working )?(day|week|month)|how (soon|quick*|fast)|slow|time to get|how much longer|pending|when _4 (come out|ready|approve)|delay & ${permit}|approve|registration|register`,
     ],
-    not: `last|valid|expire|(have|has|had) to|must|deadline|renew|hold|${law}`,
+    not: `last|valid|expire|(have|has|had) to|must|deadline|renew|hold|until|till|notice|${law}`,
     always: true,
   },
   {
@@ -166,7 +166,7 @@ export const subjects: readonly Subject[] = [
       `<licence> & who|${own}|operate|operator`,
       `(oml|opl|pml|ppl)(?! \\d)|oil block|licence|marginal field|lease|block & ${own}|list of|which _1 company _1 (get|got|own|hold|operate)`,
     ],
-    not: `bid|bidder|round|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
+    not: `bid|bidder|round|seismic|last|how long|can|do i|minister|expire|import|filling|must|${law}|transfer|pay|when|why|difference|won|haulage|${mapped}|<mapped>`,
     always: true,
   },
   {
@@ -199,7 +199,7 @@ export const subjects: readonly Subject[] = [
       `${motorFuel}|gas|lpg|cng & ${price}|(sell|sold|go|going) (for|at)(?! _1 <month>)|is sell|(how much|\\d+) naira|how much(?= (now |today )?$)|how much (is|be|are|was|na|for|to (buy|fill|refill))(?! your)|pay _1 for`,
       `cylinder|\\d+(\\.\\d+)? kg|refill & ${price}|how much`,
     ],
-    not: 'control|set|fix|publish|fee|levy|tax|penalty|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _1 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
+    not: 'control|set|fix|publish|fee|levy|tax|penalty|fine|sector|start|business|shop|transport|truck|storage|deregulat*|subsid*|market pricing|domestic (base|gas)|produc*|output|gas sale|demand|supply|flare|(?<!(at|for|from|in|every|all|any|which|nnpc) _1 )(filling|petrol|gas|fuel|cng|lpg) (station|plant|tank|distribution|retail|outlet)|product retail|differ|test|convert',
   },
   {
     id: 'demand',
@@ -310,10 +310,10 @@ export const subjects: readonly Subject[] = [
   {
     id: 'unmapped-asset',
     ways: [
-      `<name> _2 (${facility}|station|field|lng|tank farm)|<area> lng`,
+      `<name> (?!(for|in|of|on|by|from) )_2 (${facility}|station|field|lng|tank farm)|<area> lng`,
       '(filling|petrol|fuel|service|gas) station|cooking gas plant|gas (shop|seller)|refill _1 gas & near*|closest|around (me|here)|show|where|find|(in|at|around) _2 (<name>|<area>)',
     ],
-    not: 'every|all|open an?|build|start|business|fee|requirement|your|<plant>',
+    not: 'every|all|how (near|close|far)|open an?|build|start|business|fee|requirement|your|<plant>',
     last: true,
   },
 ];

@@ -50,6 +50,8 @@ const oftenWords = oneOf(
 const releaseWords = oneOf(
   'publish release update refresh come data figure many time will out again month new or every check',
 );
+/** "Next month" alone asks what a figure will be, and not when the file comes out. */
+const isAboutRelease = /^(?!.*\bnext\b)|\b(publish|releas|updat|refresh|com(e|ing)\b)/;
 const trustWords = oneOf(
   'accurate accuracy reliable reliability trust correct sure true verify right believe provisional',
 );
@@ -135,7 +137,7 @@ function oneFigure({ has, text }: Said, view: View, context: Context): SiteReply
     /\b(back|period|years?|cover)\b/.test(text) || (hasData && has(oneOf('start begin')));
   const replies: SiteReply[] = [];
 
-  if (has(oftenWords) && has(releaseWords) && frequency) {
+  if (has(oftenWords) && has(releaseWords) && isAboutRelease.test(text) && frequency) {
     const [first = ''] = frequency.split('.');
     replies.push({
       knows: [oftenWords, releaseWords],

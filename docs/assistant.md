@@ -56,118 +56,56 @@ The parts below are finished and shared. Change one in a commit of its own, and 
 | `intents/asked.ts`, `wanted.ts`, `figures.ts`          | What a question for several figures or another unit asks for, and the parts of its reply             |
 | `intents/subject-words.ts`, `respond/quote.ts`         | Answers that repeat the text of a record, see [Answers in words](#answers-in-words)                  |
 | `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
-| Part                                                   | Owns                                                                                                 |
-| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                         |
-| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                      |
-| `normalise/`                                           | From text to tokens, and back to the place in the text                                               |
-| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means     |
-| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure        |
-| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                               |
-| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name          |
-| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words      |
-| `lexicon/towns.ts`                                     | The towns that the records speak of                                                                  |
-| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                    |
-| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                                 |
-| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                                 |
-| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                     |
-| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                             |
-| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
-| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
-| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
-| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
-| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
-| `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
-| `account/`                                             | Which words stop a reply, and the refusal that names them                                            |
-| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
 | `intents/passages.ts`, `texts.ts`, `text-words.ts`     | The sentence of the glossary, the guides and the calendar that answers, see [Texts](#texts)          |
 | `intents/reply.ts`, `dates.ts`                         | What an answer from a text takes in of a question, and the day or month that a deadline is asked for |
-| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
-| Part                                                   | Owns                                                                                                 |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------     |
-| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                         |
-| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                      |
-| `normalise/`                                           | From text to tokens, and back to the place in the text                                               |
-| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means     |
-| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure        |
-| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                               |
-| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name          |
-| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words      |
-| `lexicon/towns.ts`                                     | The towns that the records speak of                                                                  |
-| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                    |
-| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                                 |
-| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                                 |
-| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                     |
-| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                             |
-| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
-| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
-| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
-| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
-| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
 | `src/shared/asset-words.ts`                            | How the status and the capacity of a map record are written                                          |
-| `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
-| `account/`                                             | Which words stop a reply, and the refusal that names them                                            |
-| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
 | `intents/phrases.ts`                                   | Phrases that no tagger takes, such as "who runs" or "on land"                                        |
-| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
-| Part                                                   | Owns                                                                                                 |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------     |
-| `contract.ts`                                          | The shapes that modules hand to each other, and the response                                         |
-| `pipeline.ts`, `index.ts`                              | The order of the steps, and what is prepared once for a dataset                                      |
-| `normalise/`                                           | From text to tokens, and back to the place in the text                                               |
-| `lexicon/synonyms.ts`                                  | Words that mean the same, everyday Nigerian English, contractions, signs, what "oil" alone means     |
-| `lexicon/words.ts`                                     | What an ordinary word does in a question: speak of time, ask for a calculation, name a figure        |
-| `lexicon/filler.ts`                                    | The phrases that a reply may leave out                                                               |
-| `lexicon/common-words.txt`, `common-words.ts`          | Correctly spelt words, first names and companies that must not be taken for a misspelt name          |
-| `lexicon/places.ts`                                    | The Niger Delta, the north and the south, other countries, and places named like ordinary words      |
-| `lexicon/towns.ts`                                     | The towns that the records speak of                                                                  |
-| `lexicon/forms.ts`                                     | Other ways to write the name of a block or a body                                                    |
-| `lexicon/senses.ts`                                    | Phrases in which a word is no name: "two months ago", "bus terminal"                                 |
-| `lexicon/` (the rest)                                  | Names from the records, careful spelling, and bodies                                                 |
-| `taggers/measures/`, `entities/`, `places/`, `topics/` | Which measure, record, place or subject is named                                                     |
-| `taggers/questions/`                                   | The words that ask: "why", "how many", "what does X mean", "how much is"                             |
-| `taggers/polarity/`                                    | What "not", "excluding" and "all but" cover                                                          |
-| `taggers/periods/`                                     | Every form of time, see [Time](#time)                                                                |
-| `taggers/phrases.ts`, `sentence.ts`, `numbers.ts`      | Phrases written as data, and what a tagger can ask about the words around one                        |
-| `src/shared/conversion.ts`                             | Which units can be converted exactly, and why the others cannot                                      |
-| `src/shared/measures.ts`, `src/shared/kinds.ts`        | The list of stored and derived measures, and the kinds of record with names. The pages use both      |
-| `engine/`                                              | Every calculation, and which months a period means for a measure                                     |
-| `account/`                                             | Which words stop a reply, and the refusal that names them                                            |
-| `intents/arbitrate.ts`, `promise.ts`, `named.ts`       | Which intent replies, whether it kept its promise, and which record a name means                     |
 | `intents/business.ts`                                  | Which business route a question means, and what its other words have in common with the records      |
-| `respond/`                                             | The rules every reply has to keep, and the words and blocks that make replies sound alike            |
 
 Each module below has one owner. It needs its own folders, its tests in the same place under `tests/unit/assistant/`, and the golden questions that belong to its intent.
 
-| Module                                                                        | Folders                                                       | Priority |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
-| Restricted records                                                            | `intents/restricted/`                                         | 95       |
-| Official figures that differ                                                  | `intents/reconciliation/`                                     | 90       |
-| Subjects the site does not cover, and why a figure changed                    | `intents/uncovered/`                                          | 85       |
-| Several measures in one reply                                                 | `intents/several/`                                            | 75       |
-| Shares, derived measures and other units                                      | `intents/share/`                                              | 70       |
-| Comparison of months, change and trend                                        | `intents/change/`                                             | 67       |
-| Several months of one measure: list, highest, ranks, average, total. Finished | `intents/calculation/`                                        | 65       |
-| One figure. Finished                                                          | `intents/figure/`                                             | 50       |
-| Records on the map, and states. Finished                                      | `intents/places/`                                             | 45       |
-| Business routes                                                               | `intents/routes/`                                             | 42       |
-| Fees and permits                                                              | `intents/fees/`                                               | 41       |
-| Records on the map, and states                                                | `intents/places/`                                             | 45       |
-| Business routes: which to choose, a budget, two side by side. Finished        | `intents/choosing/`                                           | 44       |
-| Business routes: penalties, conditions, "can I". Finished                     | `intents/rules/`                                              | 43       |
-| Business routes: how to start, permits, how long they last, steps. Finished   | `intents/routes/`                                             | 42       |
-| Business routes: official fees, cost to start, quotes. Finished               | `intents/fees/`                                               | 41       |
-| Regulators, agencies and companies                                            | `intents/regulators/`                                         | 40       |
-| Guide, calendar, blocks and tables                                            | `intents/content/`                                            | 35       |
-| Glossary                                                                      | `intents/glossary/`                                           | 30       |
-| The site itself, its data and its limits                                      | `intents/site/`                                               | 25       |
-| Greetings, thanks and help                                                    | `intents/help/`                                               | 15       |
-| Every form of time: quarters, years, spans, "last three months". Finished     | `taggers/periods/`                                            |          |
-| Words that ask for a calculation, other units, greetings. Finished            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
+| Module                                                              | Folders                                                       | Priority |
+| ------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
+| Restricted records                                                  | `intents/restricted/`                                         | 95       |
+| Official figures that differ                                        | `intents/reconciliation/`                                     | 90       |
+| Several measures in one reply                                       | `intents/several/`                                            | 75       |
+| Shares, derived measures and other units                            | `intents/share/`                                              | 70       |
+| Comparison of months, change and trend                              | `intents/change/`                                             | 67       |
+| Several months of one measure: list, highest, ranks, average, total | `intents/calculation/`                                        | 65       |
+| One figure                                                          | `intents/figure/`                                             | 50       |
+| The site itself, its data and its limits                            | `intents/site/`                                               | 46       |
+| Records on the map, and states                                      | `intents/places/`                                             | 45       |
+| Business routes: which to choose, a budget, two side by side        | `intents/choosing/`                                           | 44       |
+| Business routes: penalties, conditions, "can I"                     | `intents/rules/`                                              | 43       |
+| Business routes: how to start, permits, how long they last, steps   | `intents/routes/`                                             | 42       |
+| Business routes: official fees, cost to start, quotes               | `intents/fees/`                                               | 41       |
+| Regulators, agencies and companies                                  | `intents/regulators/`                                         | 40       |
+| Guide, calendar, blocks and tables                                  | `intents/content/`                                            | 35       |
+| Glossary                                                            | `intents/glossary/`                                           | 30       |
+| Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |
+| Greetings, thanks and help                                          | `intents/help/`                                               | 15       |
+| Every form of time: quarters, years, spans, "last three months"     | `taggers/periods/`                                            |          |
+| Words that ask for a calculation, other units, greetings            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
 What the taggers say about a question is under [What the taggers hand over](#what-the-taggers-hand-over).
 
-The priority settles two intents with the same score: calculations before lookups, and lookups before definitions. The numbers are fixed: a test compares every intent with this table. For everything else use the step in `intents/confidence.ts` that is true.
+### Who replies when several want to
+
+The score decides, and it says how much an intent knows. The priority only settles equal scores: calculations before lookups, lookups before definitions. The numbers are fixed, and a test compares every intent with this table.
+
+| Step       | Score | What an intent may claim with it                                                                                |
+| ---------- | ----- | --------------------------------------------------------------------------------------------------------------- |
+| `certain`  | 0.9   | It knows what the words mean: a measure with a month, a named record, a phrase that asks for one thing          |
+| `likely`   | 0.7   | One thing is left open: no month was named, or a text without its name speaks of nearly the whole question      |
+| `possible` | 0.5   | A text shares many words with the question, and names a telling one in its title or is far ahead of every other |
+| `weak`     | 0.3   | It can only ask back, or say that a record does not have the answer                                             |
+
+Four rules settle the cases where two modules want the same question. A new intent keeps to them.
+
+- **Words in common are a sign and no proof.** An intent that searches texts is `certain` only when the question names the record. So "what sources do you use" goes to the site and not to a guide that has the word "source".
+- **A word that was only found in a record comes after one that was understood.** A list of the map with a condition such as "whose record names LPG" is `likely`. Without a kind of facility there is no list: "how many blocks are in Bayelsa" does not ask for a power station near some block.
+- **"This site does not have that" comes last.** A subject is missing only when no intent has an answer for all of the question. "How much is a fuel tanker" has the words of a fuel price, and it is a cost of a business route. This is safe because an answer that leaves a word out is stopped, and the refusal comes next.
+- **Common words name nothing.** "Oil", "gas" and "licence" stand in every text, so they do not tell which one is meant. `telling` in `intents/passages.ts` is the limit.
 
 ### Agreed between modules
 
@@ -251,7 +189,7 @@ The operations tagger says what is to be worked out. It answers nothing, and the
 - **A name has a span for each kind it fits.** `namedRecords()` picks the one that is meant, see [Names of records](#names-of-records).
 - **A town is no record.** "Is the Dangote refinery bigger than Port Harcourt" has the town, and only the refinery before it says that the one in Port Harcourt is meant.
 - **A place or a company beside a measure** is left to the intent that covers it. The spans of "how much oil did Rivers State produce in June" are a measure, a time, a state and the topic `state-production`. An intent about figures does not use the state, so accounting stops it.
-- **A topic stands beside everything else.** It wins by its priority and not by its span. It is gone when the question rules it out, "sold locally, not exported", or when figures have all its words: "petrol imports in June" is a figure, and "petrol imports by NNPC" a topic and a figure.
+- **A topic stands beside everything else.** Its refusal comes after every intent that answers the whole question. It is gone when the question rules it out, "sold locally, not exported", or when figures have all its words: "petrol imports in June" is a figure, and "petrol imports by NNPC" a topic and a figure.
 - **Several topics are possible**: "price of petrol and who owns OML 40". Each word belongs to one only.
 
 ### Words without a span
@@ -291,8 +229,6 @@ Whatever no tagger takes is still there as a token. An intent that understands s
 | `overall()`, `steps()` in `engine/`                                                      | Several months as one figure, and the change of every month on the one before it              |
 | `spanName()`, `wholeSpans()` in `src/shared/periods.ts`                                  | "H1 2026" for six months, and the whole quarters or years that months lie in                  |
 | `isYesNo()`, `unitAskedFor()`, `wordBefore()`, `directionMeant()` in `intents/claims.ts` | What a question says beside its figure: "did it", "in Bscf", "than in", "worse"               |
-| `askWhichOf()`, `offeredFor()` in `intents/which.ts`                                     | The question back when it is not clear which figure is meant                                  |
-| `inDisplayUnit()` in `respond/blocks.ts`                                                 | A result in the unit that is usual for it                                                     |
 | `allPhrases()` in `taggers/phrases.ts`                                                   | Every phrase of such a list in a question, with its place                                     |
 | `saidIn()`, `fitting()`, `firstUnderstood()` in `intents/subject-words.ts`               | For intents that know their subject by its words, see [Answers in words](#answers-in-words)   |
 | `quote()`, `answerFrom()` in `respond/quote.ts`                                          | The text of a record with its sources and its page, by an address                             |

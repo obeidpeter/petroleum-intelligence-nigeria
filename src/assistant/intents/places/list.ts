@@ -21,8 +21,8 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
   const { data } = context;
   const selection = readSelection(reader, names, context);
   if (!selection) return null;
-  const { layers, on, scope, found, status, states, isAtSea, isWho, byState, isMost, order } =
-    selection;
+  const { layers, on, scope, found, status, states, isAtSea, isWho, isLoose } = selection;
+  const { byState, isMost, order } = selection;
   const nounFor = (count: number) =>
     listOf(
       layers.map(({ singular, label }) =>
@@ -113,6 +113,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
 
   return planOf(reader, context, {
     kind: !first && 'not_covered',
+    sure: isLoose ? 'likely' : 'certain',
     operation: order ? 'rank' : 'list',
     title,
     reading: `${upperFirst(nouns)}${status && `, ${status}`}.`,

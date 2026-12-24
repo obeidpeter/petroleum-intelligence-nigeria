@@ -182,7 +182,14 @@ function rule(business: Business): Plan | undefined {
   return {
     score: scoreFor(
       business,
-      left ? confidence.weak : isAmount ? confidence.certain : confidence.likely,
+      // A text of one route is a poor answer to a question that names none.
+      left
+        ? confidence.weak
+        : !named.length
+          ? confidence.possible
+          : isAmount
+            ? confidence.certain
+            : confidence.likely,
       'a rule in the texts of the routes',
       [...words, ...claimed, ...covered, ...(quantity?.tokens ?? [])],
       true,
