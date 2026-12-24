@@ -188,8 +188,9 @@ function Items({ id, label, items, onAsk }: ItemsProps) {
     return <Questions questions={items.map(({ text }) => ({ question: text }))} onAsk={onAsk} />;
   // Of "Bonny oil terminal: Rivers, operating" only the name is the link, and so in the whole list.
   const isNamed = items.some(({ text, href }) => href && text.length > 50 && text.includes(': '));
+  const hasLinks = items.some(({ href }) => href);
   const list = (shown: readonly Item[]) => (
-    <ul class="answer-list" role="list">
+    <ul class={hasLinks ? 'answer-list answer-links' : 'answer-list'} role="list">
       {shown.map((item, index) => (
         <li key={`${id}-${index}`}>
           <ItemText {...item} isNamed={isNamed} />

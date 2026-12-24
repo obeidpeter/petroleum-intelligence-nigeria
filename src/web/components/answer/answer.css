@@ -4,8 +4,12 @@
   padding-block: var(--s4) var(--s6);
   border-top: 2px solid var(--ink);
 }
+/* The old answer fades while a new one is on its way. Its quiet texts would fade too far. */
+.answer-busy {
+  --ink-2: var(--ink);
+}
 .answer-busy > * {
-  opacity: 0.6;
+  opacity: 0.7;
 }
 .answer-question {
   max-width: var(--measure);
@@ -249,15 +253,21 @@ form + .answer-reading {
 }
 @media (max-width: 44.999em), (pointer: coarse) {
   .answer-rest > summary {
-    padding-block: 10px;
+    min-height: 2.75rem;
     margin-top: 0;
   }
-  .answer-source > a,
+  .answer-source > a {
+    padding-block: 14px;
+  }
   .answer-list a {
-    padding-block: 11px;
+    padding-block: 13px;
   }
   .answer-list > li + li {
     margin-top: var(--s3);
+  }
+  /* More room between links, so that a finger hits the right one. */
+  .answer-links > li + li {
+    margin-top: var(--s4);
   }
 }
 @media (min-width: 62.5em) {
