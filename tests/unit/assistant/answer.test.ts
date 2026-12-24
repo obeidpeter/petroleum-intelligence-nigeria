@@ -95,7 +95,7 @@ test('a refusal says why, also when no intent wanted the question', () => {
     'crude oil production by Shell early 2025':
       /"by Shell" and "early 2025" would have been left out/,
     'crude oil production in all but June 2026': /"all but" would have been left out/,
-    'what is the price of water early 2025': /because .*"early 2025" would have been left out/,
+    'how heavy is water early 2025': /because .*"early 2025" would have been left out/,
   };
   for (const [question, reason] of Object.entries(reasons))
     assert.match(text(ask(question)).replaceAll('\\"', '"'), reason, question);
