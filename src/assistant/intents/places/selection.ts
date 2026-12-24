@@ -6,7 +6,7 @@ import type { Context, Span } from '../../contract.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
 import { spansOf, indexesOf } from '../../taggers/span.ts';
 import type { Reader } from '../phrases.ts';
-import { isJoint, isTold, matters, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
+import { isJoint, isOwn, matters, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
 
 type Place = Span<'place'>['value'];
 export interface Names {
@@ -34,7 +34,7 @@ const anyFacility =
   '((petroleum|oil and gas|oil|gas|energy) )?(facilit~|infrastructure|assets?|records|projects?)|everything|anything';
 /** Words of a request for a list. They add no condition, or one that was read already. */
 const forList =
-  'get|got|exist~|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|kinds?|types?|layers?|now|today|most';
+  'get|got|exist~|cover~|includ~|belong~|part of|locat~|situated|found|tak~|carr~|where|near|around|along|pass~|cross~|go(es)?|runs?|reach~|how many|total|every|names?|status~|plants?|states?|kinds?|types?|layers?|now|today|most';
 
 export type Selection = NonNullable<ReturnType<typeof readSelection>>;
 
@@ -122,7 +122,7 @@ export function readSelection(reader: Reader, names: Names, ctx: Context) {
     for (const { text: word, surface } of tokens)
       if (!isJoint(word)) {
         const pattern = patternOf(word);
-        tests.push((asset) => isTold(pattern, asset));
+        tests.push((asset) => isOwn(pattern, asset));
         loose.push(surface);
       }
     reader.add(indexesOf(tokens));

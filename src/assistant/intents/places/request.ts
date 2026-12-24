@@ -46,7 +46,7 @@ const sizeUnits = ['barrel', 'litre|m³', 'tonne', 'megawatt|mw', 'cubic|~scf'];
 
 /** Verbs that say something only together with another word: "take FID", "reach Kaduna". */
 const light =
-  /^(tak\w*|left|reach\w*|get|got|come|came|go|going|serves?|after|because|since|used?|again|not|new|names?|compar\w*)$/;
+  /^(tak\w*|left|reach\w*|get|got|come|came|go|going|serves?|after|because|since|used?|again|not|new|names?|compar\w*|cover\w*|includ\w*|belong\w*|part)$/;
 /** Too common on this map to show that a sentence answers a question. */
 const common =
   /^(gas|oil|crude|fuel|plants?|power|fields?|petroleum|energy|states?|nigeria|niger)$/;
