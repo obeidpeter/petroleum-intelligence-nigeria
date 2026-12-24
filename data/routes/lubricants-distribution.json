@@ -567,7 +567,31 @@
       "optional": true
     }
   ],
-  "costNote": "One licence class applies, so choose a distributor class or a retailer class. The licence ends on 31 December of the year of issue, unless it says otherwise, and the schedule lists no lower fee for a renewal, so plan for this fee each year. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. If you have heard nothing, ask NMDPRA in writing for that notice, whether your licence pays, and how much.",
+  "unconfirmed": [
+    {
+      "id": "remediation-fund",
+      "name": "environmental remediation fund",
+      "authority": "NMDPRA",
+      "yearly": {
+        "currency": "USD",
+        "low": 11680,
+        "high": 14600
+      },
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is for the days that are left in the year of the grant.",
+      "link": "glossary/environmental-remediation-fund",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        }
+      ]
+    }
+  ],
+  "costNote": "One licence class applies, so choose a distributor class or a retailer class. The licence ends on 31 December of the year of issue, unless it says otherwise, and the schedule lists no lower fee for a renewal, so plan for this fee each year. Importing, your own brand and your own plant are larger steps with their own fees. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. NMDPRA fees are not refundable, and paying one does not grant a licence. No total is given, because stock, storage and credit to customers decide the cost. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays.",
   "steps": [
     {
       "id": "customers",
@@ -694,14 +718,6 @@
         },
         {
           "source": "nmdpra-licence-categories"
-        },
-        {
-          "source": "pia-2021",
-          "locator": "Section 103(1)"
-        },
-        {
-          "source": "nmdpra-remediation-fund-regulations-2023",
-          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },

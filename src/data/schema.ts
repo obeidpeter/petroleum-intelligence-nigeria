@@ -453,6 +453,37 @@ export const routeSchema = z.strictObject({
       }),
     )
     .min(1),
+  /**
+   * Payments that the law ties to the licence, while no document says whether a business of this
+   * kind is charged. They are in no sum, and the page says so beside each one.
+   */
+  unconfirmed: optional(
+    z
+      .array(
+        z.strictObject({
+          id,
+          /** What is paid, in the middle of a sentence: "environmental remediation fund". */
+          name: text,
+          /** Who would charge it. */
+          authority: text,
+          /** What a full year comes to. */
+          yearly: z
+            .strictObject({
+              currency: z.enum(['NGN', 'USD']),
+              low: z.int().positive(),
+              high: z.int().positive(),
+            })
+            .refine(({ low, high }) => low <= high, 'the low amount is above the high amount'),
+          note: text,
+          /** It belongs to these options. Left out when it does not depend on a choice. */
+          when: optional(z.array(optionSchema).min(1)),
+          /** The page of this site that explains it. */
+          link: siteLink,
+          cites: z.array(cite).min(1),
+        }),
+      )
+      .min(1),
+  ),
   costNote: text,
   steps: z.array(z.strictObject({ id, title: text, text })).min(1),
   permits: z.array(

@@ -216,7 +216,31 @@
       "note": "Ask an insurance broker for a quote based on the approved design."
     }
   ],
-  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and the payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
+  "unconfirmed": [
+    {
+      "id": "remediation-fund",
+      "name": "environmental remediation fund",
+      "authority": "NMDPRA",
+      "yearly": {
+        "currency": "USD",
+        "low": 11680,
+        "high": 14600
+      },
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is for the days that are left in the year of the grant.",
+      "link": "glossary/environmental-remediation-fund",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        }
+      ]
+    }
+  ],
+  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
   "steps": [
     {
       "id": "customers",
@@ -476,14 +500,6 @@
         {
           "source": "nmdpra-fees-regulations-2024",
           "locator": "Second Schedule, Table 13, page B875; Fourth Schedule, Tables 2 and 4, pages B882 and B884"
-        },
-        {
-          "source": "pia-2021",
-          "locator": "Section 103(1)"
-        },
-        {
-          "source": "nmdpra-remediation-fund-regulations-2023",
-          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },

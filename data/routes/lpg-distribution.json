@@ -130,7 +130,31 @@
       "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
-  "costNote": "The ranges are illustrative allowances. The CAC and NMDPRA fees on this page are part of the permitting allowance, not extra to it. Data protection registration, if you need it, is not in that allowance. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. If you have heard nothing, ask NMDPRA in writing for that notice, whether your licence pays, and how much.",
+  "unconfirmed": [
+    {
+      "id": "remediation-fund",
+      "name": "environmental remediation fund",
+      "authority": "NMDPRA",
+      "yearly": {
+        "currency": "USD",
+        "low": 11680,
+        "high": 14600
+      },
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is for the days that are left in the year of the grant.",
+      "link": "glossary/environmental-remediation-fund",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        }
+      ]
+    }
+  ],
+  "costNote": "The ranges are illustrative allowances. The CAC and NMDPRA fees on this page are part of the permitting allowance, not extra to it. Data protection registration, if you need it, is not in that allowance. NBS publishes household cooking gas prices. Its terms bar passing its data on without written agreement, so the reports are linked and no price appears here. NMDPRA’s monthly fact sheet prints cooking gas prices for several places, and is linked too. Ask three licensed suppliers for delivered prices and NMDPRA for the invoice for your model. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays.",
   "steps": [
     {
       "id": "customers",
@@ -254,14 +278,6 @@
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Regulation 3, page B2112, regulation 8(1)(h) and (i), page B2116, and Schedule, item 1, page B2174"
-        },
-        {
-          "source": "pia-2021",
-          "locator": "Section 103(1)"
-        },
-        {
-          "source": "nmdpra-remediation-fund-regulations-2023",
-          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },

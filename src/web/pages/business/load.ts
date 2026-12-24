@@ -20,7 +20,6 @@ import { inWords, parametersOf } from './parameters.ts';
 import { assumptionsOf, grantorsOf, planOf, type Line, type Plan, type Route } from './plan.ts';
 import type { CostLine, RouteProps } from './route.tsx';
 import { openingOf, tasksOf } from './tasks.ts';
-import { unconfirmedOf } from './unconfirmed.ts';
 
 // ---------- All businesses ----------
 
@@ -63,7 +62,6 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
   /** What is paid once a permit has run out is told by how long it holds. */
   const holdsFor = (line: Line) =>
     plan.steps.find(({ lines }) => lines.some(({ id }) => id === line.id))?.permit.validity;
-  const unconfirmed = unconfirmedOf(site, route, plan);
 
   return {
     id: route.id,
@@ -80,7 +78,15 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
     authorities: plan.authorities.map((name) => authorityOf(site, name)),
     deciders: grantorsOf(route.permits.filter(({ main }) => main)),
     totals: plan.lawTotals,
-    ...(unconfirmed ? { unconfirmed } : {}),
+    unconfirmed: plan.unconfirmed.map(({ id, name, authority, yearly, note, link, cites }) => ({
+      id,
+      name,
+      authority,
+      amount: yearly,
+      note,
+      to: link,
+      sources: cites.map((cite) => citedSource(site, cite)),
+    })),
     assumptions: { firstYear: assumptionsOf(plan.law), later: assumptionsOf(later.yearly) },
     steps: stepsOf(site, plan),
     unplaced: plan.unplaced,

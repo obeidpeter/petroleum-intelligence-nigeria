@@ -20,7 +20,7 @@ import { AddressNotice } from '../../components/notice/notice.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { Segmented } from '../../components/segmented/segmented.tsx';
-import { SourceLink, type CitedSource } from '../../components/source/source.tsx';
+import { SourceLink, Sources, type CitedSource } from '../../components/source/source.tsx';
 import { Steps, type StepFee } from '../../components/steps/steps.tsx';
 import type { Authority } from '../../lib/authorities.ts';
 import type { QueryNotice } from '../../lib/query.ts';
@@ -28,7 +28,6 @@ import { paragraphsOf } from '../../lib/text.ts';
 import { AuthorityName } from './authority.tsx';
 import { none, type Choice } from './parameters.ts';
 import type { Line, Permit, Plan, Route } from './plan.ts';
-import type { Unconfirmed } from './unconfirmed.ts';
 
 /** A cost as the tables show it. */
 export interface CostLine extends Pick<Line, 'id' | 'label' | 'note' | 'amount'> {
@@ -47,6 +46,20 @@ interface StepProps {
   link?: LinkTo;
   /** The page of the business that this step belongs to, when it has the fees. */
   elsewhere?: LinkTo;
+  sources: CitedSource[];
+}
+
+/** A payment that the law ties to the licence and that nobody has confirmed for this business. */
+interface Unconfirmed {
+  id: string;
+  /** In the middle of a sentence: "environmental remediation fund". */
+  name: string;
+  authority: string;
+  /** What a full year comes to. */
+  amount: Money;
+  note: string;
+  /** The page that explains it. */
+  to: string;
   sources: CitedSource[];
 }
 
@@ -75,8 +88,8 @@ export interface RouteProps {
   /** Everyone who grants a licence of this business, whatever is picked. */
   deciders: readonly string[];
   totals: readonly Money[];
-  /** What the law asks for as well, without a word on whether this business pays it. In no sum. */
-  unconfirmed?: Unconfirmed;
+  /** What the law asks for as well, without a word on whether this business is charged. In no sum. */
+  unconfirmed: readonly Unconfirmed[];
   /** What the sums are worked out for: "two storage tanks". */
   assumptions: { firstYear: readonly string[]; later: readonly string[] };
   steps: StepProps[];
@@ -319,11 +332,11 @@ const Answer = ({
             </>
           )}
         </p>
-        {unconfirmed && (
-          <p class="business-left-out">
-            <NotInSum {...unconfirmed} />
+        {unconfirmed.map((payment) => (
+          <p class="business-left-out" key={payment.id}>
+            <NotInSum {...payment} />
           </p>
-        )}
+        ))}
         <div class="cols business-facts">
           <div>
             <p class="business-fact">
@@ -386,11 +399,11 @@ const Answer = ({
 };
 
 /** Stands beside every sum that leaves it out. */
-const NotInSum = ({ amount, to }: Unconfirmed) => (
+const NotInSum = ({ name, authority, amount, to }: Unconfirmed) => (
   <>
-    <b>Not in the sum:</b> {amount && <>{formatMoneyRange(amount)} a year for </>}the{' '}
-    <SiteLink to={to}>environmental remediation fund</SiteLink>. The law asks for it with a licence,
-    and this site has not confirmed whether NMDPRA charges it to a business like this.
+    <b>Not in the sum:</b> {formatMoneyRange(amount)} a year for the{' '}
+    <SiteLink to={to}>{name}</SiteLink>. The law asks for it with a licence, and this site has not
+    confirmed whether {authority} charges it to a business like this.
   </>
 );
 
@@ -406,27 +419,30 @@ const SumNotes = ({
 }: {
   says: string;
   assumptions: readonly string[];
-  unconfirmed: Unconfirmed | undefined;
+  unconfirmed: readonly Unconfirmed[];
 }) => (
   <>
-    {says} {unconfirmed && 'Without the fund below. '}
+    {says} {unconfirmed.length > 0 && `Without the ${namesOf(unconfirmed)} below. `}
     {workedOutFor(assumptions)}
   </>
 );
 
+const namesOf = (payments: readonly Unconfirmed[]) => formatList(payments.map(({ name }) => name));
+
 /** A group of its own in each table, right after the sum that leaves it out. */
-const unconfirmedGroup = (unconfirmed: Unconfirmed | undefined) =>
-  unconfirmed
+const unconfirmedGroup = (payments: readonly Unconfirmed[]) =>
+  payments.length
     ? [
         {
           id: 'unconfirmed',
           title: 'Asked for by law, not confirmed for this business, not added',
-          rows: [
-            {
-              ...toRow(unconfirmed),
-              label: <SiteLink to={unconfirmed.to}>{unconfirmed.label}</SiteLink>,
-            },
-          ],
+          rows: payments.map(({ id, name, amount, note, to, sources }) => ({
+            id,
+            label: <SiteLink to={to}>{upperFirst(name)}, for a year</SiteLink>,
+            amount,
+            note,
+            source: <Sources sources={sources} />,
+          })),
         },
       ]
     : [];
@@ -639,7 +655,9 @@ const FirstYear = ({
         props={{
           costs: quotes,
           fees: totals,
-          ...(unconfirmed ? { leftOut: 'The remediation fund above is not in it.' } : {}),
+          ...(unconfirmed.length
+            ? { leftOut: `The ${namesOf(unconfirmed)} above is not in it.` }
+            : {}),
         }}
       />
     )}

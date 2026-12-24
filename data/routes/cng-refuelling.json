@@ -415,7 +415,41 @@
       "note": "Ask an insurance broker for a quote for the business you choose."
     }
   ],
-  "costNote": "This page covers separate businesses, so choose the ones you want to run. A workshop does not pay the station fees, and a station does not pay the workshop fees. No total is given, because gas connection, compression and land need local quotes. The fee schedule has no row that names a refuelling station fed by trailer or a CNG pump added to a filling station, so ask NMDPRA which fees apply. Its gas portal files CNG refuelling under “Auto gas”, and a third table prices autogas plants by storage weight. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. Fees are not refundable. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence. The 2023 regulations set it at US$32 to US$40 a day for each licence on land, which is US$11,680 to US$14,600 for a full year, plus small amounts based on yearly investment and capacity. They name no exception for small sites, and the payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays.",
+  "unconfirmed": [
+    {
+      "id": "remediation-fund",
+      "name": "environmental remediation fund",
+      "authority": "NMDPRA",
+      "yearly": {
+        "currency": "USD",
+        "low": 11680,
+        "high": 14600
+      },
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is for the days that are left in the year of the grant.",
+      "when": [
+        {
+          "choice": "business",
+          "option": "retail-station"
+        },
+        {
+          "choice": "business",
+          "option": "mother-station"
+        }
+      ],
+      "link": "glossary/environmental-remediation-fund",
+      "cites": [
+        {
+          "source": "pia-2021",
+          "locator": "Section 103(1)"
+        },
+        {
+          "source": "nmdpra-remediation-fund-regulations-2023",
+          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        }
+      ]
+    }
+  ],
+  "costNote": "This page covers separate businesses, so choose the ones you want to run. A workshop does not pay the station fees, and a station does not pay the workshop fees. No total is given, because gas connection, compression and land need local quotes. The fee schedule has no row that names a refuelling station fed by trailer or a CNG pump added to a filling station, so ask NMDPRA which fees apply. Its gas portal files CNG refuelling under “Auto gas”, and a third table prices autogas plants by storage weight. Dollar fees may be paid in naira at the Central Bank rate on the day of payment. Fees are not refundable. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays.",
   "steps": [
     {
       "id": "customers",
@@ -702,14 +736,6 @@
         {
           "source": "nmdpra-operations-regulations-2025",
           "locator": "Regulation 3, page B2112, and Schedule, items 128, 131, 150 and 151, pages B2182 and B2183"
-        },
-        {
-          "source": "pia-2021",
-          "locator": "Section 103(1)"
-        },
-        {
-          "source": "nmdpra-remediation-fund-regulations-2023",
-          "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
         }
       ]
     },

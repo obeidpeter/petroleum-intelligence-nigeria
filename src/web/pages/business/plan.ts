@@ -18,6 +18,7 @@ import type { RecordOf, Site } from '../../lib/site.ts';
 
 export type Route = RecordOf<'routes'>;
 export type Permit = Route['permits'][number];
+type Payment = NonNullable<Route['unconfirmed']>[number];
 type Fees = Site['fees'];
 /** A row of a fee table, and how many times it is paid. */
 type Fee = NonNullable<Route['costs'][number]['fee']>;
@@ -55,6 +56,8 @@ export interface Plan {
   lawTotals: readonly Amount[];
   /** What is asked for only in some cases. It is in no total. */
   optional: readonly Line[];
+  /** What the law asks for, without a word on whether this business is charged. In no sum. */
+  unconfirmed: readonly Payment[];
   /** Fees that no step explains. They are in the sums like the others. */
   unplaced: readonly (Line & { optional: boolean })[];
   /** What a supplier has to quote. */
@@ -78,7 +81,7 @@ export interface LaterYears {
 
 export function planOf(route: Route, fees: Fees, picked: Picked = {}): Plan {
   const options: Picked = { ...startOptions(route), ...picked };
-  const applies = ({ when }: Permit) =>
+  const applies = ({ when }: Permit | Payment) =>
     !when || when.some(({ choice, option }) => options[choice]?.includes(option));
   const permits = route.permits.filter(applies);
 
@@ -106,6 +109,7 @@ export function planOf(route: Route, fees: Fees, picked: Picked = {}): Plan {
     law,
     lawTotals: addUp(law),
     optional,
+    unconfirmed: (route.unconfirmed ?? []).filter(applies),
     quotes: others.filter(({ amount }) => !amount).map(fromCost),
     estimates: others.filter(({ amount }) => amount).map(fromCost),
     later: laterYears(law, optional, fees),

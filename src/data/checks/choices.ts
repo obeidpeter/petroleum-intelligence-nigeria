@@ -71,7 +71,12 @@ function checkOption(
 }
 
 /** A step whose fees belong to some options belongs to the same ones, or the page would differ. */
-function checkSteps({ choices = [], costs, permits }: Route, tell: Tell) {
+function checkSteps({ choices = [], costs, permits, unconfirmed = [] }: Route, tell: Tell) {
+  unconfirmed.forEach(({ when = [] }, index) =>
+    when.forEach((option, at) =>
+      checkOption(option, choices, `unconfirmed[${index}].when[${at}]`, tell),
+    ),
+  );
   permits.forEach(({ when = [], fee, fees = fee ? [fee] : [] }, index) => {
     const field = `permits[${index}].when`;
     when.forEach((option, at) => checkOption(option, choices, `${field}[${at}]`, tell));

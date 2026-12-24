@@ -104,6 +104,24 @@ test('a cost can stand at a step that does not name its fee', () => {
   );
 });
 
+const payment: NonNullable<Entity.Route['unconfirmed']>[number] = {
+  id: 'fund',
+  name: 'fund',
+  authority: 'Registry',
+  yearly: { currency: 'NGN', low: 1, high: 2 },
+  note: 'For a full year.',
+  link: 'glossary/mmscf',
+  cites: [{ source: 'registry' }],
+};
+
+test('a payment that nobody has confirmed can belong to an option', () => {
+  for (const own of [{}, { when: [option('large')] }])
+    assert.deepEqual(
+      problemsAfter((route) => (route.unconfirmed = [{ ...payment, ...own }])),
+      [],
+    );
+});
+
 const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, problem: RegExp][] =
   [
     [
@@ -196,6 +214,27 @@ const faults: [name: string, edit: (route: Required<Entity.Route>) => unknown, p
       'a step of no option',
       ({ permits }) => (permits[2]!.when = [option('huge')]),
       /permits\[2\]\.when\[0\]\.option: "size" has no option "huge"/,
+    ],
+    [
+      'an unconfirmed payment of no option',
+      (route) => (route.unconfirmed = [{ ...payment, when: [option('huge')] }]),
+      /unconfirmed\[0\]\.when\[0\]\.option: "size" has no option "huge"/,
+    ],
+    [
+      'an unconfirmed payment with its amounts the wrong way round',
+      (route) =>
+        (route.unconfirmed = [{ ...payment, yearly: { currency: 'NGN', low: 3, high: 2 } }]),
+      /unconfirmed\[0\]\.yearly: the low amount is above the high amount/,
+    ],
+    [
+      'an unconfirmed payment without its source',
+      (route) => (route.unconfirmed = [{ ...payment, cites: [{ source: 'nope' }] }]),
+      /unconfirmed\[0\]\.cites\[0\]\.source: unknown source "nope"/,
+    ],
+    [
+      'an unconfirmed payment that leads nowhere',
+      (route) => (route.unconfirmed = [{ ...payment, link: 'glossary/nope' }]),
+      /unconfirmed\[0\]\.link: "glossary\/nope" leads nowhere/,
     ],
     [
       'an option that a step names twice',

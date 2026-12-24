@@ -174,6 +174,27 @@ Some costs are alternatives, such as the classes of a licence, and some come lat
 
 In a route with `startup`, the costs that it counts apply to everyone, and only fees belong to an option. `routeCosts()` in `src/shared/costs.ts` adds up a route for the picked options. It keeps naira and dollars apart, leaves the optional costs out of the totals and lists the costs without an amount.
 
+### Payments that nobody has confirmed
+
+`unconfirmed` of a route lists what a law asks for with the licence, while no document says whether a business of this kind is charged. The page shows each payment beside the sums and adds it to none of them.
+
+```json
+"unconfirmed": [
+  {
+    "id": "remediation-fund",
+    "name": "environmental remediation fund",
+    "authority": "NMDPRA",
+    "yearly": { "currency": "USD", "low": 11680, "high": 14600 },
+    "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days.",
+    "when": [{ "choice": "business", "option": "retail-station" }],
+    "link": "glossary/environmental-remediation-fund",
+    "cites": [{ "source": "nmdpra-remediation-fund-regulations-2023", "locator": "Regulations 5 and 6" }]
+  }
+]
+```
+
+`name` stands in the middle of a sentence, so it begins with a small letter. `yearly` is what a full year comes to. `when` names the options that it belongs to, as it does at a permit. Once a document settles the question, the payment becomes a cost with a fee, or it goes.
+
 ### Steps
 
 A permit names its fee in `fee`, or in `fees` when it has several or when the class or the size decides which one applies. Each of them is also a cost of the route. The page shows only what the picked options cost, so the text of a permit has to be right with any of them: it names the amounts, and never "the fee shown". `link` leads to the page of this site that has more on the step, such as `business/lpg-refilling-plant`. Three more fields say whom it concerns:

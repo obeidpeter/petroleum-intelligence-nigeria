@@ -6,13 +6,12 @@ import { startOptions, type Picked } from '../../../../src/shared/costs.ts';
 import { formatMoneyRange } from '../../../../src/shared/format.ts';
 import { linkAddress } from '../../../../src/shared/links.ts';
 import { planOf, type Plan, type Route } from '../../../../src/web/pages/business/plan.ts';
-import { yearlyRate } from '../../../../src/web/pages/business/unconfirmed.ts';
 import { tasksOf } from '../../../../src/web/pages/business/tasks.ts';
 import { openSite, origin, type Element, type Page } from '../site.ts';
 import { everyPick } from './picks.ts';
 
 const site = await openSite();
-const { routes, fees, calendar, glossary } = site.data;
+const { routes, fees, calendar } = site.data;
 
 /** Text without spaces: the page parts long texts of a record into paragraphs. */
 const letters = (text: string) => text.replace(/\s+/g, '');
@@ -121,7 +120,7 @@ test('the steps, the sums and the texts follow every choice together', async () 
     assert.ok(law);
     const rows = page.all('tr:has(> td)', law);
     const totals = plan.lawTotals.map(formatMoneyRange);
-    const unconfirmed = page.all('#first-year a[href^="/glossary/"]').length ? [null] : [];
+    const unconfirmed = plan.unconfirmed.map(() => null);
     const lines = [...plan.law, undefined, ...unconfirmed, ...plan.optional];
     assert.equal(rows.length, lines.length, address);
     rows.forEach((row, index) => {
@@ -347,31 +346,40 @@ test('the page says at its top that it is no advice, who decides and when it was
 // ---------- The remediation fund ----------
 
 test('a payment that the law asks for and nobody has confirmed stands beside every sum', async () => {
-  const fund = 'nmdpra-remediation-fund-contribution';
-  const term = glossary.find(({ id }) => id === 'environmental-remediation-fund');
-  assert.ok(term);
-  const year = yearlyRate(term.definition);
-  assert.ok(year, 'the glossary no longer says what a day costs');
-  const amount = formatMoneyRange(year);
-  const inNote = /US\$([\d,]+) to US\$([\d,]+) a year/;
   let count = 0;
-  await onEveryPlan((page, plan, route, address) => {
-    const hasLicence = plan.main.some(({ title }) => /\blicen[cs]e/i.test(title));
-    const [shown] = page.all('.business-left-out');
-    if (!route.dates?.includes(fund) || !hasLicence) {
-      assert.equal(shown, undefined, address);
-      return;
-    }
-    count += 1;
-    assert.ok(shown, address);
-    assert.match(page.text(shown), /Not in the sum: .+ has not confirmed whether NMDPRA/);
-    for (const part of ['.business-left-out', '#first-year', '#later-years'])
-      assert.ok(page.text(part).includes(amount), `${address} ${part}`);
+  await onEveryPlan((page, plan, { unconfirmed = [] }, address, picked) => {
+    const wanted = unconfirmed.filter(
+      ({ when }) => !when || when.some(({ choice, option }) => picked[choice]?.includes(option)),
+    );
+    const shown = texts(page, '.business-left-out');
+    assert.equal(shown.length, wanted.length, address);
+    wanted.forEach(({ name, authority, yearly, note }, index) => {
+      count += 1;
+      const amount = formatMoneyRange(yearly);
+      assert.match(shown[index] ?? '', /^Not in the sum: .+ this site has not confirmed whether /);
+      assert.ok(shown[index]?.includes(`whether ${authority} charges it`), address);
+      for (const part of ['.business-left-out', '#first-year', '#later-years']) {
+        assert.ok(page.text(part).includes(amount), `${address} ${part}`);
+        assert.ok(page.text(part).toLowerCase().includes(name), `${address} ${part}`);
+      }
+      assert.ok(page.text('#first-year').includes(note), address);
+    });
     // The sums themselves stay without it.
     assert.deepEqual(texts(page, '.business-total'), plan.lawTotals.map(formatMoneyRange));
-    // A record that works out the same payment comes to the same amount.
-    const own = inNote.exec(route.costNote);
-    if (own) assert.equal(amount, `US$${own[1]} to US$${own[2]}`, address);
   });
   assert.ok(count > 5);
+});
+
+test('the payment into the remediation fund is the same for every business that has it', () => {
+  const [first, ...others] = routes.flatMap(({ unconfirmed = [] }) =>
+    unconfirmed.filter(({ id }) => id === 'remediation-fund'),
+  );
+  assert.ok(first && others.length > 1);
+  for (const other of others)
+    assert.deepEqual({ ...other, when: undefined }, { ...first, when: undefined });
+  // A workshop has a permit and no licence, so the Act does not tie the payment to it.
+  const workshops = routes.filter(({ permits }) =>
+    permits.every(({ title }) => !/licen/i.test(title)),
+  );
+  for (const { id, unconfirmed } of workshops) assert.equal(unconfirmed, undefined, id);
 });
