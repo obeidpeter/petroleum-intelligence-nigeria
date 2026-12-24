@@ -3,10 +3,10 @@
   "guide": "methods",
   "order": 5,
   "title": "Active rigs",
-  "summary": "Monthly counts from NUPRC, January 2024 to March 2026, with two months not published.",
+  "summary": "Monthly counts from NUPRC since January 2024. For November and December 2025 it gives no count.",
   "paragraphs": [
     {
-      "text": "The count comes from NUPRC’s rig disposition statistics. There are 25 months with figures between January 2024 and March 2026. Nothing later was listed on the day of checking.",
+      "text": "The count comes from NUPRC’s rig disposition statistics. They begin in January 2024. On 23 December 2026 NUPRC listed nothing later than March 2026.",
       "cites": [
         {
           "source": "nuprc-rig-disposition"
