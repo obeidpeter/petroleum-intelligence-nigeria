@@ -951,9 +951,9 @@ const faults: Fault[] = [
     /lastRow: the rows of "count" add up to 30, and the last one says 31/,
   ],
   [
-    'an average that is above every row',
-    withLastRow('average', [10, 20, 21]),
-    /lastRow: the average 21 of "count" is not between the rows above it/,
+    'a year that is above every month',
+    withLastRow('year', [10, 20, 21]),
+    /lastRow: the figure 21 of "count" for the year is not between the rows above it/,
   ],
   ['a total of one row', withLastRow('total', [10, 10]), /lastRow: needs two rows above the total/],
 

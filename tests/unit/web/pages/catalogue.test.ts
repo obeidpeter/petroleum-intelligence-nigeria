@@ -274,7 +274,7 @@ test('a table is shown whole, with every note', async () => {
     if (lastRow)
       assert.match(
         page.text('#table .sec-head p'),
-        new RegExp(`^\\S+ rows and their ${lastRow}, `),
+        lastRow === 'total' ? /^\S+ rows and their total, / : /^\S+ rows and the whole year, /,
       );
   }
 });

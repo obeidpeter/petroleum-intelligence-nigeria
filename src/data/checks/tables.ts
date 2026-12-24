@@ -101,7 +101,7 @@ function wrongCell(cell: NonNullable<Cell>, { id, type }: Column): string | unde
   return undefined;
 }
 
-/** A total adds up in every column of numbers. An average lies between the smallest and the largest. */
+/** A total adds up in every column of numbers. A year lies between its lowest and its highest month. */
 function wrongLastRow({ rows, columns, lastRow }: Table): string[] {
   const above = rows.slice(0, -1);
   if (lastRow === undefined) return [];
@@ -117,6 +117,6 @@ function wrongLastRow({ rows, columns, lastRow }: Table): string[] {
         : [`the rows of "${id}" add up to ${total}, and the last one says ${last}`];
     return Math.min(...values) <= last && last <= Math.max(...values)
       ? []
-      : [`the average ${last} of "${id}" is not between the rows above it`];
+      : [`the figure ${last} of "${id}" for the year is not between the rows above it`];
   });
 }

@@ -9,6 +9,12 @@ import {
   type Publication,
 } from '../publication.ts';
 
+/** For a table with a last row that is not one like the others. */
+const lastRowWords = {
+  total: 'This row is the total of the rows above.',
+  year: 'This row is for the whole year: averages weighted by the days in each month, and percentages worked out from those averages.',
+};
+
 export default ((data) =>
   Object.fromEntries(
     data.tables.flatMap((table) => {
@@ -46,7 +52,7 @@ export default ((data) =>
               monthsOfRow(data, table, index),
               // Whoever adds up a column has to leave this row out.
               table.lastRow && index === rows.length - 1
-                ? `This row is the ${table.lastRow} of the rows above. ${note}`
+                ? `${lastRowWords[table.lastRow]} ${note}`
                 : note,
               ...originCellsOfRow(data, table, index),
             ]),

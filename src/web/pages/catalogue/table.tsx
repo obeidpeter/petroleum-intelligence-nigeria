@@ -53,7 +53,7 @@ export const TablePage = (props: TableProps) => {
       <Section
         id="table"
         title="The whole table"
-        intro={`${upperFirst(formatCount(rows.length, 'row'))}${last ? ` and their ${last.kind}` : ''}, ${isOneDay ? 'as of ' : ''}${time}.${units.length ? ` ${units.join(' ')}` : ''}`}
+        intro={`${upperFirst(formatCount(rows.length, 'row'))}${last ? ` and ${last.kind === 'total' ? 'their total' : 'the whole year'}` : ''}, ${isOneDay ? 'as of ' : ''}${time}.${units.length ? ` ${units.join(' ')}` : ''}`}
         side={
           notes.length > 0 && (
             <ul class="catalogue-notes" role="list">

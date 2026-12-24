@@ -702,8 +702,11 @@ export const tableSchema = z
       .min(2),
     /** Null where the source gives no figure. */
     rows: z.array(z.array(z.union([text, z.number(), z.null()]))).min(1),
-    /** Set when the last row is the total of the rows above it, or their average. */
-    lastRow: optional(z.enum(['total', 'average'])),
+    /**
+     * Set when the last row is the total of the rows above it, or the whole year of these months:
+     * averages weighted by the days in each month, and percentages worked out from the averages.
+     */
+    lastRow: optional(z.enum(['total', 'year'])),
     checkedOn: date,
   })
   .refine(({ asOf, covers }) => (asOf === undefined) !== (covers === undefined), {

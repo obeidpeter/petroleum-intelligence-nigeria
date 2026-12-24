@@ -72,7 +72,7 @@ Each figure has a `status`: `reported`, `provisional`, `revised` with a `revisio
 
 When the rows of a table are from several files of one publisher, such as one for each year, `rowReleases` names the release of each row, in order, and `release` is the newest of them. The CSV file then gives each row the address of its own file. A column that repeats the figures of a series names it in `series`. The published files then also credit the source of that series and list its files. The rows of such a table are named by months.
 
-`lastRow` marks a last row that is the `total` or the `average` of the rows above it. The page sets it apart, and the files say so, so that nobody adds it up again.
+`lastRow` marks a last row that is the `total` of the rows above it, or the whole `year` of these months. A year holds averages weighted by the days in each month, and percentages worked out from those averages. The page sets it apart, and the files say so, so that nobody adds it up again.
 
 `cadence` of a series says how long after the end of a month its figure comes. No publisher here promises a day, so the pages say "expected", and "later than usual" two weeks after that:
 

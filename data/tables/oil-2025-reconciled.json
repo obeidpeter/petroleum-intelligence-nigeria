@@ -6,12 +6,12 @@
   "aliases": ["reconciled oil production in 2025", "reconciled condensate in 2025"],
   "source": "nuprc-annual-report-2025",
   "description": "NUPRC published two sets of figures for each month of 2025: its monthly production table, which the oil series on this site use, and the reconciled figures in its 2025 annual report. This table shows both.",
-  "method": "All figures are national daily averages. Condensate in the monthly table is its blended and unblended condensate added together. The last row is the average for the year, weighted by the days in each month. The difference is the monthly figure less the reconciled one, as a percentage of the reconciled one.",
+  "method": "All figures are national daily averages. Condensate in the monthly table is its blended and unblended condensate added together. The last row is for the whole year: averages weighted by the days in each month. The difference is the monthly figure less the reconciled one, as a percentage of the reconciled one. For the year it is worked out from the two averages.",
   "notes": [
     "The columns headed “monthly table” come from NUPRC’s production table for 2025, not from the annual report. The site lists that table as a source of its own, “NUPRC oil production, January to December 2025”.",
     "The monthly table gives 36.0% more condensate for the year than the annual report, 1.5% less crude oil and 1.7% more in total. The documents read do not explain the gap."
   ],
-  "lastRow": "average",
+  "lastRow": "year",
   "columns": [
     { "id": "month", "label": "Month", "type": "text" },
     {

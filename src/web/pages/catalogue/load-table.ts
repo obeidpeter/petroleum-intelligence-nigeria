@@ -21,7 +21,7 @@ export interface TableProps extends DatasetText, DatasetFiles {
   /** As they are shown. Null where the source gives no figure. */
   rows: (string | null)[][];
   /** The total or the average of the rows. It is not among them. */
-  last?: { kind: 'total' | 'average'; row: (string | null)[] };
+  last?: { kind: 'total' | 'year'; row: (string | null)[] };
   /** What each short unit in the heads means. */
   units: string[];
   notes: string[];
