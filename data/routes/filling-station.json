@@ -432,6 +432,7 @@
       "text": "Required for staff of filling stations. The employer is responsible for it. Registration on the portal is free, and the training centre sets the course fee. Failing to train staff carries a penalty of ₦2,000,000.",
       "order": 7,
       "validity": "Generally two years for each certificate, and it can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
       "apply": "https://mistdo.nmdpra.gov.ng/",
       "cites": [
         {

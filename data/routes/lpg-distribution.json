@@ -289,6 +289,7 @@
       "text": "The Safety Regulations require minimum industry safety training at a centre that NMDPRA has approved. NMDPRA says it applies to all operations staff in downstream facilities, that certificates from other centres are not recognised, and that the employer is responsible for compliance. Registration on the portal is free. The training centre sets the course fee.",
       "order": 5,
       "validity": "Generally two years. It can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
       "apply": "https://mistdo.nmdpra.gov.ng/",
       "cites": [
         {

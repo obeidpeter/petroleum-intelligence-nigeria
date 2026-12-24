@@ -1,0 +1,18 @@
+{
+  "id": "safety-training-certificate-renewal",
+  "title": "Safety training certificates of staff: take the refresher course",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "On or before the day the certificate ends",
+  "appliesTo": "Staff who work on operations in downstream facilities and transport",
+  "task": "renew",
+  "certainty": "confirmed",
+  "text": "NMDPRA asks these staff for certificates of its Minimum Industry Safety Training for Downstream Operations (MISTDO). A certificate generally holds for two years, and that can differ by module. To renew it, the holder registers for a refresher course on or before the day it ends. The training centre charges a fee for that.",
+  "cites": [
+    {
+      "source": "nmdpra-mistdo",
+      "locator": "General information and questions"
+    }
+  ],
+  "reviewedOn": "2026-12-24"
+}

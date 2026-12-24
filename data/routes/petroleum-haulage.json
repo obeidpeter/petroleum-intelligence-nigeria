@@ -381,6 +381,7 @@
       "text": "Required for truck drivers and their assistants. The training calendar lists a course on petroleum product delivery. Registration on the portal is free, and the centre sets the course fee. Failing to train drivers and assistants carries a penalty of ₦2,000,000.",
       "order": 4,
       "validity": "Generally two years for each certificate, and it can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
       "apply": "https://mistdo.nmdpra.gov.ng/",
       "cites": [
         {

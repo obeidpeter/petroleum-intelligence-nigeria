@@ -656,6 +656,7 @@
         }
       ],
       "validity": "Generally two years. It can differ by module.",
+      "dates": ["safety-training-certificate-renewal"],
       "apply": "https://mistdo.nmdpra.gov.ng/",
       "cites": [
         {
