@@ -51,6 +51,20 @@ export function phraseList<Meaning>(
   };
 }
 
+/** Every phrase of a list in a question, from its start to its end. They do not overlap. */
+export function allPhrases<Meaning>(
+  list: PhraseList<Meaning>,
+  question: Question,
+): (Phrase<Meaning> & { start: number })[] {
+  const found = [];
+  for (let at = 0; at < question.tokens.length;) {
+    const phrase = list.find(question, at);
+    if (phrase) found.push({ ...phrase, start: at });
+    at = phrase?.end ?? at + 1;
+  }
+  return found;
+}
+
 /** Every way to say a phrase. */
 function variants([part, ...rest]: readonly string[]): string[][] {
   if (part === undefined) return [[]];
