@@ -1,6 +1,8 @@
 // map/ground.json: the land, the sea and the states under the marks of the map.
 // map/records.json: every facility with its place, its kind and its status.
+// map/records/<id>.json: what the record of one facility says beyond that, with its sources.
 import { mapFiles, toMapGround, toMapRecords } from '../../../shared/map-records.ts';
+import { recordFile, toRecordDetails } from '../../../shared/record-details.ts';
 import type { Entity, SiteData } from '../../../shared/types.ts';
 import { creditFor, publishedAt, type JsonFile, type Publication } from '../publication.ts';
 
@@ -20,7 +22,23 @@ export default ((data) => ({
     checkedOn: data.site.checkedOn,
     ...toMapRecords(data),
   } satisfies JsonFile,
+  ...Object.fromEntries(
+    data.assets.map((asset) => [pathOf(recordFile(asset.id)), fileOf(data, asset)]),
+  ),
 })) satisfies Publication;
+
+/** The only figure in it is the capacity, so the credit is for that. */
+function fileOf(data: SiteData, asset: Entity.Asset): JsonFile {
+  const sources = new Map(data.sources.map((source) => [source.id, source]));
+  const { id, name, capacity } = asset;
+  return {
+    ...(capacity ? creditFor(data, [capacity.source], 'aggregates') : { credit: null }),
+    checkedOn: asset.lastVerified,
+    id,
+    name,
+    ...toRecordDetails(asset, (source) => sources.get(source) as Entity.Source),
+  };
+}
 
 /** For these the point of the source itself was taken. The others were set by hand. */
 const taken: readonly Entity.Asset['location']['method'][] = [

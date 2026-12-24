@@ -33,8 +33,10 @@ export const LiveNotes = ({ still, missing }: LiveProps) => (
       {still.precision && <p>{still.precision}</p>}
       <p>{still.credit}</p>
     </div>
-    {missing || !still.wide ? (
-      <NamesLeft names={missing ?? still.small.missing} />
+    {missing ? (
+      <NamesLeft names={missing} isDrawn />
+    ) : !still.wide ? (
+      <NamesLeft names={still.small.missing} />
     ) : (
       <>
         <NamesLeft names={still.small.missing} screen="map-view-small" />
@@ -44,7 +46,14 @@ export const LiveNotes = ({ still, missing }: LiveProps) => (
   </div>
 );
 
-const NamesLeft = ({ names, screen }: { names: readonly string[]; screen?: Screen }) => (
+interface NamesLeftProps {
+  names: readonly string[];
+  screen?: Screen;
+  /** The first drawing knows the names of its own part only, and the ground goes on round it. */
+  isDrawn?: true;
+}
+
+const NamesLeft = ({ names, screen, isDrawn }: NamesLeftProps) => (
   <div class={screen}>
     {names.length ? (
       <details>
@@ -54,7 +63,9 @@ const NamesLeft = ({ names, screen }: { names: readonly string[]; screen?: Scree
         <p>{missingNames(names)}</p>
       </details>
     ) : (
-      <p class="map-view-named">Every state in view is named</p>
+      <p class="map-view-named" data-needs-script={isDrawn ? undefined : ''}>
+        Every state in view is named
+      </p>
     )}
   </div>
 );

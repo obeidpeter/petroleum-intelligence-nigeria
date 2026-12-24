@@ -59,11 +59,16 @@ function onEveryPage(name: string, check: (page: Page, address: string) => void)
   });
 }
 
-test('every page lists its addresses, once and in their one spelling', () => {
+test('every page lists its addresses, once and in their one spelling', async () => {
   assert.equal(new Set(addresses).size, addresses.length);
   for (const { id, paths, addresses: own, examples } of pages) {
     const found = new Set(own.map((address) => site.pages.findPage(address)?.pattern));
-    assert.deepEqual([...found].sort(), [...paths].sort(), `the paths and the addresses of ${id}`);
+    // A path without an address of its own sends every reader to another page.
+    const moved = paths.filter((path) => !found.has(path));
+    for (const path of moved)
+      assert.equal((await site.fetch(path)).status, 303, `${path} of ${id}`);
+    for (const pattern of found)
+      assert.ok(pattern && paths.includes(pattern), `an address of ${id} is no path of it`);
     for (const address of examples) {
       const [path = '', query] = address.split('?');
       assert.ok(own.includes(path) && query, `${address} is no example of ${id}`);

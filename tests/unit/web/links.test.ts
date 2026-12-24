@@ -27,6 +27,25 @@ test('a site link has the address of its page', () => {
     assert.throws(() => draw(SiteLink, { to }), RangeError, to);
 });
 
+test('an island can follow a site link itself, but not one for a new tab', () => {
+  let followed = 0;
+  const link = SiteLink({ to: 'map/x', onFollow: () => followed++, children: 'Text' });
+  const { href, onClick } = link.props as { href: string; onClick: (event: unknown) => void };
+  assert.equal(href, '/map?asset=x');
+  const press = (key?: 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey') => {
+    let isStopped = false;
+    onClick({ ...(key ? { [key]: true } : {}), preventDefault: () => (isStopped = true) });
+    return isStopped;
+  };
+  assert.equal(press(), true);
+  assert.equal(followed, 1);
+  for (const key of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey'] as const)
+    assert.equal(press(key), false, key);
+  assert.equal(followed, 1);
+  // Without an island there is nothing to press for.
+  assert.ok(!('onClick' in SiteLink({ to: 'map/x', children: 'Text' }).props));
+});
+
 test('a link to a file stays on this site', () => {
   assert.equal(
     draw(FileLink, { href: '/data/v1/series/gas.csv', download: true }),

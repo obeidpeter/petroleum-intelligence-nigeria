@@ -33,6 +33,37 @@ export function LayerMark({ shape, group, state = 'running', approximate }: Mark
   );
 }
 
+interface SheetProps {
+  /** Different for each sheet on a page. RepeatedMark names it. */
+  id: string;
+  marks: readonly MarkProps[];
+}
+
+/** The name of one form in a sheet. No two layers have the same shape. */
+const formId = (sheet: string, { shape, state = 'running', approximate }: MarkProps) =>
+  [sheet, shape, state, ...(approximate ? ['area'] : [])].join('-');
+
+/**
+ * Holds each form once, for a long list that repeats them. A list of some hundred facilities would
+ * otherwise send the same few shapes again with every name.
+ */
+export const MarkSheet = ({ id, marks }: SheetProps) => (
+  <svg class="layer-shape-sheet" aria-hidden="true">
+    <defs>
+      {[...new Map(marks.map((mark) => [formId(id, mark), mark]))].map(([form, mark]) => (
+        <g id={form} key={form}>
+          <LayerMark {...mark} />
+        </g>
+      ))}
+    </defs>
+  </svg>
+);
+
+/** The same as LayerMark, taken from the sheet with this id. */
+export const RepeatedMark = ({ sheet, ...mark }: MarkProps & { sheet: string }) => (
+  <use href={`#${formId(sheet, mark)}`} />
+);
+
 const Drawing = ({ children, large }: { children: ComponentChildren; large?: boolean }) => (
   <svg
     class={large ? 'layer-shape-drawing layer-shape-large' : 'layer-shape-drawing'}

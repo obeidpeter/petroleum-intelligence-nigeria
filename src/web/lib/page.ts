@@ -32,6 +32,11 @@ export interface PageModule<Props> {
   examples?(site: Site): readonly string[];
   /** What the site search finds on these pages. */
   search?(site: Site): readonly SearchEntry[];
+  /**
+   * For a page that fills the window, such as the map: it has no gutters, and ordinary parts of it
+   * stand in an element with the class "page".
+   */
+  isWide?: true;
   /** Only for a page that also answers a form sent with POST. */
   acceptsForm?: true;
 }

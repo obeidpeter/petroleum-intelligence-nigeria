@@ -157,6 +157,27 @@ export default {
       ),
     },
     {
+      name: 'Parts of one table, which keep their columns',
+      content: (
+        <Table
+          caption="Two kinds of facilities"
+          phones="brief"
+          groups={[
+            { id: 'example-refineries', title: 'Refineries', rows: facilities.slice(0, 1) },
+            { id: 'example-gas', title: 'Fields and gas plants', rows: facilities.slice(1) },
+          ]}
+          rowId={({ id }) => id}
+          columns={[
+            {
+              head: 'Facility',
+              cell: ({ id, name }) => <SiteLink to={`assets/${id}`}>{name}</SiteLink>,
+            },
+            { head: 'Operator', cell: ({ operator }) => operator },
+          ]}
+        />
+      ),
+    },
+    {
       name: 'Titles with their publishers',
       content: (
         <Table

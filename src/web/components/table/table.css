@@ -28,6 +28,16 @@
   padding-left: 14px;
   box-shadow: inset 4px 0 0 var(--here);
 }
+/* The name of a group is larger than the names of its rows, and stands closer to them. */
+.table .table-group > th {
+  padding-top: var(--s5);
+  padding-bottom: var(--s2);
+  border-bottom-color: var(--ink);
+  font-size: var(--t-lede);
+}
+.table thead + .table-part .table-group > th {
+  padding-top: var(--s4);
+}
 .table .table-sum > * {
   border-top: 1px solid var(--ink);
   border-bottom: 3px double var(--ink);
@@ -85,11 +95,26 @@
   .table-stack tr:last-child {
     border-bottom-color: var(--ink);
   }
+  .table-stack .table-part {
+    border-top: 0;
+  }
+  .table-stack .table-group {
+    padding-block: var(--s5) var(--s2);
+    border-bottom-color: var(--ink);
+  }
+  .table-stack thead + .table-part > .table-group {
+    padding-top: 0;
+  }
   .table-stack tbody tr > * {
     display: block;
     padding: 0;
     border: 0;
     text-align: left;
+  }
+  .table-stack .table-group > th,
+  .table-stack thead + .table-part .table-group > th {
+    padding: 0;
+    border: 0;
   }
   .table-stack tbody td {
     display: grid;
@@ -110,6 +135,13 @@
     display: block;
     padding-block: 11px;
     margin-block: -11px;
+  }
+  /* As high for a finger, and clear of the line below the name. */
+  .table-stack .table-over > a,
+  .table-stack .table-over > .source > a {
+    display: inline-block;
+    padding-block: 21px 4px;
+    margin-block: -21px -4px;
   }
   .table-stack td > span > a {
     display: inline-block;
@@ -153,8 +185,21 @@
   .table-brief td::before {
     content: none;
   }
+  /* The value above it is no part of a grid here. */
+  .table-brief tbody .table-below {
+    margin-top: 2px;
+  }
   .table-brief tbody .table-absent {
     display: none;
+  }
+}
+/* On a tablet the columns stay, and a name with a line below it takes the room for a finger. */
+@media (min-width: 45em) and (pointer: coarse) {
+  .table-over > a,
+  .table-over > .source > a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px -4px;
   }
 }
 /* With large text the name of a value stands above it, so that a figure keeps its line. */

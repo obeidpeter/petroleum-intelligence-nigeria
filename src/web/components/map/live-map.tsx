@@ -12,8 +12,8 @@ import type { Box, ViewName } from './view.ts';
 
 /** What a page can ask of its map. */
 export interface MapControls {
-  /** Shows a part of the map that has a name, or what the map showed first. */
-  show(what: ViewName | 'home'): void;
+  /** Shows a part of the map: one with a name, a box such as that of a state, or the start. */
+  show(what: ViewName | Box | 'home'): void;
   /** Moves the map to a record. */
   showRecord(id: string): void;
   /** Takes the keyboard to the map. */

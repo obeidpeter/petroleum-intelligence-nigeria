@@ -20,6 +20,11 @@
   height: 24px;
   margin: calc(0.2em - 4px) 3px -4px -4px;
 }
+.layer-shape-sheet {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
 .layer-shape-full {
   fill: currentColor;
 }

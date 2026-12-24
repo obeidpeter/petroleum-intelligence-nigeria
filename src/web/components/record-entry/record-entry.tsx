@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import type { Query } from '../../../shared/links.ts';
-import { LayerMark } from '../layer-shape/layer-shape.tsx';
+import { LayerMark, RepeatedMark, type MarkProps } from '../layer-shape/layer-shape.tsx';
 import {
   shapeState,
   statusNames,
@@ -22,10 +22,17 @@ export interface RecordEntryProps {
   approximate?: boolean;
   /** The record that is open now. */
   current?: boolean;
+  /** The id of a MarkSheet with its mark, for a list of more than about fifty. */
+  sheet?: string | undefined;
+  /** For an island that opens the record itself, as in SiteLink. */
+  onFollow?: (() => void) | undefined;
 }
 
-/** One facility in a list: its mark, its name, and what it is in words. */
-export const RecordEntry = ({
+/**
+ * One facility in a list: its mark, its name, what the mark says in words, and where it is. Beside
+ * the legend of a map the page can leave the words of the mark to screen readers.
+ */
+export function RecordEntry({
   name,
   to,
   query,
@@ -34,31 +41,40 @@ export const RecordEntry = ({
   detail,
   approximate,
   current,
-}: RecordEntryProps) => (
-  <li>
-    <SiteLink
-      class="record-entry"
-      to={to}
-      {...(query ? { query } : {})}
-      aria-current={current ? 'true' : undefined}
-    >
-      <svg class="record-entry-mark" viewBox="-12 -12 24 24" aria-hidden="true">
-        <LayerMark
-          shape={shape}
-          group={group}
-          state={shapeState(status)}
-          {...(approximate ? { approximate: true } : {})}
-        />
-      </svg>
-      <span class="record-entry-name">{name}</span>
-      <small>
-        {[singular, statusNames[status], detail, approximate && 'Shown as an area']
-          .filter(Boolean)
-          .join('. ')}
-      </small>
-    </SiteLink>
-  </li>
-);
+  sheet,
+  onFollow,
+}: RecordEntryProps) {
+  const mark: MarkProps = {
+    shape,
+    group,
+    state: shapeState(status),
+    approximate: approximate ?? false,
+  };
+  return (
+    <li>
+      <SiteLink
+        class="record-entry"
+        to={to}
+        {...(query ? { query } : {})}
+        aria-current={current ? 'true' : undefined}
+        onFollow={onFollow}
+      >
+        <svg class="record-entry-mark" viewBox="-12 -12 24 24" aria-hidden="true">
+          {sheet ? <RepeatedMark sheet={sheet} {...mark} /> : <LayerMark {...mark} />}
+        </svg>
+        <span class="record-entry-name">{name}</span>
+        <small>
+          <span class="record-entry-form">
+            {[singular, statusNames[status], ...(approximate ? ['Shown as an area'] : [])]
+              .map((words) => `${words}. `)
+              .join('')}
+          </span>
+          {detail}
+        </small>
+      </SiteLink>
+    </li>
+  );
+}
 
 export const RecordList = ({ label, children }: { label: string; children: ComponentChildren }) => (
   <ul class="record-entry-list" role="list" aria-label={label}>

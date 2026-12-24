@@ -1,4 +1,4 @@
-// The two files that every map loads.
+// The two files that every map loads, and the one for each record.
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -8,6 +8,7 @@ import { loadData } from '../../../src/data/load.ts';
 import { publishFiles } from '../../../src/data/publish/publish.ts';
 import { check, validate } from '../../../src/data/validate.ts';
 import { mapFiles, type MapGround, type MapRecords } from '../../../src/shared/map-records.ts';
+import { recordFile, type RecordDetails } from '../../../src/shared/record-details.ts';
 import type { Entity } from '../../../src/shared/types.ts';
 import { change, makeFiles } from '../../fixtures/data.ts';
 
@@ -69,6 +70,44 @@ test('both files name their sources and allow every use that the sources allow',
   // Only the sources whose point was taken: a place that was set by hand has no publisher.
   const used = data.assets.map(({ location }) => location.source);
   for (const { id } of records.sources ?? []) assert.ok(used.includes(id), id);
+});
+
+test('every facility has a file with what its record says, and the sources that support it', () => {
+  for (const asset of data.assets) {
+    const path = recordFile(asset.id);
+    const file = read<RecordDetails & Credit & { id: string; name: string; checkedOn: string }>(
+      path,
+    );
+    assert.ok(Buffer.byteLength(files.get(path) ?? '') < 10_000, path);
+    assert.deepEqual(
+      [file.id, file.name, file.checkedOn, file.description, file.statusAsOf, file.precisionNote],
+      [
+        asset.id,
+        asset.name,
+        asset.lastVerified,
+        asset.description,
+        asset.statusAsOf,
+        asset.precisionNote,
+      ],
+    );
+    assert.deepEqual(
+      file.evidence.map(({ id, supports }) => [id, supports]),
+      asset.evidence.map(({ source, supports }) => [source, supports]),
+    );
+    for (const { id, name, url } of file.evidence) {
+      const source = data.sources.find((item) => item.id === id);
+      assert.deepEqual([name, url], [source?.shortLabel, source?.url], id);
+    }
+    // The capacity is the only figure in it, so its source is the one with a credit.
+    assert.equal(file.capacity?.value, asset.capacity?.value);
+    assert.deepEqual(
+      file.sources?.map(({ id }) => id),
+      asset.capacity && [asset.capacity.source],
+    );
+    assert.equal(file.credit === null, !asset.capacity, asset.id);
+    // What people wrote down while they checked is for the record in the repository.
+    assert.ok(!('notes' in file) && !('location' in file), asset.id);
+  }
 });
 
 test('each state has its name in the ground', () => {
