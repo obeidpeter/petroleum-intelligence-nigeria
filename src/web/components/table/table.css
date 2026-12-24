@@ -1,5 +1,14 @@
+/*
+ * A shade at the side says that there are more columns. Two covers in the colour of the paper move
+ * with the table and lie on the shade when there is nothing more on that side.
+ */
 .table-scroll {
   overflow-x: auto;
+  background:
+    linear-gradient(to right, var(--paper) 45%, transparent) 0 0 / 32px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 45%, transparent) 100% 0 / 32px 100% no-repeat local,
+    linear-gradient(to right, var(--edge), transparent) 0 0 / 12px 100% no-repeat,
+    linear-gradient(to left, var(--edge), transparent) 100% 0 / 12px 100% no-repeat;
 }
 .table-scroll:focus-visible {
   outline-offset: 0;
@@ -62,8 +71,13 @@
   .table-scroll td {
     max-width: 14rem;
   }
+  .table-scroll thead .num {
+    max-width: 6.75rem;
+    white-space: normal;
+  }
   .table-scroll tbody th {
-    max-width: 8.5rem;
+    /* wide enough for the longest month with its year */
+    max-width: 9.5rem;
   }
   /* The caption may be wider than what is seen of the columns. */
   .table-scroll caption {
@@ -212,6 +226,7 @@
 @media print {
   .table-scroll {
     overflow: visible;
+    background: none;
   }
   .table-scroll .table {
     width: 100%;

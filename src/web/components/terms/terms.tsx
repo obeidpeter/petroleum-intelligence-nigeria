@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import { ExternalLink } from '../link/external-link.tsx';
 import { SiteLink } from '../link/site-link.tsx';
 
@@ -24,11 +25,15 @@ export const Terms = ({ rules }: { rules: readonly SourceRule[] }) => (
       <div class="terms-rule" key={index}>
         <p>
           <b>{use}</b>
+          {sources && ': '}
           {sources?.map(({ id, label }, at) => (
-            <span key={id}>
-              {at ? ', ' : ': '}
-              <SiteLink to={`sources/${id}`}>{label}</SiteLink>
-            </span>
+            // The comma stays on the line of the name before it.
+            <Fragment key={id}>
+              <span class="terms-source">
+                <SiteLink to={`sources/${id}`}>{label}</SiteLink>
+                {at < sources.length - 1 && ','}
+              </span>{' '}
+            </Fragment>
           ))}
         </p>
         <p class="prose">

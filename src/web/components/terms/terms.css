@@ -9,6 +9,9 @@
   border-top: 0;
 }
 @media (max-width: 44.999em), (pointer: coarse) {
+  .terms-source {
+    display: inline-block;
+  }
   .terms-rule a {
     display: inline-block;
     padding-block: 11px;

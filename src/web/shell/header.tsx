@@ -51,7 +51,16 @@ export const Header = ({ navigation, canSearch }: Props) => (
         <ThemeButton />
       </div>
       <details class="header-menu" data-menu>
-        <summary class="button">Menu</summary>
+        {/* The bar has no room for some pages. Then the button to them carries their mark. */}
+        <summary
+          class={
+            navigation.some(({ place, current }) => place === 'menu' && current)
+              ? 'button header-here'
+              : 'button'
+          }
+        >
+          Menu
+        </summary>
         <div class="header-drawer">
           <nav aria-label="All pages">
             <ul role="list">

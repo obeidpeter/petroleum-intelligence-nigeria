@@ -17,7 +17,7 @@
 }
 .pager-label {
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--edge);
   text-underline-offset: 0.2em;
 }
 .pager-step:hover .pager-label {
