@@ -1,5 +1,6 @@
 // The words that ask for a calculation, as data. How phrases are written is in taggers/phrases.ts.
 import type { OperationValue } from '../../contract.ts';
+import { fall, rise } from '../../lexicon/words.ts';
 import { phraseList } from '../phrases.ts';
 import type { Sense } from './senses.ts';
 
@@ -41,10 +42,6 @@ export interface Core {
   when?: Sense;
 }
 
-export const rise =
-  'rise|rises|rose|risen|increase|increases|increased|grow|grows|grew|grown|growth|climb|climbed|jump|jumped|surge|surged|spike|spiked|improve|improved|gain|gained';
-export const fall =
-  'fall|falls|fell|fallen|drop|drops|dropped|decrease|decreases|decreased|decline|declines|declined|reduce|reduced|reduction|shrink|shrank|shrunk|dip|dipped|slump|slumped|crash|crashed|plunged';
 const go = 'go|goes|went|gone|come|comes|came|move|moved';
 const stay = 'stay|stayed|remain|remained';
 
@@ -113,16 +110,21 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   'trend down': ['going|coming|moving|trending down|lower', 'is go|come down'],
   'trend up if change': [
     'rising|increasing|growing|climbing|improving|recover|recovered|recovering|rebound|rebounded',
+    // Whether more is better depends on the measure. For flaring, it is worse.
+    'getting better|higher|bigger',
   ],
-  'trend down if change': ['falling|dropping|decreasing|declining|shrinking|worsening'],
+  'trend down if change': [
+    'falling|dropping|decreasing|declining|shrinking|worsening',
+    'getting worse|lower|smaller',
+  ],
   'trend if state': ['stable|steady|flat'],
   'trend chart': [
     'trend|line|bar? chart|graph',
     'draw a|the? line|bar? chart|graph',
     'charts|graphs',
   ],
-  'trend chart if plot': ['plot'],
-  'trend if plot': ['direction of'],
+  'trend chart if plot': ['plot|visualise|visualize'],
+  'trend if plot': ['trending? direction of'],
 
   mean: ['on? average', 'averages|averaged'],
   'mean if mean': ['mean'],
@@ -144,8 +146,8 @@ const meanings: { [Key in Meaning | `${Meaning} if ${Sense}`]?: string[] } = {
   ],
   'compare if against': ['against'],
   'compare up if against': ['pass'],
-  'comparative up if comparative': ['higher|more|greater|larger|bigger|better'],
-  'comparative down if comparative': ['lower|less|fewer|smaller|worse|cheaper'],
+  'comparative up if comparative': ['higher|more|greater|larger|bigger|better|above|over'],
+  'comparative down if comparative': ['lower|less|fewer|smaller|worse|cheaper|below|under'],
 
   'limit above': [
     'exceed|exceeds|exceeded|exceeding|pass|passed|cross|crossed|topped',

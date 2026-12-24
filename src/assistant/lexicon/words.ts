@@ -96,6 +96,12 @@ export const looseOperationWords = set(
   'steady flat recover recovered index',
 );
 
+/** Words for a figure that goes up, and for one that goes down. For lists such as "in|on|at". */
+export const rise =
+  'rise|rises|rose|risen|increase|increases|increased|grow|grows|grew|grown|growth|climb|climbed|jump|jumped|surge|surged|spike|spiked|improve|improved|gain|gained';
+export const fall =
+  'fall|falls|fell|fallen|drop|drops|dropped|decrease|decreases|decreased|decline|declines|declined|reduce|reduced|reduction|shrink|shrank|shrunk|dip|dipped|slump|slumped|crash|crashed|plunged';
+
 /** The operations tagger has its own, longer list of what it understands. */
 export const operationWords: ReadonlySet<string> = new Set([
   ...clearOperationWords,

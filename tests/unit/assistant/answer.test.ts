@@ -68,6 +68,11 @@ const calculations = new Map([
   ['on average', 'mean'],
   ['at least 1,000', 'compare'],
   ...['in litres', 'in cubic metres', 'in million barrels'].map((words) => [words, 'sum'] as const),
+  ...'growth|rising|fell|up or down|e don fall|trend|chart|month-on-month|yoy'
+    .split('|')
+    .map((words) => [words, 'difference'] as const),
+  ['above average', 'compare'],
+  ['less than May', 'compare'],
 ]);
 const showsFigure = ({ kind, blocks }: AskResponse) =>
   kind === 'answer' || blocks.some(({ type }) => type === 'stat' || type === 'calc');

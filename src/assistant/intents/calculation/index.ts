@@ -14,7 +14,7 @@ import {
   latestMonth,
   noSingleDays,
   statOf,
-  statsOf,
+  statsNamed,
   textBlock,
   viewTable,
 } from '../../respond/blocks.ts';
@@ -109,7 +109,7 @@ function allOf(request: Request, view: SeriesView, context: Context): Part {
           ...base.blocks,
           ...(isLong
             ? [
-                ...statsOf(view, {
+                ...statsNamed(view, {
                   highest: highest[0],
                   lowest: lowest[0],
                   last: points.at(-1)?.month,

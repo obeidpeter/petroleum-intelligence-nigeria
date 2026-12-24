@@ -14,7 +14,7 @@ import {
   calcOf,
   dailyLine,
   placesTable,
-  statsOf,
+  statsNamed,
   textBlock,
   workingOf,
 } from '../../respond/blocks.ts';
@@ -131,7 +131,7 @@ function extreme(
     text: month ? `${resultText(result)} in ${formatPeriods(result.months)}` : '',
     blocks: month
       ? [
-          ...statsOf(view, { [name]: month }),
+          ...statsNamed(view, { [name]: month }),
           ...dailyLine(view, [month]),
           ...(place > 1
             ? [placesTable('In order', view.measure, rank(view, months, place, order).ranked)]
@@ -187,7 +187,7 @@ function gap(view: SeriesView, months: readonly string[]): Part {
     text: resultText(result),
     blocks: [
       calcOf('Highest less lowest', `${high} less ${low}.`, result),
-      ...statsOf(view, { highest: highest[0], lowest: lowest[0] }),
+      ...statsNamed(view, { highest: highest[0], lowest: lowest[0] }),
     ],
     results: [{ ...result, months: [...lowest, ...highest] }],
   };

@@ -140,6 +140,7 @@ test('the small words before a calculation may be left out', () => {
     'Which month may have had the highest crude oil production in 2026?',
     'Which quarter had the lowest crude oil production in 2026?',
     'What is the gap between the highest and the lowest crude oil production in 2026?',
+    'Could you please compare crude oil production in May and June 2026?',
   ])
     assert.deepEqual(left(text, { uses: [...uses] }).blocking, [], text);
 });

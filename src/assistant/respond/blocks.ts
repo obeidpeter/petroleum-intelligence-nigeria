@@ -22,8 +22,15 @@ export const statOf = (
   status,
 });
 
+/** The same for several months. Those without a figure are left out. */
+export const statsOf = ({ measure, points }: SeriesView, months: readonly string[]): Block[] =>
+  months.flatMap((month) => {
+    const found = points.get(month);
+    return found ? statOf(measure, found) : [];
+  });
+
 /** The figures of some months under their names: "The highest month". */
-export const statsOf = (view: SeriesView, months: Record<string, string | undefined>): Block[] =>
+export const statsNamed = (view: SeriesView, months: Record<string, string | undefined>): Block[] =>
   Object.entries(months).flatMap(([name, month = '']) => {
     const point = view.points.get(month);
     return point ? [statOf(view.measure, point, `The ${name} month`)] : [];
@@ -199,3 +206,18 @@ export function workingOf(
     },
   ];
 }
+
+/** The same for several months, where the view shows the measure in its own unit. */
+export const workingsOf = (
+  view: SeriesView,
+  months: readonly string[],
+  context: Context,
+): Block[] =>
+  context.measures.get(view.measure.id) === view
+    ? months.flatMap((month) =>
+        workingOf(view.measure, month, context).map((block) => ({
+          ...block,
+          label: `How ${formatPeriod(month)} is worked out`,
+        })),
+      )
+    : [];
