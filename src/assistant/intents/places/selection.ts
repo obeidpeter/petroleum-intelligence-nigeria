@@ -135,6 +135,9 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
   // Without a facility, a word that stands in a record is chance: "how many blocks are in Bayelsa".
   // And "what does NNPC do" does not ask what NNPC runs.
   const isFacility = kinds.size || isAnyKind || has('o[mp]l \\d+');
+  // "How much gas do power plants get" asks for an amount, and not for the plants.
+  if (loose[0] && spansOf(question, 'question').some(({ value }) => value.word === 'how-much'))
+    return undefined;
   if (!isFacility && (loose[0] || (company && !isWho && !isMap))) return undefined;
   // Words that no record has were not understood.
   const isNamed = isFacility || places[0] || company;

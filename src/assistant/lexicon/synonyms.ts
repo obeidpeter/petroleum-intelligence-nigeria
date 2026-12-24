@@ -105,6 +105,15 @@ export const synonyms: Record<string, string> = {
   'nigeria pump': 'nigeria produce',
   pumped: 'produced',
 
+  // The records say "power plants" for a group and "power station" for a name.
+  'gas goes to power': 'gas to power',
+  'gas go to power': 'gas to power',
+  'gas goes to power stations': 'gas to power plants',
+  'gas go to power stations': 'gas to power plants',
+  'to power station': 'to power plant',
+  'to power stations': 'to power plants',
+  'to the power stations': 'to power plants',
+
   // "Rigs active, on standby and stacked" is a list of three
   'on standby': 'standby',
 

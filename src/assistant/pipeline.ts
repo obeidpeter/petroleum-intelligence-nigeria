@@ -101,12 +101,12 @@ export function trace(
     const { first, others = [] } = firstOf(question) ?? {};
     // "How much was crude, and how much was condensate by Shell": the last words may be about both.
     const mayBeAboutBoth = (other: string) => {
-      const tagged = readAndTag(other, context);
-      const uses = tagged.spans.filter(({ type }) => figureSpans.has(type) || type === 'question');
+      const { question: tagged, verdict: own } = read(other);
       const isAboutFigures =
-        uses.some(({ type }) => type !== 'question') ||
+        tagged.spans.some(({ type }) => figureSpans.has(type)) ||
         tagged.tokens.some(({ text }) => /^(each|those|these|them)$/.test(text));
-      return isAboutFigures && account(tagged, { uses }).blocking.length > 0;
+      const isAnswered = own.draft?.kind === 'answer' && own.draft.query.measures.length > 0;
+      return isAboutFigures && !isAnswered;
     };
     const draft = first && !others.some(mayBeAboutBoth) && read(first).verdict.draft;
     return draft && draft.kind === 'answer'
