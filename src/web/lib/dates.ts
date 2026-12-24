@@ -23,7 +23,8 @@ export function datedItem(site: Site, event: Event, when?: EventDate): DatedItem
     note: text,
     ...(when && rule ? { rule } : {}),
     kind: dateKinds[kind].one,
-    certainty,
+    // Without a day there is nothing to be sure of.
+    ...(when ? { certainty } : {}),
     sources: cites.map((cite) => citedSource(site, cite)),
   };
 }
@@ -37,29 +38,46 @@ interface Span {
   most?: number;
 }
 
-/**
- * Every date of these events from one day to another, the next one first. An event that comes round
- * has an entry for each time. The first has the id of the event, so that links find it.
- */
-export function datedItems(
-  site: Site,
+/** One time of an event. */
+export interface EventTime {
+  /** The id of the event for its first time, so that links find it. Later ones have the day too. */
+  id: string;
+  event: Event;
+  when: EventDate;
+  /** True for every time but the first. */
+  isLater: boolean;
+}
+
+/** Every time of these events from one day to another, the next one first. */
+export function timesOf(
   events: readonly Event[],
-  { from, to = aYearAfter(from), most = Infinity }: Span,
-): DatedItem[] {
+  { from, to = aYearAfter(from) }: Omit<Span, 'most'>,
+): EventTime[] {
   const count = periodRange(from.slice(0, 7), to.slice(0, 7)).length;
   return events
     .flatMap((event) =>
       nextDates(event, from, count)
         .filter(({ date }) => date <= to)
-        .map((when, index) => ({ event, when, isLater: index > 0 })),
+        .map((when, index) => ({
+          ...{ event, when, isLater: index > 0 },
+          id: index > 0 ? `${event.id}-${when.date}` : event.id,
+        })),
     )
-    .sort((a, b) => compare(a.when.date, b.when.date) || compare(a.event.id, b.event.id))
-    .slice(0, most)
-    .map(({ event, when, isLater }) => ({
-      ...datedItem(site, event, when),
-      ...(isLater ? { id: `${event.id}-${when.date}` } : {}),
-    }));
+    .sort((a, b) => compare(a.when.date, b.when.date) || compare(a.event.id, b.event.id));
 }
+
+/**
+ * Every date of these events from one day to another as the entries of a list. An event that comes
+ * round has an entry for each time.
+ */
+export const datedItems = (
+  site: Site,
+  events: readonly Event[],
+  { most = Infinity, ...span }: Span,
+): DatedItem[] =>
+  timesOf(events, span)
+    .slice(0, most)
+    .map(({ id, event, when }) => ({ ...datedItem(site, event, when), id }));
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

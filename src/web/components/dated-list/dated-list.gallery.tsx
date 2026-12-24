@@ -36,6 +36,7 @@ const items: DatedItem[] = [
     kind: 'Report or return',
     certainty: 'confirmed',
     sources: [guidelines],
+    file: { href: '/data/v1/calendar/all.ics', label: 'Add to your calendar' },
   },
   {
     id: 'open',
@@ -48,7 +49,7 @@ const items: DatedItem[] = [
     id: 'rule',
     when: 'Within 60 days after the end of the year',
     title: 'An event that has only a rule',
-    certainty: 'confirmed',
+    kind: 'Report or return',
     sources: [guidelines],
   },
 ];

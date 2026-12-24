@@ -8,7 +8,7 @@ export default {
     'For a guide and for the page about the site. The sources stand beside the paragraph that they support, and below it where there is less room.',
   examples: [
     {
-      name: 'With two sources, and without any',
+      name: 'With two sources, with a link in the text, and without a source',
       content: (
         <CitedText
           paragraphs={[
@@ -18,6 +18,14 @@ export default {
                 { ...factsheet, locator: 'Page 2' },
                 { ...nuprcOil, locator: 'Table 1' },
               ],
+            },
+            {
+              text: [
+                'A term leads to the ',
+                { text: 'glossary', to: 'glossary' },
+                ' where it stands first.',
+              ],
+              sources: [{ ...factsheet, locator: 'Page 3' }],
             },
             {
               text: 'These checks find copying errors. They cannot show that a publisher measured correctly.',

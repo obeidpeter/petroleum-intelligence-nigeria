@@ -1,0 +1,79 @@
+.grouped-list > section {
+  padding-block: var(--s3);
+  border-top: 1px solid var(--ink);
+}
+.grouped-list > section:last-child {
+  border-bottom: 1px solid var(--ink);
+}
+.grouped-list li {
+  padding-block: 7px;
+}
+.grouped-list li + li {
+  border-top: 1px solid var(--rule);
+}
+.grouped-list li > a {
+  display: inline-block;
+  padding-block: 2px;
+}
+.grouped-list [aria-current] {
+  font-weight: 600;
+  box-shadow: inset 4px 0 0 var(--here);
+  padding-left: 10px;
+}
+.grouped-list-note {
+  max-width: var(--measure);
+  font-size: var(--t-note);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+@media (min-width: 45em) {
+  .grouped-list:not(.grouped-list-brief) > section {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: var(--s5);
+  }
+  .grouped-list h3 {
+    padding-block: 9px;
+  }
+  .grouped-list-brief {
+    columns: 2;
+    column-gap: var(--s6);
+  }
+}
+.grouped-list-brief > section,
+.grouped-list-brief > section:last-child {
+  padding-block: 0 var(--s3);
+  border-block: 0;
+  break-inside: avoid;
+}
+.grouped-list-brief h3 {
+  padding-block: 0 2px;
+  font-size: var(--t-note);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.grouped-list-brief li {
+  padding-block: 0;
+}
+.grouped-list-brief li + li {
+  border-top: 0;
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .grouped-list li > a,
+  .grouped-list-brief li > a {
+    padding-block: 10px;
+  }
+  .grouped-list li {
+    padding-block: 2px;
+  }
+  /* The note stands close below its name, but outside the mark of the keyboard. */
+  .grouped-list-note {
+    margin-top: -2px;
+    padding-bottom: 8px;
+  }
+}
+@media print {
+  .grouped-list li {
+    break-inside: avoid;
+  }
+}

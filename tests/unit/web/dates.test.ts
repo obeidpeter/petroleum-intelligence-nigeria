@@ -5,7 +5,7 @@ import { root } from '../../../scripts/lib/bundle.ts';
 import { siteData } from '../../../src/data/dataset.ts';
 import { loadData } from '../../../src/data/load.ts';
 import type { Entity } from '../../../src/shared/types.ts';
-import { datedItem, datedItems } from '../../../src/web/lib/dates.ts';
+import { datedItem, datedItems, timesOf } from '../../../src/web/lib/dates.ts';
 import { makeSite, type RecordOf } from '../../../src/web/lib/site.ts';
 
 const site = makeSite(siteData(await loadData(join(root, 'data'))));
@@ -37,8 +37,10 @@ test('an entry says who acts, how the day is set, what kind of date it is and wh
   }
   // Without a day the rule stands in its place, and not a second time below it.
   const rule = 'Within 60 days after the end of the year';
-  const { when, rule: again } = datedItem(site, event({ rule }));
+  const { when, rule: again, certainty } = datedItem(site, event({ rule }));
   assert.deepEqual([when, again], [rule, undefined]);
+  // And no day means nothing to be sure of.
+  assert.equal(certainty, undefined);
 });
 
 test('the next date comes first, and each entry has an id of its own', () => {
@@ -64,6 +66,18 @@ test('the next date comes first, and each entry has an id of its own', () => {
   assert.equal(new Set(items.map(({ id }) => id)).size, 14);
   assert.equal(datedItems(site, events, { from: '2026-12-23', most: 5 }).length, 5);
   assert.equal(datedItems(site, events, { from: '2026-12-23', to: '2026-12-31' }).length, 2);
+});
+
+test('each time of an event says whether an earlier one stands before it', () => {
+  const events = [event({ id: 'return', monthly: { day: 14 } }), event({ yearly: '01-14' })];
+  const times = timesOf(events, { from: '2026-12-23' });
+  const returns = times.filter(({ event: { id } }) => id === 'return');
+  assert.deepEqual(returns[0]?.id, 'return');
+  assert.deepEqual(
+    returns.map(({ isLater }) => isLater),
+    returns.map((_, index) => index > 0),
+  );
+  assert.equal(times.find(({ event: { id } }) => id === 'x')?.isLater, false);
 });
 
 test('a year from today has a yearly event once', () => {

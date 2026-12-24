@@ -44,6 +44,40 @@ test('a link can lead to one entry of a list of dates', () => {
   for (const { attribs } of entries) assert.ok(attribs['id']);
 });
 
+test('a link to a file with one date says which date it is', () => {
+  const [link] = page.all('.dated-list-file a');
+  assert.ok(link);
+  assert.match(link.attribs['href'] ?? '', /^\/data\/v1\/calendar\/.+\.ics$/);
+  assert.ok('download' in link.attribs);
+  // What a screen reader hears starts with the words that are seen.
+  const label = link.attribs['aria-label'] ?? '';
+  assert.ok(label.startsWith(`${page.text(link)}: `), label);
+});
+
+test('the pages before and after say which way they lead, and a missing one leaves no gap', () => {
+  const [middle, first, last] = page
+    .all('nav.pager')
+    .map((pager) => page.all('a', pager).map((link) => page.text(link).split(': ')[0]));
+  assert.deepEqual([middle, first, last], [['Before', 'Next'], ['Next'], ['Before']]);
+});
+
+test('a list by group has a title for each group and marks only the open page', () => {
+  for (const list of page.all('.grouped-list')) {
+    assert.equal(page.all('[aria-current="page"]', list).length, 1);
+    for (const group of page.all('section', list)) {
+      const title = page.one('h3', group);
+      assert.equal(group.attribs['aria-labelledby'], title.attribs['id']);
+      assert.ok(page.all('a', group).length > 0);
+    }
+  }
+});
+
+test('the note on the law names who decides and the day of the review', () => {
+  const [full, none] = page.all('.legal-note').map((note) => page.text(note));
+  assert.match(full ?? '', /^General information, not legal advice\. .+Who decides: .+Reviewed \d/);
+  assert.doesNotMatch(none ?? '', /Who decides/);
+});
+
 test('each file of examples stands beside its component', async () => {
   for (const folder of await readdir(join(root, 'src/web/components'))) {
     const files = await readdir(join(root, 'src/web/components', folder));
