@@ -1,6 +1,7 @@
 // Turns events of the calendar into the entries of a DatedList, so that a date looks the same on
 // every page that has it.
 import { nextDates, type EventDate } from '../../shared/calendar.ts';
+import { formatDate } from '../../shared/format.ts';
 import { addMonths, periodRange } from '../../shared/periods.ts';
 import type { DatedItem } from '../components/dated-list/dated-list.tsx';
 import { citedSource } from './cites.ts';
@@ -13,20 +14,51 @@ type Event = RecordOf<'calendar'>;
  * One event as an entry, on a date from nextDates(). Without a date the entry has the rule in its
  * place, for an event whose day only a rule sets.
  */
-export function datedItem(site: Site, event: Event, when?: EventDate): DatedItem {
+export function datedItem(
+  site: Site,
+  event: Event,
+  when: EventDate | undefined,
+  today: string,
+): DatedItem {
   const { id, title, text, appliesTo, rule, kind, certainty, cites } = event;
+  const late = stillPossible(event, today);
   return {
     id,
     when: when ?? rule ?? 'No date is set',
     title,
     ...(appliesTo ? { who: appliesTo } : {}),
     note: text,
+    ...(late ? { late } : {}),
     ...(when && rule ? { rule } : {}),
     kind: dateKinds[kind].one,
     // Without a day there is nothing to be sure of.
     ...(when ? { certainty } : {}),
     sources: cites.map((cite) => citedSource(site, cite)),
   };
+}
+
+/**
+ * A renewal whose day of this year is over, for a licence that has not run out yet. The next day is
+ * a year away, and only that one would leave the reader calm until it is too late.
+ */
+function stillPossible({ yearly, appliesTo = '' }: Event, today: string): string | undefined {
+  const [, end] = /\bthat end on (\d{1,2} [A-Z][a-z]+)\b/.exec(appliesTo) ?? [];
+  if (!yearly || !end) return undefined;
+  const year = today.slice(0, 4);
+  const due = `${year}-${yearly}`;
+  const lastDay = new Date(`${end} ${year} UTC`).toISOString().slice(0, 10);
+  if (due >= today || today > lastDay) return undefined;
+  return `For a licence that ends on ${formatDate(lastDay)} the day was ${formatDate(due)}. Apply now.`;
+}
+
+/**
+ * The first few of some dates in their order. The next one that comes only once is always among
+ * them: what comes round every month would push the end of a licensing round off the list.
+ */
+export function nextFew<T extends { event: Event }>(times: readonly T[], most: number): T[] {
+  const first = times.slice(0, most);
+  const once = times.find(({ event }) => event.date);
+  return !once || first.includes(once) ? first : [...first.slice(0, -1), once];
 }
 
 interface Span {
@@ -78,7 +110,7 @@ export const datedItems = (
 ): DatedItem[] =>
   timesOf(events, span)
     .slice(0, most)
-    .map(({ id, event, when }) => ({ ...datedItem(site, event, when), id }));
+    .map(({ id, event, when }) => ({ ...datedItem(site, event, when, span.from), id }));
 
 const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 

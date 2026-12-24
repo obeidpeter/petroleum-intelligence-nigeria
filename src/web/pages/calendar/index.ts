@@ -1,5 +1,5 @@
 import { calendarFiles, hasDate, nextDates, type EventDate } from '../../../shared/calendar.ts';
-import { datedItem, timesOf } from '../../lib/dates.ts';
+import { datedItem, nextFew, timesOf } from '../../lib/dates.ts';
 import { entriesOf } from '../../lib/entries.ts';
 import { dateKinds } from '../../lib/labels.ts';
 import { linkLabel } from '../../lib/link-label.ts';
@@ -38,10 +38,11 @@ function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
     .filter((event) => hasDate(event) && !isAhead(event))
     .sort((a, b) => compare(b.date ?? '', a.date ?? ''));
 
-  const toEntry = entryMaker(site, [
-    ...first.map(({ event }) => event),
-    ...[later, rules, passed].flat(),
-  ]);
+  const toEntry = entryMaker(
+    site,
+    [...first.map(({ event }) => event), ...[later, rules, passed].flat()],
+    today,
+  );
   const months = new Map<string, Month>();
   for (const { event, when, isLater, day } of times) {
     const period = day.slice(0, 7);
@@ -59,9 +60,10 @@ function load({ site, query, today, fileSize }: PageRequest): CalendarProps {
     ...{ kind, notices, today },
     total: site.calendar.length,
     found: events.length,
-    next: times
-      .slice(0, nextOnes)
-      .map(({ id, event, when }) => ({ ...toEntry(event, when), id, first: event.id })),
+    next: nextFew(times, nextOnes).map(({ id, event, when }) => ({
+      ...toEntry(event, when),
+      ...{ id, first: event.id, important: event.date !== undefined },
+    })),
     months: [...months.values()],
     monthly: first
       .filter(({ event }) => event.monthly)
@@ -95,7 +97,7 @@ const dayOf = ({ date, endDate, lastSafeDay }: EventDate, today: string) =>
  * Entries with what only this page shows: links in the text, the rule in the guide, the file. The
  * events stand in the order of the page, because a term has its link where it is used first.
  */
-function entryMaker(site: Site, inOrder: readonly Event[]) {
+function entryMaker(site: Site, inOrder: readonly Event[], today: string) {
   const texts = linkTerms(
     site,
     inOrder.map(({ text }) => text),
@@ -105,7 +107,7 @@ function entryMaker(site: Site, inOrder: readonly Event[]) {
     const topics = topicDates(site).topics.get(event.id) ?? [];
     const tables = new Set((event.fees ?? []).map(({ table }) => `fees/${table}`));
     return {
-      ...datedItem(site, event, when),
+      ...datedItem(site, event, when, today),
       note: undefined,
       title: event.title,
       text: textOf.get(event.id) ?? [],

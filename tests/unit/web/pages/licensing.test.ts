@@ -172,14 +172,15 @@ test('while registration is open the top links to what the documents disagree ab
   for (const today of [before, day(registration)]) {
     const page = await openOn(today);
     const links = page.all('.licensing-status .notice a');
+    const places = links.map(({ attribs }) => (attribs['href'] ?? '').slice(1));
     for (const { text } of [...funding, ...change]) {
-      const link = links.find((item) => text.startsWith(page.text(item)));
-      assert.ok(link, `${today}: no link for "${text.slice(0, 60)}"`);
-      const place = (link.attribs['href'] ?? '').slice(1);
+      const place = places.find((id) => page.text(page.one(`[id="${id}"]`)).includes(text));
+      assert.ok(place, `${today}: no link for "${text.slice(0, 60)}"`);
       // In full, and never behind something that a reader has to open.
-      assert.ok(page.text(page.one(`[id="${place}"]`)).includes(text));
       assert.equal(page.all(`details [id="${place}"]`).length, 0);
     }
+    // Each names what the documents say differently, after "NUPRC's own documents differ on".
+    for (const link of links) assert.match(page.text(link), /^(how|whether) [^.]+$/);
   }
 });
 

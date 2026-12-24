@@ -110,7 +110,7 @@ function datesOf(site: Site, { id }: Topic, today: string): DatedItem[] {
     .flatMap((event) => {
       const [when] = nextDates(event, today);
       if (!when && hasDate(event)) return [];
-      return [{ day: when?.lastSafeDay ?? '9', item: datedItem(site, event, when) }];
+      return [{ day: when?.lastSafeDay ?? '9', item: datedItem(site, event, when, today) }];
     })
     .sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
     .map(({ item }) => ({

@@ -47,11 +47,16 @@
   margin-bottom: var(--s4);
 }
 
-/* a rule as heavy as that of a notice: the documents do not agree here */
+/* the documents do not agree here, so the paragraph has a title of its own */
 .licensing-differs {
   margin-block: var(--s4);
-  padding-left: var(--s4);
-  border-left: 4px solid var(--ink);
+}
+.licensing-differs-title {
+  font-weight: 600;
+}
+.licensing-warnings {
+  padding-left: 1.2em;
+  list-style: disc;
 }
 
 .licensing-names {

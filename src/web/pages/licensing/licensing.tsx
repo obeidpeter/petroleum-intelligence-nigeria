@@ -141,10 +141,10 @@ const Status = (props: LicensingProps) => {
       {warnings.length > 0 && (
         <div class="notice">
           <p>
-            <b>Read these before you {round.tasks.apply?.isOver ? 'bid' : 'apply'}</b>, because
-            NUPRC’s own documents differ
+            <b>Before you {round.tasks.apply?.isOver ? 'bid' : 'apply'}:</b> NUPRC’s own documents
+            differ on
           </p>
-          <ul class="licensing-warnings" role="list">
+          <ul class="licensing-warnings">
             {warnings.map(({ place, text }) => (
               <li key={place}>
                 <JumpLink to={place}>{text}</JumpLink>
@@ -291,6 +291,7 @@ const Paragraphs = ({ paragraphs }: { paragraphs: readonly Paragraph[] }) => (
     {paragraphs.map(({ place, ...paragraph }, index) =>
       place ? (
         <div class="licensing-differs" id={place} key={place}>
+          <p class="licensing-differs-title">NUPRC’s documents differ here</p>
           <CitedText paragraphs={[paragraph]} />
         </div>
       ) : (

@@ -21,6 +21,8 @@ export interface DatedItem {
   who?: string;
   /** What to know about it. */
   note?: ComponentChildren;
+  /** What can still be done about the day before this one. */
+  late?: string;
   /** How the day is set, when there is a day as well: "Within 21 days of the end of each month". */
   rule?: string;
   /** What kind of date it is, for a list with several kinds: "Report or return". */
@@ -49,7 +51,7 @@ interface Props {
 export const DatedList = ({ items, today }: Props) => (
   <ol class="dated-list" role="list">
     {items.map((item) => {
-      const { id, when, time, title, who, note, rule, important } = item;
+      const { id, when, time, title, who, late, note, rule, important } = item;
       return (
         <li id={id} class={important ? 'dated-list-important' : undefined} key={id}>
           <p class="dated-list-when">
@@ -60,6 +62,7 @@ export const DatedList = ({ items, today }: Props) => (
             <p class={note ? 'dated-list-title dated-list-name' : 'dated-list-title'}>{title}</p>
             {today && typeof when !== 'string' && <DaysAway when={when} today={today} />}
             {who && <p class="dated-list-who">For: {who}</p>}
+            {late && <p class="dated-list-late">{late}</p>}
             {note && <p class="dated-list-note">{note}</p>}
             {rule && <p class="dated-list-rule">How the day is set: {rule}</p>}
             <About {...item} />
@@ -111,7 +114,11 @@ const isDate = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text);
 
 function describeWhen(when: DatedItem['when']): string {
   if (typeof when === 'string') return isDate(when) ? formatDate(when) : when;
-  return formatDateRange(when.date, when.endDate);
+  // A narrow column breaks the line between the two dates, and not inside one.
+  return formatDateRange(when.date, when.endDate)
+    .split(' to ')
+    .map((date) => date.replaceAll(' ', '\u00a0'))
+    .join(' to ');
 }
 
 /** "in 23 days". A rule that says "before" has its last day earlier, and that is the day to know. */

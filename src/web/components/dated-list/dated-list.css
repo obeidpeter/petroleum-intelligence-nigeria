@@ -36,6 +36,9 @@
 .dated-list-about {
   color: var(--ink-2);
 }
+.dated-list-late {
+  font-weight: 600;
+}
 .dated-list-note {
   padding-block: 2px 4px;
 }

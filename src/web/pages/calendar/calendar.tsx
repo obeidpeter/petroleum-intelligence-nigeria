@@ -320,4 +320,6 @@ const toShort = ({ first, id, title, ...entry }: CalendarProps['next'][number]):
   ...(entry.who ? { who: entry.who } : {}),
   ...(entry.kind ? { kind: entry.kind } : {}),
   ...(entry.certainty ? { certainty: entry.certainty } : {}),
+  ...(entry.late ? { late: entry.late } : {}),
+  ...(entry.important ? { important: true } : {}),
 });

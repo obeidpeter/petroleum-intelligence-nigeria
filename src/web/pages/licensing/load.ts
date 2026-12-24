@@ -104,7 +104,7 @@ export function load({ site, query, today }: PageRequest): LicensingProps {
   const open = (['apply', 'bid'] as const).filter((task) => isOpen(round, task));
   const show = (date: RoundDate): ShownDate => toShown(site, date);
   const toItem = ({ event, name, ...when }: RoundDate): DatedItem => {
-    const { id, who, rule, certainty, sources } = datedItem(site, event, when);
+    const { id, who, rule, certainty, sources } = datedItem(site, event, when, today);
     // Without its text, because the part around the list explains all dates together.
     return {
       id,
@@ -137,7 +137,7 @@ export function load({ site, query, today }: PageRequest): LicensingProps {
       .flatMap((section) =>
         section.paragraphs.flatMap(({ text }, index) => {
           const place = placeOf(section, index);
-          return place ? [{ place, text: firstSentence(text) }] : [];
+          return place ? [{ place, text: subjectOf(text) }] : [];
         }),
       ),
     ahead: [...round.now, ...round.ahead].sort(byDate).map(toItem),
@@ -206,6 +206,29 @@ function sectionsOf(site: Site): Section[] {
  * meet these paragraphs before the rest.
  */
 const saysTheyDiffer = /\bdiffers?\b|\bnot (?:fully )?agree\b|\bexplanatory notes say\b/;
+
+/** What the documents say differently, in a few words. */
+const subjects: readonly (readonly [RegExp, string])[] = [
+  [/\bon the committed funding\b/, 'how much funding an applicant has to show'],
+  [
+    /\bfunding counts for each category or for each block\b/,
+    'whether the funding counts for each category or for each block',
+  ],
+  [
+    /\bhow many applicants one partner may support\b/,
+    'how many applicants one technical partner may support',
+  ],
+  [
+    /\bcannot be changed after it is sent\b/,
+    'whether an application can be changed after it is sent',
+  ],
+];
+
+/** Those words. A difference that nobody has named yet has the sentence that tells of it. */
+const subjectOf = (text: string): string =>
+  subjects.find(([pattern]) => pattern.test(text))?.[1] ??
+  text.split(/(?<=\.) /).find((sentence) => saysTheyDiffer.test(sentence)) ??
+  firstSentence(text);
 
 /** The id of such a paragraph on this page, or undefined for any other. */
 const placeOf = (section: Section, index: number): string | undefined =>
