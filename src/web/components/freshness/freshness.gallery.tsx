@@ -4,7 +4,8 @@ import { FreshnessStrip } from './freshness.tsx';
 
 export default {
   title: 'Newest months',
-  about: 'One cell for each publication. A next month that is due or late is named.',
+  about:
+    'One cell for each publication. It names a next month that is due or late, and a newer month without a usable figure.',
   wide: true,
   examples: [
     {
@@ -26,6 +27,29 @@ export default {
               freshness: freshnessOf('2026-10', 20, '2026-12-23'),
             },
             { name: 'Fuel supply', period: '2026-11', status: 'provisional' },
+            { name: 'Bonny Light price', period: '2026-11', status: 'reported' },
+          ]}
+        />
+      ),
+    },
+    {
+      name: 'A newer month came out without a usable figure',
+      content: (
+        <FreshnessStrip
+          items={[
+            {
+              name: 'Oil',
+              period: '2026-10',
+              status: 'provisional',
+              leftOut: ['2026-11'],
+              freshness: freshnessOf('2026-11', 11, '2027-01-12'),
+            },
+            {
+              name: 'Gas',
+              period: '2026-08',
+              status: 'provisional',
+              leftOut: ['2026-09', '2026-10'],
+            },
             { name: 'Bonny Light price', period: '2026-11', status: 'reported' },
           ]}
         />
