@@ -1,11 +1,12 @@
 // What people call things in everyday speech, by the site link of the record that they mean. The
 // records in data/ hold the names that documents use, and the assistant reads those. These words
 // are for the site search alone: a search that finds a little too much does no harm. The search
-// reads a plural like its singular.
+// reads a plural like its singular. Of two records with one word, the first in this list comes first.
 export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   // "Light" is electricity, and NEPA and PHCN are old names of the company that sold it.
   'map/power': ['light', 'NEPA', 'PHCN', 'electricity', 'power supply', 'power plants', 'GenCo'],
   'explore/gas-to-power': ['light', 'NEPA', 'PHCN', 'electricity', 'gas for light'],
+  'glossary/bonny-light': ['light'],
 
   'glossary/petrol': ['fuel', 'premium'],
   'glossary/diesel': ['generator fuel'],
@@ -15,7 +16,7 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   'glossary/bridging': ['equalisation', 'equalization'],
   'glossary/nmdpra': ['petroleum regulator', 'downstream regulator'],
   // Two regulators issue a service permit, and this section tells which one a company needs.
-  'guide/pia-service-permits': ['service permit', 'oil and gas service permit'],
+  'guide/pia-service-permits': ['service permit', 'oil and gas service permit', 'OGISP', 'MDOGISP'],
   'glossary/service-permit': ['DPR licence', 'NUPRC licence', 'oil service licence'],
 
   'explore/combined': ['oil'],
@@ -63,4 +64,15 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   'business/petroleum-haulage': ['tanker licence', 'truck licence', 'fuel tanker', 'petrol tanker'],
   'business/cng-refuelling': ['CNG licence', 'CNG kit', 'CNG conversion licence'],
   'business/upstream-service-company': ['oil servicing licence', 'contractor registration'],
+};
+
+/**
+ * What the search says when it takes a word in its everyday meaning, for the words that a reader can
+ * have meant otherwise, or that a result does not explain. In small letters.
+ */
+export const everydayMeanings: Readonly<Record<string, string>> = {
+  light:
+    'In everyday speech “light” is electricity, so the power supply comes first. Bonny Light is a grade of crude oil.',
+  nepa: 'NEPA is an old name for the electricity company. These results are about the power supply.',
+  phcn: 'PHCN is an old name for the electricity company. These results are about the power supply.',
 };

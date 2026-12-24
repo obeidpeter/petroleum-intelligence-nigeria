@@ -7,7 +7,7 @@ export default {
   about: 'A fold is for what many readers do not need. On paper it is open.',
   examples: [
     {
-      name: 'Closed, open, and only for phones',
+      name: 'Closed, open, only for phones, and closed on phones',
       content: (
         <div class="flow">
           <Fold summary="Cite this chart">
@@ -18,6 +18,9 @@ export default {
           </Fold>
           <Fold summary="Shown as value" phoneOnly>
             <p>Wide screens show this without a title to press.</p>
+          </Fold>
+          <Fold summary="Requirements" phoneClosed>
+            <p>This starts closed on a phone and shows everywhere else.</p>
           </Fold>
         </div>
       ),

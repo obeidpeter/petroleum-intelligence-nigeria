@@ -1,8 +1,10 @@
 // The sums that the build checks for a series: which parts have to come to which total, how close
 // they come, and the months in which the figures of the publisher do not add up.
 import { formatCount, formatPercentChange, formatQuantity } from '../../../shared/format.ts';
+import { withoutNoise } from '../../../shared/measures.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { isWithin } from '../../../shared/tolerance.ts';
+import { pageUnitOf } from '../../../shared/units.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
 
 type Series = RecordOf<'series'>;
@@ -43,11 +45,13 @@ function checkSum(site: Site, balance: RecordOf<'balances'>): CheckedSum {
   const right = complete.filter(({ value, sum }) =>
     isWithin(sum, value, Math.max(absolute, relative * value)),
   );
+  const { unit, factor } = pageUnitOf(total.unit) ?? { unit: total.unit, factor: 1 };
+  const leeway = withoutNoise(absolute * factor);
   const within = [
-    ...(absolute ? [formatQuantity(absolute, total.unit, decimalsIn(absolute))] : []),
+    ...(leeway ? [formatQuantity(leeway, unit, decimalsIn(leeway))] : []),
     ...(relative ? [`${formatPercentChange(relative * 100).slice(1)} of the total`] : []),
   ].join(' or ');
-  const nameOf = ({ id, name }: Series) => ({ id, name });
+  const nameOf = ({ id, shortName }: Series) => ({ id, name: shortName });
   return {
     title,
     total: nameOf(total),

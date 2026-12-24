@@ -67,6 +67,12 @@ function toText(query: URLSearchParams): string {
   return text && `?${text}`;
 }
 
+const isTicked = (field: unknown): field is HTMLInputElement =>
+  field instanceof HTMLInputElement && /^(checkbox|radio)$/.test(field.type);
+const isWritten = (field: unknown): field is HTMLInputElement | HTMLSelectElement =>
+  (field instanceof HTMLInputElement && field.type !== 'hidden') ||
+  field instanceof HTMLSelectElement;
+
 function startForm(form: HTMLFormElement) {
   const results = () => document.getElementById(form.dataset['liveForm'] ?? '');
   const part = (name: string, page: ParentNode = form) =>
@@ -83,12 +89,13 @@ function startForm(form: HTMLFormElement) {
   let request: AbortController | undefined;
   let timer: number | undefined;
 
-  const update = async () => {
+  /** Asks for the results that fit the fields, or for the ones at an address of the same page. */
+  const update = async (address?: string) => {
     clearTimeout(timer);
     // An older answer must never take the place of a newer one.
     request?.abort();
     request = undefined;
-    const wanted = addressOf(form);
+    const wanted = address ?? addressOf(form);
     if (wanted === shown) return settle();
 
     const current = (request = new AbortController());
@@ -102,7 +109,8 @@ function startForm(form: HTMLFormElement) {
       if (!response.ok) throw new Error(`${response.status} for the results`);
       const page = new DOMParser().parseFromString(await response.text(), 'text/html');
       if (!replaceResults(page)) throw new Error('The answer has no results');
-      shown = wanted;
+      if (address) takeFields(page);
+      shown = addressOf(form);
       const names = [
         ...form.querySelectorAll<HTMLInputElement>('[name]:not([data-live-kept])'),
       ].map(({ name }) => name);
@@ -113,6 +121,8 @@ function startForm(form: HTMLFormElement) {
     } catch (error) {
       if (request !== current) return; // Another change came first.
       console.warn(error);
+      // The browser says itself what is wrong with a page that a link leads to.
+      if (address) return location.assign(address);
       results()?.removeAttribute('data-live-stale');
       say('');
       if (problem) problem.hidden = false;
@@ -157,6 +167,24 @@ function startForm(form: HTMLFormElement) {
     return true;
   };
 
+  /** Every field as it is on another copy of this page. */
+  const takeFields = (page: Document) => {
+    const there = page.querySelector<HTMLFormElement>(
+      `form[data-live-form="${form.dataset['liveForm']}"]`,
+    );
+    const others = [...(there?.elements ?? [])];
+    for (const field of form.elements) {
+      const same = others.find(
+        (other) =>
+          other.tagName === field.tagName &&
+          other.getAttribute('name') === field.getAttribute('name') &&
+          (!isTicked(field) || (isTicked(other) && other.value === field.value)),
+      );
+      if (isTicked(field)) field.checked = isTicked(same) && same.checked;
+      else if (isWritten(field)) field.value = isWritten(same) ? same.value : '';
+    }
+  };
+
   const updateSoon = () => {
     clearTimeout(timer);
     timer = setTimeout(update, pause) as unknown as number;
@@ -167,10 +195,29 @@ function startForm(form: HTMLFormElement) {
   });
   form.addEventListener('compositionend', updateSoon);
   form.addEventListener('change', updateSoon);
-  form.addEventListener('click', ({ target }) => {
-    // The link back to the start opens the page again. What an island keeps behind the "#" stays.
-    const link = target instanceof Element && target.closest('a');
-    if (link && part('clear')?.contains(link)) link.hash = behindAddress(form);
+  // The link back to the start, and one in the results to other values of the form, work on this page
+  // too. So the keyboard stays where the results are, and the page does not jump.
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element && event.target.closest('a');
+    if (!link || !(part('clear')?.contains(link) || results()?.contains(link))) return;
+    const { pathname, hash } = new URL(form.action);
+    if (link.pathname !== pathname || (link.hash && link.hash !== hash)) return;
+    // A list can share its address with another page, and says in a hidden field that it is the list.
+    const query = new URLSearchParams(link.search);
+    const own = form.querySelectorAll<HTMLInputElement>('[type="hidden"]:not([data-live-kept])');
+    if ([...own].some(({ name, value }) => query.get(name) !== value)) return;
+    // What an island keeps behind the "#" stays, also in another tab.
+    link.hash = behindAddress(form);
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void update(link.pathname + link.search).then(() => {
+      // The link is gone. In its place is the count, which is read out.
+      const count = part('count') as HTMLElement | null;
+      const place = count?.classList.contains('sr') ? results() : count;
+      if (!place) return;
+      place.tabIndex = -1;
+      place.focus({ preventScroll: true });
+    });
   });
   form.addEventListener('submit', (event) => {
     // After a failure the browser opens the address itself, which says what is wrong.

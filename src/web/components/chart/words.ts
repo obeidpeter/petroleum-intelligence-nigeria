@@ -4,6 +4,7 @@ import { statusWords } from '../../../shared/coverage.ts';
 import { formatList } from '../../../shared/format.ts';
 import type { MonthStatus } from '../../../shared/measures.ts';
 import { formatPeriod, formatPeriods, formatPeriodSpan } from '../../../shared/periods.ts';
+import { spellOutUnit } from '../../../shared/units.ts';
 import { upperFirst } from '../../../shared/words.ts';
 import type { ChartFigures, ChartMode, ChartMonth, PlottedMeasure } from './figures.ts';
 import type { Frame } from './plan.ts';
@@ -17,9 +18,13 @@ const modeWords: Record<Exclude<ChartMode, 'value'>, string> = {
   mom: 'change from the month before',
 };
 
-/** "Oil and condensate, Crude oil only": what a chart shows, for a caption or a file. */
+/** "Oil and condensate, Crude oil": what a chart shows, for a caption or a file. */
 export const namesOf = ({ measures }: Pick<ChartFigures, 'measures'>): string =>
   measures.map(({ name }) => name).join(', ');
+
+/** "Bscf/d, billion standard cubic feet a day": a unit above its plot, where there are several. */
+export const nameUnit = (unit: string): string =>
+  spellOutUnit(unit) === unit ? unit : `${unit}, ${spellOutUnit(unit)}`;
 
 /** "January 2024 to December 2026, change from the month before" */
 export function describeRange(figures: ChartFigures): string {

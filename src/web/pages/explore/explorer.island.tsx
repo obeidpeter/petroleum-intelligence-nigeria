@@ -1,13 +1,24 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { formatList } from '../../../shared/format.ts';
 import { linkAddress, type Query } from '../../../shared/links.ts';
 import type { PackedMeasure } from '../../../shared/packed.ts';
-import { addMonths, formatPeriod, monthsBetween, periodRange } from '../../../shared/periods.ts';
-import { hasFigure, type ShownMeasure } from '../../../shared/shown.ts';
-import { explainUnit } from '../../../shared/words.ts';
+import {
+  addMonths,
+  formatPeriod,
+  formatPeriodSpan,
+  monthsBetween,
+  periodRange,
+} from '../../../shared/periods.ts';
+import { hasFigure } from '../../../shared/shown.ts';
+import { explainUnits } from '../../../shared/words.ts';
 import { Button, TextButton } from '../../components/button/button.tsx';
 import type { ChartSource } from '../../components/chart/citing.ts';
-import { showMeasures, toChartMeasures } from '../../components/chart/figures.ts';
+import {
+  showMeasures,
+  toChartMeasures,
+  type ChartFigures,
+} from '../../components/chart/figures.ts';
 import { describeRange } from '../../components/chart/words.ts';
 import { Chips } from '../../components/chips/chips.tsx';
 import { SelectField } from '../../components/field/field.tsx';
@@ -18,12 +29,12 @@ import { Failed, Waiting } from '../../components/message/message.tsx';
 import { Notice } from '../../components/notice/notice.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { Segmented, SegmentedLinks } from '../../components/segmented/segmented.tsx';
-import { YearlyTable } from '../../components/yearly/yearly.tsx';
 import { useAddress } from '../../lib/address.ts';
 import { useAnnouncement } from '../../lib/announcement.ts';
 import { useFocusAfterRender } from '../../lib/focus.ts';
 import { readQuery, writeQuery } from '../../lib/query.ts';
-import { AboutAverages, AboutMeasures } from './about.tsx';
+import { AboutMeasures } from './about.tsx';
+import { Averages } from './averages.tsx';
 import type { Choice } from './choices.ts';
 import { Figures } from './figures.tsx';
 import { useMeasures } from './loading.ts';
@@ -31,7 +42,6 @@ import { NoFigures, NothingChosen } from './nothing.tsx';
 import { Notes } from './notes.tsx';
 import {
   againstLabels,
-  againstNames,
   explorerParameters,
   modes,
   views,
@@ -49,6 +59,7 @@ import {
   rangeOf,
   titleOf,
   wholeRange,
+  type AllOthers,
   type Range,
 } from './view.ts';
 
@@ -61,6 +72,8 @@ export interface ExplorerProps {
   /** The figures of the measures that the page opens with. */
   measures: readonly PackedMeasure[];
   sources: readonly ChartSource[];
+  /** Other official figures, by the id of the measure. */
+  others: AllOthers;
   /** The size of the CSV file of each series, by its id. */
   sizes: Readonly<Record<string, number>>;
 }
@@ -77,6 +90,7 @@ export default function Explorer({
   choices,
   measures: own,
   sources,
+  others,
   sizes,
 }: ExplorerProps) {
   const names = useMemo(
@@ -86,7 +100,6 @@ export default function Explorer({
   const parameters = useMemo(() => explorerParameters(names, span), [names, span]);
   const [values, setValues] = useState(start);
   const { measures, waiting, failed, tryAgain } = useMeasures(own, values.s);
-  const [showsWays, setShowsWays] = useState(false);
   const focus = useFocusAfterRender();
 
   const change = (part: Partial<ExplorerValues>) => setValues((now) => ({ ...now, ...part }));
@@ -117,7 +130,8 @@ export default function Explorer({
     figures &&
     [
       introOf(figures, measures.length, Boolean(starts)),
-      ...(hasFigures ? unitsOf(measures) : []),
+      // Several units have their meaning above their plots.
+      ...(hasFigures && !namesUnits(figures, values) ? explainUnits(measures) : []),
     ].join(' ');
   const heard = useAnnouncement(`${title}. ${intro ?? ''}`);
   const pageTitle = pageTitleOf(chosen);
@@ -135,7 +149,8 @@ export default function Explorer({
   /** Follows a link to other values of the explorer. Other links and other keys are not touched. */
   const follow = (event: MouseEvent) => {
     const link = event.target instanceof Element ? event.target.closest('a') : null;
-    if (!link || link.pathname !== linkAddress('explore')) return;
+    // A link to a part of this page is one that the browser follows.
+    if (!link || link.hash || link.pathname !== linkAddress('explore')) return;
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const isChip = link.closest('.chips');
@@ -146,7 +161,7 @@ export default function Explorer({
     });
   };
 
-  const notes = range ? notesOn(measures, periodRange(from, to)) : [];
+  const notes = range ? notesOn(measures, periodRange(from, to), others) : [];
 
   return (
     <div class="explore" onClick={follow}>
@@ -160,7 +175,7 @@ export default function Explorer({
         <div class="explore-choose">
           <FilterBar label="Measures and months">
             <FilterItem size="wide">
-              <p class="field-label">Measures, up to four</p>
+              <p class="field-label explore-label">Measures, up to four</p>
               <div class="explore-chosen">
                 {chosen.length > 0 && (
                   <Chips
@@ -185,7 +200,7 @@ export default function Explorer({
               </div>
             </FilterItem>
             {range && (
-              <>
+              <PhoneFold id="explore-months" summary={formatPeriodSpan(from, to)}>
                 <FilterItem size="half">
                   <SelectField
                     id="explore-from"
@@ -207,7 +222,7 @@ export default function Explorer({
                   />
                 </FilterItem>
                 <LastMonths range={range} queryWith={queryWith} />
-              </>
+              </PhoneFold>
             )}
             <div class="explore-send" data-without-script>
               <Button type="submit">Show the figures</Button>
@@ -278,68 +293,57 @@ export default function Explorer({
           )}
           {compared && figures && hasFigures && (
             <>
-              <div class={showsWays ? 'explore-ways explore-ways-open' : 'explore-ways'}>
-                <button
-                  type="button"
-                  class="explore-ways-button"
-                  aria-expanded={showsWays}
-                  aria-controls="explore-ways"
-                  onClick={() => setShowsWays(!showsWays)}
-                >
-                  <span>
-                    Shown as {modes[values.mode].toLowerCase()}, {formatPeriod(compared.month)}{' '}
-                    against {againstNames[values.with]}
-                  </span>
-                </button>
-                <div id="explore-ways" class="explore-ways-fields">
-                  <FilterBar label="How the figures are shown">
-                    <FilterItem size="fit">
-                      <Segmented
-                        name="mode"
-                        label="Show as"
-                        options={toOptions(modes)}
-                        value={values.mode}
-                        onPick={(mode) => change({ mode: mode as ExplorerValues['mode'] })}
-                      />
-                    </FilterItem>
-                    <FilterItem size="half">
-                      <SelectField
-                        id="explore-month"
-                        name="month"
-                        label="Month to compare"
-                        value={month === compared.usual ? '' : month}
-                        options={monthOptions(
-                          { first: range.from, last: range.to },
-                          compared.usual,
-                        ).reverse()}
-                        onPick={(value) => change({ month: value })}
-                      />
-                    </FilterItem>
-                    <FilterItem size="half">
-                      <SelectField
-                        id="explore-with"
-                        name="with"
-                        label="Compared with"
-                        value={values.with}
-                        options={toOptions(againstLabels)}
-                        onPick={(value) => change({ with: value as Against })}
-                      />
-                    </FilterItem>
-                    <FilterItem size="fit">
-                      <Segmented
-                        name="view"
-                        label="View"
-                        options={toOptions(views)}
-                        value={values.view}
-                        onPick={(view) => change({ view: view as ExplorerValues['view'] })}
-                      />
-                    </FilterItem>
-                    <div class="explore-send" data-without-script>
-                      <Button type="submit">Show the figures</Button>
-                    </div>
-                  </FilterBar>
-                </div>
-              </div>
+              <PhoneFold
+                id="explore-ways"
+                summary={`${modes[values.mode]}, ${formatPeriod(compared.month, 'short')} against ${againstLabels[values.with]}`}
+              >
+                <FilterBar label="How the figures are shown">
+                  <FilterItem size="fit">
+                    <Segmented
+                      name="mode"
+                      label="Show as"
+                      options={toOptions(modes)}
+                      value={values.mode}
+                      onPick={(mode) => change({ mode: mode as ExplorerValues['mode'] })}
+                    />
+                  </FilterItem>
+                  <FilterItem size="half">
+                    <SelectField
+                      id="explore-month"
+                      name="month"
+                      label="Month to compare"
+                      value={month === compared.usual ? '' : month}
+                      options={monthOptions(
+                        { first: range.from, last: range.to },
+                        compared.usual,
+                      ).reverse()}
+                      onPick={(value) => change({ month: value })}
+                    />
+                  </FilterItem>
+                  <FilterItem size="half">
+                    <SelectField
+                      id="explore-with"
+                      name="with"
+                      label="Compared with"
+                      value={values.with}
+                      options={toOptions(againstLabels)}
+                      onPick={(value) => change({ with: value as Against })}
+                    />
+                  </FilterItem>
+                  <FilterItem size="fit">
+                    <Segmented
+                      name="view"
+                      label="View"
+                      options={toOptions(views)}
+                      value={values.view}
+                      onPick={(view) => change({ view: view as ExplorerValues['view'] })}
+                    />
+                  </FilterItem>
+                  <div class="explore-send" data-without-script>
+                    <Button type="submit">Show the figures</Button>
+                  </div>
+                </FilterBar>
+              </PhoneFold>
               {values.zero && <input type="hidden" name="zero" value={values.zero} />}
               <Figures
                 title={title}
@@ -360,6 +364,7 @@ export default function Explorer({
                       : `${title}, ${modes[values.mode].toLowerCase()}`
                   }
                   sources={sources}
+                  today={today}
                   zero={Boolean(values.zero)}
                   compared={compared.against}
                   chosen={chosen}
@@ -373,15 +378,7 @@ export default function Explorer({
       </form>
 
       {range && hasFigures && (
-        <Section id="years" title="Yearly averages" side={<AboutAverages measures={measures} />}>
-          <YearlyTable
-            measures={measures}
-            from={from}
-            to={to}
-            caption={`Yearly averages: ${title}`}
-            withRange
-          />
-        </Section>
+        <Averages {...{ title, measures, from, to, today, sources, others, notes }} />
       )}
       {notes.length > 0 && <Notes notes={notes} />}
     </div>
@@ -428,10 +425,40 @@ function introOf(
   return `${describeRange(figures)}. ${hundred}`;
 }
 
-/** What the short units mean, each once. */
-const unitsOf = (measures: readonly ShownMeasure[]): string[] => [
-  ...new Set(measures.flatMap((measure) => explainUnit(measure) ?? [])),
-];
+/** Whether the page shows several plots, each with its unit and what that means above it. */
+const namesUnits = (figures: ChartFigures, { mode, view }: ExplorerValues): boolean =>
+  view === 'chart' && mode === 'value' && figures.plots.length > 1;
+
+interface PhoneFoldProps {
+  id: string;
+  /** What is chosen in it: "January 2024 to November 2026". */
+  summary: string;
+  children: ComponentChildren;
+}
+
+/**
+ * Fields that fold into one line on a phone, so that the figures come sooner. The line says what is
+ * chosen. Everywhere else, and without a script, the fields stand there.
+ */
+function PhoneFold({ id, summary, children }: PhoneFoldProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <div class={isOpen ? 'explore-fold explore-fold-open' : 'explore-fold'}>
+      <button
+        type="button"
+        class="explore-fold-button"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        onClick={() => setIsOpen(!isOpen)}
+      >
+        <span>{summary}</span>
+      </button>
+      <div id={id} class="explore-fold-fields">
+        {children}
+      </div>
+    </div>
+  );
+}
 
 interface LastMonthsProps {
   range: Range;
@@ -454,7 +481,14 @@ function LastMonths({ range, queryWith }: LastMonthsProps) {
           label="Last months"
           options={[
             ...starts.map((start, index) => ({
-              label: index ? spans[index] : `${spans[index]} months`,
+              label: index ? (
+                <>
+                  {spans[index]}
+                  <span class="sr"> months</span>
+                </>
+              ) : (
+                `${spans[index]} months`
+              ),
               to: 'explore',
               query: queryWith({ from: start, to: '' }),
               current: from === start && to === last,

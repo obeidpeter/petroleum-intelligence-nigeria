@@ -146,6 +146,27 @@ onEveryPage('the content rules hold for the headings and labels of the page', (p
 /** Every text in the records, one after the other. */
 const textsOf = oncePer((data: object) => JSON.stringify(data));
 
+onEveryPage('a measure has the same name in every heading, table and link', (page, address) => {
+  // The glossary explains some of the names that the publishers use, each as a term.
+  const terms = new Set(site.data.glossary.map(({ term }) => term));
+  const isTerm = (element: Element, text: string) =>
+    terms.has(text) &&
+    (address.startsWith('/glossary') || page.all('a[href^="/glossary/"]', element).length > 0);
+  const longer = new Map(
+    site.data.series.flatMap(({ id, name, shortName }) =>
+      name === shortName ? [] : [[name, id] as const],
+    ),
+  );
+  const named = [...page.all('h1, h2, h3, h4, th, dt, legend, label b, .chips-item > span')];
+  for (const element of [...named, ...page.all('a[href^="/catalogue/"], a[href^="/explore"]')]) {
+    const text = textOf(element).split(',')[0] ?? '';
+    assert.ok(
+      !longer.has(text) || isTerm(element, text),
+      `${longer.get(text)} is called "${text}"`,
+    );
+  }
+});
+
 test('no two pages share a title or a description', () => {
   for (const selector of ['title', 'meta[name="description"]']) {
     const known = new Map<string, string>();

@@ -30,7 +30,7 @@ export function Bars({ data }: { data: BarsData }) {
         </thead>
         <tbody>
           {showBars(data).map(
-            ({ name, words, value, figure, share, length, line, status, kind }) => (
+            ({ name, words, value, figure, below, share, length, line, status, kind }) => (
               <tr class={kind === 'total' ? 'chart-total' : undefined} key={name}>
                 <th scope="row">
                   <span class={kind === 'bar' ? 'chart-bar' : undefined}>
@@ -56,7 +56,10 @@ export function Bars({ data }: { data: BarsData }) {
                     )}
                   </span>
                 </th>
-                <td class="num">{value === null ? <small>{figure}</small> : figure}</td>
+                <td class="num">
+                  {value === null ? <small>{figure}</small> : figure}
+                  {below && <small class="chart-bars-below">{below}</small>}
+                </td>
                 {total && <td class="num">{share}</td>}
               </tr>
             ),

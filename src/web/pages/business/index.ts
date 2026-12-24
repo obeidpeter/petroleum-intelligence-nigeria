@@ -5,7 +5,7 @@ import { writeQuery } from '../../lib/query.ts';
 import type { Site } from '../../lib/site.ts';
 import { toDescription, toTitle } from '../../lib/text.ts';
 import { HubPage, type HubProps } from './hub.tsx';
-import { loadHub, loadRoute } from './load.ts';
+import { loadHub, loadRoute, prepareMaps } from './load.ts';
 import { parametersOf } from './parameters.ts';
 import type { Route } from './plan.ts';
 import { RoutePage, type RouteProps } from './route.tsx';
@@ -43,6 +43,7 @@ export default {
     };
   },
   component: (props) => (props.page === 'route' ? RoutePage(props) : HubPage(props)),
+  prepare: prepareMaps,
   addresses: (site) => ['/business', ...site.routes.map(({ id }) => `/business/${id}`)],
   examples: (site) => site.routes.flatMap(examplesOf),
   search: (site: Site) => entriesOf(site, 'business'),

@@ -211,10 +211,12 @@ A chart is a finished island: `chartProps()` in `components/chart/chart-props.ts
 
 ```tsx
 // load():  chart: chartProps(site, { id: 'oil', measures: ['combined', 'crude'], from: '2024-01' })
-<Island of="chart/chart" when="visible" props={chart} />
+<Island of="chart/chart" when="visible" props={{ ...chart, openedOn: today }} />
 ```
 
-Its sentence gives the newest, the highest and the lowest figure as they are published. When the page tells more, pass its own: `sentence: describeCourse(courseOf(measure))` says in round figures how the line runs. An empty text leaves the sentence out. The measures have the unit and the digits of `shownMeasures()`, so a chart never differs from the text beside it.
+Its sentence gives the newest, the highest and the lowest figure as they are published. When the page tells more, pass its own: `sentence: describeCourse(courseOf(measure))` says how the line runs, with the figures as the table below has them. An empty text leaves the sentence out. The measures have the unit and the digits of `shownMeasures()`, so a chart never differs from the text beside it. `openedOn` is the day in its citation, which `chartProps()` leaves out because it is the only part that changes with the day.
+
+A line is told apart by its colour, by the name at its end and by a mark of its own form, which `markPath()` in `components/line-key/marks.ts` draws. The mark stands at the end of the line, at the month that is read, in the key and in the saved image. A filled one is a reported figure, an open one a provisional figure.
 
 `mode` shows an index or a change. `partsProps()` in the same file makes the parts of a total for `chart/bars`, and `barsProps()` any other bars. The parts are in the unit of the publisher, so that a reader sees what its rounding leaves over. A page that also names them in a sentence takes `describeParts()`, which has the same shares. An island of your own takes `Chart`, `ChartTable` and `ChartFiles` with the figures of `showMeasures()`, because an island cannot stand inside another one.
 
@@ -250,7 +252,7 @@ It fills its place, so give the place a height, and `height: auto` on paper. `sh
 
 ## Lists that follow the reader
 
-`LiveForm` is a form that asks for the same page with other values. `load()` does the filtering, so the list works without a script and there is none to write. The list stands in the element whose id is `results`. Give the whole count, such as "12 of 169 terms", say with `Empty` why nothing is there, and offer one way out. `chosen` has what is chosen in words. It is printed with the list, because the fields are not. A form far below the top names its part of the page in `action`, `linkAddress('licensing', {}, 'blocks')`, so that readers come back to it. If an island on the same page keeps values in the address, name them in `keep`.
+`LiveForm` is a form that asks for the same page with other values. `load()` does the filtering, so the list works without a script and there is none to write. The list stands in the element whose id is `results`. Give the whole count, such as "12 of 169 terms", say with `Empty` why nothing is there, and offer one way out. Its link to other values of the form works without a new page, as the one that clears the filters does, and the count then has the focus. `chosen` has what is chosen in words. It is printed with the list, because the fields are not. A form far below the top names its part of the page in `action`, `linkAddress('licensing', {}, 'blocks')`, so that readers come back to it. If an island on the same page keeps values in the address, name them in `keep`.
 
 Only the list, the count and the notices are put in place. What else depends on a filter, such as a sentence above the list, goes into the element with the results.
 
@@ -300,7 +302,9 @@ export default (({ sources }) => ({
 - `datedItem()` and `datedItems()` in `lib/dates.ts` turn events of the calendar into the entries of a `DatedList`, with the days on which an event comes round. The id of an event is on its first entry. `timesOf()` gives the days alone, for a page that puts them in an order of its own, and `calendarFiles` in `src/shared/calendar.ts` has the names of the `.ics` files.
 - `linkTerms(site, texts, except)` in `lib/term-links.ts` links each glossary term at its first use. Give it all texts of the page at once, in the order in which a reader meets them.
 - An event names the topics that explain its rule in `guide`, and its licensing round in `round`. Ask these fields, never the id or the title.
-- **What a page says about a measure** comes from `src/shared/`. `shownMeasures(site)` gives every measure as pages show it, with gas as a daily average, and `summarise(measure, today)` works out the rest: the newest figure, its changes, the lowest and highest month, the average of each year, the months without a figure and the notes. `courseOf(measure)` is the part that `describeCourse()` needs, for a page that shows nothing else of it. `words.ts`, `summary.ts`, `coverage.ts` and `freshness.ts` write it in words, and `breakDown()` in `parts.ts` splits a total. A missing month is never zero.
+- **What a page says about a measure** comes from `src/shared/`. `shownMeasures(site)` gives every measure as pages show it, with one name for all headings, tables and links and with gas as a daily average, and `summarise(measure, today)` works out the rest: the newest figure, its changes, the lowest and highest month, the average of each year, the months without a figure and the notes. `courseOf(measure)` is the part that `describeCourse()` needs, for a page that shows nothing else of it. `words.ts`, `summary.ts`, `coverage.ts` and `freshness.ts` write it in words, and `breakDown()` in `parts.ts` splits a total. A missing month is never zero.
+- **A second official figure stands beside the first.** `reconciledFigures(site)` in `lib/reconciled.ts` has the months and years that a publisher gives again in a later report. A page that shows such a year names both figures or leads to the table with both.
+- A citation ends with `shownHere(today)` from `src/shared/citation.ts`: this site and the day. With `withAddress` the copy also has the address of the page.
 - `authorityOf(site, name)` in `lib/authorities.ts` gives an authority its full name and the term that explains it. `termsOn(site, page)` in `lib/uses.ts` gives the terms that a page uses, `feesFor(site, term)` the fee tables that name a permit in their title, and `addUp()` in `src/shared/costs.ts` adds amounts, with one sum for each currency.
 - `feePlace({ table, row })` in `lib/fees.ts` is the place of one fee on the page with the official fees: `<SiteLink to="fees" place={feePlace(fee)}>`.
 - Numbers, dates and money are written with `src/shared/format.ts` and `periods.ts`, never with `toFixed()` or `Intl`.
@@ -330,6 +334,7 @@ return {
 - Say what is not known and why: "Not stated" when no source gives it, "not published yet" when it will come. `describeMissing()` in `src/shared/words.ts` has a sentence for each reason.
 - Texts of the records are shown as they are. To shorten one, use `firstSentence()` or `shorten()` from `lib/text.ts`. `paragraphsOf()` parts a long one.
 - The site is no official publication, and no page may sound like one.
+- What people call a thing in everyday speech stands in `lib/everyday-words.ts`, for the site search alone. When a word has another meaning in the industry, as "light" has, `everydayMeanings` there says how the search took it.
 - Titles have at most 65 characters and descriptions 20 to 160. Both are different on every address. `toTitle()` and `toDescription()` cut what is too long.
 
 ## Tests

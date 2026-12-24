@@ -55,8 +55,9 @@ test('every record that relies on a source is listed with it, and links to its p
   for (const kind of kinds)
     for (const record of data[kind] as readonly { id: string }[])
       for (const source of sourcesIn(record)) {
-        const { name, title, term } = record as { name?: string; title?: string; term?: string };
-        expected.add(`${source} ${kind} ${name ?? title ?? term}`);
+        const { shortName, name, title, term } = record as Record<string, string | undefined>;
+        const own = kind === 'series' ? shortName : (name ?? title ?? term);
+        expected.add(`${source} ${kind} ${own}`);
       }
   const listed = new Set<string>();
   for (const { id } of data.sources) {
@@ -99,7 +100,7 @@ test('a state has the map records that lie in it', () => {
 
 test('a link without a text of its own is named after its page or record', () => {
   assert.equal(linkLabel(site, 'map'), 'Map of facilities');
-  assert.equal(linkLabel(site, 'explore/crude'), site.get('series', 'crude').name);
+  assert.equal(linkLabel(site, 'explore/crude'), site.get('series', 'crude').shortName);
   assert.equal(linkLabel(site, 'glossary/mmscf'), site.get('glossary', 'mmscf').term);
   assert.throws(() => linkLabel(site, 'glossary/nope'), RangeError);
   assert.throws(() => linkLabel(site, 'https://publisher.example/'), RangeError);

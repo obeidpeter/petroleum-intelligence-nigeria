@@ -32,6 +32,9 @@ export const strokes: Record<Stroke, { colour?: string; width: number; dash?: st
 };
 /** The line in the middle of a double one. */
 export const hollowWidth = 1.75;
+export const dotRadius = 2.5;
+export const markRadius = 4.5;
+export const markStroke = 2.25;
 
 export interface PathShape {
   kind: 'path';
@@ -39,10 +42,16 @@ export interface PathShape {
   points: readonly Point[];
   line?: LineNumber;
 }
+/** A month whose neighbours have no figure. */
 export interface DotShape {
   kind: 'dot';
   at: Point;
-  radius: number;
+  line: LineNumber;
+}
+/** The mark of a line at its end or at the month that is read. Open for a provisional figure. */
+export interface MarkShape {
+  kind: 'mark';
+  at: Point;
   open: boolean;
   line: LineNumber;
 }
@@ -62,7 +71,7 @@ export interface TextShape {
   anchor?: 'start' | 'middle' | 'end';
   strong?: boolean;
 }
-export type Shape = PathShape | DotShape | BlockShape | TextShape;
+export type Shape = PathShape | DotShape | MarkShape | BlockShape | TextShape;
 
 export const path = (stroke: Stroke, points: readonly Point[], line?: LineNumber): PathShape => ({
   kind: 'path',

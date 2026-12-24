@@ -6,15 +6,15 @@ import { markWords, simplify } from '../../lib/words.ts';
 /** As much as fits into three lines on a wide screen. */
 const most = 240;
 
-/** The first sentences of a text, as many as fit. */
-export function beginning(text: string): string {
+/** The first sentences of a text, as many as fit into this many characters. */
+export function beginning(text: string, room = most): string {
   let shown = '';
   for (const sentence of sentencesOf(text)) {
     const longer = `${shown} ${sentence}`.trim();
-    if (longer.length > most) break;
+    if (longer.length > room) break;
     shown = longer;
   }
-  return shown || shorten(text, most);
+  return shown || shorten(text, room);
 }
 
 /**

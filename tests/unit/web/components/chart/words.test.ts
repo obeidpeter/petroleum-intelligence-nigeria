@@ -139,15 +139,18 @@ test('the file has the exact figure, the status and the source of each month', (
   ]);
 });
 
-test('a citation names every document behind the figures, and no other', () => {
+test('a citation names every document behind the figures and no other, and this site', () => {
   const measure = charted('Oil', [
     ...monthsFrom('2025-01', [1]),
     ...monthsFrom('2025-02', [2], 'b'),
   ]);
-  const citations = citeChart(showMeasures([measure], '2025-01', '2025-02'), sources, 'Oil');
+  const citations = citeChart(showMeasures([measure], '2025-01', '2025-02'), sources, {
+    ...{ title: 'Oil', openedOn: '2026-12-24' },
+  });
   assert.deepEqual(citations, [
     'Publisher a, Document a. Oil, January and February 2025. https://a.example/ (read on 1 August 2025).',
     'Publisher b, Document b. https://b.example/ (read on 1 August 2025).',
+    'As shown by Petroleum Intelligence Nigeria, opened on 24 December 2026.',
   ]);
 });
 

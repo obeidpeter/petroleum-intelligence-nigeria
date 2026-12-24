@@ -10,25 +10,27 @@ const modes = ['value', 'index', 'yoy', 'mom'];
 export default {
   id: 'charts',
   paths: ['/charts'],
-  load({ site, query }) {
+  load({ site, query, today }) {
     const given = (name: string) => {
       const value = query.get(name);
       return value ? { [name]: value } : {};
     };
     const mode = modes.find((name) => name === query.get('mode')) as ChartMode | undefined;
+    const lines = chartProps(site, {
+      ...{ id: 'lines', measures: (query.get('s') ?? 'combined,crude').split(',') },
+      ...given('from'),
+      ...given('to'),
+      ...(mode ? { mode } : {}),
+      ...(query.has('panels') ? { panels: true } : {}),
+    });
+    const parts = partsProps(site, {
+      ...{ id: 'parts', title: 'Where the gas went', total: 'gas' },
+      parts: ['gas-field-use', 'domestic', 'gas-exports', 'gas-flared', 'gas-shrinkage'],
+      ...(query.get('month') ? { month: query.get('month') ?? '' } : {}),
+    });
     return {
-      lines: chartProps(site, {
-        ...{ id: 'lines', measures: (query.get('s') ?? 'combined,crude').split(',') },
-        ...given('from'),
-        ...given('to'),
-        ...(mode ? { mode } : {}),
-        ...(query.has('panels') ? { panels: true } : {}),
-      }),
-      parts: partsProps(site, {
-        ...{ id: 'parts', title: 'Where the gas went', total: 'gas' },
-        parts: ['gas-field-use', 'domestic', 'gas-exports', 'gas-flared', 'gas-shrinkage'],
-        ...(query.get('month') ? { month: query.get('month') ?? '' } : {}),
-      }),
+      lines: { ...lines, openedOn: today },
+      parts: parts && { ...parts, openedOn: today },
     };
   },
   head: () => ({

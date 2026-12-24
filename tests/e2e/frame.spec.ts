@@ -183,6 +183,28 @@ test.describe('live forms', () => {
     await expect(words(page)).toHaveValue('');
   });
 
+  test('the filters are cleared without a new page, and the keyboard goes on from there', async ({
+    page,
+  }) => {
+    await page.goto('/workshop?q=saw&group=machine');
+    await islandsAreReady(page);
+    await page.evaluate(() => Object.assign(window, { isSamePage: true }));
+    const clear = page.getByRole('link', { name: 'Clear the filters' });
+    await clear.press('Enter');
+    await expect(tools(page)).toHaveCount(6);
+    await expect(page).toHaveURL('/workshop');
+    await expect(clear).toHaveCount(0);
+    await expect(words(page)).toHaveValue('');
+    await expect(page.getByLabel('Group')).toHaveValue('');
+    await expect(count(page)).toHaveText('6 of 6 tools');
+    await expect(count(page)).toBeFocused();
+    expect(await page.evaluate(() => 'isSamePage' in window)).toBe(true);
+    // The next choice begins from there.
+    await words(page).fill('lathe');
+    await expect(tools(page)).toHaveText(['Lathe']);
+    await expect(page).toHaveURL('/workshop?q=lathe');
+  });
+
   test('an emptied field leaves nothing in the address', async ({ page }) => {
     await page.goto('/workshop?q=saw');
     await words(page).fill('');
@@ -356,14 +378,24 @@ test.describe('copying', () => {
     expect(await copied()).toBe(page.url());
   });
 
-  test('when the browser refuses, the reader is told what to do', async ({ page }) => {
+  test('when the browser refuses, the reader gets the text to copy', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', { value: undefined });
     });
     await page.goto('/workshop');
     const button = page.getByRole('button', { name: 'Copy the words' });
     await button.click();
-    await expect(status(button)).toContainText('Select the text instead');
+    await expect(status(button)).toContainText('does not let this page copy');
+    // The same text stands in a field with the focus, selected, also when it is asked for twice.
+    const field = page.getByRole('textbox', { name: 'Text to copy' });
+    for (const time of ['first', 'second']) {
+      await test.step(time, async () => {
+        await expect(field).toBeFocused();
+        await expect(field).toHaveValue('Words to copy.');
+        expect(await page.evaluate(() => getSelection()?.toString())).toBe('Words to copy.');
+      });
+      await button.click();
+    }
   });
 });
 

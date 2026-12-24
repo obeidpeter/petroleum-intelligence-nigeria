@@ -26,8 +26,7 @@
   padding-block: 4px;
 }
 /* The lines around the link stay where they are. */
-.states-alone a,
-.states-facilities th > .layer-shape a {
+.states-alone a {
   display: inline-block;
   padding-block: 4px;
   margin-block: -4px;
@@ -48,11 +47,6 @@
   .states-alone a {
     padding-block: 14px;
     margin-block: -14px;
-  }
-  /* What the facility is stands right below. */
-  .states-facilities th > .layer-shape a {
-    padding-block: 21px 4px;
-    margin-block: -21px -4px;
   }
 }
 .states-outline {

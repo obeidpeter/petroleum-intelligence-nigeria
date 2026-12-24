@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { averageOf, yearlyAverages } from '../../../../src/shared/averages.ts';
 import { compareMonths } from '../../../../src/shared/change.ts';
-import { formatChange, formatNumber, formatPercentChange } from '../../../../src/shared/format.ts';
+import {
+  formatChange,
+  formatDate,
+  formatNumber,
+  formatPercentChange,
+  formatQuantity,
+} from '../../../../src/shared/format.ts';
 import {
   addMonths,
   formatPeriod,
@@ -17,6 +23,8 @@ import {
   type ShownMeasure,
 } from '../../../../src/shared/shown.ts';
 import { nameInText } from '../../../../src/shared/words.ts';
+import { reconciledFigures } from '../../../../src/web/lib/reconciled.ts';
+import { makeSite } from '../../../../src/web/lib/site.ts';
 import { openSite, type Page } from '../site.ts';
 
 const site = await openSite();
@@ -304,16 +312,69 @@ test('each year has the average of its own months, and the last row that of all 
 test('the notes of the months shown are there, and no others', async () => {
   const noted = measures.find(({ months }) => months.some(({ note }) => note)) as ShownMeasure;
   const texts = (page: Page) => (page.all('#notes').length ? page.text('#notes') : '');
+  const told = new Set(reconciledFigures(makeSite(site.data)).get(noted.id)?.told);
   const all = texts(await open({ s: noted.id }));
   const month = noted.months.find(({ note }) => note)?.period ?? '';
   const one = texts(await open({ s: noted.id, from: month, to: month }));
   for (const { period, note, revisionNote } of noted.months)
     for (const text of [note, revisionNote]) {
-      if (!text) continue;
+      // A table of the site has both figures of such a month, and one line leads to it.
+      if (!text || (text === note && told.has(period))) continue;
       assert.ok(all.includes(text), text);
       if (period === month) assert.ok(one.includes(text));
     }
   assert.ok(one.length < all.length);
+});
+
+test('a year with a second official figure names it and leads to both sets', async () => {
+  const others = reconciledFigures(makeSite(site.data));
+  assert.ok(others.size > 0);
+  for (const [id, { table, report, years, unit, digits, months, told }] of others) {
+    const [from = '', to = ''] = [[...months.keys()][0], [...months.keys()].at(-1)];
+    const page = await open({ s: id, from, to });
+    const text = page.text('.explore-others');
+    for (const [year, { after }] of years) {
+      assert.ok(text.includes(`${get(id).name}, ${year}.`), text);
+      assert.ok(text.includes(`the ${report} gives ${formatQuantity(after ?? 0, unit, digits)}.`));
+    }
+    assert.deepEqual(new Set(links(page, '.explore-others')), new Set([`/catalogue/${table.id}`]));
+    if (told.length) assert.ok(links(page, '#notes').includes(`/catalogue/${table.id}`));
+  }
+  // Without the year, and for a measure with no other figures, nothing is said.
+  const [first] = [...others.keys()];
+  const later = await open({ s: first ?? '', from: '2026-01' });
+  assert.ok(!later.text('#years').includes('After reconciliation'));
+});
+
+test('a year whose months have notes leads to them', async () => {
+  const others = reconciledFigures(makeSite(site.data));
+  const noted = measures.find(
+    ({ id, months }) => !others.has(id) && months.some(({ note }) => note),
+  ) as ShownMeasure;
+  const page = await open({ s: noted.id });
+  assert.deepEqual(links(page, '.explore-others'), ['#notes']);
+  assert.ok(page.one('#notes'));
+});
+
+test('no list of notes ends with a line for a single one', async () => {
+  for (const { id } of measures) {
+    const page = await open({ s: id });
+    if (page.all('#notes').length) assert.doesNotMatch(page.text('#notes'), /The other 1 /);
+  }
+});
+
+test('the margin names the documents of the months shown, and no others', async () => {
+  const { months } = oil;
+  const last = months.filter(hasFigure).at(-1);
+  assert.ok(last);
+  const page = await open({ s: oil.id, from: last.period, to: last.period });
+  const own = new Set(site.data.sources.map(({ url }) => url));
+  const documents = (of: Page) => links(of, '.explore-about').filter((link) => own.has(link));
+  assert.deepEqual(
+    documents(page),
+    site.data.sources.filter(({ id }) => last.sources.includes(id)).map(({ url }) => url),
+  );
+  assert.ok(documents(await open({ s: oil.id })).length > last.sources.length);
 });
 
 // ---------- Taking away ----------
@@ -328,7 +389,17 @@ test('every series behind the figures can be downloaded whole, and the citation 
   for (const file of files) assert.equal((await site.fetch(file)).status, 200, file);
   const [own] = figures(oil).at(-1)?.sources ?? [];
   const source = site.data.sources.find(({ id }) => id === own);
-  assert.ok(page.text('#explore-citation').includes(source?.publisher ?? '?'));
+  const today = formatDate(site.today);
+  for (const citation of ['#explore-citation', '#years-citation']) {
+    const text = page.text(citation);
+    assert.ok(text.includes(source?.publisher ?? '?'), text);
+    // As the guide says: the publisher first, then this site and the day.
+    assert.ok(
+      text.endsWith(`As shown by Petroleum Intelligence Nigeria, opened on ${today}.`),
+      text,
+    );
+  }
+  assert.match(page.text('#years-citation'), /calculated by Petroleum Intelligence Nigeria/);
 });
 
 // ---------- Without a script ----------

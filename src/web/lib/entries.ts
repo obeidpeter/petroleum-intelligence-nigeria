@@ -17,8 +17,12 @@ import type { RecordOf, Site } from './site.ts';
 export const entriesOf = (site: Site, page: PageName): SearchEntry[] =>
   [pageEntry(site, page), ...records[page](site)].map((entry) => ({
     ...entry,
-    aliases: [...entry.aliases, ...(everydayWords[entry.to] ?? [])],
+    ...(everyday.has(entry.to) ? { everyday: everyday.get(entry.to) } : {}),
   }));
+
+const everyday: ReadonlyMap<string, SearchEntry['everyday']> = new Map(
+  Object.entries(everydayWords).map(([to, words], place) => [to, { words, place }]),
+);
 
 // ---------- Pages ----------
 
@@ -113,16 +117,14 @@ const pageEntry = (site: Site, page: PageName): SearchEntry => ({
 const records: Record<PageName, (site: Site) => SearchEntry[]> = {
   home: () => [],
   explore: (site) =>
-    [...shownMeasures(site).values()].map(
-      ({ id, name, shortName, aliases, description, method }) => ({
-        kind: 'Figure',
-        name,
-        aliases: [shortName, ...aliases],
-        to: `explore/${id}`,
-        text: description,
-        ...(method ? { more: [method] } : {}),
-      }),
-    ),
+    [...shownMeasures(site).values()].map(({ id, name, aliases, description, method }) => ({
+      kind: 'Figure',
+      name,
+      aliases,
+      to: `explore/${id}`,
+      text: description,
+      ...(method ? { more: [method] } : {}),
+    })),
   map: (site) =>
     site.layers.map(({ id, label, singular }) => {
       const own = site.assets.filter(({ layer }) => layer === id);

@@ -1,9 +1,11 @@
 import { lineClass, type LineNumber } from './lines.ts';
+import { markPath } from './marks.ts';
 
-/** A piece of the line of a measure, to stand before its name. */
+/** A piece of the line of a measure with its mark, to stand before its name. */
 export const LineKey = ({ line }: { line: LineNumber }) => (
-  <svg class={`line-key ${lineClass(line)}`} viewBox="0 0 18 10" aria-hidden="true">
-    <path d="M0 5H18" stroke="currentColor" stroke-width="3" />
+  <svg class={`line-key ${lineClass(line)}`} viewBox="0 0 22 12" aria-hidden="true">
+    <path d="M0 6H22" stroke="currentColor" stroke-width="2" />
+    <path d={markPath(line, [11, 6], 4)} fill="currentColor" />
   </svg>
 );
 

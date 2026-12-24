@@ -26,6 +26,8 @@ export interface SearchProps {
 interface Found {
   /** The words after a spelling mistake was corrected. */
   readAs?: string;
+  /** What the word was taken for, when that is not plain. */
+  meaning?: string | undefined;
   /** True when no page has all the words. */
   partly: boolean;
   /** The kind of result that the page is limited to: "Terms". */
@@ -52,6 +54,7 @@ export const SearchPage = ({ q, notices, found }: SearchProps) => (
           Nothing here is spelt “{q}”. These are the results for <b>“{found.readAs}”</b>.
         </p>
       )}
+      {found?.meaning && <p>{found.meaning}</p>}
     </PageTop>
     {found ? <Findings q={q} {...found} /> : <Start />}
   </>

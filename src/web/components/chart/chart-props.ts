@@ -1,5 +1,6 @@
 // Makes the props of the charts from the records. It runs in the worker, in load() of a page.
 import { latestPeriod } from '../../../shared/freshness.ts';
+import { withoutNoise } from '../../../shared/measures.ts';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { shownMeasures, type ShownMeasure } from '../../../shared/shown.ts';
 import { citedSource } from '../../lib/cites.ts';
@@ -48,8 +49,11 @@ export interface ChartWish {
   explore?: boolean;
 }
 
-/** The props of the island "chart/chart" for these measures. */
-export function chartProps(site: Site, wish: ChartWish): ChartIslandProps {
+/** Without the day, because a page keeps what is the same on every day. load() adds it. */
+type Undated<Props> = Omit<Props, 'openedOn'>;
+
+/** The props of the island "chart/chart" for these measures, but for `openedOn`. */
+export function chartProps(site: Site, wish: ChartWish): Undated<ChartIslandProps> {
   const { id, title, sentence, mode = 'value', panels, withoutLine = [], compared, explore } = wish;
   const all = toChartMeasures(wish.measures.map((name) => measureOf(site, name)));
   const known = monthsWithFigures(all);
@@ -85,39 +89,56 @@ export function sourceForChart(site: Site, id: string): ChartSource {
 }
 
 /**
- * The parts of a total in the newest month in which the total has a figure, or in the given one. In
- * the unit of the publisher, so that what its rounding leaves over can be seen. A part without a
- * figure says so. Undefined when there is no such month.
+ * The parts of a total in the newest month in which the total has a figure, or in the given one, in
+ * the unit of every other page. The figures of the publisher stand below them, and what its rounding
+ * leaves over comes from those. A part without a figure says so. Undefined when there is no such
+ * month.
  */
 export function partsProps(
   site: Site,
   wish: { id: string; title: string; total: string; parts: readonly string[]; month?: string },
-): (BarsIslandProps & { month: string }) | undefined {
+): (Undated<BarsIslandProps> & { month: string }) | undefined {
   const total = measureOf(site, wish.total);
   const newest = latestPeriod(total.months);
   const month = wish.month ?? newest;
-  const monthOf = ({ months }: ShownMeasure) => {
-    const own = months.find(({ period }) => period === month);
-    return own && { ...own, value: own.published ?? own.value };
-  };
+  const monthOf = ({ months }: ShownMeasure) => months.find(({ period }) => period === month);
+  const printedOf = (own: ReturnType<typeof monthOf>) => own?.published ?? own?.value ?? 0;
   const whole = monthOf(total);
   if (!month || !whole || whole.value === null) return undefined;
   const measures = wish.parts.map((name) => measureOf(site, name));
   const parts = measures.map(monthOf);
-  const { unit, digits } = total.published ?? total;
-  const rest = restOf(
-    parts.map((part) => part?.value ?? 0),
-    whole.value,
-    digits,
-  );
+  const { unit, digits, published } = total;
+  const rest = restOf(parts.map(printedOf), printedOf(whole), (published ?? total).digits);
+  const asPrinted = (own: ReturnType<typeof monthOf>) =>
+    published && own?.published !== undefined ? { printed: own.published } : {};
+  /** A small part can have a unit of its own on other pages. Here all bars have that of the total. */
+  const inUnitOfTotal = (measure: ShownMeasure, own: ReturnType<typeof monthOf>) =>
+    measure.unit === unit || !own?.published || !whole.value
+      ? (own?.value ?? null)
+      : withoutNoise((own.published / printedOf(whole)) * whole.value);
   const data: BarsData = {
     ...{ title: `${wish.title}, ${formatPeriod(month)}`, of: 'Part', unit, digits },
-    bars: measures.map(({ id, name }, index) => {
-      const { value = null, status = 'missing' } = parts[index] ?? {};
-      return { name, value, status, line: lineOf(id) };
+    ...(published ? { printed: published } : {}),
+    bars: measures.map((measure, index) => {
+      const { status = 'missing' } = parts[index] ?? {};
+      return {
+        ...{ name: measure.name, value: inUnitOfTotal(measure, parts[index]), status },
+        ...{ line: lineOf(measure.id), ...asPrinted(parts[index]) },
+      };
     }),
-    total: { name: total.name, value: whole.value, status: whole.status },
-    ...(rest ? { rest } : {}),
+    total: { name: total.name, value: whole.value, status: whole.status, ...asPrinted(whole) },
+    ...(rest
+      ? {
+          rest: published
+            ? {
+                name: rest.name,
+                // "+ 0" turns a rounded −0 into 0.
+                value: Number(((rest.value / printedOf(whole)) * whole.value).toFixed(digits)) + 0,
+                printed: rest.value,
+              }
+            : rest,
+        }
+      : {}),
   };
   const sources = [whole, ...parts].flatMap((part) => part?.sources ?? []);
   return { ...barsProps(site, { id: wish.id, data, sources }), month };
@@ -137,6 +158,6 @@ export function barsProps(
     /** The ids of the sources of the figures. */
     sources: readonly string[];
   },
-): BarsIslandProps {
+): Undated<BarsIslandProps> {
   return { id, data, sources: [...new Set(sources)].map((source) => sourceForChart(site, source)) };
 }

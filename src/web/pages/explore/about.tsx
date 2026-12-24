@@ -5,7 +5,7 @@ import { describeFreshness, freshnessOf, longestAgo } from '../../../shared/fres
 import { formatList } from '../../../shared/format.ts';
 import { periodRange } from '../../../shared/periods.ts';
 import { hasFigure, type ShownMeasure } from '../../../shared/shown.ts';
-import { nameInText, upperFirst } from '../../../shared/words.ts';
+import { explainPrinted, nameInText, upperFirst } from '../../../shared/words.ts';
 import type { ChartSource } from '../../components/chart/citing.ts';
 import { Facts } from '../../components/facts/facts.tsx';
 import { Fold } from '../../components/fold/fold.tsx';
@@ -31,7 +31,13 @@ export const AboutMeasures = ({ measures, lines, range, today, sources, terms }:
   <div class="explore-about">
     {measures.map((measure, index) => {
       const { id, name, description, method, months, formula } = measure;
-      const behind = sources.filter((source) => measure.sources.includes(source.id));
+      const shown = months.filter(
+        (month) => hasFigure(month) && month.period >= range.from && month.period <= range.to,
+      );
+      // The documents of these months, and not of others. A year of a table is one of them.
+      const used = shown.length ? shown.flatMap((month) => month.sources) : measure.sources;
+      const behind = sources.filter(({ id: source }) => used.includes(source));
+      const printed = explainPrinted(measure);
       return (
         <div key={id}>
           <h3>
@@ -41,6 +47,7 @@ export const AboutMeasures = ({ measures, lines, range, today, sources, terms }:
             </SiteLink>
           </h3>
           <p>{description}</p>
+          {printed && <p>{printed}</p>}
           <p>{describeCoverage(months, today, periodRange(range.from, range.to))}</p>
           <NewestMonth measure={measure} today={today} sources={sources} />
           <p>

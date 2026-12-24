@@ -1,6 +1,6 @@
 // Bars for parts of a total, such as where the gas of a month went, and for counts of years.
 import { statusWords } from '../../../shared/coverage.ts';
-import { formatNumber, formatShare } from '../../../shared/format.ts';
+import { formatNumber, formatQuantity, formatShare } from '../../../shared/format.ts';
 import { withoutNoise, type MonthStatus } from '../../../shared/measures.ts';
 import type { LineNumber } from '../line-key/lines.ts';
 import { citeAll, type ChartSource } from './citing.ts';
@@ -15,6 +15,8 @@ export interface Bar {
   status?: MonthStatus;
   /** What else a reader has to know about it: "January to November". */
   note?: string;
+  /** The figure in the unit that the publisher prints. See `printed` of the data. */
+  printed?: number;
   /** The line of the measure, so that it has the same colour as in the charts. */
   line?: LineNumber;
 }
@@ -27,11 +29,13 @@ export interface BarsData {
   /** "Bscf/d", or what is counted: "licences". */
   unit: string;
   digits: number;
+  /** The unit of the publisher when the bars have another one. Its figures stand below in small type. */
+  printed?: { unit: string; digits: number };
   bars: readonly Bar[];
   /** What the bars are parts of. Then each has a share, and what is left over is said. */
-  total?: { name: string; value: number; status?: MonthStatus };
-  /** What the parts leave over or have too much. See partsOf(). */
-  rest?: { name: string; value: number };
+  total?: Pick<Bar, 'name' | 'status' | 'printed'> & { value: number };
+  /** What the parts leave over or have too much. See restOf(). */
+  rest?: Pick<Bar, 'name' | 'printed'> & { value: number };
 }
 
 /** The bars with everything a table, an image and a file say about them. */
@@ -40,6 +44,8 @@ export interface ShownBar extends Bar {
   length: number;
   /** The number, or why there is none. */
   figure: string;
+  /** "68,482.84 MMSCF": the figure of the publisher, when it has another unit. */
+  below?: string;
   /** Of the total, when there is one. */
   share?: string;
   /** Every word that belongs to it: the note, and the status unless noteOnStatus() says it. */
@@ -64,7 +70,7 @@ export function noteOnStatus(data: BarsData): string | undefined {
 }
 
 export function showBars(data: BarsData): ShownBar[] {
-  const { bars, digits, total, rest } = data;
+  const { bars, digits, printed, total, rest } = data;
   const common = commonStatus(data);
   const longest = Math.max(0, ...bars.map(({ value }) => value ?? 0));
   const show = (bar: Bar, kind: ShownBar['kind']): ShownBar => {
@@ -75,6 +81,9 @@ export function showBars(data: BarsData): ShownBar[] {
       words: [note, isPlain ? '' : statusWords[status]].filter(Boolean).join(', '),
       length: kind === 'bar' && value && longest ? value / longest : 0,
       figure: value === null ? statusWords[status] : formatNumber(value, digits),
+      ...(printed && bar.printed !== undefined
+        ? { below: formatQuantity(bar.printed, printed.unit, printed.digits) }
+        : {}),
       ...(total?.value && value !== null
         ? { share: formatShare((value / total.value) * 100) }
         : {}),
@@ -153,14 +162,19 @@ export function planBars(
 
 /** The bars as rows of a file. */
 export function toBarRows(data: BarsData, sources: readonly ChartSource[]): unknown[][] {
-  const { of, unit, total } = data;
+  const { of, unit, printed, total } = data;
   const source = citeAll(sources).join(' ');
   return [
-    [of, unit, ...(total ? ['Share, %'] : []), 'Status', 'Note', 'Source'],
+    [
+      ...[of, unit, ...(printed ? [printed.unit] : []), ...(total ? ['Share, %'] : [])],
+      ...['Status', 'Note', 'Source'],
+    ],
     ...showBars(data).map(
-      ({ name, value, status = value === null ? 'missing' : 'reported', note, kind }) => [
+      ({ name, value, status = value === null ? 'missing' : 'reported', note, kind, ...bar }) => [
         name,
-        value,
+        // Two more digits than the page shows. The figure of the publisher stands beside it.
+        value === null || !printed ? value : Number(value.toFixed(data.digits + 2)),
+        ...(printed ? [bar.printed ?? null] : []),
         ...(total
           ? [value === null ? null : Number(((value / total.value) * 100).toFixed(2))]
           : []),

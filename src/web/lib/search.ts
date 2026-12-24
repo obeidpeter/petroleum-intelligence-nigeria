@@ -33,7 +33,7 @@ interface Prepared {
   entry: SearchEntry;
   /** Its place in the list of entries. */
   place: number;
-  /** The name and then the other names, each also without its spaces. */
+  /** The name, the other names and the everyday words, each also without its spaces. */
   names: readonly { text: string; tight: string }[];
   /** The words of all names, with a space before and after each. */
   inNames: string;
@@ -69,6 +69,8 @@ const most = { letters: 100, words: 12 };
 const ranks = {
   sameName: 0,
   sameAlias: 1,
+  /** And a little more for each place further down in the list of these words. */
+  sameEveryday: 1.2,
   /** A document with this name. The subject of the document comes before it. */
   sameDocument: 1.5,
   nameBegins: 2,
@@ -213,7 +215,7 @@ function namesOf(items: readonly Prepared[]): ReadonlyMap<string, string> {
   };
   for (const item of items) keep(item.names[0]?.text, item.entry.name);
   for (const { entry, names: own } of items)
-    entry.aliases.forEach((alias, at) => keep(own[at + 1]?.text, alias));
+    listNames(entry).forEach((written, at) => keep(own[at]?.text, written));
   return names;
 }
 
@@ -244,8 +246,14 @@ function look(phrase: string, index: Index) {
 const readWords = (words: string): string =>
   simplify(firstCharacters(words, most.letters)).split(' ').slice(0, most.words).join(' ');
 
+/** Everything that an entry is called. */
+export const listNames = ({ name, aliases, everyday }: SearchEntry): string[] => [
+  ...[name, ...aliases],
+  ...(everyday?.words ?? []),
+];
+
 function prepare(entry: SearchEntry, place: number): Prepared {
-  const names = [entry.name, ...entry.aliases].map((name) => {
+  const names = listNames(entry).map((name) => {
     const text = simplify(name);
     return { text, tight: text.replaceAll(' ', '') };
   });
@@ -305,6 +313,8 @@ function rankOf(
     if (entry.kind === 'Source') return ranks.sameDocument;
     // Several amounts have the name of one permit, so the name does not say which is meant.
     if (entry.kind === 'Fee') return ranks.nameBegins;
+    const { aliases, everyday } = entry;
+    if (everyday && same > aliases.length) return ranks.sameEveryday + everyday.place / 1000;
     return same ? ranks.sameAlias : ranks.sameName;
   }
   // A single letter is the start of a name, and no word of a text.

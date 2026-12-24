@@ -10,7 +10,7 @@ import { spellOutUnit } from '../../../shared/units.ts';
 import {
   amountInWords,
   describeChange,
-  explainUnit,
+  explainUnits,
   nameInText,
   upperFirst,
 } from '../../../shared/words.ts';
@@ -169,13 +169,7 @@ export function newestFigures(site: Site, today: string): NewestFigures {
         .map(({ period, value, status }) => ({ period, value, status })),
       source: sourceOf(site, measure, newest.get(measure.id)),
     })),
-    units: [
-      ...new Set(
-        measures
-          .filter(({ unit }) => unit !== explained)
-          .flatMap((measure) => explainUnit(measure) ?? []),
-      ),
-    ],
+    units: explainUnits(measures.filter(({ unit }) => unit !== explained)),
     gaps: gapsIn(measures, from, today),
     ...(typeof share === 'number' ? { flaredShare: formatShare(share) } : {}),
   };

@@ -82,9 +82,9 @@ export const derivedMeasures = (site: Site): DerivedMeasure[] =>
   );
 
 function listSeries(site: Site, series: RecordOf<'series'>): ListedDataset {
-  const { id, name } = series;
+  const { id, shortName } = series;
   const { sources } = originOfSeries(site, series);
-  const about = { id, name, ...originFor(site, series.source, sources) };
+  const about = { id, name: shortName, ...originFor(site, series.source, sources) };
   if (isLinkOnly(site, sources)) return { ...about, ...withoutFigures(site, series.source) };
   return { ...about, ...figuresOf(site, id), files: filesOf('series', id) };
 }

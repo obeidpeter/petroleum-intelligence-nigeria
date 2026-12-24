@@ -6,11 +6,13 @@ import { explorerParameters } from '../../../../src/web/pages/explore/parameters
 import {
   compare,
   monthToCompare,
+  findChoices,
   monthToRead,
   newestMonths,
   notesOn,
   rangeOf,
   wholeRange,
+  yearsBetween,
 } from '../../../../src/web/pages/explore/view.ts';
 import { makeShown } from '../../../fixtures/shown.ts';
 
@@ -132,6 +134,36 @@ test('a note is there once for all months that have it, the newest first', () =>
     { measure: 'Noted', periods: ['2025-01', '2025-02'], text: same },
     { measure: 'Noted', periods: ['2025-02'], text: 'First published as 3.' },
   ]);
+  // A table on record can say what the notes of some months say.
+  const table = { id: 'both', title: 'Both sets' };
+  const others = { [measure.id]: { table, report: 'report', years: [], told: ['2025-01'] } };
+  assert.deepEqual(notesOn([measure], ['2025-01', '2025-02'], others), [
+    { measure: 'Noted', periods: ['2025-02'], text: same },
+    { measure: 'Noted', periods: ['2025-02'], text: 'First published as 3.' },
+    {
+      ...{ measure: 'Noted', periods: ['2025-01'], table },
+      text: 'After reconciliation, the report gives other figures.',
+    },
+  ]);
+});
+
+test('a measure is found by every word of its name, its meaning or another name for it', () => {
+  const choice = (name: string, words: string) => ({
+    ...{ id: name, name, shortName: name, group: 'Fuel supply', words, about: 'A day’s average.' },
+    ...{ unit: 'kt/d', first: '2025-01', last: '2025-12', terms: [] },
+  });
+  const choices = [choice('Cooking gas supply', 'LPG'), choice('Petrol stock', 'PMS days')];
+  const found = (words: string) => findChoices(choices, words).map(({ name }) => name);
+  assert.equal(found(' ').length, 2);
+  assert.deepEqual(found('lpg'), ['Cooking gas supply']);
+  assert.deepEqual(found('stocks pet'), ['Petrol stock']);
+  assert.deepEqual(found('trol'), []);
+  assert.deepEqual(found('gas pms'), []);
+});
+
+test('the years are those with one of the months', () => {
+  assert.deepEqual(yearsBetween('2024-12', '2026-01'), [2024, 2025, 2026]);
+  assert.deepEqual(yearsBetween('2025-03', '2025-03'), [2025]);
 });
 
 // ---------- The address ----------

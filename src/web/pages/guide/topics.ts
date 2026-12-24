@@ -30,6 +30,8 @@ interface Guide {
   intro: string;
   /** Where a topic stands, in the path above its title. `position` is "2 of 7". */
   place: (position: string) => string;
+  /** What the browser tab and a search engine say after the title of a topic, if it fits. */
+  endings: readonly string[];
   /** What decides in the end. Left out for a guide that explains no law. */
   law?: string;
   groups: readonly TopicGroup[];
@@ -45,6 +47,7 @@ export const guides: Readonly<Record<GuideName, Guide>> = {
     title: 'The Act, topic by topic',
     intro: 'Each topic explains one subject of the Act and names its sections.',
     place: (position) => `Topic ${position}`,
+    endings: [': the Petroleum Industry Act', ': guide'],
     law: 'The Act and the gazette are the law.',
     groups: [
       {
@@ -135,6 +138,7 @@ export const guides: Readonly<Record<GuideName, Guide>> = {
     title: 'The licensing round',
     intro: 'How NUPRC offers blocks, who can bid, and what it costs.',
     place: (position) => `Licensing round, ${position}`,
+    endings: [': oil licensing round in Nigeria', ': licensing round'],
     law: 'The guidelines of the round and the Act decide.',
     groups: [
       {
@@ -159,6 +163,7 @@ export const guides: Readonly<Record<GuideName, Guide>> = {
     title: 'How figures are read',
     intro: 'Where each figure on this site comes from, how it is worked out, and its limits.',
     place: (position) => `How figures are read, ${position}`,
+    endings: [': method and limits'],
     groups: [
       {
         id: 'reading-figures',

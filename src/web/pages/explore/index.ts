@@ -1,4 +1,4 @@
-import { formatList } from '../../../shared/format.ts';
+import { formatList, formatQuantity } from '../../../shared/format.ts';
 import { oncePer } from '../../../shared/once.ts';
 import { packMeasure } from '../../../shared/packed.ts';
 import { comparePeriods, formatPeriod, monthsBetween } from '../../../shared/periods.ts';
@@ -7,12 +7,13 @@ import { sourceForChart } from '../../components/chart/chart-props.ts';
 import { entriesOf } from '../../lib/entries.ts';
 import type { PageModule } from '../../lib/page.ts';
 import { readQuery, type QueryNotice } from '../../lib/query.ts';
+import { reconciledFigures } from '../../lib/reconciled.ts';
 import type { Site } from '../../lib/site.ts';
 import { toDescription } from '../../lib/text.ts';
 import { choicesOf } from './choices.ts';
 import { ExplorePage, type ExploreProps } from './explore.tsx';
 import { explorerParameters, mostMeasures, type ExplorerValues, type Span } from './parameters.ts';
-import { pageTitleOf, rangeOf, type Range } from './view.ts';
+import { pageTitleOf, rangeOf, type AllOthers, type Range } from './view.ts';
 
 /** The first and the newest month of all measures. */
 const spanOf = oncePer((site: Site): Span => {
@@ -36,6 +37,21 @@ const sourcesOf = oncePer((site: Site) => {
 });
 
 const packed = oncePer(packMeasure);
+
+/** The other official figures of every measure that has them, because a reader can add one. */
+const othersOf = oncePer((site: Site): AllOthers =>
+  Object.fromEntries(
+    [...reconciledFigures(site)].map(([id, { table, report, unit, digits, years, told }]) => [
+      id,
+      {
+        ...{ table, report, told },
+        years: [...years].flatMap(([year, { after }]) =>
+          after === null ? [] : [{ year, figure: formatQuantity(after, unit, digits) }],
+        ),
+      },
+    ]),
+  ),
+);
 
 /** A month to compare has to be one of the months shown. */
 function monthNotice({ month }: ExplorerValues, range: Range | undefined): QueryNotice[] {
@@ -96,6 +112,7 @@ export default {
         ...{ values, today, span, choices },
         measures: measures.map(packed),
         sources: sourcesOf(site),
+        others: othersOf(site),
         sizes: Object.fromEntries(
           choices.flatMap(({ id, from }) =>
             from ? [] : [[id, fileSize(`/data/v1/series/${id}.csv`)]],

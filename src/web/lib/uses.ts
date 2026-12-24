@@ -69,8 +69,8 @@ const passagesOf = oncePer((site: Site): readonly Passage[] => {
     ]);
   for (const { id, title, text, rule, appliesTo } of site.calendar)
     add('calendar', title, `calendar/${id}`, [title, text, rule, appliesTo]);
-  for (const { id, name, description, method } of site.series)
-    add('series', name, `catalogue/${id}`, [name, description, method]);
+  for (const { id, name, shortName, description, method } of site.series)
+    add('series', shortName, `catalogue/${id}`, [name, description, method]);
   for (const { id, title, description, method, notes, columns } of site.tables)
     add('tables', title, `catalogue/${id}`, [
       title,

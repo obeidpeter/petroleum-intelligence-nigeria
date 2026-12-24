@@ -1,4 +1,5 @@
 // What the pages of a series and of a table have in common.
+import { shownHere } from '../../../shared/citation.ts';
 import type { Origin } from '../../../shared/origins.ts';
 import { citeAll } from '../../components/chart/citing.ts';
 import { sourceForChart } from '../../components/chart/chart-props.ts';
@@ -7,6 +8,7 @@ import type { TextPart } from '../../components/linked-text/linked-text.tsx';
 import type { PublisherFile } from '../../components/publisher-files/publisher-files.tsx';
 import { rulesOf } from '../../components/terms/rules.ts';
 import type { SourceRule } from '../../components/terms/terms.tsx';
+import type { PageRequest } from '../../lib/page.ts';
 import type { Site } from '../../lib/site.ts';
 import { linkTerms } from '../../lib/term-links.ts';
 import { firstSentence } from '../../lib/text.ts';
@@ -27,7 +29,7 @@ export interface DatasetText {
   group: string;
   /** What is counted, in a sentence. */
   lede: string;
-  /** The rest of the description, then the method. */
+  /** The description from its beginning when it is longer than the lede, then the method. */
   method: TextPart[][];
   methods: Method[];
   sources: NamedSources;
@@ -58,12 +60,13 @@ export function textOf(
 ): DatasetText {
   const { id, group, description, method, source } = dataset;
   const lede = firstSentence(description);
-  const rest = description.slice(lede.length).trim();
+  // The whole of it, because the middle of a text says little to a reader who came to this heading.
+  const isLonger = description.length > lede.length;
   return {
     ...{ id, ...names, group, lede },
     method: linkTerms(
       site,
-      [rest, method ?? ''].filter((text) => text),
+      [isLonger ? description : '', method ?? ''].filter((text) => text),
     ),
     methods: methodsOf(site, dataset),
     sources: nameSources(site, source, sources),
@@ -88,16 +91,20 @@ export function nameSources(site: Site, main: string, ids: readonly string[]): N
 export const nameUses = (rules: readonly SourceRule[]): string =>
   [...new Set(rules.map(({ use }) => use))].join('; ');
 
-/** A citation of every document, with what is cited in the first one, and what each of them gives. */
+/**
+ * A citation of every document, with what is cited in the first one and what each of them gives, and
+ * of this site.
+ */
 export const citationOf = (
-  site: Site,
+  { site, today }: Pick<PageRequest, 'site' | 'today'>,
   { sources }: Origin,
   statement: string,
   given: ReadonlyMap<string, string> = new Map(),
 ): string =>
-  [...new Set(sources)]
-    .flatMap((source, index) => {
+  [
+    ...[...new Set(sources)].flatMap((source, index) => {
       const statements = [index === 0 ? statement : '', given.get(source) ?? ''].filter(Boolean);
       return citeAll([sourceForChart(site, source)], statements.join('. '));
-    })
-    .join(' ');
+    }),
+    shownHere(today),
+  ].join(' ');

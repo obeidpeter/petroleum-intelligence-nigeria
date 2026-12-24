@@ -32,6 +32,7 @@ const items: DatedItem[] = [
     when: { date: '2027-01-31', lastSafeDay: '2027-01-30' },
     title: 'A date that has to be met before the day itself',
     who: 'Licensees, lessees, gas producers and flare gas permit holders',
+    late: 'The report for the month before was due on 30 December 2026.',
     note: 'What has to be done, in one or two sentences. The text is as wide as any other text, so that a long one can be read with ease on a wide screen as well.',
     rule: 'Before the last day of each month',
     kind: 'Report or return',

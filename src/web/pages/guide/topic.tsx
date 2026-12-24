@@ -61,6 +61,8 @@ export interface TopicProps {
   place: string;
   /** What decides in the end. Left out for the pages on how figures are read. */
   law: string | undefined;
+  /** What the browser tab says after the title. */
+  endings: readonly string[];
   decides: readonly { label: string; to?: string }[];
   reviewedOn: string;
   paragraphs: CitedParagraph[];

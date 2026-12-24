@@ -69,10 +69,7 @@ test('a zone leaves only its own states, and nothing found leads on', async () =
   const own = states.filter((state) => state.zone === zone);
   const page = await site.open(`/states?zone=${zone}`);
   assert.deepEqual(linked(page, '#states', 'states').sort(), own.map(({ id }) => id).sort());
-  assert.equal(
-    page.text('.live-form [role="status"]').replace(/ states?$/, ''),
-    `${own.length} of ${states.length}`,
-  );
+  assert.equal(page.text('.live-form [role="status"]'), `${own.length} of ${states.length} states`);
   const other = states.find((state) => state.zone !== zone);
   assert.ok(other);
   const elsewhere = await site.open(`/states?q=${encodeURIComponent(other.name)}&zone=${zone}`);

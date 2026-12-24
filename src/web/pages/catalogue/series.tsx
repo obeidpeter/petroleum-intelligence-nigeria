@@ -11,9 +11,9 @@ import { MonthsLegend, MonthsStrip } from '../../components/months/months.tsx';
 import { PageTop } from '../../components/page-top/page-top.tsx';
 import { Section } from '../../components/section/section.tsx';
 import { StatusSummary } from '../../components/status/status.tsx';
-import { Table } from '../../components/table/table.tsx';
+import { Table, type Column } from '../../components/table/table.tsx';
 import { YearScale } from '../../components/year-scale/year-scale.tsx';
-import type { NoteRow, SeriesProps } from './load-series.ts';
+import type { NoteRow, ReconciledProps, ReconciledRow, SeriesProps } from './load-series.ts';
 import { nameUses } from './dataset.ts';
 import { FilesOfPublisher, Method, SourceLinks, TermsAndCitation } from './parts.tsx';
 import { describeSum, type CheckedSum } from './sums.ts';
@@ -78,6 +78,7 @@ export const SeriesPage = (props: SeriesProps) => {
         {workedOut && <WorkedOut {...workedOut} />}
       </Method>
       <Months {...props} />
+      {props.reconciled && <AfterReconciliation {...props.reconciled} />}
       {notes.length > 0 && (
         <Section id="notes" title="Notes on single months">
           <NoteTable
@@ -145,6 +146,48 @@ const WorkedOut = ({ kind, from, other }: NonNullable<SeriesProps['workedOut']>)
       {kind === 'share' && ', in percent'}. The files have both of these figures beside the result.
       A month is only as final as the less final of the two.
     </p>
+  );
+};
+
+/** Both official figures of each month in one table, in place of a note for every month. */
+const AfterReconciliation = ({ table, report, span, unit, names, rows }: ReconciledProps) => {
+  const [name = '', beside] = names;
+  const column = (head: string, set: 'here' | 'after'): Column<ReconciledRow> => ({
+    head,
+    number: true,
+    cell: ({ pairs }) => pairs[0]?.[set],
+    // The small line has the other measure, so a phone needs no more than three columns.
+    below: ({ pairs }) => beside && `${beside} ${pairs[1]?.[set] ?? 'without a figure'}`,
+    absent: 'No figure',
+  });
+  const total = rows.find(({ isYear }) => isYear);
+  return (
+    <Section
+      id="reconciled"
+      title="The same months after reconciliation"
+      intro={
+        <>
+          The {report} gives other figures for {span}. The charts, averages and files of this site
+          keep those of the monthly table. All figures here are in {unit}. Both sets with all of
+          their parts: <SiteLink to={`catalogue/${table.id}`}>{table.title}</SiteLink>.
+        </>
+      }
+    >
+      <div class="catalogue-reconciled">
+        <Table
+          caption={`${name} before and after reconciliation, ${unit}`}
+          tight
+          columns={[
+            { head: 'Month', oneLine: true, cell: ({ when }) => when },
+            column('Monthly table', 'here'),
+            column('After reconciliation', 'after'),
+          ]}
+          rows={rows.filter((row) => row !== total)}
+          rowId={({ when }) => when}
+          {...(total ? { sum: total } : {})}
+        />
+      </div>
+    </Section>
   );
 };
 

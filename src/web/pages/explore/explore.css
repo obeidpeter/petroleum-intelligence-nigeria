@@ -45,6 +45,23 @@
 }
 .explore-groups fieldset {
   padding-bottom: var(--s4);
+  /* A group that went on in the next column would have no name there. */
+  break-inside: avoid;
+}
+.explore-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s2) var(--s4);
+  padding-bottom: var(--s4);
+}
+.explore-find .field {
+  flex: 0 1 18rem;
+}
+.explore-find [role='status'] {
+  padding-bottom: 8px;
+  font-size: var(--t-note);
+  color: var(--ink-2);
 }
 .explore-groups legend {
   padding-bottom: 4px;
@@ -83,14 +100,25 @@
 }
 
 /* ---------- how the figures are shown ---------- */
-.explore-ways-button {
+.explore-fold-button {
   display: none;
+}
+/* The months stand beside the measures as if nothing were around them. */
+.explore-choose .explore-fold,
+.explore-choose .explore-fold-fields {
+  display: contents;
 }
 .explore .message-waiting + [role='alert'] {
   margin-top: var(--s3);
 }
-.explore-chart {
-  margin-top: var(--s4);
+.explore-chart + .comparison {
+  margin-top: var(--s5);
+}
+.explore-others {
+  display: grid;
+  gap: var(--s2);
+  max-width: var(--measure);
+  margin-block: var(--s4);
 }
 .explore-newest {
   margin-top: var(--s3);
@@ -181,12 +209,50 @@
   }
 }
 
+@media (min-width: 80em) {
+  .explore-groups {
+    columns: 4;
+  }
+}
+/* On a small screen the chart has to come soon, so what stands above it is closer together. */
+@media (max-width: 79.999em) {
+  .explore-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .explore-chosen {
+    margin-top: 0;
+  }
+  .explore .filter-bar {
+    padding-block: var(--s3);
+  }
+  .explore .sec-head {
+    margin-bottom: 0;
+  }
+}
 @media (max-width: 62.499em) {
+  .explore-choose .filter-bar-wide {
+    flex-basis: 100%;
+  }
   .explore-groups {
     columns: 2;
   }
 }
 @media (max-width: 44.999em) {
+  /* The button stands beside the last measure, with a word less. */
+  .explore-chosen .chips {
+    display: contents;
+  }
+  .explore-picker-what {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   /* The line above the table says it already. */
   html[data-script] .explore .comparison caption {
     position: absolute;
@@ -217,7 +283,17 @@
     flex: 1 0 100%;
   }
   /* The options fold into one line that says what is chosen. Without a script they all stand there. */
-  .explore-ways-button {
+  .explore-choose .explore-fold {
+    display: block;
+    flex: 1 0 100%;
+  }
+  .explore-choose .explore-fold-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3) var(--s4);
+    padding-block: var(--s3);
+  }
+  .explore-fold-button {
     display: flex;
     align-items: center;
     width: 100%;
@@ -226,7 +302,7 @@
     border-bottom: 1px solid var(--rule);
     font-weight: 600;
   }
-  .explore-ways-button::before {
+  .explore-fold-button::before {
     content: '';
     flex: none;
     width: 7px;
@@ -236,18 +312,18 @@
     border-width: 0 2px 2px 0;
     transform: rotate(-45deg);
   }
-  .explore-ways-open > .explore-ways-button::before {
+  .explore-fold-open > .explore-fold-button::before {
     transform: rotate(45deg);
   }
-  html:not([data-script]) .explore-ways-button,
-  [data-failed] .explore-ways-button {
+  html:not([data-script]) .explore-fold-button,
+  [data-failed] .explore-fold-button {
     display: none;
   }
   html[data-script]
     :not([data-failed])
     > .explore
-    .explore-ways:not(.explore-ways-open)
-    > .explore-ways-fields {
+    .explore-fold:not(.explore-fold-open)
+    > .explore-fold-fields {
     display: none;
   }
 }
@@ -264,7 +340,7 @@
 /* The title, the months and the table say on paper what was chosen. */
 @media print {
   .explore-choose,
-  .explore-ways {
+  .explore .explore-fold {
     display: none;
   }
 }

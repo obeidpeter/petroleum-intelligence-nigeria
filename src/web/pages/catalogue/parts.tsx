@@ -80,7 +80,7 @@ export const TermsAndCitation = ({
   <Section id="terms" title={citation ? 'Terms and citation' : 'Terms'}>
     <div class="flow">
       <Terms rules={rules} />
-      {citation && <Citation id="dataset-citation" text={citation} />}
+      {citation && <Citation id="dataset-citation" text={citation} withAddress />}
     </div>
   </Section>
 );

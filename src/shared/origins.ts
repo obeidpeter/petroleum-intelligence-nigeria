@@ -1,12 +1,14 @@
 // Where the figures of a series or a table are from: its sources, and the files of the publishers
 // that were read. The pages and the published files both take it from here, so they name the same.
 import { seriesBehind } from './measures.ts';
+import { formatPeriod } from './periods.ts';
 import { shownMeasures } from './shown.ts';
 import type { DeepReadonly, Entity, SiteData } from './types.ts';
 
 type Release = DeepReadonly<Entity.Release>;
 type Series = DeepReadonly<Entity.Series>;
-type Table = DeepReadonly<Entity.Table>;
+type Table = Omit<DeepReadonly<Entity.Table>, 'id'>;
+type Column = Table['columns'][number];
 type Records = DeepReadonly<Pick<SiteData, 'releases' | 'series'>>;
 
 export interface Origin {
@@ -58,20 +60,31 @@ const joinOrigins = (all: readonly Origin[]): Origin => ({
  * The same for a table. The series that its columns repeat come first, for the months it shows, and
  * the files of single columns last.
  */
-export function originOfTable(
-  data: Records,
-  { source, release, rowReleases = [], columns, rows }: Omit<Table, 'id'>,
-): Origin {
-  const months = new Set(rows.map(([name]) => name));
-  const beside = columns.flatMap(({ series: id }) => {
-    const series = data.series.find((item) => item.id === id);
-    if (!series) return [];
-    const observations = series.observations.filter(({ period }) => months.has(period));
-    return [originOfSeries(data, { source: series.source, observations })];
-  });
+export function originOfTable(data: Records, table: Table): Origin {
+  const { source, release, rowReleases = [], columns } = table;
+  const beside = columns.flatMap((column) => originOfRepeated(data, table, column) ?? []);
   const own = originOf(data, source, [release, ...rowReleases]);
   const files = columns.flatMap(({ releases = [] }) => releases);
   // One by one, so that they come in the order of the columns.
   const others = files.map((id) => originOf(data, source, [id]));
   return joinOrigins([...beside, own, ...others]);
+}
+
+/** The origin of the series that a column repeats, for the months that the table shows. */
+function originOfRepeated(data: Records, { rows }: Table, { series: id }: Column) {
+  const series = data.series.find((item) => item.id === id);
+  if (!series) return undefined;
+  // A row names its month as "2025-01" or as "January 2025".
+  const names = new Set(rows.map(([name]) => name));
+  const observations = series.observations.filter(
+    ({ period }) => names.has(period) || names.has(formatPeriod(period)),
+  );
+  return originOfSeries(data, { source: series.source, observations });
+}
+
+/** The ids of the files that one column of a table is from. */
+export function filesOfColumn(data: Records, table: Table, column: Column): string[] {
+  const repeated = originOfRepeated(data, table, column);
+  if (repeated) return repeated.releases.map(({ id }) => id);
+  return [...new Set(column.releases ?? [table.release, ...(table.rowReleases ?? [])])];
 }

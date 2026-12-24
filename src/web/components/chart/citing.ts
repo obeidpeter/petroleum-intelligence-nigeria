@@ -1,5 +1,5 @@
 // The sources of a chart, for its page, its files and its citation.
-import { formatCitation } from '../../../shared/citation.ts';
+import { formatCitation, shownHere } from '../../../shared/citation.ts';
 import { formatPeriodSpan } from '../../../shared/periods.ts';
 import type { CitedSource } from '../source/source.tsx';
 import { sourcesOf, type ChartFigures } from './figures.ts';
@@ -36,16 +36,14 @@ export const citeAll = (sources: readonly ChartSource[], statement?: string): st
     }),
   );
 
-/** The citations for a chart with this title. */
+/** The citations for a chart with this title, which a reader opened on this day (YYYY-MM-DD). */
 export const citeChart = (
   figures: ChartFigures,
   sources: readonly ChartSource[],
-  title: string,
+  { title, openedOn }: { title: string; openedOn: string },
 ): string[] => {
   const { periods } = figures;
   const span = formatPeriodSpan(periods[0] ?? '', periods.at(-1) ?? '');
-  return citeAll(
-    sourcesFor(figures, sources),
-    [`${title}, ${span}`, ...methodsOf(figures)].join('. '),
-  );
+  const statement = [`${title}, ${span}`, ...methodsOf(figures)].join('. ');
+  return [...citeAll(sourcesFor(figures, sources), statement), shownHere(openedOn)];
 };

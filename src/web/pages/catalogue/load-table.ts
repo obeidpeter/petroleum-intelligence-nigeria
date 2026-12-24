@@ -1,17 +1,13 @@
 import { formatDate, formatList, formatNumber } from '../../../shared/format.ts';
-import { originOfTable } from '../../../shared/origins.ts';
+import { filesOfColumn, originOfTable } from '../../../shared/origins.ts';
 import { formatPeriod, formatPeriodSpan, isPeriod } from '../../../shared/periods.ts';
+import { shownMeasures } from '../../../shared/shown.ts';
 import { spellOutUnit } from '../../../shared/units.ts';
 import { newestFirst, publisherFile } from '../../components/publisher-files/files.ts';
 import type { PageRequest } from '../../lib/page.ts';
+import { seriesOfColumn } from '../../lib/reconciled.ts';
 import type { RecordOf, Site } from '../../lib/site.ts';
-import {
-  citationOf,
-  textOf,
-  type DatasetFiles,
-  type DatasetText,
-  type NamedSources,
-} from './dataset.ts';
+import { citationOf, textOf, type DatasetFiles, type DatasetText } from './dataset.ts';
 import { downloadsOf, isLinkOnly } from './files.ts';
 
 type Table = RecordOf<'tables'>;
@@ -36,7 +32,8 @@ export interface TableProps extends DatasetText, DatasetFiles {
 }
 
 /** The page of a table, or what may be said when its terms allow a link only. */
-export function loadTable({ site, fileSize }: PageRequest, table: Table): TableProps | DatasetText {
+export function loadTable(request: PageRequest, table: Table): TableProps | DatasetText {
+  const { site, fileSize } = request;
   const { id, title, shortTitle, covers, asOf, checkedOn, columns, rows, lastRow, notes } = table;
   const origin = originOfTable(site, table);
   const text = textOf(site, table, { name: title, shortName: shortTitle }, origin);
@@ -51,9 +48,18 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
   );
   const written = rows.map((row) => writers.map((write, at) => write(row[at] ?? null)));
   const units = new Set(columns.flatMap(({ unit }) => unit ?? []));
+  const nameOf = (source: string) => ({
+    id: source,
+    label: site.get('sources', source).shortLabel,
+  });
+  const given = columnsByFile(site, table);
   return {
     ...text,
-    sources: [...text.sources, ...besideThem(site, table, text.sources)],
+    // Each document, also two of one publisher, because each has columns of its own.
+    sources: [
+      nameOf(table.source),
+      ...[...new Set(origin.sources)].filter((source) => source !== table.source).map(nameOf),
+    ],
     time,
     isOneDay: !covers,
     checkedOn,
@@ -68,38 +74,39 @@ export function loadTable({ site, fileSize }: PageRequest, table: Table): TableP
       spellOutUnit(unit) === unit ? [] : `${unit} is ${spellOutUnit(unit)}.`,
     ),
     notes: [...notes],
-    repeats: columns.flatMap(({ label, series }) =>
-      series ? [{ column: label, id: series, name: site.get('series', series).name }] : [],
+    repeats: columns.flatMap(({ id: column, label, series = seriesOfColumn(id, column) }) =>
+      series
+        ? [{ column: label, id: series, name: shownMeasures(site).get(series)?.name ?? series }]
+        : [],
     ),
     publisherFiles: newestFirst(origin.releases).map((release) => {
       const file = publisherFile(release);
-      const given = columnsFrom(table, release.id);
-      return given ? { ...file, note: [file.note, `${given}.`].filter(Boolean).join(' ') } : file;
+      const own = given.get(release.id);
+      return own ? { ...file, note: [file.note, `${own}.`].filter(Boolean).join(' ') } : file;
     }),
     citation: citationOf(
-      site,
+      request,
       origin,
       `${title}, ${covers ? time : `as of ${time}`}`,
-      new Map(origin.releases.map(({ id: file, source }) => [source, columnsFrom(table, file)])),
+      new Map(origin.releases.map(({ id: file, source }) => [source, given.get(file) ?? ''])),
     ),
   };
 }
 
-/** The documents that single columns are from, beside the ones that are named already. */
-const besideThem = (site: Site, { columns }: Table, named: NamedSources) =>
-  [
-    ...new Set(
-      columns.flatMap(({ releases = [] }) => releases).map((id) => site.get('releases', id).source),
-    ),
-  ]
-    .filter((id) => named.every((source) => source.id !== id))
-    .map((id) => ({ id, label: site.get('sources', id).shortLabel }));
-
-/** Which columns a file gives, when the columns of a table are from several: 'Columns “A” and “B”'. */
-function columnsFrom({ columns, release }: Table, file: string): string {
-  if (!columns.some(({ releases }) => releases)) return '';
-  const own = columns.slice(1).filter(({ releases = [release] }) => releases.join() === file);
-  return `${own.length === 1 ? 'Column' : 'Columns'} ${formatList(own.map(({ label }) => `“${label}”`))}`;
+/** Which columns each file gives, when they are not all from the same ones: 'Columns “A” and “B”'. */
+function columnsByFile(site: Site, table: Table): ReadonlyMap<string, string> {
+  const labels = new Map<string, string[]>();
+  for (const column of table.columns.slice(1)) {
+    // What the site works out from several documents is in none of them.
+    if (column.releases && column.releases.length > 1) continue;
+    for (const file of filesOfColumn(site, table, column))
+      labels.set(file, [...(labels.get(file) ?? []), `“${column.label}”`]);
+  }
+  const given = [...labels].map(([file, own]): [string, string] => [
+    file,
+    `${own.length === 1 ? 'Column' : 'Columns'} ${formatList(own)}`,
+  ]);
+  return new Map(new Set(given.map(([, own]) => own)).size > 1 ? given : []);
 }
 
 type Value = Table['rows'][number][number];

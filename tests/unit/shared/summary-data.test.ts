@@ -34,11 +34,26 @@ function countDays(period: string): number {
   return days;
 }
 
+/** How many of the unit of the pages one of the publisher is, for the units that differ. */
+const perPrinted: Readonly<Record<string, number>> = {
+  'mb/d': 1000,
+  'billion cubic feet a day': 1,
+};
+function factorOf({ id, printed }: ShownMeasure): number {
+  const factor = printed ? perPrinted[printed.unit] : 1;
+  assert.ok(factor, `${id}: ${printed?.unit}`);
+  return factor;
+}
+
 /** The figures of a measure as pages show them, and what it takes to average them. */
-function workOut({ id, formula, published }: ShownMeasure): Map<string, number> {
+function workOut(measure: ShownMeasure): Map<string, number> {
+  const { id, formula, published } = measure;
   if (!formula) {
     const values = read(id);
-    if (!published) return values;
+    if (!published) {
+      const factor = factorOf(measure);
+      return new Map([...values].map(([period, value]) => [period, value * factor]));
+    }
     const { divisor } = open(id).display;
     return new Map(
       [...values].map(([period, value]) => [period, value / divisor / countDays(period)]),
@@ -78,7 +93,8 @@ function averageOfYear(measure: ShownMeasure, periods: readonly string[]): numbe
     return (100 * total(formula.part, isRate)) / total(formula.whole, isRate);
   }
   if (published) return total(id, false) / open(id).display.divisor / days;
-  return quantity === 'rate' ? total(id, true) / days : total(id, false) / periods.length;
+  if (quantity === 'rate') return (total(id, true) / days) * factorOf(measure);
+  return total(id, false) / periods.length;
 }
 
 const near = (actual: number | null | undefined, expected: number, what: string) =>

@@ -22,9 +22,9 @@ export interface GasParts {
   title: string;
   /** The total in words and the share of each part. */
   sentence: string;
-  /** What the unit of the bars means. */
+  /** What the unit of the bars means, and that of the volumes below them. */
   unit: string;
-  bars: BarsIslandProps;
+  bars: Omit<BarsIslandProps, 'openedOn'>;
 }
 
 /** Undefined when the total or all of its parts are not on record. */
@@ -44,12 +44,15 @@ export function gasParts(site: Site): GasParts | undefined {
   });
   if (!bars) return undefined;
   const { id, data, sources } = bars;
+  const { printed } = data;
   const amount = amountInWords(split.value, total, { of: 'gas', about: true });
   const shares = describeParts(split.parts, (measure) => ways[measure.id] ?? measure.shortName);
   return {
     title: `Where the gas went in ${month}`,
     sentence: `Nigeria produced ${amount}: ${shares}.`,
-    unit: explainUnit({ unit: data.unit }) ?? '',
+    unit: [explainUnit(total), printed && explainUnit({ unit: printed.unit })]
+      .filter(Boolean)
+      .join(' '),
     bars: { id, data, sources },
   };
 }

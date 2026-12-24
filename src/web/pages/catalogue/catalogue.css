@@ -154,3 +154,7 @@
     break-inside: avoid;
   }
 }
+/* Two figures of a month are read together, so they do not stand far apart. */
+.catalogue-reconciled {
+  max-width: var(--measure);
+}

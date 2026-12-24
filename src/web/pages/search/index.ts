@@ -1,7 +1,9 @@
 import { entriesOf } from '../../lib/entries.ts';
+import { everydayMeanings } from '../../lib/everyday-words.ts';
 import type { PageModule, PageRequest, SearchEntry } from '../../lib/page.ts';
 import { readQuery } from '../../lib/query.ts';
 import { resultKinds, type ResultKind } from '../../lib/result-kinds.ts';
+import { listNames } from '../../lib/search.ts';
 import { shorten, toDescription, toTitle } from '../../lib/text.ts';
 import { simplify } from '../../lib/words.ts';
 import { notCovered, thingsOf } from './answers.ts';
@@ -45,6 +47,8 @@ function load({ site, query, today, find }: PageRequest): SearchProps {
 
   const groups = new Map<ResultKind, SearchEntry[]>();
   for (const entry of others) groups.set(entry.kind, [...(groups.get(entry.kind) ?? []), entry]);
+  const asked = words.join(' ');
+  const meaning = Object.hasOwn(everydayMeanings, asked) && things.length > 0;
   const nothing = !things.length && !others.length;
   const subjects = kind ? [] : entries.filter(isSubject);
   // Where nothing else was found, a subject that only has the words is still the best answer.
@@ -54,6 +58,7 @@ function load({ site, query, today, find }: PageRequest): SearchProps {
     notices,
     found: {
       ...(readAs ? { readAs } : {}),
+      ...(meaning ? { meaning: everydayMeanings[asked] } : {}),
       partly,
       ...(kind ? { kind: resultKinds[kind] } : {}),
       things: thingsOf(site, things, today),
@@ -82,8 +87,8 @@ function load({ site, query, today, find }: PageRequest): SearchProps {
 }
 
 /** True when the names of an entry have all the words. */
-const isAbout = ({ name, aliases }: SearchEntry, words: readonly string[]) =>
-  countWanted([name, ...aliases].join(' '), words) === words.length;
+const isAbout = (entry: SearchEntry, words: readonly string[]) =>
+  countWanted(listNames(entry).join(' '), words) === words.length;
 
 export default {
   id: 'search',

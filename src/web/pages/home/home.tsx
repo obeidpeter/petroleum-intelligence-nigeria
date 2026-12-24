@@ -138,7 +138,7 @@ const notes: Readonly<Record<string, ComponentChildren>> = {
       <SiteLink to="glossary/active-rig">at work</SiteLink> on land and offshore
     </>
   ),
-  'petrol-supply': 'from imports and refineries in Nigeria',
+  'petrol-supply': 'million litres a day, from imports and refineries in Nigeria',
   'petrol-stock-days': (
     <>
       how long <SiteLink to="glossary/stock-days">the stock</SiteLink> would last
@@ -198,7 +198,7 @@ function Newest({ freshness, figures }: HomeProps) {
   );
 }
 
-const Oil = ({ oil: { title, sentence, months, chart } }: HomeProps) => (
+const Oil = ({ oil: { title, sentence, months, chart }, today }: HomeProps) => (
   <Section
     id="oil"
     title={title}
@@ -228,11 +228,11 @@ const Oil = ({ oil: { title, sentence, months, chart } }: HomeProps) => (
     <p class="home-no-chart" data-without-script>
       The chart needs JavaScript. The table below has the same figures, month by month.
     </p>
-    <Island of="chart/chart" when="visible" props={chart} />
+    <Island of="chart/chart" when="visible" props={{ ...chart, openedOn: today }} />
   </Section>
 );
 
-const Gas = ({ gas }: HomeProps) =>
+const Gas = ({ gas, today }: HomeProps) =>
   gas && (
     <Section
       id="gas"
@@ -243,16 +243,15 @@ const Gas = ({ gas }: HomeProps) =>
           facts={[
             {
               term: 'Unit',
-              value: `${gas.unit} The bars show the volume of the whole month, as published. The daily average above them is that volume divided by the days of the month`,
+              value: `${gas.unit} The volume of the whole month stands below each daily average, as it is published`,
             },
             {
               term: 'What the names mean',
               value: (
                 <>
-                  <SiteLink to="glossary/field-use">Gas used in the field</SiteLink> is fuel, gas
-                  lift and gas put back into the ground.{' '}
-                  <SiteLink to="glossary/shrinkage">Shrinkage</SiteLink> is what was neither used
-                  nor flared
+                  <SiteLink to="glossary/field-use">Field use</SiteLink> is fuel, gas lift and gas
+                  put back into the ground. <SiteLink to="glossary/shrinkage">Shrinkage</SiteLink>{' '}
+                  is what was neither used nor flared
                 </>
               ),
             },
@@ -269,7 +268,7 @@ const Gas = ({ gas }: HomeProps) =>
         />
       }
     >
-      <Island of="chart/bars" when="visible" props={gas.bars} />
+      <Island of="chart/bars" when="visible" props={{ ...gas.bars, openedOn: today }} />
     </Section>
   );
 

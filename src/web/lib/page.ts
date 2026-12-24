@@ -71,6 +71,8 @@ export interface SearchEntry {
   name: string;
   /** Other names that a reader may type. */
   aliases: readonly string[];
+  /** What people call it in everyday speech. Of two entries with one word, the lower place is first. */
+  everyday?: { words: readonly string[]; place: number } | undefined;
   /** A site link, such as "glossary/condensate". */
   to: string;
   /** What follows the "?" in its address. */
