@@ -19,7 +19,9 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
   const operations = spansOf(q, 'operation');
   const find = (name: OperationValue['name']) =>
     operations.find(({ value }) => value.name === name);
-  const by = find('list')?.value.by;
+  const list = find('list');
+  const by = list?.value.by;
+  const isEvery = /^(every|each)\b/i.test(list?.surface ?? '');
   const largest = find('largest-change')?.value;
   const asking = spansOf(q, 'question');
   const measures = spansOf(q, 'measure');
@@ -78,6 +80,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       isYesNo: asksYesNo(q),
       percent: operations.some(({ value }) => value.percent),
       isRate: Boolean(difference?.against),
+      isEvery,
       chart,
       total: Boolean(find('sum')),
       average: Boolean(mean),
@@ -111,7 +114,14 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     if (by && by !== 'month') return second || isOneMonth ? undefined : split(by, first?.months);
     if (!first) return withoutTime();
     if (third) return { plan: { shape: 'many', groups: inOrder(times) } };
-    if (second) return two(first, second);
+    if (second) {
+      const pair = two(first, second);
+      const { subject, groups } = pair.plan;
+      if (!isEvery || !subject) return pair;
+      return first.months.length === second.months.length
+        ? { plan: { shape: 'each', groups, subject } }
+        : undefined;
+    }
     return first.isMonth ? ofMonth(first) : ofSpan(first);
   }
 
@@ -124,8 +134,8 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
     const groups = inOrder([a, b]) as [Group, Group];
     // In "was May higher than June" it is May, unless "than" stands before it.
     const isAfter = reference.test(a.opening ?? '') && !reference.test(b.opening ?? '');
-    const subject = claim && comparative.test(said) ? { subject: isAfter ? b : a } : {};
-    return { plan: { shape: 'two' as const, groups, ...subject }, remark };
+    const subject = claim && comparative.test(said) ? (isAfter ? b : a) : undefined;
+    return { plan: { shape: 'two' as const, groups, ...(subject && { subject }) }, remark };
   }
 
   function againstLatest(time: Group, own: Group = present) {

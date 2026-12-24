@@ -1,9 +1,10 @@
 // One figure set against another: which is higher and by how much, how many times as much, what is
 // left of one without the other, or the highest of several.
 import { formatPeriods } from '../../../shared/periods.ts';
-import type { Block, Context, Draft } from '../../contract.ts';
-import { subtract, isPartOf, ratio, wholeOf } from '../../engine/index.ts';
-import { calcOf, prose } from '../../respond/blocks.ts';
+import type { Block, Calculation, Context, Draft } from '../../contract.ts';
+import { subtract, isPartOf, point, ratio, wholeOf } from '../../engine/index.ts';
+import { calcOf, prose, viewsTable } from '../../respond/blocks.ts';
+import { everyMonthText } from '../../respond/changes.ts';
 import { figure, headline, listOf, textOf, capital, isOrAre } from '../../respond/words.ts';
 import {
   alike,
@@ -99,6 +100,10 @@ export function versus(request: Request, ctx: Context): Draft {
       results,
     });
 
+  const [left, right] = parts;
+  if (request.isEvery && isYesNo && direction && left && right && !parts[2])
+    return everyMonth([left, right], direction, results, ctx);
+
   const isLowest =
     direction === 'down' || asks('min') || operations.some(({ order }) => order === 'lowest');
   const inOrder = summaries.toSorted(
@@ -172,6 +177,30 @@ export function versus(request: Request, ctx: Context): Draft {
           : [],
       ),
     ],
+    results,
+  });
+}
+
+/** "Did imports exceed local supply every month?" The averages would hide the months that say no. */
+function everyMonth(
+  [one, two]: readonly [Part, Part],
+  direction: string,
+  results: readonly Calculation[],
+  ctx: Context,
+): Draft {
+  const months = one.months.filter(
+    (month) => one.view.points.has(month) && two.view.points.has(month),
+  );
+  const gaps = months.map((month) => subtract(point(one.view, month), point(two.view, month)));
+  const isSo = ({ value }: Calculation) => (value ?? 0) * (direction === 'up' ? 1 : -1) > 0;
+  const without = months.filter((_, at) => !isSo(gaps[at] as Calculation));
+  const word = `${direction === 'up' ? 'higher' : 'lower'} than ${nameOf(two)}`;
+  const title = headline(nameOf(one), titleTime([one, two]) ?? '');
+  return replyOf([one, two], ctx, {
+    title: `${title}: ${everyMonthText(word, months, without)}`,
+    reading: headline(namesOf([one, two], 'against'), `each month, ${timeOf(one)}`),
+    operation: 'compare',
+    blocks: [viewsTable('By month', [one.view, two.view], months)],
     results,
   });
 }

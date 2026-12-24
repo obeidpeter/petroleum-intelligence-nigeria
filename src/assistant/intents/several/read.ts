@@ -2,7 +2,7 @@
 import type { Context, OperationValue, Span, TaggedQuestion, UnitValue } from '../../contract.ts';
 import { isPartOf, wholeOf } from '../../engine/index.ts';
 import { namesQuantity } from '../../lexicon/roots.ts';
-import { spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
+import { hasWord, spansOf, surfaceOf, wordsOf } from '../../taggers/span.ts';
 import { unique } from '../../../shared/unique.ts';
 import { askedIn, countsBefore, linksBefore, phrasesIn, takenAway } from '../asked.ts';
 import { asksYesNo } from '../claims.ts';
@@ -37,6 +37,8 @@ export interface Request {
   shares: string[];
   /** "Imports minus supply". "Without" says that one is in the other. */
   isPlainMinus: boolean;
+  /** "Did imports exceed supply every month?" */
+  isEvery: boolean;
   uses: Span[];
   words: number[];
 }
@@ -95,7 +97,11 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
   const isBehind = ({ start }: Span) => start > at;
   if (at > 0 && operations[0] && !operations.some(isBehind) && !named.every(isBehind))
     if (named.some(isBehind)) return undefined;
-  const times = pairUp(named, periods);
+  const isInTurn =
+    named.length === periods.length && named.length > 1 && hasWord(q.tokens, /^respectively$/);
+  const times = isInTurn
+    ? new Map(named.map((span, at) => [span, [periods[at] as Span<'period'>]] as const))
+    : pairUp(named, periods);
   const parts = times && partsOf(named, times, ctx);
   if (!parts?.length || (parts.length < 2 && !ruledOut.length)) return undefined;
   const wanted = inUnits(parts, named, units, countsBefore(q, units).length > 0);
@@ -135,6 +141,7 @@ export function read(q: TaggedQuestion, ctx: Context): Request | undefined {
       ...above.map(() => ({ name: 'compare', direction: 'up' }) as const),
     ],
     isYesNo: asksYesNo(q),
+    isEvery: operations.some(({ surface }) => /^(every|each) month$/i.test(surface)),
     isPlainMinus: negations.some(({ surface }) => /^(minus|less)\b/i.test(surface)),
     uses: [
       ...named,

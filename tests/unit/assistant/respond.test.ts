@@ -553,10 +553,10 @@ test('a figure is shown in the headline unit, and a derived one with its working
   assert.deepEqual(inDisplayUnit(view('gas').measure, gas as NonNullable<typeof gas>), [
     {
       type: 'calc',
-      label: 'In Bscf/d',
-      text: `Divided by the days in June 2026, this is ${daily.toFixed(3)} Bscf/d.`,
+      label: 'In billion cubic feet a day',
+      text: `Divided by the days in June 2026, this is ${daily.toFixed(3)} billion cubic feet a day.`,
       value: daily,
-      unit: 'Bscf/d',
+      unit: 'billion cubic feet a day',
       digits: 3,
     },
   ]);

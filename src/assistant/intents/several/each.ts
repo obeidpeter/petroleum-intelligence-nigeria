@@ -56,7 +56,7 @@ interface Finding {
 /** More months than this are a page of their own, which the reply links. */
 const inTable = 24;
 
-export function forEach({ parts, operations }: Request, ctx: Context): Draft | null {
+export function forEach({ parts, operations, isYesNo }: Request, ctx: Context): Draft | null {
   // Asked for one of them, a percentage is what the other is compared by.
   const percentFirst = operations.some(({ percent }) => percent);
   const findings = parts.flatMap((part) =>
@@ -88,10 +88,18 @@ export function forEach({ parts, operations }: Request, ctx: Context): Draft | n
       times.length ? `${isChange ? 'from' : 'in'} ${own}` : '',
     ),
   );
+  // "Was the highest month for oil also the highest for gas?"
+  const [first, second, ...others] = shown;
+  const isSame =
+    isYesNo && first && second && !others.length && /^(max|min)$/.test(first.name)
+      ? first.results[0]?.months?.some((month) => second.results[0]?.months?.includes(month))
+      : undefined;
+  const verdict = isSame === undefined ? '' : isSame ? 'Yes. ' : 'No. ';
   return replyOf(parts, ctx, {
     kind: shown.length ? 'answer' : 'not_covered',
     title: shown.length
-      ? capital([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
+      ? verdict +
+        capital([before.filter(Boolean).join(', '), listOf(said)].filter(Boolean).join(': '))
       : headline(`No result for ${names}`, when),
     reading: headline(`${listOf(words).toLowerCase()}: ${names}`, when || formatPeriods(months)),
     operation: findings[0]?.name ?? 'list',

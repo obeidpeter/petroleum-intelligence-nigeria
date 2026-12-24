@@ -8,6 +8,7 @@ import { nameInText } from '../../respond/words.ts';
 import { fullUnit, whyNotConverted } from '../../../shared/conversion.ts';
 import { certain, likely, weak } from '../confidence.ts';
 import { askWhat, askWhen } from './ask.ts';
+import { eachMonth } from './monthly.ts';
 import type { Plan, PlanOf, Request } from './plan.ts';
 import { read } from './read.ts';
 import { many, twoTimes } from './sides.ts';
@@ -23,6 +24,7 @@ type Reply<Own extends Shape> = (
 ) => Draft;
 const changeWays: { [Own in Shape]: Reply<Own> } = {
   two: twoTimes,
+  each: eachMonth,
   many,
   now: present,
   span: overSpan,

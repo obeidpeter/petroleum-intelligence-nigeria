@@ -33,7 +33,7 @@ import {
 } from '../../respond/words.ts';
 import { certain, weak } from '../confidence.ts';
 import { askWhen, askWhichMeasure } from './ask.ts';
-import { groupedPart, groupsOf } from './groups.ts';
+import { acrossPart, groupedPart, groupsOf } from './groups.ts';
 import { average, longestTable, partFor, totalPart, type Part } from './parts.ts';
 import { read, type Request } from './read.ts';
 
@@ -69,6 +69,10 @@ export default calculation;
 function partsFor(request: Request, view: SeriesView, ctx: Context): Part[] | undefined {
   const { tasks, times, by, months, isJoint, focus, totalIn } = request;
   if (focus) return [placeOf(focus, request, view)];
+  if (request.across) {
+    const part = acrossPart(request, view, ctx);
+    return part && [part];
+  }
   const isPicked = tasks.some(({ name }) => !/^(mean|sum)$/.test(name));
   const hasSpans = times.length > 1 && times.some(({ value }) => value?.form !== 'month');
   if (by || (hasSpans && (!isPicked || isJoint))) {
@@ -79,8 +83,21 @@ function partsFor(request: Request, view: SeriesView, ctx: Context): Part[] | un
   const parts = tasks
     // "The highest average month" is the highest month, because the figures are averages already.
     .filter(({ name }) => !isJoint || name !== 'mean')
-    .map((task) => partFor(task, view, months, ctx, totalIn));
+    .map((task) => partFor(task, view, months, ctx, totalIn))
+    .map((part, at) =>
+      part && tasks[at]?.name === 'threshold'
+        ? { ...part, text: `${verdictOf(request, part)}${part.text}` }
+        : part,
+    );
   return parts.every((part) => !!part) ? parts : undefined;
+}
+
+/** "Yes" or "no", unless some months are and the question does not say whether it means all. */
+function verdictOf({ wants }: Request, { results }: Part): string {
+  const [{ value: count, points } = { value: 0, points: [] }] = results;
+  const isAll = count === points.length;
+  if (!wants) return '';
+  return isAll || (count && wants === 'any') ? 'yes, ' : !count || wants === 'every' ? 'no, ' : '';
 }
 
 /** The months as they are, with what they come to. */

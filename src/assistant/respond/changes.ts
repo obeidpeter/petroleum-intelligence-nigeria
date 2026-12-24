@@ -192,6 +192,20 @@ const timesText = (count: number): string =>
 export const countText = (count: number, rises: number, falls: number): string =>
   `up ${timesText(rises)} and down ${timesText(falls)}${count > rises + falls ? `, and unchanged ${timesText(count - rises - falls)}` : ''}`;
 
+/** "Higher in 10 of 12 months, and not in November and December 2025", as an answer to "every month?" */
+export function everyMonthText(
+  word: string,
+  months: readonly string[],
+  without: readonly string[],
+): string {
+  const [all, not] = [months.length, without.length];
+  return not === all
+    ? `no, ${word} in none of the ${all} months`
+    : not
+      ? `no, ${word} in ${all - not} of ${all} months, and not in ${formatPeriods(without)}`
+      : `yes, ${word} in each of the ${all} months`;
+}
+
 /** The highest and the lowest of these months. */
 export const extremes = (view: SeriesView, months: readonly string[]): Block[] =>
   [max(view, months), min(view, months)].map((result, index) => {

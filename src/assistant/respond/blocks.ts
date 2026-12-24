@@ -90,21 +90,22 @@ export function latestMonth(view: SeriesView): Block {
     : prose('Why', 'No month of this measure is published yet.');
 }
 
-/** A month in the unit of the headline figures: "1,687.71 kb/d is 1.688 m b/d." */
+/** A month in the unit of the headline figures: "1.688 million barrels a day". */
 export function inDisplayUnit({ unit, display }: Measure, { month, value }: Point): Block[] {
   if (!display || display.unit === unit) return [];
   const { divisor, digits, perDay } = display;
   const amount = (perDay ? dailyAverage(value, month) : value) / divisor;
-  const text = figure(amount, display.unit, digits);
+  const unitName = unitInWords(display.unit);
+  const text = figure(amount, unitName, digits);
   return [
     {
       type: 'calc',
-      label: `In ${display.unit}`,
+      label: `In ${unitName}`,
       text: perDay
         ? `Divided by the days in ${formatPeriod(month)}, this is ${text}.`
         : `This is ${text}.`,
       value: Number(amount.toFixed(digits)),
-      unit: display.unit,
+      unit: unitName,
       digits,
     },
   ];

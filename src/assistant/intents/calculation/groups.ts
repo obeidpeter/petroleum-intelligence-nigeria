@@ -11,6 +11,7 @@ import {
   nth,
   overallFor,
   sumVolume,
+  totalIn as totalInUnit,
   type Group,
 } from '../../engine/index.ts';
 import { calcOf, columnOf, prose } from '../../respond/blocks.ts';
@@ -29,7 +30,7 @@ export const groupsOf = ({
 
 /** Undefined for a calculation that is not offered for quarters and years. */
 export function groupedPart(request: Request, view: SeriesView, ctx: Context): Part | undefined {
-  const { by, tasks, months, totalIn, isAcross } = request;
+  const { by, tasks, months, totalIn } = request;
   const how = tasks.find(({ name }) => /^(mean|sum)$/.test(name))?.name as
     'mean' | 'sum' | undefined;
   const pick = tasks.find(({ name }) => /^(max|min|rank)$/.test(name));
@@ -58,29 +59,6 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
   if (all.some(({ result }) => result.value === null)) return totalPart(view, months);
   // The times without a figure are part of the question too.
   const asked = { ...collect(view, months), value: null };
-  if (isAcross) {
-    const whole = groups.filter(
-      ({ months: own, size }) => own.filter((it) => view.points.has(it)).length === size,
-    );
-    const sum = overallFor(view, months, ctx, 'sum', totalIn)(whole.flatMap((it) => it.months));
-    if (sum.value === null) return undefined;
-    const result = { ...sum, value: sum.value / whole.length };
-    const text = `${textOf(result)} a ${by}`;
-    return {
-      operation: 'mean',
-      head: 'average',
-      text,
-      blocks: [
-        calcOf(
-          'Average',
-          `${textOf(sum)} over ${formatCount(whole.length, `whole ${by}`)} is ${text}.`,
-          result,
-        ),
-        ...totalPart(view, months).blocks,
-      ],
-      results: [result, asked],
-    };
-  }
   const isWhole = ({ group, result }: (typeof all)[number]) => result.used.length === group.size;
 
   // "Oil production by year" may mean the average day or the whole volume.
@@ -170,5 +148,42 @@ export function groupedPart(request: Request, view: SeriesView, ctx: Context): P
       ),
     ],
     results: [...results, ...together],
+  };
+}
+
+/** "What a quarter had on average": the total of all whole quarters, divided by their number. */
+export function acrossPart(
+  { across = 'year', months, totalIn }: Request,
+  view: SeriesView,
+  ctx: Context,
+): Part | undefined {
+  const isKnown = (month: string) => view.points.has(month);
+  const whole =
+    across === 'month'
+      ? months.filter(isKnown).map((month) => ({ months: [month] }))
+      : groupsBy(across, months).filter(
+          ({ months: own, size }) => own.filter(isKnown).length === size,
+        );
+  const sum = overallFor(view, months, ctx, 'sum', totalIn)(whole.flatMap((it) => it.months));
+  if (sum.value === null || !whole.length) return undefined;
+  const shared = { ...sum, value: sum.value / whole.length };
+  // A total in billions may leave less than one for each.
+  const isSmall = shared.value < 1 && shared.unit.startsWith('billion');
+  const result = isSmall ? totalInUnit(shared, shared.unit.replace('billion', 'million')) : shared;
+  const text = `${textOf(result)} a ${across}`;
+  return {
+    operation: 'mean',
+    head: 'average',
+    text,
+    blocks: [
+      calcOf(
+        'Average',
+        `${textOf(sum)} over ${formatCount(whole.length, `whole ${across}`)} is ${text}.`,
+        result,
+      ),
+      ...totalPart(view, months).blocks,
+    ],
+    // The times without a figure are part of the question too.
+    results: [result, { ...collect(view, months), value: null }],
   };
 }

@@ -90,7 +90,7 @@ export function byMonth(
   { months, largest, isWithin, isYearly }: PlanOf<'steps'>,
   request: Request,
 ): Draft {
-  const { percent } = request;
+  const { percent, claim, isEvery, isYesNo } = request;
   const all = isYearly
     ? stepsOf(view, months, 12)
     : stepsOf(view, isWithin ? months.slice(1) : months);
@@ -117,12 +117,15 @@ export function byMonth(
   const count = (way: string) => all.filter(({ direction }) => direction === way).length;
   const noun = nouns[largest ?? 'any'];
   const range = start === end ? formatPeriod(end.to.month) : fromTo(start.to.month, end.to.month);
+  // "Did it rise every month?"
+  const isTrue = isEvery && isYesNo && claim ? count(claim) === all.length : undefined;
+  const verdict = isTrue === undefined ? '' : isTrue ? 'yes, ' : 'no, ';
   const names = listOf(top.map(({ to }) => formatPeriod(to.month)));
   return replyFor(view, request, {
     operation: 'difference',
     when: largest ? `largest ${noun} ${before}, ${range}` : range,
     said: !largest
-      ? `${countText(all.length, count('up'), count('down'))} ${before}`
+      ? `${verdict}${countText(all.length, count('up'), count('down'))} ${before}`
       : top[0]
         ? `${names}, ${changeText(top[0], { percentFirst: percent })}`
         : 'there was none',
