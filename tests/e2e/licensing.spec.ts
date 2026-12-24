@@ -49,7 +49,9 @@ test('the first screen says what is open, and where the documents differ', async
   await page.goto('/licensing');
   await expect(page.locator('.licensing-lead').first()).toBeInViewport({ ratio: 1 });
   await expect(page.locator('.licensing-lead').first()).toContainText('Registration closes');
-  const link = page.locator('.licensing-status .notice').getByRole('link', { name: /funding/ });
+  const link = page
+    .locator('.licensing-status .notice')
+    .getByRole('link', { name: /committed funding/ });
   await expect(link).toBeInViewport();
   await link.focus();
   await page.keyboard.press('Enter');
