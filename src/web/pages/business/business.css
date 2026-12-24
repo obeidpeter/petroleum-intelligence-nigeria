@@ -15,12 +15,12 @@
   max-width: var(--measure);
 }
 /* short names of boxes share a line, so that a phone shows the answer sooner */
-.business-choice fieldset {
+.business-boxes fieldset {
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--s5);
 }
-.business-choice fieldset > .field-hint {
+.business-boxes fieldset > .field-hint {
   flex-basis: 100%;
 }
 
@@ -55,7 +55,7 @@
   font-size: var(--t-figure);
   line-height: 1.3;
 }
-.business-full-name {
+.business-below {
   display: block;
 }
 
@@ -72,7 +72,20 @@
 }
 @media (max-width: 44.999em), (pointer: coarse) {
   .business-jumps a {
-    padding-block: 11px;
+    padding-block: 13px;
+  }
+  .business-facts li a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+  .business-facts li {
+    padding-block: 0;
+  }
+  /* A line of its own that is only a link. The lines around it stay where they are. */
+  .business-alone a {
+    display: inline-block;
+    padding-block: 14px;
+    margin-block: -14px;
   }
 }
 @media print {

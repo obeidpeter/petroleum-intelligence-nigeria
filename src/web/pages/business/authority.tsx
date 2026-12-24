@@ -5,6 +5,6 @@ import type { Authority } from '../../lib/authorities.ts';
 export const AuthorityName = ({ name, full, to }: Authority) => (
   <>
     <b>{to ? <SiteLink to={to}>{name}</SiteLink> : name}</b>
-    {full && <small class="business-full-name">{full}</small>}
+    {full && <small class="business-below">{full}</small>}
   </>
 );

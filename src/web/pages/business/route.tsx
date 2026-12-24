@@ -157,7 +157,7 @@ export const RoutePage = (props: RouteProps) => (
             : 'The next time that each one comes round.'
         }
         side={
-          <p>
+          <p class="business-alone">
             <SiteLink to="calendar">All dates of the calendar</SiteLink>
           </p>
         }
@@ -228,7 +228,10 @@ const Choices = ({ id, choices, picked, answers, isStart, totals, steps }: Route
     chosen={isStart ? [] : answers}
   >
     {choices.map((choice) => (
-      <div class="business-choice" key={choice.id}>
+      <div
+        class={choice.pick === 'any' ? 'business-choice business-boxes' : 'business-choice'}
+        key={choice.id}
+      >
         <ChoiceField choice={choice} picked={picked[choice.id] ?? []} />
       </div>
     ))}
@@ -311,7 +314,7 @@ const Answer = ({
               {licences.map(({ id, title, optional: onlySome }) => (
                 <li key={id}>
                   <JumpLink to={id}>{title}</JumpLink>
-                  {onlySome && ', if it applies'}
+                  {onlySome && <small class="business-below">Only if it applies</small>}
                 </li>
               ))}
             </ul>
@@ -323,7 +326,7 @@ const Answer = ({
           <p class="business-fact">Who grants {licences.length === 1 ? 'it' : 'them'}</p>
           {authorities.length ? (
             authorities.map((authority) => (
-              <p key={authority.name}>
+              <p class="business-alone" key={authority.name}>
                 <AuthorityName {...authority} />
               </p>
             ))
@@ -338,7 +341,7 @@ const Answer = ({
               <Amount amount={amount} />
             </p>
           ))}
-          <p>
+          <p class="business-alone">
             <JumpLink to="first-year">What is in it, and what is not</JumpLink>
           </p>
         </div>
@@ -494,7 +497,7 @@ const FirstYear = ({ law, totals, optional, quotes, costNote, allowances }: Rout
             </p>
           </>
         )}
-        <p>
+        <p class="business-alone">
           <SiteLink to="guide/methods-business-routes">How this site treats costs</SiteLink>
         </p>
       </div>
@@ -582,7 +585,7 @@ const Allowances = ({
           <b>An allowance</b> is what this site sets aside for planning. It is not a quote, and no
           supplier has confirmed it.
         </p>
-        <p>
+        <p class="business-alone">
           <SiteLink to="guide/methods-business-routes">How this site treats costs</SiteLink>
         </p>
       </div>
@@ -734,7 +737,7 @@ const Places = ({ to, marked, still, text }: RouteProps['map']) => (
       </div>
     )}
     <MapStill id="route-map" still={still} />
-    <p class="business-map-link">
+    <p class="business-map-link business-alone">
       <SiteLink to={to}>Open these places on the map</SiteLink>
     </p>
   </Section>
