@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  addDays,
   describeFreshness,
   describeNext,
   freshnessOf,
@@ -45,6 +46,13 @@ test('a figure that needs others comes with the slowest, and has no usual day if
 test('figures from several sources were read on the day of the oldest look', () => {
   assert.equal(longestAgo(['2026-12-23', '2026-11-30', '2026-12-01']), '2026-11-30');
   assert.equal(longestAgo([]), undefined);
+});
+
+test('days are counted across the end of a month, of a year and of a leap February', () => {
+  assert.equal(addDays('2026-12-23', 30), '2027-01-22');
+  assert.equal(addDays('2027-01-01', -1), '2026-12-31');
+  assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(addDays('2027-02-28', 1), '2027-03-01');
 });
 
 test('the latest month is the last one with a figure', () => {

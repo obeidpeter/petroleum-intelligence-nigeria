@@ -106,6 +106,9 @@ test('the distance of a day from today is in words', () => {
   assert.equal(formatDaysAway('2026-12-11', today), '12 days ago');
   assert.equal(formatDaysAway('2030-12-23', today), 'in 1,461 days');
   assert.equal(daysBetween('2024-02-28', '2024-03-01'), 2);
+  assert.equal(daysBetween(today, '2027-01-15'), 23);
+  assert.equal(daysBetween(today, today), 0);
+  assert.equal(daysBetween('2027-01-15', '2027-01-14'), -1);
   for (const date of ['soon', '2026-02-30', '2026-12', '2026-12-00', '2026-12-1'])
     assert.throws(() => formatDaysAway(date, today), RangeError, date);
 });
