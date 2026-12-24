@@ -41,6 +41,8 @@ export function useGestures(svg: RefObject<SVGSVGElement | null>, gestures: Gest
     const move = (event: PointerEvent) => {
       const before = fingers.get(event.pointerId);
       if (!before) return;
+      // Pressed on the map and let go beside it: nothing told the map, and it must not follow now.
+      if (!event.buttons) return up(event);
       const now = toLocal(event);
       const { onPan, onZoom, takesAll } = latest.current;
       const [dx, dy] = [now[0] - before[0], now[1] - before[1]];

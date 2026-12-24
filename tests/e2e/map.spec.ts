@@ -318,6 +318,23 @@ test('a drag moves the map, and the wheel zooms at the pointer', async ({ page }
   expect(Math.abs(zoomed.y - moved.y)).toBeLessThan(2);
 });
 
+test('a mouse button that is let go beside the map does not drag it later', async ({ page }) => {
+  test.skip(isPhone(), 'a mouse');
+  await openMap(page);
+  const box = await mapOf(page).boundingBox();
+  if (!box) throw new Error('The map is not shown');
+  const { middle, toScreen } = await readView(page);
+  const place: [number, number] = [8, 9];
+  // So near to the edge that the map does not take it for a drag yet.
+  await page.mouse.move(box.x + 1, middle.y);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 2, middle.y);
+  await page.mouse.up();
+  await page.mouse.move(middle.x, middle.y, { steps: 8 });
+  await atRest(page);
+  expect((await readView(page)).toScreen(place)).toEqual(toScreen(place));
+});
+
 /** Moves fingers over the screen, from the first places to the last ones. */
 async function swipe(page: Page, from: [number, number][], to: [number, number][]) {
   const browser = await page.context().newCDPSession(page);

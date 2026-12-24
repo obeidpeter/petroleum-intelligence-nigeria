@@ -261,6 +261,31 @@ test('without the records the filters are a form that the worker answers', async
   forgetFailedLoads(pageErrors);
 });
 
+test('one “Try again” wakes the list and the record together with the map', async ({
+  page,
+  pageErrors,
+}) => {
+  let isBroken = true;
+  await page.route('**/data/v1/map/*.json*', (route) =>
+    isBroken ? route.abort() : route.continue(),
+  );
+  await page.goto('/map');
+  const problem = page.locator('.map-view').getByRole('alert');
+  await expect(problem).toBeVisible();
+  // The list and the map may ask one after the other. Both have to have failed.
+  await page.waitForLoadState('networkidle');
+  isBroken = false;
+  await problem.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByRole('application')).toBeVisible();
+  // The list works out what is typed without asking the worker, and the record follows the list.
+  await page.getByLabel('Name or operator').fill(one.name);
+  await expect(countOf(page)).toHaveText(new RegExp(`^\\d+ of ${assets.length} facilities$`));
+  await expect(page.locator('.map-side')).not.toContainText('This is still the list from before');
+  await entryOf(page, one).click();
+  await expect(titleOf(page)).toHaveText(one.name);
+  forgetFailedLoads(pageErrors);
+});
+
 test('a record whose details do not load says so, and loads them on request', async ({
   page,
   pageErrors,

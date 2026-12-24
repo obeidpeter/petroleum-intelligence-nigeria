@@ -61,25 +61,39 @@ export type Loaded =
   | { state: 'ready'; content: MapContent }
   | { state: 'failed'; retry: () => void };
 
+/**
+ * The parts of the page whose attempt failed. A list beside a map needs the same files, so when one
+ * of them tries again or has the files, all others do too.
+ */
+const stranded = new Set<() => void>();
+const wakeAll = () => {
+  for (const wake of [...stranded]) wake();
+};
+
 /** What a map draws from, for a part of the page that runs in the browser. */
 export function useMapContent(): Loaded {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'written' });
   const [turn, setTurn] = useState(0);
   useEffect(() => {
     let isGone = false;
+    const wake = () => setTurn((last) => last + 1);
     const waiting = setTimeout(() => setLoaded({ state: 'waiting' }), turn ? 0 : patience);
     load().then(
       (content) => {
         clearTimeout(waiting);
         if (!isGone) setLoaded({ state: 'ready', content });
+        wakeAll();
       },
       () => {
         clearTimeout(waiting);
-        if (!isGone) setLoaded({ state: 'failed', retry: () => setTurn((last) => last + 1) });
+        if (isGone) return;
+        stranded.add(wake);
+        setLoaded({ state: 'failed', retry: wakeAll });
       },
     );
     return () => {
       isGone = true;
+      stranded.delete(wake);
       clearTimeout(waiting);
     };
   }, [turn]);
