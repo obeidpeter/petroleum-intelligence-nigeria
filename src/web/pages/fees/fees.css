@@ -1,0 +1,49 @@
+/* above the results there is little room on a phone */
+.fees-about > * + * {
+  margin-top: var(--s2);
+}
+.fees-hint {
+  padding-block: var(--s2);
+}
+.fees-item {
+  text-decoration-color: var(--rule);
+}
+/* a list that opens inside of a cell, without the line that closes a wide one */
+.fees-payers .fold-summary {
+  min-height: 0;
+  border-bottom: 0;
+}
+.fees-payers .fold-content {
+  padding-top: var(--s1);
+}
+@media (min-width: 45em) {
+  .fees-payers-label {
+    display: none;
+  }
+}
+@media (max-width: 44.999em) {
+  .fees-payers {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+    margin-top: calc(-1 * var(--s1));
+  }
+  .fees-payers-label {
+    flex: none;
+    color: var(--ink-2);
+  }
+}
+@media (max-width: 44.999em), (pointer: coarse) {
+  .fees-item {
+    display: inline-block;
+    padding-block: 12px;
+    margin-block: -12px;
+  }
+  .fees-payers > a {
+    display: inline-block;
+    padding-block: 12px;
+  }
+  .fees-payers .fold-summary {
+    min-height: 2.75rem;
+  }
+}
