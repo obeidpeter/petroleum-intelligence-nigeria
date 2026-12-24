@@ -66,7 +66,9 @@ const calculations = new Map([
   ...['month by month', 'monthly', 'per month'].map((words) => [words, 'point'] as const),
   ['mean', 'mean'],
   ['on average', 'mean'],
-  ['at least 1,000', 'compare'],
+  ...['at least 1,000', 'above 2 million', 'exceeded 2 million'].map(
+    (words) => [words, 'compare'] as const,
+  ),
   ...['in litres', 'in cubic metres', 'in million barrels'].map((words) => [words, 'sum'] as const),
   ...'growth|rising|fell|up or down|e don fall|trend|chart|month-on-month|yoy'
     .split('|')

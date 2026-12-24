@@ -31,6 +31,10 @@ test('the figures have everyday names', () => {
     how much gas do power plants use => answer: {gas-to-power 2026-11}
     you sabi oil price for march 2025 => answer: {price-crude 2025-03}
     how many days are left to register for the round => answer: !stock
+    how much gas comes out in a day => answer|not_covered: !levies
+    how many barrels did nigeria pump in 2024 => answer: 566.8 million barrels
+    how many barrels do we produce every day => answer: Oil and condensate, November 2026
+    how long will our diesel last => answer: {diesel-stock-days 2026-11}
   `);
 });
 
@@ -86,5 +90,35 @@ test('one word of several texts gets a question back, and no text by chance', ()
     penalties => clarify: What do you want to know | ~Gas flaring rules
     who can i complain to => answer: complain
     royalty in the Nigeria Tax Act => answer: taxes and royalties
+  `);
+});
+
+test('only a licence and a gas cylinder have a rule for how long they last', () => {
+  checkReplies(`
+    how long does a petrol station last => not_covered
+    how long does a fuel truck last => not_covered
+    how many years does a pipeline last => not_covered
+    how long does a cooking gas cylinder last => answer: 15 years
+    how long does a filling station licence last => answer: 31 December
+    how long does the CAC registration last => answer|not_covered: !31 December
+  `);
+});
+
+test('selling gas is a business, and a tanker of petrol has a price that nobody publishes', () => {
+  checkReplies(`
+    what permit do i need to sell gas in my street => answer: Category D
+    i want to be selling gas, which licence => answer: Category D
+    how much is one drum of diesel => not_covered: !₦
+    how much is a truck of petrol => not_covered: !₦
+    how much is a litre of kerosene => not_covered: !₦
+    what does the licence to operate a filling station cost => answer: ₦
+  `);
+});
+
+test('a limit in millions is one of barrels when the figures are for oil', () => {
+  checkReplies(`
+    was crude above 1.4 million in june 2026 => answer: 1,400 kb/d | {crude 2026-06}
+    was oil production below 1.6 million in january 2025 => answer: 1,600 kb/d | {combined 2025-01}
+    was gas flaring above 2 million in june 2026 => not_covered
   `);
 });
