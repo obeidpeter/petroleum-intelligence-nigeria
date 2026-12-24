@@ -91,7 +91,10 @@ test('no figure for the whole country is given when a name is in the question', 
     ...Object.entries(otherCountries).flatMap(([id, own]) => [id.replaceAll('-', ' '), ...own]),
   ]);
   assert.ok(names.size > 500);
+  /** The reply compares the figures of these publishers with those of the regulator. */
+  const compared = /\b(cbn|central bank|jodi)\b/;
   const answered = [...names]
+    .filter((name) => !compared.test(name))
     .map((name) => `crude oil production in June 2026 for ${name}`)
     .filter((question) => answer(data, question, { now: today }).kind === 'answer');
   assert.deepEqual(answered, []);
