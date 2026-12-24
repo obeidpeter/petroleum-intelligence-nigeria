@@ -93,6 +93,16 @@ test('a topic has its summary, and beside each paragraph every place it relies o
   }
 });
 
+test('the browser tab names the Act only for a topic about the Act', () => {
+  for (const { id, title, guide } of topics) {
+    const tab = pageOf(id).text('title');
+    assert.ok(tab.startsWith(title), tab);
+    const ending = tab.slice(title.length);
+    if (guide !== 'petroleum-industry-act') assert.doesNotMatch(ending, /Act/, tab);
+    else if (title.length < 30) assert.match(ending, /: the Petroleum Industry Act/, tab);
+  }
+});
+
 test('a topic that explains the law says that it is no advice, who decides and when it was read', () => {
   for (const { id, guide, reviewedOn } of topics) {
     const page = pageOf(id);

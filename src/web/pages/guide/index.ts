@@ -54,7 +54,7 @@ function loadIndex(site: Site): GuideProps {
 
 function loadTopic(site: Site, topic: Topic, today: string): TopicProps {
   const { id, guide, title, summary, paragraphs, reviewedOn, related = [] } = topic;
-  const { place, law } = guides[guide];
+  const { place, law, endings } = guides[guide];
   const all = topicsOf(site, guide);
   const at = all.indexOf(topic);
   const [before, next] = [all[at - 1], all[at + 1]].map((other) => other && linkTo(other));
@@ -63,7 +63,7 @@ function loadTopic(site: Site, topic: Topic, today: string): TopicProps {
     paragraphs.map(({ text }) => text),
   );
   return {
-    ...{ title, summary, law, reviewedOn, today, before },
+    ...{ title, summary, law, endings, reviewedOn, today, before },
     place: place(`${at + 1} of ${all.length}`),
     // The page about one of them has no link to itself.
     decides: (placeOf(topic).decides ?? [])
@@ -150,7 +150,7 @@ export default {
   head(props) {
     if (props.page === 'topic')
       return {
-        title: toTitle(props.title, ': the Petroleum Industry Act', ': guide'),
+        title: toTitle(props.title, ...props.endings),
         description: toDescription(props.summary),
       };
     return {
