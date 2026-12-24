@@ -76,6 +76,9 @@ const typed: Record<string, string> = {
   PIA: 'glossary/petroleum-industry-act',
   HCDT: 'glossary/host-community-development-trust',
   OGISP: 'glossary/service-permit',
+  MDOGISP: 'glossary/midstream-downstream-service-permit',
+  'NMDPRA service permit': 'glossary/midstream-downstream-service-permit',
+  'service permit': 'guide/pia-service-permits',
   'gas flaring penalty': 'glossary/flare-penalty',
   royalty: 'glossary/royalty',
   'bid round': 'glossary/licensing-round',
@@ -127,6 +130,21 @@ test('a figure comes first with its newest value, and with its definition', asyn
   const links = page.all('.button', first(page)).map(({ attribs }) => attribs['href']);
   assert.deepEqual(links, [linkAddress('explore/condensate'), '/glossary/condensate']);
   assert.equal(titles(page).filter((title) => title === 'Condensate').length, 1);
+});
+
+test('each of the two service permits comes with its regulator, its field and its fees', async () => {
+  for (const [words, regulator, field, table] of [
+    ['OGISP', 'NUPRC', 'upstream', 'nuprc-service-permits'],
+    ['MDOGISP', 'NMDPRA', 'midstream', 'nmdpra-service-permits'],
+  ] as const) {
+    const page = await search(words);
+    assert.match(
+      page.text(first(page)),
+      new RegExp(`\\(${words}\\) is ${regulator}’s permit for .*${field}`),
+    );
+    const links = page.all('.button', first(page)).map(({ attribs }) => attribs['href']);
+    assert.ok(links.includes(linkAddress(`fees/${table}`)), links.join());
+  }
 });
 
 test('a place, a state, a business and a date come with their answer', async () => {

@@ -14,6 +14,8 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   'glossary/crude-theft': ['kpo fire', 'kpofire', 'illegal refining', 'bush refinery'],
   'glossary/bridging': ['equalisation', 'equalization'],
   'glossary/nmdpra': ['petroleum regulator', 'downstream regulator'],
+  // Two regulators issue a service permit, and this section tells which one a company needs.
+  'guide/pia-service-permits': ['service permit', 'oil and gas service permit'],
   'glossary/service-permit': ['DPR licence', 'NUPRC licence', 'oil service licence'],
 
   'explore/combined': ['oil'],

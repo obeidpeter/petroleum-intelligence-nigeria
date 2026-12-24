@@ -137,7 +137,11 @@ const namesByTerm = oncePer((site: Site): ReadonlyMap<string, readonly Name[]> =
 });
 
 /** True when a passage names a term or links to it. */
-const doesUse = (site: Site, { text, small, links }: Passage, { id }: Term): boolean =>
+const doesUse = (
+  site: Site,
+  { text, small, links }: Pick<Passage, 'text' | 'small' | 'links'>,
+  { id }: Term,
+): boolean =>
   links.includes(`glossary/${id}`) ||
   (namesByTerm(site).get(id) ?? []).some(({ word, asWritten, longer }) =>
     hasWord(asWritten ? text : small, word, longer),
@@ -153,6 +157,14 @@ export function usesOf(site: Site, term: Term): { place: Place; uses: Use[] }[] 
     return uses.length ? [{ place, uses }] : [];
   });
 }
+
+/** The fee tables that carry the name of a permit or licence in their title. */
+export const feesFor = (site: Site, term: Term): readonly RecordOf<'fees'>[] =>
+  term.category === 'licensing'
+    ? site.fees.filter(({ title }) => doesUse(site, titleOnly(title), term))
+    : [];
+
+const titleOnly = (title: string) => ({ text: title, small: title.toLowerCase(), links: [] });
 
 /** The terms that a page uses, in the order of the glossary: termsOn(site, 'guide/pia-overview'). */
 export function termsOn(site: Site, to: string): readonly Term[] {

@@ -1,0 +1,32 @@
+{
+  "id": "midstream-downstream-service-permit",
+  "term": "Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP)",
+  "aliases": [
+    "MDOGISP",
+    "NMDPRA service permit",
+    "NMDPRA permit",
+    "midstream service permit",
+    "downstream service permit"
+  ],
+  "category": "licensing",
+  "definition": "The Midstream and Downstream Oil and Gas Industry Service Permit (MDOGISP) is NMDPRA’s permit for companies that provide services to holders of midstream and downstream licences and permits. It comes in three categories, each with its own fee, and expires one year after issue. Services for upstream licences and leases need a separate permit, OGISP, from NUPRC.",
+  "related": ["service-permit", "service-permit-categories", "nmdpra", "midstream", "downstream"],
+  "cites": [
+    {
+      "source": "nmdpra-operations-regulations-2025",
+      "locator": "Regulation 10"
+    },
+    {
+      "source": "nmdpra-service",
+      "locator": "Sections 1.2, 2.2 and 3.4"
+    },
+    {
+      "source": "nmdpra-fees-regulations-2024",
+      "locator": "Second Schedule, Table 19, page B879"
+    },
+    {
+      "source": "nuprc-service",
+      "locator": "Section 1.3"
+    }
+  ]
+}

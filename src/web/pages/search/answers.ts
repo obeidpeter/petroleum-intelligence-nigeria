@@ -15,6 +15,7 @@ import type { SearchEntry } from '../../lib/page.ts';
 import type { ResultKind } from '../../lib/result-kinds.ts';
 import type { Site } from '../../lib/site.ts';
 import { firstSentence } from '../../lib/text.ts';
+import { feesFor } from '../../lib/uses.ts';
 import { simplify } from '../../lib/words.ts';
 import { beginning } from './excerpt.ts';
 import { markOf, measureOf, newestFigure, recordId } from './results.ts';
@@ -47,10 +48,14 @@ const answers: Record<Exclude<ResultKind, 'Not on this site'>, Answer> = {
     };
   },
   Term(site, entry) {
-    const { definition, cites } = site.get('glossary', recordId(entry));
+    const record = site.get('glossary', recordId(entry));
+    const { definition, cites } = record;
     return {
       text: beginning(definition),
-      pages: [{ to: entry.to, label: 'Glossary' }],
+      pages: [
+        { to: entry.to, label: 'Glossary' },
+        ...feesFor(site, record).map(({ id }) => ({ to: `fees/${id}`, label: 'Fees' })),
+      ],
       term: 'Definition',
       sources: cited(site, cites),
     };
