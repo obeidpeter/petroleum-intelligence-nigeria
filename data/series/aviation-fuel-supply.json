@@ -10,8 +10,8 @@
   "geography": "NG",
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
-  "description": "Aviation fuel received in Nigeria on an average day of the month: the volumes received into depots and the volumes trucked directly out of refineries. Nearly all of it comes from one refinery.",
-  "method": "In September 2026 NMDPRA brought this figure in line with the definition of supply that it uses for other fuels, and changed several months between November 2025 and May 2026. Months before September 2025 follow another definition and are left out. None of it was imported. The charts in the issues since July 2026 show all of it as deliveries from one refinery. Each month has the figure of the newest fact sheet that prints it.",
+  "description": "Aviation fuel received in Nigeria on an average day of the month. It adds the volumes received into depots and the volumes trucked directly out of refineries.",
+  "method": "The chart in the November 2026 issue shows all of it as deliveries from one refinery in Nigeria, and no imports. In September 2026 NMDPRA brought this figure in line with the definition of supply that it uses for other fuels, and changed several months between November 2025 and May 2026. Months before September 2025 follow another definition and are left out. Each month has the figure of the newest fact sheet that prints it.",
   "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 50 },
   "cadence": { "lagDays": 24 },
   "observations": [
@@ -26,7 +26,7 @@
       "value": 2.7,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-06",
-      "note": "This month is known only from a chart. The figure is far from that of the month before, and the chart gives no reason."
+      "note": "This is far from the figure of the month before. The month is known only from a chart, which does not say why."
     },
     {
       "period": "2025-11",
@@ -39,7 +39,7 @@
       "value": 3.9,
       "status": "revised",
       "release": "nmdpra-factsheet-2026-09",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason.",
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why.",
       "revisionNote": "First published as 14 million litres a day. The September 2026 issue applies the definition of supply that NMDPRA uses for other fuels."
     },
     {
@@ -68,7 +68,7 @@
       "value": 3,
       "status": "revised",
       "release": "nmdpra-factsheet-2026-06",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason.",
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why.",
       "revisionNote": "First published as 2.6 million litres a day. The June 2026 issue changed it and gives no reason."
     },
     {
@@ -95,7 +95,7 @@
       "value": 3.1,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-08",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason."
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why."
     },
     {
       "period": "2026-09",

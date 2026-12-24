@@ -40,8 +40,8 @@ const unitWords: Readonly<Record<string, UnitWords>> = {
   'mb/d': { ...barrels, size: 1e6 },
   'm b/d': { ...barrels, size: 1e6 },
   MMSCF: { noun: 'cubic feet', size: 1e6 },
+  'MMSCF/d': { noun: 'cubic feet', size: 1e6, per: 'a day' },
   'Bscf/d': { noun: 'cubic feet', size: 1e9, per: 'a day' },
-  'billion cubic feet a day': { noun: 'cubic feet', size: 1e9, per: 'a day' },
   'million litres a day': { noun: 'litres', size: 1e6, per: 'a day' },
   'thousand tonnes a day': { noun: 'tonnes', size: 1e3, per: 'a day' },
   days: { noun: 'days', size: 1 },
@@ -57,6 +57,7 @@ const abbreviations: Readonly<Record<string, string>> = {
   'mb/d': 'million barrels a day',
   'm b/d': 'million barrels a day',
   MMSCF: 'million standard cubic feet',
+  'MMSCF/d': 'million standard cubic feet a day',
   'Bscf/d': 'billion standard cubic feet a day',
   'US$/barrel': 'US dollars a barrel',
 };

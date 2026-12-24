@@ -10,7 +10,7 @@
   "publishedOn": "2026-12-02",
   "period": "October 2025 to November 2026, with charts that reach back to August 2024 for petrol and to January 2025 for diesel and cooking gas",
   "geography": "Nigeria, national",
-  "units": "Million litres a day, thousand tonnes a day, million barrels a day, billion cubic feet a day, and days",
+  "units": "Million litres a day, thousand tonnes a day, million barrels a day, billion standard cubic feet a day (Bscf/d), and days",
   "method": "Averages for the month, from what NMDPRA records at depots, refineries and gas plants. Supply is what depots receive plus what is trucked directly out of refineries. Consumption is what is trucked out into the domestic market, and not measured use. This site uses the newest issue that prints a month.",
   "gaps": "No issue before October 2025 was found. In the issues for December 2025 to February 2026, “domestic supply” means all receipts, imports included. Days of petrol stock for December 2025 and January 2026 leave out what one refinery held. Aviation fuel supply before September 2025 follows another definition and is left out. Newer issues change some earlier months, often without a reason.",
   "frequency": "Monthly since October 2025. Up to November 2026, an issue came onto the website 9 to 73 days after the end of its month, and most within 24 days.",

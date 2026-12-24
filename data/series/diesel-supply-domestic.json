@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nmdpra-monthly-factsheet",
   "description": "The part of diesel supply that came from refineries in Nigeria, small ones included, on an average day of the month.",
-  "method": "It counts what reached the domestic market, and not what the refineries made. The newest issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
+  "method": "It counts what reached the domestic market, and not what the refineries made. The November 2026 issue rounds the two parts of a total so that they add up to it. Each month has the figure of the newest fact sheet that prints it.",
   "partOf": "diesel-supply",
   "display": { "unit": "million litres a day", "divisor": 1, "digits": 1, "order": 46 },
   "cadence": { "lagDays": 24 },
@@ -39,7 +39,7 @@
       "value": 6.2,
       "status": "reported",
       "release": "nmdpra-factsheet-2025-11",
-      "note": "This month is known only from a chart. The figure is far from that of the month before, and the chart gives no reason."
+      "note": "This is far from the figure of the month before. The month is known only from a chart, which does not say why."
     },
     {
       "period": "2025-05",
@@ -52,7 +52,7 @@
       "value": 8.2,
       "status": "reported",
       "release": "nmdpra-factsheet-2025-11",
-      "note": "This month is known only from a chart. The figure is far from that of the month before, and the chart gives no reason."
+      "note": "This is far from the figure of the month before. The month is known only from a chart, which does not say why."
     },
     {
       "period": "2025-07",
@@ -95,7 +95,7 @@
       "value": 11.2,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-01",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason."
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why."
     },
     {
       "period": "2026-02",
@@ -109,21 +109,21 @@
       "value": 3.9,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-03",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason."
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why."
     },
     {
       "period": "2026-04",
       "value": 8.5,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-04",
-      "note": "Domestic supply returned to about the level of February 2026. The fact sheet gives no reason."
+      "note": "Domestic supply returned to about the level of February 2026, and the fact sheet does not say why."
     },
     {
       "period": "2026-05",
       "value": 18.8,
       "status": "reported",
       "release": "nmdpra-factsheet-2026-05",
-      "note": "The figure is far from that of the month before. The fact sheet gives no reason."
+      "note": "This is far from the figure of the month before, and the fact sheet does not say why."
     },
     {
       "period": "2026-06",

@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nuprc-gas-production-status",
   "description": "Gas produced in the month together with crude oil, from the same reservoirs. With non-associated gas it makes up gross gas production.",
-  "method": "NUPRC publishes a table for each year. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation. For October and November 2024 the two kinds of gas do not add up to the total that NUPRC gives.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. NUPRC may change the months it marks as provisional after a quarterly reconciliation. For October and November 2024 the two kinds of gas do not add up to the total that NUPRC gives.",
   "partOf": "gas",
   "display": {
     "unit": "Bscf/d",

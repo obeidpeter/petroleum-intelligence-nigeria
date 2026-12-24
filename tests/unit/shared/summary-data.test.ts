@@ -14,14 +14,14 @@ import type { Entity } from '../../../src/shared/types.ts';
 const folder = fileURLToPath(new URL('../../../data', import.meta.url));
 const all = shownMeasures(siteData(await loadData(folder)));
 
+const open = (id: string) =>
+  JSON.parse(readFileSync(`${folder}/series/${id}.json`, 'utf8')) as Entity.Series;
+
 /** The published figures of a series by month, straight from its file. */
-const read = (id: string): Map<string, number> => {
-  const text = readFileSync(`${folder}/series/${id}.json`, 'utf8');
-  const { observations } = JSON.parse(text) as Entity.Series;
-  return new Map(
-    observations.flatMap(({ period, value }) => (value === null ? [] : [[period, value]])),
+const read = (id: string): Map<string, number> =>
+  new Map(
+    open(id).observations.flatMap(({ period, value }) => (value === null ? [] : [[period, value]])),
   );
-};
 
 /** How many days a month has, by counting them. */
 function countDays(period: string): number {
@@ -39,8 +39,9 @@ function workOut({ id, formula, published }: ShownMeasure): Map<string, number> 
   if (!formula) {
     const values = read(id);
     if (!published) return values;
+    const { divisor } = open(id).display;
     return new Map(
-      [...values].map(([period, value]) => [period, value / 1000 / countDays(period)]),
+      [...values].map(([period, value]) => [period, value / divisor / countDays(period)]),
     );
   }
   const [first, second] =
@@ -76,7 +77,7 @@ function averageOfYear(measure: ShownMeasure, periods: readonly string[]): numbe
       all.get(formula.whole)?.quantity === 'rate' && !all.get(formula.whole)?.published;
     return (100 * total(formula.part, isRate)) / total(formula.whole, isRate);
   }
-  if (published) return total(id, false) / 1000 / days;
+  if (published) return total(id, false) / open(id).display.divisor / days;
   return quantity === 'rate' ? total(id, true) / days : total(id, false) / periods.length;
 }
 

@@ -384,7 +384,7 @@ test('the annual report gives a table of both sets of figures, and notes', async
   assert.equal(table.rows[12]?.[0], 'Year 2025');
   assert.equal(
     figure(result, 'combined', '2025-01')?.note,
-    'After reconciliation, NUPRC’s 2025 annual report gives 1,650.00 kb/d for this month. It puts condensate at 150.00 kb/d, against 94.81 kb/d here.',
+    'NUPRC’s 2025 annual report gives reconciled figures for each month of 2025, which differ from these. The table “Reconciled oil figures for 2025” shows both.',
   );
   assert.equal(figure(result, 'crude', '2025-01')?.note, undefined);
 });

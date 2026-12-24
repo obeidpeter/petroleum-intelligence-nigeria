@@ -11,7 +11,7 @@
   "grain": "national",
   "source": "nuprc-gas-production-status",
   "description": "Gas sold for export in the month, as a volume of gas.",
-  "method": "NUPRC publishes a table for each year. The table does not say who bought the gas, where it went, or how much left as liquefied gas or by pipeline. The site keeps two decimals, as NUPRC’s tables for 2025 and 2026 do; the workbooks for 2021 to 2024 hold more. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
+  "method": "From NUPRC’s gas table for each year, kept to two decimals. The table does not say who bought the gas, where it went, or how much left as liquefied gas or by pipeline. NUPRC may change the months it marks as provisional after a quarterly reconciliation.",
   "partOf": "gas-utilised",
   "display": {
     "unit": "Bscf/d",
@@ -95,7 +95,7 @@
       "value": 88735.33,
       "status": "provisional",
       "release": "nuprc-gas-2025",
-      "note": "Almost twice the volume of September 2025, which was the lowest since January 2021. The table gives no reason."
+      "note": "Almost twice the volume of September 2025, which was the lowest since January 2021, and the table does not say why."
     },
     {
       "period": "2025-11",

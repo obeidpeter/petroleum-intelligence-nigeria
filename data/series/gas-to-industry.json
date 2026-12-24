@@ -4,7 +4,7 @@
   "shortName": "Industrial gas",
   "group": "Gas use",
   "aliases": ["gas to industry", "gas-based industries"],
-  "unit": "billion cubic feet a day",
+  "unit": "Bscf/d",
   "quantity": "rate",
   "frequency": "monthly",
   "geography": "NG",
@@ -13,7 +13,7 @@
   "description": "Natural gas delivered to what NMDPRA calls gas-based industries, on an average day of the month. The fact sheets do not list these industries.",
   "method": "Each fact sheet prints only its own month, so later corrections would not show.",
   "partOf": "gas-supply",
-  "display": { "unit": "billion cubic feet a day", "divisor": 1, "digits": 3, "order": 63 },
+  "display": { "unit": "Bscf/d", "divisor": 1, "digits": 3, "order": 63 },
   "cadence": { "lagDays": 24 },
   "observations": [
     {
