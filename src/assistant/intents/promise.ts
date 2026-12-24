@@ -45,6 +45,7 @@ export function checkPromise(
   );
   const asked = new Set(results.flatMap((result) => result.asked));
   const kept = uses.filter((item) => !item.tokens.some((token) => excluded.has(token)));
+  const left = spansOf({ spans: uses }, 'period').filter((span) => !kept.includes(span));
   // A change from June to September is worked out from these two, see `ends` in contract.ts. Two
   // times, such as two quarters, and two measures are compared in every month.
   const isChange =
@@ -82,7 +83,13 @@ export function checkPromise(
     for (const id of query.measures) {
       const view = measures.get(id);
       if (!view) continue;
-      const all = monthsAskedFor(value, view);
+      // "2026 without June" is not about June.
+      const without = new Set(
+        left.flatMap((span) =>
+          span.value.form === 'unread' ? [] : monthsAskedFor(span.value, view),
+        ),
+      );
+      const all = monthsAskedFor(value, view).filter((month) => !without.has(month));
       const ends =
         value.form === 'span' && value.ends
           ? value.ends.flatMap((end) => monthsAskedFor(end, view))
