@@ -73,8 +73,11 @@ export interface LaterYears {
   totals: readonly Amount[];
   /** The same, for what applies only in some cases. */
   optional: readonly Line[];
-  /** What is paid again when something happens, as the documents say. None of it is in the totals. */
-  again: readonly { line: Line; text: string }[];
+  /**
+   * What is paid again when something happens, as the documents say. None of it is in the totals.
+   * `optional` is for a fee that applies only in some cases to begin with.
+   */
+  again: readonly { line: Line; text: string; optional: boolean }[];
   /** The documents do not say whether these come back. */
   open: readonly Line[];
 }
@@ -149,15 +152,18 @@ const feesOf = ({ fee, fees: own = fee ? [fee] : [] }: Permit, fees: Fees): FeeN
 function laterYears(law: readonly Line[], optional: readonly Line[], fees: Fees): LaterYears {
   const rowOf = ({ fee }: Line) => fee && findFee(fees, fee);
   const yearly = law.flatMap((line) => yearlyLine(line, fees) ?? []);
-  const others = law.filter((line) => !rowOf(line)?.everyYear && line.amount?.high !== 0);
+  const isOther = (line: Line) => !rowOf(line)?.everyYear && line.amount?.high !== 0;
+  const others = law.filter(isOther);
+  const againOf = (lines: readonly Line[], isOptional: boolean) =>
+    lines.flatMap((line) => {
+      const text = rowOf(line)?.again;
+      return text ? { line, text, optional: isOptional } : [];
+    });
   return {
     yearly,
     totals: addUp(yearly),
     optional: optional.flatMap((line) => yearlyLine(line, fees) ?? []),
-    again: others.flatMap((line) => {
-      const text = rowOf(line)?.again;
-      return text ? { line, text } : [];
-    }),
+    again: [...againOf(others, false), ...againOf(optional.filter(isOther), true)],
     open: others.filter((line) => !rowOf(line)?.again),
   };
 }

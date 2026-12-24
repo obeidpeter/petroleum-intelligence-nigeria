@@ -149,7 +149,7 @@ export const RoutePage = (props: RouteProps) => (
       <Answer {...props} />
       <StepsSection {...props} />
       <FirstYear {...props} />
-      {props.allowances && <Allowances {...props.allowances} costNote={props.costNote} />}
+      {props.allowances && <Allowances {...props} {...props.allowances} />}
       <LaterYears {...props} />
       {props.dates.length > 0 && <Dates {...props} />}
     </div>
@@ -197,10 +197,13 @@ export const RoutePage = (props: RouteProps) => (
       </div>
     </Section>
     <Places {...props.map} />
-    {props.terms.length > 0 && <Terms terms={props.terms} />}
-    <Section id="next" title="Where to go from here">
-      <NextSteps steps={nextSteps(props)} />
-    </Section>
+    {/* Both are only links, which paper cannot follow. */}
+    <div class="no-print">
+      {props.terms.length > 0 && <Terms terms={props.terms} />}
+      <Section id="next" title="Where to go from here">
+        <NextSteps steps={nextSteps(props)} />
+      </Section>
+    </div>
   </>
 );
 
@@ -433,6 +436,10 @@ const SumNotes = ({
 
 const namesOf = (payments: readonly Unconfirmed[]) => formatList(payments.map(({ name }) => name));
 
+/** For a sum that stands far below the payment. */
+const leftOut = (payments: readonly Unconfirmed[]) =>
+  `The ${namesOf(payments)} above is not in it.`;
+
 /** A group of its own in each table, right after the sum that leaves it out. */
 const unconfirmedGroup = (payments: readonly Unconfirmed[]) =>
   payments.length
@@ -659,9 +666,7 @@ const FirstYear = ({
         props={{
           costs: quotes,
           fees: totals,
-          ...(unconfirmed.length
-            ? { leftOut: `The ${namesOf(unconfirmed)} above is not in it.` }
-            : {}),
+          ...(unconfirmed.length ? { leftOut: leftOut(unconfirmed) } : {}),
         }}
       />
     )}
@@ -703,7 +708,8 @@ const Allowances = ({
   workingCapital,
   workingCapitalBasis,
   costNote,
-}: NonNullable<RouteProps['allowances']> & { costNote: string }) => (
+  unconfirmed,
+}: NonNullable<RouteProps['allowances']> & Pick<RouteProps, 'costNote' | 'unconfirmed'>) => (
   <Section
     id="allowances"
     title="Our estimate of the other costs"
@@ -736,7 +742,10 @@ const Allowances = ({
                 sum: {
                   label: 'To start, our estimate',
                   totals: [{ currency: 'NGN' as const, ...startup }],
-                  says: 'Get dated quotes before you decide.',
+                  says: [
+                    'Get dated quotes before you decide.',
+                    ...(unconfirmed.length ? [leftOut(unconfirmed)] : []),
+                  ].join(' '),
                 },
               }
             : {}),

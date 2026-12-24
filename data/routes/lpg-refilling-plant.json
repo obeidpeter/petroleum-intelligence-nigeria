@@ -386,6 +386,31 @@
       "note": "Only if you supply other sellers, such as cylinder shops. The fee is ₦0.25 for each kilogram of gas products. The schedule does not say over which period the kilograms are counted, so ask NMDPRA."
     },
     {
+      "id": "spill-plan",
+      "label": "Spill or release contingency plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-2-downstream"
+      },
+      "optional": true,
+      "note": "Licence and permit holders send NMDPRA their current plan in the last three months of every year. The schedule charges this fee “as per requirement”, so ask whether NMDPRA charges it for each review.",
+      "step": "licence-to-operate"
+    },
+    {
+      "id": "environmental-monitoring",
+      "label": "Environmental compliance monitoring, four quarters",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-3-downstream",
+        "quantity": 4
+      },
+      "optional": true,
+      "note": "₦125,000 for each quarter. A facility “with recipient water body” pays ₦175,000. The schedule sets the charge for downstream facilities and names no exception for small ones. No document found says whom NMDPRA charges, so ask.",
+      "step": "licence-to-operate"
+    },
+    {
       "id": "data-protection-ordinary",
       "label": "Data protection registration, lowest level",
       "basis": "statutory",
@@ -489,7 +514,7 @@
         "low": 11680,
         "high": 14600
       },
-      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year.",
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year. For a whole year that is about ₦16 million to ₦20 million, at the ₦1,365.05 to the dollar that NMDPRA’s fact sheet gives for November 2026.",
       "link": "glossary/environmental-remediation-fund",
       "cites": [
         {
@@ -499,6 +524,10 @@
         {
           "source": "nmdpra-remediation-fund-regulations-2023",
           "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "November 2026, page 10"
         }
       ]
     }

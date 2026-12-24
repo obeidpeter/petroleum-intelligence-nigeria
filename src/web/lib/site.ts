@@ -126,11 +126,11 @@ function listCitations(data: SiteData): Map<string, Citation[]> {
       capacity && { source: capacity.source },
       location.source ? { source: location.source } : undefined,
     ]);
-  for (const { id, name, sources, costs, permits } of data.routes)
+  for (const { id, name, sources, costs, permits, unconfirmed = [] } of data.routes)
     add('routes', name, `business/${id}`, [
       ...sources.map((source) => ({ source })),
       ...costs.map(({ source }) => (source ? { source } : undefined)),
-      ...permits.flatMap(({ cites }) => cites),
+      ...[...permits, ...unconfirmed].flatMap(({ cites }) => cites),
     ]);
   for (const { id, title, source } of data.fees) add('fees', title, `fees/${id}`, [{ source }]);
   for (const { id, title, paragraphs } of data.guide)

@@ -68,9 +68,27 @@
     display: flex;
   }
 }
+/* On paper the text has the whole width, with the fees below it, and a long step goes on overleaf. */
 @media print {
   .steps > li {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    break-inside: auto;
+  }
+  .steps-authority {
+    break-after: avoid;
+  }
+  .steps-fee {
+    grid-column: 2;
+    margin-top: 1.5mm;
+    text-align: left;
     break-inside: avoid;
+  }
+  .steps-fee .amount,
+  .steps-fee small {
+    display: inline;
+  }
+  .steps-fee small {
+    margin-left: 4px;
   }
 }
 /* where the fees stand on the page of another business */

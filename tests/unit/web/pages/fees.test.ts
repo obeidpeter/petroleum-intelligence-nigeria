@@ -212,7 +212,7 @@ test('an amount finds the fees with it, however it is written', async () => {
 test('the name of every fee finds it', async () => {
   for (const { table, row } of all) {
     const page = await open({ q: row.item });
-    assert.deepEqual(page.all('[data-notices] > *'), [], row.item);
+    page.none('[data-notices] > *', row.item);
     assert.ok(places(page).includes(shownAt({ table, row })), row.item);
   }
 });
@@ -241,7 +241,9 @@ test('what people call a business finds everything that it pays, and says which 
 
 test('everyday words find the fees of a business, and those of a company', async () => {
   const paidBy = {
-    'filling-station': ['petrol station', 'fuel'],
+    'filling-station': ['petrol station', 'fuel', 'station', 'gas station', 'stations'],
+    'cng-refuelling': ['CNG station', 'station'],
+    'lpg-refilling-plant': ['gas station', 'gas plant'],
     'lpg-distribution': ['cooking gas', 'cylinder'],
     'petroleum-haulage': ['tanker', 'tanker licence'],
   };

@@ -132,6 +132,31 @@
       "note": "The fee rises for each further 20,000 litres of storage, or part of it. An outlet with 60,000 litres pays for two such steps, so its licence costs ₦200,000. Renewal costs ₦110,000 for the same outlet. A licence ends on 31 December of the year of issue, unless it says otherwise, so plan to pay for a renewal each year."
     },
     {
+      "id": "spill-plan",
+      "label": "Spill or release contingency plan",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-2-downstream"
+      },
+      "optional": true,
+      "note": "Licence and permit holders send NMDPRA their current plan in the last three months of every year. The schedule charges this fee “as per requirement”, so ask whether NMDPRA charges it for each review.",
+      "step": "licence-to-operate"
+    },
+    {
+      "id": "environmental-monitoring",
+      "label": "Environmental compliance monitoring, four quarters",
+      "basis": "statutory",
+      "fee": {
+        "table": "nmdpra-fees-2024",
+        "row": "fourth-4-3-downstream",
+        "quantity": 4
+      },
+      "optional": true,
+      "note": "₦125,000 for each quarter. A facility “with recipient water body” pays ₦175,000. The schedule sets the charge for downstream facilities and names no exception for small ones. No document found says whom NMDPRA charges, so ask.",
+      "step": "licence-to-operate"
+    },
+    {
       "id": "data-protection-ordinary",
       "label": "Data protection registration, lowest level",
       "basis": "statutory",
@@ -229,7 +254,7 @@
         "low": 11680,
         "high": 14600
       },
-      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year.",
+      "note": "The rate is US$32 to US$40 a day for each licence on land, here for 365 days. Small amounts based on yearly investment and capacity come on top. The first payment is due before the licence is granted, for the days that are left in that year. For a whole year that is about ₦16 million to ₦20 million, at the ₦1,365.05 to the dollar that NMDPRA’s fact sheet gives for November 2026.",
       "link": "glossary/environmental-remediation-fund",
       "cites": [
         {
@@ -239,11 +264,15 @@
         {
           "source": "nmdpra-remediation-fund-regulations-2023",
           "locator": "Regulations 5 and 6, pages B848 to B850, and Schedule, page B856"
+        },
+        {
+          "source": "nmdpra-monthly-factsheet",
+          "locator": "November 2026, page 10"
         }
       ]
     }
   ],
-  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit, ₦80,000 for an environmental evaluation study and ₦100,000 for a spill contingency plan. It lists ₦125,000 each quarter for environmental compliance monitoring of downstream facilities. Ask which of these your outlet will be charged.",
+  "costNote": "No total is given, because land, construction and the first stock need local quotes. NMDPRA fees are not refundable, and paying one does not grant a licence. The Act also makes a payment into an environmental remediation fund a condition for the grant of a licence, and the 2023 regulations name no exception for small sites. The payment is due whether or not NMDPRA asks for it. Before the first payment, NMDPRA has to tell a licence holder which area category the licence falls in. This site has not confirmed who is charged. If you have heard nothing, ask NMDPRA in writing for that notice and whether your licence pays. The 2024 schedule lists the pressure test and tank burial authorisations as “Not applicable”. Later changes have their own fees: ₦300,000 to modify an outlet, ₦100,000 to rebrand it and ₦100,000 for each tank converted to another product. A change of storage capacity or of the products sold also ends the licence, and NMDPRA issues a new one on payment of the licence fees. The fee schedule also lists charges that apply when NMDPRA requires them: ₦40,000 for a site audit and ₦80,000 for an environmental evaluation study. The Environmental Regulations ask for that study every five years. Ask which of these your outlet will be charged.",
   "steps": [
     {
       "id": "customers",

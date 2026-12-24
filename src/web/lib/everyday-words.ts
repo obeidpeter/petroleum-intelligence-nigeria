@@ -45,12 +45,15 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
     'kerosene licence',
     'filling station licence',
     'mega station',
+    'station',
+    'gas station',
   ],
   'business/lpg-refilling-plant': [
     'gas plant',
     'gas plant licence',
     'cooking gas plant licence',
     'gas station licence',
+    'gas station',
   ],
   'business/lpg-distribution': [
     'cooking gas licence',
@@ -62,7 +65,13 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   ],
   'business/lubricants-distribution': ['engine oil licence', 'lubricant licence'],
   'business/petroleum-haulage': ['tanker licence', 'truck licence', 'fuel tanker', 'petrol tanker'],
-  'business/cng-refuelling': ['CNG licence', 'CNG kit', 'CNG conversion licence'],
+  'business/cng-refuelling': [
+    'CNG licence',
+    'CNG kit',
+    'CNG conversion licence',
+    'CNG station',
+    'station',
+  ],
   'business/upstream-service-company': ['oil servicing licence', 'contractor registration'],
 };
 

@@ -53,8 +53,7 @@ test('every business answers a wish of the reader, and every wish leads to its p
       links.some((link) => link.split('?')[0] === `/business/${id}`),
       `nothing leads to ${id}`,
     );
-  for (const link of links)
-    assert.deepEqual((await site.open(link)).all('[data-notices] > *'), [], link);
+  for (const link of links) (await site.open(link)).none('[data-notices] > *', link);
 });
 
 test('a business that nobody has given a wish still gets a link', async () => {
@@ -199,12 +198,14 @@ test('of every fee the page says whether it comes back every year', async () => 
       assert.ok(shown.includes(letters(label)), `${address} ${label}`);
     // The words of the documents stand once, however many fees they are about.
     const said = texts(page, '#later-years .business-again li');
-    for (const { line, text } of later.again)
+    for (const { line, text, optional } of later.again) {
+      const name = optional ? `${line.label} (only if it applies)` : line.label;
       assert.equal(
-        said.filter((item) => item.includes(line.label) && item.endsWith(text)).length,
+        said.filter((item) => item.includes(name) && item.endsWith(text)).length,
         1,
         `${address} ${line.id}`,
       );
+    }
     assert.equal(said.length, new Set(later.again.map(({ text }) => text)).size, address);
     // The rest is a question, unless the permit itself says how long it holds.
     const asked = later.open.filter(({ id, label }) => {
@@ -249,7 +250,7 @@ test('the controls show what the page is for', async () => {
         .map(({ attribs }) => attribs['value']);
       assert.deepEqual(set, picked[id], address);
     }
-    assert.deepEqual(page.all('[data-notices] > *'), [], address);
+    page.none('[data-notices] > *', address);
   });
 });
 
@@ -275,7 +276,7 @@ test('a form that sends every field leads to the same page', async () => {
       // Without a script, the hidden field is sent beside the boxes that are ticked.
       const both = await site.open(`${base}&${choice.id}=${choice.options[0]?.id}`);
       assert.equal(both.all(`.live-form [name="${choice.id}"][checked]`).length, 1);
-      assert.deepEqual(both.all('[data-notices] > *'), []);
+      both.none('[data-notices] > *');
     }
 });
 
@@ -343,7 +344,7 @@ test('a permit and a licence do not show each other’s dates', async () => {
     ['/business/cng-refuelling?business=workshop', [permit]],
     ['/business/cng-refuelling?business=retail-station', [licence]],
     ['/business/cng-refuelling?business=workshop,mother-station', [licence, permit]],
-    ['/business/petroleum-haulage', [permit]],
+    ['/business/petroleum-haulage', [permit, licence]],
     ['/business/upstream-service-company', [upstream]],
     ['/business/upstream-service-company?upstream-permit=none&downstream-permit=major', [permit]],
     ['/business/filling-station', [licence]],
@@ -395,6 +396,10 @@ test('a payment that the law asks for and nobody has confirmed stands beside eve
       }
       assert.ok(page.text('#first-year').includes(note), address);
     });
+    // The estimate stands far below the payment, so it says once more that it leaves it out.
+    const [estimate] = page.all('#allowances .cost-table-sum');
+    if (estimate)
+      assert.equal(/ above is not in it\./.test(page.text(estimate)), wanted.length > 0, address);
     // The sums themselves stay without it.
     assert.deepEqual(texts(page, '.business-total'), plan.lawTotals.map(formatMoneyRange));
   });

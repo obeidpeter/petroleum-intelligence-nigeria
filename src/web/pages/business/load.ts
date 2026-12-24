@@ -132,7 +132,10 @@ export function loadRoute({ site, query, today }: PageRequest, route: Route): Ro
 /** What the documents say about paying again. A fee and its charge have the same words, told once. */
 function togetherAgain(again: Plan['later']['again']): RouteProps['later']['again'] {
   const labels = new Map<string, string[]>();
-  for (const { line, text } of again) labels.set(text, [...(labels.get(text) ?? []), line.label]);
+  for (const { line, text, optional } of again) {
+    const name = optional ? `${line.label} (only if it applies)` : line.label;
+    labels.set(text, [...(labels.get(text) ?? []), name]);
+  }
   return [...labels].map(([text, of]) => ({ of, text }));
 }
 

@@ -1,0 +1,17 @@
+{
+  "id": "son-product-registration-renewal",
+  "title": "SON product registration: renew the certificate",
+  "kind": "filing",
+  "deadline": "by",
+  "rule": "Before the certificate ends, one year after its issue",
+  "appliesTo": "Holders of a product registration certificate from SON, such as one for engine oil",
+  "task": "renew",
+  "certainty": "confirmed",
+  "text": "SON says that the certificate holds for one year. Its page on product registration has no steps and no fee of its own for a renewal, so ask SON what it wants to see again. A first registration takes six weeks from the payment to the certificate, so start at least two months before the end.",
+  "cites": [
+    {
+      "source": "son-product-registration-faq"
+    }
+  ],
+  "reviewedOn": "2026-12-24"
+}

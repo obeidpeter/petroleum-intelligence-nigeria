@@ -91,8 +91,8 @@ export type PartId = string;
 
 /** What a reader can do as long as it is not too late, and the parts that matter for it. */
 const partsFor: Readonly<Record<Task, readonly PartId[]>> = {
-  apply: ['timetable', 'eligibility', 'blocks'],
-  bid: ['bids', 'fees'],
+  apply: ['timetable', 'eligibility', 'blocks', 'changes'],
+  bid: ['bids', 'fees', 'changes'],
 };
 
 export function load({ site, query, today }: PageRequest): LicensingProps {

@@ -698,6 +698,50 @@
       "note": "Frequency as printed: annually."
     },
     {
+      "id": "fourth-4-2-midstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Spill Release Contingency Plan and Authorisation or Journey Management Plan Authorisation for alternative product evacuation (midstream facilities)",
+      "amount": 250,
+      "currency": "USD",
+      "printed": "USD 250",
+      "again": "Licence and permit holders send in their current plan for review in the last quarter of every year (Environmental Regulations 2023, Regulation 26(1), page B809). The schedule prints “As per requirement” for how often the fee is due, so it does not say whether each review is charged.",
+      "locator": "Fourth Schedule, Table 4, page B884"
+    },
+    {
+      "id": "fourth-4-2-downstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Spill Release Contingency Plan and Authorisation or Journey Management Plan Authorisation for alternative product evacuation (downstream facilities)",
+      "amount": 100000,
+      "currency": "NGN",
+      "printed": "NGN 100,000",
+      "again": "Licence and permit holders send in their current plan for review in the last quarter of every year (Environmental Regulations 2023, Regulation 26(1), page B809). The schedule prints “As per requirement” for how often the fee is due, so it does not say whether each review is charged.",
+      "locator": "Fourth Schedule, Table 4, page B884"
+    },
+    {
+      "id": "fourth-4-3-midstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Environmental Compliance monitoring/Green House Gas (GHG) monitoring (midstream facilities)",
+      "amount": 200,
+      "currency": "USD",
+      "printed": "USD 200",
+      "per": "quarter",
+      "everyYear": "same-fee",
+      "locator": "Fourth Schedule, Table 4, page B884",
+      "note": "Frequency as printed: quarterly, so four times every year. For facilities “with recipient water body” item 4 of the table has US$500."
+    },
+    {
+      "id": "fourth-4-3-downstream",
+      "group": "Fourth Schedule, Table 4: HSEC general",
+      "item": "Environmental Compliance monitoring/Green House Gas (GHG) monitoring (downstream facilities)",
+      "amount": 125000,
+      "currency": "NGN",
+      "printed": "NGN 125,000",
+      "per": "quarter",
+      "everyYear": "same-fee",
+      "locator": "Fourth Schedule, Table 4, page B884",
+      "note": "Frequency as printed: quarterly, so four times every year. For facilities “with recipient water body” item 4 of the table has ₦175,000."
+    },
+    {
       "id": "fourth-4-5-midstream",
       "group": "Fourth Schedule, Table 4: HSEC general",
       "item": "Decommissioning and Abandonment Plan (midstream facilities)",

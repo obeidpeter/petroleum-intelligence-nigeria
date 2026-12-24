@@ -21,7 +21,7 @@ export const authorityOptions = oncePer((site: Site): readonly AuthorityOption[]
 );
 
 /** The name of an item from a search result can be long, and it has to find that item. */
-export const longest = 120;
+export const longest = 160;
 
 export const filtersOf = oncePer((site: Site) => ({
   q: words({ longest }),
