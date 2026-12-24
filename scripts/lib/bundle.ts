@@ -339,6 +339,10 @@ async function bundleWorker(modules: Modules) {
     // Function names stay readable in the host's error logs.
     minifySyntax: true,
     minifyWhitespace: true,
+    // Most of the file is text for browsers. Reading it at the start is faster as plain strings of
+    // one byte for each character than as templates, which are read twice.
+    charset: 'ascii',
+    supported: { 'template-literal': false },
     plugins: [generated(modules)],
   });
   const [code, map] = [files[0], maps[0]];
