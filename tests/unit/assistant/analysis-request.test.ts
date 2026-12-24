@@ -88,3 +88,26 @@ test('an unspecified use of natural gas needs a measure and a period, preserving
   assert.equal(ask('How much gas did Lagos use?').kind, 'not_covered');
   assert.equal(ask('What is gas demand in Nigeria?').query.topic, 'demand');
 });
+
+test('stock cover needs a product, preserves the month and keeps calendar events out', () => {
+  for (const question of [
+    'How many days of stock did we have in July 2026?',
+    'Show stock days in July 2026',
+    'How much stock cover in July 2026?',
+  ]) {
+    const a = ask(question);
+    assert.equal(a.kind, 'clarify', question);
+    assert.equal(a.options?.length, 4);
+    for (const option of a.options ?? []) {
+      const answer = ask(option.question);
+      assert.equal(answer.kind, 'answer');
+      assert.deepEqual(answer.query.periods, ['2026-07']);
+      assert.ok(answer.query.measures[0]?.endsWith('-stock-days'));
+    }
+  }
+  assert.equal(
+    ask('How many days of diesel stock did Nigeria have in May 2026?').query.measures[0],
+    'diesel-stock-days',
+  );
+  assert.notEqual(ask('What is stock sufficiency?').kind, 'clarify');
+});

@@ -161,20 +161,36 @@ function combinedCapital(q: string, ctx: Context, ask: Ask) {
 // Read the full permit entry when a choice is unresolved. A sentence selected
 // from just one edition of a guide can otherwise look like a recommendation.
 function permitChoice(q: string, ctx: Context): AskResponse | undefined {
-  if (!/\b(categor(?:y|ies)|major|speciali[sz]ed)\b/.test(q)) return;
+  const licence = /\blicen[cs]e\b/.test(q);
+  // A price query needs the full fee table rather than the licence description.
+  if (licence && /\b(much|pay|costs?|fees?|price|charges?)\b/.test(q)) return;
+  if (!licence && !/\b(categor(?:y|ies)|major|speciali[sz]ed)\b/.test(q)) return;
+  if (licence) {
+    q = q.replace(/\bdistribut(?:e|ing) (lubricants?|engine oil)\b/, 'lubricants distribution');
+    if (!/\bdistribut(ion|or)\b/.test(q)) return;
+  }
   for (const route of ctx.data.routes) {
-    const choice = route.choices?.find((c) => c.id === 'permit-category');
+    const choice = route.choices?.find(
+      (c) => c.id === (licence ? 'licence-class' : 'permit-category'),
+    );
     if (!choice?.help) continue;
     const name = routeName(q, route);
     if (!name) continue;
-    const permit = route.permits.find((p) => p.id === 'service-permit');
-    if (!permit || !/\b(category|permit|major or speciali[sz]ed|speciali[sz]ed or major)\b/.test(q))
+    const permit = route.permits.find((p) =>
+      licence ? p.main && !p.optional : p.id === 'service-permit',
+    );
+    if (
+      !permit ||
+      (!licence && !/\b(category|permit|major or speciali[sz]ed|speciali[sz]ed or major)\b/.test(q))
+    )
       return;
     const words = q.replace(name, 'route');
     if (
       !limitedTo(
         words,
-        /^(route|nmdpra|mdogisp|service|permit|category|categories|major|speciali[sz]ed|or|be|fall|falls|under|apply|applies|need|choose|use|pick|class)$/,
+        licence
+          ? /^(route|nmdpra|licen[cs]e|nigeria|need|required|obtain|get)$/
+          : /^(route|nmdpra|mdogisp|service|permit|category|categories|major|speciali[sz]ed|or|be|fall|falls|under|apply|applies|need|choose|use|pick|class)$/,
       ) ||
       permit.authority !== 'NMDPRA'
     )
@@ -184,7 +200,9 @@ function permitChoice(q: string, ctx: Context): AskResponse | undefined {
     return respond(
       {
         kind: 'answer',
-        title: route.name + ' — confirm the permit category with ' + permit.authority,
+        title:
+          (licence ? permit.title + ' — ' : route.name + ' — confirm the permit category with ') +
+          permit.authority,
         reading: route.name + ', ' + choice.label + '.',
         query: {
           ...noQuery,
@@ -200,6 +218,42 @@ function permitChoice(q: string, ctx: Context): AskResponse | undefined {
       ctx,
     );
   }
+}
+
+// Unqualified service permits have two different schedules. Let the visitor
+// choose the regulator while retaining any named category in the follow-up.
+function serviceCost(q: string, ctx: Context, ask: Ask) {
+  if (
+    !/\bservice permits?\b/.test(q) ||
+    !/\b(fees?|costs?|price|how much|pay|charges?)\b/.test(q) ||
+    !limitedTo(
+      q,
+      /^(upstream|midstream|downstream|service|permits?|fees?|costs?|price|pay|charges?|category|general|major|speciali[sz]ed|total)$/,
+    )
+  )
+    return;
+  const sector = q.match(/\b(upstream|midstream|downstream)\b/g) ?? [];
+  const cats = q.match(/\b(general|major|speciali[sz]ed)\b/g) ?? [];
+  if (sector.length > 1 || cats.length > 1) return;
+  const options = ['NUPRC', 'NMDPRA'].map((label) => ({
+    label,
+    question: 'How much is the ' + (cats.length ? cats[0] + ' ' : '') + label + ' service permit?',
+  }));
+  if (sector.length) {
+    const option = options[sector[0] === 'upstream' ? 0 : 1]!;
+    return verified(ask, option.question, 'body/' + option.label.toLowerCase());
+  }
+  return respond(
+    {
+      kind: 'clarify',
+      title: cats.length ? 'Which regulator?' : 'Which regulator and permit category?',
+      reading: 'Choose the regulator to see its fees by category.',
+      query: noQuery,
+      options,
+    },
+    reading,
+    ctx,
+  );
 }
 
 function fee(q: string, ctx: Context, ask: Ask) {
@@ -284,10 +338,10 @@ function explanations(q: string, ctx: Context, ask: Ask) {
   }
   if (
     /\bgas flaring\b/.test(topic) &&
-    /\bexceptions?\b/.test(topic) &&
+    /\b(exceptions?|allowed|permitted|legal)\b/.test(topic) &&
     limitedTo(
       topic,
-      /^(act|allow|allows|allowed|gas|flaring|exceptions?|ban|prohibition|rule|rules|against|according|there|any)$/,
+      /^(act|when|legal|permitted|allow|allows|allowed|gas|flaring|exceptions?|ban|prohibition|rule|rules|against|according|there|any)$/,
     )
   )
     return verified(ask, 'What are the exceptions to gas flaring?', 'guide/pia-gas-flaring');
@@ -329,6 +383,7 @@ export function refineGuidance(
     .replace(/\s+/g, ' ')
     .trim();
   return (
+    serviceCost(q, ctx, ask) ??
     combinedCapital(q, ctx, ask) ??
     (base.kind === 'not_covered' ? firstSale(q, ctx, ask) : undefined) ??
     renewal(q, ctx) ??

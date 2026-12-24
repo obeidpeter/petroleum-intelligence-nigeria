@@ -21,22 +21,26 @@ const allowed = {
   coverage: 'complete full available missing how months records published coverage',
   point: 'much how',
 };
-function choices(subject: 'gas' | 'price' | 'use', period: string, ctx: Context) {
+function choices(subject: 'gas' | 'price' | 'use' | 'stock', period: string, ctx: Context) {
   const labels =
-    subject === 'use'
-      ? ['Gas used in the field', 'Gas utilised', 'Domestic gas sales', 'Gas to power plants']
-      : subject === 'gas'
-        ? ['Gross gas production', 'Domestic gas sales', 'Gas supply', 'Gas flared']
-        : ['Bonny Light crude oil price', 'Petrol pump price', 'Cooking gas price'];
+    subject === 'stock'
+      ? ['petrol', 'diesel', 'cooking gas', 'aviation fuel'].map((p) => 'Days of ' + p + ' stock')
+      : subject === 'use'
+        ? ['Gas used in the field', 'Gas utilised', 'Domestic gas sales', 'Gas to power plants']
+        : subject === 'gas'
+          ? ['Gross gas production', 'Domestic gas sales', 'Gas supply', 'Gas flared']
+          : ['Bonny Light crude oil price', 'Petrol pump price', 'Cooking gas price'];
   return respond(
     {
       kind: 'clarify',
       title:
-        subject === 'price'
-          ? 'Which price do you mean?'
-          : period
-            ? 'Which gas measure do you mean?'
-            : 'Which gas measure and period do you mean?',
+        subject === 'stock'
+          ? 'Which product do you mean?'
+          : subject === 'price'
+            ? 'Which price do you mean?'
+            : period
+              ? 'Which gas measure do you mean?'
+              : 'Which gas measure and period do you mean?',
       reading: period
         ? 'Choose a measure for ' + period + '.'
         : 'Give a month and year or choose a measure for its latest month.',
@@ -79,17 +83,28 @@ export function analyse(
   const text = q.original.toLowerCase();
   const measures = spansOf(q, 'measure'),
     times = spansOf(q, 'period');
+  const stock =
+    /\bstocks?\b/.test(text) &&
+    !measures.some((m) => m.value.ids.length === 1 && m.value.ids[0]?.endsWith('-stock-days'));
   if (
-    (!measures.length && base.query.topic !== 'demand') ||
+    (!measures.length && !stock && base.query.topic !== 'demand') ||
     times.some((t) => t.value.form === 'unread') ||
     spansOf(q, 'polarity').length ||
     spansOf(q, 'place').some((s) => s.value.kind === 'state')
   )
     return;
   const usage = base.query.topic === 'demand';
-  const used = new Set((usage ? times : [...measures, ...times]).flatMap((s) => s.tokens));
+  const used = new Set((usage || stock ? times : [...measures, ...times]).flatMap((s) => s.tokens));
   const words = q.tokens.filter((t) => !used.has(t.index)).map((t) => t.surface.toLowerCase());
   const rest = words.filter((w) => !connectors.has(w));
+  // Stock cover needs a product. Calendar dates are not evidence of stock.
+  if (
+    stock &&
+    times.length <= 1 &&
+    (times.length || /\b(how|latest)\b/.test(text)) &&
+    /^(how (many |much )?)?(days? stocks?|stocks? (days?|cover|sufficiency))$/.test(rest.join(' '))
+  )
+    return choices('stock', times[0]?.surface ?? '', ctx);
   // Unqualified use could mean field use, utilisation or sales. Preserve the
   // requested period without dropping extra places, sectors or qualifiers.
   if (usage)

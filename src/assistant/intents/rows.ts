@@ -37,6 +37,26 @@ export interface Known {
   yes?: 'Yes' | 'No';
 }
 
+/** Construct a rule with the same field order as Known. Every call labels the fields so
+ * the matching conditions remain explicit even when only some are needed. */
+export function rule(
+  says: Known['says'],
+  ask: Known['ask'],
+  not?: string,
+  also?: string,
+  title?: string,
+  yes?: Known['yes'],
+): Omit<Known, 'at'> {
+  return {
+    says,
+    ask,
+    ...(not === undefined ? {} : { not }),
+    ...(also === undefined ? {} : { also }),
+    ...(title === undefined ? {} : { title }),
+    ...(yes === undefined ? {} : { yes }),
+  };
+}
+
 /** The rows by record. */
 export type Rows = readonly (readonly [at: string, ...rows: readonly Omit<Known, 'at'>[]])[];
 

@@ -227,6 +227,12 @@ export function refineQuantities(
   // A count is a snapshot. "Total number" can ask for one reported
   // snapshot, but must never lead to summing the same rigs across months.
   const onlyMeasure = base.query.measures.length === 1 && ctx.measures.get(base.query.measures[0]!);
+  // Resolve the wording only for an identified series. A recorded zero is
+  // a real observation; missing months still pass through the normal checks.
+  if (onlyMeasure && onlyMeasure.measure.quantity === 'days')
+    q = q.replace(/\bstock cover\b/i, 'stock');
+  if (onlyMeasure && onlyMeasure.measure.id.endsWith('-imports'))
+    q = q.replace(/\bimports (?:recorded|reported)\b/i, 'imports');
   if (
     base.query.operation === 'sum' &&
     base.query.periods.length === 1 &&

@@ -246,3 +246,32 @@ test('reconciled annual rates never substitute another scope, period, unit or pu
     assert.notEqual(ask(q).kind, 'answer', q);
   }
 });
+
+test('stock cover changes use signed days, with national scope and the requested dates', () => {
+  const a = answered(
+    'By how many days did petrol stock cover fall from February to March 2026?',
+    'petrol-stock-days',
+  );
+  assert.deepEqual(a.query.periods, ['2026-02', '2026-03']);
+  assert.ok(a.blocks.some((b) => b.type === 'calc' && b.unit === 'days' && b.value === -9.6));
+  assert.notEqual(
+    ask(
+      'By how many days did cooking gas stock cover fall in Rivers from September to October 2026?',
+    ).kind,
+    'answer',
+  );
+});
+
+test('recorded imports can be zero or positive, with no invented data for absent periods', () => {
+  for (const [month, amount] of [
+    ['May', 0],
+    ['July', 7.9],
+  ] as const) {
+    const a = answered('Were any diesel imports recorded in ' + month + ' 2026?', 'diesel-imports');
+    assert.ok(
+      a.blocks.some((b) => b.type === 'stat' && b.value === amount && b.status === 'reported'),
+    );
+  }
+  for (const qualifier of ['in June 2027', 'in June 2026 in Lagos', 'from Ghana in June 2026'])
+    assert.notEqual(ask('Were any diesel imports recorded ' + qualifier + '?').kind, 'answer');
+});

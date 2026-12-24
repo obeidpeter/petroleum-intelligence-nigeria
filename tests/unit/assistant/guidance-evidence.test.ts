@@ -145,3 +145,29 @@ test('no combined range for a quote with changed scope, a comparison or working 
       q,
     );
 });
+
+test('ambiguous service fees ask the reader to choose the regulator and retain the category', () => {
+  for (const category of ['', 'major ']) {
+    const q = 'How much is a ' + category + 'service permit?';
+    const reply = refineGuidance(q, ctx, ask(q), ask);
+    assert.equal(reply?.kind, 'clarify');
+    assert.equal(reply.options?.length, 2);
+    for (const item of reply.options ?? []) {
+      assert.ok(item.question.includes(category));
+      assert.ok(ask(item.question).query.entities.includes('body/' + item.label.toLowerCase()));
+    }
+  }
+  assert.ok(
+    answered('How much does an upstream service permit cost?').citations.some(
+      (c) => c.id === 'nuprc-fees',
+    ),
+  );
+});
+
+test('licence class and flaring exceptions are read in context', () => {
+  const result = answered('What license is required to distribute engine oil in Nigeria?');
+  assert.match(result.title, /Lubricant Storage and Sales Licence/);
+  assert.match(JSON.stringify(result.blocks), /class in writing/);
+  const law = answered('When is gas flaring permitted under the Petroleum Industry Act?');
+  assert.match(JSON.stringify(law.blocks), /emergency.*exemption.*safety/);
+});
