@@ -22,4 +22,11 @@
   .comparison .table-below {
     margin-top: 0;
   }
+  /* With very large text the label leaves room for the figure, and the unit goes below it. */
+  .comparison .table-stack tbody td {
+    grid-template-columns: minmax(0, min(7.5rem, 42%)) minmax(0, 1fr);
+  }
+  .comparison .table-stack .nowrap {
+    white-space: normal;
+  }
 }

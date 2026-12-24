@@ -65,7 +65,9 @@ export function Comparison({ rows, month, against, caption, showCaption, lines }
             ? [
                 monthColumn(against, ({ before }) => before),
                 { head: 'Change', number: true, cell: ChangeCell },
-                ...(hasPercent ? [{ head: 'Change,\u00a0%', number: true, cell: PercentCell }] : []),
+                ...(hasPercent
+                  ? [{ head: 'Change,\u00a0%', number: true, cell: PercentCell }]
+                  : []),
               ]
             : []),
         ]}

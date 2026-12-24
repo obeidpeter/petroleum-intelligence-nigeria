@@ -250,6 +250,14 @@ test('the full file of a measure that was added has its name', async ({ page }) 
   expect(file.suggestedFilename()).toBe(`${rigs.id}.csv`);
 });
 
+test('text of twice the size does not push the page sideways on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, `?s=${oil.id},${rigs.id}`);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  await expect(page.locator('.comparison').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 // ---------- Without a script ----------
 
 test('without a script the form chooses measures, months and the table', async ({ browser }) => {
