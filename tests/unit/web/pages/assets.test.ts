@@ -143,7 +143,7 @@ test('the link to all of the kind says as many as the list then shows', async ()
     ({ states }: Entity.Asset) => states.length > 1,
   ]) {
     const page = await openAsset(firstAsset(fits));
-    const link = page.one('.assets-all a');
+    const link = page.one('#others .assets-all a');
     const count = /^All (\d+) /.exec(page.text(link))?.[1];
     const list = await site.open(link.attribs['href'] ?? '');
     assert.ok(count && list.text('main').includes(`${count} of ${assets.length}`), page.text(link));
