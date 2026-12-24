@@ -99,30 +99,53 @@ function namesOf({ term }: Term): string[] {
 
 const isAbbreviation = (name: string) => /^\S*\p{Lu}\S*\p{Lu}\S*$/u.test(name);
 
-/**
- * The names of a term, each with the longer names of other terms that it is a part of: "upstream"
- * is in "Nigerian Upstream Petroleum Regulatory Commission". Those are about something else.
- */
-function wordsOf(site: Site, term: Term) {
-  const others = site.glossary.filter(({ id }) => id !== term.id).flatMap(namesOf);
-  return namesOf(term).map((name) => {
-    // "CAC" is an abbreviation. In small letters it could be a part of something else.
-    const asWritten = isAbbreviation(name);
-    const spell = (text: string) => (asWritten ? text : text.toLowerCase());
-    const word = spell(name);
-    return { word, asWritten, longer: others.map(spell).filter((other) => hasWord(other, word)) };
-  });
+interface Name {
+  word: string;
+  /** "CAC" is an abbreviation. In small letters it could be a part of something else. */
+  asWritten: boolean;
+  /**
+   * The longer names of other terms that it is a part of: "upstream" is in "Nigerian Upstream
+   * Petroleum Regulatory Commission". Those are about something else.
+   */
+  longer(): readonly string[];
 }
+
+/** The names of each term, by its id. */
+const namesByTerm = oncePer((site: Site): ReadonlyMap<string, readonly Name[]> => {
+  const all = site.glossary.flatMap((term) => namesOf(term).map((name) => ({ id: term.id, name })));
+  return new Map(
+    site.glossary.map((term) => [
+      term.id,
+      namesOf(term).map((name) => {
+        const asWritten = isAbbreviation(name);
+        const spell = (text: string) => (asWritten ? text : text.toLowerCase());
+        const word = spell(name);
+        // Few names are in a text at all, so this is worked out for those alone.
+        let longer: readonly string[] | undefined;
+        return {
+          word,
+          asWritten,
+          longer: () =>
+            (longer ??= all
+              .filter(({ id }) => id !== term.id)
+              .map((other) => spell(other.name))
+              .filter((other) => hasWord(other, word))),
+        };
+      }),
+    ]),
+  );
+});
+
+/** True when a passage names a term or links to it. */
+const doesUse = (site: Site, { text, small, links }: Passage, { id }: Term): boolean =>
+  links.includes(`glossary/${id}`) ||
+  (namesByTerm(site).get(id) ?? []).some(({ word, asWritten, longer }) =>
+    hasWord(asWritten ? text : small, word, longer),
+  );
 
 /** The pages that use a term, by the kind of page. */
 export function usesOf(site: Site, term: Term): { place: Place; uses: Use[] }[] {
-  const words = wordsOf(site, term);
-  const link = `glossary/${term.id}`;
-  const found = passagesOf(site).filter(
-    ({ text, small, links }) =>
-      links.includes(link) ||
-      words.some(({ word, asWritten, longer }) => hasWord(asWritten ? text : small, word, longer)),
-  );
+  const found = passagesOf(site).filter((passage) => doesUse(site, passage, term));
   return places.flatMap((place) => {
     const uses = found
       .filter((passage) => passage.place === place)
@@ -131,20 +154,11 @@ export function usesOf(site: Site, term: Term): { place: Place; uses: Use[] }[] 
   });
 }
 
-/** Every use of every term, by the site link of the page. Worked out once, when it is first asked. */
-const termsByPage = oncePer((site: Site) => {
-  const terms = new Map<string, Term[]>();
-  for (const term of site.glossary)
-    for (const { to } of usesOf(site, term).flatMap(({ uses }) => uses)) {
-      const found = terms.get(to);
-      if (found) found.push(term);
-      else terms.set(to, [term]);
-    }
-  return terms;
-});
-
 /** The terms that a page uses, in the order of the glossary: termsOn(site, 'guide/pia-overview'). */
-export const termsOn = (site: Site, to: string): readonly Term[] => termsByPage(site).get(to) ?? [];
+export function termsOn(site: Site, to: string): readonly Term[] {
+  const passages = passagesOf(site).filter((passage) => passage.to === to);
+  return site.glossary.filter((term) => passages.some((passage) => doesUse(site, passage, term)));
+}
 
 const isLetter = (sign: string | undefined) => sign !== undefined && /[\p{L}\p{N}]/u.test(sign);
 
@@ -152,12 +166,12 @@ const isLetter = (sign: string | undefined) => sign !== undefined && /[\p{L}\p{N
  * True when a text has this word somewhere, and not only as a part of another word or of one of the
  * longer names. A plural counts.
  */
-function hasWord(text: string, word: string, longer: readonly string[] = []): boolean {
+function hasWord(text: string, word: string, longer: () => readonly string[] = () => []): boolean {
   for (let at = text.indexOf(word); at >= 0; at = text.indexOf(word, at + 1)) {
     const end = at + word.length;
     const after = text[end] === 's' ? text[end + 1] : text[end];
     if (isLetter(text[at - 1]) || isLetter(after)) continue;
-    const isInside = longer.some((name) => text.startsWith(name, at - name.indexOf(word)));
+    const isInside = longer().some((name) => text.startsWith(name, at - name.indexOf(word)));
     if (!isInside) return true;
   }
   return false;

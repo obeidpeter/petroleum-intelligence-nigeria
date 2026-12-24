@@ -37,6 +37,7 @@ export default {
     ),
   }),
   component: HomePage,
+  prepare: (site) => void lasting(site),
   addresses: () => ['/'],
   search: (site) => entriesOf(site, 'home'),
 } satisfies PageModule<HomeProps>;

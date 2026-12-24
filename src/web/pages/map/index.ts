@@ -56,7 +56,7 @@ const inOrder = oncePer((site: Site) =>
   [...mapRecords(site).records].sort((a, b) => a.name.localeCompare(b.name, 'en')),
 );
 
-function load({ site, query }: PageRequest): MapProps {
+function load({ site, query }: Pick<PageRequest, 'site' | 'query'>): MapProps {
   const { records, parameters } = contentOf(site);
   const { values: read, notices } = readQuery(query, { ...parameters, view: viewParameter });
   const { view, ...rest } = read;
@@ -222,6 +222,7 @@ export default {
   load,
   head,
   component: MapPage,
+  prepare: (site) => void load({ site, query: new URLSearchParams() }),
   addresses: () => ['/map'],
   examples: ({ assets, layers, states }) => {
     const [asset] = assets;

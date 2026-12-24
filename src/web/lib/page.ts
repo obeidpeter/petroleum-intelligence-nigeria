@@ -35,6 +35,11 @@ export interface PageModule<Props> {
   /** What the site search finds on these pages. */
   search?(site: Site): readonly SearchEntry[];
   /**
+   * Works out what the first answer would otherwise wait for, such as a map that is the same on
+   * every day. The worker does it when it starts, so it counts against the limit for that.
+   */
+  prepare?(site: Site): void;
+  /**
    * For a page that fills the window, such as the map: it has no gutters, and ordinary parts of it
    * stand in an element with the class "page".
    */

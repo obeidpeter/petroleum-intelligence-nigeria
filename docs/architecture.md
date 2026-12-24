@@ -55,7 +55,7 @@ A page is a folder with an `index.ts`, whose default export has the type `PageMo
 4. `addresses()` lists every address, and `examples()` some with a query. The tests open all of them, so a new page is tested without a line in a test.
 5. With `nav` the page appears in the header, or `within` names the page there that it belongs to. With `search()` its records are in the site search.
 
-All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, because a start may take longer than an answer.
+All requests share the records. Their types are read-only, and the tests freeze them, so that one page cannot change what the next one shows. `prepare()` in `render.tsx` works out the words of the site search when the worker starts, because a start may take longer than an answer. A page module can have a `prepare()` too, for what its first answer would wait for, such as the two maps of the start page.
 
 Rules:
 
@@ -74,7 +74,7 @@ A part that needs a script is an island: a file `<part>.island.tsx` with a compo
 <Island of="explore/explorer" when="visible" props={{ series: ['crude'] }} />
 ```
 
-The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, at once with `when="now"` or when the reader comes near with `when="visible"`.
+The worker writes the HTML of the part with its props as JSON beside it. The browser loads the script of the part and draws it again over the same HTML, at once with `when="now"` or when the reader comes near with `when="visible"`. Until the first scroll only what is on the screen counts as near, because many readers never go further. A part that keeps what the reader has typed in the address names the beginning of that in `reads`, such as `reads="#quotes="`. It starts at once when the address has it, so a print has the amounts as well.
 
 - **The first drawing must equal the worker's HTML.** Preact does not repair an attribute that differs. Read the clock, the window or the stored settings in an effect. Lint refuses the usual causes, and a browser test compares both drawings.
 - **Props are plain JSON and small.** They are part of the page. Fetch what grows with the data from `/data/v1/`, with `fetchJson()` from `lib/fetch-json.ts`.
@@ -114,9 +114,10 @@ Each file in `src/web/client/parts/` has a function as its default export, which
 | The scripts that every page loads                                   | 40 KB               |
 | The worker                                                          | 5 MiB               |
 | Writing a page, the middle of several tries                         | 10 ms               |
+| The first page that a worker writes after its start                 | 80 ms               |
 | The start of the worker, with the search prepared                   | 250 ms              |
 
-The host does not say how long a request or a start may take, so the last two are budgets and not its rules. The start is the time of the processor in Node, and the test takes the least of several. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
+The host does not say how long a request or a start may take, so the last three are budgets and not its rules. They are times of the processor in Node. Other programs on the same machine make them longer and never shorter, so a test that finds a time above its limit measures again and takes the least. An example in a gallery file that works something out is a function, or every start of a test build would pay for it. `tests/unit/web/limits.test.ts` checks all of them, and the build prints the sizes. The limits for pages also have to hold with twice as many records and months, and each kind of page and each address from `examples()` is measured on its own.
 
 ### Browsers
 
