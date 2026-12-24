@@ -26,7 +26,7 @@
   "capacity": {
     "value": 160000,
     "unit": "barrels per day",
-    "basis": "Pipeline capacity stated by Pan Ocean on an undated page",
+    "basis": "Pipeline capacity on Pan Ocean’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "pan-ocean-pipeline"
   },

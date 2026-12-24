@@ -18,7 +18,7 @@
   "capacity": {
     "value": 600,
     "unit": "million standard cubic feet per day",
-    "basis": "Capacity from a company page without a date",
+    "basis": "Capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "seplat-oso-gas-plant"
   },

@@ -18,7 +18,7 @@
   "capacity": {
     "value": 130000,
     "unit": "barrels per day",
-    "basis": "Planned capacity of all three units, from a company page without a date",
+    "basis": "Planned capacity of all three units, on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "aipcc-operations"
   },

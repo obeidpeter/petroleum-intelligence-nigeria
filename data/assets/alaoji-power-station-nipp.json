@@ -18,7 +18,7 @@
   "capacity": {
     "value": 504,
     "unit": "MW",
-    "basis": "Four gas turbines of 126 MW each (ISO), as stated on the company page, which has no date. The steam turbines are not counted, because the page calls the combined cycle unfinished",
+    "basis": "Four gas turbines of 126 MW each (ISO), on the company’s undated page, as last read. The steam turbines are not counted, because the page calls the combined cycle unfinished",
     "asOf": "2026-12-23",
     "source": "ndphc-alaoji"
   },

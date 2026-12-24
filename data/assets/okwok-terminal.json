@@ -17,7 +17,7 @@
   "capacity": {
     "value": 40000,
     "unit": "barrels per day",
-    "basis": "Design throughput of the planned vessel in a field plan filed in December 2017, as described on an undated page of Oriental Energy",
+    "basis": "Design throughput of the planned vessel in a field plan filed in December 2017, on Oriental Energy’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "oriental-okwok"
   },

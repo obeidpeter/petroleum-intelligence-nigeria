@@ -23,7 +23,7 @@
   "capacity": {
     "value": 70000,
     "unit": "barrels per day",
-    "basis": "Oil processing capacity stated by Yinson Production on an undated page",
+    "basis": "Oil processing capacity on Yinson Production’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "yinson-fleet"
   },

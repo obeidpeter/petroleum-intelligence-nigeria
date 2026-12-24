@@ -18,7 +18,7 @@
   "capacity": {
     "value": 200,
     "unit": "million standard cubic feet per day",
-    "basis": "Capacity after the second phase, from a company page without a date",
+    "basis": "Capacity after the second phase, on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "pan-ocean-gas"
   },

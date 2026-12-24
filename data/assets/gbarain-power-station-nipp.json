@@ -18,7 +18,7 @@
   "capacity": {
     "value": 253.8,
     "unit": "MW",
-    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 225 MW net. The plant is not running",
+    "basis": "ISO rating on the company’s undated page, as last read. The page also gives 225 MW net",
     "asOf": "2026-12-23",
     "source": "ndphc-gbarain"
   },

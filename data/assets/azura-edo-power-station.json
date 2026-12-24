@@ -24,7 +24,7 @@
   "capacity": {
     "value": 461,
     "unit": "MW",
-    "basis": "Capacity, as stated on the company page, which has no date",
+    "basis": "Capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "azura-power"
   },

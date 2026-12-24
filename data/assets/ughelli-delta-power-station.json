@@ -24,13 +24,13 @@
   "capacity": {
     "value": 972,
     "unit": "MW",
-    "basis": "Installed capacity, as stated on the company page, which has no date",
+    "basis": "Installed capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "transcorp-power"
   },
   "status": "operating",
   "statusAsOf": "2026-06-30",
-  "description": "A gas-fired power station at Ughelli, run by Transcorp Power. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026. The capacity shown is the company’s figure; the regulator’s report uses a lower one.",
+  "description": "A gas-fired power station at Ughelli, run by Transcorp Power. The electricity regulator, NERC, lists it among the plants that supplied the national grid in the second quarter of 2026. The capacity shown is the company’s own. NERC uses a lower one, in Table 1 of its report for that quarter. The site links to it and does not print it, because it takes no figure for a single facility from a regulator’s table.",
   "evidence": [
     {
       "source": "transcorp-power",
