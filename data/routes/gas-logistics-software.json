@@ -13,8 +13,7 @@
     "butane-energy-lpg-plant-bauchi",
     "butane-energy-lpg-plant-kaduna",
     "butane-energy-lpg-plant-katsina",
-    "bonny",
-    "oredo-gas-plant"
+    "bonny"
   ],
   "startup": {
     "low": 1300000,
@@ -24,7 +23,7 @@
     "low": 900000,
     "high": 3000000
   },
-  "workingCapitalBasis": "Three months at ₦0.3m–₦1m a month for hosting, maintenance, setting up customers and support. Assumes that the founder leads the building, with a contractor for a limited time. No fleet of trucks and no stock of gas.",
+  "workingCapitalBasis": "Three months at ₦0.3m–₦1m a month for hosting, maintenance, setting up customers and support. Assumes that the founder leads the development of the software, with a contractor for a limited time. No fleet of trucks and no stock of gas.",
   "choices": [
     {
       "id": "permit-category",
@@ -196,12 +195,12 @@
     {
       "id": "validation",
       "title": "Validate demand",
-      "text": "Talk to the staff who send out trucks and keep the accounts at five licensed distributors. Ask for a sample of orders, delivery confirmations and invoices with the names blacked out. Measure how long it takes to close a delivery, and how often an order stays unresolved."
+      "text": "Talk to the staff who send out trucks and keep the accounts at five licensed distributors. Ask for a sample of orders, delivery confirmations and invoices with names, addresses, phone numbers and signatures blacked out. Measure how long it takes to close a delivery, and how often an order stays unresolved."
     },
     {
       "id": "launch",
       "title": "Prepare to launch",
-      "text": "First build one piece, from sending out a truck to the invoice, and try it with made-up data. Ask NMDPRA in writing which category of service permit fits, and apply before you agree a paid trial, a pilot. Then agree what the pilot covers, what you measure before it starts, and a written data processing agreement. Only after that connect the software to real deliveries."
+      "text": "First build one piece, from sending out a truck to the invoice, and try it with made-up data. Ask NMDPRA in writing which category of service permit fits, and apply before you agree a paid pilot, which is a trial that the customer pays for. Then agree what the pilot covers, what you measure before it starts, and a written data processing agreement. Only after that connect the software to real deliveries."
     },
     {
       "id": "first-customer",
@@ -388,7 +387,7 @@
   ],
   "stopIf": [
     "Five distributors cannot name a delivery or invoicing problem that costs them time or money each week.",
-    "No distributor will share records with the names blacked out, or give a dispatcher’s time for a pilot.",
+    "No distributor will share records with names, addresses, phone numbers and signatures blacked out, or give a dispatcher’s time for a pilot.",
     "The permit turns out to be Specialised and the first contract does not cover its yearly cost.",
     "The client will not sign a data processing agreement."
   ],

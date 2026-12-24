@@ -1,6 +1,6 @@
 // Which record names which. Every id must lead to a record, and nothing may be left unused.
 import { findFee } from '../../shared/costs.ts';
-import { kindsOn, mapTargets, parseSiteLink } from '../../shared/links.ts';
+import { gasLayers, kindsOn, mapTargets, parseSiteLink } from '../../shared/links.ts';
 import { checkUnique, fileOf, type Ids, type Kind, type Parsed, type Report } from './shared.ts';
 
 const words: Record<Kind, string> = {
@@ -210,6 +210,13 @@ export function checkReferences(data: Parsed, found: References, ids: Ids, repor
         tell(index, `"${target}" is not an asset, a layer, "all" or "gas"`);
     });
     checkUnique(targets, (index, id) => tell(index, `"${id}" is named twice`));
+    // The pages count what stands in a layer, so a record of it would be counted twice.
+    const whole = targets.flatMap((target) => (target === 'gas' ? gasLayers : target));
+    targets.forEach((target, index) => {
+      const layer = data.assets.find(({ id }) => id === target)?.layer;
+      if (layer && (whole.includes(layer) || whole.includes('all')))
+        tell(index, `"${target}" is in the layer "${layer}", which the list holds already`);
+    });
   }
   for (const table of data.tables)
     if (ids.series.has(table.id))

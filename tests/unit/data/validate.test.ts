@@ -309,6 +309,11 @@ const faults: Fault[] = [
     /atlasTarget\[1\]: "alpha" is named twice/,
   ],
   [
+    'a target on the map that stands in a layer of the list',
+    shop((r) => (r.atlasTarget = ['alpha', 'terminal'])),
+    /atlasTarget\[0\]: "alpha" is in the layer "terminal", which the list holds already/,
+  ],
+  [
     'the source of a permit',
     shop((r) => (r.permits[0]!.cites[0]!.source = 'nope')),
     /permits\[0\]\.cites\[0\]\.source: unknown source/,

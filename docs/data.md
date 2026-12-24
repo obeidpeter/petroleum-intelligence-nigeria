@@ -213,7 +213,7 @@ In a route with `startup`, the costs that it counts apply to everyone, and only 
 ]
 ```
 
-`name` stands in the middle of a sentence, so it begins with a small letter. `yearly` is what a full year comes to. `when` names the options that it belongs to, as it does at a permit. Once a document settles the question, the payment becomes a cost with a fee, or it goes.
+`name` stands in the middle of a sentence, so it begins with a small letter. `yearly` is what a full year comes to for one licence, and the page says that it is for each. `when` names the options that it belongs to, as it does at a permit. Once a document settles the question, the payment becomes a cost with a fee, or it goes.
 
 ### Steps
 
@@ -229,7 +229,7 @@ A permit names its fee in `fee`, or in `fees` when it has several or when the cl
 
 ### Places
 
-`atlasTarget` says what the page of a business marks on its map: the id of a record or of a layer, `gas` for the three gas layers, or `all`. Several of them stand in a list, the closest to the business first: `["depot", "refinery"]`. Single records are for a business that no layer fits, such as one around cooking gas, whose places lie in three layers. A new record that handles LPG has to join the list of the routes around cooking gas; a unit test says so. The pages of the states and of the facilities find the business that goes with them by the same field.
+`atlasTarget` says what the page of a business marks on its map: the id of a record or of a layer, `gas` for the three gas layers, or `all`. Several of them stand in a list, the closest to the business first: `["depot", "refinery"]`. Single records are for a business that no layer fits, such as one around cooking gas, whose places lie in three layers. A record that stands in a layer of the list is not named again, because the pages would count it twice. A new record that handles LPG has to join the list of the routes around cooking gas, unless its layer is there; a unit test says so. The pages of the states and of the facilities find the business that goes with them by the same field.
 
 ## Events
 
@@ -269,7 +269,7 @@ A title names what happens, not what has happened: "evaluation of applications",
 - **Choices of a route.** Every option has at least one cost, and every `when` names an option that exists. A choice with `pick: one` starts with exactly one option. A fee and its processing or service charge are both costs of the route, under the same conditions. A step whose fees belong to some options belongs to the same ones.
 - **Later years.** The row that `everyYear` names is itself paid every year, and it is a rate only when the first one is. A row has `everyYear` or `again`, not both.
 - **Guides.** A section of `petroleum-industry-act` or `licensing-round` cites a source. The sections of a guide have different places in the order.
-- **Events.** The sections in `guide` are about a law or a licensing round, and none is listed twice. A `round` has a block on record, and a `task` needs a round.
+- **Events.** The sections in `guide` are about a law or a licensing round, and none is listed twice. A `round` has a block on record. The tasks `apply` and `bid` need a round, and `renew` has none.
 - **States.** Each state has one area in the boundary file, and each area has one state.
 
 ## Drafts
