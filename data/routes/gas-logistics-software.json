@@ -3,7 +3,7 @@
   "name": "Gas logistics software",
   "aliases": ["gas delivery software", "gas dispatch software", "LPG logistics software"],
   "tier": "Lower capital",
-  "promise": "Help a licensed gas distributor reconcile completed deliveries and invoices from one dispatch office.",
+  "promise": "Help a licensed gas distributor check completed deliveries against invoices, and begin with one dispatch office.",
   "sector": "Downstream",
   "atlasTarget": "gas",
   "startup": {
@@ -14,7 +14,7 @@
     "low": 900000,
     "high": 3000000
   },
-  "workingCapitalBasis": "Three months at ₦0.3m–₦1m per month for hosting, maintenance, onboarding and support. Assumes a founder-led build with limited contractor time, no fleet and no commodity inventory.",
+  "workingCapitalBasis": "Three months at ₦0.3m–₦1m a month for hosting, maintenance, setting up customers and support. Assumes that the founder leads the building, with a contractor for a limited time. No fleet of trucks and no stock of gas.",
   "choices": [
     {
       "id": "permit-category",
@@ -37,21 +37,21 @@
   "costs": [
     {
       "id": "prototype",
-      "label": "Prototype, development and integration",
+      "label": "First version of the software, development and connection to other systems",
       "basis": "assumption",
       "low": 700000,
       "high": 2700000
     },
     {
       "id": "devices-and-onboarding",
-      "label": "Devices, field onboarding and test environments",
+      "label": "Devices, setting up users on site, and test systems",
       "basis": "assumption",
       "low": 250000,
       "high": 800000
     },
     {
       "id": "administration-and-contingency",
-      "label": "Company administration, privacy review and contingency",
+      "label": "Company administration, privacy advice and a reserve",
       "basis": "assumption",
       "low": 350000,
       "high": 1000000
@@ -176,32 +176,32 @@
       "note": "Only if you have to register, and then only one of the three levels. This one names oil and gas companies, and is also for the data of more than 5,000 people in six months. It is paid once, and an audit return with a fee of its own follows every year."
     }
   ],
-  "costNote": "The three ranges are illustrative allowances, not quotes. Company registration, the NMDPRA service permit and registration with the Data Protection Commission are paid from the administration allowance, not on top of it. Its low end covers a Specialised permit (₦257,500 with the service charge), the registration of a company with ₦1,000,000 of share capital (₦11,000) and data protection registration at the lowest level (₦10,000), which come to ₦278,500. At the level that names oil and gas companies, data protection registration costs ₦250,000 once, and the yearly audit return costs at least ₦500,000. With a Specialised permit and company registration that comes to ₦1,018,500, which is more than the high end of the allowance. Ask the Commission which level applies before you budget. Price hosting from a current vendor page.",
+  "costNote": "The three ranges are rough allowances of this site, not quotes. Company registration, the NMDPRA service permit and registration with the Data Protection Commission are paid from the administration allowance, not on top of it. Its low end covers a Specialised permit (₦257,500 with the service charge), the registration of a company with ₦1,000,000 of share capital (₦11,000) and data protection registration at the lowest level (₦10,000), which come to ₦278,500. At the level that names oil and gas companies, data protection registration costs ₦250,000 once, and the yearly audit return costs at least ₦500,000. With a Specialised permit and company registration that comes to ₦1,018,500, which is more than the high end of the allowance. Ask the Commission which level applies before you budget. For hosting, use the price that a provider shows on its page today.",
   "steps": [
     {
       "id": "customers",
       "title": "Customers and business model",
-      "text": "Licensed LPG or industrial gas distributors and the dispatch, finance and fleet managers who reconcile orders and proof of delivery."
+      "text": "Licensed distributors of cooking gas (LPG) or industrial gas. The people who use the software send out the trucks, keep the accounts or run the fleet, and match orders with proof of delivery."
     },
     {
       "id": "validation",
       "title": "Validate demand",
-      "text": "Interview dispatch and finance staff at five licensed distributors. Ask for a redacted sample of orders, delivery confirmations and invoices. Measure the time used to close a delivery and how often orders remain unresolved."
+      "text": "Talk to the staff who send out trucks and keep the accounts at five licensed distributors. Ask for a sample of orders, delivery confirmations and invoices with the names blacked out. Measure how long it takes to close a delivery, and how often an order stays unresolved."
     },
     {
       "id": "launch",
       "title": "Prepare to launch",
-      "text": "Prototype one dispatch-to-invoice workflow with synthetic data. Ask NMDPRA in writing which service permit category fits, and apply before you agree a paid pilot. Then agree the pilot scope, a written data processing agreement and the baseline metric before connecting to live operations."
+      "text": "First build one piece, from sending out a truck to the invoice, and try it with made-up data. Ask NMDPRA in writing which category of service permit fits, and apply before you agree a paid trial, a pilot. Then agree what the pilot covers, what you measure before it starts, and a written data processing agreement. Only after that connect the software to real deliveries."
     },
     {
       "id": "first-customer",
       "title": "Pursue a first paid engagement",
-      "text": "Offer a fixed-price four-week pilot to one distributor with one dispatch team. Agree weekly reconciliation time and unresolved delivery counts as the before-and-after measures, then propose a subscription if the pilot meets the agreed target."
+      "text": "Offer one distributor a pilot of four weeks at a fixed price, with one dispatch team. Agree on what you compare before and after: the hours a week spent on matching deliveries with invoices, and the number of deliveries that stay unresolved. If the pilot reaches the target you agreed, offer a subscription."
     },
     {
       "id": "equipment",
       "title": "Equipment, software and partners",
-      "text": "One developer, mobile-friendly workflow, offline data capture, audit trail and CSV export. Partner with a dispatcher at a licensed distributor and a privacy adviser. Ask the hosting company where it stores the data, because the Data Protection Act sets conditions for sending personal data abroad."
+      "text": "You need one developer, and software that works on a phone, records deliveries without a network, keeps a history of every change and exports to a spreadsheet (CSV). Find two partners: a dispatcher at a licensed distributor and a privacy adviser. Ask the hosting company where it stores the data, because the Data Protection Act sets conditions for sending personal data abroad."
     },
     {
       "id": "permits",
@@ -211,12 +211,12 @@
     {
       "id": "safety",
       "title": "Safety and operating responsibilities",
-      "text": "For the initial workflow, keep vehicle and safety decisions with the licensed operator. Agree operator-approved exception escalation and keep driver-facing updates for safe stops. Collect only the driver and customer details that the delivery record needs, and delete them on an agreed date."
+      "text": "At first, leave every decision about vehicles and safety to the licensed operator. Let the operator approve who is told when something goes wrong. Send drivers messages that they can read at a safe stop, not on the road. Collect only the driver and customer details that the delivery record needs, and delete them on an agreed date."
     },
     {
       "id": "intelligence",
       "title": "Use the intelligence",
-      "text": "Explore gas-related facilities to identify areas for interviews. Verify actual customer operations, shipment volumes and current workflow costs directly."
+      "text": "Use the map to find areas with gas facilities, and choose from them where to do your interviews. Ask the customers themselves how they work, how much gas they move and what their present way of working costs."
     }
   ],
   "permits": [
@@ -378,7 +378,7 @@
   ],
   "stopIf": [
     "Five distributors cannot name a delivery or invoicing problem that costs them time or money each week.",
-    "No distributor will share redacted records or give a dispatcher’s time for a pilot.",
+    "No distributor will share records with the names blacked out, or give a dispatcher’s time for a pilot.",
     "The permit turns out to be Specialised and the first contract does not cover its yearly cost.",
     "The client will not sign a data processing agreement."
   ],
