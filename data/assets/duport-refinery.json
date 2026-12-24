@@ -24,19 +24,19 @@
   },
   "status": "idle",
   "statusAsOf": "2026-11-30",
-  "description": "A small modular refinery at Egbokor that NMDPRA’s fact sheets list as shut down since September 2026. The three sheets to November 2026 give neither a reason nor the day. Duport Midstream promotes the plant, with NCDMB as a partner.",
+  "description": "A small modular refinery at Egbokor that is shut. NMDPRA’s fact sheets list it as not on production in November and December 2025, and as shut down in every month from January to November 2026. They give neither a reason nor the day. Duport Midstream promotes the plant, with NCDMB as a partner.",
   "evidence": [
     {
       "source": "nmdpra-monthly-factsheet",
-      "supports": "The refinery shut down in November 2026",
+      "supports": "The refinery shut down in every month from January to November 2026",
       "date": "2026-11-30",
-      "locator": "November 2026 issue, page 4"
+      "locator": "November 2026 issue, page 4; October 2026 issue, page 5; January to September 2026 issues, PDF page 4"
     },
     {
       "source": "nmdpra-monthly-factsheet",
-      "supports": "The refinery shut down in September 2026",
-      "date": "2026-09-30",
-      "locator": "September 2026 issue, page 4"
+      "supports": "The refinery not on production in November and December 2025",
+      "date": "2025-12-31",
+      "locator": "November 2025 issue, PDF page 3; December 2025 issue, PDF page 4"
     },
     {
       "source": "ncdmb-refinery-equity",
