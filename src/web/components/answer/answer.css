@@ -130,6 +130,29 @@ form + .answer-reading {
   min-width: 0;
   max-width: var(--measure);
 }
+.answer-chart {
+  max-width: var(--measure);
+  margin-top: var(--s4);
+  break-inside: avoid;
+  font-size: var(--t-note);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.answer-chart figcaption {
+  font-weight: 600;
+  color: var(--ink);
+}
+.answer-chart svg {
+  width: 100%;
+  height: auto;
+  margin-top: var(--s2);
+  border-block: 1px solid var(--rule);
+}
+.answer-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-block: var(--s1) var(--s2);
+}
 .answer-table {
   padding-block: var(--s4);
 }

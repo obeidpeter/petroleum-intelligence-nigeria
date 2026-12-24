@@ -284,13 +284,19 @@ export function publishedBlocks(view: SeriesView, month: string, unit: string): 
   const isDaily = (text: string) => readUnit(text)?.per === 'day';
   const days = daysInMonth(month);
   const steps = [
-    `The source gives ${textOf(result)} for ${nameInText(measure)}, ${formatPeriods([month])}.`,
+    `${measure.formula ? 'The calculation gives' : 'The source gives'} ${textOf(result)} for ${nameInText(measure)}, ${formatPeriods([month])}.`,
     isDaily(measure.unit) === isDaily(unit)
       ? undefined
       : `It is ${isDaily(unit) ? 'divided' : 'multiplied'} by the ${days} days of the month.`,
     factorText(measure.unit, unit),
   ];
-  return [calcOf('As published', steps.filter(Boolean).join(' '), result)];
+  return [
+    calcOf(
+      measure.formula ? 'Calculated before conversion' : 'As published',
+      steps.filter(Boolean).join(' '),
+      result,
+    ),
+  ];
 }
 
 /** Whether all are in one unit. */

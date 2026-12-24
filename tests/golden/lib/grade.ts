@@ -158,8 +158,11 @@ export function grade({ expect }: GoldenCase, response: GradedResponse, facts: F
   const periods = expectedPeriods(expect, facts);
   const values = (expect.values ?? []).map((rule) => checkValue(rule, shown, facts));
 
+  // The publisher's verbatim title is attribution, not a claim in the assistant's prose.
+  // Keep it for positive attribution checks. Never skip the generated text or link labels.
+  const claims = expect.avoids?.length ? textOf({ ...response, citations: [] }) : text;
   for (const phrase of expect.avoids ?? [])
-    check(!text.includes(phrase.toLowerCase()), `says "${phrase}"`);
+    check(!claims.includes(phrase.toLowerCase()), `says "${phrase}"`);
   if (!expected.includes(response.kind)) {
     check(false, `kind ${response.kind}, expected ${expected.join(' or ')}`);
     silentWrong = response.kind === 'answer' && shown.length > 0;

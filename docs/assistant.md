@@ -4,6 +4,16 @@
 
 **The one rule.** Never show a figure for another question than the one asked. A refusal or a question back is always better. When the only words left over are ordinary ones that cannot change what is meant, the reply is given and says first which words were not understood, see [Word accounting](#word-accounting).
 
+## Interpreting requests
+
+The public entry point runs the existing trace first. Denied requests are final. For the remaining requests a small local bigram language model in `language.ts` scores competing request types from curated phrase examples. This model uses only the remaining words after the parser identifies the measures and dates. It has no external service, user history, access to the source records or ability to generate figures. Its score margin is an abstention rule, not a probability of factual correctness.
+
+`analysis-request.ts` validates operation cues, measure count, period, allowed wording, geography and polarity. It asks for clarification on an unspecified price or gas figure. For an accepted request, `engine/` calculates the numbers, and `respond/` adds methods, source ids and coverage. A dated single-series chart, CSV or briefing includes the underlying monthly rows. The chart leaves missing values blank. The export uses published units and includes provenance, status and revisions. Its public endpoint accepts only one known measure and two ordered month keys, with a limit of 360 months. Incomplete periods remain visible.
+
+For other requests `facilities.ts`, `guidance.ts` and `quantities.ts` resolve supported record attributes and common paraphrases. Rephrasing is limited to one pass through the original parser under the same role. When scope cannot be resolved, the initial response stands. The visitor can still use the separate data pages.
+
+See [evaluation](assistant-evaluation.md) for a rotated set of direct lookups and how to run external questions. Report these scores separately from regression results. The grader checks forbidden claims in generated text separately from publisher titles. Changing an attribution title alone should not change whether the assistant made a forbidden claim.
+
 ## From a question to an answer
 
 | Step                 | Where                | What happens                                                                                                                                                                                                                                                            |
@@ -516,7 +526,7 @@ A reply about more than one figure ends with `replyOf()` from `intents/figures.t
 - **A percentage changes by percentage points.**
 - **A daily rate stays one.** "By how many barrels did it rise" gets barrels a day, because a longer month has more barrels at the same pace. Volumes of whole months get the change per day beside theirs.
 - **A trend is told in figures**: first, last, highest and lowest month, and how often it rose. It says nothing about the reasons, and only the notes on a month pass on what the source gives as a reason.
-- **There is no chart.** The reply has the figures and leads to the page of the measure.
+- **Charts.** For a supported monthly series and period the final response includes a chart, a table, a dated Explore link and a CSV. Other replies can link to the measure page.
 
 ### Figures of two publishers
 
@@ -692,6 +702,6 @@ The tests in `tests/limits/` stop at 50 ms for preparing the made-up set, at 100
 
 **The code is much larger than it was meant to be.** The aim was 300 KB. It has 675 KB in the form of the worker, and 274 KB when compressed. The 35 folders of the modules have 2 to 42 KB each, 420 KB together, and what they share has 255 KB. The whole worker may have 5 MiB, so this breaks nothing, and the times above include it.
 
-The worker shortens the names inside of functions (`minify` with `keepNames` in `scripts/lib/bundle.ts`). The names of the functions themselves stay in the error logs. Without this the assistant would have 831 KB.
+The production worker and assistant size check both minify function names. Keep the private source map for debugging minified stack traces. Removing the runtime wrappers for names makes room for interpretation and export features within the original byte limit.
 
 `size.test.ts` stops a little above what is reached: 680 KB for the whole, 21 KB for the folder of a module, and 43 KB for `intents/known/`, which has the tables of questions and grows by about 350 bytes with each row. So a new module needs a new limit, and that should be a decision. The test also stops at any import from outside `src/assistant/` and `src/shared/`. `lexicon/rewordings.ts` and `intents/known/table.ts` are the largest single files, with 26 and 23 KB. Two things cost space without being seen: the same step written out in several files, and an ordinary word in `common-words.txt` that comes close to no name in the data.

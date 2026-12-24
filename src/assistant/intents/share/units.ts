@@ -155,7 +155,15 @@ export function answerUnits(request: UnitRequest): Draft {
       ...worked,
       digits: isSame ? worked.digits : Math.min(worked.digits, digitsFor(worked.value ?? 0)),
     };
-    const source = run(part.view, months);
+    // The largest volume and the largest daily rate can occur in different months.
+    // Report the original amount for the selected month, not a second maximum.
+    const source = run(part.view, worked.months ?? months);
+    const sourceText =
+      work === 'mean' && measure.quantity === 'volume'
+        ? `The average monthly volume is ${textOf(source)}.`
+        : work === 'mean' && measure.quantity === 'rate'
+          ? `The average daily rate is ${textOf(source)}.`
+          : `This is ${textOf(source)}.`;
     const placed = 'months' in result ? formatPeriods(result.months as string[]) : undefined;
     const subject = operationHeadline(work, [measure], time);
     const rhythm = work === 'mean' && main.measure.quantity === 'volume' ? ' a month' : '';
@@ -181,9 +189,17 @@ export function answerUnits(request: UnitRequest): Draft {
                 result,
               ),
             ]),
-        ...(source.value === null || source.unit === result.unit
+        ...(source.value === null ||
+        source.unit === result.unit ||
+        (worked.months && worked.months.length > 1)
           ? []
-          : [calcOf('In the published unit', `This is ${textOf(source)}.`, source)]),
+          : [
+              calcOf(
+                measure.formula ? 'Before conversion' : 'In the published unit',
+                sourceText,
+                source,
+              ),
+            ]),
         ...(isExtreme && unit.value.unit === undefined ? [noSingleDays] : []),
         ...table('By month'),
       ],

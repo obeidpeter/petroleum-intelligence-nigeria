@@ -336,9 +336,9 @@ async function bundleWorker(modules: Modules) {
     entryPoints: { index: 'src/worker/index.ts' },
     outdir: 'server',
     platform: 'neutral',
-    // The code has short names. Each function keeps its own one for the host's error logs.
+    // Keep the worker small. Resolve minified function names with the private source map.
     minify: true,
-    keepNames: true,
+    keepNames: false,
     // Most of the file is text for browsers. Reading it at the start is faster as plain strings of
     // one byte for each character than as templates, which are read twice.
     charset: 'ascii',

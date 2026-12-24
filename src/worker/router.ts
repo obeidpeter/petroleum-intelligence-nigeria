@@ -1,6 +1,7 @@
 import type { ClientFiles, Pages } from '../shared/rendering.ts';
 import type { SiteData } from '../shared/types.ts';
 import { ask } from './handlers/ask.ts';
+import { exportSeries } from './handlers/series-export.ts';
 import { feed } from './handlers/feed.ts';
 import { find } from './handlers/find.ts';
 import { health } from './handlers/health.ts';
@@ -56,6 +57,7 @@ const routes = new Map<string, Methods>([
   ['/api/permissions', { GET: permissions }],
   ['/api/restricted-check', { GET: restrictedCheck }],
   ['/api/ask', { POST: ask }],
+  ['/api/series.csv', { GET: exportSeries }],
   ['/api/find', { GET: find }],
   ['/feed.xml', { GET: feed }],
   ['/healthz', { GET: health }],

@@ -453,7 +453,13 @@ function feeTable(lines: readonly Charged[]): Blocks {
       ),
       rows: lines.map((line) =>
         columns.map(
-          ([, unit, cell]) => cell(line) ?? (unit ? null : 'for each licence or approval'),
+          ([, unit, cell]) =>
+            cell(line) ??
+            (unit
+              ? null
+              : line.fee.table.id === 'cac-fees-2025'
+                ? 'per filing'
+                : 'for each licence or approval'),
         ),
       ),
     },
