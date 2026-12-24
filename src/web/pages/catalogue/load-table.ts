@@ -77,7 +77,9 @@ function writerFor({ type }: Column, values: readonly (Value | undefined)[]) {
   );
   return (value: Value): string | null => {
     if (value === null) return null;
-    if (typeof value === 'string') return isPeriod(value) ? formatPeriod(value) : value;
+    if (typeof value === 'string')
+      // A month and its year stay on one line.
+      return isPeriod(value) ? formatPeriod(value).replace(' ', '\u00a0') : value;
     return type === 'year' ? String(value) : formatNumber(value, digits);
   };
 }
