@@ -6,7 +6,13 @@ import type { MonthStatus } from '../../../shared/measures.ts';
 import { formatPeriod, formatPeriods, formatPeriodSpan } from '../../../shared/periods.ts';
 import { spellOutUnit } from '../../../shared/units.ts';
 import { upperFirst } from '../../../shared/words.ts';
-import type { ChartFigures, ChartMode, ChartMonth, PlottedMeasure } from './figures.ts';
+import {
+  spanOf,
+  type ChartFigures,
+  type ChartMode,
+  type ChartMonth,
+  type PlottedMeasure,
+} from './figures.ts';
 import type { Frame } from './plan.ts';
 
 type Figure = ChartMonth & { value: number };
@@ -26,10 +32,28 @@ export const namesOf = ({ measures }: Pick<ChartFigures, 'measures'>): string =>
 export const nameUnit = (unit: string): string =>
   spellOutUnit(unit) === unit ? unit : `${unit}, ${spellOutUnit(unit)}`;
 
-/** "January 2024 to December 2026, change from the month before" */
+/**
+ * "Crude oil, kb/d", "Crude oil, index (February 2024 = 100)" or "Crude oil, change from the month
+ * before, %": what the numbers of a measure are, for a file that is read without its chart.
+ */
+export function nameFigures(
+  { mode, base }: Pick<ChartFigures, 'mode' | 'base'>,
+  { name, unit }: Pick<PlottedMeasure, 'name' | 'unit'>,
+): string {
+  const about = {
+    value: unit,
+    index: base ? `index (${formatPeriod(base)} = 100)` : modeWords.index,
+    yoy: `${modeWords.yoy}, ${unit}`,
+    mom: `${modeWords.mom}, ${unit}`,
+  };
+  return [name, about[mode]].filter(Boolean).join(', ');
+}
+
+/** "January 2024 to November 2026, change from the month before" */
 export function describeRange(figures: ChartFigures): string {
   const { mode } = figures;
-  const span = formatPeriodSpan(...endsOf(figures));
+  const { first, last } = spanOf(figures);
+  const span = formatPeriodSpan(first, last);
   return mode === 'value' ? span : `${span}, ${modeWords[mode]}`;
 }
 
@@ -116,8 +140,6 @@ export function summarize(figures: ChartFigures): string {
   };
   return [...about[mode], ...own].join(' ');
 }
-
-const endsOf = ({ periods }: ChartFigures) => [periods[0] ?? '', periods.at(-1) ?? ''] as const;
 
 /** What a reader has to know to read the lines right, as sentences. */
 export function notesFor(figures: ChartFigures, frames: readonly Frame[]): string[] {

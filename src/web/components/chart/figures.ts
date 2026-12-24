@@ -58,7 +58,7 @@ export type Charted = Pick<ShownMeasure, 'id' | 'name' | 'shortName' | 'unit' | 
   Partial<Pick<ShownMeasure, 'published' | 'formula'>> & { months: readonly MeasureMonth[] };
 
 const perDay = 'Daily averages: the volume of the month divided by its days.';
-const workedOut = 'Calculated by this site from the published figures.';
+export const workedOut = 'Calculated by this site from the published figures.';
 
 /** Everything but the line, which can depend on the measures beside it. */
 const packOnce = oncePer((measure: Charted): Omit<ChartMeasure, 'line'> => {
@@ -213,6 +213,18 @@ export function showMeasures(
     })),
     ...(base ? { base } : {}),
   };
+}
+
+/**
+ * The first and the last month that have a figure. A chart can go on after them, for the months
+ * that are not published yet, and nobody may read or cite those as figures.
+ */
+export function spanOf({ periods, measures }: ChartFigures): { first: string; last: string } {
+  const known = periods.filter((_, index) =>
+    measures.some(({ months }) => (months[index]?.value ?? null) !== null),
+  );
+  const shown = known.length ? known : periods;
+  return { first: shown[0] ?? '', last: shown.at(-1) ?? '' };
 }
 
 /** The ids of the sources behind the figures of a chart, in the order of its measures. */

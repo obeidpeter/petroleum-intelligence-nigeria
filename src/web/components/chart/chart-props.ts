@@ -59,6 +59,8 @@ export function chartProps(site: Site, wish: ChartWish): Undated<ChartIslandProp
   const known = monthsWithFigures(all);
   const from = wish.from ?? known?.first ?? '';
   const to = wish.to ?? lastMonth(wish.measures.map((name) => measureOf(site, name)));
+  // The explorer ends with the newest figure, and says so to a link that asks for more.
+  const newest = known && known.last < to ? known.last : to;
   const measures = all.map((measure) => ({
     ...cutMeasure(measure, from, to, mode),
     ...(withoutLine.includes(measure.id) ? { noLine: true } : {}),
@@ -71,7 +73,12 @@ export function chartProps(site: Site, wish: ChartWish): Undated<ChartIslandProp
     ...(panels ? { panels } : {}),
     ...(compared ? { compared } : {}),
     ...(explore
-      ? { explore: { s: wish.measures.join(','), from, to, ...(mode === 'value' ? {} : { mode }) } }
+      ? {
+          explore: {
+            ...{ s: wish.measures.join(','), from, to: newest },
+            ...(mode === 'value' ? {} : { mode }),
+          },
+        }
       : {}),
   };
 }

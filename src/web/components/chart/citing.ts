@@ -2,7 +2,7 @@
 import { formatCitation, shownHere } from '../../../shared/citation.ts';
 import { formatPeriodSpan } from '../../../shared/periods.ts';
 import type { CitedSource } from '../source/source.tsx';
-import { sourcesOf, type ChartFigures } from './figures.ts';
+import { sourcesOf, spanOf, workedOut, type ChartFigures } from './figures.ts';
 
 /** A source as a chart needs it. sourceForChart() makes one from the records. */
 export interface ChartSource extends CitedSource {
@@ -22,9 +22,20 @@ export function sourcesFor(
   return sourcesOf(figures).flatMap((id) => known.get(id) ?? []);
 }
 
-/** How the site works the figures of a chart out, as sentences. */
-export const methodsOf = ({ measures }: Pick<ChartFigures, 'measures'>): string[] => [
-  ...new Set(measures.flatMap(({ method }) => method ?? [])),
+/**
+ * How the site works the figures of a chart out, as sentences. No publisher prints an index or a
+ * change, so those are never handed on under its name alone.
+ */
+export const methodsOf = ({
+  mode,
+  measures,
+}: Pick<ChartFigures, 'mode' | 'measures'>): string[] => [
+  ...new Set(
+    measures.flatMap(({ method }) => [
+      ...(method ? [method] : []),
+      ...(mode === 'value' ? [] : [workedOut]),
+    ]),
+  ),
 ];
 
 /** A citation for each document. What is cited stands in the first one. */
@@ -42,8 +53,9 @@ export const citeChart = (
   sources: readonly ChartSource[],
   { title, openedOn }: { title: string; openedOn: string },
 ): string[] => {
-  const { periods } = figures;
-  const span = formatPeriodSpan(periods[0] ?? '', periods.at(-1) ?? '');
-  const statement = [`${title}, ${span}`, ...methodsOf(figures)].join('. ');
+  const { first, last } = spanOf(figures);
+  const statement = [`${title}, ${formatPeriodSpan(first, last)}`, ...methodsOf(figures)].join(
+    '. ',
+  );
   return [...citeAll(sourcesFor(figures, sources), statement), shownHere(openedOn)];
 };

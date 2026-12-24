@@ -2,7 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { toCsv } from '../../../shared/csv.ts';
 import { download } from '../../lib/download.ts';
 import { Button, ButtonRow } from '../button/button.tsx';
-import type { ChartFigures } from './figures.ts';
+import { spanOf, type ChartFigures } from './figures.ts';
 import { paintChart, type ImageOptions } from './image.ts';
 import { toFileName, toRows } from './rows.ts';
 
@@ -52,8 +52,8 @@ interface Props extends ImageOptions {
 /** Saves what the chart shows: the months as a table, and the picture with its notes and source. */
 export function ChartFiles({ figures, ...options }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const { periods } = figures;
-  const name = `${toFileName(options.title)}-${periods[0]}-to-${periods.at(-1)}`;
+  const { first, last } = spanOf(figures);
+  const name = `${toFileName(options.title)}-${first}-to-${last}`;
   return (
     <div ref={root}>
       <FileButtons

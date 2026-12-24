@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   showMeasures,
+  spanOf,
   type ChartMeasure,
   type ChartMode,
 } from '../../../../../src/web/components/chart/figures.ts';
@@ -10,6 +11,7 @@ import { citeChart, type ChartSource } from '../../../../../src/web/components/c
 import { toFileName, toRows } from '../../../../../src/web/components/chart/rows.ts';
 import { framesOf } from '../../../../../src/web/components/chart/plan.ts';
 import {
+  describeRange,
   newestMonth,
   notesFor,
   speakMonth,
@@ -137,6 +139,51 @@ test('the file has the exact figure, the status and the source of each month', (
     ],
     ['2025-03', null, 'no usable figure', ''],
   ]);
+});
+
+test('a file with an index or a change says what its numbers are and who worked them out', () => {
+  const months = monthsFrom('2025-01', [100, 110, 'not_yet_published']);
+  const oil = charted('Oil', months);
+  const share = charted('Share', months, { unit: '%' });
+  const rowsIn = (mode: ChartMode) =>
+    toRows(showMeasures([oil, share], '2025-01', '2025-03', mode), sources);
+  const source =
+    'Publisher a, Document a. https://a.example/ (read on 1 August 2025). Calculated by this site from the published figures.';
+  assert.deepEqual(rowsIn('index'), [
+    [
+      ...['Month', 'Oil, index (January 2025 = 100)', 'Oil, status'],
+      ...['Share, index (January 2025 = 100)', 'Share, status', 'Source'],
+    ],
+    ['2025-01', 100, 'reported', 100, 'reported', source],
+    ['2025-02', 110, 'reported', 110, 'reported', source],
+    ['2025-03', null, 'not published yet', null, 'not published yet', ''],
+  ]);
+  const [head, , change] = rowsIn('mom');
+  assert.deepEqual(head, [
+    ...['Month', 'Oil, change from the month before, %', 'Oil, status'],
+    ...['Share, change from the month before, percentage points', 'Share, status', 'Source'],
+  ]);
+  assert.deepEqual(change, ['2025-02', 10, 'reported', 10, 'reported', source]);
+  assert.deepEqual(rowsIn('yoy')[0]?.slice(0, 2), [
+    'Month',
+    'Oil, change from the same month a year earlier, %',
+  ]);
+});
+
+test('no citation or name claims a month that has no figure yet', () => {
+  const measure = charted('Oil', monthsFrom('2025-01', ['missing', 1, 2, 'not_yet_published']));
+  const figures = showMeasures([measure], '2025-01', '2025-12');
+  assert.deepEqual(spanOf(figures), { first: '2025-02', last: '2025-03' });
+  assert.equal(describeRange(figures), 'February and March 2025');
+  const [cited] = citeChart(figures, sources, { title: 'Oil', openedOn: '2026-12-24' });
+  assert.match(cited ?? '', /^Publisher a, Document a\. Oil, February and March 2025\. /);
+  // Without any figure the months of the chart are all there is to name.
+  const empty = showMeasures(
+    [charted('Gas', monthsFrom('2025-01', ['missing']))],
+    '2025-01',
+    '2025-04',
+  );
+  assert.deepEqual(spanOf(empty), { first: '2025-01', last: '2025-04' });
 });
 
 test('a citation names every document behind the figures and no other, and this site', () => {

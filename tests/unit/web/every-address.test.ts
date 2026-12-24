@@ -322,7 +322,15 @@ const textOfScript = (script: Element) =>
 
 // ---------- Links ----------
 
-const targets = new Map<string, Promise<{ status: number; type: string; ids: Set<string> }>>();
+interface Target {
+  status: number;
+  type: string;
+  ids: Set<string>;
+  /** Whether the page says that it cannot use a value in the address. */
+  complains: boolean;
+}
+
+const targets = new Map<string, Promise<Target>>();
 function target(address: string) {
   let known = targets.get(address);
   if (!known) {
@@ -330,7 +338,8 @@ function target(address: string) {
       const type = response.headers.get('content-type') ?? '';
       const body = await response.text();
       const ids = [...body.matchAll(/\sid="([^"]*)"/g)].map(([, id = '']) => id);
-      return { status: response.status, type, ids: new Set(ids) };
+      const complains = body.includes('data-notice-about');
+      return { status: response.status, type, ids: new Set(ids), complains };
     });
     targets.set(address, known);
   }
@@ -365,7 +374,7 @@ test('every link inside the site leads to a page, a file or a place that exists'
       const url = new URL(link.attribs['href'] ?? link.attribs['action'] ?? '', origin + address);
       if (url.origin !== origin || checked.has(url.href)) continue;
       checked.add(url.href);
-      const { status, ids } = await target(url.pathname + url.search);
+      const { status, ids, complains } = await target(url.pathname + url.search);
       const id = decodeURIComponent(url.hash.slice(1));
       for (const [name, value] of url.searchParams) {
         const ids = idsIn.get(`${url.pathname} ${name}`);
@@ -376,6 +385,8 @@ test('every link inside the site leads to a page, a file or a place that exists'
       if (status !== 200) problems.add(`${address}: ${url.href} gives HTTP ${status}`);
       // "#main" leads to the part of the page after the header.
       else if (id && !ids.has(id)) problems.add(`${address}: ${url.href} has no such place`);
+      else if (complains && url.search)
+        problems.add(`${address}: ${url.href} has a value that is refused`);
     }
   assert.deepEqual([...problems], []);
 });
