@@ -6,7 +6,7 @@ import type { Context, Span } from '../../contract.ts';
 import { listOf, lowerFirst } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import type { Reader } from '../phrases.ts';
-import { isJoint, isTold, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
+import { isJoint, isTold, matters, patternOf, placesOf, speaksOf, type Asset } from './facts.ts';
 
 type Place = Span<'place'>['value'];
 export interface Names {
@@ -85,6 +85,9 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     said.push(isSea ? 'at sea' : 'on land');
   }
 
+  // "And when was each commissioned?" That is no condition, and every line of the list says it.
+  const events = take('when') ? dated(reader) : [];
+
   const isWho = take('who|compan~|operat(ors?|es?|ed)|own(ers?|s|ed)?|manage[sd]?|(run )?by');
   // A record names the company that runs it first. Its first word is what people call it.
   const company =
@@ -159,6 +162,8 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     /** Whether one of the kind is at sea, where it is in no state. */
     isAtSea: base.some(({ offshore }) => offshore),
     isWho,
+    /** What happened on the day that is asked for: "commissioned". */
+    events,
     /** A word was only found in the records. An intent that knows what it means goes first. */
     isLoose: loose.length > 0,
     byState,
@@ -166,6 +171,13 @@ export function readSelection(reader: Reader, names: Names, context: Context) {
     /** By capacity: 1 when the largest come first, and -1 when the smallest do. */
     order: byState || !(isSize || extreme) ? 0 : size === 'min' ? -1 : 1,
   };
+}
+
+/** Takes the words that say what happened, and gives what to look for in a record. */
+function dated({ question, take }: Reader): RegExp[] {
+  const isEvent = new RegExp(`^(${matters.join('|')})`);
+  take(`(${matters.join('|')})~|each`);
+  return question.tokens.flatMap(({ text }) => (isEvent.test(text) ? patternOf(text) : []));
 }
 
 const callOf = ({ operator = '' }: Asset) => operator.toLowerCase().split(/[ ,]/)[0];

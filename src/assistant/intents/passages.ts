@@ -500,8 +500,7 @@ function search(
     .map(([record, passage], at, all) => {
       const part = at || passage.part.role !== 'summary' ? undefined : behind(record, passage.text);
       const next = all[at + 1]?.[1].score ?? 0;
-      const isClear =
-        passage.isClear || (!passage.missing.length && passage.score - next >= lead);
+      const isClear = passage.isClear || (!passage.missing.length && passage.score - next >= lead);
       return { ...passage, isClear, ...(part ? { behind: part } : {}) };
     });
 }

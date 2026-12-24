@@ -1,6 +1,7 @@
 // A message can ask for two things: "What was oil production in June, and who is the minister?" An
 // intent that answers one of them uses this to name the other as not answered.
-import type { Draft, Question, TaggedQuestion, Token } from '../contract.ts';
+import type { Block, Draft, Question, TaggedQuestion, Token } from '../contract.ts';
+import { textBlock } from '../respond/blocks.ts';
 import { listOf } from '../respond/words.ts';
 import { surfaceOf } from '../taggers/span.ts';
 
@@ -30,6 +31,23 @@ export function partsOf({ tokens }: Question): Token[][] {
   return parts;
 }
 
+/** The words of a part as they were written, without the word that joins it to the one before. */
+const surfaceIn = (question: Question, part: readonly Token[]): string =>
+  surfaceOf(question, part.slice(part.findIndex(({ text }) => !joins.test(text))));
+
+/**
+ * A message with several questions, as the first one and those after it. Undefined when something
+ * after it is no question, because "Only crude oil." says more about the first.
+ */
+export function firstOf(question: Question): { first: string; others: string[] } | undefined {
+  const [first, ...others] = partsOf(question);
+  const isQuestion = (part: Token[]) =>
+    starts.test(part.find(({ text }) => !joins.test(text))?.text ?? '');
+  return first && others.length && others.every(isQuestion)
+    ? { first: surfaceIn(question, first), others: others.map((part) => surfaceIn(question, part)) }
+    : undefined;
+}
+
 /** Says which questions of a message a reply leaves out. `answered` has the words it is about. */
 export function notAnswered(
   question: TaggedQuestion,
@@ -45,14 +63,12 @@ export function notAnswered(
           part.some(({ index }) => tokens.includes(index)),
       ),
     )
-    .map((part) => part.slice(part.findIndex(({ text }) => !joins.test(text))));
-  if (!others.length) return [];
-  const names = listOf(others.map((part) => `"${surfaceOf(question, part)}"`));
-  return [
-    {
-      type: 'text',
-      label: 'Not answered here',
-      text: `${names}. Ask ${others.length > 1 ? 'each of these' : 'this'} on its own.`,
-    },
-  ];
+    .map((part) => surfaceIn(question, part));
+  return others.length ? [leftOut(others)] : [];
 }
+
+export const leftOut = (questions: readonly string[]): Block =>
+  textBlock(
+    'Not answered here',
+    `${listOf(questions.map((text) => `"${text}"`))}. Ask ${questions.length > 1 ? 'each of these' : 'this'} on its own.`,
+  );

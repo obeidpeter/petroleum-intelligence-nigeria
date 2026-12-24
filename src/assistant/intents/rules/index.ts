@@ -1,7 +1,7 @@
 // What the texts of the business routes say about a rule: a penalty, a condition, a deadline, who
 // must do something. The reply is the text itself with the sentences that limit it.
 import { smallWords } from '../../lexicon/words.ts';
-import { upperFirst } from '../../respond/words.ts';
+import { listOf, upperFirst } from '../../respond/words.ts';
 import {
   against,
   asking,
@@ -33,8 +33,51 @@ export default intentFrom(43, ['calibrate', 'penalty', 'refundable'], (business)
   // "What happens if I bury a tank without approval" has the penalty as its answer, when one fits.
   const consequence = has(open, 'what (?:happens )?if') ? penalties(business) : undefined;
   if (consequence?.isExact) return consequence;
-  return !asksForAmount(business) || has(open, amountMatters) ? rule(business) : undefined;
+  return (
+    (!asksForAmount(business) || has(open, amountMatters) ? rule(business) : undefined) ??
+    unsaid(business)
+  );
 });
+
+/**
+ * "What security deposit does the gas logistics route need?" A requirement that no text of the route
+ * speaks of. That is no proof that there is none, so the reply says where to ask.
+ */
+function unsaid(business: Business): Plan | undefined {
+  const { question, route, words } = business;
+  const limits = 'restrict\\w*|allowed|permitted|banned|forbidden';
+  if (!route || !has(question, `needs?|needed|requires?d?|${limits}`)) return undefined;
+  const claimed = wordsLike(question, `${limits}|${asking}`);
+  const rest = [...business.rest(claimed).keys()];
+  const [first = 0] = rest;
+  // "What deposit does it need" names the thing. "I want to supply boots, what do I need" does not.
+  const isAsked =
+    has(question, limits) || /^(what|which|any|an?)$/.test(question.tokens[first - 1]?.text ?? '');
+  if (!rest.length || rest.length > 3 || !isAsked) return undefined;
+  const subject = rest.map((at) => question.tokens[at]?.surface).join(' ');
+  return {
+    score: scoreFor(business, confidence.possible, 'a rule that no text of the route has', [
+      ...words,
+      ...claimed,
+      ...rest,
+    ]),
+    draft: () => ({
+      ...replyAbout(
+        route,
+        {
+          title: `${route.name}: nothing here about “${subject}”`,
+          blocks: textOn(
+            'What this means',
+            `The texts of this route do not speak of it. That does not mean that there is no rule. Ask ${listOf([...new Set(route.permits.map(({ authority }) => authority))].slice(0, 2), 'or')} before you decide.`,
+          ),
+          cites: permitCites(route),
+        },
+        business,
+      ),
+      kind: 'not_covered',
+    }),
+  };
+}
 
 const penaltyWords = 'penalt\\w*|fine[ds]?|punish\\w*|offence|jail|prison|sanctions?';
 /** Rules with an amount that no fee table has. */

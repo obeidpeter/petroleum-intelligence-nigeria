@@ -164,7 +164,7 @@ const describe: Reader = ({
   // The office is a body, and the name of the person who holds it is not known here.
   if (body.id === 'mpr' && /\bwho\b/.test(text)) return undefined;
   const isDuty =
-    /\b(do|does|roles?|functions?|duty|duties|mandate|responsib\w+|powers?|work|jobs?|purpose|charge)\b/;
+    /\b(do|does|roles?|functions?|duty|duties|mandate|responsib\w+|powers?|work|jobs?|purpose|in charge)\b/;
   const isName = /\b(stands? for|full name|meaning)\b/.test(text);
   const [does, reasons] = role.not ?? [];
   if (isDenied && !reasons) return undefined;
@@ -206,14 +206,14 @@ const compare: Reader = ({ said, bodies, duties, context }) => {
 };
 
 const registering = oneOf(
-  'register registration apply application step process requirement first before service level start any must online type obtain renew sell cooking lpg petrol fuel customer people keep record',
+  'private company business register registration apply application step process requirement first before service level start any must online type obtain renew sell cooking lpg petrol fuel customer people keep record',
 );
 
 const register: Reader = ({ said, bodies, duties, isDenied, context }) => {
   const { text } = said;
   const asksHow =
     /\b(regist\w+|appl(y|ying|ication)|levels?)\b/.test(text) ||
-    (said.has(licence) && /\b(how|where|need|want|which|what)\b/.test(text));
+    (said.has(licence) && /\b(how|where|need|want|which|what)\b|^can (i|we|a)\b/.test(text));
   const isOther =
     /\bhow (long|much)\b|\bwhen\b|\bfees?\b|\bcosts?\b|^who (?!must|should|has|have|needs?)\b|\bwh\w+ (body|agency)\b/;
   if (!asksHow || isDenied || isOther.test(text)) return undefined;
@@ -245,5 +245,8 @@ export const repliesTo = (asked: Asked): Reply[] => [
     ...entry,
     knows: [asking, bodyWords, knows],
   })),
-  ...readers.flatMap((read) => read(asked) ?? []),
+  // "Does NCDMB charge for it" asks for a fee.
+  ...(/(?<!\bin )\bcharg(e|es|ing)\b/.test(asked.said.text) ? [] : readers).flatMap(
+    (read) => read(asked) ?? [],
+  ),
 ];

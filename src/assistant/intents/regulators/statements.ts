@@ -47,7 +47,7 @@ export const statements: readonly Statement[] = [
     from: 'term/dpr',
     intent: 'glossary',
     asks: ['dpr nuprc nmdpra', following],
-    test: /\bdpr\b|\b(before|former\w*|old name of)\b/,
+    test: /\bdpr\b|\bbefore( (nuprc|nmdpra)\b|$)|\b(former\w*|old name of)\b/,
   },
   {
     title: 'The Petroleum Industry Act set up NUPRC and NMDPRA, and began on 16 August 2021',

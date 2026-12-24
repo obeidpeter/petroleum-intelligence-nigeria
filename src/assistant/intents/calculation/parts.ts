@@ -9,7 +9,7 @@ import type {
   OperationValue,
   SeriesView,
 } from '../../contract.ts';
-import { mean, nth, range, rank, sumVolume, totalIn } from '../../engine/index.ts';
+import { compare, mean, nth, range, rank, sumVolume, totalIn } from '../../engine/index.ts';
 import {
   calcOf,
   dailyLine,
@@ -18,6 +18,7 @@ import {
   textBlock,
   workingOf,
 } from '../../respond/blocks.ts';
+import { changeCalc, differenceText } from '../../respond/changes.ts';
 import { limitFor } from '../../respond/limits.ts';
 import { extremeOf, orderOf } from '../../respond/questions.ts';
 import {
@@ -62,6 +63,7 @@ export function partFor(
   if (task.name === 'mean') return average(view, months);
   if (task.name === 'sum') return total(view, months, unit);
   if (task.name === 'range') return gap(view, months);
+  if (task.name === 'difference') return fromAverage(view, months, task);
   return task.name === 'rank' && !task.place
     ? ranking(view, months, task)
     : extreme(view, months, task, context);
@@ -140,6 +142,23 @@ function extreme(
         ]
       : [],
     results: [result],
+  };
+}
+
+/** How far the highest or the lowest month is from the average. */
+function fromAverage(view: SeriesView, months: readonly string[], task: OperationValue): Part {
+  const base = average(view, months);
+  const [usual] = base.results as [Calculation];
+  const change = compare(usual, nth(view, months, 1, orderOf(task)));
+  const text = `${differenceText(change)} than the average of ${base.text}`;
+  return {
+    ...base,
+    operation: 'difference',
+    head: '',
+    name: '',
+    text,
+    blocks: [changeCalc('Against the average', `This is ${text}.`, change), ...base.blocks],
+    results: [usual, change],
   };
 }
 

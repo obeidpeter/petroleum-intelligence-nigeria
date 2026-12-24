@@ -47,7 +47,7 @@ import {
 export default intentFrom(41, ['incorporation', 'capital', 'startup', 'quote'], plan);
 
 const licenceWords = 'licen[cs]es?|permits?|approvals?|certificates?|authori[sz]ation';
-const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|all|agency|who|gives?|issues?`;
+const amountWords = `${moneyWords}|${licenceWords}|${yearly}|how much|charging|pay|paid|free|money|total|sum|official|full|what|processing|service charge|included?|including|cheapest|lowest|per|expect|category|class|construct\\w*|on top|the two|both|together|difference|between|compare|versus|years?|renew(?:al|ing)?|each|all|agency|who|gives?|issues?|where|see|find|list|show|current(?:ly)?`;
 const capitalWords = `${moneyWords}|how much|money|working|total|estimated|what|spend|break down|allowance|included?|not|leave|left out|exclud\\w+|based on|months|how many|assumes?|assumption|keep|carry|why|no|where|range|average|minimum|initial(?:ly)?|covers?|construct\\w*`;
 
 const stages: readonly (readonly [words: string, label: RegExp])[] = [
@@ -255,7 +255,7 @@ function feesReply(all: readonly Charged[], business: Business, size?: Quantity)
       part: 'official fees',
       blocks: [
         ...(worked ? [worked.block] : []),
-        ...feeTable(lines),
+        ...feeTable([...lines, ...alsoIn(lines)]),
         ...textOn('The amount in your question', size && !worked ? sizeNote(lines, size) : ''),
         ...notesOn(lines, business),
         ...textOn(
@@ -268,7 +268,7 @@ function feesReply(all: readonly Charged[], business: Business, size?: Quantity)
             .join(' '),
         ),
       ],
-      cites: feeCites(lines),
+      cites: feeCites([...lines, ...alsoIn(lines)]),
       links: tables.map(({ id, title }) => ({
         label: `See the fee table "${title}"`,
         to: `fees/${id}`,
@@ -277,6 +277,21 @@ function feesReply(all: readonly Charged[], business: Business, size?: Quantity)
     business,
   );
 }
+
+/** The other fees of a short schedule: a company pays for its name before it is registered. */
+const alsoIn = (lines: readonly Charged[]): Charged[] =>
+  distinct(lines).flatMap((line) => {
+    const { table } = line.fee;
+    const isKnown = (id: string) => lines.some(({ fee: { name } }) => name.row === id);
+    if (table.rows.length > 3) return [];
+    return table.rows
+      .filter(({ id }) => !isKnown(id))
+      .map((row) => ({
+        ...line,
+        label: row.item,
+        fee: { name: { table: table.id, row: row.id }, row, table },
+      }));
+  });
 
 const feeCites = (lines: readonly Line[]) =>
   lines.flatMap(({ fee }) => (fee ? { source: fee.table.source, locator: fee.row.locator } : []));

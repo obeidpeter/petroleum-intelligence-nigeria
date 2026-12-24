@@ -15,6 +15,7 @@ import {
   type Asset,
   type Plan,
 } from './facts.ts';
+import { bestOf } from './record.ts';
 import { readSelection, type Names } from './selection.ts';
 
 export function aboutLists(reader: Reader, names: Names, context: Context): Plan | null {
@@ -22,7 +23,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
   const selection = readSelection(reader, names, context);
   if (!selection) return null;
   const { layers, on, scope, found, status, states, isAtSea, isWho, isLoose } = selection;
-  const { byState, isMost, order } = selection;
+  const { byState, isMost, order, events } = selection;
   const nounFor = (count: number) =>
     listOf(
       layers.map(({ singular, label }) =>
@@ -44,6 +45,8 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
         ? `${found.length || 'None'} of the ${count} ${nouns} ${found[1] ? 'are' : 'is'} recorded as ${status}`
         : `${count > 1 ? count : `${first?.name}: the only`} ${nouns}`;
   const unknown = scope.filter((asset) => asset.status === 'not-stated').length;
+  const dateOf = (asset: Asset) => events[0] && bestOf(asset, events, /\b(19|20)\d\d\b/).text;
+  const dated = shown.filter(dateOf).length;
   let notes: Maybe<string>[] = [
     count === 1 && first?.description,
     states[2] && `States: ${placesOf(states, context)}.`,
@@ -53,6 +56,10 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
     status &&
       unknown > 0 &&
       `${count > 1 ? `The status is not stated for ${unknown} of the ${count}. ` : ''}${notClosed}`,
+    events[0] &&
+      dated > 0 &&
+      dated < shown.length &&
+      'The others name none, or only the day of their source.',
     isWho && 'The company that runs a place may not own it or hold the lease.',
   ];
   let lists: DraftBlock[] | undefined;
@@ -95,6 +102,10 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
   )
     title += `, run by ${first.operator}`;
 
+  // "When were the refineries built?" is not answered by their names.
+  if (events[0] && first)
+    title += dated ? `: a date for ${dated} of them` : ': the records name no date for this';
+
   lists ??= data.layers.flatMap(({ id, label }) => {
     const own = shown.filter((asset) => asset.layer === id);
     const items =
@@ -103,8 +114,9 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
         ? [{ text: `${namesOf(own)}.`, to: `map/${id}` }]
         : own.map((asset) => {
             const { id: own, name, capacity } = asset;
-            const size = order && capacity && `${capacityText(capacity)}. ${basisText(capacity)} `;
-            return { text: `${name}: ${size || ''}${inShort(asset)}`, to: `map/${own}` };
+            const size = order && capacity && `${capacityText(capacity)}. ${basisText(capacity)}`;
+            const text = [size, inShort(asset), dateOf(asset)].filter(Boolean).join(' ');
+            return { text: `${name}: ${text}`, to: `map/${own}` };
           });
     return own[0]
       ? { type: 'list', label: `${label.replace('&', 'and')}, ${own.length}`, items }
@@ -112,7 +124,7 @@ export function aboutLists(reader: Reader, names: Names, context: Context): Plan
   });
 
   return planOf(reader, context, {
-    kind: !first && 'not_covered',
+    kind: (!first || (events[0] && !dated)) && 'not_covered',
     sure: isLoose ? 'likely' : 'certain',
     operation: order ? 'rank' : 'list',
     title,

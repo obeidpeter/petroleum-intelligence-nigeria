@@ -98,7 +98,7 @@ const withoutStop = (sentence = '') => sentence.replace(/\.$/, '');
  * The sentence of a record that speaks of the most things in the question. One of the description
  * is a whole sentence, so it goes before the note of a source with one thing more.
  */
-function bestOf(asset: Asset, patterns: readonly RegExp[], needed = /./) {
+export function bestOf(asset: Asset, patterns: readonly RegExp[], needed = /./) {
   let best = { text: '', fit: 0 };
   for (const text of sentencesOf(asset)) {
     const found = patterns.filter((pattern) => pattern.test(text)).length;

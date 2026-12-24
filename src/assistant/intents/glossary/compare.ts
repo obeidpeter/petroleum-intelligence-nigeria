@@ -20,13 +20,15 @@ export function compareReply(request: Request, context: Context): Reply | undefi
   const entries = terms.flatMap(({ id }) => termOf(id, context) ?? []);
   const [first, ...others] = entries;
   if (!first || entries.length !== terms.length) return undefined;
+  const inName = new Set(terms.flatMap((term) => term.tokens));
+  /** "Upstream or downstream", but not "my permit before or after the register". */
+  const isBetween = (index: number) => inName.has(index - 1) || inName.has(index + 1);
   const isCompared =
-    tokens.some(({ text }) => comparing.test(text)) ||
+    tokens.some(({ text, index }) => comparing.test(text) && (text !== 'or' || isBetween(index))) ||
     spansOf(question, 'operation').some(({ value }) => /^(compare|difference)$/.test(value.name));
   // "LPG and LNG" are explained in one entry.
   const surfaces = terms.flatMap((term) => term.surfaces);
   if (!isCompared || (surfaces.length < 2 && !/ and /.test(first.term))) return undefined;
-  const inName = new Set(terms.flatMap((term) => term.tokens));
   const isUnused = spans.some(
     (span) =>
       ['period', 'place', 'topic', 'unit'].includes(span.type) &&

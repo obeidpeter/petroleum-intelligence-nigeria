@@ -2,9 +2,10 @@
 // text is, and the words that ask for it. The first topic that fits and leaves no word out replies.
 import type { Context } from '../../contract.ts';
 import { fromQuotes, quotes } from '../../respond/quote.ts';
-import { listOf } from '../../respond/words.ts';
+import { latest } from '../../engine/index.ts';
+import { listOf, nameInText } from '../../respond/words.ts';
 import { fitting, type Cue, type Said } from '../subject-words.ts';
-import { block, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
+import { asView, block, citing, mainSources, publishersOf, type SiteReply } from './reply.ts';
 
 export interface SiteTopic extends Cue {
   /** The answer in one line. */
@@ -15,6 +16,8 @@ export interface SiteTopic extends Cue {
   no?: RegExp;
   /** Sources to name when the texts have none. */
   cites?: string;
+  /** The figure that it is about. */
+  about?: string;
   /** A note in data/site.json that comes before the texts. */
   note?: 'mapCoverage' | 'routeEstimates';
 }
@@ -107,6 +110,16 @@ export const siteTopics: readonly SiteTopic[] = [
     from: 'methods-oil/2-3',
     asks: ['condensate', '2025 report', comparing],
     knows: 'annual nuprc not monthly file table between year reconciled',
+  },
+  {
+    title: 'Domestic gas sales do not measure how much gas is used in Nigeria',
+    from: 'methods-gas/4',
+    asks: ['domestic', 'consume consumed consumption demand use used need needs usage', 'gas'],
+    test: /^(is|are|do|does|can|why)\b/,
+    knows: 'sale sales tell show mean measure same total all amount actual real nigeria nigerian',
+    no: /^(is|are|do|does|can)\b/,
+    about: 'domestic',
+    cites: 'gas',
   },
   {
     title: 'Recent oil spill records are incomplete',
@@ -206,9 +219,21 @@ export const siteTopics: readonly SiteTopic[] = [
   },
 ];
 
+/** The latest month of a figure, under what is said about it. */
+function figureOf(id: string | undefined, { measures }: Context): Partial<SiteReply> {
+  const view = asView(measures.get(id ?? ''));
+  if (!view) return {};
+  const { measure, latest: month } = view;
+  return {
+    query: { measures: [measure.id], periods: [month] },
+    results: [latest(view)],
+    links: [{ label: `See ${nameInText(measure)}`, to: `explore/${measure.id}` }],
+  };
+}
+
 export const fromTopics = (said: Said, context: Context): SiteReply[] =>
   fitting(siteTopics, said).map(({ entry, knows }) => {
-    const { title, from, no, cites, note } = entry;
+    const { title, from, no, cites, note, about } = entry;
     const named = [...fromQuotes(quotes(from, context)).cites, ...citing(cites?.split(' ') ?? [])];
     const documents = named.length ? [] : mainSources(context);
     return {
@@ -216,6 +241,7 @@ export const fromTopics = (said: Said, context: Context): SiteReply[] =>
       from,
       title: no?.test(said.text) ? `No. ${title}` : title,
       reading: 'A question about this site.',
+      ...figureOf(about, context),
       before: note ? [block('In short', context.data.site.notes[note])] : [],
       after: documents.length
         ? [

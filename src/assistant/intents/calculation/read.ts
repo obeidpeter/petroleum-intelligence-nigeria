@@ -10,6 +10,7 @@ import type {
   TaggedQuestion,
 } from '../../contract.ts';
 import { groupsBy, inAskedUnit, isVolume, monthsAskedFor } from '../../engine/index.ts';
+import { orderOf } from '../../respond/questions.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { areListed, countWords, monthWords, ruledOut, settledView, unitWords } from '../claims.ts';
 
@@ -69,7 +70,10 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
   const operations = allOf('operation');
   const lists = operations.flatMap(({ value: { name, by } }) => (name === 'list' && by) || []);
   const isMonthly = lists.includes('month');
-  const others = operations.filter(({ value: { name, by } }) => name !== 'list' || !by);
+  const worked = operations.filter(({ value: { name, by } }) => name !== 'list' || !by);
+  // "Which month was the lowest, and how far below the average was it?"
+  const isGap = /^(max|min) difference mean$/.test(worked.map(({ value }) => value.name).join(' '));
+  const others = isGap ? worked.slice(0, 1) : worked;
   const questions = allOf('question');
   const [unit, ...moreUnits] = allOf('unit');
   if (
@@ -138,6 +142,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
       : isSpan && questions.some(({ value }) => /^how-m/.test(value.word)))
   )
     tasks.push({ name: 'sum' });
+  if (isGap) tasks.push({ name: 'difference', order: orderOf(tasks[0]) });
   const isSum = tasks.some(({ name }) => name === 'sum');
 
   // ---------- Which months
@@ -213,7 +218,7 @@ export function read(question: TaggedQuestion, context: Context): Request | unde
     which: sought,
     when: sought,
     'how-many': !!(unit ?? limit) || isSum,
-    how: !!(summary ?? named(/^range$/)),
+    how: isGap || !!(summary ?? named(/^range$/)),
     'how-much': true,
     'how-much-is': true,
   };

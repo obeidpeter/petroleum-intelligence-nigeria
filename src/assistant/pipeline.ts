@@ -17,6 +17,7 @@ import type {
 import { viewOf } from './engine/index.ts';
 import { arbitrate, rankIntents, type Candidate, type Verdict } from './intents/arbitrate.ts';
 import intentFolders from './intents/index.gen.ts';
+import { firstOf, leftOut } from './intents/parts.ts';
 import { buildLexicon } from './lexicon/index.ts';
 import { readQuestion } from './normalise/index.ts';
 import { respond } from './respond/index.ts';
@@ -91,6 +92,15 @@ export function trace(
     return kind === 'answer' || kind === 'not_covered';
   };
 
+  /** "What was oil production in March, and can I export it?" The rest is named as not answered. */
+  const firstAlone = (question: TaggedQuestion): Draft | undefined => {
+    const { first, others } = firstOf(question) ?? {};
+    const draft = first && read(first).verdict.draft;
+    return draft && draft.kind === 'answer'
+      ? { ...draft, blocks: [leftOut(others ?? []), ...(draft.blocks ?? [])] }
+      : undefined;
+  };
+
   const { question, candidates, verdict } = read(text);
   const tried = verdict.draft ?? askWhichWord(question);
   const options = tried?.options?.filter(works) ?? [];
@@ -98,7 +108,7 @@ export function trace(
   const draft =
     tried && !isOpen
       ? { ...tried, ...(tried.options ? { options } : {}) }
-      : withoutAnswer(question, verdict, context);
+      : (firstAlone(question) ?? withoutAnswer(question, verdict, context));
   const corrections = question.tokens.flatMap((token) => token.corrected ?? []);
   return {
     question,

@@ -1,5 +1,5 @@
 // "What is X", "meaning of X", "X explained": the definition, when X is all that the question names.
-import type { Context } from '../../contract.ts';
+import type { Context, Token } from '../../contract.ts';
 import { listOf, recordHeadline } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import type { Entity } from '../../../shared/types.ts';
@@ -20,8 +20,16 @@ export function defineReply(request: Request, context: Context): Reply | undefin
     !inName.has(index) && !sector.has(index) && saysSomething({ text });
   // "What is the API gravity of Bonny Light" asks for a value, and not for two meanings.
   if (others.length && !isListOf(request)) return undefined;
+  /** "Condensate production" is the name of a figure, and its meaning is that of condensate. */
+  const inFigure = new Set(
+    spansOf(question, 'measure')
+      .filter(({ tokens: at }) => isExplicit && at.some((index) => inName.has(index)))
+      .flatMap((span) => span.tokens),
+  );
   /** "Overriding" in "an overriding royalty interest": then the name is that of something else. */
-  if (phrase.some((token) => says(token) && !fillers.test(token.text))) return undefined;
+  const isOther = (token: Token) =>
+    says(token) && !fillers.test(token.text) && !inFigure.has(token.index);
+  if (phrase.some(isOther)) return undefined;
   const more = tail.filter(says);
   const isBare =
     !more.length && tokens.every((token) => inName.has(token.index) || !asksMore.test(token.text));
@@ -51,9 +59,7 @@ export function defineReply(request: Request, context: Context): Reply | undefin
         !span.optional &&
         (isIn(span.tokens) || span.type === 'question' || span.type === 'measure'),
     ),
-    words: tokens
-      .filter(({ index, text }) => !says({ index, text }) || fillers.test(text))
-      .map(({ index }) => index),
+    words: tokens.filter((token) => !says(token) || !isOther(token)).map(({ index }) => index),
     loose: true,
     draft: answerFrom(entries, 'define', context, {
       title,

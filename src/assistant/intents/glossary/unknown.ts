@@ -20,7 +20,8 @@ export function unknownReply(request: Request, context: Context): Reply | undefi
   const isValue = isWhatIs && terms.length > 1;
   const [best] = passagesFor(question, context);
   const isAsked = (index: number) => isValue || phrase.some((token) => token.index === index);
-  if (best && stepFor(best, question) !== undefined && !best.missing.some(isAsked)) return undefined;
+  if (best && stepFor(best, question) !== undefined && !best.missing.some(isAsked))
+    return undefined;
   const isElsewhere = spans.some(
     (span) =>
       ['measure', 'topic', 'place', 'period', 'smalltalk'].includes(span.type) ||

@@ -53,7 +53,7 @@ function find(question: TaggedQuestion, context: Context) {
 }
 
 const regulators: IntentModule = {
-  priority: 40,
+  priority: 48,
   words: activities.words.filter((word) => word.length > 4),
 
   score: (question, context) => find(question, context)?.score ?? null,

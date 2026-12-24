@@ -77,14 +77,14 @@ const asksForName =
 const kindsElsewhere: readonly EntityKind[] = ['asset', 'layer', 'block', 'table', 'route'];
 
 /**
- * "Oil production in June", "list the pipelines": nothing in it is a matter for a text. Ask this
+ * "Oil production in June", "list the pipelines", "how far": nothing in it is a matter for a text. Ask this
  * before a search, because the first search has to read every text.
  */
 export function isForOthers(question: TaggedQuestion): boolean {
   const { tokens, spans } = question;
   const own = spans.filter(
     ({ type, value }) =>
-      ['measure', 'period', 'operation', 'unit', 'place'].includes(type) ||
+      ['measure', 'period', 'operation', 'unit', 'place', 'smalltalk'].includes(type) ||
       (type === 'entity' && kindsElsewhere.includes((value as EntityValue).kind)),
   );
   const covered = new Set(own.flatMap((span) => span.tokens));

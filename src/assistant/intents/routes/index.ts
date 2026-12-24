@@ -140,8 +140,7 @@ function plan(business: Business): Plan | undefined {
     // filling stations" for something else.
     // And "what does FRSC do for tankers" asks about the body.
     const isRole = authorities.length > 0 && has(question, 'do|does|roles?|duty|duties');
-    const isName =
-      !isRule && !isRole && !business.place && named.some(({ weight }) => weight > 1);
+    const isName = !isRule && !isRole && !business.place && named.some(({ weight }) => weight > 1);
     // "A workshop that converts cars" says again what the route is called.
     const name = conceptsIn([route.name, ...route.aliases].join(' '));
     const again = () =>
