@@ -1,0 +1,24 @@
+{
+  "id": "amni-ima",
+  "title": "Amni International: Ima",
+  "shortLabel": "Amni Ima",
+  "publisher": "Amni International Petroleum Development Company Limited",
+  "publisherId": "amni",
+  "kind": "reference",
+  "url": "https://www.amni.com/operations/ima/",
+  "published": "No date shown. The page data says it was first published on 22 July 2014",
+  "geography": "Nigeria",
+  "gaps": "The page shows no date. It describes the terminal and does not name the vessel.",
+  "checkedOn": "2026-12-23",
+  "terms": {
+    "policy": "aggregates",
+    "status": "not-found",
+    "statement": "No reuse terms found. Pages read: https://www.amni.com/operations/ima/. Footer: \"© 2024 Amni International Petroleum Development Company Limited. All rights reserved\". Also read: https://www.amni.com/disclaimer/, which covers recruitment fraud and not reuse.",
+    "attribution": "Amni International Petroleum Development Company Limited",
+    "decidedOn": "2026-12-23"
+  },
+  "link": {
+    "status": "ok",
+    "checkedOn": "2026-12-23"
+  }
+}

@@ -89,9 +89,31 @@ A balance names a `total`, its `parts`, and a `tolerance`: `absolute` in the uni
 
 Every month with a figure for the total and for all parts is checked. An exception is for a month in which the publisher's own figures do not add up. It becomes a problem when the month adds up after all, so remove it then.
 
+## Place and names of a map record
+
+`geography` says in words where a facility is. The pages show it under the name, and the page of a state finds what lies off its coast by the name of the state in it.
+
+| Where      | Pattern                                                                                                               | Example                                                                             |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| On land    | The nearest place first, then the state with the word “State”                                                         | “Ijora, Lagos State”, “Kaduna State”, “Gwagwalada, Federal Capital Territory (FCT)” |
+| A pipeline | From one end to the other, with the states that the sources name                                                      | “Escravos to Odidi, Delta State”                                                    |
+| At sea     | “Offshore, in shallow water off” or “in deep water off” and the coast. “Offshore, off” when no source gives the depth | “Offshore, in shallow water off Bayelsa State”, “Offshore, off Bonny, Rivers State” |
+
+At sea the coast is the state or the town that a source names. When no source names one and open data puts the facility within about 30 km of the shore, it is the nearest state, and `precisionNote` says so. In all other cases it is the Niger Delta, or the part of it that a source names. The name of a state always has the word “State”, because Niger is also a country and Lagos and Kaduna are also cities.
+
+No alias repeats the name or another alias with other signs or capitals. The search and the assistant read “Trans-Amadi” and “Trans Amadi” alike.
+
 ## Sector of a map record
 
-`sector` follows the definitions in section 318 of the Petroleum Industry Act. A refinery, a pipeline that carries crude oil to a terminal and an export terminal on land are `Midstream`. A production or storage vessel in a licence area is `Upstream`, and an export vessel outside it is `Midstream`. Depots and filling stations are `Downstream`. The Act has no power sector, so `Power` is this site’s own label.
+`sector` follows the definitions in section 318 of the Petroleum Industry Act. The Act has no power sector, so `Power` is this site’s own label.
+
+| Sector       | What it holds                                                                                                                                                                                                                              |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Upstream`   | Fields. At sea also a production vessel, and a storage vessel that a document puts at a field or inside a licence area                                                                                                                     |
+| `Midstream`  | Refineries, gas plants, LNG plants, pipelines, and export terminals on land. At sea a storage vessel outside the licence area, and an export terminal whose place the documents do not settle, because the Act names export terminals here |
+| `Downstream` | Depots, LPG terminals, filling stations, stations that refuel vehicles with gas, and city gates                                                                                                                                            |
+
+For a plant that compresses gas onto trailers, a mother station, the Act and the fee schedule mostly point to `Downstream` without settling it. The records and the business routes use `Downstream`. Where the documents do not settle the sector of a record, its description says so.
 
 ## Changes
 

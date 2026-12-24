@@ -49,9 +49,9 @@ export interface StateProps {
   zone: { id: string; label: string };
   count: number;
   running: number;
-  /** "6 oil and gas fields", "6 gas power plants", "14 others": each with its place on the page. */
+  /** "6 oil and gas fields", "6 gas power stations", "14 others": each with its place on the page. */
   parts: readonly { text: string; place: string }[];
-  /** The facility of a state that has one, with its kind and status: "fuel depot, planned". */
+  /** The facility of a state that has one, with its kind and status: "fuel or LPG depot, planned". */
   only?: { id: string; name: string; form: string };
   kinds: readonly KindGroup[];
   /** How many of the facilities lie in other states too. */

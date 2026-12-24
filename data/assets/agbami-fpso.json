@@ -4,7 +4,7 @@
   "aliases": ["Agbami terminal", "Agbami oil terminal", "Agbami floating production vessel"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "locality",
@@ -17,7 +17,7 @@
   "operator": "Star Deep Water Petroleum",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "The floating production, storage and offloading vessel at the Agbami field, operated by Star Deep Water Petroleum. NUPRC lists the liquid as condensate and shows output for every month from January to November 2026.",
+  "description": "The Agbami field’s floating production, storage and offloading vessel, operated by Star Deep Water Petroleum. NUPRC lists the liquid as condensate and shows output for every month from January to November 2026.",
   "evidence": [
     {
       "source": "oil",

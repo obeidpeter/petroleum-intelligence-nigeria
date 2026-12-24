@@ -4,7 +4,7 @@
   "aliases": ["Olorunsogo II", "Olorunsogo 2", "Olorunsogo NIPP", "Olorunsogo Generation Company"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Olorunsogo, Ogun",
+  "geography": "Olorunsogo, Ogun State",
   "states": ["ogun"],
   "offshore": false,
   "precision": "site",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 754,
     "unit": "MW",
-    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 676 MW net",
+    "basis": "ISO rating on the company’s undated page, as last read. The page also gives 676 MW net",
     "asOf": "2026-12-23",
     "source": "ndphc-olorunsogo"
   },

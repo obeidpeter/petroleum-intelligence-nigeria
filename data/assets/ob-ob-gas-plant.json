@@ -1,16 +1,10 @@
 {
   "id": "ob-ob-gas-plant",
   "name": "Obiafu–Obrikom gas plant",
-  "aliases": [
-    "OB/OB",
-    "OB/OB gas plant",
-    "Ob-Ob gas plant",
-    "Obiafu-Obrikom gas plant",
-    "Obrikom gas plant"
-  ],
+  "aliases": ["OB/OB", "OB/OB gas plant", "Obrikom gas plant"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Obiafu and Obrikom, Rivers",
+  "geography": "Obiafu and Obrikom, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

@@ -4,7 +4,7 @@
   "aliases": ["Belema", "Belema oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Akuku Toru area, Rivers",
+  "geography": "Akuku Toru area, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

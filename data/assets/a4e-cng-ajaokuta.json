@@ -3,8 +3,8 @@
   "name": "A4E gas distribution and CNG project, Ajaokuta",
   "aliases": ["A4E CNG", "A4E Energy", "Ajaokuta CNG"],
   "layer": "cng",
-  "sector": "Midstream",
-  "geography": "Ajaokuta, Kogi",
+  "sector": "Downstream",
+  "geography": "Ajaokuta, Kogi State",
   "states": ["kogi"],
   "offshore": false,
   "precision": "region",
@@ -17,11 +17,11 @@
   "operator": "A4E Energy",
   "status": "planned",
   "statusAsOf": "2024-10-18",
-  "description": "A gas distribution facility at Ajaokuta that would also supply a CNG plant of A4E Energy. NNPC’s gas marketing company and A4E signed the agreement in October 2024. None of the sources listed here shows that building has started.",
+  "description": "A planned city gate at Ajaokuta, a station that would pass gas on to LNG plants, CNG compression and other users in the area. NNPC’s gas marketing company and A4E Energy signed the agreement in October 2024, with a second one for gas to A4E’s own CNG plant and stations. None of the sources listed here shows that building has started. The Petroleum Industry Act puts city gates in the downstream.",
   "evidence": [
     {
       "source": "nnpc-ajaokuta-gas-distribution",
-      "supports": "The agreement of October 2024 and the CNG plant that it would supply"
+      "supports": "The two agreements of October 2024, the city gate, and the CNG plant and stations that would get gas"
     },
     {
       "source": "geonames-ng",

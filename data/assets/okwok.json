@@ -4,7 +4,7 @@
   "aliases": ["Okwok", "Okwok oil field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -33,6 +33,10 @@
       "supports": "Oriental Okwok as operator of the Okwok lease",
       "date": "2026-11-01",
       "locator": "PML 15"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "OML 67, in shallow water south of Akwa Ibom State"
     }
   ],
   "related": ["ebok", "okwok-terminal"],

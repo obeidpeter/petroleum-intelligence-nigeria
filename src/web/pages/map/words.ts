@@ -18,10 +18,18 @@ export interface Subject {
   q: string;
 }
 
+/** "Refineries and pipelines". A comma parts two labels when one has its own "and". */
+function joinLabels(labels: readonly string[]): string {
+  const inText = labels.map(labelInText);
+  return upperFirst(
+    inText.some((label) => label.includes(' and ')) ? inText.join(', and ') : formatList(inText),
+  );
+}
+
 /** "Refineries in Rivers, not running", "Facilities with “gas” in Delta": what the filters ask for. */
 export const describeSubject = ({ layers, state, status, q }: Subject): string =>
   [
-    layers.length && layers.length < 3 ? upperFirst(formatList(layers)) : 'Facilities',
+    layers.length && layers.length < 3 ? joinLabels(layers) : 'Facilities',
     q && `with ${quote(q)}`,
     state && `in ${state}`,
   ]

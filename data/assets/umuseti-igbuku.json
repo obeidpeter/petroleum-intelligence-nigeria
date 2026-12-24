@@ -1,17 +1,10 @@
 {
   "id": "umuseti-igbuku",
   "name": "Umuseti and Igbuku fields",
-  "aliases": [
-    "Umuseti",
-    "Umusati",
-    "Igbuku",
-    "Umuseti/Igbuku",
-    "Umusati/Igbuku",
-    "Umuseti marginal field"
-  ],
+  "aliases": ["Umuseti", "Umusati", "Igbuku", "Umusati/Igbuku", "Umuseti marginal field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Ndokwa area, Delta",
+  "geography": "Ndokwa area, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",
@@ -24,7 +17,7 @@
   "operator": "Pillar Oil",
   "status": "operating",
   "statusAsOf": "2025-06-30",
-  "description": "Two onshore fields operated by Pillar Oil. Seplat Energy, a partner, reports output for the first half of 2025 and says that it comes from Umuseti, while Igbuku is a gas field still being appraised. Part of the oil goes to the OPAC refinery at the site.",
+  "description": "Two onshore fields operated by Pillar Oil: Umuseti produces oil, and Igbuku is a gas field still being appraised. Seplat Energy, a partner, reports output from Umuseti for the first half of 2025. Part of the oil goes to the OPAC refinery at the site.",
   "evidence": [
     {
       "source": "seplat-pml-17",

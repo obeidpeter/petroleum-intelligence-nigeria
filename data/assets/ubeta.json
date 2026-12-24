@@ -4,7 +4,7 @@
   "aliases": ["Ubeta", "Ubeta gas field", "Ubeta gas project"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Ahoada East area, Rivers",
+  "geography": "Ahoada East area, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",

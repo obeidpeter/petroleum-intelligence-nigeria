@@ -4,7 +4,7 @@
   "aliases": ["Assa", "Assa marginal field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "South-west of Owerri, Imo",
+  "geography": "South-west of Owerri, Imo State",
   "states": ["imo"],
   "offshore": false,
   "precision": "region",

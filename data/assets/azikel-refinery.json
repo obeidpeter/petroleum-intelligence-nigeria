@@ -4,7 +4,7 @@
   "aliases": ["Azikel", "Azikel modular refinery", "Gbarain refinery"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Gbarain, Yenagoa, Bayelsa",
+  "geography": "Gbarain, Yenagoa, Bayelsa State",
   "states": ["bayelsa"],
   "offshore": false,
   "precision": "locality",

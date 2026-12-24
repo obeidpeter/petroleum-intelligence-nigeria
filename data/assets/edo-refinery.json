@@ -4,7 +4,7 @@
   "aliases": ["Edo modular refinery", "Ologbo refinery", "AIPCC Edo Refinery"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Ologbo, Ikpoba-Okha, Edo",
+  "geography": "Ologbo, Ikpoba-Okha, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",

@@ -4,7 +4,7 @@
   "aliases": ["Geregu I", "Geregu 1", "Geregu Power", "Geregu Power Plc"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ajaokuta, Kogi",
+  "geography": "Ajaokuta, Kogi State",
   "states": ["kogi"],
   "offshore": false,
   "precision": "locality",

@@ -4,7 +4,7 @@
   "aliases": ["Bonny River LPG terminal", "BRT", "Bonny LPG terminal"],
   "layer": "terminal",
   "sector": "Midstream",
-  "geography": "Bonny area, Rivers",
+  "geography": "Bonny area, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 115000,
     "unit": "barrels per day",
-    "basis": "Natural gas liquids through two trains, from a company page without a date",
+    "basis": "Natural gas liquids through two trains, on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "seplat-bonny-river-terminal"
   },

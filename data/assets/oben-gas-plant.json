@@ -4,7 +4,7 @@
   "aliases": ["Oben", "Oben gas processing plant", "Seplat Oben"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Oben, Edo",
+  "geography": "Oben, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 465,
     "unit": "million standard cubic feet per day",
-    "basis": "Capacity from a company page without a date",
+    "basis": "Capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "seplat-western-assets"
   },

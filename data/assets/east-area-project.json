@@ -4,7 +4,7 @@
   "aliases": ["EAP", "East Area Project", "East Area NGL plant"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Offshore, south of Akwa Ibom",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -17,7 +17,7 @@
   "capacity": {
     "value": 1000,
     "unit": "million standard cubic feet per day",
-    "basis": "About 1 billion cubic feet per day, from a company page without a date",
+    "basis": "About 1 billion cubic feet per day on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "seplat-east-area-project"
   },

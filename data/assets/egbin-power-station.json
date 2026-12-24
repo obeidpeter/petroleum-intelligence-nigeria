@@ -4,7 +4,7 @@
   "aliases": ["Egbin", "Egbin power plant", "Egbin Thermal Power Station", "Egbin Power Plc"],
   "layer": "power",
   "sector": "Power",
-  "geography": "Ijede, Ikorodu, Lagos",
+  "geography": "Ijede, Ikorodu, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",
@@ -18,7 +18,7 @@
   "capacity": {
     "value": 1320,
     "unit": "MW",
-    "basis": "Installed capacity, as stated on the company page, which has no date",
+    "basis": "Installed capacity on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "egbin-power"
   },

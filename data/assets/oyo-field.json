@@ -4,7 +4,7 @@
   "aliases": ["Oyo oil field", "Oyo offshore field", "Oyo deepwater field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Deep offshore Niger Delta",
+  "geography": "Offshore, in deep water off the western Niger Delta",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -15,7 +15,7 @@
   "point": [4.6, 5],
   "operator": "General Hydrocarbons",
   "status": "not-stated",
-  "description": "A deepwater oil field operated by General Hydrocarbons. It is not in Oyo State. NUPRC reports that it produced in 2025, but the monthly table for 2026 has a single row for Oyo and Obodo together: that row shows no output from April to September and output again in October and November, so the present state of Oyo alone is not shown.",
+  "description": "A deepwater oil field operated by General Hydrocarbons, whose output NUPRC’s monthly table for 2026 gives only together with that of Obodo. The field is not in Oyo State. NUPRC reports that it produced in 2025. The joint row shows no output from April to September 2026 and output again in October and November, so the present state of Oyo alone is not shown.",
   "evidence": [
     {
       "source": "oil",
@@ -34,6 +34,10 @@
       "supports": "Oyo among the deepwater fields that produced in 2025",
       "date": "2025-12-31",
       "locator": "Table 2"
+    },
+    {
+      "source": "woodmac-oml-120",
+      "supports": "OML 120, a deepwater block in the western Niger Delta"
     }
   ],
   "related": ["tamara-tokoni-oyo"],

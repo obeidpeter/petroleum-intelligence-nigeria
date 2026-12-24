@@ -1,10 +1,10 @@
 {
   "id": "amenam-kpono",
   "name": "Amenam-Kpono field",
-  "aliases": ["Amenam", "Kpono", "Amenam/Kpono", "Amenam field"],
+  "aliases": ["Amenam", "Kpono", "Amenam field"],
   "layer": "field",
   "sector": "Upstream",
-  "geography": "Shallow water, eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "locality",
@@ -39,6 +39,10 @@
       "supports": "Position: the platform named AMENAM",
       "date": "2014-01-01",
       "locator": "OGIM source reference 22, AMENAM"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "The field across OML 70 and OML 99, and OML 70 in shallow water south of Akwa Ibom State"
     }
   ],
   "related": ["ikike", "odudu-terminal-amenam"],

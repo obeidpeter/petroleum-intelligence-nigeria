@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Odukpani, near Calabar, Cross River",
+  "geography": "Odukpani, near Calabar, Cross River State",
   "states": ["cross-river"],
   "offshore": false,
   "precision": "locality",
@@ -24,7 +24,7 @@
   "capacity": {
     "value": 634.5,
     "unit": "MW",
-    "basis": "ISO rating, as stated on the company page, which has no date. The page also gives 562 MW net",
+    "basis": "ISO rating on the company’s undated page, as last read. The page also gives 562 MW net",
     "asOf": "2026-12-23",
     "source": "ndphc-calabar"
   },

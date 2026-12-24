@@ -269,7 +269,7 @@ test('the address keeps the place, the scale and what is chosen', async ({ page 
   await mapOf(page).press('+');
   await mapOf(page).press('+');
   await mapOf(page).press('Shift+ArrowDown');
-  await page.getByLabel('Facility').selectOption((assets[0] as Asset).id);
+  await page.getByLabel('Facility', { exact: true }).selectOption((assets[0] as Asset).id);
   await mapOf(page).press('-');
   await expect(page).toHaveURL(/[?&]at=[\d.]+,[\d.]+,\d+/);
   await expect(page).toHaveURL(new RegExp(`record=${(assets[0] as Asset).id}`));

@@ -9,7 +9,7 @@
   ],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Warri, Delta",
+  "geography": "Warri, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",
@@ -23,7 +23,7 @@
   "capacity": {
     "value": 100000,
     "unit": "tonnes",
-    "basis": "Storage as stated by the operator",
+    "basis": "Storage on the company’s undated page, as last read",
     "asOf": "2026-12-23",
     "source": "pinnacle-storage"
   },

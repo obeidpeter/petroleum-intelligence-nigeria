@@ -4,7 +4,7 @@
   "aliases": ["Honeywell depot", "HOGL depot", "HOGL Apapa depot", "Honeywell depot Apapa"],
   "layer": "depot",
   "sector": "Downstream",
-  "geography": "Marine Beach, Apapa, Lagos",
+  "geography": "Marine Beach, Apapa, Lagos State",
   "states": ["lagos"],
   "offshore": false,
   "precision": "locality",

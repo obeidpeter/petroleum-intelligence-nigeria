@@ -1,10 +1,10 @@
 {
   "id": "escravos-gas-to-liquids-plant",
   "name": "Escravos gas-to-liquids plant",
-  "aliases": ["EGTL", "Escravos GTL", "Escravos Gas to Liquid", "Escravos Gas to Liquids"],
+  "aliases": ["EGTL", "Escravos GTL", "Escravos Gas to Liquid"],
   "layer": "processing",
   "sector": "Midstream",
-  "geography": "Escravos, Delta",
+  "geography": "Escravos, Delta State",
   "states": ["delta"],
   "offshore": false,
   "precision": "locality",

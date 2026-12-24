@@ -1,16 +1,10 @@
 {
   "id": "ob3",
   "name": "Obiafu–Obrikom–Oben pipeline",
-  "aliases": [
-    "OB3",
-    "OB3 pipeline",
-    "OB3 gas pipeline",
-    "Obiafu-Obrikom-Oben pipeline",
-    "Obiafu-Obrikom-Oben"
-  ],
+  "aliases": ["OB3", "OB3 pipeline", "OB3 gas pipeline", "Obiafu-Obrikom-Oben"],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Rivers to Edo, through Delta",
+  "geography": "Rivers State to Edo State, through Delta State",
   "states": ["rivers", "delta", "edo"],
   "offshore": false,
   "precision": "corridor",

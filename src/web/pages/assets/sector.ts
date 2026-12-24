@@ -45,18 +45,17 @@ const general: Record<Sector, SectorWords> = {
 const surprising: Partial<Record<Sector, Readonly<Record<string, string>>>> = {
   Upstream: {
     terminal:
-      'The Act puts export terminals in the midstream. A vessel that stores crude oil inside a licence area is upstream.',
+      'The Act puts export terminals in the midstream. A vessel that produces oil, or stores crude oil inside a licence area, is upstream.',
   },
   Midstream: {
     refinery:
       'People often call a refinery downstream. The Act puts it here, beside gas plants, main pipelines and export terminals. Its downstream is the distribution and sale of products.',
     terminal:
       'The Act puts export terminals here and not in the upstream. NUPRC, the upstream regulator, still monitors and regulates how crude oil export terminals operate.',
-    cng: 'A station that refuels vehicles is downstream. For a plant that compresses gas and loads it onto trailers, the Act does not settle the sector.',
   },
   Downstream: {
     depot: 'The Act splits tank farms by their use. Those for distribution are downstream.',
-    cng: 'A station that refuels vehicles is downstream in the Act.',
+    cng: 'In the Act this is the distribution and sale of gas to customers, with refuelling stations and city gates. A plant that compresses gas for other stations mostly points here too, but the Act does not settle it.',
   },
 };
 

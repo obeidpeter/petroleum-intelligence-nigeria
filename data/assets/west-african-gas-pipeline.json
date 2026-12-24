@@ -1,15 +1,10 @@
 {
   "id": "west-african-gas-pipeline",
   "name": "West African Gas Pipeline",
-  "aliases": [
-    "WAGP",
-    "West Africa Gas Pipeline",
-    "WAPCo pipeline",
-    "West African Gas Pipeline (WAGP)"
-  ],
+  "aliases": ["WAGP", "West Africa Gas Pipeline", "WAPCo pipeline"],
   "layer": "pipeline",
   "sector": "Midstream",
-  "geography": "Ogun and Lagos, then offshore to Benin, Togo and Ghana",
+  "geography": "Ogun State and Lagos State, then offshore to Benin, Togo and Ghana",
   "states": ["ogun", "lagos"],
   "offshore": false,
   "precision": "corridor",

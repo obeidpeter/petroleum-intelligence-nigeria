@@ -21,7 +21,9 @@ export const everydayWords: Readonly<Record<string, readonly string[]>> = {
   'explore/petrol-stock-days': ['fuel queue'],
 
   'map/refinery': ['refinery list', 'refineries in Nigeria'],
-  'map/depot': ['tank farm'],
+  'map/depot': ['tank farm', 'cooking gas depot'],
+  'map/cng': ['CNG station'],
+  'map/terminal': ['oil terminals'],
 
   'business/filling-station': [
     'petrol station licence',

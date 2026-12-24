@@ -60,7 +60,7 @@ export const countInText = ({ layer, records }: Kind): string =>
 const most = 3;
 
 /**
- * "6 oil and gas fields", "6 gas power plants" and "14 others", the largest number first. Each has
+ * "6 oil and gas fields", "6 gas power stations" and "14 others", the largest number first. Each has
  * the id of the place on the page of the state where they stand. The others have the counts of all
  * kinds there.
  */

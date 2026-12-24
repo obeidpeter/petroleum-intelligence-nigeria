@@ -4,7 +4,7 @@
   "aliases": ["Ebok oil terminal", "Ebok export terminal"],
   "layer": "terminal",
   "sector": "Upstream",
-  "geography": "Shallow water, south-eastern Niger Delta",
+  "geography": "Offshore, in shallow water off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "region",
@@ -16,7 +16,7 @@
   "operator": "Oriental Energy Resources",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "The offshore export point for the Ebok field, operated by Oriental Energy Resources. NUPRC’s monthly output table shows output for each month from January to November 2026 except August.",
+  "description": "The offshore export point for the Ebok field in OML 67, operated by Oriental Energy Resources. An older project profile describes a floating storage vessel at the field, the Virini Prem, and none of the listed sources says whether it is still the one in use. NUPRC’s monthly output table shows output for each month from January to November 2026 except August.",
   "evidence": [
     {
       "source": "oil",
@@ -29,9 +29,17 @@
       "supports": "The field in OML 67 offshore, and Oriental Energy Resources as operator"
     },
     {
+      "source": "offshore-technology-ebok",
+      "supports": "The storage vessel Virini Prem among the facilities at the Ebok field in OML 67"
+    },
+    {
       "source": "nuprc-concession-situation-report",
       "supports": "Oriental Energy Resources as operator of PML 16, Ebok",
       "locator": "Page 6, PML 16"
+    },
+    {
+      "source": "seplat-offshore",
+      "supports": "OML 67, in shallow water south of Akwa Ibom State"
     }
   ],
   "related": ["ebok", "okwok-terminal"],

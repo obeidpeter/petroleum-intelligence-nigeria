@@ -8,8 +8,8 @@
     "Amenam Blend terminal"
   ],
   "layer": "terminal",
-  "sector": "Upstream",
-  "geography": "Eastern Niger Delta, offshore, off Akwa Ibom",
+  "sector": "Midstream",
+  "geography": "Offshore, off Akwa Ibom State",
   "states": [],
   "offshore": true,
   "precision": "locality",
@@ -22,7 +22,7 @@
   "operator": "TotalEnergies EP Nigeria",
   "status": "operating",
   "statusAsOf": "2026-11-30",
-  "description": "An offshore export terminal run by TotalEnergies EP Nigeria for the Amenam Blend crude. NUPRC’s monthly output table shows output for every month from January to November 2026.",
+  "description": "An offshore export terminal run by TotalEnergies EP Nigeria for the Amenam Blend crude, with a floating storage vessel named Unity. NUPRC’s monthly output table shows output for every month from January to November 2026. It takes crude from fields in OML 99, OML 100 and OML 102, and none of the listed sources says whether the vessel lies inside one of these leases. The record says midstream, where the Petroleum Industry Act puts export terminals.",
   "evidence": [
     {
       "source": "oil",
@@ -38,7 +38,15 @@
     },
     {
       "source": "nairametrics-terminals-2023",
-      "supports": "The terminal, its operator and the fields that feed it"
+      "supports": "The terminal in Akwa Ibom State, its operator and the fields in OML 99, OML 100 and OML 102 that feed it"
+    },
+    {
+      "source": "woodmac-oml-100",
+      "supports": "Oil that passes the Odudu production hub in OML 100 and is exported by the storage vessel Unity"
+    },
+    {
+      "source": "woodmac-oml-99-70",
+      "supports": "Oil from the Amenam-Kpono field exported to the floating storage vessel Unity of TotalEnergies"
     },
     {
       "source": "wikidata",

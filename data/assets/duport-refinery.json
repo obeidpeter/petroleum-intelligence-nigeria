@@ -4,7 +4,7 @@
   "aliases": ["Duport", "Duport refinery", "Duport Midstream", "Egbokor refinery"],
   "layer": "refinery",
   "sector": "Midstream",
-  "geography": "Egbokor, Edo",
+  "geography": "Egbokor, Edo State",
   "states": ["edo"],
   "offshore": false,
   "precision": "locality",

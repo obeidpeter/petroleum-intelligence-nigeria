@@ -10,7 +10,7 @@
   ],
   "layer": "power",
   "sector": "Power",
-  "geography": "Osisioma, Aba, Abia",
+  "geography": "Osisioma, Aba, Abia State",
   "states": ["abia"],
   "offshore": false,
   "precision": "locality",
@@ -24,7 +24,7 @@
   "capacity": {
     "value": 188,
     "unit": "MW",
-    "basis": "First phase, as stated by the company. The NERC licence is for less",
+    "basis": "First phase, as stated by the company. The licence in NERC’s list is for less",
     "asOf": "2026-09-11",
     "source": "geometric-gas-supply-2026"
   },

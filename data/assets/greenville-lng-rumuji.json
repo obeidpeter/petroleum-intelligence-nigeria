@@ -4,7 +4,7 @@
   "aliases": ["Greenville", "Greenville LNG", "Rumuji LNG", "Greenville Rumuji"],
   "layer": "lng",
   "sector": "Midstream",
-  "geography": "Rumuji, Rivers",
+  "geography": "Rumuji, Rivers State",
   "states": ["rivers"],
   "offshore": false,
   "precision": "locality",
