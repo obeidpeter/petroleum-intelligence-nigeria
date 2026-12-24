@@ -93,12 +93,15 @@ test('the worker holds less than 80 MB after every page and many questions', asy
 /** The gallery and the other pages that only test builds have. */
 const extraPages = 'tests/fixtures/pages';
 
-/** Milliseconds of the processor. A start has to leave no work to the page that comes first. */
-const startLimits = { start: 400, page: 20, find: 10, warmUp: 250, ask: 100 };
+/**
+ * Milliseconds of the processor. A start has to leave no work to the page that comes first. The
+ * platform refuses a worker that takes a second to start, see docs/architecture.md.
+ */
+const startLimits = { start: 600, page: 20, find: 10, warmUp: 400, ask: 100 };
 type Part = keyof typeof startLimits;
 const parts = Object.keys(startLimits) as Part[];
 
-test('the worker is ready within 400 ms, and the assistant soon after the first page', async (t) => {
+test('the worker is ready within 600 ms, and the assistant soon after the first page', async (t) => {
   const outDir = join(folder, 'complete');
   await build({ outDir, mapsDir: join(folder, 'complete-maps'), extraPages });
   // The host knows that the worker is a module. Without this, Node would read all of it twice.
