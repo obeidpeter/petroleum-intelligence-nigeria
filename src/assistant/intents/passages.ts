@@ -1,0 +1,494 @@
+// Looks for the sentence that answers a question in the texts of data/: the glossary, the guides
+// and the calendar. A question is seldom put in the words of a title, so what counts is how much of
+// it a sentence, its paragraph and its record speak of. A rare word counts for more than a common
+// one, and a word that nothing speaks of counts against the answer.
+import { oncePer } from '../../shared/once.ts';
+import type { Context, EntityValue, TaggedQuestion, Token } from '../contract.ts';
+import { spansOf } from '../taggers/span.ts';
+import { askedTime } from './dates.ts';
+import { namedRecords } from './named.ts';
+import { library, union, type Indexed, type Part, type TextRecord } from './texts.ts';
+import { otherStems, saysSomething, splitWords, stemOf, stemsOf } from './text-words.ts';
+
+export interface Passage {
+  record: TextRecord;
+  part: Part;
+  /** The sentence that answers, after those that it cannot be understood without. */
+  text: string;
+  /** The other sentences of the part, in order. */
+  rest: string;
+  /** How much of the question it speaks of, from 0 to 1. */
+  score: number;
+  /** The words of the question that the text has, by index. */
+  said: readonly number[];
+  /** Those that its paragraph or its title has, the text included. */
+  near: readonly number[];
+  /** Those that the names of the record have. */
+  titled: readonly number[];
+  /** The words that say something and that are nowhere in the record. */
+  missing: readonly number[];
+  /** For a sentence of a summary the paragraph behind it, which has the sources. */
+  behind?: Part;
+  /** True when the question asks for a number, an amount or a date that the text does not have. */
+  isOpen: boolean;
+}
+
+// ---------- Search ----------
+
+const monthNames =
+  'January|February|March|April|May|June|July|August|September|October|November|December';
+const small = 'one|two|three|four|five|six|seven|eight|nine|ten|twelve';
+/** What an answer has to have in it, by the words of the question. The first line that fits counts. */
+const asksHowLong = new RegExp(
+  `\\b(\\d+|${small}|once|every)( [a-z]+)? (hour|day|week|month|year|quarter)s?\\b`,
+);
+const asksWhen = new RegExp(
+  `\\b\\d{1,2} (${monthNames})\\b|\\d(st|nd|rd|th)\\b|\\b(on the day|after|once|before|within|until)\\b`,
+);
+const allows =
+  /\b(may|can|cannot|must|only|(do|does|is|are) not|need|right|offence|grounds|qualif(y|ies)|at most|no more than)\b/;
+/** The same without words that any sentence may have. */
+const rules = /\b(may|can|cannot|must|only|allowed|let|right|offence)\b/;
+/** Only a date of the calendar lies ahead for sure, and no text does. */
+const isAhead = /(?!)/;
+const isDay = new RegExp(`\\b\\d{1,2} (${monthNames})\\b`);
+const isRate = /\b(is|at|of|to) (\w+ ){0,4}\d[\d.]*%/;
+const isSize = /\d (square|metres|kilomet|days)|\bmetres\b/;
+const somebody =
+  /\b(minister|president|commission|authority|government|nuprc|nmdpra|ncdmb|nnpc|incorporated|compan(y|ies)|communit(y|ies)|holders?|trustees|council|board|settlor|operators?|suppliers|sellers|marketers|federation account)\b/i;
+const demands: readonly (readonly [question: RegExp, answer: RegExp])[] = [
+  [/\bdays (left|until|till|to|before|remaining)\b/, isAhead],
+  [
+    /\bhow (long|soon|often|early|late)\b|\bhow (many|much) (days|months|years|time|notice)\b/,
+    asksHowLong,
+  ],
+  [/\b(what|which|closing|opening|due|last) dates?\b/, isDay],
+  [
+    /^(\w+ )?when\b|\bwhen (is|are|do|does|did|will|was|were|must|can|should|to)\b|\bdeadlines?\b|\bdue\b|\b(what|which) (date|day|time)\b/,
+    asksWhen,
+  ],
+  // "Can I still register", "is it still open": there is a last day.
+  [/\b(can|could|may) \w+ still\b|\btoo late\b|\b(open|closed|over|closing)$/, asksWhen],
+  [/\bhow many times\b/, /\b(once|twice|times)\b/],
+  [/\brates?\b/, isRate],
+  [/\bpercent(age)?\b|\bwhat (share|part|portion)\b/, /\d%/],
+  [/\bhow (big|large|deep|high)\b|\bsize\b/, isSize],
+  [
+    /\bhow much\b|\b(penalty|fine|punishment) for\b|^(?!is|are|do|does|can|who|where|why).*\b(cost|fee|amount|minimum|maximum)s?\b/,
+    /[₦%]|US\$|\bprison\b/,
+  ],
+  [/\bmean(s|ing)?\b|\bstands? for\b/, /\b(means?|is (a|an|the)|short for|called)\b/],
+  [/\bwhat\b.*\b(need|require|requirements?)\b/, /\b(must|needs?|includes?|requires?|at least)\b/],
+  [/^must\b|\bhave to\b/, /\b(must|requires?|required)\b/],
+  [/\bwho (can|may)\b/, /\b(qualif(y|ies)|compan(y|ies)|applicants?|holders?|anyone)\b/i],
+  [/^(can|may|could)\b/, allows],
+  [/\bwho\b/, somebody],
+  [
+    /\b(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b/,
+    /\b(prospecting|exploration|mining|processing|supply|distribution|storage)\b/,
+  ],
+  // "Which companies had their licence revoked" asks for names or a number of them.
+  [
+    /^(which|what) (oil |gas |nigerian |foreign )*(companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/,
+    /\b(\d+|NNPC|Limited|largest) (\w+ )?(companies|company|operators|sellers|suppliers)\b|\bLimited\b/,
+  ],
+];
+const asksNow = /\b(now|currently|today|still)\b/;
+const tellsNow = /\b(now|since|from [\w ]*20\d\d|no longer|not yet)\b/i;
+/** "This guide does not give a rate" answers a question about the rate better than another figure. */
+const isHonest = (sentence: string) =>
+  /\b(this (site|guide)|it|they|guidelines|documents) (do(es)? not (give|state|show|repeat)|shows? no|gives? no|ha(s|ve) no)\b/i.test(
+    sentence,
+  );
+
+/** What the sentence before it says holds no more. */
+const isOver = /\b(stopped|suspended|changed the practice)\b/;
+
+/** What the answer has to have in it, if the question shows it. */
+const demandOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>): RegExp | undefined => {
+  const words = tokens.map(({ text }) => text).join(' ');
+  // "How many blocks" asks for a number of blocks, and not for any number.
+  const counted =
+    /\bhow many (?:[a-z-]+ ){0,4}?([a-z]{3,})(?: (?:are|is|do|does|did|were|was|have|has|got|get|in|there|can|will|on|under|for|per|dey|makes?|fit|equals?)\b|$)/.exec(
+      words,
+    )?.[1];
+  const found = demands.find(([question]) => question.test(words))?.[1];
+  return (
+    found ??
+    (counted
+      ? new RegExp(
+          `\\b(\\d[\\d,.]*|${small})( of the \\d+| [a-z]+){0,3} ${stemOf(counted).slice(0, 5)}`,
+          'i',
+        )
+      : undefined)
+  );
+};
+/** For these an answer without a number, an amount or a date is none. */
+const isStrict = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
+  /\bhow (many|much|long|soon|often|big|large)\b|^(\w+ )?when\b|\bpercent|^(which|what) (type of |kind of )?(licen[cs]e|lease|title)\b|^(which|what) (companies|company|operators|firms)\b(?! (must|needs?|have to|should|can|may))/.test(
+    tokens.map(({ text }) => text).join(' '),
+  );
+
+/** How much a word counts that is not in the sentence, but near it. */
+const near = { before: 0.95, names: 0.85, part: 0.7, record: 0.55 };
+/** A record that speaks of less than this much of the question is not looked at. */
+const least = 0.5;
+/** So many sentences are read again for what the words alone do not show. */
+const finalists = 40;
+/** What a sentence gains or loses by that. */
+const worth = {
+  demand: 0.15,
+  honest: 0.08,
+  allowed: 0.05,
+  subject: 0.12,
+  phrase: 0.06,
+  name: 0.1,
+  entryName: 0.05,
+  /** For each rate: "15% onshore, 12.5% in shallow water" says more than one of them. */
+  rates: 0.01,
+  dated: 0.15,
+  leaning: 0.03,
+  over: 0.1,
+  meaning: 0.3,
+  now: 0.2,
+  denies: 0.02,
+  about: 0.12,
+  aboutNamed: 0.04,
+  title: 0.06,
+  summary: -0.04,
+  definition: 0.08,
+  /** A guide has the conditions, which an entry leaves out. */
+  entry: 0.03,
+  missing: 0.05,
+  /** For 100 characters, and for four paragraphs before it: what is short and early comes first. */
+  length: 0.01,
+};
+
+export const wordsOf = ({ tokens }: Pick<TaggedQuestion, 'tokens'>) =>
+  tokens.map(({ text }) => text).join(' ');
+
+/** "What does X mean", "explain X", "what counts as X": nothing but the meaning is asked for. */
+export const asksMeaning = (question: TaggedQuestion): boolean =>
+  spansOf(question, 'question').some(({ value }) => value.word === 'meaning') ||
+  /\b(explain|explained|describe)\b|^(what|which)( \w+)? (counts?|falls?|belongs?|comes?) (as|under|in|to)\b/.test(
+    wordsOf(question),
+  );
+
+/** Who regulates a business, and what an institution does, is for the intent about institutions. */
+export function asksInstitution(question: TaggedQuestion, context: Context): boolean {
+  const isInstitution = (id: string) =>
+    context.data.glossary.find((term) => term.id === id)?.category === 'institutions';
+  return (
+    asksWho(question) ||
+    (asksDuties.test(wordsOf(question)) &&
+      namedRecords(question, context).some(({ value }) =>
+        termsOf(value, context).some(isInstitution),
+      ))
+  );
+}
+export const asksWho = (question: Pick<TaggedQuestion, 'tokens'>): boolean =>
+  /\bwho (dey |is |are )?(regulates?|regulating|controls?|oversees?|supervises?|licenses?|in charge)\b/.test(
+    wordsOf(question),
+  );
+const asksDuties =
+  /\b(do|does what|work|job|role|purpose|functions?|duties)$|\b(role|job|work|functions?|duties) of\b/;
+
+/** "Like I am five", "in simple words": how to say it, which is no part of the subject. */
+const manner =
+  /\b(like (i am|im|i m|a|to a)|as if|to a|for a|in (very )?(simple|plain|easy|lay)) (\w+ )?(five|5|year old|beginner|child|kid|layman|novice|terms|words|english|language)\b.*$/;
+export function mannerOf({ tokens }: Pick<TaggedQuestion, 'tokens'>): ReadonlySet<number> {
+  const words = tokens.map(({ text }) => text).join(' ');
+  const count = manner.exec(words)?.[0].split(' ').length ?? 0;
+  return new Set(count ? tokens.slice(-count).map(({ index }) => index) : []);
+}
+
+/** The glossary terms behind a name. An institution has one too. */
+const termsOf = ({ kind, ids }: EntityValue, { lexicon }: Context): readonly string[] =>
+  kind === 'term'
+    ? ids
+    : kind === 'body'
+      ? ids.flatMap((id) => lexicon.bodies.get(id)?.term ?? [])
+      : [];
+
+/** The guides about this site belong to the intent for questions about the site. */
+const isAboutSite = ({ guide }: TextRecord) => guide === 'about' || guide === 'methods';
+
+const passagesOf = oncePer((question: TaggedQuestion) =>
+  oncePer((context: Context) => {
+    const isForGuide = asksInstitution(question, context);
+    return search(
+      question,
+      context,
+      (record) => !isAboutSite(record) && !(isForGuide && record.kind === 'term'),
+    );
+  }),
+);
+/** The best sentence of each record, the best record first. Two intents ask, so it is kept. */
+export const passagesFor = (question: TaggedQuestion, context: Context): readonly Passage[] =>
+  passagesOf(question)(context);
+
+/** A term that the question names in other words: "entering a tank" for "tank entry". */
+export function alsoNamed(question: TaggedQuestion, context: Context): string | undefined {
+  const inName = new Set(namedRecords(question, context).flatMap((span) => span.tokens));
+  const stems = new Set(
+    question.tokens
+      .filter((token) => !inName.has(token.index) && saysSomething(token))
+      .map(({ text }) => stemOf(text))
+      .flatMap((stem) => [stem, ...(otherStems.get(stem) ?? []).flatMap((way) => way)]),
+  );
+  return library(context).texts.find(
+    ({ kind, others }) =>
+      kind === 'term' && others.some((name) => name.every((stem) => stems.has(stem))),
+  )?.id;
+}
+
+function search(
+  question: TaggedQuestion,
+  context: Context,
+  among: (record: TextRecord) => boolean,
+): Passage[] {
+  const { texts, weight } = library(context);
+  const { tokens } = question;
+  const wordsBefore = (index: number, count: number) =>
+    tokens
+      .slice(Math.max(0, index - count), index)
+      .map(({ text }) => text)
+      .join(' ');
+  /** "Which documents", "what type of contract", "how much is the rent". */
+  const isAskedFor = (index: number) =>
+    /^(what|which)$/.test(tokens[index - 1]?.text ?? '') ||
+    (/^(type|kind|sort)$/.test(tokens[index - 2]?.text ?? '') &&
+      tokens[index - 1]?.text === 'of') ||
+    /^how much (is|are) (the|a)?$/.test(wordsBefore(index, 4)) ||
+    /how much (is|are)$/.test(wordsBefore(index, 3)) ||
+    // "Where do I complain", "how do I apply".
+    /^(where|how) (do|can|must|should) (i|we|you)$/.test(wordsBefore(index, 3));
+  const named = namedRecords(question, context);
+  const inName = new Set(named.flatMap((span) => span.tokens));
+  const inBody = new Set(
+    named.filter(({ value }) => value.kind === 'body').flatMap((span) => span.tokens),
+  );
+  const inManner = mannerOf(question);
+  const asksForMeaning = asksMeaning(question);
+  const isContent = (token: Token) =>
+    !inManner.has(token.index) &&
+    !(tokens[token.index + 1]?.text === 'of' && token.text === 'share') &&
+    !(asksForMeaning && /^(activit(y|ies)|operations?|sector|industry)$/.test(token.text)) &&
+    (saysSomething(token) ||
+      (inName.has(token.index) && !/^(a|an|the|of|for|to|in|on)$/.test(token.text)));
+  /** "FIRS" is said by a text that has "Nigeria Revenue Service". */
+  const nameBehind = (index: number) =>
+    named
+      .filter((span) => span.tokens.includes(index))
+      .flatMap(({ value }) => termsOf(value, context))
+      .map((id) => [...stemsOf(texts.find((it) => it.kind === 'term' && it.id === id)?.name ?? '')])
+      .filter((stems) => stems.length);
+  const words = tokens.filter(isContent).map(({ index, text }) => {
+    const stem = stemOf(text);
+    return {
+      index,
+      isSubject: isAskedFor(index),
+      weight: weight(stem) * (isAskedFor(index) ? 2 : 1),
+      ways: [[stem], ...(otherStems.get(stem) ?? []), ...nameBehind(index)],
+    };
+  });
+  const total = words.reduce((sum, word) => sum + word.weight, 0);
+  if (!total) return [];
+  /** For each word how well a set of words has it. */
+  const values = (stems: ReadonlySet<string>) =>
+    words.map(({ ways }) => {
+      const at = ways.findIndex((way) => way.every((stem) => stems.has(stem)));
+      return at < 0 ? 0 : at ? 0.9 : 1;
+    });
+  /** "On 22 January" is compared with the date of an event, which is not in its text. */
+  const dates = askedTime(question, context.now)?.words ?? [];
+  const sumOf = (parts: readonly number[]) =>
+    parts.reduce((sum, value, index) => sum + value * (words[index]?.weight ?? 0), 0) / total;
+
+  /** What holds for every sentence of a record, whether the sentence says it or not. */
+  const scopeOf = (record: Indexed, inTitle: readonly number[]) =>
+    values(record.scope).map((value, at) => {
+      const { index } = words[at]!;
+      const isGiven =
+        // The date of an event is a field of its own.
+        (record.kind === 'event' && dates.includes(index)) ||
+        // The section about NNPC is about NNPC all the time.
+        (inBody.has(index) && inTitle[at]);
+      return isGiven ? 1 : value;
+    });
+  const found: { record: Indexed; item: Indexed['parts'][number]; at: number; score: number }[] =
+    [];
+  for (const record of texts) {
+    if (!among(record)) continue;
+    const anywhere = values(record.all);
+    if (sumOf(anywhere) < least) continue;
+    const inTitle = values(record.names);
+    const inScope = scopeOf(record, inTitle);
+    for (const item of record.parts) {
+      const inPart = values(item.all).map((value, index) =>
+        Math.max(
+          inScope[index] ?? 0,
+          near.part * value,
+          near.names * (inTitle[index] ?? 0),
+          near.record * (anywhere[index] ?? 0),
+        ),
+      );
+      item.stems.forEach(({ own, from, whole }, at) => {
+        const said = values(own);
+        const thought = from < at ? values(whole) : said;
+        const all = inPart.map((value, index) =>
+          Math.max(value, said[index] ?? 0, near.before * (thought[index] ?? 0)),
+        );
+        found.push({ record, item, at, score: sumOf(all) });
+      });
+    }
+  }
+
+  const demand = demandOf(question);
+  /** An event has its date in a field and not in its text. */
+  const isDated =
+    demand === asksWhen || demand === asksHowLong || demand === isDay || demand === isAhead;
+  const names = new Set(
+    spansOf(question, 'entity').flatMap(({ value }) => [
+      ...value.ids.map((id) => `${value.kind}/${id}`),
+      ...termsOf(value, context).map((id) => `term/${id}`),
+    ]),
+  );
+  const isPast = /\bwhen (did|was|were)\b/.test(tokens.map(({ text }) => text).join(' '));
+  const wantsNow = tokens.some(({ text }) => asksNow.test(text));
+  /** Words that stand side by side: "exploration licence" is not "exploration and appraisal". */
+  const pairs = words.flatMap(({ index }, at) =>
+    words[at + 1]?.index === index + 1
+      ? [[stemOf(tokens[index]!.text), stemOf(tokens[index + 1]!.text)] as const]
+      : [],
+  );
+  // "What is a royalty", but not "what is the royalty rate" or "what is the size of a lease".
+  const firstName = Math.min(...named.flatMap((span) => span.tokens));
+  const isDefinition =
+    asksForMeaning ||
+    (tokens[0]?.text === 'what' && !demand && !words.some(({ index }) => index < firstName));
+  const asksIfAllowed = tokens.some(({ text }) => /^(can|may|must|allowed)$/.test(text));
+  const isYesNo = /^(does|do|is|are|will|can)$/.test(tokens[0]?.text ?? '');
+  const mustMeet = isStrict(question);
+  const asked = new Set(tokens.map(({ text }) => stemOf(text)));
+  /** "Does the tax apply to gas" is best answered by "it does not apply to natural gas". */
+  const deniedBy = (text: string): number => {
+    const verb = /\b(?:not|cannot|no)\b ?([a-z]*)/.exec(text)?.[1];
+    return verb === undefined ? 0 : asked.has(stemOf(verb)) ? 5 : 1;
+  };
+  const heaviest = words.reduce(
+    (most, word, index) => (word.weight > (words[most]?.weight ?? 0) ? index : most),
+    0,
+  );
+  const best = new Map<Indexed, Passage>();
+  const isNamed = (record: TextRecord) => names.has(`${record.kind}/${record.id}`);
+  const ranked = found.sort((a, b) => b.score - a.score);
+  for (const { record, item, at, score } of [
+    ...ranked.slice(0, finalists),
+    ...ranked.slice(finalists).filter((it) => isNamed(it.record)),
+  ]) {
+    const { from, whole } = item.stems[at]!;
+    const text = item.sentences.slice(from, at + 1).join(' ');
+    const inOrder = splitWords(item.sentences[at] ?? '').map(stemOf);
+    const hasPair = (list: readonly string[], [a, b]: readonly [string, string]) =>
+      list.some((stem, index) => stem === a && list[index + 1] === b);
+    const apart = pairs.filter((pair) => !hasPair(inOrder, pair) && !hasPair(record.title, pair));
+    const missing = words
+      .filter(({ ways }) => !ways.some((way) => way.every((stem) => record.all.has(stem))))
+      .map(({ index }) => index);
+    const inTitle = values(record.names);
+    const isTitle = item.role === 'summary' && inTitle.every(Boolean);
+    const inScope = scopeOf(record, inTitle);
+    const said = values(whole);
+    // The word after "which", and any year or number, has to be in the sentence itself.
+    const isWithoutSubject = words.some(
+      ({ index, isSubject }, at) =>
+        !said[at] && (isSubject || (tokens[index]?.number !== undefined && !inScope[at])),
+    );
+    const isNext = isDated && !isPast && record.kind === 'event';
+    // "It shows no rent amount" is an answer when the rent is what the question asks for.
+    const isAdmitted =
+      !isDated &&
+      isHonest(text) &&
+      Boolean(said[heaviest]) &&
+      (!mustMeet || words[heaviest]?.isSubject === true || said.every(Boolean));
+    const isMet = !demand || demand.test(text) || isNext || isAdmitted;
+    // A share is a size too, when no other is given: "the guarantee equals 5% of the bonus".
+    const isShare = demand === isSize && /\d%/.test(text);
+    // "The board of NUPRC": the section about the Commission, and not another board.
+    const isAboutNamed = words.some(
+      ({ index }, at) => inName.has(index) && inTitle[at] && !values(record.scope)[at],
+    );
+    const final =
+      score -
+      (isMet ? 0 : isShare ? worth.demand / 2 : worth.demand) +
+      (demand === isRate ? worth.rates * (text.match(/\d%/g)?.length ?? 0) : 0) +
+      (demand && isAdmitted ? worth.honest : 0) -
+      (from < at ? worth.leaning : 0) -
+      (isOver.test(item.sentences[at + 1] ?? '') ? worth.over : 0) -
+      (pairs.length ? (worth.phrase * apart.length) / pairs.length : 0) +
+      (isNamed(record)
+        ? (record.kind === 'term' && isDefinition) || isNext
+          ? worth.meaning
+          : record.kind === 'term'
+            ? worth.entryName
+            : worth.name
+        : 0) +
+      worth.about * sumOf(inTitle) +
+      (isAboutNamed ? worth.aboutNamed : 0) +
+      (wantsNow && tellsNow.test(text) ? worth.now : 0) +
+      (isYesNo ? worth.denies * deniedBy(text) : 0) -
+      (asksIfAllowed && !rules.test(text) ? worth.allowed : 0) -
+      (isWithoutSubject ? worth.subject : 0) +
+      (item.role === 'summary' ? (isTitle ? worth.title : worth.summary) : 0) +
+      (isNext ? worth.dated : 0) -
+      (record.kind === 'term' && !isDefinition ? (at ? worth.entry : worth.definition) : 0) -
+      worth.missing * missing.length -
+      worth.length * (text.length / 100 + record.parts.indexOf(item) / 4);
+    if (final <= (best.get(record)?.score ?? 0)) continue;
+    // An entry of the glossary is short and shown as a whole.
+    const nearby = values(record.kind === 'term' ? record.all : union([item.all, record.names]));
+    const those = (has: readonly number[]) =>
+      words.filter((_, index) => has[index]).map(({ index }) => index);
+    best.set(record, {
+      record,
+      part: item,
+      text,
+      rest: [...item.sentences.slice(0, from), ...item.sentences.slice(at + 1)].join(' '),
+      score: final,
+      said: those(said),
+      near: those(nearby),
+      titled: those(inTitle),
+      missing,
+      isOpen:
+        (demand === allows && !isMet && record.kind !== 'event') ||
+        (mustMeet &&
+          ((!isMet && !isShare) ||
+            // "When is the NNPC result due": a name alone says nothing about the date.
+            words.every(({ index }) => inBody.has(index)) ||
+            (missing.length > 0 && !(record.kind === 'event' && inTitle.some(Boolean))))),
+    });
+  }
+  /** The paragraph that says most of what the question and a sentence of the summary say. */
+  const behind = (record: Indexed, text: string): Part | undefined => {
+    const stems = splitWords(text)
+      .filter((word) => saysSomething({ text: word }))
+      .map(stemOf);
+    const sum = (list: readonly string[]) => list.reduce((all, stem) => all + weight(stem), 0);
+    const fits = record.parts
+      .filter((item) => item.role !== 'summary')
+      .map((item) => ({
+        item,
+        fit:
+          3 * sumOf(values(item.all)) +
+          sum(stems.filter((stem) => item.all.has(stem))) / (sum(stems) || 1),
+      }));
+    return fits.sort((a, b) => b.fit - a.fit)[0]?.item;
+  };
+  return [...best]
+    .sort(([, a], [, b]) => b.score - a.score)
+    .map(([record, passage], at) => {
+      const part = at || passage.part.role !== 'summary' ? undefined : behind(record, passage.text);
+      return part ? { ...passage, behind: part } : passage;
+    });
+}
