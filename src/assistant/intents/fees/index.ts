@@ -64,6 +64,9 @@ const stages: readonly (readonly [words: string, label: RegExp])[] = [
   ['licen[cs]e to run|operat(e|ing licen[cs]e)|lto', /licence to operate/i],
 ];
 
+/** The licences before the one to operate. Each is paid for once. */
+const isFirst = /licence to (establish|construct)/i;
+
 function feePlan(biz: Business): Plan | undefined {
   const { q, named } = biz;
   // The place where the work is done decides the fee: "calibrate a filling station tank".
@@ -146,7 +149,7 @@ function officialFees(biz: Business): Plan | undefined {
   if (has(q, `${yearly}|renew\\w*`))
     narrow(
       ({ label, permit, fee }) =>
-        !/licence to (establish|construct)/i.test(label) &&
+        !isFirst.test(label) &&
         (/^(annum|year)$/.test(fee.row.per ?? '') || /year|December/.test(permit?.validity ?? '')),
     );
   for (const name of ['certificate', 'category d'])
@@ -274,6 +277,10 @@ function feesFor<L extends Line>(
 function feesReply(all: readonly Charged[], biz: Business, size?: Quantity): Draft {
   const { q, route } = biz;
   let lines = all;
+  // The schedule has one fee for each of the first licences, and a renewal may cost something else.
+  const isNew = has(q, 'renew\\w*') && lines.every(({ label }) => isFirst.test(label));
+  const lasting = unique(lines.flatMap(({ permit }) => permit?.validity ?? [])).join(' ');
+  const again = sentencesIn(lasting).find((item) => /^(Renewal|Revalidation) costs/.test(item));
   // Only fees of one kind can be compared: the same table, currency and unit.
   const kinds = new Set(
     lines.map(({ fee: { table, row } }) =>
@@ -304,6 +311,11 @@ function feesReply(all: readonly Charged[], biz: Business, size?: Quantity): Dra
       // Among many fees, the size decides only one of them.
       title:
         lead +
+        (!isNew
+          ? ''
+          : again
+            ? `${again} New: `
+            : 'This site has no renewal fee for this licence. New: ') +
         (old.length && old.length < 4
           ? old.join('; ')
           : worked && (lines.length < 5 || worked.isOnly)
@@ -314,6 +326,12 @@ function feesReply(all: readonly Charged[], biz: Business, size?: Quantity): Dra
       operation: lines.length === 1 ? 'describe' : 'list',
       part: 'official fees',
       blocks: [
+        ...textOn(
+          'About a renewal',
+          isNew
+            ? `The table has the fees of a new licence. ${lasting || 'No text on this site says what a renewal costs, so ask the body that issues the licence.'}`
+            : undefined,
+        ),
         ...(worked ? [worked.block] : []),
         ...feeTable([...lines, ...alsoIn(lines)]),
         ...textOn('The amount in your question', note),
@@ -328,7 +346,10 @@ function feesReply(all: readonly Charged[], biz: Business, size?: Quantity): Dra
             .join(' '),
         ),
       ],
-      cites: feeCites([...lines, ...alsoIn(lines)]),
+      cites: [
+        ...feeCites([...lines, ...alsoIn(lines)]),
+        ...(isNew && lasting ? lines.flatMap(({ permit }) => permit?.cites ?? []) : []),
+      ],
       links: tables.map(({ id, title }) => ({
         label: `See the fee table "${title}"`,
         to: `fees/${id}`,

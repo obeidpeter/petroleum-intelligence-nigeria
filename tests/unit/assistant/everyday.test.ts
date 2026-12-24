@@ -24,6 +24,26 @@ test('everyday sentences and Pidgin are read as the plain question', () => {
   `);
 });
 
+test('a word for the present day adds nothing to a question', () => {
+  checkSame(`
+    which refineries are currently working = which refineries are working
+    which refineries are working at the moment = which refineries are working
+    refineries that are still shut = refineries that are shut
+    which terminals are operating right now = which terminals are operating
+    do we still import diesel = do we import diesel
+    is gas still being flared = is gas being flared
+    most recent petrol import figure you've got = most recent petrol import figure
+  `);
+});
+
+test('an environmental impact is not the reason for a figure', () => {
+  checkReplies(`
+    impact of vandalism on oil production => not_covered: ~why a figure changed
+    Do I need an environmental impact statement for a gas pipeline => not_covered: !why a figure changed
+    Do I need an environmental impact assessment for a gas plant => not_covered: !why a figure changed
+  `);
+});
+
 test('a misspelt month is read beside a misspelt figure', () => {
   checkSame(`
     condensat prodcution septmber = condensate production september

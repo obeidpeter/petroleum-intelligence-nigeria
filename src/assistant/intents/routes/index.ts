@@ -106,8 +106,12 @@ function routePlan(biz: Business): Plan | undefined {
   };
   const permits = route ? permitsOf(route, biz) : [];
   if (asksForAmount(biz)) {
+    // The licence that comes back is the last one, to operate.
+    const isFirst =
+      has(q, 'establish\\w*|lte|construct\\w*|ltc') && !has(q, 'operat(e|es|ing|ion)|lto');
     const cost =
       route &&
+      !isFirst &&
       has(open, `renew\\w*|${yearly}`) &&
       renewals(route, namedBy(open, permits), biz, true);
     return cost

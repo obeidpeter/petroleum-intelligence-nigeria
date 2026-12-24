@@ -49,6 +49,8 @@ const ownBudget = 21_000;
 const budgets: Record<string, number> = {
   // A table of questions in everyday words. A new one takes about 300 bytes.
   'intents/known': 25_500,
+  // The table of what the site does not have, and how people ask for it.
+  'taggers/topics': 22_500,
 };
 
 test('no module takes the space of another one', async () => {
