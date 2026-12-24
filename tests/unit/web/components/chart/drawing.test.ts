@@ -84,12 +84,8 @@ test('provisional months are a double line, and the step to a month belongs to i
   );
   // They meet in the last month that is final.
   assert.deepEqual(lines[0]?.points.at(-1), lines[1]?.points[0]);
-  const end = plot.shapes.find((shape) => shape.kind === 'dot');
-  assert.deepEqual(end, {
-    kind: 'dot',
-    at: [plot.x(4), plot.y(5)],
-    ...{ radius: 4.5, open: true, line: 1 },
-  });
+  const end = plot.shapes.find((shape) => shape.kind === 'mark');
+  assert.deepEqual(end, { kind: 'mark', at: [plot.x(4), plot.y(5)], open: true, line: 1 });
 });
 
 test('a month without a figure breaks the line, and one between two gaps is a dot', () => {
@@ -110,10 +106,7 @@ test('a month without a figure breaks the line, and one between two gaps is a do
     ],
   );
   const dots = plot.shapes.flatMap((shape) => (shape.kind === 'dot' ? [shape.at] : []));
-  assert.deepEqual(dots, [
-    [plot.x(3), plot.y(3)],
-    [plot.x(6), plot.y(1)],
-  ]);
+  assert.deepEqual(dots, [[plot.x(3), plot.y(3)]]);
 });
 
 test('a dotted line stands for months to come, and not for months that were left empty', () => {

@@ -436,7 +436,7 @@ html[data-script] [data-without-script]:not([data-failed] *) {
     --ink-2: CanvasText;
     --here: Highlight;
     --here-wash: Canvas;
-    /* the shape tells the layers apart, the name stands beside each line */
+    /* the shape tells the layers apart, and the mark at its end and in its key each line */
     --production: CanvasText;
     --gas: CanvasText;
     --pipelines: CanvasText;
@@ -446,8 +446,8 @@ html[data-script] [data-without-script]:not([data-failed] *) {
     --line-2: LinkText;
     --line-3: Highlight;
     --line-4: VisitedText;
-    --line-5: GrayText;
-    --line-6: CanvasText;
+    --line-5: CanvasText;
+    --line-6: LinkText;
   }
   :focus-visible {
     outline-color: Highlight;

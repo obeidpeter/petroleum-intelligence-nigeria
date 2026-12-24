@@ -3,16 +3,16 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatPeriod } from '../../../shared/periods.ts';
 import { Button } from '../button/button.tsx';
 import { LineKey, LineLegend } from '../line-key/line-key.tsx';
-import { lineClass } from '../line-key/lines.ts';
 import { Empty } from '../message/message.tsx';
 import { StatusWord } from '../status/status.tsx';
 import type { ChartFigures, PlottedMeasure } from './figures.ts';
-import { Picture } from './picture.tsx';
+import { Mark, Picture } from './picture.tsx';
 import { framesOf, planFrames } from './plan.ts';
 import type { Plot } from './plot.ts';
 import { useSize } from './size.ts';
 import {
   describeRange,
+  nameUnit,
   newestMonth,
   notesFor,
   reasonsFor,
@@ -125,7 +125,7 @@ export function Chart({
       <div class={panels ? 'chart-area chart-panels' : 'chart-area'} {...control}>
         {frames.map(({ unit, measures }, index) => (
           <div class="chart-frame" key={measures.map(({ id }) => id).join()}>
-            {unit && <p class="chart-unit">{unit}</p>}
+            {unit && <p class="chart-unit">{nameUnit(unit)}</p>}
             {panels && measures[0] && <PanelHead measure={measures[0]} index={read} />}
             <div
               class={frames.length > 1 ? 'chart-plot chart-plot-small' : 'chart-plot'}
@@ -328,16 +328,7 @@ function DrawnPlot({ number, plot, measures, index }: DrawnPlotProps) {
         const { value = null, status } = months[index] ?? {};
         return (
           value !== null && (
-            <circle
-              class={lineClass(line)}
-              cx={x(index)}
-              cy={y(value)}
-              r="4.5"
-              fill={status === 'provisional' ? 'var(--paper)' : 'currentColor'}
-              stroke="currentColor"
-              stroke-width="2.25"
-              key={id}
-            />
+            <Mark at={[x(index), y(value)]} open={status === 'provisional'} line={line} key={id} />
           )
         );
       })}

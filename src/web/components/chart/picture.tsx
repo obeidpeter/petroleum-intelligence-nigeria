@@ -1,5 +1,15 @@
 import { lineClass } from '../line-key/lines.ts';
-import { hollowWidth, strokes, type Point, type Shape } from './drawing.ts';
+import { markPath } from '../line-key/marks.ts';
+import {
+  dotRadius,
+  hollowWidth,
+  markRadius,
+  markStroke,
+  strokes,
+  type MarkShape,
+  type Point,
+  type Shape,
+} from './drawing.ts';
 
 const colourOf = (line: number | undefined) => (line ? 'currentColor' : 'var(--ink-2)');
 const toPath = (points: readonly Point[]) => `M${points.map((point) => point.join(' ')).join('L')}`;
@@ -11,6 +21,17 @@ export const Picture = ({ shapes }: { shapes: readonly Shape[] }) => (
       <OneShape shape={shape} key={index} />
     ))}
   </>
+);
+
+export const Mark = ({ at, open, line }: Omit<MarkShape, 'kind'>) => (
+  <path
+    class={lineClass(line)}
+    d={markPath(line, at, markRadius)}
+    fill={open ? 'var(--paper)' : 'currentColor'}
+    stroke="currentColor"
+    stroke-width={markStroke}
+    stroke-linejoin="round"
+  />
 );
 
 function OneShape({ shape }: { shape: Shape }) {
@@ -41,12 +62,12 @@ function OneShape({ shape }: { shape: Shape }) {
           class={lineClass(shape.line)}
           cx={shape.at[0]}
           cy={shape.at[1]}
-          r={shape.radius}
-          fill={shape.open ? 'var(--paper)' : 'currentColor'}
-          stroke="currentColor"
-          stroke-width={shape.radius > 3 ? 2.25 : 0}
+          r={dotRadius}
+          fill="currentColor"
         />
       );
+    case 'mark':
+      return <Mark {...shape} />;
     case 'block': {
       const { at, width, height, open, line } = shape;
       const colour = colourOf(line);

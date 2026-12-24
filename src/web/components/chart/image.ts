@@ -3,13 +3,24 @@
 // title, months, notes and source.
 import { formatPeriod } from '../../../shared/periods.ts';
 import type { LineNumber } from '../line-key/lines.ts';
-import { hollowWidth, strokes, text, wrapText, type Point, type Shape } from './drawing.ts';
+import { markPath } from '../line-key/marks.ts';
+import {
+  dotRadius,
+  hollowWidth,
+  markRadius,
+  markStroke,
+  strokes,
+  text,
+  wrapText,
+  type Point,
+  type Shape,
+} from './drawing.ts';
 import { noteOnStatus, planBars, showBars, type BarsData } from './bars.ts';
 import { citeChart, type ChartSource } from './citing.ts';
 import type { ChartFigures } from './figures.ts';
 import { framesOf, planFrames, type Frame } from './plan.ts';
 import { fontOf, textWidthOf } from './size.ts';
-import { describeRange, newestMonth, notesFor, sayMonth } from './words.ts';
+import { describeRange, nameUnit, newestMonth, notesFor, sayMonth } from './words.ts';
 
 export interface ImageOptions {
   title: string;
@@ -108,7 +119,7 @@ export function paintChart(
   const month = formatPeriod(figures.periods[newest] ?? '', 'short');
   /** The words above a plot: its unit, or the measure of a panel. */
   const headOf = ({ unit, measures: [measure] }: Frame): Shape[] => {
-    if (!panels || !measure) return unit ? [text([0, 13 * rem], unit)] : [];
+    if (!panels || !measure) return unit ? [text([0, 13 * rem], nameUnit(unit))] : [];
     return [
       text([0, 13 * rem], measure.shortName, { strong: true }),
       text([0, 29 * rem], `${sayMonth(measure, newest)}, ${month}`),
@@ -204,14 +215,20 @@ export function paintShapes(
       case 'dot': {
         const [x, y] = shape.at;
         paper.beginPath();
-        paper.arc(x, y, shape.radius, 0, 2 * Math.PI);
-        paper.fillStyle = shape.open ? colours('paper') : colourOf(shape.line);
+        paper.arc(x, y, dotRadius, 0, 2 * Math.PI);
+        paper.fillStyle = colourOf(shape.line);
         paper.fill();
-        if (shape.radius <= 3) break;
+        break;
+      }
+      case 'mark': {
+        const outline = new Path2D(markPath(shape.line, shape.at, markRadius));
+        paper.fillStyle = shape.open ? colours('paper') : colourOf(shape.line);
+        paper.fill(outline);
         paper.setLineDash([]);
+        paper.lineJoin = 'round';
         paper.strokeStyle = colourOf(shape.line);
-        paper.lineWidth = 2.25;
-        paper.stroke();
+        paper.lineWidth = markStroke;
+        paper.stroke(outline);
         break;
       }
       case 'block': {

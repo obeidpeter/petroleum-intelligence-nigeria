@@ -145,10 +145,6 @@ function traceOf(
 
 function draw({ measure: { line }, pieces, alone, end, waits }: Trace, right: number): Shape[] {
   const [x, y] = end.at;
-  const dot = (at: Point, radius: number, open = false): Shape => ({
-    kind: 'dot',
-    ...{ at, radius, open, line },
-  });
   const waiting = path('waiting', [
     [x + 7, y],
     [right, y],
@@ -157,9 +153,9 @@ function draw({ measure: { line }, pieces, alone, end, waits }: Trace, right: nu
     ...pieces.map(({ provisional, points }) =>
       path(provisional ? 'double' : 'solid', points, line),
     ),
-    ...alone.filter((at) => at !== end.at).map((at) => dot(at, 2.5)),
+    ...alone.filter((at) => at !== end.at).map((at): Shape => ({ kind: 'dot', at, line })),
     ...(waits && right - x > 12 ? [waiting] : []),
-    dot(end.at, 4.5, end.month.status === 'provisional'),
+    { kind: 'mark', at: end.at, open: end.month.status === 'provisional', line },
   ];
 }
 
