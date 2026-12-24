@@ -10,7 +10,7 @@ import type {
 import { questionFor } from '../../respond/words.ts';
 import { spansOf } from '../../taggers/span.ts';
 import { isUnderstood } from '../subject-words.ts';
-import { possible } from '../confidence.ts';
+import { certain, possible } from '../confidence.ts';
 import { noQuery, prose } from '../../respond/blocks.ts';
 
 type Act = SmalltalkValue['act'];
@@ -22,6 +22,11 @@ const helpFor: readonly (readonly [act: Act, title: string, reading: string])[] 
     'You can ask about petroleum in Nigeria: figures, places, permits and rules',
     'A question about this assistant.',
   ],
+  [
+    'followup',
+    'Please ask the whole question. Nothing is kept of the one before',
+    'A message that leans on an earlier one.',
+  ],
   ['farewell', 'Goodbye', 'The end of a conversation.'],
   ['thanks', 'You are welcome', 'Thanks.'],
   ['greeting', 'Hello. Ask me about petroleum in Nigeria', 'A greeting.'],
@@ -31,12 +36,14 @@ const helpFor: readonly (readonly [act: Act, title: string, reading: string])[] 
 const actsIn = (q: TaggedQuestion) => spansOf(q, 'smalltalk').map((span) => span.value.act);
 
 const help: IntentModule = {
-  priority: 15,
+  priority: 92,
 
   score(q) {
     const uses = spansOf(q, 'smalltalk');
     if (!uses.length || !isUnderstood(q, { uses })) return null;
-    return { score: possible, reason: 'nothing but small talk', uses };
+    // "Are you a robot" has an answer in the intent for the site.
+    const score = actsIn(q).includes('capabilities') ? possible : certain;
+    return { score, reason: 'nothing but small talk', uses };
   },
 
   run(q, ctx): Draft | null {

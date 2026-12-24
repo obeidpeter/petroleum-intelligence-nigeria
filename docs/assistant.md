@@ -68,6 +68,7 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Module                                                              | Folders                                                       | Priority |
 | ------------------------------------------------------------------- | ------------------------------------------------------------- | -------- |
 | Restricted records                                                  | `intents/restricted/`                                         | 95       |
+| Greetings, thanks and help                                          | `intents/help/`                                               | 92       |
 | Official figures that differ                                        | `intents/reconciliation/`                                     | 90       |
 | Several measures in one reply                                       | `intents/several/`                                            | 75       |
 | Shares, derived measures and other units                            | `intents/share/`                                              | 70       |
@@ -85,7 +86,6 @@ Each module below has one owner. It needs its own folders, its tests in the same
 | Glossary                                                            | `intents/glossary/`                                           | 30       |
 | Business routes: any other sentence that has the words              | `intents/wording/`                                            | 25       |
 | Subjects the site does not cover, and why a figure changed          | `intents/uncovered/`                                          | 20       |
-| Greetings, thanks and help                                          | `intents/help/`                                               | 15       |
 | Every form of time: quarters, years, spans, "last three months"     | `taggers/periods/`                                            |          |
 | Words that ask for a calculation, other units, greetings            | `taggers/operations/`, `taggers/units/`, `taggers/smalltalk/` |          |
 
@@ -431,7 +431,7 @@ Use these from `respond/words.ts`, so that all replies sound alike. Names of mea
 
 `namedKinds[kind].noun` in `src/shared/kinds.ts` has the noun for `recordHeadline()`. `resultText()` and `changeText()` throw without a result, so call them through `sayResult()` wherever a month can be missing.
 
-`respond/blocks.ts` has `textBlock()` for a paragraph, `sentencesBlock('What to know', isPlanned && 'It is planned.')` for the sentences that there are, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
+`respond/blocks.ts` has `prose()` for a paragraph, `sentencesBlock('What to know', isPlanned && 'It is planned.')` for the sentences that there are, `latestMonth()` for a refusal, `statOf()` for one published figure, `statsOf()` for several, `statsNamed()` for several under names such as "The highest month", `calcOf()` for a result, `monthsTable()` for the figures behind one or more results by month, `viewTable()` for one measure in the unit that was asked for, `viewsTable()` for several measures, each in its unit, `placesTable()` for months in order of size, `dailyLine()`, `inDisplayUnit()`, `workingOf()` and `workingsOf()`. A table names the kind of each column: `number` with its unit and digits, `month` for `YYYY-MM`, or `text`. `respond/links.ts` has `linkToRecord()` for the link to any record, `linksToNamed()` for all records that a question names, and `nameOf()` for the name of one. A note on a month that a text or a list of the draft already has is not added a second time. `formatMoney(10500, 'USD')` in `src/shared/format.ts` writes US$10,500.
 
 A reply about more than one figure ends with `replyOf()` from `intents/figures.ts`. It writes the query from the figures and adds what a reader has to know before setting them against each other: one is a part of the other, or they have different publishers. These rules hold for all of them:
 

@@ -417,7 +417,8 @@ export interface PolarityValue {
 
 /** An answer may always leave small talk out, so these spans are optional. */
 export interface SmalltalkValue {
-  act: 'greeting' | 'thanks' | 'farewell' | 'capabilities' | 'courtesy';
+  /** `followup` leans on the reply before, which nothing here remembers: "the second one". */
+  act: 'greeting' | 'thanks' | 'farewell' | 'capabilities' | 'courtesy' | 'followup';
 }
 
 export interface TaggedQuestion extends Question {

@@ -44,17 +44,17 @@ export function replyingWith(
  * source". So only a question that names the record is certain, and every intent that knows what
  * its words mean goes first.
  */
-export const stepFor = (
-  { score, record, isClear, missing, said }: Passage,
+export function stepFor(
+  { score, record, isClear, isVague, missing, said }: Passage,
   q: TaggedQuestion,
-): number | undefined =>
-  score >= 0.84
-    ? isNameOf(q, record)
-      ? certain
-      : likely
-    : score >= 0.62 && (isClear || (score >= 0.74 && !missing.length && said.length > 3))
-      ? possible
-      : undefined;
+): number | undefined {
+  if (score >= 0.84 && isNameOf(q, record)) return certain;
+  if (isVague) return undefined;
+  if (score >= 0.84) return likely;
+  return score >= 0.62 && (isClear || (score >= 0.74 && !missing.length && said.length > 3))
+    ? possible
+    : undefined;
+}
 
 const isNameOf = (q: TaggedQuestion, { kind, id }: TextRecord): boolean =>
   spansOf(q, 'entity').some(({ value }) => value.kind === kind && value.ids.includes(id));

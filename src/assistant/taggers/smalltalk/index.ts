@@ -29,7 +29,8 @@ const talk = phraseList<Talk>(
     thanks:
       'i|we really? appreciate it?, much appreciated, you do well|good|great, you don try, ' +
       'you too? try, well done, good|nice|great job|work, e se gan?, ese gan?, ' +
-      'na gode sosai? ! ' +
+      'you are the? best|great|good|amazing|smart|helpful|wonderful, ' +
+      'i really? love|like you|this|it, na gode sosai? ! ' +
       'thanks, thanks so? very? much|plenty, thanks a? lot|bunch|million, ' +
       'thanks for your|the? help|time|answer|information, thank you so? very? much?, ' +
       'thank you for your|the? help|time|answer|information, many thanks, god bless you?, ' +
@@ -44,7 +45,16 @@ const talk = phraseList<Talk>(
       'ok|okay|alright|oya, all right, no problem|problems|wahala|worries|vex|shaking, ' +
       'sorry|please, excuse me, i am sorry, i see|understand, got it, never mind, ' +
       'great|nice|cool|fine|perfect|awesome|wonderful|excellent|understood|noted, ' +
-      'very? good|correct, you are welcome, lol|haha|hahaha',
+      'very? good|correct, you are welcome, lol|haha|hahaha, ' +
+      'you are a? useless|stupid|foolish|dumb|mad|slow|rubbish, ' +
+      'why are you so? useless|stupid|slow|bad, mumu|nonsense|rubbish|useless, ' +
+      'can|let we|us chat|talk|gist, i am bored|confused|tired',
+    followup:
+      'more|again|next|continue|both|explain|why|how|when|where|others, go on, ' +
+      'tell|show|give me? some? more, what|anything else, all of? them|it|those, ' +
+      'the? first|second|third|last|other|next|same one|thing?, option|number 1|2|3|4, ' +
+      'explain it? again|better|more|further, say it|that? again, how long|many|come, ' +
+      'not what i asked|want|meant',
     capabilities:
       'what can|could you do|answer|help, what can|could you do|help|assist for|me with?, ' +
       'what can|could you do for me, what else? can you tell me, ' +
@@ -98,6 +108,9 @@ const smalltalk: Tagger = {
         // "Thank you" may follow a question without a comma, and "good morning" may not.
         if (!isStart && !(isClear && act !== 'greeting')) return false;
         if (act === 'capabilities') return isLast(q, end);
+        // "Oil production rose in June. Why?" is a whole question.
+        if (act === 'followup')
+          return isLast(q, end) && tokens.slice(0, at).every(({ text }) => address.test(text));
         return isClear || isComplete(q, end, complete);
       });
       if (!phrase) {

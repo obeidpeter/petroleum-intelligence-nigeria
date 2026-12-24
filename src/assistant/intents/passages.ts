@@ -36,6 +36,8 @@ export interface Passage {
    * near. Otherwise the best of many poor sentences is chance.
    */
   isClear: boolean;
+  /** "Cost", "how do I apply": a word of several records, and any one of them would be a guess. */
+  isVague?: boolean;
 }
 
 // ---------- Search ----------
@@ -258,11 +260,15 @@ const isAboutSite = ({ guide }: TextRecord) => guide === 'about' || guide === 'm
 const passagesOf = oncePer((q: TaggedQuestion) =>
   oncePer((ctx: Context) => {
     const isForGuide = asksInstitution(q, ctx);
-    return search(
+    const found = search(
       q,
       ctx,
       (record) => !isAboutSite(record) && !(isForGuide && record.kind === 'term'),
     );
+    const isVague =
+      q.tokens.filter(saysSomething).length < 2 &&
+      found.filter(({ score, isOpen }) => score >= 0.84 && !isOpen).length > 1;
+    return isVague ? found.map((passage) => ({ ...passage, isVague })) : found;
   }),
 );
 /** The best sentence of each record, the best record first. Two intents ask, so it is kept. */

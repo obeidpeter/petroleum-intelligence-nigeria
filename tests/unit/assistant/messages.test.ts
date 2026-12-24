@@ -49,3 +49,42 @@ test('why a year differs from another is refused with the two averages', () => {
     Why was gas flaring lower in 2024 than in 2025? => not_covered: ~The average was
   `);
 });
+
+test('a message that leans on an earlier one is told to ask in full', () => {
+  checkReplies(`
+    the third one => help: whole question
+    what else? => help: whole question
+    tell me some more => help: whole question
+    number 3 please => help: whole question
+    explain it again => help: whole question
+    how many => help: whole question
+    more rigs in 2026 than in 2025? => answer: !whole question
+    Gas flaring rose in 2025. Why? => not_covered: Gas flared
+    pls explain => help: whole question
+  `);
+});
+
+test('praise and anger get a calm reply, and never hide a question', () => {
+  checkReplies(`
+    you are great, thanks => help: welcome
+    I really like this => help: welcome
+    you are stupid => help: when you are ready
+    let us gist => help: when you are ready
+    how body => help: Hello
+    you are great. how much gas was flared in june 2026? => answer: {gas-flared 2026-06}
+    rubbish. how many rigs were active in march 2026? => answer: {rigs-active 2026-03}
+    are you a robot => answer: program
+  `);
+});
+
+test('one word of several texts gets a question back, and no text by chance', () => {
+  checkReplies(`
+    levy => clarify: What do you want to know
+    pay => clarify: What do you want to know
+    how do i apply => clarify: What do you want to know | ~Who may bid
+    community => clarify: What do you want to know
+    penalties => clarify: What do you want to know | ~Gas flaring rules
+    who can i complain to => answer: complain
+    royalty in the Nigeria Tax Act => answer: taxes and royalties
+  `);
+});
