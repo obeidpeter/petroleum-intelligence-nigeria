@@ -76,7 +76,7 @@ export const subjects: readonly Subject[] = [
       `(${oil}|${motorFuel}) _4 (enter*|in|into|inside|on|flow*|pour*|reach|for) _1 (our|my) _1 (river|water|farm|land|creek|stream|well|pond|borehole)`,
       'spill|spillage & who _3 (call|tell|contact)|help|(in|on|into) (our|my) _1 (river|water|farm|land|village|creek|stream|well)',
     ],
-    not: `${law}|penalty|must|hour|test|methane|${aPermit}|how many|how much|insur*|statistics|safety|service|extinguisher|(?<!oil )(?<!the )company|compensat*|claim|pay|paid|liable|responsible`,
+    not: `${law}|penalty|must|hour|test|methane|${aPermit}|how many|how much|insur*|statistics|safety|service|extinguisher|(?<!oil )(?<!the )company|drill|explore|compensat*|claim|pay|paid|liable|responsible`,
     always: true,
   },
   // "No gas in my area", "fuel queue everywhere": where it is on sale, and not how much there is.
@@ -181,10 +181,17 @@ export const subjects: readonly Subject[] = [
     id: 'people',
     ways: [
       'president|minister( of (state|petroleum))?|chairman|dg|boss|head & who|name|current|new',
-      'who _2 (run|lead|manage|in charge|oga)|boss|head & <regulator>|<company>',
+      'who _2 (lead|in charge|oga)|boss|head & <regulator>|<company>',
       'who is _1 <name>',
     ],
     not: 'appoint|duty|approve|remove|site|give|act|law|sign',
+    always: true,
+  },
+  // "Who runs the Bonny terminal, is it still Shell" asks for the operator, which the map has.
+  {
+    id: 'people',
+    ways: ['who _2 (run|manage) & <regulator>|<company>'],
+    not: 'appoint|duty|approve|remove|site|give|act|law|sign|terminal|refinery|plant|pipeline|depot|field|project',
     always: true,
   },
   { id: 'rig-detail', ways: ['(cold|warm|hot|smart) _1 stack* & rig|how many|<year>'] },

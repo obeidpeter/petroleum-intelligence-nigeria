@@ -214,3 +214,27 @@ test('what a question names beside its subject', () => {
     How much does class E-D1 cost for lubricants => answer: ₦250,000
   `);
 });
+
+test('now, by the day, and out of the ground', () => {
+  checkSame(`
+    how much gas does nigeria have coming out per day = how much gas is produced a day
+    how much gas we pump daily = how much gas is produced a day
+    how much oil do we have coming out of the ground daily = how much oil is produced a day
+    How much petrol do we import these days? = How much petrol do we import now?
+    Who runs the Bonny terminal these days? = Who runs the Bonny terminal?
+  `);
+  checkReplies(`
+    Which of these days is a deadline? => not_covered
+  `);
+});
+
+test('a rule for one branch of the trade, or for an emergency, is not given to another', () => {
+  checkReplies(`
+    How much does an oil producer pay in fines for every thousand cubic feet of gas it burns off at the field? => answer: No rate is given here for oil and gas fields | !0.50
+    What is the fine for gas that is burnt off at an oil field, per thousand cubic feet? => answer: No rate is given here for oil and gas fields | !0.50
+    An oil company wants to drill on my family's land. Can they just come in, or must they pay us first? => not_covered: !emergency services
+    oil from the pipeline has entered our farm => not_covered: emergency services
+    Who runs the Bonny terminal these days, is it still Shell? => answer: ~Renaissance Africa Energy
+    who runs shell nigeria => not_covered: who holds an office
+  `);
+});

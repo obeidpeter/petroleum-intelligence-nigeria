@@ -47,10 +47,10 @@ const opensWithReference =
 const hasOwnName =
   /[,;:]|\b(if|when|that|which|who|unless|because|where|before|after|as|so|until|while|or|whether|how|for|and (it|them))\b/i;
 
-/** "The Minister chairs it", "the same share" and "the other 13" cannot be understood without the sentence before. */
+/** "The Minister chairs it", "without one", "the same share" and "the other 13" cannot be understood without the sentence before. */
 export function leansBack(sentence: string): boolean {
   if (opensWithReference.test(sentence)) return true;
-  if (/^\w+ \w+ then\b|\b(also|the same|the other \w+|later (is|are))\b/.test(sentence))
+  if (/^\w+ \w+ then\b|\b(also|without one|the same|the other \w+|later (is|are))\b/.test(sentence))
     return true;
   const [, before] = /^(.*?)\b(?:it|them)\b/.exec(sentence) ?? [];
   return before !== undefined && !hasOwnName.test(before);

@@ -4,13 +4,14 @@ import { length, money, permit, station } from './patterns.ts';
 import type { Rows } from '../rows.ts';
 
 const whom = 'who|whom|where|report|tell|notify|inform|call|contact|do|must|have to|need to';
-const flaring = 'flar\\w*|burn(s|ing|t|ed)? (the |their |our )?gas';
+const flaring =
+  'flar\\w*|burn(s|ing|t|ed)? (off )?(the |their |our )?gas|gas (that |which )?((it|they|we|he) )?(is |are )?burn(s|t|ed|ing)?( off| away)?';
 const fine = 'fines?|penalt\\w*|charge[sd]?|punish\\w*|pays?';
 /** Who gets the money, how much came in, and when no fine is due. */
 const notTheRate =
   'tax\\w*|deduct\\w*|who|where|goes|go|used|fund|federation|communit\\w*|total|collected|revenue|avoid|exempt\\w*|vent\\w*|emergenc\\w*|when|why|which|act|happens?|did|paid|20\\d\\d';
 const aroundFlaring =
-  'thousand|cubic|feet|foot|mscf|scf|standard|gas|flared|oil|company|companies|operators?|field|nigeria|in|by|of|a|the|does|do|is|are|pay|pays';
+  'thousand|cubic|feet|foot|mscf|scf|standard|gas|flared|oil|company|companies|operators?|producers?|fields?|nigeria|every|for|at|it|they|that|off|away|in|by|of|a|the|does|do|is|are|pay|pays';
 /** What people say around the thing they ask about. */
 const story =
   '(my|our|the|an?|some|his|her) (father|mother|brother|sister|uncle|son|daughter|husband|wife|friend|boss|company|firm|partner|team|town|village|street|area)|(this|yesterday|last|in the) (morning|afternoon|evening|night|week)|yesterday|today|tomorrow|just now|there (was|is|has been)|we (had|have|want|are)|i (had|have|want|am)|is that (normal|right|legal|correct|allowed)|what happens|nobody|somebody|someone|(already|still|even)';

@@ -11,6 +11,10 @@ import { senders } from './words.ts';
 const product = '(+gas|crude oil|crude|oil|petrol|diesel|lpg|cooking gas|condensate)';
 const fuel = '(+petrol|diesel|lpg|cooking gas)';
 const nation = '(nigeria|we|the country|our country)';
+/** "How much gas we pump", "how much gas does Nigeria have coming out" */
+const muchOf = (verbs: string) => `how much (+oil|crude oil|crude|gas) ${nation} (is )?(${verbs})`;
+const muchComes = `how much (+oil|crude oil|crude|gas) (do |does |is )?${nation} (have |has |get |gets |got )?(coming|come|comes) (out|up)( of the (ground|wells?|fields?))?`;
+const daily = '(every ?day|daily|(per|a|each) day)( now| today)?(?=[,.]|$)';
 const abroad =
   '(other countries|foreign countries|another country|abroad|overseas|foreign buyers|outside( of)?( nigeria| the country| country)?)';
 const local = '(domestic|local|nigerian|our( own)?)';
@@ -88,6 +92,9 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     '',
     '(?<!\\b(what|which|who|where|when|how)\\b.*)(and )?how much (is |be )?(it|e|them|they)( is| be)?$',
   ],
+
+  // "These days" is now, and no period of days.
+  ['now', '(in )?(?<!\\b(of|in|on|for|which|are|all) )these days(?=[,.]|$)'],
 
   // What somebody says before the question
   [
@@ -246,9 +253,16 @@ const lines: readonly (readonly [to: string, ...from: string[]])[] = [
     'is gas exports higher than domestic gas sales',
     `(do|does|did) ${nation} export more gas than (we|it) (use|sell|keep|consume)s?( ${inCountry})?`,
   ],
+  // The day that somebody asks for stays, because the site also has gas by the month.
+  [
+    'how much is $1 production a day',
+    `${muchOf('pump|produce|bring out|make')} ${daily}`,
+    `${muchComes} ${daily}`,
+  ],
   [
     'how much is $1 production',
-    `how much (+oil|crude oil|crude|gas) ${nation} (is )?(pump|produce|bring out|make)( every ?day| daily| (per|a|each) day| now| today)?(?=[,.]|$)`,
+    `${muchOf('pump|produce|bring out|make')}( now| today)?(?=[,.]|$)`,
+    `${muchComes}( now| today)?(?=[,.]|$)`,
   ],
   ['is $1 production going down', risingOr('less')],
   ['is $1 production going up', risingOr('more')],

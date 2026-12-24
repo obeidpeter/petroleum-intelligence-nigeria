@@ -637,6 +637,19 @@ A message about danger goes before everything else. `data/topics/emergency.json`
 
 A new record of a known kind needs no code. [data.md](data.md#add-a-kind-of-record) has the steps for a new kind. The assistant finds its names and links its records from the entry in `src/shared/kinds.ts`. If people may mean another record by the same name, add the kind to the order in `intents/named.ts`. Then an intent has to use it: `intents/content/` for kinds that only have a text and a page.
 
+## How well it does with new questions
+
+On 24 December 2026 it got 120 questions that it had never seen. Their writers saw `data/` and nothing of the assistant. The rules were fixed before the first question was written, and two readers judged each answer.
+
+| Questions                         | Number | Right | Partly right | Refused | Wrong but looks right |
+| --------------------------------- | ------ | ----- | ------------ | ------- | --------------------- |
+| The site has the answer           | 91     | 23    | 15           | 53      | 0                     |
+| The site does not have the answer | 29     | 27    | 1            |         | 1                     |
+
+So it seldom misleads, and it refuses more than half of what the site could answer. A refusal lists the pages with the words of the question. 7 of the 27 right refusals said only that no answer was found, and not that the site does not have it.
+
+An earlier round with 130 other questions had 7 wrong answers and did not pass. Their causes were repaired before this one. The wrong answer of this round, and three replies about something else, were repaired after it, so the version in this repository has not been measured again. The questions of both rounds have been read since. They can help with repairs and cannot measure any more.
+
 ## Check a change
 
 ```

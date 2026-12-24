@@ -776,7 +776,6 @@ export const leftToTheCount = `
   crude oil production at Christmas
   crude oil production this Easter
   crude oil production in this century
-  crude oil production these days
   crude oil production in the dry season
   crude oil production in the month that just ended
   crude oil production at the start
