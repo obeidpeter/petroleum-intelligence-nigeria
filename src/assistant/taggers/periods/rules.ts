@@ -34,7 +34,7 @@ const anAmount = `N# ${aUnit}`;
 const prior = '(previous|preceding|prior)';
 const aYear = `(Y#( full)?( year)?|(this|current|next|(last )?last|${prior}) year( Y#)?|year before last)`;
 /** "2026", "of last year", "in the year 2026", "two years ago". */
-const itsYear = `((of |in )?((year )?${aYear}|N# year (ago|back))|(of|in) the year(?! before))`;
+const itsYear = `((of |in )?((year )?${aYear}|N# year (ago|back))|(of|in) (the|that|same) year(?! before))`;
 const edge = '(early|mid|late|(end|start|beginning|middle|close|rest) of)';
 /** "Which two months", "how many months", "each month": asked for, or how often. */
 const notAsked = '(?<!\\b(which|what|top|best|worst|highest|lowest|many|per|each|every|by|on) )';
@@ -88,9 +88,18 @@ function partIn(text: string) {
   return { first: Number(first) - 1, length: Number(length), name };
 }
 
-/** "June 2026". */
-const dated: Rule[1] = ([text], today) => {
+/** "June 2026". "2025, the first half of the year" has its year in another place. */
+const dated: Rule[1] = ({ 0: text, input, index }, today) => {
   const own = partIn(text);
+  if (/ (the|that|same) year$/.test(text)) {
+    const [, year, after = ''] = /.*\b(Y\d+)(.*)/.exec(input.slice(0, index)) ?? [];
+    // "Exports in 2023, and flaring in June of the same year" are two times.
+    if (year && /;| and /.test(after))
+      return { text: 'D', ...own, first: own.first + yearIn(year, today) };
+    if (/Y\d|(last|next|this|previous) year|year ago/.test(input.replace(text, '')))
+      return { text: 'P', ...own };
+    if (!text.endsWith(' the year')) return lost;
+  }
   return { text: 'D', ...own, first: own.first + yearIn(text, today) };
 };
 
@@ -135,7 +144,7 @@ const leads: Record<string, number> = {
   '': -2,
 };
 
-const opener = '({since|from|after|until|before|between|during} )';
+const opener = '({since|from|after|until|before|between|during|thru} )';
 const joining = (opener: string | undefined, items: readonly Item[], isOpen = false) => ({
   text: 'J',
   of: items.filter(({ text }) => /^[A-EG-Z]$/.test(text)),
@@ -152,6 +161,11 @@ export const rules: readonly Rule[] = [
   like(`(?<=\\b(hello|hi|hey|dear|thanks|m[rs]s?|name is) )${aMonth}`, () => '-'),
   // One word for each side of a time.
   like('(starting|beginning)( from)?', () => 'since'),
+  // "Through 2025" alone means that year, and "2023 through 2025" goes on until its end.
+  like('(all|right) through(?! to)|through(?= (whole|entire|full))', () => 'during'),
+  like('through(?= (year )?(Y#|[QH]#|O# (quarter|half)))', ({ input, index }) =>
+    /[MQHY]\d|\b(since|from)\b/.test(input.slice(0, index)) ? undefined : 'thru',
+  ),
   like('(up )?(until|till)|up to(?! date)|through', () => 'until'),
   like('prior to', () => 'before'),
   like('(throughout|over|within|across)(?! N)', () => 'during'),
@@ -247,6 +261,15 @@ export const rules: readonly Rule[] = [
 
   // ----- Times that are counted from another
 
+  // "The 12 months to August 2026" and "the year ended June".
+  like(
+    '(((last|past) )?N# (month|quarter|year)|(?<=the )year) (to|until|ended|ending)( in)? [PD]',
+    ([text], _, items) => {
+      const { text: kind, first = 0, length = 1 } = items.at(-1) as Item;
+      const own = amountIn(text).length;
+      return { text: kind, first: first + length - own, length: own };
+    },
+  ),
   like('(?<=\\b(in|during) the )last year', () => lastMonths(12)),
   like(
     `({this|same} time|(same|corresponding|equivalent) (month|period|quarter|half|time)( of| in| from)?) ((last|${prior}) year|(a |N1 )?year (ago|earlier|before|prior)|(year )?{${aYear}})`,
@@ -356,8 +379,15 @@ export const rules: readonly Rule[] = [
     ({ 1: start, 2: sign, index, input }, _, items) => {
       // "Compare June to August" and "the difference between June and August" are about two months,
       // and "from June to August" about three.
+      // In "the gap between imports and exports between June and August" two other things are.
+      const [about, ...compared] = input
+        .slice(0, index)
+        .split(/compar|differ|gap/)
+        .reverse();
       const isPair =
-        /compar|differ|gap/.test(input.slice(0, index)) && !/(\b[A-Z]\b.*){3}/.test(input);
+        compared.length > 0 &&
+        !/ between |(est|peak|worst|top|m(ax|in)\w*) (and|to|versus) /.test(`${about} `) &&
+        !/(\b[A-Z]\b.*){3}/.test(input);
       return (sign === 'and' && (isPair || start !== 'between')) ||
         (isPair && sign === 'to' && !start)
         ? undefined

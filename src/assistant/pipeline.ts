@@ -135,7 +135,7 @@ export function trace(
 
   const { q, candidates, verdict } = read(text);
   const reasons = spansOf(q, 'period').flatMap(({ value }) =>
-    value.form === 'month' ? (value.because ?? []) : [],
+    'because' in value ? (value.because ?? []) : [],
   );
   const tried = verdict.draft ?? askWhichWord(q);
   const options = tried?.options?.filter(works) ?? [];

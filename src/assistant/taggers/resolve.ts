@@ -119,6 +119,5 @@ const compareTypes = (a: SpanType, b: SpanType) => (a < b ? -1 : a > b ? 1 : 0);
 /** Asks every tagger and settles the overlaps. */
 export function tag(q: Question, taggers: readonly Tagger[], ctx: Context): Span[] {
   const all = taggers.flatMap((tagger) => tagger.tag(q, ctx).map((span) => ({ span, tagger })));
-  const spans = judged(resolveOverlaps(all, q, ctx), ctx);
-  return withNamedMonths(q, spans, ctx);
+  return judged(withNamedMonths(q, resolveOverlaps(all, q, ctx), ctx), ctx);
 }

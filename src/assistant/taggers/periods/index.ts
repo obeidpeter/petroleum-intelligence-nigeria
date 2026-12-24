@@ -97,7 +97,10 @@ function valueAt(times: readonly Time[], index: number, between: Between): Perio
     / (figure|data|number|report)s? $/.test(before) ||
     (times.length > 1 && RegExp(` ${comparing} `).test(before));
   const side = isOpen || (opener === 'from' && !isSource) ? 'since' : opener;
-  if (!onSides.test(side)) return nameMonths(first);
+  const own = nameMonths(first);
+  if (side === 'thru' && own.form === 'span')
+    return { ...own, because: `"Through" was read as the months of ${own.label} alone.` };
+  if (!onSides.test(side)) return own;
   // "In 2026, after June" does not go on in 2027.
   return first.extra ? unread : sideOf(first, side);
 }

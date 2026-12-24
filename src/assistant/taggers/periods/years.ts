@@ -20,6 +20,8 @@ const isJoined = RegExp(`;|compar|^[ ,-]+${joint} | ${joint}( (in|for|of|average
 const isList = /^[ ,-]+((and|or|then|in) )*$/;
 const leftOut =
   /[ ,-](exclud\w+|except|without|minus|less|but|not|besides|barring|other than|leaving out|exception of) /;
+/** "In June as a percentage of 2025": the month is in that year, which is also a time itself. */
+const isShare = /\b(share|proportion|fraction|percent\w*) of /;
 const isRepeating = RegExp(`^(,|[ ,]+((${joint}|${comparing}|from) )+)$`);
 
 const isUndated = (item?: Item): item is Item & { first: number } => item?.text === 'P';
@@ -38,7 +40,7 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
   const isLoneYear = (item?: Item): item is Item & { first: number } => {
     const { opener = 'from', isOpen, of } = ownerOf(item) ?? {};
     const isFree = item?.text === 'W' && !item.isWhole && of?.length === 1 && !isOpen;
-    return isFree && /^(from|during)$/.test(opener);
+    return isFree && /^(from|during|thru)$/.test(opener);
   };
 
   const taken = new Set<Item>();
@@ -47,9 +49,15 @@ export function settleYears(times: readonly Time[], between: Between, { limit }:
     const [previous, next] = [items[index - 1], items[index + 1]];
     const [before, after] = [words(previous, year), words(year, next)];
     const isLone = isLoneYear(year);
+    if (isUndated(previous) && isShare.test(before)) {
+      dayIn(previous, year.first as number);
+      continue;
+    }
     const isBehind = isUndated(previous) && !isJoined.test(before);
-    // "2025 without June and July": a year that keeps its own meaning.
-    const keeps = !isBehind && leftOut.test(after);
+    // "2025 without June and July": a year that keeps its own meaning. So does the one in "what
+    // share of the gas of 2025 was flared in June".
+    const isWhole = isShare.test(between(0, year.start)) && /[a-z]{4}/.test(after);
+    const keeps = !isBehind && (leftOut.test(after) || isWhole);
     const month = isBehind ? previous : next;
     if (!isUndated(month) || !(keeps || (isLone && (isBehind || !isJoined.test(after))))) continue;
     dayIn(month, year.first as number);

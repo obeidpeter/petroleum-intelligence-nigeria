@@ -258,6 +258,8 @@ export type PeriodValue =
    * first published month, as in "until June", and `to: 'latest'` ends at the latest one. `label` is
    * set when the words name it otherwise: "Q2 2026", "2025".
    *
+   * `because` says how an unclear word was read, such as "through".
+   *
    * `ends` has the two times that the words name when they are equally long: the first and the third
    * quarter in "from Q1 to Q3". A change is worked out between these two, and otherwise between the
    * first and the last month. It may leave out the months in the middle.
@@ -267,6 +269,7 @@ export type PeriodValue =
       from: string;
       to: string;
       label?: string;
+      because?: string;
       ends?: readonly [PeriodValue, PeriodValue];
     }
   /** The last few published months: "the last three months". */
