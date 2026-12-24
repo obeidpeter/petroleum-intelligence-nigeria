@@ -23,6 +23,8 @@ import type { TerrainRow } from './blocks.ts';
 import type { LicensingProps, Paragraph, Part, ShownDate } from './load.ts';
 import { everyRound, longestName } from './parameters.ts';
 
+const toBlocks = { to: 'blocks', label: 'Go to the blocks' };
+
 export const LicensingPage = (props: LicensingProps) => {
   const { round, parts, documents, terms, related, notices, portal, datesReadOn } = props;
   return (
@@ -53,6 +55,10 @@ export const LicensingPage = (props: LicensingProps) => {
           ),
         }}
       >
+        <AddressNotice
+          notices={notices}
+          jumps={{ q: toBlocks, terrain: toBlocks, round: toBlocks }}
+        />
         <Status {...props} />
         <nav aria-label="On this page">
           <ul class="licensing-jumps" role="list">
@@ -63,7 +69,6 @@ export const LicensingPage = (props: LicensingProps) => {
             ))}
           </ul>
         </nav>
-        <AddressNotice notices={notices} />
       </PageTop>
       {parts.map((part) => (
         <PartSection {...props} part={part} key={part.id} />
@@ -71,7 +76,7 @@ export const LicensingPage = (props: LicensingProps) => {
       <Section
         id="documents"
         title="The documents of the round"
-        intro="Every rule above rests on one of these. The newest file of NUPRC counts."
+        intro="What this page says rests on these. NUPRC can replace a file, so check the portal of the round before you apply or pay."
       >
         <SourceList sources={documents} />
       </Section>
@@ -333,7 +338,7 @@ const Blocks = ({ blocks }: LicensingProps) => {
     <div class="licensing-blocks">
       <LiveForm
         results="block-list"
-        action={linkAddress('licensing')}
+        action={linkAddress('licensing', {}, 'blocks')}
         label="Filter the blocks"
         count={isFiltered ? `${count} of ${all}` : all}
         chosen={[q && quote(q), chosen?.label, round !== rounds[0] && 'All rounds']}
@@ -393,7 +398,7 @@ function BlockTable({ q, terrain, terrains, round, rows, elsewhere }: LicensingP
         title={`No ${chosen ? `${labelInText(chosen.label)} ` : ''}block matches “${q}”`}
         action={
           elsewhere ? (
-            <LinkButton to="licensing" query={{ q }}>
+            <LinkButton to="licensing" query={{ q }} place="blocks">
               Look in all terrains
             </LinkButton>
           ) : (

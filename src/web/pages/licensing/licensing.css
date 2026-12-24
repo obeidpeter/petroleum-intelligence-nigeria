@@ -57,7 +57,7 @@
 
 .licensing-names {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(6.25rem, 100%), 1fr));
   gap: 2px var(--s3);
 }
 /* the block that a link leads to */
